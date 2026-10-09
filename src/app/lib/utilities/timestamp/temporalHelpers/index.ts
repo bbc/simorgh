@@ -50,7 +50,7 @@ const durationPartToSeconds = (
 };
 
 // Mirrors the digit conversion done by each Moment locale's postformat
-const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
+export const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
   string,
   LocaleNumberingSystemOverride
 > = {
@@ -123,7 +123,11 @@ export const translateDigits = (
   minDigits: number,
   sanitisedLocale: Locale,
 ) => {
-  const localeOverride = LOCALE_NUMBERING_SYSTEM_OVERRIDES[sanitisedLocale];
+  const localeKey = sanitisedLocale.toLowerCase();
+  const languageCode = localeKey.split('-')[0];
+  const localeOverride =
+    LOCALE_NUMBERING_SYSTEM_OVERRIDES[localeKey] ??
+    LOCALE_NUMBERING_SYSTEM_OVERRIDES[languageCode];
   const formatter = new Intl.NumberFormat(
     localeOverride?.locale ?? sanitisedLocale,
     {
