@@ -54,5 +54,5 @@ Digits preserve the service's existing numbering system. Arabic, Gujarati,
 Hindi, Marathi, Punjabi (`pa-IN`) and Tamil force Latin digits. Bengali,
 Burmese, Nepali and Pashto force their existing native numbering systems, with
 numeral-translator fallbacks when the runtime ignores the override. Persian
-and Dari rely on the locale's Eastern Arabic-Indic default. The unchanged
-mapping lives in `temporalHelpers/index.ts`.
+and Dari rely on the locale's Eastern Arabic-Indic default. Numbering rules live
+in `src/app/lib/locales/timestamp` and are registered by each service config.
