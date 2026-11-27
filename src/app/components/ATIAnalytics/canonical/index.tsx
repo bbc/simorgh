@@ -14,6 +14,7 @@ import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
+import initialiseLiteResonance from '../lite/initialiseLiteResonance';
 import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
@@ -43,7 +44,7 @@ const CanonicalATIAnalytics = ({
   reverbParams,
   resonanceParams,
 }: ATIAnalyticsProps) => {
-  const { isLite, nonce } = use(RequestContext);
+  const { isLite, nonce, pageType } = use(RequestContext);
   const isHydrated = useHydrationDetection();
 
   usePWAInstallTracker();
@@ -59,11 +60,12 @@ const CanonicalATIAnalytics = ({
   const hasSentBeacon = useRef(false);
 
   useEffect(() => {
-    if (hasSentBeacon.current || !isHydrated || isOperaProxy()) return;
+    if (hasSentBeacon.current || !isHydrated || isLite || isOperaProxy())
+      return;
 
     hasSentBeacon.current = true;
     sendBeacon(reverbParams, resonanceParams);
-  }, [isHydrated, reverbParams, resonanceParams]);
+  }, [isHydrated, isLite, reverbParams, resonanceParams]);
 
   const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
   const operaMiniPageViewReverbURL =
@@ -76,6 +78,13 @@ const CanonicalATIAnalytics = ({
         addScript({
           script: sendPageViewBeaconLite,
           parameters: [liteSiteReverbURL],
+          nonce,
+        })}
+      {isLite &&
+        resonanceParams &&
+        addScript({
+          script: initialiseLiteResonance,
+          parameters: [resonanceParams, pageType],
           nonce,
         })}
       {!isLite &&

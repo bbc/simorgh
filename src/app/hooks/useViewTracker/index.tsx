@@ -5,6 +5,8 @@ import { use, useEffect, useState, useRef, useCallback } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { OptimizelyContext } from '@optimizely/react-sdk';
 import {
+  STATIC_RESONANCE_ALWAYS_IN_VIEW,
+  STATIC_RESONANCE_VIEW_TRACKING,
   STATIC_REVERB_VIEW_TRACKING,
   VIEW_EVENT,
 } from '#app/lib/analyticsUtils/analytics.const';
@@ -28,6 +30,7 @@ type ViewTrackerEventTrackingData = EventTrackingData & {
 
 const getComponentViewTracker = (
   eventTrackingData?: ViewTrackerEventTrackingData,
+  isLite = false,
 ) => {
   const { viewTrackerKey } = eventTrackingData || {};
   const {
@@ -67,6 +70,26 @@ const getComponentViewTracker = (
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
   const { service, resonanceEnabled } = use(ServiceContext);
+  const resonanceEvent =
+    isLite && resonanceEnabled
+      ? JSON.stringify(
+          buildResonanceEventConfig({
+            pageIdentifier,
+            campaignID,
+            componentName,
+            producerName,
+            type: VIEW_EVENT,
+            url,
+            experimentName,
+            experimentVariant,
+            itemTracker,
+            groupTracker,
+            viewThreshold,
+            platform,
+            isSignedIn,
+          }),
+        )
+      : undefined;
 
   useEffect(() => {
     setComponentHasComeIntoView(alwaysInView);
@@ -231,13 +254,16 @@ const getComponentViewTracker = (
     [trackingIsEnabled, eventSent, viewThreshold, alwaysInView, viewTrackerKey],
   );
 
-  return viewTracker;
+  return { viewTracker, resonanceEvent, alwaysInView };
 };
 
 export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
   const { isLite } = use(RequestContext);
 
-  const viewTracker = getComponentViewTracker(eventTrackingData);
+  const { viewTracker, resonanceEvent, alwaysInView } = getComponentViewTracker(
+    eventTrackingData,
+    isLite,
+  );
 
   const reverbStaticUrl = constructReverbUrl({
     eventTrackingData,
@@ -247,6 +273,13 @@ export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
   return isLite
     ? {
         [STATIC_REVERB_VIEW_TRACKING]: reverbStaticUrl,
+        ...(resonanceEvent && {
+          [STATIC_RESONANCE_VIEW_TRACKING]: resonanceEvent,
+        }),
+        ...(resonanceEvent &&
+          alwaysInView && {
+            [STATIC_RESONANCE_ALWAYS_IN_VIEW]: 'true',
+          }),
       }
     : {
         ref: viewTracker,

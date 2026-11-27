@@ -15,6 +15,7 @@ import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import { Toggles } from '#app/models/types/global';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
+import { STATIC_RESONANCE_VIEW_TRACKING } from '../../lib/analyticsUtils/analytics.const';
 import useViewTracker from '.';
 import fixtureData from './fixtureData.json';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
@@ -166,17 +167,20 @@ const wrapper = ({
   children,
   toggles = defaultToggles,
   mockOptimizely = defaultOptimizely,
+  isLite = false,
 }: {
   atiData?: ATIData;
   children?: ReactNode | null;
   toggles?: Toggles;
   mockOptimizely?: ReactSDKClient;
+  isLite?: boolean;
 }) => (
   <OptimizelyProvider optimizely={mockOptimizely} isServerSide>
     <RequestContextProvider
       bbcOrigin="https://www.test.bbc.com"
       pageType={STORY_PAGE}
       isAmp={false}
+      isLite={isLite}
       service="pidgin"
       pathname="/pidgin/tori-51745682"
     >
@@ -198,6 +202,17 @@ describe('useViewTracker', () => {
       format: 'CHD=promo::2',
       url: 'http://www.bbc.com/pidgin/tori-51745682',
     };
+
+    it('adds static Resonance view metadata on Lite', () => {
+      mockServiceContextValue.resonanceEnabled = true;
+
+      const { result } = renderHook(() => useViewTracker(trackingData), {
+        wrapper: props =>
+          wrapper({ ...props, atiData: atiAnalytics, isLite: true }),
+      });
+
+      expect(result.current[STATIC_RESONANCE_VIEW_TRACKING]).toBeDefined();
+    });
 
     describe('Optimizely', () => {
       it('should send event to Optimizely when element is 50% or more in view for more than 1 second and optimizely object exists', async () => {

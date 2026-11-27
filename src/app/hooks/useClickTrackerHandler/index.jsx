@@ -4,6 +4,7 @@ import { OptimizelyContext } from '@optimizely/react-sdk';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import {
   CLICK_EVENT,
+  STATIC_RESONANCE_CLICK_TRACKING,
   STATIC_REVERB_CLICK_TRACKING,
 } from '#app/lib/analyticsUtils/analytics.const';
 import { RequestContext } from '#app/contexts/RequestContext';
@@ -227,8 +228,27 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 };
 
 export default (eventTrackingData = {}) => {
-  const { isAmp } = use(RequestContext);
+  const { isAmp, isLite } = use(RequestContext);
   const isHydrated = useHydrationDetection();
+  const { service, resonanceEnabled } = use(ServiceContext);
+  const {
+    pageIdentifier,
+    producerId,
+    platform,
+    statsDestination,
+    componentName,
+    campaignID,
+    format,
+    advertiserID,
+    url,
+    detailedPlacement,
+    producerName,
+    experimentName,
+    experimentVariant,
+    groupTracker,
+    itemTracker,
+    isSignedIn,
+  } = extractATITrackingProps({ eventTrackingData, eventType: CLICK_EVENT });
 
   const clickTracker = useClickTrackerHandler(eventTrackingData);
 
@@ -237,10 +257,41 @@ export default (eventTrackingData = {}) => {
     eventTrackingData,
     eventType: CLICK_EVENT,
   });
+  const resonanceEvent =
+    isLite && resonanceEnabled
+      ? JSON.stringify(
+          buildResonanceEventConfig({
+            type: CLICK_EVENT,
+            campaignID,
+            componentName,
+            format,
+            pageIdentifier,
+            platform,
+            producerId,
+            producerName,
+            service,
+            advertiserID,
+            statsDestination,
+            url,
+            detailedPlacement,
+            ...(groupTracker && { groupTracker }),
+            ...(itemTracker && { itemTracker }),
+            isSignedIn,
+            ...(experimentVariant &&
+              experimentVariant !== 'off' && {
+                experimentName,
+                experimentVariant,
+              }),
+          }),
+        )
+      : undefined;
 
   return {
     ...(enableStaticTracking && {
       [STATIC_REVERB_CLICK_TRACKING]: reverbStaticUrl,
+    }),
+    ...(resonanceEvent && {
+      [STATIC_RESONANCE_CLICK_TRACKING]: resonanceEvent,
     }),
     ...(isHydrated && { onClick: clickTracker }),
   };

@@ -7,6 +7,9 @@ import {
 import {
   CLICK_EVENT,
   STATIC_ATI_VIEW_TRACKING,
+  STATIC_RESONANCE_ALWAYS_IN_VIEW,
+  STATIC_RESONANCE_CLICK_TRACKING,
+  STATIC_RESONANCE_VIEW_TRACKING,
   VIEW_EVENT,
 } from './analytics.const';
 
@@ -23,4 +26,7 @@ export type EventTrackingProps = {
 export type ViewTracker = {
   ref?: any;
   [STATIC_ATI_VIEW_TRACKING]?: string;
+  [STATIC_RESONANCE_VIEW_TRACKING]?: string;
+  [STATIC_RESONANCE_CLICK_TRACKING]?: string;
+  [STATIC_RESONANCE_ALWAYS_IN_VIEW]?: string;
 };

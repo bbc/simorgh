@@ -130,7 +130,8 @@ export const buildAnalyticsParams = ({
   const { platform } = requestContext;
 
   const sendResonanceEvents =
-    resonanceEnabled && (platform === 'canonical' || platform === 'app');
+    resonanceEnabled &&
+    (platform === 'canonical' || platform === 'app' || platform === 'lite');
 
   return {
     reverbParams: buildPageReverbParams({
