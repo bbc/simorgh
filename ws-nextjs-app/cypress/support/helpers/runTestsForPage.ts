@@ -27,6 +27,7 @@ type FunctionProps = {
   deleteServiceWorker?: boolean;
   headers?: Record<string, string>;
   clearCache?: boolean;
+  skipInitialVisit?: boolean;
 };
 
 export default ({
@@ -39,6 +40,7 @@ export default ({
   deleteServiceWorker = false,
   headers,
   clearCache,
+  skipInitialVisit = false,
 }: FunctionProps) => {
   const serviceToRun = Cypress.env('ONLY_SERVICE');
 
@@ -80,11 +82,15 @@ export default ({
               cy.clearLocalStorage();
             }
 
-            cy.visit(path, {
-              failOnStatusCode,
-              ...(deleteServiceWorker && { onBeforeLoad: removeServiceWorker }),
-              ...(headers && { headers }),
-            });
+            if (!skipInitialVisit) {
+              cy.visit(path, {
+                failOnStatusCode,
+                ...(deleteServiceWorker && {
+                  onBeforeLoad: removeServiceWorker,
+                }),
+                ...(headers && { headers }),
+              });
+            }
           });
 
           beforeEach(() => {

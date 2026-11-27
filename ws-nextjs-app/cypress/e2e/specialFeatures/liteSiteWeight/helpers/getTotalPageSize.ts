@@ -8,6 +8,12 @@ export default requests => {
   // eslint-disable-next-line cypress/unsafe-to-chain-command
   return cy
     .wrap(requests)
+    .then(capturedRequests => {
+      expect(
+        capturedRequests,
+        'Expected Lite page GET requests to be captured',
+      ).to.have.length.greaterThan(0);
+    })
     .each(({ url, isCompressed, contentLength }) => {
       if (contentLength) {
         requestSizes.push({ url, size: contentLength });
