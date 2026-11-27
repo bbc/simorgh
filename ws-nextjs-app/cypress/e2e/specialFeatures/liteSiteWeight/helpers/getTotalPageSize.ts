@@ -1,7 +1,7 @@
 import getPageSizeInKB from './getPageSizeInKB';
 import roundTo2Decimals from './roundTo2Decimals';
 
-export default requests => {
+export default (requests, headers: Record<string, string> = {}) => {
   let totalSize = 0;
   const requestSizes = [];
 
@@ -19,7 +19,7 @@ export default requests => {
         requestSizes.push({ url, size: contentLength });
         totalSize += contentLength;
       } else {
-        getPageSizeInKB(url, isCompressed).then(size => {
+        getPageSizeInKB(url, isCompressed, headers).then(size => {
           requestSizes.push({ url, size });
           totalSize += size;
         });

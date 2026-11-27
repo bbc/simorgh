@@ -42,14 +42,14 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
         ...(headers && { headers }),
       });
 
-      getTotalPageSize(allRequests).then(
+      getTotalPageSize(allRequests, headers).then(
         ({ totalSize: localPageWeight, requestSizes: localRequestSizes }) => {
           interceptGetRequests(liveRequests);
           cy.visit(`https://www.bbc.com${path}`, {
             ...(headers && { headers }),
           });
 
-          getTotalPageSize(liveRequests).then(
+          getTotalPageSize(liveRequests, headers).then(
             ({ totalSize: livePageWeight, requestSizes: liveRequestSizes }) => {
               const percentageDifference =
                 (100 * (localPageWeight - livePageWeight)) /

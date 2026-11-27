@@ -35,7 +35,7 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
     });
 
     it(`measures ${measuredPageType} page weight`, () => {
-      getTotalPageSize(localRequests).then(
+      getTotalPageSize(localRequests, headers).then(
         ({ totalSize: localPageWeight, requestSizes: localRequestSizes }) => {
           interceptGetRequests(liveRequests);
           cy.visit(`https://www.bbc.com${path}`, {
@@ -43,7 +43,7 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
           });
           waitForNetworkToSettle();
 
-          getTotalPageSize(liveRequests).then(
+          getTotalPageSize(liveRequests, headers).then(
             ({ totalSize: livePageWeight, requestSizes: liveRequestSizes }) => {
               const percentageIncrease =
                 ((localPageWeight - livePageWeight) / livePageWeight) * 100;

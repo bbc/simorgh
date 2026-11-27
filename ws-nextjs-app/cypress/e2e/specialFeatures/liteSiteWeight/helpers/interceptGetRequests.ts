@@ -2,7 +2,7 @@ export default allRequests => {
   cy.intercept('GET', '**', request => {
     request.continue(response => {
       const contentLength = response.headers['content-length'];
-      const isCompressed = response.headers['accept-encoding'];
+      const isCompressed = response.headers['content-encoding'];
 
       allRequests.push({
         url: response.url,
