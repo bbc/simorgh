@@ -6,6 +6,7 @@ import measureLiteSiteWeight from './assertions/measureLiteSiteWeight';
 import {
   articleRelatedTestSuites,
   LiteSiteTestSuite,
+  resonanceMeasurementTestSuites,
   testSuites,
 } from './pageSuites';
 import { LiteSiteMeasurement, measurements } from './measurementResults';
@@ -78,6 +79,13 @@ if (isMeasurementEnabled) {
 
   runTestsForPage({
     testSuites: addTests(articleRelatedTestSuites),
+    pageType: 'all' as PageTypes,
+    skipInitialVisit: true,
+    testIsolation: true,
+  });
+
+  runTestsForPage({
+    testSuites: addTests(resonanceMeasurementTestSuites),
     pageType: 'all' as PageTypes,
     skipInitialVisit: true,
     testIsolation: true,

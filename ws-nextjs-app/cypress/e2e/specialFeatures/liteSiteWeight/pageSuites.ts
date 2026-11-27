@@ -121,8 +121,44 @@ const baseArticleRelatedTestSuites: LiteSiteTestSuite[] = [
   },
 ];
 
+const resonanceTestSuites: LiteSiteTestSuite[] = [
+  {
+    path: '/arabic.lite',
+    runforEnv,
+    pageType: 'home' as PageTypes,
+    service: 'arabic',
+  },
+  {
+    path: '/arabic/articles/c8j91j2ljppo.lite',
+    runforEnv,
+    pageType: 'article' as PageTypes,
+    service: 'arabic',
+  },
+  {
+    path: '/korean/articles/ck4gn00x7z4no.lite',
+    runforEnv,
+    pageType: 'article' as PageTypes,
+    service: 'korean',
+  },
+  {
+    path: '/arabic/live/c875nd2y28dt.lite',
+    runforEnv,
+    pageType: 'live' as PageTypes,
+    service: 'arabic',
+  },
+  {
+    path: '/korean.lite',
+    runforEnv,
+    pageType: 'home' as PageTypes,
+    service: 'korean',
+  },
+];
+
 export const testSuites = addPageTypeHeaders(baseTestSuites);
 
 export const articleRelatedTestSuites = addPageTypeHeaders(
   baseArticleRelatedTestSuites,
 );
+
+export const resonanceMeasurementTestSuites =
+  addPageTypeHeaders(resonanceTestSuites);
