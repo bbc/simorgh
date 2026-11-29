@@ -1,29 +1,52 @@
 import { setGlobalDispatcher, Agent } from 'undici';
-import { createSecureContext } from 'tls';
+import { createSecureContext, rootCertificates } from 'tls';
 import getCert from './certs';
 
-let agentMemo: Agent;
+let agentPromise: Promise<Agent> | null = null;
 
-const getAgent = async () => {
-  if (agentMemo) {
-    return agentMemo;
-  }
-
+const createAgent = async () => {
   const { certChain, key, ca } = await getCert();
 
-  agentMemo = new Agent({
+  const agent = new Agent({
     connect: {
       keepAlive: true,
-      rejectUnauthorized: false,
       secureContext: createSecureContext({
         cert: certChain,
         key,
-        ca,
+        // Setting `ca` replaces Node's default trust store, so include the
+        // default root CAs too. Once this agent is the global dispatcher,
+        // third-party requests still verify against public CAs.
+        ca: [...rootCertificates, ca],
       }),
     },
   });
 
-  return setGlobalDispatcher(agentMemo) as unknown as Agent;
+  // Node's built-in fetch ignores an `agent` option and can't take this agent
+  // as a `dispatcher` (its bundled undici has a different Dispatcher API), so
+  // the agent only takes effect as the global dispatcher.
+  setGlobalDispatcher(agent);
+
+  return agent;
+};
+
+/**
+ * Returns the mTLS agent for requests to services that require client
+ * certificates, and installs it as undici's global dispatcher on first use.
+ * TLS certificates are verified for every request.
+ *
+ * The in-flight promise is memoised, so concurrent first calls share a single
+ * certificate load and agent. A failed load is not memoised, so the next call
+ * retries.
+ */
+const getAgent = (): Promise<Agent> => {
+  if (!agentPromise) {
+    agentPromise = createAgent().catch(error => {
+      agentPromise = null;
+      throw error;
+    });
+  }
+
+  return agentPromise;
 };
 
 export default getAgent;
