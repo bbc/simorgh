@@ -15,7 +15,8 @@ const createAgent = async () => {
         key,
         // Setting `ca` replaces Node's default trust store, so include the
         // default root CAs too. Once this agent is the global dispatcher,
-        // third-party requests still verify against public CAs.
+        // requests to services that don't use the BBC CA still verify
+        // against public CAs.
         ca: [...rootCertificates, ca],
       }),
     },
