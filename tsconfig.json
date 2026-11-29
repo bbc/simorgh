@@ -22,7 +22,13 @@
     "incremental": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": false,
+    "plugins": [
+      {
+        "name": "typescript-plugin-css-modules"
+      }
+    ],
     "paths": {
+      "@scss/*": ["./src/app/components/ThemeProviderSCSSModules/*"],
       "#app/*": ["./src/app/*"],
       "#src/*": ["./src/*"],
       "#nextjs/*": ["./ws-nextjs-app/*"],
@@ -43,8 +49,4 @@
   },
   "include": ["jest.config.ts", "src/**/*", "src/app/legacy/**/*.ts*"],
   "exclude": ["node_modules", "build"]
-  ,
-  "plugins": [
-    { "name": "typescript-plugin-css-modules" }
-  ]
 }

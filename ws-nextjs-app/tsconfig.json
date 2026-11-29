@@ -9,9 +9,13 @@
     "plugins": [
       {
         "name": "next"
+      },
+      {
+        "name": "typescript-plugin-css-modules"
       }
     ],
     "paths": {
+      "@scss/*": ["../src/app/components/ThemeProviderSCSSModules/*"],
       "#app/*": ["../src/app/*"],
       "#src/*": ["../src/*"],
       "#nextjs/*": ["./*"],
