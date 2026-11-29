@@ -1,9 +1,11 @@
-server_ready_pattern: '(https?://(?:localhost|127\.0\.0\.1):7081)'
+server_ready_pattern: 'https?://(?:localhost|127\.0\.0\.1):7081'
 
 scripts:
   - name: Start dev server
-    command: cd ws-nextjs-app && yarn install && yarn dev
-  - name: Start test server
-    command: cd ws-nextjs-app && yarn install && yarn build:test && yarn start
-  - name: Start live server
-    command: cd ws-nextjs-app && yarn install && yarn build:live && yarn start
+    command: yarn install --immutable && cd ws-nextjs-app && yarn dev
+  - name: Start production build (local)
+    command: yarn install --immutable && cd ws-nextjs-app && yarn build:local && yarn start
+  - name: Start dev server (test toggles)
+    command: yarn install --immutable && cd ws-nextjs-app && yarn dev:toggles:test
+  - name: Start dev server (live toggles)
+    command: yarn install --immutable && cd ws-nextjs-app && yarn dev:toggles:live
