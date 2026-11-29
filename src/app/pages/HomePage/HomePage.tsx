@@ -1,9 +1,12 @@
 import { Fragment, use } from 'react';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
-import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
+import AccountPromotionalBannerHomePageExperiment from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
 import useScrollDepthTracker, {
   getHomePageBounds,
 } from '#app/hooks/useScrollDepthTracker';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import {
@@ -51,6 +54,12 @@ const HomePage = ({ pageData }: HomePageProps) => {
   const { title, description, seoTitle, seoDescription } = pageData;
   const { curations } = pageData;
 
+  // Activate server-side experiment to enable visit/page-view tracking
+  useOptimizelyVariation({
+    experimentName: 'test_server_side_experiment_visits_aa',
+    experimentType: ExperimentType.SERVER_SIDE,
+  });
+
   const scrollDepthRef = useScrollDepthTracker(
     'homepage-scroll-depth',
     true,
@@ -64,7 +73,7 @@ const HomePage = ({ pageData }: HomePageProps) => {
 
   return (
     <>
-      <AccountPromotionalBanner />
+      <AccountPromotionalBannerHomePageExperiment />
       <ChartbeatAnalytics title={title} />
       <OptimizelyPageMetrics trackPageComplete trackPageDepth />
       <MetadataContainer

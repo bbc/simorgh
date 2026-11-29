@@ -42,6 +42,7 @@ const shouldTrackOjClick = (componentName, experimentName) =>
   OJ_OPTIMIZELY_EXPERIMENTS.includes(experimentName);
 
 const useClickTrackerHandler = (eventTrackingData = {}) => {
+  const { isDismissal } = eventTrackingData;
   const {
     pageIdentifier,
     producerId,
@@ -56,6 +57,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
     producerName,
     preventNavigation,
     sendOptimizelyEvents,
+    optimizelyComponentName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -81,7 +83,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         trackingIsEnabled,
         // count legitimate repeat clicks; optimizely calculates unique users
         !wasClicked,
-        isValidClick(event),
+        isDismissal || isValidClick(event),
       ].every(Boolean);
 
       if (shouldRegisterClick) {
@@ -99,15 +101,17 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         ].every(Boolean);
 
         if (shouldSendEvent) {
-          event.stopPropagation();
-          event.preventDefault();
+          if (!isDismissal) {
+            event.stopPropagation();
+            event.preventDefault();
+          }
 
           if (optimizely && experimentVariant && sendOptimizelyEvents) {
             const overrideAttributes = optimizely?.user.attributes;
 
             if (experimentVariant !== 'off') {
               optimizely.track(
-                `${componentName}-clicks`,
+                `${optimizelyComponentName || componentName}-clicks`,
                 optimizely.user.id,
                 overrideAttributes,
               );
@@ -194,6 +198,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       componentName,
       clickedIdentifier,
       trackingIsEnabled,
+      isDismissal,
       campaignID,
       pageIdentifier,
       platform,
@@ -205,6 +210,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       experimentVariant,
       sendOptimizelyEvents,
       experimentName,
+      optimizelyComponentName,
       format,
       advertiserID,
       url,
