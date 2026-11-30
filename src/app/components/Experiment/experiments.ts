@@ -13,8 +13,8 @@ type ExperimentConfig = {
   /** Variation keys in Optimizely. Types `<Experiment>`'s `variation`. */
   variations: readonly string[];
   /**
-   * Page types where `OptimizelyPageMetrics` tracks page views, page
-   * completes and scroll depth for users activated in the experiment.
+   * Page types where `OptimizelyPageMetrics` tracks page completes and
+   * scroll depth for users activated in the experiment.
    */
   pageMetrics?: readonly PageTypes[];
 } & (

@@ -9,7 +9,7 @@ import {
 } from '#app/utilities/imageSrcSets';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import CallToActionLink from '../CallToActionLink';
 import Paragraph from '../Paragraph';
 import Image from '../Image';
@@ -112,10 +112,7 @@ const MessageBanner = (props: MessageBannerProps) => {
   }
 
   return (
-    <Experiment
-      name="newswb_ws_message_banner_cta_glow"
-      type={ExperimentType.CLIENT_SIDE}
-    >
+    <Experiment name="newswb_ws_message_banner_cta_glow">
       {variation => (
         <MessageBannerContent
           {...props}

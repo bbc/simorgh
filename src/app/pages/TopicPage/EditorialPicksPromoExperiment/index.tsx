@@ -1,7 +1,7 @@
 import { use } from 'react';
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 
 export const EDITORIAL_PICKS_TOPIC_ID = 'crvgyj0g9d5lt';
@@ -25,10 +25,7 @@ const EditorialPicksPromoExperiment = ({ topicId }: { topicId?: string }) => {
   }
 
   return (
-    <Experiment
-      name="newswb_ws_hindi_editorial_picks_follow_promo"
-      type={ExperimentType.SERVER_SIDE}
-    >
+    <Experiment name="newswb_ws_hindi_editorial_picks_follow_promo">
       {variation =>
         variation === VARIANT_KEY && (
           <AccountPromotionalBanner

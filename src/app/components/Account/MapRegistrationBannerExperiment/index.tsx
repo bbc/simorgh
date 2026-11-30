@@ -1,7 +1,7 @@
 import { use } from 'react';
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { MetadataTaggings } from '#app/models/types/metadata';
 
@@ -33,10 +33,7 @@ const MapRegistrationBannerExperiment = ({
   }
 
   return (
-    <Experiment
-      name="newswb_ws_hindi_map_save_later_promo"
-      type={ExperimentType.SERVER_SIDE}
-    >
+    <Experiment name="newswb_ws_hindi_map_save_later_promo">
       {variation =>
         variation === 'registration_banner' ? <VariantBanner /> : null
       }

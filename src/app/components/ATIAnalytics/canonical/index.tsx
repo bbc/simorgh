@@ -10,7 +10,7 @@ import addInlineScript, {
   InlineScriptProps,
 } from '#app/lib/utilities/addInlineScript';
 import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
@@ -89,10 +89,7 @@ const CanonicalATIAnalytics = ({
           nonce,
         })}
       {renderNoScriptTrackingPixel({ reverbParams })}
-      <Experiment
-        name="newswb_ws_pwa_promo_prompt"
-        type={ExperimentType.SERVER_SIDE}
-      >
+      <Experiment name="newswb_ws_pwa_promo_prompt">
         {() => <PWAInstallTracker />}
       </Experiment>
     </>
