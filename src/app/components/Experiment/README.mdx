@@ -53,14 +53,11 @@ import Experiment, { ExperimentType } from '#app/components/Experiment';
 
 ### Tag components in different parts of the page
 
-If the components aren't next to each other, wrap each one in its own `<Experiment>` with the same name. Use a shared constant so the names can't drift apart.
+If the components aren't next to each other, wrap each one in its own `<Experiment>` with the same name. Because names are checked against the registry, you don't need a shared constant to keep them in step.
 
 ```tsx
-// topStoriesExperiment.ts
-export const TOP_STORIES_EXPERIMENT = 'newswb_ws_top_stories_test';
-
 // SecondaryColumn.tsx: the component being tested
-<Experiment name={TOP_STORIES_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_top_stories_test" type={ExperimentType.SERVER_SIDE}>
   {variation => {
     if (variation === 'variant_1') {
       return <TopStoriesWithImages content={topStoriesContent} />;
@@ -71,7 +68,7 @@ export const TOP_STORIES_EXPERIMENT = 'newswb_ws_top_stories_test';
 </Experiment>
 
 // ArticlePage.tsx: further down the page, not varied, but its events are tagged
-<Experiment name={TOP_STORIES_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_top_stories_test" type={ExperimentType.SERVER_SIDE}>
   {() => <MostRead data={mostReadInitialData} />}
 </Experiment>
 ```
@@ -147,7 +144,7 @@ const Promo = () => {
 ### After
 
 ```tsx
-<Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
   {() => <Promo />}
 </Experiment>;
 

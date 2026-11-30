@@ -25,8 +25,6 @@ interface MessageBannerProps {
   children?: React.ReactNode;
 }
 
-const CTA_GLOW_EXPERIMENT = 'newswb_ws_message_banner_cta_glow';
-
 const MessageBannerContent = ({
   description,
   link,
@@ -114,7 +112,10 @@ const MessageBanner = (props: MessageBannerProps) => {
   }
 
   return (
-    <Experiment name={CTA_GLOW_EXPERIMENT} type={ExperimentType.CLIENT_SIDE}>
+    <Experiment
+      name="newswb_ws_message_banner_cta_glow"
+      type={ExperimentType.CLIENT_SIDE}
+    >
       {variation => (
         <MessageBannerContent
           {...props}

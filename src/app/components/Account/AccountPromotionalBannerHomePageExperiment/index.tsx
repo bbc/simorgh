@@ -4,8 +4,6 @@ import AccountPromotionalBanner from '#app/components/Account/AccountPromotional
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 
-export const HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME =
-  'newswb_ws_homepage_account_promo_banner_copy_rerun';
 const EXPERIMENT_SERVICE = 'hindi';
 
 const experimentVariantCopy = {
@@ -33,7 +31,7 @@ const AccountPromotionalBannerHomePageExperiment = () => {
 
   return (
     <Experiment
-      name={HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME}
+      name="newswb_ws_homepage_account_promo_banner_copy_rerun"
       type={ExperimentType.SERVER_SIDE}
     >
       {variation => <AccountPromotionalBanner {...getVariantCopy(variation)} />}

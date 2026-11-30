@@ -11,7 +11,6 @@ import addInlineScript, {
 } from '#app/lib/utilities/addInlineScript';
 import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
 import Experiment, { ExperimentType } from '#app/components/Experiment';
-import { PWA_PROMOTIONAL_BANNER_EXPERIMENT_NAME } from '#app/components/PWAPromotionalBanner/experiment';
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
@@ -91,7 +90,7 @@ const CanonicalATIAnalytics = ({
         })}
       {renderNoScriptTrackingPixel({ reverbParams })}
       <Experiment
-        name={PWA_PROMOTIONAL_BANNER_EXPERIMENT_NAME}
+        name="newswb_ws_pwa_promo_prompt"
         type={ExperimentType.SERVER_SIDE}
       >
         {() => <PWAInstallTracker />}

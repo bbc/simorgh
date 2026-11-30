@@ -1,7 +1,5 @@
 import { PageTypes, Services } from '#app/models/types/global';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
-import { MAP_REGISTRATION_EXPERIMENT_NAME } from '#app/components/Account/MapRegistrationBannerExperiment/config';
 import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 
 /* 
@@ -37,12 +35,12 @@ const enabledExperimentList: ServerSideExperimentConfig[] = [
     pageTypes: ['home'],
   },
   {
-    name: HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
+    name: 'newswb_ws_homepage_account_promo_banner_copy_rerun',
     services: ['hindi'],
     pageTypes: ['home'],
   },
   {
-    name: MAP_REGISTRATION_EXPERIMENT_NAME,
+    name: 'newswb_ws_hindi_map_save_later_promo',
     services: ['hindi'],
     // Before page data identifies a media article, its URL defaults to
     // ARTICLE_PAGE; an upstream page-type header can specify MEDIA_ARTICLE_PAGE.

@@ -4,7 +4,6 @@ import useAccountPromoBannerEligibility from '#app/components/Account/AccountPro
 import Experiment, { ExperimentType } from '#app/components/Experiment';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 
-export const EXPERIMENT_NAME = 'newswb_ws_hindi_editorial_picks_follow_promo';
 export const EDITORIAL_PICKS_TOPIC_ID = 'crvgyj0g9d5lt';
 export const VARIANT_KEY = 'variant';
 
@@ -26,7 +25,10 @@ const EditorialPicksPromoExperiment = ({ topicId }: { topicId?: string }) => {
   }
 
   return (
-    <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+    <Experiment
+      name="newswb_ws_hindi_editorial_picks_follow_promo"
+      type={ExperimentType.SERVER_SIDE}
+    >
       {variation =>
         variation === VARIANT_KEY && (
           <AccountPromotionalBanner

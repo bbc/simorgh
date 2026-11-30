@@ -25,7 +25,6 @@ import {
   STICKY_NAV_ARTICLE_IMAGE_SELECTOR,
   STICKY_NAV_ARTICLE_START_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
-  STICKY_NAVIGATION_EXPERIMENT,
   StickyNavigationVariant,
 } from './config';
 import styles from './index.styles';
@@ -479,7 +478,7 @@ const NavigationContainer = (props: NavigationContainerProps) => {
 
   return (
     <Experiment
-      name={STICKY_NAVIGATION_EXPERIMENT}
+      name="newswb_ws_sticky_navigation"
       type={ExperimentType.CLIENT_SIDE}
       activate={shouldActivateStickyNavExperiment}
     >

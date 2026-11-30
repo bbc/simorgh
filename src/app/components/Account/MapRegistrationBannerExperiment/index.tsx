@@ -4,10 +4,6 @@ import useAccountPromoBannerEligibility from '#app/components/Account/AccountPro
 import Experiment, { ExperimentType } from '#app/components/Experiment';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import {
-  MAP_REGISTRATION_EXPERIMENT_NAME,
-  MAP_REGISTRATION_EXPERIMENT_VARIANT,
-} from './config';
 
 const EDITORIAL_PICKS_BRAND =
   'http://www.bbc.co.uk/things/71cb5f8b-3151-4871-bb15-417304ae9293#id';
@@ -38,13 +34,11 @@ const MapRegistrationBannerExperiment = ({
 
   return (
     <Experiment
-      name={MAP_REGISTRATION_EXPERIMENT_NAME}
+      name="newswb_ws_hindi_map_save_later_promo"
       type={ExperimentType.SERVER_SIDE}
     >
       {variation =>
-        variation === MAP_REGISTRATION_EXPERIMENT_VARIANT ? (
-          <VariantBanner />
-        ) : null
+        variation === 'registration_banner' ? <VariantBanner /> : null
       }
     </Experiment>
   );

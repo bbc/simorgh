@@ -11,10 +11,6 @@ import MediaArticlePage from '#app/pages/MediaArticlePage/MediaArticlePage';
 import { pidginPageData } from '#app/pages/MediaArticlePage/fixtureData';
 import { DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS } from '../AccountPromotionalBanner/utilities';
 import MapRegistrationBannerExperiment from '.';
-import {
-  MAP_REGISTRATION_EXPERIMENT_NAME,
-  MAP_REGISTRATION_EXPERIMENT_VARIANT,
-} from './config';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
@@ -42,7 +38,7 @@ describe('MapRegistrationBannerExperiment', () => {
       DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
     );
     (useOptimizelyVariation as jest.Mock).mockReturnValue(
-      MAP_REGISTRATION_EXPERIMENT_VARIANT,
+      'registration_banner',
     );
   });
 
@@ -50,7 +46,7 @@ describe('MapRegistrationBannerExperiment', () => {
     render(<MapRegistrationBannerExperiment taggings={[brand]} />, options);
 
     expect(useOptimizelyVariation).toHaveBeenCalledWith({
-      experimentName: MAP_REGISTRATION_EXPERIMENT_NAME,
+      experimentName: 'newswb_ws_hindi_map_save_later_promo',
       experimentType: ExperimentType.SERVER_SIDE,
     });
     expect(
@@ -132,7 +128,7 @@ describe('MapRegistrationBannerExperiment', () => {
     );
     expect(useOptimizelyVariation).not.toHaveBeenCalledWith(
       expect.objectContaining({
-        experimentName: MAP_REGISTRATION_EXPERIMENT_NAME,
+        experimentName: 'newswb_ws_hindi_map_save_later_promo',
       }),
     );
   });

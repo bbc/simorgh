@@ -11,7 +11,6 @@ import useCustomEventTracker from '#app/hooks/useCustomEventTracker';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import useIsPWA from '#app/hooks/useIsPWA';
 import {
-  PWA_PROMOTIONAL_BANNER_EXPERIMENT_NAME,
   PWA_PROMOTIONAL_BANNER_CONTROL,
   PWA_PROMOTIONAL_BANNER_TREATMENT,
 } from './experiment';
@@ -169,7 +168,7 @@ const PWAPromotionalBanner = () => {
   // component is bucketed, as before.
   return (
     <Experiment
-      name={PWA_PROMOTIONAL_BANNER_EXPERIMENT_NAME}
+      name="newswb_ws_pwa_promo_prompt"
       type={ExperimentType.SERVER_SIDE}
     >
       {variation => {

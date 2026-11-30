@@ -5,7 +5,6 @@ import {
   HOME_PAGE,
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
 // Any running serverside and client side experiments which collect Optimizely Page Metrics; page view, page complete, scroll depth
 // Includes PageType so that different experiments can be run on different pageTypes
 
@@ -27,7 +26,7 @@ const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
     pageType: HOME_PAGE,
     activeExperiments: [
       'test_server_side_experiment_visits_aa',
-      HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
+      'newswb_ws_homepage_account_promo_banner_copy_rerun',
       'newswb_ws_message_banner_cta_glow',
     ],
   },
