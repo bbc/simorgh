@@ -216,8 +216,8 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    // The scroll handler has just decided to hide the bar, but React hasn't
-    // committed that yet, so its phase is still `onScreen` when focus arrives.
+    // The scroll handler has just decided to hide the bar, but its phase
+    // hasn't moved on yet, so it is still `onScreen` when focus arrives.
     describe('rescuing a bar that was just told to hide', () => {
       const settling = { ...quietCauses, isFocusSettling: true };
       const frame = (isOnScreen: boolean) =>

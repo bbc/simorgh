@@ -121,7 +121,8 @@ export type ScrollFrame = {
   /**
    * The bar's rendered phase is `onScreen`, not a measured position. Unlike
    * `previous.isVisible`, the last decision, it lags: a bar just told to hide
-   * stays `onScreen` until React commits, so late-arriving focus can rescue it.
+   * stays `onScreen` until its phase moves on, so late-arriving focus can
+   * rescue it.
    */
   isOnScreen: boolean;
 };

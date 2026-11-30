@@ -89,11 +89,11 @@ const useStickyNavigation = ({
     useState(INITIAL_SCROLL_STATE);
   const [phase, setPhase] = useState<StickyPhase>('idle');
   // Whether the rendered phase is `onScreen`, not a measured position. It is
-  // synced in a passive effect, so it lags `phase` by a commit: a bar just
-  // told to hide still reads as on screen, which lets late focus rescue it.
+  // synced in a passive effect, so it only changes after the phase has changed
+  // and rendered: a bar just told to hide still reads as on screen until its
+  // phase moves on, which lets late-arriving focus rescue it.
   // Declared before the effects that read it, so it is current when they run.
   const isOnScreenRef = useLatestRef(phase === 'onScreen');
-  const [hasBeenVisible, setHasBeenVisible] = useState(false);
 
   const navSlotRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -457,10 +457,6 @@ const useStickyNavigation = ({
   const isVisible = phase === 'onScreen';
   const isPinned = phase !== 'idle';
 
-  useEffect(() => {
-    if (isVisible) setHasBeenVisible(true);
-  }, [isVisible]);
-
   // Retires the bar from fixed positioning the moment it has finished
   // sliding away, instead of waiting out the fallback timeout above.
   const onTransitionEnd = useCallback(
@@ -484,7 +480,6 @@ const useStickyNavigation = ({
 
   return {
     isEnabled,
-    hasBeenVisible,
     /** Whether the bar is out of the page flow and fixed to the viewport. */
     isPinned,
     /** Pinned but not yet painted, so it must not be shown to anyone. */

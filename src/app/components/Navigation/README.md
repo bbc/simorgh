@@ -26,7 +26,7 @@ import Navigation from './Navigation';
 
 ## Sticky navigation
 
-On supported pages, the sticky variant of the experiment re-pins the navigation to the top of the viewport when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the viewport is too small or short, or when the reader prefers reduced motion.
+On supported pages, the sticky variant of the experiment re-pins the navigation to the top of the viewport when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the reader prefers reduced motion, and outside viewports 300–1007px wide and at least 450px tall (short landscape screens are also excluded). See `STICKY_MEDIA_QUERIES` in `useStickyEligibility.ts`.
 
 ### How it is organised
 
@@ -51,7 +51,7 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 - **A bar holding focus is never made `inert`.** It is retired from fixed positioning in place instead of sliding away.
 - **While visible, the bar's controls stay reachable by Tab** with an explicit `tabindex="0"`, because Safari can skip plain links. Dropdown links are reachable only while the menu is open.
 - **Effect and listener order matter.** The hooks are called in the order eligibility, scroll, phase, accessibility. The capture-phase `keydown` handler must run before the dropdown's own, and the bubble-phase one after controls can `preventDefault()`.
-- **`useLatestRef` timing matters.** It deliberately syncs in a passive effect, so its ref lags the render that produced it. `isOnScreen` relies on that lag, so anything replacing it must preserve the timing.
+- **`useLatestRef` timing matters.** It deliberately syncs in a passive effect, so its ref can hold the previous value until the render that produced the new one has run its effects. `isOnScreen` relies on that, so anything replacing it must preserve the timing.
 
 ### Supporting another page type
 

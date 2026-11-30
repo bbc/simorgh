@@ -820,6 +820,59 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
       });
 
+      describe('when the bar finishes sliding away', () => {
+        const renderBarSlidingAway = () => {
+          enableMotion();
+          const { container } = render(articleNavigation, stickyOptions);
+          const stickyNav = container.querySelector(
+            '[data-e2e="sticky-nav"]',
+          ) as HTMLElement;
+          scrollTo(500);
+          scrollTo(450);
+          const firstParagraph = screen.getByText(
+            'First line of article body text',
+          );
+          jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+            ...firstParagraph.getBoundingClientRect(),
+            top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+          });
+          fireEvent.wheel(window, { deltaY: -100 });
+          scrollTo(400);
+          expect(stickyNav).toHaveStyle({ position: 'fixed' });
+          return stickyNav;
+        };
+
+        // Testing Library's `transitionEnd` helper doesn't set `propertyName`.
+        const endTransition = (element: Element, propertyName: string) =>
+          fireEvent(
+            element,
+            Object.assign(new Event('transitionend', { bubbles: true }), {
+              propertyName,
+            }),
+          );
+
+        it('returns to the normal page layout as soon as its slide ends, without waiting for the fallback timeout', () => {
+          const stickyNav = renderBarSlidingAway();
+
+          endTransition(stickyNav, 'transform');
+
+          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
+          expect(stickyNav.parentElement).not.toHaveStyle({ height: '88px' });
+        });
+
+        it('ignores transitions of other properties and of elements inside the bar', () => {
+          const stickyNav = renderBarSlidingAway();
+
+          endTransition(stickyNav, 'opacity');
+          endTransition(
+            screen.getByRole('button', { name: 'menu', hidden: true }),
+            'transform',
+          );
+
+          expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        });
+      });
+
       it('does not flicker the navigation bar out of sight when it is about to reappear a second time', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
@@ -2068,6 +2121,73 @@ describe('Navigation - Canonical', () => {
         fireEvent.focusIn(screen.getByRole('button', { name: 'menu' }));
 
         expect(scrollBy).not.toHaveBeenCalled();
+      });
+
+      it('does not scroll the page when a newly focused item is already clear of the sticky navigation bar', () => {
+        const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation();
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+
+        const headline = screen.getByText('Article headline');
+        jest.spyOn(headline, 'getBoundingClientRect').mockReturnValue({
+          ...headline.getBoundingClientRect(),
+          top: 120,
+        });
+        fireEvent.focusIn(headline);
+
+        expect(scrollBy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('keeping up with the height of the sticky navigation bar', () => {
+      const setBarHeight = (height: number) => {
+        jest
+          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+          .mockReturnValue({
+            x: 0,
+            y: -288,
+            top: -288,
+            bottom: -200,
+            left: 0,
+            right: 320,
+            width: 320,
+            height,
+            toJSON: () => ({}),
+          });
+      };
+
+      it('re-measures the bar once the window has stopped resizing', () => {
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
+
+        setBarHeight(120);
+        fireEvent.resize(window);
+        act(() => {
+          jest.advanceTimersByTime(149);
+        });
+        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
+
+        act(() => {
+          jest.advanceTimersByTime(21);
+        });
+        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
+      });
+
+      it('re-measures the bar straight away when its own size changes', () => {
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+
+        setBarHeight(120);
+        act(() => {
+          document.dispatchEvent(new Event('triggerMockResizeObserver'));
+          jest.advanceTimersByTime(20);
+        });
+
+        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
       });
     });
 
