@@ -4,12 +4,14 @@ import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
 import { ExperimentProvider } from '#app/contexts/ExperimentContext';
+import { ExperimentName, VariationOf } from './experiments';
 
 type Children = (variation: string | null) => ReactNode;
 
-type Props = {
-  name: string;
-  children: Children;
+type Props<Name extends ExperimentName> = {
+  /** Must be listed in `./experiments`, which also types `variation`. */
+  name: Name;
+  children: (variation: VariationOf<Name> | null) => ReactNode;
 } & (
   | {
       type: ExperimentType.SERVER_SIDE;
@@ -142,20 +144,34 @@ const DeferredExperiment = ({
  * available for client-side experiments.
  *
  * @example
- * <Experiment name="my_flag" type={ExperimentType.SERVER_SIDE}>
+ * <Experiment
+ *   name="newswb_ws_message_banner_cta_glow"
+ *   type={ExperimentType.CLIENT_SIDE}
+ * >
  *   {variation => (variation === 'variant' ? <NewThing /> : <OldThing />)}
  * </Experiment>
  */
-const Experiment = ({ name, type, activate, children }: Props) =>
-  activate === undefined ? (
+const Experiment = <Name extends ExperimentName>({
+  name,
+  type,
+  activate,
+  children,
+}: Props<Name>) => {
+  // Optimizely returns a plain string, so this is where it's narrowed to the
+  // variation keys listed for the experiment.
+  const renderChildren = children as Children;
+
+  return activate === undefined ? (
     <ImmediateExperiment name={name} type={type}>
-      {children}
+      {renderChildren}
     </ImmediateExperiment>
   ) : (
     <DeferredExperiment name={name} activate={activate}>
-      {children}
+      {renderChildren}
     </DeferredExperiment>
   );
+};
 
+export type { ExperimentName, VariationOf } from './experiments';
 export { ExperimentType };
 export default Experiment;

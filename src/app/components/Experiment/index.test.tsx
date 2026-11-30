@@ -6,7 +6,10 @@ import {
 } from '@optimizely/react-sdk';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { ExperimentContext } from '#app/contexts/ExperimentContext';
-import Experiment, { ExperimentType } from '.';
+import Experiment, { ExperimentName, ExperimentType } from '.';
+
+// Not a real experiment, so it's cast to stand in for any registered one.
+const EXPERIMENT_NAME = 'my_experiment' as ExperimentName;
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
@@ -21,7 +24,7 @@ const ContextReader = () => {
 
 const renderExperiment = () =>
   render(
-    <Experiment name="my_experiment" type={ExperimentType.SERVER_SIDE}>
+    <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
       {variation => (
         <>
           <p data-testid="variation">{String(variation)}</p>
@@ -73,11 +76,35 @@ describe('Experiment', () => {
     render(
       // @ts-expect-error server-side variations are chosen at the edge
       <Experiment
-        name="my_experiment"
+        name={EXPERIMENT_NAME}
         type={ExperimentType.SERVER_SIDE}
         activate
       >
         {() => null}
+      </Experiment>,
+    );
+  });
+
+  it('only allows registered experiment names', () => {
+    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+
+    render(
+      // @ts-expect-error not listed in ./experiments
+      <Experiment name="not_an_experiment" type={ExperimentType.SERVER_SIDE}>
+        {() => null}
+      </Experiment>,
+    );
+  });
+
+  it("only allows comparing the experiment's own variations", () => {
+    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+
+    render(
+      <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+        {variation =>
+          // @ts-expect-error not a variation of any registered experiment
+          variation === 'not_a_variation' ? <p>Never</p> : null
+        }
       </Experiment>,
     );
   });
@@ -101,7 +128,7 @@ describe('Experiment', () => {
 
     const DeferredExperiment = ({ activate }: { activate: boolean }) => (
       <Experiment
-        name="my_experiment"
+        name={EXPERIMENT_NAME}
         type={ExperimentType.CLIENT_SIDE}
         activate={activate}
       >

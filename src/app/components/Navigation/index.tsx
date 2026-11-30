@@ -26,6 +26,7 @@ import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAVIGATION_EXPERIMENT,
+  StickyNavigationVariant,
 } from './config';
 import styles from './index.styles';
 
@@ -228,7 +229,7 @@ const navEventTrackingMetadata = { componentName: 'scrollable-navigation' };
 const dropdownNavEventTrackingData = { componentName: 'dropdown-navigation' };
 
 type NavigationContentProps = NavigationContainerProps & {
-  stickyNavExperimentVariant: string | null;
+  stickyNavExperimentVariant: StickyNavigationVariant | null;
 };
 
 const NavigationContent = ({

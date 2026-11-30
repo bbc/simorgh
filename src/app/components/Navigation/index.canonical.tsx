@@ -26,6 +26,7 @@ import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAVIGATION_TREATMENT,
+  StickyNavigationVariant,
 } from './config';
 import useStickyNavigation from './useStickyNavigation';
 import styles from './index.styles';
@@ -64,7 +65,7 @@ type CanonicalNavigationContainerProps = {
   stickyTopScrollableListItems: React.ReactNode;
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
-  stickyNavExperimentVariant: string | null;
+  stickyNavExperimentVariant: StickyNavigationVariant | null;
   blocks?: TopStoryItem[];
 };
 
