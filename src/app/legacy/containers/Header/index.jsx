@@ -13,6 +13,8 @@ import {
 import LiteSiteSummary from '#app/components/LiteSiteSummary';
 import NewNavigationContainer from '#src/app/components/Navigation';
 import LegacyNavigationContainer from '#src/app/legacy/containers/Navigation';
+import AccountHeader from '#app/components/Account/AccountHeader';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import ConsentBanner from '../ConsentBanner';
 import BrandContainer from '../Brand';
@@ -56,7 +58,7 @@ const HeaderContainer = ({
   propsForTopBarOJComponent,
   primaryMediaType,
 }) => {
-  const { isAmp, isApp, pageType, isLite } = use(RequestContext);
+  const { isAmp, isApp, pageType, pathname, isLite } = use(RequestContext);
   const { service, translations, dir, scriptLink, lang, serviceLang } =
     use(ServiceContext);
   const { skipLinkText } = translations;
@@ -79,9 +81,11 @@ const HeaderContainer = ({
     </SkipLink>
   );
 
-  const { pathname } = use(RequestContext);
+  const shouldUseNewNav = SERVICES_WITH_NEW_NAV.includes(service);
 
   const isLanguagesPage = isGlobalLanguageHomepage(pathname);
+
+  const shouldShowNewLogoBanner = shouldUseNewNav || isLanguagesPage;
 
   let shouldRenderScriptSwitch = false;
 
@@ -99,23 +103,29 @@ const HeaderContainer = ({
   }
 
   if (isApp) return null;
-  const headerBrandCss = isLanguagesPage ? null : styles.headerBrand;
+  const headerBrandCss = shouldUseNewNav ? styles.headerBrand : null;
 
-  const NavigationComponent = isLanguagesPage
-    ? LegacyNavigationContainer
-    : NewNavigationContainer;
+  const NavigationComponent = shouldUseNewNav
+    ? NewNavigationContainer
+    : LegacyNavigationContainer;
+
+  const brandBarAccountHeader = shouldShowNewLogoBanner ? null : (
+    <AccountHeader />
+  );
 
   const headerbrandIdentifier = isAmp ? { linkId: 'brandLink' } : { brandRef };
 
   return (
     <header role="banner" lang={serviceLang}>
-      <NewLogoBanner />
+      {shouldShowNewLogoBanner && <NewLogoBanner />}
       <Header
         {...headerbrandIdentifier}
         skipLink={skipLink}
         scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
         css={headerBrandCss}
-      />
+      >
+        {brandBarAccountHeader}
+      </Header>
       {isLite && <LiteSiteSummary />}
       <NavigationComponent
         navItems={navItems}

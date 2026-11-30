@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import SERVICES from '#app/lib/config/services';
 import defaultToggles from '#app/lib/config/toggles';
-import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { homePageSuites } from './suites';
 import {
@@ -85,7 +85,7 @@ const VALID_HREF_REGEX = new RegExp(
 const twoTierNavServices: Record<typeof appEnvFromProcess, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: twoTierNavigationServices,
+  live: SERVICES_WITH_NEW_NAV,
 };
 
 const shouldTestTwoTierNav = (service: string) => {

@@ -16,7 +16,7 @@ import type {
 } from '#app/models/types/optimo';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import defaultToggles from '#app/lib/config/toggles';
-import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import envConfig, {
   type EnvironmentConfigType,
@@ -330,7 +330,7 @@ const shouldTestTwoTierNavigation = (suite: ArticlePageTestSuite) => {
   const servicesByEnv = {
     local: null,
     test: ['arabic', 'tamil'],
-    live: twoTierNavigationServices,
+    live: SERVICES_WITH_NEW_NAV,
   };
 
   return (

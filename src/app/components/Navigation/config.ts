@@ -1,3 +1,5 @@
+import SERVICES from '#app/lib/config/services';
+
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
@@ -36,3 +38,17 @@ export const STICKY_NAV_ARTICLE_START_SELECTOR =
   'main [data-sticky-nav-anchor]';
 
 export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
+
+export const SERVICES_WITH_NEW_NAV = SERVICES.filter(
+  service =>
+    ![
+      'archive',
+      'cymrufyw',
+      'naidheachdan',
+      'news',
+      'newsround',
+      'scotland',
+      'sport',
+      'ws',
+    ].includes(service),
+);

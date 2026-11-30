@@ -4,7 +4,7 @@ import defaultToggles from '#app/lib/config/toggles';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
 import type { Services } from '#app/models/types/global';
-import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import {
   appEnvFromProcess,
@@ -302,7 +302,7 @@ const shouldTestTwoTierNav = (service: string) => {
   if (appEnvFromProcess === 'local') return false;
   if (appEnvFromProcess === 'test')
     return ['arabic', 'tamil'].includes(service);
-  return twoTierNavigationServices.includes(service as Services);
+  return SERVICES_WITH_NEW_NAV.includes(service as Services);
 };
 
 const gotoStoryPage = async (page: Page, path: string) => {

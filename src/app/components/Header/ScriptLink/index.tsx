@@ -1,12 +1,12 @@
 import { use } from 'react';
 import useToggle from '#hooks/useToggle';
 import { RequestContext } from '#app/contexts/RequestContext';
-import { isGlobalLanguageHomepage } from '#app/legacy/containers/Header/NewLogoBanner';
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { SERVICES_WITH_NEW_NAV } from '../../Navigation/config';
 import styles from './index.styles';
 
 const ScriptLink = () => {
-  const { scriptLink } = use(ServiceContext);
+  const { scriptLink, service } = use(ServiceContext);
   const { pathname, variant: currentVariant } = use(RequestContext);
   const { enabled: scriptLinkEnabled } = useToggle('scriptLink');
 
@@ -15,8 +15,6 @@ const ScriptLink = () => {
   if (!pathname) return null;
   if (!scriptLinkEnabled) return null;
   if (!alternateVariant) return null;
-
-  const isLanguagesPage = isGlobalLanguageHomepage(pathname);
 
   const pathPartsWithoutExtension = pathname
     .replace(/\.[^/.]+$/, '') // remove any extensions, we don't want to link to AMP pages directly
@@ -29,7 +27,7 @@ const ScriptLink = () => {
 
   pathPartsWithoutExtension[currentVariantIndex] = alternateVariant;
   const pathToVariant = pathPartsWithoutExtension.join('/');
-  const useNewNavigationStyles = !isLanguagesPage;
+  const useNewNavigationStyles = SERVICES_WITH_NEW_NAV.includes(service);
   const linkStyles = useNewNavigationStyles ? styles.newNavLink : styles.link;
   const containerStyles = useNewNavigationStyles
     ? styles.newNavContainer

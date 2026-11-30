@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle, camelcase */
 import { test, expect, type Page } from '@playwright/test';
 import defaultToggles from '#app/lib/config/toggles';
-import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { onDemandAudioSuites } from './suites';
 import {
@@ -70,7 +70,7 @@ const getServiceConfig = (service: string) =>
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: twoTierNavigationServices,
+  live: SERVICES_WITH_NEW_NAV,
 };
 
 const shouldTestTwoTierNav = (service: string) => {
