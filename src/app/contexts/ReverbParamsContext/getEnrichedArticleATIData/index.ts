@@ -30,8 +30,7 @@ export default ({ pageMetadata, serviceContext }) => {
   const enrichedData = {
     ...atiData,
     ...(isCPS && { pageTitle: `${atiData.pageTitle} - ${brandName}` }),
-    // Tags the page view only. Component trackers are attributed to an
-    // experiment by rendering them inside <Experiment>.
+    // Page view only; component trackers use <Experiment>.
     ...(isTestPageViewsVariant && {
       experimentName: testPageViewsExperimentName,
       experimentVariant: testPageViewsVariant,

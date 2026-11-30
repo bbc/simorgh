@@ -95,8 +95,7 @@ describe('Experiment', () => {
   });
 
   it('only allows registered experiment names', () => {
-    // Created but not rendered: an unregistered experiment has no type to
-    // decide it with, so this is only checked by TypeScript.
+    // Not rendered: an unregistered name has no type to decide it with.
     const element = (
       // @ts-expect-error not listed in ./experiments
       <Experiment name="not_an_experiment">{() => null}</Experiment>

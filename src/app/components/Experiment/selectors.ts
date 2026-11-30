@@ -1,5 +1,4 @@
-// Imported by the Next.js server and the client bundle, so keep this file
-// free of React and Node imports.
+// Shared by the Next.js server and the client bundle: no React or Node imports.
 import type { PageTypes, Services } from '#app/models/types/global';
 import { EXPERIMENTS, ExperimentName } from './experiments';
 

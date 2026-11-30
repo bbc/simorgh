@@ -1,6 +1,5 @@
 /* eslint-disable camelcase -- keys are Optimizely experiment IDs */
-// Imported by the Next.js server and the client bundle, so keep this file
-// free of React and Node imports.
+// Shared by the Next.js server and the client bundle: no React or Node imports.
 import type { PageTypes, Services } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
@@ -10,37 +9,23 @@ import {
 } from '#app/routes/utils/pageTypes';
 
 type ExperimentConfig = {
-  /** Variation keys in Optimizely. Types `<Experiment>`'s `variation`. */
+  /** Optimizely variation keys. */
   variations: readonly string[];
-  /**
-   * Page types where `OptimizelyPageMetrics` tracks page completes and
-   * scroll depth for users activated in the experiment.
-   */
+  /** Page types where `OptimizelyPageMetrics` tracks activated users. */
   pageMetrics?: readonly PageTypes[];
 } & (
+  | { type: 'client' }
   | {
-      /** Bucketed in the browser by the Optimizely SDK. */
-      type: 'client';
-    }
-  | {
-      /** Bucketed at the edge, which sends the variation in an `mvt-*` header. */
       type: 'server';
-      /**
-       * Services and page types to forward the experiment's `mvt-*` header
-       * for. Elsewhere the header is ignored, so users are never bucketed.
-       */
+      /** Where to forward the `mvt-*` header; elsewhere it's ignored. */
       services: readonly Services[];
       pageTypes: readonly PageTypes[];
     }
 );
 
 /**
- * Every Optimizely experiment the app decides. `<Experiment name>` only
- * accepts names listed here, and its `variation` is typed from the matching
- * `variations`.
- *
- * Keep entries in alphabetical order. When an experiment is torn down, delete
- * its entry: TypeScript then flags every `<Experiment>` still using it.
+ * Every Optimizely experiment the app decides. Keep alphabetical, and delete
+ * an entry when its experiment ends.
  */
 export const EXPERIMENTS = {
   newswb_ws_contextual_live_promo: {

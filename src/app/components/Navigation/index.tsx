@@ -249,8 +249,7 @@ const NavigationContent = ({
   const { currentPage, navMenuText } = translations;
   const { blocks = [] } = propsForTopBarOJComponent || {};
 
-  // Clicks on any navigation count towards the sticky navigation experiment's
-  // single Optimizely click metric.
+  // All navigation clicks count towards the sticky nav click metric.
   const stickyNavExperimentTrackingMetadata = {
     optimizelyComponentName: NAVIGATION_TRACKING_COMPONENT,
   };

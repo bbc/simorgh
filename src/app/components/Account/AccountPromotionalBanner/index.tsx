@@ -60,7 +60,6 @@ const AccountPromotionalBanner = ({
     };
   }, [isEligible, accountPromoBannerTranslations, isDismissed]);
 
-  // Experiment attribution comes from the surrounding <Experiment>, if any.
   const viewTracker = useViewTracker({
     componentName: 'account-promotional-banner',
   });

@@ -164,8 +164,7 @@ const PWAPromotionalBanner = () => {
 
   const isEligible = !isLite && !isAmp && !isPWA && isAndroid;
 
-  // Decided before the eligibility check, so every visitor reaching this
-  // component is bucketed, as before.
+  // Decided before the eligibility check, so all visitors are bucketed.
   return (
     <Experiment name="newswb_ws_pwa_promo_prompt">
       {variation => {
