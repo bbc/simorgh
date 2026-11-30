@@ -1,8 +1,12 @@
-import { Services } from '#app/models/types/global';
+import { PageTypes, Services } from '#app/models/types/global';
+import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
+
+// Supported page types must also provide a sticky navigation anchor
+export const STICKY_NAV_PAGE_TYPES: readonly PageTypes[] = [ARTICLE_PAGE];
 
 // The two-tier bar is roughly 88px tall. Requiring at least this much
 // viewport height keeps it under about a fifth of the screen, and has the
@@ -34,9 +38,16 @@ export const FOCUSABLE_ITEMS_SELECTOR = 'a[href], button:not([disabled])';
 // though they are neither a link nor a button.
 export const STICKY_NAV_TAB_STOP_SELECTOR = `${FOCUSABLE_ITEMS_SELECTOR}, [data-e2e^="scrollable-nav"]`;
 
+// Where the bar may start appearing: the first element a page marks with
+// `data-sticky-nav-anchor` inside `main`. Without one the bar never pins.
+// Only article body paragraphs set it today.
 export const STICKY_NAV_ARTICLE_START_SELECTOR =
   'main [data-sticky-nav-anchor]';
 
+// Only used to decide when to activate the experiment, which happens once the
+// reader scrolls past the first figure image. It isn't scoped to articles, so
+// any other supported page type with a figure in `main` would activate there
+// rather than at the anchor.
 export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
 
 const SERVICES_WITH_NEW_NAV: Services[] = [

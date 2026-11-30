@@ -23,3 +23,39 @@ import Navigation from './Navigation';
   propsForTopBarOJComponent={propsForTopBarOJComponent}
 />
 ```
+
+## Sticky navigation
+
+On supported pages, the sticky variant of the experiment re-pins the navigation to the top of the viewport when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the viewport is too small or short, or when the reader prefers reduced motion.
+
+### How it is organised
+
+| File                        | Responsibility                                                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`                 | Activates the experiment once the reader scrolls past the first figure image (or the anchor).                                                |
+| `index.canonical.tsx`       | Renders the standard and sticky navigation and wires up `useStickyNavigation`.                                                               |
+| `useStickyNavigation.ts`    | Scroll listeners, measurements and the animation phase (`idle`, `painting`, `offScreen`, `onScreen`). Composes the hooks below.              |
+| `stickyScrollDecision.ts`   | Pure rules for whether the bar is pinned and visible, plus the scroll-cause state that separates focus-driven scrolls from the reader's own. |
+| `stickyScrollInput.ts`      | Pure predicates that decide whether a key, wheel or touch gesture counts as the reader deliberately scrolling.                               |
+| `useStickyEligibility.ts`   | Whether the viewport qualifies (media queries); closes the dropdown if it stops qualifying.                                                  |
+| `useStickyAccessibility.ts` | Scroll padding, keeping focused content clear of the bar, and the bar's tab stops.                                                           |
+
+### The anchor
+
+The bar only starts appearing at the first element marked with `data-sticky-nav-anchor` inside `main` (`STICKY_NAV_ARTICLE_START_SELECTOR`). Without one it never pins. Article body paragraphs set it through `isArticleBody`.
+
+### Invariants to preserve
+
+- **The focus-navigation latch has no timer.** VoiceOver can scroll long after the last focus event, so only deliberate input releases it. Missing an input leaves the bar hidden; a timer could sweep it away from someone using it.
+- **Keep both visibility records.** `previous.isVisible` is the last decision and `isOnScreen` is whether the bar is physically still there. The gap between them lets a late focus report rescue a bar that was just told to hide (Safari).
+- **A bar holding focus is never made `inert`.** It is retired from fixed positioning in place instead of sliding away.
+- **While pinned, the bar's controls stay reachable by Tab** with an explicit `tabindex="0"`, because Safari can skip plain links. Dropdown links are reachable only while the menu is open.
+- **Effect and listener order matter.** The hooks are called in the order eligibility, scroll, phase, accessibility. The capture-phase `keydown` handler must run before the dropdown's own, and the bubble-phase one after controls can `preventDefault()`. `useLatestRef` updates in a passive effect on purpose, so don't swap it for `useEffectEvent`.
+
+### Supporting another page type
+
+1. Mark the start of the page's body with `data-sticky-nav-anchor`, inside `main`.
+2. Add the page type to `STICKY_NAV_PAGE_TYPES`. It gates both the experiment activation and the hook.
+3. Check when the experiment activates. `STICKY_NAV_ARTICLE_IMAGE_SELECTOR` isn't scoped to articles, so a page with a figure image in `main` activates there rather than at the anchor.
+4. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
+5. Add the page type to the tests in `index.canonical.test.tsx`, which currently use article pages and assert non-supported pages never show the bar.

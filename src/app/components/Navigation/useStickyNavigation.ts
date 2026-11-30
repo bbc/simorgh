@@ -7,9 +7,9 @@ import {
   type TransitionEvent,
 } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
+  STICKY_NAV_PAGE_TYPES,
   STICKY_TRANSITION_DURATION_MS,
 } from './config';
 import useLatestRef from './useLatestRef';
@@ -83,7 +83,7 @@ const useStickyNavigation = ({
   // None of these can change without a new page load, so the viewport
   // listeners are only ever attached on pages that could use them.
   const isSupported =
-    isExperimentEnabled && pageType === ARTICLE_PAGE && !isLite;
+    isExperimentEnabled && STICKY_NAV_PAGE_TYPES.includes(pageType) && !isLite;
 
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);
