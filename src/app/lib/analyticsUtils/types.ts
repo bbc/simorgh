@@ -13,17 +13,11 @@ import {
 
 export type ATIEventType = typeof VIEW_EVENT | typeof CLICK_EVENT;
 
-/**
- * Everything a tracker knows about an event, including the experiment it is
- * attributed to (read from the nearest <Experiment>).
- */
+/** Includes the experiment from the nearest <Experiment>. */
 export type ExtractedTrackingProps = EventTrackingMetadata &
   ATIEventTrackingProps;
 
-/**
- * What components pass to tracking hooks. Experiment details are deliberately
- * excluded: wrap the component in <Experiment> instead.
- */
+/** Experiment details come from <Experiment>, not from props. */
 export type EventTrackingData = Omit<
   ExtractedTrackingProps,
   'experimentName' | 'experimentVariant'

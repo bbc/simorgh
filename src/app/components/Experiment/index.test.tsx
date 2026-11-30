@@ -8,7 +8,7 @@ import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import Experiment, { ExperimentName, ExperimentType } from '.';
 
-// Not a real experiment, so it's cast to stand in for any registered one.
+// Cast so the tests don't depend on a real experiment.
 const EXPERIMENT_NAME = 'my_experiment' as ExperimentName;
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

@@ -12,8 +12,7 @@ export default ({
   const eventTrackingContext =
     eventTrackingContextFromHook || use(EventTrackingContext);
 
-  // Callers outside render (e.g. inside a callback) can't call use(), so they
-  // pass the contexts in. Those callers must pass the experiment context too.
+  // Callers outside render can't use(), so they pass both contexts in.
   let experimentContext = experimentContextFromHook ?? null;
   if (
     experimentContextFromHook === undefined &&

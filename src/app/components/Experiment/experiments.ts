@@ -1,11 +1,7 @@
 /* eslint-disable camelcase -- keys are Optimizely experiment IDs */
 /**
- * Every experiment rendered with `<Experiment>`, mapped to its variation keys
- * in Optimizely. `<Experiment name>` only accepts names listed here, and its
- * `variation` is typed from the matching keys.
- *
- * Keep entries in alphabetical order. When an experiment is torn down, delete
- * its entry: TypeScript then flags every `<Experiment>` still using it.
+ * Experiment names and their Optimizely variation keys. Keep alphabetical, and
+ * delete an entry when its experiment ends.
  */
 export type Experiments = {
   newswb_ws_hindi_editorial_picks_follow_promo: 'control' | 'variant';

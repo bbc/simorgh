@@ -19,13 +19,7 @@ type Props<Name extends ExperimentName> = {
     }
   | {
       type: ExperimentType.CLIENT_SIDE;
-      /**
-       * Defer the decision until this becomes true, e.g. on scroll. Children
-       * render unbucketed until then. Omit it to decide immediately.
-       *
-       * Client-side experiments only: server-side variations are chosen at
-       * the edge before the page is rendered.
-       */
+      /** Defers the decision until true, without remounting children. */
       activate?: boolean;
     }
 );
@@ -51,10 +45,7 @@ const ImmediateExperiment = ({
   );
 };
 
-// One decision per experiment name for each Optimizely client, shared by
-// every deferred <Experiment> on the page. decide() records an impression
-// each time it's called, so re-deciding (a second wrapper with the same name,
-// or activate toggling off and on) would record duplicates.
+// decide() records an impression on every call, so share one decision per name.
 const deferredDecisions = new WeakMap<
   ReactSDKClient,
   Map<string, Promise<string | null>>
@@ -96,8 +87,7 @@ const DeferredExperiment = ({
   const { optimizely } = use(OptimizelyContext);
   const [variation, setVariation] = useState<string | null>(null);
 
-  // Decided with the SDK client directly, so the decision (and the
-  // impression Optimizely records for it) happens only once activated.
+  // Decide only once activated, so no impression is recorded before then.
   useEffect(() => {
     if (!activate || !optimizely) return undefined;
 
@@ -125,31 +115,8 @@ const DeferredExperiment = ({
 };
 
 /**
- * Decides an Optimizely experiment and renders `children` with the variation.
- *
- * This is the only way to attribute tracking to an experiment. Trackers
- * rendered inside it are attributed automatically:
- * - view, click, swipe and custom event trackers are tagged with the
- *   experiment in Reverb/Resonance
- * - view, click and swipe trackers also send `<componentName>-views` /
- *   `<componentName>-clicks` to Optimizely. Custom event trackers don't, so
- *   they can't be used as Optimizely metrics.
- *
- * Trackers outside it are never attributed.
- *
- * Mounting it activates the experiment for the user, so only render it once
- * the user is eligible. If eligibility only becomes known after the component
- * is on screen (for example, once the user scrolls), use `activate` instead:
- * it defers activation without remounting the children. This is only
- * available for client-side experiments.
- *
- * @example
- * <Experiment
- *   name="newswb_ws_message_banner_cta_glow"
- *   type={ExperimentType.CLIENT_SIDE}
- * >
- *   {variation => (variation === 'variant' ? <NewThing /> : <OldThing />)}
- * </Experiment>
+ * Decides an Optimizely experiment and attributes trackers rendered inside it.
+ * Only mount it once the user is eligible, or use `activate`. See README.mdx.
  */
 const Experiment = <Name extends ExperimentName>({
   name,
@@ -157,8 +124,7 @@ const Experiment = <Name extends ExperimentName>({
   activate,
   children,
 }: Props<Name>) => {
-  // Optimizely returns a plain string, so this is where it's narrowed to the
-  // variation keys listed for the experiment.
+  // Optimizely returns a string; narrow it to the registered variations.
   const renderChildren = children as Children;
 
   return activate === undefined ? (

@@ -3,9 +3,7 @@ import useCustomEventTracker from '../useCustomEventTracker';
 
 /**
  * A hook to track PWA installation events using Reverb Analytics.
- *
- * Render it inside the PWA promotional banner <Experiment> to attribute the
- * install to that experiment.
+ * Render inside the PWA banner <Experiment> to attribute installs to it.
  */
 const usePWAInstallTracker = () => {
   const trackEvent = useCustomEventTracker({ eventName: 'pwa-installed' });
