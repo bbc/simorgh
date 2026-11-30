@@ -2,7 +2,7 @@
 import type { PageTypes, Services } from '#app/models/types/global';
 import { EXPERIMENTS, ExperimentConfig, ExperimentName } from './experiments';
 
-// Widened so any header name can be looked up.
+// EXPERIMENTS typed loosely, so it can be indexed by any string, e.g. an mvt-* header name.
 const registry: Partial<Record<string, ExperimentConfig>> = EXPERIMENTS;
 
 /** Whether to forward the `mvt-*` header for an experiment on this page. */
