@@ -14,6 +14,19 @@ Mounting it activates the experiment for the user, so only render it once the us
 
 ## Usage
 
+### Register the experiment
+
+Add the experiment to [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts) with its variation keys from Optimizely:
+
+```ts
+export type Experiments = {
+  // ...
+  newswb_ws_promo_test: 'control' | 'variant';
+};
+```
+
+`name` then only accepts registered experiments, and `variation` is typed from that experiment's keys, so a misspelt name or variation won't compile. To pass the variation down, type props with `VariationOf<'newswb_ws_promo_test'> | null`. When the experiment ends, delete its entry, and TypeScript flags any code still using it.
+
 ### Render a different component for a single variation
 
 ```tsx
