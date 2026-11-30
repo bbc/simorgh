@@ -1,7 +1,6 @@
 import { use, useState, type CSSProperties } from 'react';
 import NextImage, { getImageProps } from 'next/image';
 import { RequestContext } from '#app/contexts/RequestContext';
-import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { ichefLoader, isImageAdapterSource } from './ichefLoader';
 import styles from './index.module.scss';
 
@@ -18,8 +17,6 @@ export type ImageAdapterProps = {
   placeholder?: 'light' | 'dark' | 'none';
   className?: string;
 };
-
-type WrapperStyle = CSSProperties & { '--image-adapter-placeholder': string };
 
 const toPercentage = (value: number) => `${Math.round(value * 10000) / 100}%`;
 
@@ -53,9 +50,8 @@ const ImageAdapter = ({
     .join(' ');
 
   // Padding-based ratio matches the existing Image component for browsers without CSS aspect-ratio.
-  const wrapperStyle: WrapperStyle = {
+  const wrapperStyle: CSSProperties = {
     paddingBottom: toPercentage(height / width),
-    '--image-adapter-placeholder': `url(${BASE64_PLACEHOLDER_IMAGE})`,
   };
 
   if (!hasValidSrc) {

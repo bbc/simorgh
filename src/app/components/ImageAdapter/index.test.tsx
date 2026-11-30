@@ -1,4 +1,7 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { fireEvent, waitFor } from '@testing-library/react';
+import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { render } from '../react-testing-library-with-providers';
 import ImageAdapter, { type ImageAdapterProps } from '.';
 
@@ -148,6 +151,17 @@ describe('ImageAdapter', () => {
       expect(container.firstElementChild).toHaveClass('placeholder');
     },
   );
+
+  it('keeps the placeholder image in the stylesheet, not inline', () => {
+    const { container } = renderAdapter();
+    const stylesheet = readFileSync(
+      join(__dirname, 'index.module.scss'),
+      'utf8',
+    );
+
+    expect(stylesheet).toContain(`url('${BASE64_PLACEHOLDER_IMAGE}')`);
+    expect(container.innerHTML).not.toContain('data:image');
+  });
 
   it('applies the consumer class name', () => {
     const { container } = renderAdapter({ className: 'consumer' });
