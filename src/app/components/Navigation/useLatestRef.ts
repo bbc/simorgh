@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Keeps a ref updated with the latest value so long-lived event
- * listeners can access it without needing to resubscribe.
+ * Gives long-lived listeners the latest value without resubscribing. The ref
+ * is synced in a passive effect, so it lags the render that produced it.
  */
 const useLatestRef = <T>(value: T) => {
   const ref = useRef(value);

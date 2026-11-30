@@ -17,16 +17,16 @@ export const DELIBERATE_SCROLL_WINDOW_MS = 400;
 // like the reader scrolling, but must not show, hide or unpin the bar.
 // Three pieces of state tell the two apart:
 //
-// - Latch: set by a focus move, released only by deliberate input. Scroll
+// - Latch: set by a focus move and released only by deliberate input. Scroll
 //   direction is ignored while it is set. It has no timer because VoiceOver
 //   can scroll long after the last focus event; a missed input then leaves
 //   the bar hidden rather than sweeping it away from someone using it.
 // - Settle window: holds a pinned bar after a focus move so a late focus
-//   report isn't too late. The caller rechecks when it ends, since no
-//   scroll event may follow.
+//   report isn't too late. Rechecked when it ends, as no scroll event may
+//   follow.
 // - Deliberate window: renewed while the page keeps moving, so momentum
-//   stays deliberate. Separates the reader's scroll from an unexplained one
-//   that would unpin the bar.
+//   stays deliberate. Tells the reader's scroll from an unexplained one that
+//   would unpin the bar.
 // ---------------------------------------------------------------------
 
 export type ScrollCauses = {
@@ -70,7 +70,10 @@ export type ScrollFrameCauses = {
   isDeliberateScroll: boolean;
 };
 
-/** Reads the causes for one frame, renewing the deliberate window if it is still moving the page. */
+/**
+ * Reads the causes for one frame, renewing the deliberate window if it is
+ * still moving the page.
+ */
 export const observeScrollFrame = (
   causes: ScrollCauses,
   now: number,
@@ -110,15 +113,15 @@ export type ScrollFrame = {
   scrollY: number;
   previousScrollY: number;
   hasScrolled: boolean;
-  /** Top of the article start, or null if the page has none. */
+  /** Top of the sticky navigation anchor, or null if the page has none. */
   anchorTop: number | null;
   causes: ScrollFrameCauses;
   isFocusInNav: boolean;
   isMenuOpen: boolean;
   /**
-   * Whether the bar is physically on screen. Unlike `previous.isVisible`,
-   * which is the last decision, this lags it: a bar just told to hide is
-   * still on screen until React commits, so late-arriving focus can rescue it.
+   * The bar's rendered phase is `onScreen`, not a measured position. Unlike
+   * `previous.isVisible`, the last decision, it lags: a bar just told to hide
+   * stays `onScreen` until React commits, so late-arriving focus can rescue it.
    */
   isOnScreen: boolean;
 };
@@ -129,7 +132,7 @@ export type ScrollDecision =
       kind: 'apply';
       bar: BarState;
       unpinned: boolean;
-      /** The original navigation was left open; close it before the bar's own appears. */
+      /** The standard navigation was left open; close it before the bar appears. */
       appearedWithMenuOpen: boolean;
       hidden: boolean;
     };

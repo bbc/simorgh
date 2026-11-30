@@ -31,9 +31,10 @@ const useStickyAccessibility = ({
     };
   }, [isVisible, height]);
 
-  // scrollPaddingTop doesn't protect already-visible elements that receive
-  // focus behind the sticky bar. Scroll them into view manually.
-  // The resulting scroll event arrives after the focusin handlers.
+  // scrollPaddingTop only helps elements that scroll into view. One already
+  // on screen can sit behind the bar when focused, so scroll it clear. The
+  // scroll event arrives after every `focusin` handler, so their order doesn't
+  // matter.
   useEffect(() => {
     if (!isVisible) return undefined;
 

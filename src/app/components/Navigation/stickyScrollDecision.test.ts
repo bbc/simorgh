@@ -176,7 +176,7 @@ describe('decideScrollFrame', () => {
 
     it.each([
       ['focus is outside the bar', { isFocusInNav: false, isOnScreen: true }],
-      ['the bar is not on screen', { isFocusInNav: true, isOnScreen: false }],
+      ['it is not on screen', { isFocusInNav: true, isOnScreen: false }],
     ])('does not hold the bar when %s', (_, overrides) => {
       const frame = frameOf({
         scrollY: 1000,
@@ -217,7 +217,7 @@ describe('decideScrollFrame', () => {
     });
 
     // The scroll handler has just decided to hide the bar, but React hasn't
-    // committed that yet, so it is still on screen when focus arrives.
+    // committed that yet, so its phase is still `onScreen` when focus arrives.
     describe('rescuing a bar that was just told to hide', () => {
       const settling = { ...quietCauses, isFocusSettling: true };
       const frame = (isOnScreen: boolean) =>

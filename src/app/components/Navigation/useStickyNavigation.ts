@@ -88,8 +88,11 @@ const useStickyNavigation = ({
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);
   const [phase, setPhase] = useState<StickyPhase>('idle');
+  // Whether the rendered phase is `onScreen`, not a measured position. It is
+  // synced in a passive effect, so it lags `phase` by a commit: a bar just
+  // told to hide still reads as on screen, which lets late focus rescue it.
   // Declared before the effects that read it, so it is current when they run.
-  const isVisibleRef = useLatestRef(phase === 'onScreen');
+  const isOnScreenRef = useLatestRef(phase === 'onScreen');
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
 
   const navSlotRef = useRef<HTMLDivElement>(null);
@@ -175,7 +178,7 @@ const useStickyNavigation = ({
           causes: observed.frame,
           isFocusInNav: navRef.current.contains(document.activeElement),
           isMenuOpen: isOpenRef.current,
-          isOnScreen: isVisibleRef.current,
+          isOnScreen: isOnScreenRef.current,
         },
         tracking.bar,
       );
@@ -204,9 +207,8 @@ const useStickyNavigation = ({
 
       if (unpinned) closeMenuRef.current();
 
-      // The original and sticky navigation share the same menu state, so a
-      // menu left open on the original must close before the sticky copy
-      // appears, or its dropdown would open without being asked.
+      // The standard and sticky navigation share menu state, so a menu left
+      // open on the standard one must close before the bar appears.
       if (appearedWithMenuOpen) closeMenuRef.current();
 
       // Reset in the same tick that hides the bar, not from an effect after
@@ -285,11 +287,13 @@ const useStickyNavigation = ({
       if (isBackwardTab) releaseFocusNavigation();
       else latchFocusNavigation();
     };
+
     const handleScrollKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !isPageScrollKey(event)) return;
       if (targetHandlesKey(event.target, event.key)) return;
       releaseFocusNavigation();
     };
+
     const handleFocusIn = () => {
       if (!isBackwardTab || navRef.current?.contains(document.activeElement)) {
         latchFocusNavigation();
@@ -297,13 +301,16 @@ const useStickyNavigation = ({
       isBackwardTab = false;
       scheduleUpdate();
     };
+
     let touchStart: { x: number; y: number } | undefined;
     const handleTouchStart = ({ touches }: TouchEvent) => {
       const [touch] = touches;
       touchStart = touch ? { x: touch.clientX, y: touch.clientY } : undefined;
     };
+
     const isInsideNavigation = (target: EventTarget | null) =>
       target instanceof Node && Boolean(navRef.current?.contains(target));
+
     // A deliberate gesture must still scroll normally right after focusing a
     // control, such as clicking the menu button. Browsers dispatch the press
     // before the focus it causes, so the focus latches again afterwards.
@@ -311,6 +318,7 @@ const useStickyNavigation = ({
       isBackwardTab = false;
       releaseFocusNavigation();
     };
+
     const handleWheel = (event: WheelEvent) => {
       if (
         event.defaultPrevented ||
@@ -320,10 +328,12 @@ const useStickyNavigation = ({
       }
       releaseForGesture();
     };
+
     const handlePointerDown = (event: PointerEvent) => {
       if (event.defaultPrevented || isInsideNavigation(event.target)) return;
       releaseForGesture();
     };
+
     const handleTouchMove = (event: TouchEvent) => {
       if (event.defaultPrevented) return;
       const [touch] = event.touches;
@@ -344,6 +354,7 @@ const useStickyNavigation = ({
     if (navRef.current) navObserver.observe(navRef.current);
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
+
     // Capture phase, so it runs before the dropdown's key handler, which can
     // move focus; the resulting `focusin` needs `isBackwardTab` already set.
     window.addEventListener('keydown', handleKeyDown, true);
@@ -351,6 +362,7 @@ const useStickyNavigation = ({
     // as Space on a button) before it releases the latch.
     window.addEventListener('keydown', handleScrollKeyDown);
     document.addEventListener('focusin', handleFocusIn);
+
     window.addEventListener('wheel', handleWheel, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, {
       passive: true,
@@ -377,7 +389,7 @@ const useStickyNavigation = ({
         window.cancelAnimationFrame(pending.animationFrame);
       }
     };
-  }, [isEnabled, isOpenRef, closeMenuRef, isVisibleRef]);
+  }, [isEnabled, isOpenRef, closeMenuRef, isOnScreenRef]);
 
   // ---------------------------------------------------------------------
   // Animation: moving the bar between the page flow and the pinned position.
@@ -394,10 +406,11 @@ const useStickyNavigation = ({
       // bar holding focus is retired in place instead.
       if (navRef.current?.contains(document.activeElement)) {
         // The unpin can land just before the browser reports focus arriving
-        // (the Safari case in update()). Wait while focus settles: the focus
-        // event rechecks, and pinning again cancels this timer.
+        // (the Safari defer in stickyScrollDecision.ts). Wait while focus
+        // settles: the focus event rechecks, and pinning again cancels this
+        // timer.
         if (
-          isVisibleRef.current &&
+          isOnScreenRef.current &&
           isFocusSettling(scrollCausesRef.current, Date.now())
         ) {
           const timeout = window.setTimeout(
@@ -409,14 +422,10 @@ const useStickyNavigation = ({
         setPhase('idle');
         return undefined;
       }
-      // Start sliding away. Dropping back out of fixed positioning has to
-      // wait for that slide to finish, which is signalled by whichever of
-      // these two arrives first:
-      //   - onTransitionEnd below, which is the normal case; and
-      //   - this timeout, covering the cases where no transition event ever
-      //     arrives at all, such as the bar never having been painted on
-      //     screen, or the tab sitting in the background.
-      // Both settle on the same 'idle' phase, so whichever wins is harmless.
+      // Slide away, then drop out of fixed positioning. Whichever comes first
+      // retires the bar: `onTransitionEnd` (the normal case), or this timeout
+      // for when no transition event ever arrives, such as a bar that was
+      // never painted or a tab in the background. Both settle on `idle`.
       setPhase(previous => (previous === 'onScreen' ? 'offScreen' : previous));
       const timeout = window.setTimeout(
         () => setPhase('idle'),
@@ -430,9 +439,8 @@ const useStickyNavigation = ({
       return undefined;
     }
 
-    // Coming from the normal page flow the bar needs a frame to paint in its
-    // starting position before it can animate; a bar that is already pinned
-    // has done that already and goes straight to sliding in.
+    // From `idle` the bar needs a frame to paint in its starting position
+    // before it can slide in; a bar that is already pinned slides straight in.
     setPhase(previous => (previous === 'idle' ? 'painting' : previous));
     const frames = { paint: 0, slideIn: 0 };
     frames.paint = window.requestAnimationFrame(() => {
@@ -444,7 +452,7 @@ const useStickyNavigation = ({
       window.cancelAnimationFrame(frames.paint);
       window.cancelAnimationFrame(frames.slideIn);
     };
-  }, [isEnabled, shouldBePinned, shouldBeVisible, isVisibleRef]);
+  }, [isEnabled, shouldBePinned, shouldBeVisible, isOnScreenRef]);
 
   const isVisible = phase === 'onScreen';
   const isPinned = phase !== 'idle';

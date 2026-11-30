@@ -3,8 +3,7 @@ import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import { STICKY_MIN_VIEWPORT_HEIGHT } from './config';
 import useLatestRef from './useLatestRef';
 
-// All media queries must produce their required result
-// before sticky navigation is eligible.
+// The viewport qualifies only when every query gives its required result.
 const STICKY_MEDIA_QUERIES = [
   { query: '(min-width: 300px)', qualifiesWhen: 'matches' },
   { query: '(max-width: 1007px)', qualifiesWhen: 'matches' },

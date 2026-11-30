@@ -1242,13 +1242,11 @@ describe('Navigation - Canonical', () => {
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
       });
 
-      // The scroll handler can decide to unpin the bar a moment before the
-      // browser reports focus arriving on one of its controls. By the time
-      // the animation effect runs the bar already holds focus, so it must
-      // neither slide away (which would make it inert and drop that focus)
-      // nor be retired from fixed positioning, and the next focus-driven
-      // check must be able to pin it again.
-      it('keeps a bar that gains focus just after being told to unpin in place, and pins it again', () => {
+      // The scroll handler can unpin the bar just before the browser reports
+      // focus arriving on one of its controls. Sliding away would make the
+      // bar inert and drop that focus, so it must stay in place, and the next
+      // focus-driven check must be able to pin it again.
+      it('keeps a bar in place, then pins it again, when focus arrives just after it is told to unpin', () => {
         const { container } = render(articleNavigation, stickyOptions);
         scrollTo(500);
         scrollTo(450);

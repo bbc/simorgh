@@ -47,10 +47,11 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 ### Invariants to preserve
 
 - **The focus-navigation latch has no timer.** VoiceOver can scroll long after the last focus event, so only deliberate input releases it. Missing an input leaves the bar hidden; a timer could sweep it away from someone using it.
-- **Keep both visibility records.** `previous.isVisible` is the last decision and `isOnScreen` is whether the bar is physically still there. The gap between them lets a late focus report rescue a bar that was just told to hide (Safari).
+- **Keep both visibility records.** `previous.isVisible` is the last decision, and `isOnScreen` is the bar's current rendered animation phase (`onScreen`), not a measured position. The gap between them lets a late focus report rescue a bar that was just told to hide (Safari).
 - **A bar holding focus is never made `inert`.** It is retired from fixed positioning in place instead of sliding away.
-- **While pinned, the bar's controls stay reachable by Tab** with an explicit `tabindex="0"`, because Safari can skip plain links. Dropdown links are reachable only while the menu is open.
-- **Effect and listener order matter.** The hooks are called in the order eligibility, scroll, phase, accessibility. The capture-phase `keydown` handler must run before the dropdown's own, and the bubble-phase one after controls can `preventDefault()`. `useLatestRef` updates in a passive effect on purpose, so don't swap it for `useEffectEvent`.
+- **While visible, the bar's controls stay reachable by Tab** with an explicit `tabindex="0"`, because Safari can skip plain links. Dropdown links are reachable only while the menu is open.
+- **Effect and listener order matter.** The hooks are called in the order eligibility, scroll, phase, accessibility. The capture-phase `keydown` handler must run before the dropdown's own, and the bubble-phase one after controls can `preventDefault()`.
+- **`useLatestRef` timing matters.** It deliberately syncs in a passive effect, so its ref lags the render that produced it. `isOnScreen` relies on that lag, so anything replacing it must preserve the timing.
 
 ### Supporting another page type
 
@@ -58,4 +59,4 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 2. Add the page type to `STICKY_NAV_PAGE_TYPES`. It gates both the experiment activation and the hook.
 3. Check when the experiment activates. `STICKY_NAV_ARTICLE_IMAGE_SELECTOR` isn't scoped to articles, so a page with a figure image in `main` activates there rather than at the anchor.
 4. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
-5. Add the page type to the tests in `index.canonical.test.tsx`, which currently use article pages and assert non-supported pages never show the bar.
+5. Add the page type to the tests. `index.test.tsx` covers experiment activation and `index.canonical.test.tsx` covers the bar itself. Both currently use article pages and assert that unsupported pages stay inactive.
