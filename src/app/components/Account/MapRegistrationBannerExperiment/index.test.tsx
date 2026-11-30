@@ -106,7 +106,6 @@ describe('MapRegistrationBannerExperiment', () => {
 
   it.each([
     ['different service', { ...options, service: 'mundo' as const }, [brand]],
-    ['article', { ...options, pageType: 'article' as const }, [brand]],
     ['AMP', { ...options, isAmp: true }, [brand]],
     ['Lite', { ...options, isLite: true }, [brand]],
     ['app', { ...options, isApp: true }, [brand]],

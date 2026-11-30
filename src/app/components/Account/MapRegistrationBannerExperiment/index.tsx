@@ -2,12 +2,10 @@ import { use } from 'react';
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { RequestContext } from '#app/contexts/RequestContext';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import { MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import {
   MAP_REGISTRATION_EXPERIMENT_NAME,
   MAP_REGISTRATION_EXPERIMENT_VARIANT,
@@ -42,7 +40,6 @@ const MapRegistrationBannerExperiment = ({
   taggings: MetadataTaggings;
 }) => {
   const { service } = use(ServiceContext);
-  const { pageType } = use(RequestContext);
   const isEligible = useAccountPromoBannerEligibility();
   const isEditorialPicks = taggings.some(
     ({ predicate, value }) =>
@@ -50,12 +47,7 @@ const MapRegistrationBannerExperiment = ({
       value === EDITORIAL_PICKS_BRAND,
   );
 
-  if (
-    !isEligible ||
-    service !== 'hindi' ||
-    pageType !== MEDIA_ARTICLE_PAGE ||
-    !isEditorialPicks
-  ) {
+  if (!isEligible || service !== 'hindi' || !isEditorialPicks) {
     return null;
   }
 
