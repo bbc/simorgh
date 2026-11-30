@@ -8,7 +8,7 @@ import {
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
 
-type ExperimentConfig = {
+export type ExperimentConfig = {
   /** Optimizely variation keys. */
   variations: readonly string[];
   /** Page types where `OptimizelyPageMetrics` tracks activated users. */

@@ -5,74 +5,83 @@ import {
   MEDIA_ARTICLE_PAGE,
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
+import type { PageTypes, Services } from '#app/models/types/global';
+import { EXPERIMENTS } from './experiments';
 import {
   getPageMetricsExperiments,
-  getServerSideExperimentConfigs,
   isServerSideExperimentEnabled,
 } from './selectors';
 
-const byName = <T extends { name: string }>(list: T[]) =>
+type Forwarded = { name: string; services: Services[]; pageTypes: PageTypes[] };
+
+const byName = (list: Forwarded[]) =>
   [...list].sort((a, b) => a.name.localeCompare(b.name));
 
-describe('experiment selectors', () => {
-  describe('getServerSideExperimentConfigs', () => {
-    it('matches the experiments forwarded before the registry', () => {
-      expect(byName(getServerSideExperimentConfigs())).toEqual(
-        byName([
-          {
-            name: 'test_server_side_experiment_visits_aa',
-            services: [
-              'afaanoromoo',
-              'afrique',
-              'amharic',
-              'igbo',
-              'somali',
-              'swahili',
-              'tigrinya',
-              'yoruba',
-            ],
-            pageTypes: ['home'],
-          },
-          {
-            name: 'newswb_ws_homepage_account_promo_banner_copy_rerun',
-            services: ['hindi'],
-            pageTypes: ['home'],
-          },
-          {
-            name: 'newswb_ws_hindi_map_save_later_promo',
-            services: ['hindi'],
-            pageTypes: [ARTICLE_PAGE, MEDIA_ARTICLE_PAGE],
-          },
-          {
-            name: 'newswb_ws_contextual_live_promo',
-            services: ['mundo'],
-            pageTypes: ['article'],
-          },
-          {
-            name: 'newswb_ws_hindi_editorial_picks_follow_promo',
-            services: ['hindi'],
-            pageTypes: ['topic'],
-          },
-          // Registered as server-side, but not forwarded anywhere yet.
-          {
-            name: 'newswb_ws_pwa_promo_prompt',
-            services: [],
-            pageTypes: [],
-          },
-        ]),
-      );
-    });
-  });
+// enabledExperimentsList before the registry replaced it.
+const FORWARDED_EXPERIMENTS: Forwarded[] = [
+  {
+    name: 'test_server_side_experiment_visits_aa',
+    services: [
+      'afaanoromoo',
+      'afrique',
+      'amharic',
+      'igbo',
+      'somali',
+      'swahili',
+      'tigrinya',
+      'yoruba',
+    ],
+    pageTypes: ['home'],
+  },
+  {
+    name: 'newswb_ws_homepage_account_promo_banner_copy_rerun',
+    services: ['hindi'],
+    pageTypes: ['home'],
+  },
+  {
+    name: 'newswb_ws_hindi_map_save_later_promo',
+    services: ['hindi'],
+    pageTypes: [ARTICLE_PAGE, MEDIA_ARTICLE_PAGE],
+  },
+  {
+    name: 'newswb_ws_contextual_live_promo',
+    services: ['mundo'],
+    pageTypes: ['article'],
+  },
+  {
+    name: 'newswb_ws_hindi_editorial_picks_follow_promo',
+    services: ['hindi'],
+    pageTypes: ['topic'],
+  },
+];
 
+describe('experiment selectors', () => {
   describe('isServerSideExperimentEnabled', () => {
-    it('is true for a forwarded service and page type', () => {
-      expect(
-        isServerSideExperimentEnabled({
-          name: 'newswb_ws_hindi_map_save_later_promo',
-          service: 'hindi',
-          pageType: MEDIA_ARTICLE_PAGE,
-        }),
-      ).toBe(true);
+    it('registers the same forwarded experiments as before', () => {
+      const forwarded = Object.entries(EXPERIMENTS).flatMap(
+        ([name, config]): Forwarded[] =>
+          config.type === 'server' && config.services.length
+            ? [
+                {
+                  name,
+                  services: [...config.services],
+                  pageTypes: [...config.pageTypes],
+                },
+              ]
+            : [],
+      );
+
+      expect(byName(forwarded)).toEqual(byName(FORWARDED_EXPERIMENTS));
+    });
+
+    it.each(
+      FORWARDED_EXPERIMENTS.flatMap(({ name, services, pageTypes }) =>
+        services.flatMap(service =>
+          pageTypes.map(pageType => ({ name, service, pageType })),
+        ),
+      ),
+    )('is true for $name on $service $pageType pages', experiment => {
+      expect(isServerSideExperimentEnabled(experiment)).toBe(true);
     });
 
     it.each([
