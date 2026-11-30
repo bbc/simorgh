@@ -27,7 +27,7 @@ Every Optimizely experiment is declared once, in [`experiments.ts`](https://gith
 export const EXPERIMENTS = {
   // ...
   newswb_ws_promo_test: {
-    variations: ['control', 'variant'],
+    variations: ['control', 'variant_1', 'variant_2'],
     type: 'server',
     services: ['hindi'],
     pageTypes: [ARTICLE_PAGE],
@@ -46,7 +46,7 @@ The registry is imported by the Next.js server as well as the client bundle, so 
 import Experiment from '#app/components/Experiment';
 
 <Experiment name="newswb_ws_promo_test">
-  {variation => (variation === 'variant' ? <NewPromo /> : <CurrentPromo />)}
+  {variation => (variation === 'variant_1' ? <NewPromo /> : <CurrentPromo />)}
 </Experiment>;
 ```
 
@@ -94,7 +94,7 @@ For client-side experiments, pass `activate` to defer the decision until it beco
 
 ```tsx
 <Experiment name="newswb_ws_scroll_test" activate={hasScrolled}>
-  {variation => <Nav sticky={variation === 'variant'} />}
+  {variation => <Nav sticky={variation === 'variant_1'} />}
 </Experiment>
 ```
 

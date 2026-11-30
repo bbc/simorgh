@@ -38,7 +38,7 @@ import { ARTICLE_PAGE, HOME_PAGE } from '#app/routes/utils/pageTypes';
 export const EXPERIMENTS = {
   // ...
   newswb_ws_promo_test: {
-    variations: ['control', 'variant'],
+    variations: ['control', 'variant_1', 'variant_2'],
     type: 'client',
     pageTypesForMetrics: [ARTICLE_PAGE, HOME_PAGE],
   },
