@@ -26,8 +26,18 @@ describe('ImageAdapter iChef loader', () => {
     'https://ichef.bbci.co.uk/ace/ws/660/cpsprodpb/image.jpg',
     'https://ichef.bbci.co.uk/images/ic/{width}xn/p01k6mtv.jpg',
     'https://ichef.bbci.co.uk/news/{width}/cpsprodpb/image.jpg',
+    'https://ichef.bbci.co.uk/ace/ws/%7Bwidth%7D/cpsprodpb/image.jpg',
   ])('rejects unsupported source: %s', src => {
     expect(isImageAdapterSource(src)).toBe(false);
+  });
+
+  it('throws for a percent-encoded width placeholder', () => {
+    expect(() =>
+      ichefLoader({
+        src: 'https://ichef.bbci.co.uk/ace/ws/%7Bwidth%7D/cpsprodpb/image.jpg',
+        width: 240,
+      }),
+    ).toThrow(TypeError);
   });
 
   it('resolves the requested width', () => {

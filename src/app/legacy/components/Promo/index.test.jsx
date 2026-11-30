@@ -360,6 +360,8 @@ describe('Promo component - Next.js Image adapter', () => {
 
       expect(adapter).toEqual({
         ...existing,
+        // The fallback <img> uses the original format, so browsers without WebP can show it.
+        src: existing.src.replace(/\.webp$/, ''),
         // The existing renderer only adds a <picture> on Home pages.
         webpSizes: existing.webpSizes ?? existing.sizes,
       });

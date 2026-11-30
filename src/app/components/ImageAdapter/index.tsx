@@ -63,7 +63,7 @@ const ImageAdapter = ({
   }
 
   const isPriority = loading === 'priority';
-  // The BFF owns the format: a `.webp` template gets a WebP <source>, with the original format as the fallback.
+  // A `.webp` template gets a WebP <source>, with the original format as the fallback.
   const isWebpTemplate = src.endsWith('.webp');
   const fallbackTemplate = isWebpTemplate ? src.slice(0, -'.webp'.length) : src;
   const webpSrcSet = isWebpTemplate
@@ -80,7 +80,10 @@ const ImageAdapter = ({
   const image = (
     <NextImage
       src={fallbackTemplate}
-      overrideSrc={src.replace('{width}', String(FALLBACK_SRC_WIDTH))}
+      overrideSrc={fallbackTemplate.replace(
+        '{width}',
+        String(FALLBACK_SRC_WIDTH),
+      )}
       alt={alt}
       width={width}
       height={height}

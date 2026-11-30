@@ -5,6 +5,10 @@ const ALLOWED_HOSTS = ['ichef.bbci.co.uk', 'ichef.test.bbci.co.uk'];
 // URL encodes the template braces in the pathname as %7B and %7D.
 const ACE_TEMPLATE_PATH = /^\/ace\/(?:ws|standard)\/%7Bwidth%7D\/[^?#]+$/;
 
+// The loader replaces a literal `{width}`, so an already-encoded placeholder would never be resolved.
+const LITERAL_WIDTH_PLACEHOLDER =
+  /^https:\/\/[^/]+\/ace\/(?:ws|standard)\/\{width\}\//;
+
 const parseTemplate = (src: string) => {
   try {
     return new URL(src);
@@ -28,7 +32,8 @@ export const isImageAdapterSource = (src?: string): src is string => {
     !url.password &&
     !url.search &&
     !url.hash &&
-    ACE_TEMPLATE_PATH.test(url.pathname),
+    ACE_TEMPLATE_PATH.test(url.pathname) &&
+    LITERAL_WIDTH_PLACEHOLDER.test(src),
   );
 };
 

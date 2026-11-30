@@ -7,8 +7,8 @@ Renders canonical iChef images with [Next.js Image](https://nextjs.org/docs/page
 - Next.js Image renders the `<img>` and generates `srcset` candidates.
 - The custom loader in [ichefLoader.ts](./ichefLoader.ts) replaces `{width}` in the iChef template. iChef resizes and delivers images; the Next.js optimisation endpoint (`/_next/image`) isn't used.
 - Candidate widths come from `images.deviceSizes` in [next.config.js](../../../../ws-nextjs-app/next.config.js).
-- The BFF decides the format. If the template ends in `.webp`, the adapter adds a WebP `<source>` and falls back to the original JPEG/PNG. It doesn't add `.webp` or rewrite URLs itself.
-- The `<img src>` uses the 240px image for browsers without `srcset` support, such as Opera Mini.
+- If the template ends in `.webp`, the adapter adds a WebP `<source>` and falls back to the original JPEG/PNG. It doesn't add `.webp` or rewrite URLs itself; that happens upstream (the BFF for promos, `ichefURL` elsewhere).
+- The `<img src>` uses the 240px original-format image for browsers without `srcset` support, such as Opera Mini.
 
 ## Props
 

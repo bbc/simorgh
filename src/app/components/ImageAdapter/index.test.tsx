@@ -21,7 +21,7 @@ const renderAdapter = (
 ) => render(<ImageAdapter {...defaultProps} {...props} />, options);
 
 describe('ImageAdapter', () => {
-  it('renders a WebP source with a fallback image when the BFF supplies a WebP template', () => {
+  it('renders a WebP source with a fallback image when the template is WebP', () => {
     const { container } = renderAdapter();
 
     const source = container.querySelector('picture > source');
@@ -61,12 +61,12 @@ describe('ImageAdapter', () => {
     );
   });
 
-  it('uses the 240px template as src for browsers without srcset support', () => {
+  it('uses the 240px original-format image as src for browsers without srcset support', () => {
     const { container } = renderAdapter();
 
     expect(container.querySelector('img')).toHaveAttribute(
       'src',
-      TEMPLATE.replace('{width}', '240'),
+      FALLBACK_TEMPLATE.replace('{width}', '240'),
     );
   });
 
