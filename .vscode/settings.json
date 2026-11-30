@@ -1,0 +1,6 @@
+{
+  // Use the repo's TypeScript, so tsconfig plugins
+  // (e.g. typescript-plugin-css-modules) are loaded
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
