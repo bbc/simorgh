@@ -115,7 +115,7 @@ const Image = props => {
     sizesBuilder: () => sizes,
   })?.srcSet;
   const srcWith240Width = src?.replace('{width}', 240);
-  // Trial: canonical iChef promos only. AMP, Lite, portrait and programme images keep the existing renderer.
+  // Canonical iChef promos only. AMP, Lite, portrait and programme images use the existing renderer.
   const shouldUseImageAdapter =
     Boolean(imageAdapterEnabled) &&
     !isAmpRequest &&

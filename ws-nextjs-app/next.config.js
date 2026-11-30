@@ -89,8 +89,8 @@ module.exports = {
     NEXTJS: 'true',
   },
   generateEtags: false,
-  // Used only by the toggled ImageAdapter trial. Matches the promo image iChef widths
-  // (src/app/legacy/components/Promo/image.jsx) so candidate URLs and cache entries are unchanged.
+  // Widths for ImageAdapter (Next.js Image). They match the promo image iChef widths
+  // (src/app/legacy/components/Promo/image.jsx) so URLs and cache entries stay the same.
   images: {
     deviceSizes: [85, 120, 170, 232, 325, 450, 660, 800],
     imageSizes: [],

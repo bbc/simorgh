@@ -84,7 +84,7 @@ describe('Curation Promo', () => {
     expect(getByText('17 abril 2023')).toBeInTheDocument();
   });
 
-  describe('Next.js Image adapter trial', () => {
+  describe('Next.js Image adapter', () => {
     // Production BFF shape: content summaries return WebP iChef templates.
     const TEMPLATE =
       'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/17CDB/production/_123699479_indigena.jpg.webp';
