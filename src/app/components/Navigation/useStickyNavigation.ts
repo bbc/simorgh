@@ -13,21 +13,25 @@ import {
   FOCUSABLE_ITEMS_SELECTOR,
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_ARTICLE_START_SELECTOR,
-  STICKY_NAV_EXIT_BUFFER_PX,
-  STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_TAB_STOP_SELECTOR,
   STICKY_TRANSITION_DURATION_MS,
 } from './config';
+import {
+  FOCUS_SETTLE_MS,
+  INITIAL_BAR_STATE,
+  INITIAL_SCROLL_CAUSES,
+  type ScrollCauses,
+  decideScrollFrame,
+  deliberateInput,
+  focusMoved,
+  isFocusSettling,
+  observeScrollFrame,
+  startFocusSettle,
+} from './stickyScrollDecision';
 
 // Resizing fires in bursts, and only the bar's measured height can change as
 // a result, so the work is deferred until the burst has settled.
 const RESIZE_DEBOUNCE_MS = 150;
-// Time a pinned bar is held in place after focus moves, so the browser's own
-// scrolling (and a late focus report) can finish.
-const FOCUS_SETTLE_MS = 400;
-// Time scrolling keeps counting as deliberate after the last input, or the
-// last frame in which a deliberate scroll moved the page.
-const DELIBERATE_SCROLL_WINDOW_MS = 400;
 
 // Every one of these has to hold before the bar is allowed to pin. Some
 // qualify the viewport by matching ("wide enough to fit the bar"), others by
@@ -127,9 +131,8 @@ const useStickyNavigation = ({
   const secondaryScrollRef = useRef<HTMLDivElement>(null);
   const isOpenRef = useLatestRef(isOpen);
   const closeMenuRef = useLatestRef(closeMenu);
-  // Until when a pinned bar is held in place after focus moves. Shared with
-  // the animation effect.
-  const focusSettleUntilRef = useRef(0);
+  // Shared with the animation effect, which reads the focus settle window.
+  const scrollCausesRef = useRef<ScrollCauses>(INITIAL_SCROLL_CAUSES);
 
   // ---------------------------------------------------------------------
   // Eligibility: does this viewport qualify for a sticky bar at all?
@@ -173,45 +176,23 @@ const useStickyNavigation = ({
 
   // ---------------------------------------------------------------------
   // Scroll tracking: what the reader's scroll position says the bar should
-  // be doing.
-  //
-  // Focus moves can make the browser or VoiceOver scroll the page. That looks
-  // like the reader scrolling, but must not show, hide or unpin the bar.
-  // Three pieces of state tell the two apart:
-  //
-  // - Latch (`tracking.isFocusNavigationLatched`): set by a focus move,
-  //   released only by deliberate input. Scroll direction is ignored while
-  //   it is set. It has no timer because VoiceOver can scroll long after the
-  //   last focus event; a missed input then leaves the bar hidden rather than
-  //   sweeping it away from someone using it.
-  // - Settle window (`focusSettleUntilRef`): holds a pinned bar after a focus
-  //   move so a late focus report isn't too late. Rechecked when it ends,
-  //   since no scroll event may follow.
-  // - Deliberate window (`tracking.deliberateScrollUntil`): renewed while the
-  //   page keeps moving, so momentum stays deliberate. Separates the
-  //   reader's scroll from an unexplained one that would unpin the bar.
+  // be doing. How focus-driven scrolls are told apart from the reader's own
+  // is explained in stickyScrollDecision.ts.
   // ---------------------------------------------------------------------
 
   useEffect(() => {
     setScrollState(INITIAL_SCROLL_STATE);
-    focusSettleUntilRef.current = 0;
+    scrollCausesRef.current = INITIAL_SCROLL_CAUSES;
     if (!isEnabled) return undefined;
 
     // Cached DOM reads. Measuring these on every frame would force the
     // browser to recalculate layout in the middle of a scroll.
     const measurements = { height: 0, articleStart: null as Element | null };
-    // Where the previous frame left off. `isPinned` and `isVisible` mirror
-    // the committed state so that the checks below can read them without
-    // re-subscribing, and so the scroll reset below has its own ground
-    // truth to compare against instead of reaching into React's state from
-    // inside an updater function, which must stay a pure calculation.
+    // Where the previous frame left off. Kept here, not read back from React
+    // state, so the state updater below stays a pure calculation.
     const tracking = {
       lastScrollY: window.scrollY,
-      isPinned: false,
-      isVisible: false,
-      downwardScrollStartY: null as number | null,
-      isFocusNavigationLatched: false,
-      deliberateScrollUntil: 0,
+      bar: INITIAL_BAR_STATE,
     };
     // Outstanding scheduled work, cancelled on teardown.
     const pending = {
@@ -244,73 +225,40 @@ const useStickyNavigation = ({
       if (!navSlotRef.current || !navRef.current) return;
 
       const { scrollY } = window;
-      const previousScrollY = tracking.lastScrollY;
       const now = Date.now();
+      const previousScrollY = tracking.lastScrollY;
       const hasScrolled = scrollY !== previousScrollY;
-      const isDeliberateScroll = now < tracking.deliberateScrollUntil;
-      // A deliberate scroll that is still moving the page stays deliberate,
-      // which carries it through momentum scrolling.
-      if (hasScrolled && isDeliberateScroll) {
-        tracking.deliberateScrollUntil = now + DELIBERATE_SCROLL_WINDOW_MS;
-      }
-      const isFocusSettling = now < focusSettleUntilRef.current;
-      // While the focus-navigation latch is set the direction of a scroll
-      // is not trusted: VoiceOver can move the viewport at the end of a
-      // region without another focus event.
-      const isScrollingUp =
-        scrollY < previousScrollY && !tracking.isFocusNavigationLatched;
-      const isScrollingDown =
-        scrollY > previousScrollY && !tracking.isFocusNavigationLatched;
+      const observed = observeScrollFrame(
+        scrollCausesRef.current,
+        now,
+        hasScrolled,
+      );
+      scrollCausesRef.current = observed.causes;
       tracking.lastScrollY = scrollY;
 
-      if (isScrollingUp) {
-        tracking.downwardScrollStartY = null;
-      } else if (
-        isScrollingDown &&
-        tracking.isVisible &&
-        tracking.downwardScrollStartY === null
-      ) {
-        tracking.downwardScrollStartY = previousScrollY;
-      }
+      const decision = decideScrollFrame(
+        {
+          scrollY,
+          previousScrollY,
+          hasScrolled,
+          anchorTop: resolveArticleStart()?.getBoundingClientRect().top ?? null,
+          causes: observed.frame,
+          isFocusInNav: navRef.current.contains(document.activeElement),
+          isMenuOpen: isOpenRef.current,
+          isOnScreen: isVisibleRef.current,
+        },
+        tracking.bar,
+      );
 
-      const anchorTop =
-        resolveArticleStart()?.getBoundingClientRect().top ?? null;
-      // The bar only appears once the reader has scrolled back up to the
-      // start of the article body...
-      const isPastEntryPoint = anchorTop !== null && anchorTop <= 0;
-      // ...but has to be scrolled well clear of that point again before it
-      // goes away. See STICKY_NAV_EXIT_BUFFER_PX.
-      const isPastExitPoint =
-        anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
-      // Restore the normal navigation at the page top, even when the article
-      // starts within the exit buffer.
-      const isAtPageTop = scrollY <= 0;
-      // Hold a visible bar while focus settles, or while latched with focus
-      // inside it, so its controls aren't hidden mid-use. Reading an open
-      // dropdown can nudge the viewport past the exit point.
-      const shouldKeepFocusedNavigationVisible =
-        isVisibleRef.current &&
-        (isFocusSettling ||
-          (tracking.isFocusNavigationLatched &&
-            navRef.current.contains(document.activeElement)));
-      const isPinned =
-        shouldKeepFocusedNavigationVisible ||
-        (tracking.isPinned
-          ? (!isAtPageTop && isPastExitPoint) || isFocusSettling
-          : isPastEntryPoint && isScrollingUp);
-
-      // Safari can commit a scroll to the page top before reporting focus on
-      // the bar. Wait out the settle window before unpinning so focus arrives
-      // before the controls go inert. Only a new scroll starts the wait, so
-      // it expires if focus never comes.
-      if (
-        tracking.isVisible &&
-        isVisibleRef.current &&
-        !isPinned &&
-        hasScrolled &&
-        !isDeliberateScroll
-      ) {
-        focusSettleUntilRef.current = now + FOCUS_SETTLE_MS;
+      if (decision.kind === 'deferUnpin') {
+        tracking.bar = {
+          ...tracking.bar,
+          downwardScrollStartY: decision.downwardScrollStartY,
+        };
+        scrollCausesRef.current = startFocusSettle(
+          scrollCausesRef.current,
+          now,
+        );
         window.clearTimeout(pending.focusSettleRecheckTimeout);
         // Same as scheduleUpdate, which can't be called here: it is declared
         // below and refers to `update`.
@@ -322,55 +270,36 @@ const useStickyNavigation = ({
         return;
       }
 
-      if (tracking.isPinned && !isPinned) closeMenuRef.current();
-      tracking.isPinned = isPinned;
+      const { bar, unpinned, appearedWithMenuOpen, hidden } = decision;
 
-      const hasPassedHideDistance =
-        tracking.downwardScrollStartY !== null &&
-        scrollY - tracking.downwardScrollStartY >=
-          STICKY_NAV_HIDE_SCROLL_DISTANCE_PX;
-      const isVisible =
-        isPinned &&
-        (shouldKeepFocusedNavigationVisible ||
-          isScrollingUp ||
-          (tracking.isVisible && !hasPassedHideDistance));
+      if (unpinned) closeMenuRef.current();
 
-      // The original and sticky navigation share the same menu state. If the
-      // original navigation was left open, close it before the sticky copy
-      // appears. This keeps the sticky dropdown closed until its own button
-      // is clicked, while still allowing that button to open it afterwards.
-      if (
-        !tracking.isVisible &&
-        isVisible &&
-        !shouldKeepFocusedNavigationVisible &&
-        isOpenRef.current
-      ) {
-        closeMenuRef.current();
-      }
+      // The original and sticky navigation share the same menu state, so a
+      // menu left open on the original must close before the sticky copy
+      // appears, or its dropdown would open without being asked.
+      if (appearedWithMenuOpen) closeMenuRef.current();
 
-      // Reset eagerly, in the same tick as the transition that hides the
-      // bar, rather than from a separate effect that only runs once React
-      // has re-rendered and committed. That gives the row's horizontal
-      // scroll nowhere to be read back from mid-transition, so the bar can
-      // never be caught showing wherever it was last left.
-      if (tracking.isVisible && !isVisible) {
+      // Reset in the same tick that hides the bar, not from an effect after
+      // React commits, so the bar is never caught mid-transition showing
+      // wherever its row was last scrolled to.
+      if (hidden) {
         closeMenuRef.current();
         const secondaryScroll = secondaryScrollRef.current;
         if (secondaryScroll) secondaryScroll.scrollLeft = 0;
       }
-      tracking.isVisible = isVisible;
+      tracking.bar = bar;
 
       setScrollState(previous => {
         const isUnchanged =
-          previous.shouldBePinned === isPinned &&
-          previous.shouldBeVisible === isVisible &&
+          previous.shouldBePinned === bar.isPinned &&
+          previous.shouldBeVisible === bar.isVisible &&
           previous.height === measurements.height;
 
         return isUnchanged
           ? previous
           : {
-              shouldBePinned: isPinned,
-              shouldBeVisible: isVisible,
+              shouldBePinned: bar.isPinned,
+              shouldBeVisible: bar.isVisible,
               height: measurements.height,
             };
       });
@@ -399,9 +328,8 @@ const useStickyNavigation = ({
     // scroll event follows, or the bar could stay stuck in the state the
     // settle window forced.
     const latchFocusNavigation = () => {
-      tracking.isFocusNavigationLatched = true;
-      tracking.downwardScrollStartY = null;
-      focusSettleUntilRef.current = Date.now() + FOCUS_SETTLE_MS;
+      scrollCausesRef.current = focusMoved(scrollCausesRef.current, Date.now());
+      tracking.bar = { ...tracking.bar, downwardScrollStartY: null };
       window.clearTimeout(pending.focusSettleRecheckTimeout);
       pending.focusSettleRecheckTimeout = window.setTimeout(
         scheduleUpdate,
@@ -412,9 +340,7 @@ const useStickyNavigation = ({
     // Deliberate input, or Shift+Tab (which reveals the bar): scroll
     // direction can be trusted again.
     const releaseFocusNavigation = () => {
-      tracking.isFocusNavigationLatched = false;
-      tracking.deliberateScrollUntil = Date.now() + DELIBERATE_SCROLL_WINDOW_MS;
-      focusSettleUntilRef.current = 0;
+      scrollCausesRef.current = deliberateInput(Date.now());
       window.clearTimeout(pending.focusSettleRecheckTimeout);
       scheduleUpdate();
     };
@@ -574,7 +500,10 @@ const useStickyNavigation = ({
         // The unpin can land just before the browser reports focus arriving
         // (the Safari case in update()). Wait while focus settles: the focus
         // event rechecks, and pinning again cancels this timer.
-        if (isVisibleRef.current && Date.now() < focusSettleUntilRef.current) {
+        if (
+          isVisibleRef.current &&
+          isFocusSettling(scrollCausesRef.current, Date.now())
+        ) {
           const timeout = window.setTimeout(
             () => setPhase('idle'),
             FOCUS_SETTLE_MS,

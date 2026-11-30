@@ -1,0 +1,217 @@
+import {
+  STICKY_NAV_EXIT_BUFFER_PX,
+  STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
+} from './config';
+
+// Time a pinned bar is held in place after focus moves, so the browser's own
+// scrolling (and a late focus report) can finish.
+export const FOCUS_SETTLE_MS = 400;
+// Time scrolling keeps counting as deliberate after the last input, or the
+// last frame in which a deliberate scroll moved the page.
+export const DELIBERATE_SCROLL_WINDOW_MS = 400;
+
+// ---------------------------------------------------------------------
+// Scroll causes
+//
+// Focus moves can make the browser or VoiceOver scroll the page. That looks
+// like the reader scrolling, but must not show, hide or unpin the bar.
+// Three pieces of state tell the two apart:
+//
+// - Latch: set by a focus move, released only by deliberate input. Scroll
+//   direction is ignored while it is set. It has no timer because VoiceOver
+//   can scroll long after the last focus event; a missed input then leaves
+//   the bar hidden rather than sweeping it away from someone using it.
+// - Settle window: holds a pinned bar after a focus move so a late focus
+//   report isn't too late. The caller rechecks when it ends, since no
+//   scroll event may follow.
+// - Deliberate window: renewed while the page keeps moving, so momentum
+//   stays deliberate. Separates the reader's scroll from an unexplained one
+//   that would unpin the bar.
+// ---------------------------------------------------------------------
+
+export type ScrollCauses = {
+  isFocusNavigationLatched: boolean;
+  focusSettleUntil: number;
+  deliberateUntil: number;
+};
+
+export const INITIAL_SCROLL_CAUSES: ScrollCauses = {
+  isFocusNavigationLatched: false,
+  focusSettleUntil: 0,
+  deliberateUntil: 0,
+};
+
+export const focusMoved = (
+  causes: ScrollCauses,
+  now: number,
+): ScrollCauses => ({
+  ...causes,
+  isFocusNavigationLatched: true,
+  focusSettleUntil: now + FOCUS_SETTLE_MS,
+});
+
+export const deliberateInput = (now: number): ScrollCauses => ({
+  isFocusNavigationLatched: false,
+  focusSettleUntil: 0,
+  deliberateUntil: now + DELIBERATE_SCROLL_WINDOW_MS,
+});
+
+export const startFocusSettle = (
+  causes: ScrollCauses,
+  now: number,
+): ScrollCauses => ({ ...causes, focusSettleUntil: now + FOCUS_SETTLE_MS });
+
+export const isFocusSettling = (causes: ScrollCauses, now: number) =>
+  now < causes.focusSettleUntil;
+
+export type ScrollFrameCauses = {
+  isFocusNavigationLatched: boolean;
+  isFocusSettling: boolean;
+  isDeliberateScroll: boolean;
+};
+
+/** Reads the causes for one frame, renewing the deliberate window if it is still moving the page. */
+export const observeScrollFrame = (
+  causes: ScrollCauses,
+  now: number,
+  hasScrolled: boolean,
+) => {
+  const isDeliberateScroll = now < causes.deliberateUntil;
+  const frame: ScrollFrameCauses = {
+    isFocusNavigationLatched: causes.isFocusNavigationLatched,
+    isFocusSettling: isFocusSettling(causes, now),
+    isDeliberateScroll,
+  };
+  const next =
+    hasScrolled && isDeliberateScroll
+      ? { ...causes, deliberateUntil: now + DELIBERATE_SCROLL_WINDOW_MS }
+      : causes;
+
+  return { causes: next, frame };
+};
+
+// ---------------------------------------------------------------------
+// Scroll decision
+// ---------------------------------------------------------------------
+
+export type BarState = {
+  isPinned: boolean;
+  isVisible: boolean;
+  downwardScrollStartY: number | null;
+};
+
+export const INITIAL_BAR_STATE: BarState = {
+  isPinned: false,
+  isVisible: false,
+  downwardScrollStartY: null,
+};
+
+export type ScrollFrame = {
+  scrollY: number;
+  previousScrollY: number;
+  hasScrolled: boolean;
+  /** Top of the article start, or null if the page has none. */
+  anchorTop: number | null;
+  causes: ScrollFrameCauses;
+  isFocusInNav: boolean;
+  isMenuOpen: boolean;
+  /**
+   * Whether the bar is physically on screen. Unlike `previous.isVisible`,
+   * which is the last decision, this lags it: a bar just told to hide is
+   * still on screen until React commits, so late-arriving focus can rescue it.
+   */
+  isOnScreen: boolean;
+};
+
+export type ScrollDecision =
+  | { kind: 'deferUnpin'; downwardScrollStartY: number | null }
+  | {
+      kind: 'apply';
+      bar: BarState;
+      unpinned: boolean;
+      /** The original navigation was left open; close it before the bar's own appears. */
+      appearedWithMenuOpen: boolean;
+      hidden: boolean;
+    };
+
+/**
+ * Decides what the bar should be doing for one frame. Rules apply in order:
+ * scroll direction, pinned, Safari defer, visible, then the transitions the
+ * caller must act on.
+ */
+export const decideScrollFrame = (
+  frame: ScrollFrame,
+  previous: BarState,
+): ScrollDecision => {
+  const { scrollY, previousScrollY, anchorTop, causes } = frame;
+
+  // Direction can't be trusted while a focus move may have caused the scroll.
+  const isScrollingUp =
+    scrollY < previousScrollY && !causes.isFocusNavigationLatched;
+  const isScrollingDown =
+    scrollY > previousScrollY && !causes.isFocusNavigationLatched;
+
+  let { downwardScrollStartY } = previous;
+  if (isScrollingUp) {
+    downwardScrollStartY = null;
+  } else if (
+    isScrollingDown &&
+    previous.isVisible &&
+    downwardScrollStartY === null
+  ) {
+    downwardScrollStartY = previousScrollY;
+  }
+
+  // The bar appears at the start of the article but has to be scrolled well
+  // clear of it before it goes away, so it isn't lost from under the cursor.
+  const isPastEntryPoint = anchorTop !== null && anchorTop <= 0;
+  const isPastExitPoint =
+    anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
+  // The normal navigation must return at the page top, even within the buffer.
+  const isAtPageTop = scrollY <= 0;
+
+  // A bar on screen isn't taken away from someone using it: while focus
+  // settles, or while latched with focus inside it.
+  const isHeldForFocus =
+    frame.isOnScreen &&
+    (causes.isFocusSettling ||
+      (causes.isFocusNavigationLatched && frame.isFocusInNav));
+
+  let isPinned: boolean;
+  if (isHeldForFocus) isPinned = true;
+  else if (previous.isPinned)
+    isPinned = causes.isFocusSettling || (!isAtPageTop && isPastExitPoint);
+  else isPinned = isPastEntryPoint && isScrollingUp;
+
+  // Safari can commit a scroll to the page top before reporting focus on the
+  // bar. Unpinning right away would make the bar inert first, so the caller
+  // waits out the settle window. Only a new scroll starts the wait, so it
+  // expires if focus never comes.
+  const shouldDeferUnpin =
+    previous.isVisible &&
+    frame.isOnScreen &&
+    !isPinned &&
+    frame.hasScrolled &&
+    !causes.isDeliberateScroll;
+  if (shouldDeferUnpin) return { kind: 'deferUnpin', downwardScrollStartY };
+
+  // Hiding needs a deliberate downward scroll, so small direction changes
+  // don't make the bar jump in and out of view.
+  const hasPassedHideDistance =
+    downwardScrollStartY !== null &&
+    scrollY - downwardScrollStartY >= STICKY_NAV_HIDE_SCROLL_DISTANCE_PX;
+  const isVisible =
+    isPinned &&
+    (isHeldForFocus ||
+      isScrollingUp ||
+      (previous.isVisible && !hasPassedHideDistance));
+
+  return {
+    kind: 'apply',
+    bar: { isPinned, isVisible, downwardScrollStartY },
+    unpinned: previous.isPinned && !isPinned,
+    appearedWithMenuOpen:
+      !previous.isVisible && isVisible && !isHeldForFocus && frame.isMenuOpen,
+    hidden: previous.isVisible && !isVisible,
+  };
+};
