@@ -86,18 +86,15 @@ describe('atiUrl', () => {
           language: 'pcm',
           ldpIds: 'ldpThingIds',
           ldpTags: 'ldpThingLabels',
-          pageTitle: 'sanitise',
           pubUpdateDate: 'timeUpdated',
           publicationDate: 'timePublished',
           referrerUrl: 'getReferrer',
-          url: 'getHref',
         });
       });
 
       it('should omit optional fields when no value is provided', () => {
         const result = buildResonancePageViewModel({
           ...input,
-          pageTitle: undefined,
           timePublished: '',
           timeUpdated: '',
           ldpThingLabels: '',
@@ -105,7 +102,6 @@ describe('atiUrl', () => {
           categoryName: '',
         });
 
-        expect(result.pageviewProperties).not.toHaveProperty('pageTitle');
         expect(result.pageviewProperties).not.toHaveProperty('publicationDate');
         expect(result.pageviewProperties).not.toHaveProperty('pubUpdateDate');
         expect(result.pageviewProperties).not.toHaveProperty('ldpTags');

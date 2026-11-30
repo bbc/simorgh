@@ -42,7 +42,6 @@ export const buildResonancePageViewModel = ({
   ldpThingIds,
   ldpThingLabels,
   pageIdentifier,
-  pageTitle,
   platform,
   producerName,
   statsDestination,
@@ -50,7 +49,6 @@ export const buildResonancePageViewModel = ({
   timeUpdated,
 }: ATIPageTrackingProps): ResonanceBeaconConfig => {
   const env = getEnvConfig().SIMORGH_APP_ENV;
-  const href = getHref(platform);
   const referrer = getReferrer(platform);
 
   return {
@@ -72,9 +70,7 @@ export const buildResonancePageViewModel = ({
       contentId,
       contentType,
       language,
-      ...(href && { url: href }),
       ...(referrer && { referrerUrl: referrer }),
-      ...(pageTitle && { pageTitle: sanitise(pageTitle) }),
       ...(timePublished && { publicationDate: timePublished }),
       ...(timeUpdated && { pubUpdateDate: timeUpdated }),
       ...(ldpThingLabels && { ldpTags: ldpThingLabels }),
