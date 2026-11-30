@@ -1,8 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import {
-  FOCUSABLE_ITEMS_SELECTOR,
-  STICKY_NAV_TAB_STOP_SELECTOR,
-} from '../config';
+import { STICKY_NAV_TAB_STOP_SELECTOR } from '../config';
 
 type UseStickyAccessibilityProps = {
   isVisible: boolean;
@@ -53,10 +50,9 @@ const useStickyAccessibility = ({
     return () => document.removeEventListener('focusin', revealFocusedElement);
   }, [isVisible, height, navRef]);
 
-  // The bar's controls stay reachable by Tab, but dropdown links only while
-  // the menu is open, and the scrollable row wrappers never. Reachable
-  // controls get an explicit tabindex="0" because, depending on its "Press
-  // Tab to highlight each item" setting, Safari skips plain links without one.
+  // Keyboard users access the navigation in its normal document position.
+  // Only open dropdown links enter the sticky bar's Tab order, with an
+  // explicit tabindex="0" to accommodate Safari's keyboard navigation settings.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav || !isVisible) return undefined;
@@ -67,12 +63,8 @@ const useStickyAccessibility = ({
     );
 
     tabStops.forEach(tabStop => {
-      const isControl = tabStop.matches(FOCUSABLE_ITEMS_SELECTOR);
-      const isInClosedDropdown = !isOpen && dropDownNav?.contains(tabStop);
-      tabStop.setAttribute(
-        'tabindex',
-        isControl && !isInClosedDropdown ? '0' : '-1',
-      );
+      const isInOpenDropdown = isOpen && dropDownNav?.contains(tabStop);
+      tabStop.setAttribute('tabindex', isInOpenDropdown ? '0' : '-1');
     });
 
     return () =>

@@ -1903,7 +1903,7 @@ describe('Navigation - Canonical', () => {
           container.querySelectorAll(`[data-testid="${dropdownTestId}"] a`);
 
         it.each(['closed', 'open'])(
-          'lets the Tab key reach visible navigation links and the menu button while the dropdown is %s',
+          'keeps the menu button and navigation links out of the Tab order while the dropdown is %s',
           dropdownState => {
             render(
               <>
@@ -1927,13 +1927,13 @@ describe('Navigation - Canonical', () => {
             const menuButton = screen.getByRole('button', { name: 'menu' });
             if (dropdownState === 'open') fireEvent.click(menuButton);
 
-            expect(menuButton).toHaveAttribute('tabindex', '0');
+            expect(menuButton).toHaveAttribute('tabindex', '-1');
             expect(
               screen.getByRole('link', { name: 'Primary navigation link' }),
-            ).toHaveAttribute('tabindex', '0');
+            ).toHaveAttribute('tabindex', '-1');
             expect(
               screen.getByRole('link', { name: 'Secondary navigation link' }),
-            ).toHaveAttribute('tabindex', '0');
+            ).toHaveAttribute('tabindex', '-1');
           },
         );
 
@@ -2007,15 +2007,14 @@ describe('Navigation - Canonical', () => {
           expect(document.activeElement).toBe(menuButton);
         });
 
-        it('keeps the navigation controls and dropdown links reachable with the Tab key once the menu is opened', () => {
+        it('makes the dropdown menu links the only part of the bar reachable with the Tab key once the menu is opened', () => {
           render(articleNavigation, stickyOptions);
           scrollTo(500);
           scrollTo(450);
           fireEvent.click(screen.getByRole('button', { name: 'menu' }));
 
-          // Set outright rather than left absent, so the items are tab stops
-          // even where links are not tabbable by default (macOS keyboard
-          // navigation). See useStickyNavigation.
+          // Explicit tabindex="0" ensures dropdown links remain tabbable
+          // regardless of Safari's keyboard navigation settings.
           expect(screen.getByRole('link', { name: 'Item 1' })).toHaveAttribute(
             'tabindex',
             '0',
@@ -2026,7 +2025,7 @@ describe('Navigation - Canonical', () => {
           );
           expect(screen.getByRole('button', { name: 'menu' })).toHaveAttribute(
             'tabindex',
-            '0',
+            '-1',
           );
         });
 
