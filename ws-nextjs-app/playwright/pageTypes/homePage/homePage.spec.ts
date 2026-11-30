@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import defaultToggles from '#app/lib/config/toggles';
+import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
 import appConfig from '../../../utilities/serviceConfigs';
 import { homePageSuites } from './suites';
 import {
@@ -82,14 +82,10 @@ const VALID_HREF_REGEX = new RegExp(
   `^https://www\\.bbc\\.com/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
 );
 
-const excludedNavServices = ['magyarul', 'romania'];
-
 const twoTierNavServices: Record<typeof appEnvFromProcess, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV.filter(
-    service => !excludedNavServices.includes(service),
-  ),
+  live: twoTierNavigationServices,
 };
 
 const shouldTestTwoTierNav = (service: string) => {
@@ -100,8 +96,7 @@ const shouldTestTwoTierNav = (service: string) => {
 const getHomePageData = async (page: Page) =>
   page.evaluate(() => {
     // eslint-disable-next-line no-underscore-dangle
-    return (window as HomePageWindow).__NEXT_DATA__?.props?.pageProps
-      ?.pageData;
+    return (window as HomePageWindow).__NEXT_DATA__?.props?.pageProps?.pageData;
   });
 
 const assertUrlValidation = async (page: Page) => {
@@ -144,9 +139,7 @@ const assertTwoTierNavigation = async ({
 };
 
 const getSecondaryNavItemTexts = async (page: Page) =>
-  page
-    .locator('[data-e2e="scrollable-nav-secondary"] li a')
-    .allTextContents();
+  page.locator('[data-e2e="scrollable-nav-secondary"] li a').allTextContents();
 
 const gotoHomePage = async (page: Page, path: string) => {
   await page.setExtraHTTPHeaders(canonicalHeaders);
@@ -646,12 +639,12 @@ test.describe('homePage', () => {
 
           const initialPathname = new URL(page.url()).pathname;
           const primaryNavItems = page.locator(
-             '[data-e2e="scrollable-nav"] li',
+            '[data-e2e="scrollable-nav"] li',
           );
           test.skip(
-             (await primaryNavItems.count()) < 2,
-             'The primary navigation has fewer than two items',
-           );
+            (await primaryNavItems.count()) < 2,
+            'The primary navigation has fewer than two items',
+          );
           await primaryNavItems.nth(1).locator('a').click();
           await page.waitForURL(url => url.pathname !== initialPathname);
           await primaryNavItems.first().locator('a').click();
@@ -663,9 +656,7 @@ test.describe('homePage', () => {
         });
 
         test.describe('Images', () => {
-          test('should have a picture tag around images', async ({
-            page,
-          }) => {
+          test('should have a picture tag around images', async ({ page }) => {
             test.skip(
               !shouldRunForEnv(testSuite.runForEnv),
               `Skipped for APP_ENV=${appEnvFromProcess}`,
@@ -681,21 +672,22 @@ test.describe('homePage', () => {
             // eslint-disable-next-line no-plusplus
             for (let i = 0; i < imageCount; i++) {
               const image = images.nth(i);
-              const section = image.locator(
-                'xpath=ancestor::section[1]',
-              );
+              const section = image.locator('xpath=ancestor::section[1]');
 
               if ((await section.count()) > 0) {
                 const testId = await section.getAttribute('data-testid');
-                const exceptions = ['message-banner', 'portrait-video-carousel'];
+                const exceptions = [
+                  'message-banner',
+                  'portrait-video-carousel',
+                ];
 
                 if (testId && exceptions.some(id => testId.includes(id))) {
                   // eslint-disable-next-line no-continue
                   continue;
                 }
 
-                const parentTagName = await image.evaluate(
-                  el => el.parentElement?.tagName.toLowerCase(),
+                const parentTagName = await image.evaluate(el =>
+                  el.parentElement?.tagName.toLowerCase(),
                 );
                 expect(parentTagName).toBe('picture');
               }
@@ -907,8 +899,7 @@ test.describe('homePage', () => {
             );
 
             const serviceName =
-              getServiceConfig(testSuite.service)?.service ??
-              testSuite.service;
+              getServiceConfig(testSuite.service)?.service ?? testSuite.service;
             const toggles = await getHomePageServiceToggles(serviceName);
 
             await gotoHomePage(page, testSuite.path);
@@ -928,9 +919,9 @@ test.describe('homePage', () => {
               .locator('head script[type="text/javascript"]')
               .allTextContents();
 
-            expect(scriptContents.some(script => script.includes('pageAds: true'))).toBe(
-              true,
-            );
+            expect(
+              scriptContents.some(script => script.includes('pageAds: true')),
+            ).toBe(true);
 
             if (adCampaignKeyword) {
               expect(

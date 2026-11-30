@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle, camelcase */
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import { test, expect, type Page } from '@playwright/test';
+import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
 import appConfig from '../../../utilities/serviceConfigs';
 import { liveRadioPageSuites } from './suites';
 import {
@@ -42,7 +42,7 @@ type ServiceToggleConfig = {
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV,
+  live: twoTierNavigationServices,
 };
 
 const getServiceConfig = (service: string) =>
@@ -219,7 +219,7 @@ test.describe('liveRadioPage', () => {
         test('should show two tier navigation on desktop', async ({ page }) => {
           test.skip(
             !shouldRunForEnv(testSuite.runForEnv) ||
-            !shouldTestTwoTierNav(testSuite.service),
+              !shouldTestTwoTierNav(testSuite.service),
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
@@ -251,7 +251,7 @@ test.describe('liveRadioPage', () => {
         test('should show two tier navigation on mobile', async ({ page }) => {
           test.skip(
             !shouldRunForEnv(testSuite.runForEnv) ||
-            !shouldTestTwoTierNav(testSuite.service),
+              !shouldTestTwoTierNav(testSuite.service),
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
@@ -285,7 +285,7 @@ test.describe('liveRadioPage', () => {
         }) => {
           test.skip(
             !shouldRunForEnv(testSuite.runForEnv) ||
-            !shouldTestTwoTierNav(testSuite.service),
+              !shouldTestTwoTierNav(testSuite.service),
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 

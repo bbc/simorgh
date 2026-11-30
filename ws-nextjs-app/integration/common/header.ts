@@ -1,4 +1,4 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
+import twoTierNavigationServices from '../../cypress/support/helpers/twoTierNavigationServices';
 
 export default service => {
   describe('Header', () => {
@@ -74,7 +74,7 @@ export default service => {
     }
 
     // this check avoids amp noise and limits these checks to services on the new navigation
-    if (SERVICES_WITH_NEW_NAV.includes(service) && !isAmpPage) {
+    if (twoTierNavigationServices && !isAmpPage) {
       describe('New navigation (using isite config)', () => {
         const topScrollableNav = document.querySelector(
           'header nav [data-e2e="scrollable-nav"]',

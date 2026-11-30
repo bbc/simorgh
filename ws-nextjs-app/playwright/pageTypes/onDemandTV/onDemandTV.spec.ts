@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import { test, expect, type Page } from '@playwright/test';
+import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
 import appConfig from '../../../utilities/serviceConfigs';
 import { onDemandTVSuites } from './suites';
 import {
@@ -56,14 +56,10 @@ const togglesBaseUrlByEnv: Record<typeof appEnvFromProcess, string> = {
 const getServiceConfig = (service: string) =>
   appConfig[service as keyof typeof appConfig]?.default;
 
-const excludedNavServices = ['magyarul', 'romania'];
-
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV.filter(
-    service => !excludedNavServices.includes(service),
-  ),
+  live: twoTierNavigationServices,
 };
 
 const shouldTestTwoTierNav = (service: string) => {
@@ -270,7 +266,6 @@ test.describe('onDemandTV', () => {
             '[data-e2e="recent-episodes-list"]',
           );
 
-        
           if (recentEpisodesEnabled) {
             // Assertions are limited to Canonical where __NEXT_DATA__ is available
             if (!isLite) {

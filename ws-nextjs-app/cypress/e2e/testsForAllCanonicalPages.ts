@@ -1,8 +1,8 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import getAppEnv from '../support/helpers/getAppEnv';
 import envConfig, { EnvironmentConfigType } from '../support/config/envs';
 import config from '../support/config/services';
 import { ServiceParametersType } from '../types';
+import twoTierNavigationServices from '../support/helpers/twoTierNavigationServices';
 
 // For testing features that may differ across services but share a common logic e.g. translated strings.
 export default ({ service, pageType }: ServiceParametersType) => {
@@ -29,13 +29,10 @@ export default ({ service, pageType }: ServiceParametersType) => {
   describe('Header Tests', () => {
     const serviceName = config[service]?.name || service;
 
-    // As of 13/07/2026, Magyarul and Romania do not have enough content for the new nav to be rendered
-    const excludedNavServices = ['magyarul', 'romania'];
-
     const twoTierNavServices = {
       local: null, // Don't test two tier nav locally as the local environment can't fetch config
       test: ['arabic', 'tamil'], // Test env isn't guaranteed to have the new nav config, so only run tests for services we know have it
-      live: SERVICES_WITH_NEW_NAV.filter(s => !excludedNavServices.includes(s)),
+      live: twoTierNavigationServices,
     };
 
     const cypressAppEnv = getAppEnv();

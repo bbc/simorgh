@@ -1,4 +1,3 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import {
@@ -7,6 +6,7 @@ import {
   type Page,
   type APIRequestContext,
 } from '@playwright/test';
+import twoTierNavigationServices from '../../../cypress/support/helpers/twoTierNavigationServices';
 import appConfig from '../../../utilities/serviceConfigs';
 import { topicPageSuites, type TopicPageTestSuite } from './suites';
 import {
@@ -84,7 +84,7 @@ const VALID_HREF_REGEX = new RegExp(
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV,
+  live: twoTierNavigationServices,
 };
 
 const getServiceConfig = (service: string, variant?: string) =>
