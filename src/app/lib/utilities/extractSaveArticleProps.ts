@@ -64,9 +64,19 @@ const extractSaveArticleProps = (
 ): SaveArticlePageData => {
   const contentBlocks = articlePageData?.content?.model?.blocks;
   const promoImageBlocks = findPromoImageBlocks(contentBlocks, pageType);
-  const { altText, rawBlock } = extractPromoImage(
-    promoImageBlocks?.model?.blocks ?? [],
-  );
+
+  // Image block from default promo image
+  const defaultPromoImageBlocks =
+    articlePageData?.promo?.images?.defaultPromoImage?.blocks;
+  // Image block from content promo image
+  const contentPromoImageBlocks = promoImageBlocks?.model?.blocks;
+
+  const promoBlocks = defaultPromoImageBlocks?.length
+    ? defaultPromoImageBlocks
+    : contentPromoImageBlocks;
+
+  const { altText, rawBlock } = extractPromoImage(promoBlocks ?? []);
+
   const promoImageUrl =
     rawBlock?.model?.locator && rawBlock?.model?.originCode
       ? buildIChefURL({
