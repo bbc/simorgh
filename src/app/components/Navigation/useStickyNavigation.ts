@@ -7,15 +7,14 @@ import {
   type TransitionEvent,
 } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
-import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import {
-  FOCUSABLE_ITEMS_SELECTOR,
-  STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_ARTICLE_START_SELECTOR,
-  STICKY_NAV_TAB_STOP_SELECTOR,
   STICKY_TRANSITION_DURATION_MS,
 } from './config';
+import useLatestRef from './useLatestRef';
+import useStickyAccessibility from './useStickyAccessibility';
+import useStickyEligibility from './useStickyEligibility';
 import {
   FOCUS_SETTLE_MS,
   INITIAL_BAR_STATE,
@@ -40,29 +39,6 @@ import {
 // a result, so the work is deferred until the burst has settled.
 const RESIZE_DEBOUNCE_MS = 150;
 
-// Every one of these has to hold before the bar is allowed to pin. Some
-// qualify the viewport by matching ("wide enough to fit the bar"), others by
-// not matching ("the reader has not asked for reduced motion"), so each one
-// states which result it needs.
-const STICKY_MEDIA_QUERIES = [
-  { query: '(min-width: 300px)', qualifiesWhen: 'matches' },
-  { query: '(max-width: 1007px)', qualifiesWhen: 'matches' },
-  {
-    query: `(min-height: ${STICKY_MIN_VIEWPORT_HEIGHT}px)`,
-    qualifiesWhen: 'matches',
-  },
-  { query: '(prefers-reduced-motion: reduce)', qualifiesWhen: 'doesNotMatch' },
-  {
-    query: '(orientation: landscape) and (max-height: 500px)',
-    qualifiesWhen: 'doesNotMatch',
-  },
-] as const;
-
-type StickyMediaQuery = (typeof STICKY_MEDIA_QUERIES)[number];
-
-const qualifies = ({ qualifiesWhen }: StickyMediaQuery, matches: boolean) =>
-  qualifiesWhen === 'matches' ? matches : !matches;
-
 /**
  * How far the bar has got through showing or hiding itself.
  *
@@ -81,19 +57,6 @@ const INITIAL_SCROLL_STATE = {
   shouldBePinned: false,
   shouldBeVisible: false,
   height: 0,
-};
-
-/**
- * Keeps a ref in step with a value, so that long-lived listeners — which
- * subscribe once and would otherwise capture whatever the value was when
- * they were set up — can read the current one.
- */
-const useLatestRef = <T>(value: T) => {
-  const ref = useRef(value);
-  useEffect(() => {
-    ref.current = value;
-  }, [value]);
-  return ref;
 };
 
 type UseStickyNavigationProps = {
@@ -118,12 +81,9 @@ const useStickyNavigation = ({
   const { isLite, pageType } = use(RequestContext);
 
   // None of these can change without a new page load, so the viewport
-  // listeners below are only ever attached on pages that could use them.
+  // listeners are only ever attached on pages that could use them.
   const isSupported =
     isExperimentEnabled && pageType === ARTICLE_PAGE && !isLite;
-
-  const [isViewportEligible, setIsViewportEligible] = useState(false);
-  const isEnabled = isSupported && isViewportEligible;
 
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);
@@ -141,45 +101,8 @@ const useStickyNavigation = ({
   // Shared with the animation effect, which reads the focus settle window.
   const scrollCausesRef = useRef<ScrollCauses>(INITIAL_SCROLL_CAUSES);
 
-  // ---------------------------------------------------------------------
-  // Eligibility: does this viewport qualify for a sticky bar at all?
-  // ---------------------------------------------------------------------
-
-  useEffect(() => {
-    if (!isSupported) return undefined;
-
-    const mediaQueryLists = STICKY_MEDIA_QUERIES.map(({ query }) =>
-      window.matchMedia(query),
-    );
-    // Mirrors each query's latest result. Updated from the change event
-    // rather than re-read from the list, because a list reports its own
-    // state rather than the one the event is announcing.
-    const results = mediaQueryLists.map(({ matches }) => matches);
-    const getIsEligible = () =>
-      STICKY_MEDIA_QUERIES.every((mediaQuery, index) =>
-        qualifies(mediaQuery, results[index]),
-      );
-
-    setIsViewportEligible(getIsEligible());
-
-    const unsubscribes = mediaQueryLists.map((mediaQueryList, index) => {
-      const handleChange = ({
-        matches,
-      }: MediaQueryList | MediaQueryListEvent) => {
-        results[index] = matches;
-        const isEligible = getIsEligible();
-        setIsViewportEligible(isEligible);
-        // The dropdown belongs to the sticky bar. If the viewport stops
-        // qualifying while it is open, it would otherwise be left hanging
-        // open on the normal, non-sticky navigation.
-        if (!isEligible) closeMenuRef.current();
-      };
-
-      return subscribeToMediaQuery(mediaQueryList, handleChange);
-    });
-
-    return () => unsubscribes.forEach(unsubscribe => unsubscribe());
-  }, [isSupported, closeMenuRef]);
+  const isViewportEligible = useStickyEligibility({ isSupported, closeMenu });
+  const isEnabled = isSupported && isViewportEligible;
 
   // ---------------------------------------------------------------------
   // Scroll tracking: what the reader's scroll position says the bar should
@@ -543,73 +466,13 @@ const useStickyNavigation = ({
     [shouldBePinned],
   );
 
-  // ---------------------------------------------------------------------
-  // accessibility: keeping focused content visible and the bar reachable
-  // ---------------------------------------------------------------------
-
-  useEffect(() => {
-    const { documentElement } = document;
-    documentElement.style.scrollPaddingTop = isVisible ? `${height}px` : '';
-    return () => {
-      documentElement.style.scrollPaddingTop = '';
-    };
-  }, [isVisible, height]);
-
-  // scrollPaddingTop only covers the browser's own "scroll an off-screen
-  // element into view" behaviour. Something already on screen when it takes
-  // focus is left where it is, which can leave it sitting behind the bar.
-  // Scroll back up by however much of it the bar covers. Independent of the
-  // scroll tracking `focusin` handler: the scroll event arrives later, so
-  // registration order doesn't matter.
-  useEffect(() => {
-    if (!isVisible) return undefined;
-
-    const revealFocusedElement = ({ target }: FocusEvent) => {
-      if (
-        !(target instanceof HTMLElement) ||
-        navRef.current?.contains(target)
-      ) {
-        return;
-      }
-      const obscuredBy = height - target.getBoundingClientRect().top;
-      if (obscuredBy > 0) window.scrollBy(0, -obscuredBy);
-    };
-
-    document.addEventListener('focusin', revealFocusedElement);
-    return () => document.removeEventListener('focusin', revealFocusedElement);
-  }, [isVisible, height]);
-
-  // visible links and the menu button must remain reachable while the bar
-  // is pinned over the article
-  // dropdown links become tab stops when the menu opens and are excluded
-  // again when it closes, while scrollable row wrappers stay out of tab order
-  // use an explicit tabindex="0" rather than leaving the attribute off
-  // safari can limit keyboard navigation to form controls depending on the
-  // "press tab to highlight each item on a webpage" setting, so plain links
-  // may otherwise be skipped
-  // setting tabindex explicitly keeps the visible controls reachable without
-  // relying on those settings
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav || !isVisible) return undefined;
-
-    const dropDownNav = dropDownNavRef.current;
-    const tabStops = Array.from(
-      nav.querySelectorAll<HTMLElement>(STICKY_NAV_TAB_STOP_SELECTOR),
-    );
-
-    tabStops.forEach(tabStop => {
-      const isControl = tabStop.matches(FOCUSABLE_ITEMS_SELECTOR);
-      const isInClosedDropdown = !isOpen && dropDownNav?.contains(tabStop);
-      tabStop.setAttribute(
-        'tabindex',
-        isControl && !isInClosedDropdown ? '0' : '-1',
-      );
-    });
-
-    return () =>
-      tabStops.forEach(tabStop => tabStop.removeAttribute('tabindex'));
-  }, [isVisible, isOpen]);
+  useStickyAccessibility({
+    isVisible,
+    isOpen,
+    height,
+    navRef,
+    dropDownNavRef,
+  });
 
   return {
     isEnabled,
