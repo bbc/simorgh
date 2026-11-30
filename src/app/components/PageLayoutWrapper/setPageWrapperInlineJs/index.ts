@@ -120,13 +120,15 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
     var wrappedMonth = wrappedPageTimeStart.getMonth() + 1;
     var wrappedStorageKey = 'ws_bbc_wrapped';
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    var wrappedContents: Record<string, any> = {};
+    var wrappedContents: Record<string, any> = JSON.parse(
+      localStorage.getItem(wrappedStorageKey) || '{}',
+    );
     var topicsStorageKey = 'ws_bbc_topics';
     var topicsContents = JSON.parse(
       localStorage.getItem(topicsStorageKey) || '{}',
     );
 
-    wrappedContents[wrappedYear] = {
+    wrappedContents[wrappedYear] = wrappedContents[wrappedYear] || {
       byMonth: {},
       pageTypeCounts: {},
       serviceCounts: {},
@@ -134,34 +136,19 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
       duration: 0,
       wordCount: 0,
     };
-    wrappedContents[wrappedYear].byMonth[wrappedMonth] = 0;
+    wrappedContents[wrappedYear].byMonth[wrappedMonth] =
+      wrappedContents[wrappedYear].byMonth[wrappedMonth] || 0;
 
     // eslint-disable-next-line no-inner-declarations
     function saveWrapped() {
-      localStorage.setItem(wrappedStorageKey, JSON.stringify(wrappedContents));
-    }
-
-    var wrappedLocalStorageContents = localStorage.getItem(wrappedStorageKey);
-
-    if (wrappedLocalStorageContents) {
-      var wrappedLocalStorageContentsParsed = JSON.parse(
-        wrappedLocalStorageContents,
+      var storedWrappedContents = JSON.parse(
+        localStorage.getItem(wrappedStorageKey) || '{}',
       );
-
-      if (
-        Object.prototype.hasOwnProperty.call(
-          wrappedLocalStorageContentsParsed,
-          wrappedYear,
-        )
-      ) {
-        wrappedContents[wrappedYear] =
-          wrappedLocalStorageContentsParsed[wrappedYear] ||
-          wrappedContents[wrappedYear];
-        wrappedContents[wrappedYear].byMonth[wrappedMonth] =
-          wrappedLocalStorageContentsParsed[wrappedYear].byMonth[
-            wrappedMonth
-          ] || 0;
-      }
+      storedWrappedContents[wrappedYear] = wrappedContents[wrappedYear];
+      localStorage.setItem(
+        wrappedStorageKey,
+        JSON.stringify(storedWrappedContents),
+      );
     }
 
     var wrappedContentsShortcut = wrappedContents[wrappedYear];

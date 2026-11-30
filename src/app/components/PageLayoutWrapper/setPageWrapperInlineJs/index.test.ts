@@ -274,6 +274,98 @@ describe('setPageWrapperInlineJs', () => {
       expect(wrapped[year].byMonth[month]).toBe(6);
     });
 
+    it('retains previous years when recording the first visit of a new year', () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 0, 1, 10));
+      const previousYear = {
+        byMonth: { 12: 5 },
+        pageTypeCounts: { article: 2 },
+        serviceCounts: { arabic: 3 },
+        topicCounts: { Climate: 2 },
+        duration: 1000,
+        wordCount: 50,
+      };
+      localStorage.setItem(
+        'ws_bbc_wrapped',
+        JSON.stringify({ 2025: previousYear }),
+      );
+
+      setPageWrapperInlineJs({
+        serviceFonts: [],
+        service: 'hindi',
+        wordCount: 25,
+        reportingPageType: 'article',
+      });
+      setVisibilityState('hidden');
+      document.onvisibilitychange?.(new Event('visibilitychange'));
+
+      expect(
+        JSON.parse(localStorage.getItem('ws_bbc_wrapped') as string),
+      ).toEqual({
+        2025: previousYear,
+        2026: {
+          byMonth: { 1: 1 },
+          pageTypeCounts: { article: 1 },
+          serviceCounts: { hindi: 1 },
+          topicCounts: {},
+          duration: 0,
+          wordCount: 25,
+        },
+      });
+
+      setPageWrapperInlineJs({
+        serviceFonts: [],
+        service: 'arabic',
+        wordCount: 10,
+        reportingPageType: 'article',
+      });
+      document.onvisibilitychange?.(new Event('visibilitychange'));
+
+      expect(
+        JSON.parse(localStorage.getItem('ws_bbc_wrapped') as string),
+      ).toEqual({
+        2025: previousYear,
+        2026: {
+          byMonth: { 1: 2 },
+          pageTypeCounts: { article: 2 },
+          serviceCounts: { hindi: 1, arabic: 1 },
+          topicCounts: {},
+          duration: 0,
+          wordCount: 35,
+        },
+      });
+    });
+
+    it('retains years saved by another page after this page was opened', () => {
+      jest.useFakeTimers().setSystemTime(new Date(2025, 11, 31, 23));
+      setPageWrapperInlineJs({
+        serviceFonts: [],
+        service: 'arabic',
+        wordCount: 50,
+        reportingPageType: 'article',
+      });
+      const previousYearVisibilityHandler = document.onvisibilitychange;
+
+      jest.setSystemTime(new Date(2026, 0, 1, 10));
+      setPageWrapperInlineJs({
+        serviceFonts: [],
+        service: 'hindi',
+        wordCount: 25,
+        reportingPageType: 'article',
+      });
+      setVisibilityState('hidden');
+      document.onvisibilitychange?.(new Event('visibilitychange'));
+      previousYearVisibilityHandler?.call(
+        document,
+        new Event('visibilitychange'),
+      );
+
+      const wrapped = JSON.parse(
+        localStorage.getItem('ws_bbc_wrapped') as string,
+      );
+      expect(wrapped[2025].wordCount).toBe(50);
+      expect(wrapped[2026].wordCount).toBe(25);
+    });
+
     it('tracks topic counts and stores topic metadata for new and repeat topics', () => {
       localStorage.setItem(
         'ws_bbc_topics',
