@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   STICKY_NAV_TAB_STOP_SELECTOR,
-} from './config';
+} from '../config';
 
 type UseStickyAccessibilityProps = {
   isVisible: boolean;

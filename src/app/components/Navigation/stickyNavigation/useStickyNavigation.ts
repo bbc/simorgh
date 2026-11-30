@@ -11,7 +11,7 @@ import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_PAGE_TYPES,
   STICKY_TRANSITION_DURATION_MS,
-} from './config';
+} from '../config';
 import useLatestRef from './useLatestRef';
 import useStickyAccessibility from './useStickyAccessibility';
 import useStickyEligibility from './useStickyEligibility';

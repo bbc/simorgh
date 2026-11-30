@@ -1,7 +1,7 @@
 import {
   STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
-} from './config';
+} from '../config';
 import {
   BarState,
   DELIBERATE_SCROLL_WINDOW_MS,

@@ -1,7 +1,7 @@
 import {
   STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
-} from './config';
+} from '../config';
 
 // Time a pinned bar is held in place after focus moves, so the browser's own
 // scrolling (and a late focus report) can finish.
