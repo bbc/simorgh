@@ -10,7 +10,7 @@ The `OptimizelyPageMetric` component:
 
 - Accesses the `Optimizely` client.
 - Uses `RequestContext` to determine the current page type (that the `OptimizelyPageMetrics` component is rendered on).
-- Finds experiments enabled on current page type in [`experimentsForPageMetrics`](./experimentsForPageMetrics.ts).
+- Finds experiments whose `pageMetrics` include the current page type in the [experiment registry](../Experiment/experiments.ts).
 - If there are enabled experiments and once Optimizely is ready:
   - Gets all Optimizely experiment decisions
   - For each enabled experiment, loop through Optimizely decisions and check if a user is in any variation.
@@ -26,35 +26,23 @@ The `OptimizelyPageMetric` component:
 
 > Page view (`page-views`) and visit (`visit`) events are not controlled by this component. They are tracked from the Optimizely `DECISION` notification listener in [`AppOptimizelyProvider`](../../contexts/AppOptimizelyProvider/index.tsx). See [Page views per visit ratio metric](#page-views-per-visit-ratio-metric) below.
 
-## experimentsForPageMetrics Array
+## Choosing page types
 
-[`experimentsForPageMetrics`](./experimentsForPageMetrics.ts) is configured so that all Page Metrics are collected for any experiment listed.
+Page metrics are collected on the page types listed in an experiment's `pageMetrics` in the [experiment registry](../Experiment/experiments.ts). Leave it out to collect none.
 
-For example, say we have 4 experiments running that all want to collect Page Metrics:
-
-- Experiment1: Article and Homepages
-- Experiment2: Article and Homepages
-- Experiment3: Article and Live pages
-- Experiment4: Article pages
-
-The `experimentsForPageMetrics` array would look something like:
+For example, an experiment running on article and home pages that wants page metrics on both:
 
 ```ts
-import { ARTICLE_PAGE, HOME_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
-[
-    {
-        pageType: ARTICLE_PAGE
-        activeExperiments: [ Experiment1, Experiment2, Experiment3, Experiment4 ]
-    },
-    {
-        pageType: HOME_PAGE
-        activeExperiments: [ Experiment1, Experiment2 ]
-    },
-    {
-        pageType: LIVE_PAGE
-        activeExperiments: [ Experiment3 ]
-    },
-]
+import { ARTICLE_PAGE, HOME_PAGE } from '#app/routes/utils/pageTypes';
+
+export const EXPERIMENTS = {
+  // ...
+  newswb_ws_promo_test: {
+    variations: ['control', 'variant'],
+    type: 'client',
+    pageMetrics: [ARTICLE_PAGE, HOME_PAGE],
+  },
+} as const satisfies Record<string, ExperimentConfig>;
 ```
 
 ## How to use
