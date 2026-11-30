@@ -9,6 +9,7 @@
  */
 export type Experiments = {
   newswb_ws_hindi_editorial_picks_follow_promo: 'control' | 'variant';
+  newswb_ws_hindi_map_save_later_promo: 'control' | 'registration_banner';
   newswb_ws_homepage_account_promo_banner_copy_rerun: 'control' | 'variant_3';
   newswb_ws_message_banner_cta_glow: 'control' | 'variant';
   newswb_ws_pwa_promo_prompt: 'control' | 'on';
