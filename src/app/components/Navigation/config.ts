@@ -1,5 +1,3 @@
-import { Services } from '#app/models/types/global';
-
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
