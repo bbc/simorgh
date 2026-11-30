@@ -32,6 +32,17 @@ import {
 
 const RESONANCE_MODE = { LIVE: 'live', TEST: 'test' } as const;
 
+// Resonance expects dates as ISO strings without milliseconds, e.g. 2026-02-01T22:41:57Z
+const toResonanceDate = (date?: string | null) => {
+  if (!date) return undefined;
+
+  const parsed = new Date(date);
+
+  return Number.isNaN(parsed.getTime())
+    ? undefined
+    : parsed.toISOString().replace(/\.\d{3}Z$/, 'Z');
+};
+
 export const buildResonancePageViewModel = ({
   appName,
   contentId,
@@ -50,6 +61,8 @@ export const buildResonancePageViewModel = ({
 }: ATIPageTrackingProps): ResonanceBeaconConfig => {
   const env = getEnvConfig().SIMORGH_APP_ENV;
   const referrer = getReferrer(platform);
+  const publicationDate = toResonanceDate(timePublished);
+  const pubUpdateDate = toResonanceDate(timeUpdated);
 
   return {
     resonanceProperties: {
@@ -71,8 +84,8 @@ export const buildResonancePageViewModel = ({
       contentType,
       language,
       ...(referrer && { referrerUrl: referrer }),
-      ...(timePublished && { publicationDate: timePublished }),
-      ...(timeUpdated && { pubUpdateDate: timeUpdated }),
+      ...(publicationDate && { publicationDate }),
+      ...(pubUpdateDate && { pubUpdateDate }),
       ...(ldpThingLabels && { ldpTags: ldpThingLabels }),
       ...(ldpThingIds && { ldpIds: ldpThingIds }),
     },
