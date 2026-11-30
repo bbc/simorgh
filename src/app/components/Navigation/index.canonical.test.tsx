@@ -1242,6 +1242,61 @@ describe('Navigation - Canonical', () => {
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
       });
 
+      // The scroll handler can decide to unpin the bar a moment before the
+      // browser reports focus arriving on one of its controls. By the time
+      // the animation effect runs the bar already holds focus, so it must
+      // neither slide away (which would make it inert and drop that focus)
+      // nor be retired from fixed positioning, and the next focus-driven
+      // check must be able to pin it again.
+      it('keeps a bar that gains focus just after being told to unpin in place, and pins it again', () => {
+        const { container } = render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+        const stickyNav = container.querySelector(
+          '[data-e2e="sticky-nav"]',
+        ) as HTMLElement;
+        const menuButton = screen.getByRole('button', { name: 'menu' });
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
+        // A deliberate scroll means the unpin is applied straight away
+        // instead of being deferred to wait for focus.
+        fireEvent.wheel(window, { deltaY: -100 });
+
+        // Focus lands before React has committed the unpin.
+        act(() => {
+          Object.defineProperty(window, 'scrollY', {
+            configurable: true,
+            value: 0,
+          });
+          fireEvent.scroll(window);
+          jest.advanceTimersByTime(20);
+          menuButton.focus();
+        });
+
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).not.toHaveAttribute('inert');
+        expect(stickyNav).not.toHaveAttribute('aria-hidden');
+        expect(menuButton).toHaveFocus();
+
+        act(() => {
+          jest.advanceTimersByTime(20);
+        });
+        act(() => {
+          jest.advanceTimersByTime(3000);
+        });
+
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).not.toHaveAttribute('inert');
+        expect(stickyNav).not.toHaveAttribute('aria-hidden');
+        expect(menuButton).toHaveFocus();
+      });
+
       describe('interacting with focused navigation at the page top', () => {
         const renderFocusedNavigation = () => {
           const { container } = render(

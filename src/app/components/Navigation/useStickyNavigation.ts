@@ -22,13 +22,14 @@ import {
 // Resizing fires in bursts, and only the bar's measured height can change as
 // a result, so the work is deferred until the burst has settled.
 const RESIZE_DEBOUNCE_MS = 150;
-// tabbing forward can make the browser nudge the viewport by a pixel or two
-// in either direction to reveal the focused element, which looks identical
-// to a deliberate scroll
-// assistive technology can cause the same corrections without a tab event
-// keep the pinned position briefly while focus settles so the bar is not
-// swept away mid-use by the browser's own scrolling
-const FOCUS_SCROLL_SUPPRESSION_MS = 400;
+// How long a pinned bar is held in place after focus moves, giving the
+// browser's own scrolling (and a focus report that arrives late) time to
+// finish. See "Telling deliberate scrolling from focus-driven scrolling".
+const FOCUS_SETTLE_MS = 400;
+// How long scrolling still counts as deliberate after the reader's last
+// input, or after the last frame in which a deliberate scroll moved the page.
+// See "Telling deliberate scrolling from focus-driven scrolling".
+const DELIBERATE_SCROLL_WINDOW_MS = 400;
 
 // Every one of these has to hold before the bar is allowed to pin. Some
 // qualify the viewport by matching ("wide enough to fit the bar"), others by
@@ -118,6 +119,8 @@ const useStickyNavigation = ({
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);
   const [phase, setPhase] = useState<StickyPhase>('idle');
+  // Declared before the effects that read it: effects run in declaration
+  // order, so the ref is already current when they run in the same commit.
   const isVisibleRef = useLatestRef(phase === 'onScreen');
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
 
@@ -127,9 +130,10 @@ const useStickyNavigation = ({
   const secondaryScrollRef = useRef<HTMLDivElement>(null);
   const isOpenRef = useLatestRef(isOpen);
   const closeMenuRef = useLatestRef(closeMenu);
-  // timestamp until which leaving the pinned position is delayed while
-  // focus settles after the browser scrolls its target into view
-  const suppressScrollUntilRef = useRef(0);
+  // The focus settle window: the time until which a pinned bar is held in
+  // place after focus moves. Timed, unlike the focus-navigation latch in the
+  // scroll tracking effect. Shared with the animation effect.
+  const focusSettleUntilRef = useRef(0);
 
   // ---------------------------------------------------------------------
   // Eligibility: does this viewport qualify for a sticky bar at all?
@@ -174,11 +178,36 @@ const useStickyNavigation = ({
   // ---------------------------------------------------------------------
   // Scroll tracking: what the reader's scroll position says the bar should
   // be doing.
+  //
+  // Telling deliberate scrolling from focus-driven scrolling
+  //
+  // When focus moves, the browser (or VoiceOver) can scroll the page to
+  // reveal the new target. That scroll looks identical to the reader
+  // scrolling, but must not show, hide or unpin the bar. Three pieces of
+  // state, each with a different lifetime, keep the two apart:
+  //
+  // - Focus-navigation latch (`tracking.isFocusNavigationLatched`). Set when
+  //   focus moves (forward Tab, or any focusin) and released only by a
+  //   deliberate input (wheel, touch, pointer press, a scrolling key or
+  //   Shift+Tab). While it is set, the direction of a scroll is ignored.
+  //   It has no timer on purpose: VoiceOver can scroll between regions long
+  //   after the last focus event. If a deliberate input is ever missed this
+  //   fails towards not showing the bar, rather than sweeping it away from
+  //   someone who is using it.
+  // - Focus settle window (`focusSettleUntilRef`). Started by the same focus
+  //   moves and lasting FOCUS_SETTLE_MS. A pinned bar is held in place for
+  //   the window, so a focus report that arrives just after the scroll it
+  //   caused is not too late. A re-check is scheduled for when it ends,
+  //   because no further scroll event is guaranteed to follow.
+  // - Deliberate-scroll window (`tracking.deliberateScrollUntil`). Started by
+  //   deliberate input and renewed while the page keeps moving, so momentum
+  //   scrolling stays deliberate. It separates the reader's own scroll from
+  //   an unexplained one that is about to unpin the bar (see update()).
   // ---------------------------------------------------------------------
 
   useEffect(() => {
     setScrollState(INITIAL_SCROLL_STATE);
-    suppressScrollUntilRef.current = 0;
+    focusSettleUntilRef.current = 0;
     if (!isEnabled) return undefined;
 
     // Cached DOM reads. Measuring these on every frame would force the
@@ -194,15 +223,15 @@ const useStickyNavigation = ({
       isPinned: false,
       isVisible: false,
       downwardScrollStartY: null as number | null,
-      isNavigatingByFocus: false,
+      isFocusNavigationLatched: false,
       deliberateScrollUntil: 0,
     };
     // Outstanding scheduled work, cancelled on teardown.
     const pending = {
       animationFrame: null as number | null,
       resizeTimeout: 0,
-      // See handleKeyDown below.
-      suppressionRecheckTimeout: 0,
+      // Re-checks the bar once the focus settle window ends.
+      focusSettleRecheckTimeout: 0,
     };
 
     const resolveArticleStart = () => {
@@ -232,18 +261,19 @@ const useStickyNavigation = ({
       const now = Date.now();
       const hasScrolled = scrollY !== previousScrollY;
       const isDeliberateScroll = now < tracking.deliberateScrollUntil;
-      // keep a continuous scroll gesture deliberate through its momentum
+      // A deliberate scroll that is still moving the page stays deliberate,
+      // which carries it through momentum scrolling.
       if (hasScrolled && isDeliberateScroll) {
-        tracking.deliberateScrollUntil = now + FOCUS_SCROLL_SUPPRESSION_MS;
+        tracking.deliberateScrollUntil = now + DELIBERATE_SCROLL_WINDOW_MS;
       }
-      // voiceover can move the viewport at the end of a region without
-      // another focus event, so ignore direction changes until the reader
-      // deliberately scrolls again
-      const isWithinFocusSuppression = now < suppressScrollUntilRef.current;
+      const isFocusSettling = now < focusSettleUntilRef.current;
+      // While the focus-navigation latch is set the direction of a scroll
+      // is not trusted: VoiceOver can move the viewport at the end of a
+      // region without another focus event.
       const isScrollingUp =
-        scrollY < previousScrollY && !tracking.isNavigatingByFocus;
+        scrollY < previousScrollY && !tracking.isFocusNavigationLatched;
       const isScrollingDown =
-        scrollY > previousScrollY && !tracking.isNavigatingByFocus;
+        scrollY > previousScrollY && !tracking.isFocusNavigationLatched;
       tracking.lastScrollY = scrollY;
 
       if (isScrollingUp) {
@@ -265,30 +295,34 @@ const useStickyNavigation = ({
       // goes away. See STICKY_NAV_EXIT_BUFFER_PX.
       const isPastExitPoint =
         anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
-      // restore normal navigation at the page top even when the article
-      // starts less than the exit buffer below the header
-      // keep the focused bar available until focus leaves or the reader
-      // deliberately scrolls, rather than hiding its controls mid-use
+      // The normal navigation must be restored at the top of the page even
+      // when the article starts less than the exit buffer below the header.
       const isAtPageTop = scrollY <= 0;
-      // reading an open dropdown can nudge the viewport across the exit
-      // threshold, so keep focused navigation pinned until deliberate
-      // scrolling resumes or focus leaves it
-      // the short suppression window also lets focus settle before returning
-      // to the normal navigation at the page top
+      // A bar that is on screen is held in place, rather than hiding its
+      // controls mid-use, while focus settles, or while the latch is set and
+      // focus is still inside the bar. Reading an open dropdown can nudge
+      // the viewport across the exit threshold, and focus can arrive back at
+      // the page top, where the settle window gives it time to be reported.
       const shouldKeepFocusedNavigationVisible =
         isVisibleRef.current &&
-        (isWithinFocusSuppression ||
-          (tracking.isNavigatingByFocus &&
+        (isFocusSettling ||
+          (tracking.isFocusNavigationLatched &&
             navRef.current.contains(document.activeElement)));
+      // A bar that is already pinned also stays pinned through the settle
+      // window, whether or not it is on screen.
       const isPinned =
         shouldKeepFocusedNavigationVisible ||
         (tracking.isPinned
-          ? (!isAtPageTop && isPastExitPoint) || isWithinFocusSuppression
+          ? (!isAtPageTop && isPastExitPoint) || isFocusSettling
           : isPastEntryPoint && isScrollingUp);
 
-      // safari can commit a scroll before it reports focus on the bar
-      // allow the existing focus window before making its controls inert
-      // only a new scroll starts this wait so it expires if focus never arrives
+      // Safari can commit a scroll to the page top before it reports focus
+      // arriving on the bar. A scroll that nothing deliberate explains and
+      // that would unpin a visible bar opens the settle window and checks
+      // again when it ends, so focus has time to arrive before the bar's
+      // controls go inert. Only a new scroll starts this wait, and the
+      // re-check sees no further movement, so it expires if focus never
+      // arrives.
       if (
         tracking.isVisible &&
         isVisibleRef.current &&
@@ -296,13 +330,15 @@ const useStickyNavigation = ({
         hasScrolled &&
         !isDeliberateScroll
       ) {
-        suppressScrollUntilRef.current = now + FOCUS_SCROLL_SUPPRESSION_MS;
-        window.clearTimeout(pending.suppressionRecheckTimeout);
-        pending.suppressionRecheckTimeout = window.setTimeout(() => {
+        focusSettleUntilRef.current = now + FOCUS_SETTLE_MS;
+        window.clearTimeout(pending.focusSettleRecheckTimeout);
+        // Does what scheduleUpdate does. It can't be called from here:
+        // scheduleUpdate refers to `update`, so it has to be declared below.
+        pending.focusSettleRecheckTimeout = window.setTimeout(() => {
           if (pending.animationFrame === null) {
             pending.animationFrame = window.requestAnimationFrame(update);
           }
-        }, FOCUS_SCROLL_SUPPRESSION_MS);
+        }, FOCUS_SETTLE_MS);
         return;
       }
 
@@ -378,34 +414,38 @@ const useStickyNavigation = ({
       );
     };
 
-    // a forward tab or assistive technology focus change can move out of
-    // the dropdown and back to the page top, where the browser scrolls the
-    // target fully into view rather than making a small correction
-    // once the suppression window expires, recheck the actual scroll position
-    // so the navigation can return to the normal document flow
-    // this recheck must run even if no further scroll event arrives, otherwise
-    // the bar can stay stuck in the state forced by the suppression window
-    const suppressFocusScroll = () => {
-      tracking.isNavigatingByFocus = true;
+    // Focus has moved, so scrolling that follows is treated as focus-driven:
+    // sets the focus-navigation latch and opens the settle window. A forward
+    // Tab or assistive technology can carry focus out of the dropdown and
+    // back to the page top, where the browser scrolls the target fully into
+    // view rather than making a small correction. No scroll event is
+    // guaranteed to follow, so the bar is re-checked when the window ends;
+    // otherwise it could stay stuck in whatever state the window forced.
+    const latchFocusNavigation = () => {
+      tracking.isFocusNavigationLatched = true;
       tracking.downwardScrollStartY = null;
-      suppressScrollUntilRef.current = Date.now() + FOCUS_SCROLL_SUPPRESSION_MS;
-      window.clearTimeout(pending.suppressionRecheckTimeout);
-      pending.suppressionRecheckTimeout = window.setTimeout(
+      focusSettleUntilRef.current = Date.now() + FOCUS_SETTLE_MS;
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
+      pending.focusSettleRecheckTimeout = window.setTimeout(
         scheduleUpdate,
-        FOCUS_SCROLL_SUPPRESSION_MS,
+        FOCUS_SETTLE_MS,
       );
     };
 
-    const clearScrollSuppression = () => {
-      tracking.isNavigatingByFocus = false;
-      tracking.deliberateScrollUntil = Date.now() + FOCUS_SCROLL_SUPPRESSION_MS;
-      suppressScrollUntilRef.current = 0;
-      window.clearTimeout(pending.suppressionRecheckTimeout);
+    // The reader has deliberately scrolled (or moved backwards, which
+    // reveals the bar), so scroll direction can be trusted again.
+    const releaseFocusNavigation = () => {
+      tracking.isFocusNavigationLatched = false;
+      tracking.deliberateScrollUntil = Date.now() + DELIBERATE_SCROLL_WINDOW_MS;
+      focusSettleUntilRef.current = 0;
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
       scheduleUpdate();
     };
 
-    // preserve the existing behaviour of revealing the bar when tabbing
-    // backwards, while also protecting focus changes that have no tab event
+    // Shift+Tab is treated as deliberate so it can still reveal the bar,
+    // while focus changes that arrive without a Tab event latch. `keydown`
+    // records the direction and the `focusin` it causes reads it back, so
+    // the two listeners below depend on that order (see the listener notes).
     let isBackwardTab = false;
     const handleKeyDown = (event: KeyboardEvent) => {
       isBackwardTab = false;
@@ -419,8 +459,8 @@ const useStickyNavigation = ({
         return;
       }
       isBackwardTab = event.shiftKey;
-      if (isBackwardTab) clearScrollSuppression();
-      else suppressFocusScroll();
+      if (isBackwardTab) releaseFocusNavigation();
+      else latchFocusNavigation();
     };
     const handleScrollKeyDown = (event: KeyboardEvent) => {
       if (
@@ -450,11 +490,11 @@ const useStickyNavigation = ({
       ) {
         return;
       }
-      clearScrollSuppression();
+      releaseFocusNavigation();
     };
     const handleFocusIn = () => {
       if (!isBackwardTab || navRef.current?.contains(document.activeElement)) {
-        suppressFocusScroll();
+        latchFocusNavigation();
       }
       isBackwardTab = false;
       scheduleUpdate();
@@ -464,8 +504,8 @@ const useStickyNavigation = ({
       const [touch] = touches;
       touchStart = touch ? { x: touch.clientX, y: touch.clientY } : undefined;
     };
-    // a deliberate gesture must still scroll normally immediately after
-    // focusing a control, such as clicking the menu button
+    // A deliberate gesture must still scroll normally immediately after
+    // focusing a control, such as clicking the menu button.
     const handlePointerScroll = (event: Event) => {
       const isInsideNavigation =
         event.target instanceof Node && navRef.current?.contains(event.target);
@@ -497,18 +537,28 @@ const useStickyNavigation = ({
         }
       }
       isBackwardTab = false;
-      clearScrollSuppression();
+      releaseFocusNavigation();
     };
 
     measureHeight();
 
     const navObserver = new ResizeObserver(handleRelayout);
     if (navRef.current) navObserver.observe(navRef.current);
+    // Listener order notes. Registration order and capture/bubble phase only
+    // matter for the keyboard handlers:
+    // - `keydown` in the capture phase runs before the dropdown's own key
+    //   handler, which can move focus synchronously. The `focusin` that
+    //   causes must already find `isBackwardTab` set by this handler.
+    // - `keydown` in the bubble phase runs after controls have had the chance
+    //   to `preventDefault()` a scrolling key (such as Space on a button), so
+    //   a key the page never acted on doesn't release the latch.
+    // - A pointer press releases the latch before the focus it causes
+    //   latches it again, which is the order browsers dispatch them in.
+    // `scroll` is dispatched asynchronously and `update()` runs in an
+    // animation frame, so every handler here has already run by then.
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
-    // run before the dropdown's key handler, which can move focus itself
     window.addEventListener('keydown', handleKeyDown, true);
-    // let controls prevent scrolling keys before releasing focus protection
     window.addEventListener('keydown', handleScrollKeyDown);
     document.addEventListener('focusin', handleFocusIn);
     window.addEventListener('wheel', handlePointerScroll, { passive: true });
@@ -523,7 +573,7 @@ const useStickyNavigation = ({
     return () => {
       navObserver.disconnect();
       window.clearTimeout(pending.resizeTimeout);
-      window.clearTimeout(pending.suppressionRecheckTimeout);
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('keydown', handleKeyDown, true);
@@ -550,16 +600,20 @@ const useStickyNavigation = ({
     }
 
     if (!shouldBePinned) {
-      // safari can scroll before reporting the newly focused control
-      // keep the visible bar in place until the focus update is processed
+      // The bar has been told to unpin while focus is inside it. Sliding
+      // away would make it inert, which drops that focus, so it is retired
+      // from fixed positioning in place instead.
       if (navRef.current?.contains(document.activeElement)) {
-        if (
-          isVisibleRef.current &&
-          Date.now() < suppressScrollUntilRef.current
-        ) {
+        // The scroll handler can decide to unpin a moment before the
+        // browser reports focus arriving on the bar (see the Safari case in
+        // update()). While focus is still settling, hold the bar in place
+        // rather than retiring it: the focus event schedules another check,
+        // and if that pins the bar again this effect re-runs and the timer
+        // below is cancelled. Otherwise it retires when the window ends.
+        if (isVisibleRef.current && Date.now() < focusSettleUntilRef.current) {
           const timeout = window.setTimeout(
             () => setPhase('idle'),
-            FOCUS_SCROLL_SUPPRESSION_MS,
+            FOCUS_SETTLE_MS,
           );
           return () => window.clearTimeout(timeout);
         }
@@ -639,6 +693,10 @@ const useStickyNavigation = ({
   // element into view" behaviour. Something already on screen when it takes
   // focus is left where it is, which can leave it sitting behind the bar.
   // Scroll back up by however much of it the bar covers.
+  //
+  // This `focusin` listener is independent of the scroll tracking effect's:
+  // the scroll it causes is dispatched asynchronously, after both have run,
+  // so the order they are registered in doesn't matter.
   useEffect(() => {
     if (!isVisible) return undefined;
 
