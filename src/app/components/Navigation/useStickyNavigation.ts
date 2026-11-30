@@ -28,6 +28,13 @@ import {
   observeScrollFrame,
   startFocusSettle,
 } from './stickyScrollDecision';
+import {
+  isPageScrollKey,
+  isPageScrollWheel,
+  isTabNavigationKey,
+  isVerticalDrag,
+  targetHandlesKey,
+} from './stickyScrollInput';
 
 // Resizing fires in bursts, and only the bar's measured height can change as
 // a result, so the work is deferred until the burst has settled.
@@ -350,47 +357,14 @@ const useStickyNavigation = ({
     let isBackwardTab = false;
     const handleKeyDown = (event: KeyboardEvent) => {
       isBackwardTab = false;
-      if (
-        event.key !== 'Tab' ||
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      ) {
-        return;
-      }
+      if (event.defaultPrevented || !isTabNavigationKey(event)) return;
       isBackwardTab = event.shiftKey;
       if (isBackwardTab) releaseFocusNavigation();
       else latchFocusNavigation();
     };
     const handleScrollKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        (event.ctrlKey && !['Home', 'End'].includes(event.key)) ||
-        (event.metaKey && !['ArrowUp', 'ArrowDown'].includes(event.key)) ||
-        (event.shiftKey && event.key !== ' ') ||
-        ![
-          'ArrowUp',
-          'ArrowDown',
-          'PageUp',
-          'PageDown',
-          'Home',
-          'End',
-          ' ',
-        ].includes(event.key)
-      ) {
-        return;
-      }
-      const { target } = event;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          target.closest('input, textarea, select') ||
-          (event.key === ' ' && target.closest('button, [role="button"]')))
-      ) {
-        return;
-      }
+      if (event.defaultPrevented || !isPageScrollKey(event)) return;
+      if (targetHandlesKey(event.target, event.key)) return;
       releaseFocusNavigation();
     };
     const handleFocusIn = () => {
@@ -405,41 +379,40 @@ const useStickyNavigation = ({
       const [touch] = touches;
       touchStart = touch ? { x: touch.clientX, y: touch.clientY } : undefined;
     };
+    const isInsideNavigation = (target: EventTarget | null) =>
+      target instanceof Node && Boolean(navRef.current?.contains(target));
     // A deliberate gesture must still scroll normally right after focusing a
     // control, such as clicking the menu button. Browsers dispatch the press
     // before the focus it causes, so the focus latches again afterwards.
-    const handlePointerScroll = (event: Event) => {
-      const isInsideNavigation =
-        event.target instanceof Node && navRef.current?.contains(event.target);
+    const releaseForGesture = () => {
+      isBackwardTab = false;
+      releaseFocusNavigation();
+    };
+    const handleWheel = (event: WheelEvent) => {
       if (
         event.defaultPrevented ||
-        (event.type === 'pointerdown' && isInsideNavigation)
+        !isPageScrollWheel(event, isInsideNavigation(event.target))
       ) {
         return;
       }
-      // horizontal gestures in the navigation rows must not unpin the bar
-      if (event.type === 'wheel') {
-        const { deltaX, deltaY } = event as WheelEvent;
-        if (
-          deltaY === 0 ||
-          (isInsideNavigation && Math.abs(deltaX) > Math.abs(deltaY))
-        ) {
-          return;
-        }
+      releaseForGesture();
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.defaultPrevented || isInsideNavigation(event.target)) return;
+      releaseForGesture();
+    };
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.defaultPrevented) return;
+      const [touch] = event.touches;
+      if (
+        isInsideNavigation(event.target) &&
+        touchStart &&
+        touch &&
+        !isVerticalDrag(touchStart, touch)
+      ) {
+        return;
       }
-      if (event.type === 'touchmove' && isInsideNavigation && touchStart) {
-        const [touch] = (event as TouchEvent).touches;
-        if (
-          touch &&
-          (touch.clientY === touchStart.y ||
-            Math.abs(touch.clientX - touchStart.x) >
-              Math.abs(touch.clientY - touchStart.y))
-        ) {
-          return;
-        }
-      }
-      isBackwardTab = false;
-      releaseFocusNavigation();
+      releaseForGesture();
     };
 
     measureHeight();
@@ -455,12 +428,12 @@ const useStickyNavigation = ({
     // as Space on a button) before it releases the latch.
     window.addEventListener('keydown', handleScrollKeyDown);
     document.addEventListener('focusin', handleFocusIn);
-    window.addEventListener('wheel', handlePointerScroll, { passive: true });
-    window.addEventListener('pointerdown', handlePointerScroll, {
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, {
       passive: true,
     });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handlePointerScroll, {
+    window.addEventListener('touchmove', handleTouchMove, {
       passive: true,
     });
 
@@ -473,10 +446,10 @@ const useStickyNavigation = ({
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('keydown', handleScrollKeyDown);
       document.removeEventListener('focusin', handleFocusIn);
-      window.removeEventListener('wheel', handlePointerScroll);
-      window.removeEventListener('pointerdown', handlePointerScroll);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handlePointerScroll);
+      window.removeEventListener('touchmove', handleTouchMove);
       if (pending.animationFrame !== null) {
         window.cancelAnimationFrame(pending.animationFrame);
       }
