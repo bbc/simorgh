@@ -21,7 +21,7 @@ Every Optimizely experiment is declared once, in [`experiments.ts`](https://gith
 - `variations`: its variation keys from Optimizely
 - `type`: `'server'` if it's bucketed at the edge, or `'client'` if it's bucketed in the browser
 - `services` and `pageTypes` (server-side only): where to forward the experiment's `mvt-*` header. Elsewhere the header is ignored and users are never bucketed.
-- `pageMetrics` (optional): page types where [`OptimizelyPageMetrics`](https://github.com/bbc/simorgh/tree/latest/src/app/components/OptimizelyPageMetrics) tracks page completes and scroll depth for activated users
+- `pageTypesForMetrics` (optional): page types where [`OptimizelyPageMetrics`](https://github.com/bbc/simorgh/tree/latest/src/app/components/OptimizelyPageMetrics) tracks page completes and scroll depth for activated users
 
 ```ts
 export const EXPERIMENTS = {
@@ -31,7 +31,7 @@ export const EXPERIMENTS = {
     type: 'server',
     services: ['hindi'],
     pageTypes: [ARTICLE_PAGE],
-    pageMetrics: [ARTICLE_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE],
   },
 } as const satisfies Record<string, ExperimentConfig>;
 ```

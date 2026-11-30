@@ -12,7 +12,7 @@ export type ExperimentConfig = {
   /** Optimizely variation keys. */
   variations: readonly string[];
   /** Page types where `OptimizelyPageMetrics` tracks activated users. */
-  pageMetrics?: readonly PageTypes[];
+  pageTypesForMetrics?: readonly PageTypes[];
 } & (
   | { type: 'client' }
   | {
@@ -39,7 +39,7 @@ export const EXPERIMENTS = {
     type: 'server',
     services: ['hindi'],
     pageTypes: [TOPIC_PAGE],
-    pageMetrics: [TOPIC_PAGE],
+    pageTypesForMetrics: [TOPIC_PAGE],
   },
   newswb_ws_hindi_map_save_later_promo: {
     variations: ['control', 'registration_banner'],
@@ -54,12 +54,12 @@ export const EXPERIMENTS = {
     type: 'server',
     services: ['hindi'],
     pageTypes: [HOME_PAGE],
-    pageMetrics: [HOME_PAGE],
+    pageTypesForMetrics: [HOME_PAGE],
   },
   newswb_ws_message_banner_cta_glow: {
     variations: ['control', 'variant'],
     type: 'client',
-    pageMetrics: [HOME_PAGE],
+    pageTypesForMetrics: [HOME_PAGE],
   },
   newswb_ws_pwa_promo_prompt: {
     variations: ['control', 'on'],
@@ -71,7 +71,7 @@ export const EXPERIMENTS = {
   newswb_ws_sticky_navigation: {
     variations: ['control', 'sticky_navigation_variant'],
     type: 'client',
-    pageMetrics: [ARTICLE_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE],
   },
   test_server_side_experiment_visits_aa: {
     variations: ['control'],
@@ -87,7 +87,7 @@ export const EXPERIMENTS = {
       'yoruba',
     ],
     pageTypes: [HOME_PAGE],
-    pageMetrics: [HOME_PAGE],
+    pageTypesForMetrics: [HOME_PAGE],
   },
 } as const satisfies Record<string, ExperimentConfig>;
 

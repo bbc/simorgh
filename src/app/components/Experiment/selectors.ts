@@ -27,5 +27,5 @@ export const isServerSideExperimentEnabled = ({
 /** Experiments that collect Optimizely page metrics on this page type. */
 export const getPageMetricsExperiments = (pageType: PageTypes) =>
   (Object.keys(EXPERIMENTS) as ExperimentName[]).filter(name =>
-    registry[name]?.pageMetrics?.includes(pageType),
+    registry[name]?.pageTypesForMetrics?.includes(pageType),
   );

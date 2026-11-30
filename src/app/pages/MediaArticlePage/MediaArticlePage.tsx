@@ -275,7 +275,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
     links: Links,
   };
 
-  // metrics are gated by pageMetrics in the experiment registry; add
+  // metrics are gated by pageTypesForMetrics in the experiment registry; add
   // MEDIA_ARTICLE_PAGE to the map experiments there when ready
   // flags mirror article page for page views per visit tracking
   return (

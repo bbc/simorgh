@@ -10,7 +10,7 @@ The `OptimizelyPageMetric` component:
 
 - Accesses the `Optimizely` client.
 - Uses `RequestContext` to determine the current page type (that the `OptimizelyPageMetrics` component is rendered on).
-- Finds experiments whose `pageMetrics` include the current page type in the [experiment registry](../Experiment/experiments.ts).
+- Finds experiments whose `pageTypesForMetrics` include the current page type in the [experiment registry](../Experiment/experiments.ts).
 - If there are enabled experiments and once Optimizely is ready:
   - Gets all Optimizely experiment decisions
   - For each enabled experiment, loop through Optimizely decisions and check if a user is in any variation.
@@ -28,7 +28,7 @@ The `OptimizelyPageMetric` component:
 
 ## Choosing page types
 
-Page metrics are collected on the page types listed in an experiment's `pageMetrics` in the [experiment registry](../Experiment/experiments.ts). Leave it out to collect none.
+Page metrics are collected on the page types listed in an experiment's `pageTypesForMetrics` in the [experiment registry](../Experiment/experiments.ts). Leave it out to collect none.
 
 For example, an experiment running on article and home pages that wants page metrics on both:
 
@@ -40,7 +40,7 @@ export const EXPERIMENTS = {
   newswb_ws_promo_test: {
     variations: ['control', 'variant'],
     type: 'client',
-    pageMetrics: [ARTICLE_PAGE, HOME_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE, HOME_PAGE],
   },
 } as const satisfies Record<string, ExperimentConfig>;
 ```
