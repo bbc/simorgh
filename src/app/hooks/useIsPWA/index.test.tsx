@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import useIsPWA from './index';
 
 describe('useIsPWA', () => {
@@ -21,6 +22,19 @@ describe('useIsPWA', () => {
     mockMatchMedia({ '(display-mode: browser)': true });
     const { result } = renderHook(() => useIsPWA());
     expect(result.current).toBe(false);
+  });
+
+  it('returns false on initial render (server-side), even in a PWA display mode', () => {
+    mockMatchMedia({ '(display-mode: standalone)': true });
+    let isPWA: boolean | undefined;
+    const Probe = () => {
+      isPWA = useIsPWA();
+      return null;
+    };
+
+    renderToString(<Probe />);
+
+    expect(isPWA).toBe(false);
   });
 
   it('returns true when iOS standalone', () => {
