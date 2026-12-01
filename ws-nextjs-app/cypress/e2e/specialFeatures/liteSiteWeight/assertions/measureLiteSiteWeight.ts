@@ -49,14 +49,21 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
       getTotalPageSize(localRequests, headers).then(
         ({ totalSize: localPageWeight, requestSizes: localRequestSizes }) => {
           // Page weight is captured above before scrolling so it stays comparable with earlier runs
+          let beaconRequestsOnLoad = 0;
+          cy.then(() => {
+            beaconRequestsOnLoad = localBeaconRequests.length;
+          });
           scrollThroughPage();
           cy.then(() => {
             cy.task(
               'log',
-              `Local beacon requests (POST/PUT) after scrolling: ${localBeaconRequests.length}`,
+              `Local beacon requests (POST/PUT): ${beaconRequestsOnLoad} on load, ${localBeaconRequests.length - beaconRequestsOnLoad} after scrolling`,
             );
             if (localBeaconRequests.length) {
-              cy.task('table', formatBeaconData(localBeaconRequests));
+              cy.task(
+                'table',
+                formatBeaconData(localBeaconRequests, beaconRequestsOnLoad),
+              );
             }
           });
 
@@ -78,6 +85,11 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
                 livePageWeight,
                 localRequestCount: localRequestSizes.length,
                 liveRequestCount: liveRequestSizes.length,
+                localBeaconCount: localBeaconRequests.length,
+                localBeaconSize: localBeaconRequests.reduce(
+                  (total, { size }) => total + size,
+                  0,
+                ),
               });
 
               cy.task('log', 'Local request sizes:');
