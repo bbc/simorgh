@@ -91,6 +91,49 @@ For client-side experiments, pass `activate` to defer the decision until it beco
 
 `activate` isn't available for server-side experiments: their variations are chosen at the edge before the page is rendered.
 
+### Use the variation in a hook
+
+For logic that can't sit inside `<Experiment>`, such as a hook that changes copy, use `useOptimizelyVariation`. It's typed from the same registry, and it shares the decision with any `<Experiment>` for the same experiment, so Optimizely still records one impression per page.
+
+```ts
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
+
+const usePromoTitle = () => {
+  const { translations } = use(ServiceContext);
+  const variation = useOptimizelyVariation({
+    experimentName: 'newswb_ws_promo_test',
+    experimentType: ExperimentType.SERVER_SIDE,
+  });
+
+  return variation === 'variant' ? 'Read this next' : translations.promoTitle;
+};
+```
+
+Pass `enabled` to skip the decision for users who aren't eligible. The hook returns `null` while it's `false`:
+
+```ts
+const { service } = use(ServiceContext);
+const variation = useOptimizelyVariation({
+  experimentName: 'newswb_ws_promo_test',
+  experimentType: ExperimentType.SERVER_SIDE,
+  enabled: service === 'portuguese',
+});
+```
+
+The hook doesn't tag trackers with the experiment. If the change also needs tracking, wrap the tracked component in `<Experiment>` too. Both get the same variation:
+
+```tsx
+// The copy changes wherever the hook is used...
+const title = usePromoTitle();
+
+// ...and the promo's views and clicks are tagged with the experiment.
+<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
+  {() => <Promo title={title} />}
+</Experiment>;
+```
+
 ## Tracking is automatic
 
 Components inside an `<Experiment>` need no experiment code at all. Use the same trackers you would outside an experiment:
