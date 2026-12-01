@@ -1,12 +1,8 @@
-import type { ResonanceBeaconConfig } from '../../types';
-import initialiseLiteResonance from '.';
+import initialiseLiteResonance, { LiteResonanceConfig } from '.';
 
 declare global {
   interface Window {
-    bbcLiteResonanceConfig?: {
-      resonanceParams: ResonanceBeaconConfig;
-      pageType: string;
-    };
+    bbcLiteResonanceConfig?: LiteResonanceConfig;
   }
 }
 
@@ -14,5 +10,5 @@ const config = window.bbcLiteResonanceConfig;
 
 if (config) {
   delete window.bbcLiteResonanceConfig;
-  initialiseLiteResonance(config.resonanceParams, config.pageType);
+  initialiseLiteResonance(config);
 }

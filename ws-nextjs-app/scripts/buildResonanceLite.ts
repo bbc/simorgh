@@ -11,6 +11,8 @@ const require = createRequire(import.meta.url);
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(scriptDirectory, '..');
 const projectRoot = path.resolve(appRoot, '..');
+const { webpackDirAlias } = require('../../dirAlias.js');
+
 const outputPath = path.join(projectRoot, 'public/spike');
 
 mkdirSync(outputPath, { recursive: true });
@@ -53,6 +55,7 @@ const compiler = webpack({
     path: outputPath,
   },
   resolve: {
+    alias: webpackDirAlias,
     extensions: ['.ts', '.js'],
   },
   stats: 'errors-warnings',

@@ -2,6 +2,8 @@ import { useEffect, useRef, use } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import isOperaProxy from '#app/lib/utilities/isOperaProxy';
+import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import { Helmet } from 'react-helmet';
 import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
 import sendPageViewBeaconLite from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
@@ -15,17 +17,16 @@ import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTr
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
 import { ATIAnalyticsProps } from '../types';
+import buildResonanceEventConfig from '../resonance/buildResonanceEventConfig';
+import type { LiteResonanceConfig } from '../lite/initialiseLiteResonance';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
 
 const LITE_RESONANCE_SCRIPT_SRC = '/spike/resonance-lite-package.js';
+const NETWORK_TYPE_EVENT_NAME = 'network-effective-type';
 
-const setLiteResonanceConfig = (config: unknown) => {
-  (
-    window as Window & {
-      bbcLiteResonanceConfig?: unknown;
-    }
-  ).bbcLiteResonanceConfig = config;
+const setLiteResonanceConfig = (config: LiteResonanceConfig) => {
+  window.bbcLiteResonanceConfig = config;
 };
 
 const renderNoScriptTrackingPixel = ({ reverbParams }: ATIAnalyticsProps) => {
@@ -51,17 +52,13 @@ const addScript = ({ script, parameters, nonce }: InlineScriptProps) => {
 
 const addLiteResonance = ({
   resonanceParams,
-  pageType,
+  connectionTypeEvent,
   nonce,
-}: {
-  resonanceParams: NonNullable<ATIAnalyticsProps['resonanceParams']>;
-  pageType: string;
-  nonce?: string | null;
-}) => (
+}: LiteResonanceConfig & { nonce?: string | null }) => (
   <Helmet>
     {addInlineScript({
       script: setLiteResonanceConfig,
-      parameters: [{ resonanceParams, pageType }],
+      parameters: [{ resonanceParams, connectionTypeEvent }],
       nonce,
     })}
     <script
@@ -77,8 +74,10 @@ const CanonicalATIAnalytics = ({
   reverbParams,
   resonanceParams,
 }: ATIAnalyticsProps) => {
-  const { isLite, nonce, pageType } = use(RequestContext);
+  const { isLite, nonce } = use(RequestContext);
   const isHydrated = useHydrationDetection();
+  const { campaignID, pageIdentifier, platform, producerName, isSignedIn } =
+    extractATITrackingProps({ eventType: VIEW_EVENT });
 
   usePWAInstallTracker();
 
@@ -115,7 +114,19 @@ const CanonicalATIAnalytics = ({
         })}
       {isLite &&
         resonanceParams &&
-        addLiteResonance({ resonanceParams, pageType, nonce })}
+        addLiteResonance({
+          resonanceParams,
+          connectionTypeEvent: buildResonanceEventConfig({
+            type: VIEW_EVENT,
+            componentName: NETWORK_TYPE_EVENT_NAME,
+            campaignID,
+            pageIdentifier,
+            platform,
+            producerName,
+            isSignedIn,
+          }),
+          nonce,
+        })}
       {!isLite &&
         addScript({
           script: sendPageViewBeaconOperaMini,
