@@ -18,6 +18,15 @@ import Image from '../Image';
 import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 
+// Services excluded from the larger desktop image layout until message banner experiment is over (WS-3540).
+const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
+  'hausa',
+  'urdu',
+  'arabic',
+  'russian',
+  'gahuza',
+];
+
 interface MessageBannerProps {
   description?: string;
   link: string;
@@ -34,9 +43,12 @@ const MessageBanner = ({
   children,
   eventTrackingData,
 }: MessageBannerProps) => {
-  const { pageType } = use(RequestContext);
+  const { pageType, service } = use(RequestContext);
 
   const { mq } = useTheme();
+
+  const hasDesktopImageLayout =
+    !DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES.includes(service);
 
   let shouldEnableGlow = false;
   let optimizelyAttributes = {};
@@ -76,17 +88,35 @@ const MessageBanner = ({
     `${styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH}`,
   );
 
-  const responsiveImage = createResponsiveSrcSet({
-    imageUrlTemplate: image,
-    mq,
-    imageWidthSmall: styles.IMAGE_WIDTH,
-    imageWidthLarge: styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
-    srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
-  });
+  const responsiveImage = hasDesktopImageLayout
+    ? createResponsiveSrcSet({
+        imageUrlTemplate: image,
+        mq,
+        widths: [
+          styles.IMAGE_WIDTH,
+          styles.IMAGE_WIDTH * 2,
+          styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+          styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH * 2,
+          styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH,
+          styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 2,
+        ],
+        sizesBuilder: ({ widths }) =>
+          `${mq.GROUP_2_MAX_WIDTH.replace('@media ', '')} ${widths[0]}px, ${mq.GROUP_3_MAX_WIDTH.replace('@media ', '')} ${widths[2]}px, ${widths[4]}px`,
+        srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
+      })
+    : createResponsiveSrcSet({
+        imageUrlTemplate: image,
+        mq,
+        imageWidthSmall: styles.IMAGE_WIDTH,
+        imageWidthLarge: styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+        srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
+      });
 
   return (
     <div {...viewTracker} css={styles.card}>
-      <div css={styles.textWrap}>
+      <div
+        css={[styles.textWrap, hasDesktopImageLayout && styles.textWrapDesktop]}
+      >
         {children}
         <Paragraph size="longPrimer" css={styles.paragraph}>
           {description}
@@ -95,7 +125,11 @@ const MessageBanner = ({
       <div css={styles.flex}>
         <CallToActionLink
           url={link}
-          className={clsx('focusIndicatorInvert', ctaStyles.callToActionLink)}
+          className={clsx(
+            'focusIndicatorInvert',
+            ctaStyles.callToActionLink,
+            hasDesktopImageLayout && ctaStyles.callToActionLinkDesktop,
+          )}
           enableGlow={shouldEnableGlow}
           eventTrackingData={eventTrackingDataWithoutItemCount}
         >
@@ -110,7 +144,9 @@ const MessageBanner = ({
           </CallToActionLink.ButtonLikeWrapper>
         </CallToActionLink>
         {image && (
-          <div css={styles.image}>
+          <div
+            css={[styles.image, hasDesktopImageLayout && styles.imageDesktop]}
+          >
             <Image
               alt=""
               src={imgSrcLarge as string}

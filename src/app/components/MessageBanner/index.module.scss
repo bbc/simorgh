@@ -25,6 +25,12 @@ a.callToActionLink {
   }
 }
 
+a.callToActionLinkDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: calc(100% - #{theme.pixelsToRem-px-to-rem(380)});
+  }
+}
+
 .callToActionLink .callToActionLinkText {
   color: theme.$palette-black;
 }

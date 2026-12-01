@@ -2,10 +2,12 @@ import { css, Theme } from '@emotion/react';
 
 const IMAGE_WIDTH = 184;
 const IMAGE_WIDTH_GROUP_3_MIN_WIDTH = 224;
+const IMAGE_WIDTH_GROUP_4_MIN_WIDTH = 360;
 
 const styles = {
   IMAGE_WIDTH,
   IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+  IMAGE_WIDTH_GROUP_4_MIN_WIDTH,
   card: ({ mq }: Theme) =>
     css({
       height: 'auto',
@@ -30,6 +32,14 @@ const styles = {
         width: '75%',
       },
     }),
+  // Narrower than the default GROUP_4_MIN_WIDTH width above, to leave room for
+  // the larger desktop image and prevent text/CTA overlap (WS-3540).
+  textWrapDesktop: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        width: '60%',
+      },
+    }),
   paragraph: ({ palette }: Theme) =>
     css({
       paddingBottom: '1rem',
@@ -45,6 +55,15 @@ const styles = {
       },
 
       img: { objectPosition: 'top' },
+    }),
+
+  imageDesktop: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        maxWidth: `${IMAGE_WIDTH_GROUP_4_MIN_WIDTH}px`,
+
+        img: { objectFit: 'contain', objectPosition: 'bottom' },
+      },
     }),
   flex: ({ mq }: Theme) =>
     css({

@@ -158,6 +158,40 @@ describe('MessageBanner', () => {
           `https://ichef.test.bbci.co.uk/ace/ws/368/${imagePath} 368w`,
           `https://ichef.test.bbci.co.uk/ace/ws/224/${imagePath} 224w`,
           `https://ichef.test.bbci.co.uk/ace/ws/448/${imagePath} 448w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/360/${imagePath} 360w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/720/${imagePath} 720w`,
+        ].join(separator),
+      );
+      expect(image.getAttribute('sizes')).toEqual(
+        '(max-width: 37.4375rem) 184px, (max-width: 62.9375rem) 224px, 360px',
+      );
+    });
+
+    it('should render an image with the pre-existing srcSet and sizes for services excluded from the desktop larger image layout', () => {
+      render(
+        <MessageBanner
+          description={summary.description}
+          link={summary.link}
+          linkText={summary.title}
+          image={summary.imageUrl}
+        >
+          <Heading level={2} id="banner-heading">
+            {kyrgyzMessageBannerOnePromo.title}
+          </Heading>
+        </MessageBanner>,
+        { service: 'arabic' },
+      );
+      const image = getContentImage();
+      const imagePath =
+        'cpsdevpb/66b8/test/d1be6bc0-8114-11ed-bd83-8f15ba358e41.png';
+      const separator = ', \n                          ';
+
+      expect(image.getAttribute('srcset')).toEqual(
+        [
+          `https://ichef.test.bbci.co.uk/ace/ws/184/${imagePath} 184w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/368/${imagePath} 368w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/224/${imagePath} 224w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/448/${imagePath} 448w`,
         ].join(separator),
       );
       expect(image.getAttribute('sizes')).toEqual(
@@ -180,6 +214,59 @@ describe('MessageBanner', () => {
       );
       const image = getContentImage();
       expect(image).toBeInTheDocument();
+    });
+  });
+
+  describe('desktop larger image layout (WS-3540)', () => {
+    const excludedServices = [
+      'hausa',
+      'urdu',
+      'arabic',
+      'russian',
+      'gahuza',
+    ] as const;
+
+    it.each(excludedServices)(
+      'should not apply the desktop CTA link width class for %s',
+      service => {
+        const { container } = render(
+          <MessageBanner
+            description={summary.description}
+            link={summary.link}
+            linkText={summary.title}
+            image={summary.imageUrl}
+          >
+            <Heading level={2} id="banner-heading">
+              {kyrgyzMessageBannerOnePromo.title}
+            </Heading>
+          </MessageBanner>,
+          { service },
+        );
+
+        const [callToActionLink] = container.getElementsByTagName('a');
+        expect(callToActionLink.className).not.toMatch(
+          /callToActionLinkDesktop/,
+        );
+      },
+    );
+
+    it('should apply the desktop CTA link width class for services not in the exclusion list', () => {
+      const { container } = render(
+        <MessageBanner
+          description={summary.description}
+          link={summary.link}
+          linkText={summary.title}
+          image={summary.imageUrl}
+        >
+          <Heading level={2} id="banner-heading">
+            {kyrgyzMessageBannerOnePromo.title}
+          </Heading>
+        </MessageBanner>,
+        { service: 'mundo' },
+      );
+
+      const [callToActionLink] = container.getElementsByTagName('a');
+      expect(callToActionLink.className).toMatch(/callToActionLinkDesktop/);
     });
   });
 
