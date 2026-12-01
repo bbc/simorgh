@@ -66,6 +66,7 @@ const DEFAULT_PROMO_IMAGE_LOCATOR =
   'ichef.test.bbci.co.uk/images/ic/$widthxn/default-promo.jpg';
 const EXPECTED_DEFAULT_PROMO_IMAGE =
   'https://ichef.test.bbci.co.uk/images/ic/320xn/default-promo.jpg.webp';
+const FILENAME_ONLY_MEDIA_LOCATOR = 'p01wppbn.jpg';
 
 describe('extractSaveArticleProps', () => {
   it('prefers default promo image blocks over content image blocks', () => {
@@ -97,6 +98,28 @@ describe('extractSaveArticleProps', () => {
         buildImageBlock(IMAGE_LOCATOR, 'Content image alt text'),
       ],
       [],
+    );
+
+    expect(extractSaveArticleProps(article)).toMatchObject({
+      promoImage: EXPECTED_PROMO_IMAGE,
+      promoImageAltText: 'Content image alt text',
+      headline: 'Top-level headline',
+    });
+  });
+
+  it('falls back to content image blocks when default promo image is a filename-only mpv locator', () => {
+    const article = buildArticle(
+      [
+        buildHeadlineBlock('Top-level headline'),
+        buildImageBlock(IMAGE_LOCATOR, 'Content image alt text'),
+      ],
+      [
+        {
+          type: 'rawImage',
+          model: { locator: FILENAME_ONLY_MEDIA_LOCATOR, originCode: 'mpv' },
+        },
+        { type: 'altText', model: buildTextChain('Default promo alt text') },
+      ],
     );
 
     expect(extractSaveArticleProps(article)).toMatchObject({
