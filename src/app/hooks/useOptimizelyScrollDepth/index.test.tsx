@@ -78,6 +78,86 @@ describe('useOptimizelyScrollDepth', () => {
     );
   });
 
+  describe('animation frame throttling', () => {
+    let rafCallbacks: FrameRequestCallback[];
+    let requestAnimationFrameSpy: jest.SpyInstance;
+    let cancelAnimationFrameSpy: jest.SpyInstance;
+
+    const flushAnimationFrame = () => {
+      const callback = rafCallbacks.shift();
+      act(() => {
+        callback?.(0);
+      });
+    };
+
+    beforeEach(() => {
+      rafCallbacks = [];
+      requestAnimationFrameSpy = jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback: FrameRequestCallback) => {
+          rafCallbacks.push(callback);
+          return rafCallbacks.length;
+        });
+      cancelAnimationFrameSpy = jest
+        .spyOn(window, 'cancelAnimationFrame')
+        .mockImplementation(() => undefined);
+    });
+
+    it('calculates and updates scroll depth once per animation frame regardless of how many scroll events fire first', () => {
+      renderHook(() => useOptimizelyScrollDepth(), { wrapper });
+      const scrollListener = addEventListenerSpy.mock.calls.find(
+        ([event]) => event === 'scroll',
+      )?.[1] as EventListener;
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+        scrollListener(new Event('scroll'));
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
+
+      flushAnimationFrame();
+
+      expect(optimizelyMock.track).not.toHaveBeenCalled();
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('cancels a pending animation frame on unmount', () => {
+      const { unmount } = renderHook(() => useOptimizelyScrollDepth(), {
+        wrapper,
+      });
+      const scrollListener = addEventListenerSpy.mock.calls.find(
+        ([event]) => event === 'scroll',
+      )?.[1] as EventListener;
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
+
+      unmount();
+
+      expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not cancel an animation frame on unmount when none is pending', () => {
+      const { unmount } = renderHook(() => useOptimizelyScrollDepth(), {
+        wrapper,
+      });
+
+      unmount();
+
+      expect(cancelAnimationFrameSpy).not.toHaveBeenCalled();
+    });
+  });
+
   it('keeps one scroll listener across depth updates and removes it on unmount', () => {
     const { result, rerender, unmount } = renderHook(
       () => useOptimizelyScrollDepth(),
