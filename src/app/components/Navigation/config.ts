@@ -40,15 +40,5 @@ export const STICKY_NAV_ARTICLE_START_SELECTOR =
 export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
 
 export const SERVICES_WITH_NEW_NAV = SERVICES.filter(
-  service =>
-    ![
-      'archive',
-      'cymrufyw',
-      'naidheachdan',
-      'news',
-      'newsround',
-      'scotland',
-      'sport',
-      'ws',
-    ].includes(service),
+  service => !['archive', 'scotland', 'ws'].includes(service),
 );
