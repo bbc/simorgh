@@ -14,13 +14,13 @@ export default (requests, headers: Record<string, string> = {}) => {
         'Expected Lite page GET requests to be captured',
       ).to.have.length.greaterThan(0);
     })
-    .each(({ url, isCompressed, contentLength }) => {
+    .each(({ url, isCompressed, contentLength, contentType }) => {
       if (contentLength) {
-        requestSizes.push({ url, size: contentLength });
+        requestSizes.push({ url, size: contentLength, contentType });
         totalSize += contentLength;
       } else {
         getPageSizeInKB(url, isCompressed, headers).then(size => {
-          requestSizes.push({ url, size });
+          requestSizes.push({ url, size, contentType });
           totalSize += size;
         });
       }
