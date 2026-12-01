@@ -185,7 +185,7 @@ describe('getEnrichedArticleATIData', () => {
   });
 
   it('should include experiment details when present', () => {
-    mockUseOptimizelyVariation.mockImplementation(() => 'experimentVariant');
+    mockUseOptimizelyVariation.mockImplementation(() => 'on');
 
     const enrichedData = getEnrichedArticleATIData({
       pageMetadata,
@@ -207,7 +207,7 @@ describe('getEnrichedArticleATIData', () => {
       contentId: 'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
       contentType: 'article',
       experimentName: 'test_page_views_aa_3',
-      experimentVariant: 'experimentVariant',
+      experimentVariant: 'on',
       language: 'pcm',
       ldpThingIds:
         '3d5d5e30-dd50-4041-96d5-c970b20005b9~7d65828a-85c1-41f4-96cf-c758da75e401',

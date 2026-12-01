@@ -300,7 +300,7 @@ describe('ReverbParamsContext', () => {
   });
 
   it('should include experiment details when present', () => {
-    mockUseOptimizelyVariation.mockImplementation(() => 'experimentVariant');
+    mockUseOptimizelyVariation.mockImplementation(() => 'on');
 
     render(<TestComponent />, {
       pageMetadata,
@@ -321,7 +321,7 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
-              mv_creation: 'experimentVariant',
+              mv_creation: 'on',
               mv_test: 'test_page_views_aa_3',
               product_platform: null,
               referrer_url: null,

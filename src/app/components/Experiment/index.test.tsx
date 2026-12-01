@@ -4,16 +4,15 @@ import {
   OptimizelyContextProvider,
   ReactSDKClient,
 } from '@optimizely/react-sdk';
-import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import useServerSide from '#app/hooks/useOptimizelyVariation/useServerSide';
 import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import Experiment, { ExperimentName, ExperimentType } from '.';
 
 // Cast so the tests don't depend on a real experiment.
 const EXPERIMENT_NAME = 'my_experiment' as ExperimentName;
 
-jest.mock('#app/hooks/useOptimizelyVariation', () => ({
+jest.mock('#app/hooks/useOptimizelyVariation/useServerSide', () => ({
   __esModule: true,
-  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
   default: jest.fn(),
 }));
 
@@ -40,17 +39,14 @@ describe('Experiment', () => {
   });
 
   it('decides the experiment with the given name and type', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue('variant_1');
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
-    expect(useOptimizelyVariation).toHaveBeenCalledWith({
-      experimentName: 'my_experiment',
-      experimentType: ExperimentType.SERVER_SIDE,
-    });
+    expect(useServerSide).toHaveBeenCalledWith('my_experiment', true);
   });
 
   it('renders children with the variation and provides it to descendants', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue('variant_1');
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
     expect(screen.getByTestId('variation')).toHaveTextContent('variant_1');
@@ -63,7 +59,7 @@ describe('Experiment', () => {
   });
 
   it('provides no experiment to descendants when the user is not bucketed', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+    (useServerSide as jest.Mock).mockReturnValue(null);
     renderExperiment();
 
     expect(screen.getByTestId('variation')).toHaveTextContent('null');
@@ -71,7 +67,7 @@ describe('Experiment', () => {
   });
 
   it('only allows activate on client-side experiments', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+    (useServerSide as jest.Mock).mockReturnValue(null);
 
     render(
       // @ts-expect-error server-side variations are chosen at the edge
@@ -86,7 +82,7 @@ describe('Experiment', () => {
   });
 
   it('only allows registered experiment names', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+    (useServerSide as jest.Mock).mockReturnValue(null);
 
     render(
       // @ts-expect-error not listed in ./experiments
@@ -97,7 +93,7 @@ describe('Experiment', () => {
   });
 
   it("only allows comparing the experiment's own variations", () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
+    (useServerSide as jest.Mock).mockReturnValue(null);
 
     render(
       <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
@@ -179,7 +175,7 @@ describe('Experiment', () => {
           .forEach(element => expect(element).toHaveTextContent('variant_1')),
       );
       expect(decide).toHaveBeenCalledTimes(1);
-      expect(useOptimizelyVariation).not.toHaveBeenCalled();
+      expect(useServerSide).not.toHaveBeenCalled();
     });
 
     it('does not decide the experiment until activated', async () => {
@@ -188,7 +184,7 @@ describe('Experiment', () => {
       await act(() => Promise.resolve());
 
       expect(decide).not.toHaveBeenCalled();
-      expect(useOptimizelyVariation).not.toHaveBeenCalled();
+      expect(useServerSide).not.toHaveBeenCalled();
       expect(screen.getByTestId('variation')).toHaveTextContent('null');
       expect(screen.getByTestId('context')).toHaveTextContent('null');
     });

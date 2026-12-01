@@ -17,13 +17,16 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 The `useOptimizelyVariation` hook handles:
 
-* Decides what variation to show a user via Optimizely
-* Automatically updates the variation value if the underlying datafile from Optimizely changes
-* Has functionality to override the Optimizely user's attributes
+* Decides what variation to show a user via Optimizely, and returns it typed from the experiment's registered variations
+* Only accepts experiments listed in [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts)
+* Decides each experiment once per page, however many components call it, so Optimizely records one impression
+* Skips the decision while `enabled` is `false`
 * Uses the `useEffect` hook to prevent issues occuring via server side rendering
 
+It doesn't tag trackers with the experiment, so use it for logic that can't sit inside `<Experiment>`, such as a hook that changes copy.
+
 `useOptimizelyVariation` must be used inside an Optimizely provider, because it makes use of features found in the `optimizely` object client. In the Next.js app this is provided app-wide by [`AppOptimizelyProvider`](https://github.com/bbc/simorgh/tree/latest/src/app/contexts/AppOptimizelyProvider) in `ws-nextjs-app/pages/_app.page.tsx`, so pages and layout components (e.g. Navigation) don't need to add their own.
-`ExperimentState.CLIENT_SIDE` or  `ExperimentState.SERVER_SIDE` must be specified for the hook to call the respective client side or server side optimizely hooks.
+`ExperimentType.CLIENT_SIDE` or `ExperimentType.SERVER_SIDE` must be specified for the hook to call the respective client side or server side optimizely hooks.
 
 ### Usage
 
@@ -33,11 +36,15 @@ Here's an example of its usage:
 import useOptimizelyVariation from '#hooks/useOptimizelyVariation';
 
 const ExamplePage = () => {
-  const variation = useOptimizelyVariation({ experimentName: 'foo-experiment-id', experimentType: ExperimentState.CLIENT_SIDE});
+  const variation = useOptimizelyVariation({
+    experimentName: 'newswb_ws_promo_test',
+    experimentType: ExperimentType.CLIENT_SIDE,
+    enabled: isEligible,
+  });
 
-  if (variation === 'variation_1') {
+  if (variation === 'variant_1') {
     return <p>I am variation 1</p>;
-  } else if (variation === 'variation_2') {
+  } else if (variation === 'variant_2') {
     return <p>I am variation 2</p>;
   }
 
