@@ -1797,7 +1797,7 @@ describe('Navigation - Canonical', () => {
           container.querySelectorAll(`[data-testid="${dropdownTestId}"] a`);
 
         it.each(['closed', 'open'])(
-          'lets the Tab key reach visible navigation links and the menu button while the dropdown is %s',
+          'keeps pinned navigation links and the menu button out of the tab order while the dropdown is %s',
           dropdownState => {
             render(
               <>
@@ -1821,13 +1821,13 @@ describe('Navigation - Canonical', () => {
             const menuButton = screen.getByRole('button', { name: 'menu' });
             if (dropdownState === 'open') fireEvent.click(menuButton);
 
-            expect(menuButton).toHaveAttribute('tabindex', '0');
+            expect(menuButton).toHaveAttribute('tabindex', '-1');
             expect(
               screen.getByRole('link', { name: 'Primary navigation link' }),
-            ).toHaveAttribute('tabindex', '0');
+            ).toHaveAttribute('tabindex', '-1');
             expect(
               screen.getByRole('link', { name: 'Secondary navigation link' }),
-            ).toHaveAttribute('tabindex', '0');
+            ).toHaveAttribute('tabindex', '-1');
           },
         );
 
@@ -1901,7 +1901,7 @@ describe('Navigation - Canonical', () => {
           expect(document.activeElement).toBe(menuButton);
         });
 
-        it('keeps the navigation controls and dropdown links reachable with the Tab key once the menu is opened', () => {
+        it('only makes dropdown links reachable with the Tab key once the pinned menu is opened', () => {
           render(articleNavigation, stickyOptions);
           scrollTo(500);
           scrollTo(450);
@@ -1920,7 +1920,7 @@ describe('Navigation - Canonical', () => {
           );
           expect(screen.getByRole('button', { name: 'menu' })).toHaveAttribute(
             'tabindex',
-            '0',
+            '-1',
           );
         });
 
