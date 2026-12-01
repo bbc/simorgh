@@ -3,6 +3,11 @@ import { css, Theme } from '@emotion/react';
 const IMAGE_WIDTH = 184;
 const IMAGE_WIDTH_GROUP_3_MIN_WIDTH = 224;
 const IMAGE_WIDTH_GROUP_4_MIN_WIDTH = 360;
+// 16:9 aspect-ratio height of the desktop image, used to reserve enough
+// `.card` height so the absolutely positioned image can't protrude above
+// the gradient background when the heading/description are short or
+// absent (WS-3540).
+const IMAGE_HEIGHT_GROUP_4_MIN_WIDTH = (IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 9) / 16;
 
 const styles = {
   IMAGE_WIDTH,
@@ -21,6 +26,13 @@ const styles = {
       },
       [mq.FORCED_COLOURS]: {
         border: '0.1875rem solid transparent',
+      },
+    }),
+  cardDesktop: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        position: 'relative',
+        minHeight: `${IMAGE_HEIGHT_GROUP_4_MIN_WIDTH}px`,
       },
     }),
   textWrap: ({ mq }: Theme) =>
@@ -57,10 +69,15 @@ const styles = {
       img: { objectPosition: 'top' },
     }),
 
+  // Larger desktop image, aligned with the News banner presentation
+  // (WS-3540). `insetBlockEnd: 0` anchors it to the bottom of `.card` (its
+  // positioned ancestor, see cardDesktop above) explicitly, rather than
+  // relying on the flex row's alignment for its static position.
   imageDesktop: ({ mq }: Theme) =>
     css({
       [mq.GROUP_4_MIN_WIDTH]: {
         maxWidth: `${IMAGE_WIDTH_GROUP_4_MIN_WIDTH}px`,
+        insetBlockEnd: 0,
 
         img: { objectFit: 'contain', objectPosition: 'bottom' },
       },
@@ -76,6 +93,12 @@ const styles = {
         justifyContent: 'start',
         alignItems: 'flex-end',
         position: 'relative',
+      },
+    }),
+  flexDesktop: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        position: 'static',
       },
     }),
 };

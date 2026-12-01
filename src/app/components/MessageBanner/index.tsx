@@ -18,7 +18,7 @@ import Image from '../Image';
 import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 
-// Services excluded from the larger desktop image layout until message banner experiment is over (WS-3540).
+// Services excluded from the larger desktop image layout until optimizely experiment on the message banner is over
 const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
   'hausa',
   'urdu',
@@ -26,6 +26,11 @@ const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
   'russian',
   'gahuza',
 ];
+
+// Strips the `@media ` prefix from a Theme mq value so it can be used as a
+// condition inside an `Image` `sizes` attribute, e.g. `(max-width: 37px)`.
+const asSizesCondition = (mediaQuery: string) =>
+  mediaQuery.replace('@media ', '');
 
 interface MessageBannerProps {
   description?: string;
@@ -88,10 +93,16 @@ const MessageBanner = ({
     `${styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH}`,
   );
 
+  const baseResponsiveImageConfig = {
+    imageUrlTemplate: image,
+    mq,
+    srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
+  };
+
   const responsiveImage = hasDesktopImageLayout
     ? createResponsiveSrcSet({
-        imageUrlTemplate: image,
-        mq,
+        ...baseResponsiveImageConfig,
+        // mobile 1x/2x, tablet 1x/2x, desktop 1x/2x
         widths: [
           styles.IMAGE_WIDTH,
           styles.IMAGE_WIDTH * 2,
@@ -101,19 +112,19 @@ const MessageBanner = ({
           styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 2,
         ],
         sizesBuilder: ({ widths }) =>
-          `${mq.GROUP_2_MAX_WIDTH.replace('@media ', '')} ${widths[0]}px, ${mq.GROUP_3_MAX_WIDTH.replace('@media ', '')} ${widths[2]}px, ${widths[4]}px`,
-        srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
+          `${asSizesCondition(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${asSizesCondition(mq.GROUP_3_MAX_WIDTH)} ${widths[2]}px, ${widths[4]}px`,
       })
     : createResponsiveSrcSet({
-        imageUrlTemplate: image,
-        mq,
+        ...baseResponsiveImageConfig,
         imageWidthSmall: styles.IMAGE_WIDTH,
         imageWidthLarge: styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
-        srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
       });
 
   return (
-    <div {...viewTracker} css={styles.card}>
+    <div
+      {...viewTracker}
+      css={[styles.card, hasDesktopImageLayout && styles.cardDesktop]}
+    >
       <div
         css={[styles.textWrap, hasDesktopImageLayout && styles.textWrapDesktop]}
       >
@@ -122,7 +133,7 @@ const MessageBanner = ({
           {description}
         </Paragraph>
       </div>
-      <div css={styles.flex}>
+      <div css={[styles.flex, hasDesktopImageLayout && styles.flexDesktop]}>
         <CallToActionLink
           url={link}
           className={clsx(
