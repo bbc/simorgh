@@ -1,9 +1,17 @@
 /* eslint-disable import/no-relative-packages */
 import { ServiceParametersType } from '../../../../types';
 import interceptGetRequests from '../helpers/interceptGetRequests';
-import formatTableData from '../helpers/formatTableData';
+import interceptBeaconRequests, {
+  BeaconRequest,
+  formatBeaconData,
+} from '../helpers/interceptBeaconRequests';
+import {
+  formatRequestsWithType,
+  formatSizeByType,
+} from '../helpers/formatRequestBreakdown';
 import getTotalPageSize from '../helpers/getTotalPageSize';
 import roundTo2Decimals from '../helpers/roundTo2Decimals';
+import scrollThroughPage from '../helpers/scrollThroughPage';
 import waitForNetworkToSettle from '../helpers/waitForNetworkToSettle';
 import { measurements } from '../measurementResults';
 
@@ -13,6 +21,7 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
   describe('', () => {
     let localRequests = [] as Request[];
     let liveRequests = [] as Request[];
+    let localBeaconRequests = [] as BeaconRequest[];
 
     before(() => {
       Cypress.automation('remote:debugger:protocol', {
@@ -23,6 +32,7 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
       cy.clearLocalStorage();
 
       interceptGetRequests(localRequests);
+      interceptBeaconRequests(localBeaconRequests);
       cy.visit(path, {
         ...(headers && { headers }),
       });
@@ -32,11 +42,24 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
     afterEach(() => {
       localRequests = [];
       liveRequests = [];
+      localBeaconRequests = [];
     });
 
     it(`measures ${measuredPageType} page weight`, () => {
       getTotalPageSize(localRequests, headers).then(
         ({ totalSize: localPageWeight, requestSizes: localRequestSizes }) => {
+          // Page weight is captured above before scrolling so it stays comparable with earlier runs
+          scrollThroughPage();
+          cy.then(() => {
+            cy.task(
+              'log',
+              `Local beacon requests (POST/PUT) after scrolling: ${localBeaconRequests.length}`,
+            );
+            if (localBeaconRequests.length) {
+              cy.task('table', formatBeaconData(localBeaconRequests));
+            }
+          });
+
           interceptGetRequests(liveRequests);
           cy.visit(`https://www.bbc.com${path}`, {
             ...(headers && { headers }),
@@ -58,9 +81,13 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
               });
 
               cy.task('log', 'Local request sizes:');
-              cy.task('table', formatTableData(localRequestSizes));
+              cy.task('table', formatRequestsWithType(localRequestSizes));
+              cy.task('log', 'Local size by type:');
+              cy.task('table', formatSizeByType(localRequestSizes));
               cy.task('log', 'Live request sizes:');
-              cy.task('table', formatTableData(liveRequestSizes));
+              cy.task('table', formatRequestsWithType(liveRequestSizes));
+              cy.task('log', 'Live size by type:');
+              cy.task('table', formatSizeByType(liveRequestSizes));
               cy.task('table', [
                 {
                   URL: `${Cypress.config().baseUrl}${path}`,
