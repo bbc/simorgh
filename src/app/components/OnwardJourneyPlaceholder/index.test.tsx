@@ -45,6 +45,23 @@ describe('OnwardJourneyPlaceholder', () => {
     jest.clearAllMocks();
   });
 
+  it('does not render a skeleton or fetch when clientSideOjs is disabled', () => {
+    const { queryByTestId } = render(
+      <ArticleOnwardJourneysProvider pageData={article} pageType={ARTICLE_PAGE}>
+        <OnwardJourneyPlaceholder onwardJourney="mostRead" />
+      </ArticleOnwardJourneysProvider>,
+      {
+        service: 'pidgin',
+        toggles: { clientSideOjs: { enabled: false } },
+      },
+    );
+
+    expect(
+      queryByTestId('onward-journey-skeleton-mostRead'),
+    ).not.toBeInTheDocument();
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it('requests its onward journey when it is near the viewport', async () => {
     const onSkeletonReady = jest.fn();
     const { getByTestId } = render(
@@ -63,6 +80,7 @@ describe('OnwardJourneyPlaceholder', () => {
           />
         </ArticleOnwardJourneysProvider>
       </RequestContextProvider>,
+      { toggles: { clientSideOjs: { enabled: true } } },
     );
 
     expect(getByTestId('onward-journey-skeleton-mostRead')).toBeInTheDocument();
@@ -113,6 +131,7 @@ describe('OnwardJourneyPlaceholder', () => {
           <OnwardJourneyPlaceholder onwardJourney="mostRead" />
         </ArticleOnwardJourneysProvider>
       </RequestContextProvider>,
+      { toggles: { clientSideOjs: { enabled: true } } },
     );
     const placeholders = getAllByTestId('onward-journey-skeleton-mostRead');
     expect(placeholders[0].id).not.toBe(placeholders[1].id);

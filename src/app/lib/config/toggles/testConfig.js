@@ -15,6 +15,9 @@ export default {
   articlePortraitVideo: {
     enabled: true,
   },
+  clientSideOjs: {
+    enabled: true,
+  },
   comscoreAnalytics: {
     enabled: true,
   },

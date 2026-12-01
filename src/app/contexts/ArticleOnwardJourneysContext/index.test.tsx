@@ -73,11 +73,17 @@ const TestApp = ({
   country,
   onwardJourneys = [],
   pageData = article,
+  isAmp = false,
+  isApp = false,
+  isLite = false,
   children,
 }: {
   country?: string;
   onwardJourneys?: OnwardJourney[];
   pageData?: Article;
+  isAmp?: boolean;
+  isApp?: boolean;
+  isLite?: boolean;
   children?: React.ReactNode;
 }) => (
   <RequestContextProvider
@@ -85,6 +91,9 @@ const TestApp = ({
     pageType={ARTICLE_PAGE}
     pathname="/pidgin/articles/cvpde7nqj92o"
     country={country}
+    isAmp={isAmp}
+    isApp={isApp}
+    isLite={isLite}
   >
     <ArticleOnwardJourneysProvider pageData={pageData} pageType={ARTICLE_PAGE}>
       <RequestOnwardJourneys onwardJourneys={onwardJourneys} />
@@ -143,6 +152,7 @@ describe('ArticleOnwardJourneysProvider', () => {
 
     const { getByTestId } = render(
       <TestApp country="ng" onwardJourneys={[...ONWARD_JOURNEYS]} />,
+      { toggles: { clientSideOjs: { enabled: true } } },
     );
 
     await waitFor(() => {
@@ -175,7 +185,9 @@ describe('ArticleOnwardJourneysProvider', () => {
       json: async () => ({ data: null }),
     });
 
-    render(<TestApp onwardJourneys={[...ONWARD_JOURNEYS]} />);
+    render(<TestApp onwardJourneys={[...ONWARD_JOURNEYS]} />, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalled());
 
@@ -187,10 +199,65 @@ describe('ArticleOnwardJourneysProvider', () => {
   });
 
   it('does not request onward journeys before their placeholders trigger them', () => {
-    render(<TestApp country="ng" />);
+    render(<TestApp country="ng" />, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
 
     expect(mockFetch).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { description: 'missing', toggles: {} },
+    {
+      description: 'disabled',
+      toggles: { clientSideOjs: { enabled: false } },
+    },
+  ])(
+    'preserves server-fetched data without client requests when clientSideOjs is $description',
+    ({ toggles }) => {
+      const { getByTestId } = render(
+        <TestApp
+          country="ng"
+          onwardJourneys={[...ONWARD_JOURNEYS]}
+          pageData={{
+            ...article,
+            mostRead: {
+              lastRecordTimeStamp: '2026-12-01T00:00:00.000Z',
+              items: [
+                {
+                  id: 'server-most-read',
+                  rank: 1,
+                  href: '/pidgin/articles/c1234567890o',
+                  title: 'Server Most Read',
+                  timestamp: 0,
+                },
+              ],
+            },
+          }}
+        />,
+        { toggles },
+      );
+
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(getByTestId('most-read')).toHaveTextContent('1');
+    },
+  );
+
+  it.each(['isAmp', 'isApp', 'isLite'])(
+    'does not fetch client-side onward journeys for %s with clientSideOjs enabled',
+    platform => {
+      render(
+        <TestApp
+          {...{ [platform]: true }}
+          country="ng"
+          onwardJourneys={[...ONWARD_JOURNEYS]}
+        />,
+        { toggles: { clientSideOjs: { enabled: true } } },
+      );
+
+      expect(mockFetch).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(['null', 'non-OK'])(
     'handles %s country curation when the article has no topics',
@@ -208,6 +275,7 @@ describe('ArticleOnwardJourneysProvider', () => {
             metadata: { ...article.metadata, topics: [] },
           }}
         />,
+        { toggles: { clientSideOjs: { enabled: true } } },
       );
 
       await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1));
@@ -233,6 +301,7 @@ describe('ArticleOnwardJourneysProvider', () => {
     });
     const { getByTestId } = render(
       <TestApp onwardJourneys={['videoCuration', 'topStoriesAndFeatures']} />,
+      { toggles: { clientSideOjs: { enabled: true } } },
     );
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
@@ -268,6 +337,7 @@ describe('ArticleOnwardJourneysProvider', () => {
       <TestApp onwardJourneys={['mostRead', 'topStoriesAndFeatures']}>
         <PendingMostRead />
       </TestApp>,
+      { toggles: { clientSideOjs: { enabled: true } } },
     );
 
     await waitFor(() =>

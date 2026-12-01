@@ -21,6 +21,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { getArticleId } from '#app/routes/utils/constructPageFetchUrl';
 import { PageTypes } from '#app/models/types/global';
+import useToggle from '#app/hooks/useToggle';
 
 const { WEB_CDN_URL } = getEnvConfig();
 
@@ -213,6 +214,7 @@ export const ArticleOnwardJourneysProvider = ({
 }: PropsWithChildren<Props>) => {
   const { service, variant, country, pathname, isAmp, isApp, isLite } =
     use(RequestContext);
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
   const [articlePageData, setArticlePageData] = useState(pageData);
   const previousPageData = useRef(pageData);
   const requestedOnwardJourneys = useRef<Map<OnwardJourney, Promise<void>>>(
@@ -220,6 +222,7 @@ export const ArticleOnwardJourneysProvider = ({
   );
   const abortControllers = useRef<Set<AbortController>>(new Set());
   const shouldFetchOnwardJourneys =
+    clientSideOjsEnabled === true &&
     Boolean(pageData) &&
     ARTICLE_PAGE_TYPES.includes(pageType) &&
     !isAmp &&

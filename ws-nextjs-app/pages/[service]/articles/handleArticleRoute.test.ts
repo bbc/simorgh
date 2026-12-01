@@ -327,7 +327,9 @@ describe('handleArticleRoute', () => {
   });
 
   it('leaves onward journey data to the client on canonical pages', async () => {
-    const result = await handleArticleRoute(mockGetServerSidePropsContext);
+    const result = await handleArticleRoute(mockGetServerSidePropsContext, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
     const { pageData } = result.props;
 
     if (!pageData) throw new Error('Expected article page data');
@@ -347,28 +349,67 @@ describe('handleArticleRoute', () => {
     expect(wsojModel).not.toHaveProperty('data');
   });
 
-  it('keeps onward journey data in the response for AMP pages', async () => {
-    const ampRequest = {
-      ...mockGetServerSidePropsContext,
-      resolvedUrl: '/pidgin/articles/cvpde7nqj92o.amp',
-    } satisfies GetServerSidePropsContext;
+  it.each<{
+    description: string;
+    toggles: Record<string, ToggleDefinition>;
+  }>([
+    { description: 'missing', toggles: {} },
+    {
+      description: 'disabled',
+      toggles: { clientSideOjs: { enabled: false } },
+    },
+  ])(
+    'keeps server-fetched onward journeys when clientSideOjs is $description',
+    async ({ toggles }) => {
+      const result = await handleArticleRoute(mockGetServerSidePropsContext, {
+        toggles,
+      });
+      const { pageData } = result.props;
+      const { secondaryData } = pageDataWithGeneratedWsoj;
 
-    const result = await handleArticleRoute(ampRequest);
-    const { pageData } = result.props;
+      expect(pageData).toEqual(
+        expect.objectContaining({
+          secondaryColumn: {
+            topStories: secondaryData.topStories,
+            features: secondaryData.features,
+            latestMedia: null,
+            mediaCuration: null,
+            billboardCuration: null,
+          },
+          mostRead: secondaryData.mostRead,
+          portraitVideoItems: null,
+          countryCuration: null,
+          countryTopicIdToReorder: null,
+        }),
+      );
+      expect(pageData?.content.model.blocks).toContainEqual(generatedWsoj);
+    },
+  );
 
-    if (!pageData) throw new Error('Expected article page data');
+  it.each(['amp', 'lite', 'app'])(
+    'keeps onward journey data in the response for %s pages with clientSideOjs enabled',
+    async extension => {
+      const request = {
+        ...mockGetServerSidePropsContext,
+        resolvedUrl: `/pidgin/articles/cvpde7nqj92o.${extension}`,
+      } satisfies GetServerSidePropsContext;
 
-    expect(pageData.secondaryColumn).toEqual(
-      expect.objectContaining({
-        topStories: expect.anything(),
-      }),
-    );
-    expect(pageData.mostRead).toBeDefined();
-    const wsojBlocks = pageData.content.model.blocks.filter(
-      block => block.type === 'wsoj',
-    );
-    expect(wsojBlocks[wsojBlocks.length - 1]?.model).toHaveProperty('data');
-  });
+      const result = await handleArticleRoute(request, {
+        toggles: { clientSideOjs: { enabled: true } },
+      });
+      const { pageData } = result.props;
+
+      expect(pageData?.secondaryColumn).toEqual(
+        expect.objectContaining({
+          topStories: expect.anything(),
+        }),
+      );
+      expect(pageData?.mostRead).toEqual(
+        pageDataWithGeneratedWsoj.secondaryData.mostRead,
+      );
+      expect(pageData?.content.model.blocks).toContainEqual(generatedWsoj);
+    },
+  );
 
   it('handles legacy Most Read records without converting article WSOJs', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
@@ -378,11 +419,14 @@ describe('handleArticleRoute', () => {
       },
     });
 
-    const result = await handleArticleRoute({
-      ...mockGetServerSidePropsContext,
-      resolvedUrl: '/hausa/articles/c2nr6xqmnewo',
-      query: { service: 'hausa' },
-    });
+    const result = await handleArticleRoute(
+      {
+        ...mockGetServerSidePropsContext,
+        resolvedUrl: '/hausa/articles/c2nr6xqmnewo',
+        query: { service: 'hausa' },
+      },
+      { toggles: { clientSideOjs: { enabled: true } } },
+    );
 
     expect(result.props.status).toBe(200);
     expect(result.props.pageData?.mostRead).toBeUndefined();
@@ -435,7 +479,9 @@ describe('handleArticleRoute', () => {
       },
     });
 
-    const result = await handleArticleRoute(mockGetServerSidePropsContext);
+    const result = await handleArticleRoute(mockGetServerSidePropsContext, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
     const { pageData } = result.props;
 
     if (!pageData) throw new Error('Expected article page data');
@@ -483,7 +529,9 @@ describe('handleArticleRoute', () => {
       },
     });
 
-    const result = await handleArticleRoute(mockGetServerSidePropsContext);
+    const result = await handleArticleRoute(mockGetServerSidePropsContext, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
     const { pageData } = result.props;
 
     if (!pageData) throw new Error('Expected article page data');

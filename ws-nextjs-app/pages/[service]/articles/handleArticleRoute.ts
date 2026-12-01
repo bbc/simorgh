@@ -207,7 +207,8 @@ export default async (
     `public, stale-if-error=90, stale-while-revalidate=30, max-age=${maxAge}`,
   );
 
-  const shouldFetchOnwardJourneysClient = !isAmp && !isApp && !isLite;
+  const shouldFetchOnwardJourneysClient =
+    toggles.clientSideOjs?.enabled === true && !isAmp && !isApp && !isLite;
   if (isMarkdown) {
     const canonicalUrl =
       article.metadata.locators?.canonicalUrl ||
