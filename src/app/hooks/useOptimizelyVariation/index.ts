@@ -14,7 +14,10 @@ type Props<Name extends ExperimentName> = {
   /** Must be listed in `#app/components/Experiment/experiments`. */
   experimentName: Name;
   experimentType: ExperimentType;
-  /** Skips the decision, and returns null, while false. Defaults to true. */
+  /**
+   * While false, returns null and records no impression, ignoring any
+   * variation already assigned server-side. Defaults to true.
+   */
   enabled?: boolean;
 };
 
