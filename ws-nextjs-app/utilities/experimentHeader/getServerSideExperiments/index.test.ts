@@ -1,17 +1,21 @@
 import getServerSideExperiments from '.';
 
-jest.mock('../enabledExperimentsList', () => [
-  {
-    name: 'simorgh_dark_mode',
-    services: ['pidgin', 'mundo'],
-    pageTypes: ['STY', 'IDX'],
+jest.mock('#app/components/Experiment/experiments', () => ({
+  EXPERIMENTS: {
+    simorgh_dark_mode: {
+      variations: ['control'],
+      type: 'server',
+      services: ['pidgin', 'mundo'],
+      pageTypes: ['STY', 'IDX'],
+    },
+    simorgh_data_saving: {
+      variations: ['control'],
+      type: 'server',
+      services: ['pidgin'],
+      pageTypes: ['STY', 'IDX'],
+    },
   },
-  {
-    name: 'simorgh_data_saving',
-    services: ['pidgin'],
-    pageTypes: ['STY', 'IDX'],
-  },
-]);
+}));
 
 const mockHeadersNoMvt = {
   host: 'localhost:7080',

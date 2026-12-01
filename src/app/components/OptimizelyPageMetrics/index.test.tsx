@@ -13,7 +13,6 @@ import {
 } from '#app/lib/optimizelyDecisionStore';
 import { render } from '../react-testing-library-with-providers';
 import OptimizelyPageMetrics from '.';
-import experimentsForPageMetrics from './experimentsForPageMetrics';
 
 jest.mock('./PageCompleteTracking', () => () => (
   <div data-testid="page-complete-tracking" />
@@ -22,9 +21,14 @@ jest.mock('./ScrollDepthTracking', () => () => (
   <div data-testid="scroll-depth-tracking" />
 ));
 
-jest.mock('./experimentsForPageMetrics', () => ({
-  __esModule: true,
-  default: [],
+const mockPageMetrics: { pageType: PageTypes; activeExperiments: string[] }[] =
+  [];
+
+jest.mock('#app/components/Experiment/selectors', () => ({
+  getPageMetricsExperiments: (pageType: PageTypes) =>
+    mockPageMetrics
+      .filter(entry => entry.pageType === pageType)
+      .flatMap(entry => entry.activeExperiments),
 }));
 
 interface Props {
@@ -51,17 +55,20 @@ const ContextWrap = ({
 
 describe('OptimizelyPageMetrics', () => {
   beforeEach(() => {
-    experimentsForPageMetrics.splice(0, experimentsForPageMetrics.length);
+    mockPageMetrics.splice(0, mockPageMetrics.length);
     resetDecisionStore();
   });
 
   it.each([true, false])(
     'tracks Hindi topic page metrics only after activation (activated: %s)',
     activated => {
-      const actualExperiments = jest.requireActual<
-        typeof import('./experimentsForPageMetrics')
-      >('./experimentsForPageMetrics').default;
-      experimentsForPageMetrics.push(...actualExperiments);
+      const { getPageMetricsExperiments } = jest.requireActual<
+        typeof import('#app/components/Experiment/selectors')
+      >('#app/components/Experiment/selectors');
+      mockPageMetrics.push({
+        pageType: TOPIC_PAGE,
+        activeExperiments: getPageMetricsExperiments(TOPIC_PAGE),
+      });
 
       if (activated) {
         notifyDecision('newswb_ws_hindi_editorial_picks_follow_promo');
@@ -90,7 +97,7 @@ describe('OptimizelyPageMetrics', () => {
   );
 
   it('should not include tracking when isAmp is true', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -109,7 +116,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should render no tracking components by default when all tracking flags are false', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -128,7 +135,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should render PageCompleteTracking when trackPageComplete is true', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -142,7 +149,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should render ScrollDepthTracking when trackPageDepth is true', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -156,7 +163,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should render all tracking components when all flags are true', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -182,7 +189,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should not include tracking when a user is not activated in any experiment', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['mockExperiment1'],
     });
@@ -197,7 +204,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should not include tracking when pageType does not match', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: HOME_PAGE,
       activeExperiments: ['mockExperiment1', 'mockExperiment2'],
     });
@@ -213,7 +220,7 @@ describe('OptimizelyPageMetrics', () => {
   });
 
   it('should not include tracking when experiment names do not match activated experiments', () => {
-    experimentsForPageMetrics.push({
+    mockPageMetrics.push({
       pageType: ARTICLE_PAGE,
       activeExperiments: ['invalidExperiment'],
     });
@@ -230,7 +237,7 @@ describe('OptimizelyPageMetrics', () => {
 
   describe('Multiple experiments on different page types', () => {
     it('should render correctly when a user is in an experiment on the current page type', () => {
-      experimentsForPageMetrics.push(
+      mockPageMetrics.push(
         {
           pageType: ARTICLE_PAGE,
           activeExperiments: ['mockExperiment1'],
@@ -251,7 +258,7 @@ describe('OptimizelyPageMetrics', () => {
     });
 
     it('should not include tracking when a user is not in an experiment on the current page type', () => {
-      experimentsForPageMetrics.push(
+      mockPageMetrics.push(
         {
           pageType: ARTICLE_PAGE,
           activeExperiments: ['mockExperiment1'],
@@ -278,7 +285,7 @@ describe('OptimizelyPageMetrics', () => {
 
   describe('Decision store updates', () => {
     it('should mount trackers when a decision is notified after initial render', async () => {
-      experimentsForPageMetrics.push({
+      mockPageMetrics.push({
         pageType: ARTICLE_PAGE,
         activeExperiments: ['mockExperiment1'],
       });
@@ -301,7 +308,7 @@ describe('OptimizelyPageMetrics', () => {
     });
 
     it('should not mount trackers when an irrelevant decision is notified', async () => {
-      experimentsForPageMetrics.push({
+      mockPageMetrics.push({
         pageType: ARTICLE_PAGE,
         activeExperiments: ['mockExperiment1'],
       });

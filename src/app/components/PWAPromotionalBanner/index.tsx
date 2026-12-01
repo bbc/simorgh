@@ -3,7 +3,7 @@ import usePWAInstallPrompt from '#app/hooks/usePWAInstallPrompt';
 import PromotionalBanner from '#app/components/PromotionalBanner';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { RequestContext } from '#app/contexts/RequestContext';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import useAndroidDetection from '#app/hooks/useAdroidDetection';
 import useClickTracker from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
@@ -166,10 +166,7 @@ const PWAPromotionalBanner = () => {
 
   // Decided before the eligibility check, so all visitors are bucketed.
   return (
-    <Experiment
-      name="newswb_ws_pwa_promo_prompt"
-      type={ExperimentType.SERVER_SIDE}
-    >
+    <Experiment name="newswb_ws_pwa_promo_prompt">
       {variation => {
         if (!isEligible) return null;
         if (variation === PWA_PROMOTIONAL_BANNER_CONTROL) {

@@ -16,31 +16,44 @@ Mounting it activates the experiment for the user, so only render it once the us
 
 ### Register the experiment
 
-Add the experiment to [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts) with its variation keys from Optimizely:
+Every Optimizely experiment is declared once, in [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts), with:
+
+- `variations`: its variation keys from Optimizely
+- `type`: `'server'` if it's bucketed at the edge, or `'client'` if it's bucketed in the browser
+- `services` and `pageTypes` (server-side only): where to forward the experiment's `mvt-*` header. Elsewhere the header is ignored and users are never bucketed.
+- `pageTypesForMetrics` (optional): page types where [`OptimizelyPageMetrics`](https://github.com/bbc/simorgh/tree/latest/src/app/components/OptimizelyPageMetrics) tracks page completes and scroll depth for activated users
 
 ```ts
-export type Experiments = {
+export const EXPERIMENTS = {
   // ...
-  newswb_ws_promo_test: 'control' | 'variant';
-};
+  newswb_ws_promo_test: {
+    variations: ['control', 'variant_1', 'variant_2'],
+    type: 'server',
+    services: ['hindi'],
+    pageTypes: [ARTICLE_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE],
+  },
+} as const satisfies Record<string, ExperimentConfig>;
 ```
 
-`name` then only accepts registered experiments, and `variation` is typed from that experiment's keys, so a misspelt name or variation won't compile. To pass the variation down, type props with `VariationOf<'newswb_ws_promo_test'> | null`. When the experiment ends, delete its entry, and TypeScript flags any code still using it.
+`name` then only accepts registered experiments, and `variation` is typed from that experiment's keys, so a misspelt name or variation won't compile. `<Experiment>` reads the type from the registry, so you don't pass it. To pass the variation down, type props with `VariationOf<'newswb_ws_promo_test'> | null`. When the experiment ends, delete its entry, and TypeScript flags any code still using it.
+
+The registry is imported by the Next.js server as well as the client bundle, so keep it free of React and Node imports.
 
 ### Render a different component for a single variation
 
 ```tsx
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 
-<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
-  {variation => (variation === 'variant' ? <NewPromo /> : <CurrentPromo />)}
+<Experiment name="newswb_ws_promo_test">
+  {variation => (variation === 'variant_1' ? <NewPromo /> : <CurrentPromo />)}
 </Experiment>;
 ```
 
 ### Render a different component for multiple variations
 
 ```tsx
-<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_promo_test">
   {variation => {
     if (variation === 'variant_1') return <PromoWithImage />;
     if (variation === 'variant_2') return <PromoWithVideo />;
@@ -57,7 +70,7 @@ If the components aren't next to each other, wrap each one in its own `<Experime
 
 ```tsx
 // SecondaryColumn.tsx: the component being tested
-<Experiment name="newswb_ws_top_stories_test" type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_top_stories_test">
   {variation => {
     if (variation === 'variant_1') {
       return <TopStoriesWithImages content={topStoriesContent} />;
@@ -68,7 +81,7 @@ If the components aren't next to each other, wrap each one in its own `<Experime
 </Experiment>
 
 // ArticlePage.tsx: further down the page, not varied, but its events are tagged
-<Experiment name="newswb_ws_top_stories_test" type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_top_stories_test">
   <MostRead data={mostReadInitialData} />
 </Experiment>
 ```
@@ -80,34 +93,27 @@ Both get the same variation for the user, and the experiment is only activated (
 For client-side experiments, pass `activate` to defer the decision until it becomes `true`, for example once the user scrolls. Children render unbucketed (`variation` is `null`) until then, and aren't remounted on activation.
 
 ```tsx
-<Experiment
-  name="newswb_ws_scroll_test"
-  type={ExperimentType.CLIENT_SIDE}
-  activate={hasScrolled}
->
-  {variation => <Nav sticky={variation === 'variant'} />}
+<Experiment name="newswb_ws_scroll_test" activate={hasScrolled}>
+  {variation => <Nav sticky={variation === 'variant_1'} />}
 </Experiment>
 ```
 
-`activate` isn't available for server-side experiments: their variations are chosen at the edge before the page is rendered.
+`activate` only compiles for experiments registered with `type: 'client'`: server-side variations are chosen at the edge before the page is rendered.
 
 ### Use the variation in a hook
 
 For logic that can't sit inside `<Experiment>`, such as a hook that changes copy, use `useOptimizelyVariation`. It's typed from the same registry, and it shares the decision with any `<Experiment>` for the same experiment, so Optimizely still records one impression per page.
 
 ```ts
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 
 const usePromoTitle = () => {
   const { translations } = use(ServiceContext);
   const variation = useOptimizelyVariation({
     experimentName: 'newswb_ws_promo_test',
-    experimentType: ExperimentType.SERVER_SIDE,
   });
 
-  return variation === 'variant' ? 'Read this next' : translations.promoTitle;
+  return variation === 'variant_1' ? 'Read this next' : translations.promoTitle;
 };
 ```
 
@@ -117,7 +123,6 @@ Pass `enabled` to only activate the experiment once the user is eligible. While 
 const { service } = use(ServiceContext);
 const variation = useOptimizelyVariation({
   experimentName: 'newswb_ws_promo_test',
-  experimentType: ExperimentType.SERVER_SIDE,
   enabled: service === 'portuguese',
 });
 ```
@@ -129,7 +134,7 @@ The hook doesn't tag trackers with the experiment. If the change also needs trac
 const title = usePromoTitle();
 
 // ...and the promo's views and clicks are tagged with the experiment.
-<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_promo_test">
   <Promo title={title} />
 </Experiment>;
 ```
@@ -163,7 +168,6 @@ This means you don't need to:
 const Promo = () => {
   const variation = useOptimizelyVariation({
     experimentName: EXPERIMENT_NAME,
-    experimentType: ExperimentType.SERVER_SIDE,
   });
 
   const viewTracker = useViewTracker({
@@ -187,7 +191,7 @@ const Promo = () => {
 ### After
 
 ```tsx
-<Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
+<Experiment name="newswb_ws_promo_test">
   <Promo />
 </Experiment>;
 

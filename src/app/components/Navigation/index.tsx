@@ -6,7 +6,7 @@ import {
 } from '#psammead/psammead-navigation/src/DropdownNavigation';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
 import { Direction, Navigation, PageTypes } from '#app/models/types/global';
@@ -478,7 +478,6 @@ const NavigationContainer = (props: NavigationContainerProps) => {
   return (
     <Experiment
       name="newswb_ws_sticky_navigation"
-      type={ExperimentType.CLIENT_SIDE}
       activate={shouldActivateStickyNavExperiment}
     >
       {variation => (

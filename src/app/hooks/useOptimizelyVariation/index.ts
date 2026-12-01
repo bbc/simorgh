@@ -1,19 +1,14 @@
-import type {
+import {
+  EXPERIMENTS,
   ExperimentName,
   VariationOf,
 } from '#app/components/Experiment/experiments';
 import useServerSide from './useServerSide';
 import useClientSide from './useClientSide';
 
-export enum ExperimentType {
-  CLIENT_SIDE = 'client side experiment',
-  SERVER_SIDE = 'server side experiment',
-}
-
 type Props<Name extends ExperimentName> = {
-  /** Must be listed in `#app/components/Experiment/experiments`. */
+  /** Registered in `Experiment/experiments`, which sets its type. */
   experimentName: Name;
-  experimentType: ExperimentType;
   /**
    * While false, returns null and records no impression, ignoring any
    * variation already assigned server-side. Defaults to true.
@@ -27,10 +22,9 @@ type Props<Name extends ExperimentName> = {
  */
 const useOptimizelyVariation = <Name extends ExperimentName>({
   experimentName,
-  experimentType,
   enabled = true,
 }: Props<Name>) => {
-  const isServerSide = experimentType === ExperimentType.SERVER_SIDE;
+  const isServerSide = EXPERIMENTS[experimentName].type === 'server';
 
   // Call both, so the hook order never changes; only one is enabled.
   const serverVariation = useServerSide(

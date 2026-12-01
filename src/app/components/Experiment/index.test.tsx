@@ -6,10 +6,11 @@ import {
 } from '@optimizely/react-sdk';
 import useServerSide from '#app/hooks/useOptimizelyVariation/useServerSide';
 import { ExperimentContext } from '#app/contexts/ExperimentContext';
-import Experiment, { ExperimentName, ExperimentType } from '.';
+import Experiment from '.';
 
-// Cast so the tests don't depend on a real experiment.
-const EXPERIMENT_NAME = 'my_experiment' as ExperimentName;
+// Registered experiments, one of each type.
+const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
+const CLIENT_EXPERIMENT = 'newswb_ws_message_banner_cta_glow';
 
 jest.mock('#app/hooks/useOptimizelyVariation/useServerSide', () => ({
   __esModule: true,
@@ -23,7 +24,7 @@ const ContextReader = () => {
 
 const renderExperiment = () =>
   render(
-    <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+    <Experiment name={SERVER_EXPERIMENT}>
       {variation => (
         <>
           <p data-testid="variation">{String(variation)}</p>
@@ -38,11 +39,11 @@ describe('Experiment', () => {
     jest.clearAllMocks();
   });
 
-  it('decides the experiment with the given name and type', () => {
+  it('decides a server-side experiment with the type from the registry', () => {
     (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
-    expect(useServerSide).toHaveBeenCalledWith('my_experiment', true);
+    expect(useServerSide).toHaveBeenCalledWith(SERVER_EXPERIMENT, true);
   });
 
   it('renders children with the variation and provides it to descendants', () => {
@@ -53,7 +54,7 @@ describe('Experiment', () => {
     expect(
       JSON.parse(screen.getByTestId('context').textContent as string),
     ).toEqual({
-      experimentName: 'my_experiment',
+      experimentName: SERVER_EXPERIMENT,
       experimentVariant: 'variant_1',
     });
   });
@@ -70,7 +71,7 @@ describe('Experiment', () => {
     (useServerSide as jest.Mock).mockReturnValue('variant_1');
 
     render(
-      <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+      <Experiment name={SERVER_EXPERIMENT}>
         <ContextReader />
       </Experiment>,
     );
@@ -78,7 +79,7 @@ describe('Experiment', () => {
     expect(
       JSON.parse(screen.getByTestId('context').textContent as string),
     ).toEqual({
-      experimentName: 'my_experiment',
+      experimentName: SERVER_EXPERIMENT,
       experimentVariant: 'variant_1',
     });
   });
@@ -88,34 +89,29 @@ describe('Experiment', () => {
 
     render(
       // @ts-expect-error server-side variations are chosen at the edge
-      <Experiment
-        name={EXPERIMENT_NAME}
-        type={ExperimentType.SERVER_SIDE}
-        activate
-      >
+      <Experiment name={SERVER_EXPERIMENT} activate>
         {() => null}
       </Experiment>,
     );
   });
 
   it('only allows registered experiment names', () => {
-    (useServerSide as jest.Mock).mockReturnValue(null);
-
-    render(
+    // Not rendered: an unregistered name has no type to decide it with.
+    const element = (
       // @ts-expect-error not listed in ./experiments
-      <Experiment name="not_an_experiment" type={ExperimentType.SERVER_SIDE}>
-        {() => null}
-      </Experiment>,
+      <Experiment name="not_an_experiment">{() => null}</Experiment>
     );
+
+    expect(element).toBeTruthy();
   });
 
   it("only allows comparing the experiment's own variations", () => {
     (useServerSide as jest.Mock).mockReturnValue(null);
 
     render(
-      <Experiment name={EXPERIMENT_NAME} type={ExperimentType.SERVER_SIDE}>
+      <Experiment name={SERVER_EXPERIMENT}>
         {variation =>
-          // @ts-expect-error not a variation of any registered experiment
+          // @ts-expect-error not a variation of this experiment
           variation === 'not_a_variation' ? <p>Never</p> : null
         }
       </Experiment>,
@@ -140,17 +136,13 @@ describe('Experiment', () => {
     };
 
     const DeferredExperiment = ({ activate }: { activate: boolean }) => (
-      <Experiment
-        name={EXPERIMENT_NAME}
-        type={ExperimentType.CLIENT_SIDE}
-        activate={activate}
-      >
+      <Experiment name={CLIENT_EXPERIMENT} activate={activate}>
         {variation => <Child variation={variation} />}
       </Experiment>
     );
 
     const ImmediateExperiment = () => (
-      <Experiment name={EXPERIMENT_NAME} type={ExperimentType.CLIENT_SIDE}>
+      <Experiment name={CLIENT_EXPERIMENT}>
         {variation => <Child variation={variation} />}
       </Experiment>
     );
@@ -215,11 +207,11 @@ describe('Experiment', () => {
         expect(screen.getByTestId('variation')).toHaveTextContent('variant_1'),
       );
       expect(decide).toHaveBeenCalledTimes(1);
-      expect(decide).toHaveBeenCalledWith('my_experiment');
+      expect(decide).toHaveBeenCalledWith(CLIENT_EXPERIMENT);
       expect(
         JSON.parse(screen.getByTestId('context').textContent as string),
       ).toEqual({
-        experimentName: 'my_experiment',
+        experimentName: CLIENT_EXPERIMENT,
         experimentVariant: 'variant_1',
       });
       expect(mountSpy).toHaveBeenCalledTimes(1);

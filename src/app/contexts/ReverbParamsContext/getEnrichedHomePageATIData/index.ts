@@ -1,6 +1,4 @@
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 
 export default ({ pageMetadata }) => {
   const { atiAnalytics: atiData = {} } = pageMetadata ?? {};
@@ -9,7 +7,6 @@ export default ({ pageMetadata }) => {
   const experimentName = 'test_homepage_client_side_aa';
   const experimentVariant = useOptimizelyVariation({
     experimentName,
-    experimentType: ExperimentType.CLIENT_SIDE,
   });
 
   const isActiveVariant = experimentVariant && experimentVariant !== 'off';

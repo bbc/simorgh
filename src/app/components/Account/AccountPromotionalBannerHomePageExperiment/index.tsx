@@ -1,5 +1,5 @@
 import { use } from 'react';
-import Experiment, { ExperimentType } from '#app/components/Experiment';
+import Experiment from '#app/components/Experiment';
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
 import { ServiceContext } from '#app/contexts/ServiceContext';
@@ -30,10 +30,7 @@ const AccountPromotionalBannerHomePageExperiment = () => {
   }
 
   return (
-    <Experiment
-      name="newswb_ws_homepage_account_promo_banner_copy_rerun"
-      type={ExperimentType.SERVER_SIDE}
-    >
+    <Experiment name="newswb_ws_homepage_account_promo_banner_copy_rerun">
       {variation => <AccountPromotionalBanner {...getVariantCopy(variation)} />}
     </Experiment>
   );
