@@ -21,23 +21,16 @@ type Props<Name extends ExperimentName> = {
   activate?: ExperimentTypeOf<Name> extends 'client' ? boolean : never;
 };
 
-const EXPERIMENT_TYPES = {
-  client: ExperimentType.CLIENT_SIDE,
-  server: ExperimentType.SERVER_SIDE,
-} as const;
-
-const ImmediateExperiment = ({
+const ServerSideExperiment = ({
   name,
-  type,
   children,
 }: {
   name: string;
-  type: ExperimentType;
   children: Children;
 }) => {
   const variation = useOptimizelyVariation({
     experimentName: name,
-    experimentType: type,
+    experimentType: ExperimentType.SERVER_SIDE,
   });
 
   return (
@@ -48,16 +41,16 @@ const ImmediateExperiment = ({
 };
 
 // decide() records an impression on every call, so share one decision per name.
-const deferredDecisions = new WeakMap<
+const clientSideDecisions = new WeakMap<
   ReactSDKClient,
   Map<string, Promise<string | null>>
 >();
 
 const decideOnce = (optimizely: ReactSDKClient, name: string) => {
-  let decisions = deferredDecisions.get(optimizely);
+  let decisions = clientSideDecisions.get(optimizely);
   if (!decisions) {
     decisions = new Map();
-    deferredDecisions.set(optimizely, decisions);
+    clientSideDecisions.set(optimizely, decisions);
   }
 
   let decision = decisions.get(name);
@@ -77,7 +70,7 @@ const decideOnce = (optimizely: ReactSDKClient, name: string) => {
   return decision;
 };
 
-const DeferredExperiment = ({
+const ClientSideExperiment = ({
   name,
   activate,
   children,
@@ -125,18 +118,15 @@ const Experiment = <Name extends ExperimentName>({
   activate,
   children,
 }: Props<Name>) => {
-  const type = EXPERIMENT_TYPES[EXPERIMENTS[name].type];
   // Optimizely returns a string; narrow it to the registered variations.
   const renderChildren = children as Children;
 
-  return activate === undefined ? (
-    <ImmediateExperiment name={name} type={type}>
-      {renderChildren}
-    </ImmediateExperiment>
+  return EXPERIMENTS[name].type === 'server' ? (
+    <ServerSideExperiment name={name}>{renderChildren}</ServerSideExperiment>
   ) : (
-    <DeferredExperiment name={name} activate={activate}>
+    <ClientSideExperiment name={name} activate={activate ?? true}>
       {renderChildren}
-    </DeferredExperiment>
+    </ClientSideExperiment>
   );
 };
 

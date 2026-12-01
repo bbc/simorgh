@@ -52,16 +52,6 @@ describe('Experiment', () => {
     });
   });
 
-  it('decides a client-side experiment with the type from the registry', () => {
-    (useOptimizelyVariation as jest.Mock).mockReturnValue(null);
-    render(<Experiment name={CLIENT_EXPERIMENT}>{() => null}</Experiment>);
-
-    expect(useOptimizelyVariation).toHaveBeenCalledWith({
-      experimentName: CLIENT_EXPERIMENT,
-      experimentType: ExperimentType.CLIENT_SIDE,
-    });
-  });
-
   it('renders children with the variation and provides it to descendants', () => {
     (useOptimizelyVariation as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
@@ -117,7 +107,7 @@ describe('Experiment', () => {
     );
   });
 
-  describe('with activate', () => {
+  describe('client-side', () => {
     const mountSpy = jest.fn();
     let decide: jest.Mock;
     let optimizely: ReactSDKClient;
@@ -136,6 +126,12 @@ describe('Experiment', () => {
 
     const DeferredExperiment = ({ activate }: { activate: boolean }) => (
       <Experiment name={CLIENT_EXPERIMENT} activate={activate}>
+        {variation => <Child variation={variation} />}
+      </Experiment>
+    );
+
+    const ImmediateExperiment = () => (
+      <Experiment name={CLIENT_EXPERIMENT}>
         {variation => <Child variation={variation} />}
       </Experiment>
     );
@@ -159,6 +155,25 @@ describe('Experiment', () => {
         onReady: jest.fn(() => Promise.resolve({ success: true })),
         decide,
       } as unknown as ReactSDKClient;
+    });
+
+    it('decides once for several immediate experiments with the same name', async () => {
+      render(
+        withClient(
+          <>
+            <ImmediateExperiment />
+            <ImmediateExperiment />
+          </>,
+        ),
+      );
+
+      await waitFor(() =>
+        screen
+          .getAllByTestId('variation')
+          .forEach(element => expect(element).toHaveTextContent('variant_1')),
+      );
+      expect(decide).toHaveBeenCalledTimes(1);
+      expect(useOptimizelyVariation).not.toHaveBeenCalled();
     });
 
     it('does not decide the experiment until activated', async () => {
