@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use '@scss/themeTokens' as theme;
 
 a.callToActionLink {
@@ -33,4 +34,70 @@ a.callToActionLinkDesktop {
 
 .callToActionLink .callToActionLinkText {
   color: theme.$palette-black;
+}
+
+// Desktop (1008px+) overrides for the enlarged image layout (WS-3540),
+// applied conditionally alongside the pre-existing Emotion styles in
+// index.styles.tsx (card, textWrap, image, flex), which are unchanged.
+// $image-width/height below must be kept in sync with
+// IMAGE_WIDTH_GROUP_4_MIN_WIDTH in index.styles.tsx.
+$image-width-group-4-min-width: 360;
+$image-height-group-4-min-width: math.div(
+  $image-width-group-4-min-width * 9,
+  16
+); // 16:9 aspect ratio
+
+// Makes `.card` (which wraps both the text and the CTA+image row) the
+// positioned ancestor for the desktop image below, instead of `.flex`
+// (which only contains the CTA button and is too short on its own), and
+// reserves enough height for the image so it can't protrude above the
+// gradient background when the heading/description are short or absent.
+// `.flex`'s own alignment is left untouched, so the CTA's position never
+// moves, even when this reserved height is larger than the text content.
+.cardDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    position: relative;
+    min-height: #{theme.pixelsToRem-px-to-rem($image-height-group-4-min-width)};
+  }
+}
+
+// Narrower than the default GROUP_4_MIN_WIDTH width in index.styles.tsx, to
+// leave room for the larger desktop image and prevent text/CTA overlap.
+// The `div` element type raises specificity above `.textWrap`'s own
+// GROUP_4_MIN_WIDTH `width` rule, since Emotion and SCSS Modules load in an
+// unpredictable order and both rules otherwise have equal specificity.
+div.textWrapDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: 60%;
+  }
+}
+
+// Larger desktop image, aligned with the News banner presentation.
+// `inset-block-end: 0` anchors it to the bottom of `.cardDesktop` (its
+// positioned ancestor above) explicitly, rather than relying on the flex
+// row's alignment for its static position. The `div` element type raises
+// specificity above `.image`'s own `max-width`/`img` rules (see
+// `div.textWrapDesktop` above for why that's needed).
+div.imageDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: #{theme.pixelsToRem-px-to-rem(
+        $image-width-group-4-min-width
+      )};
+    inset-block-end: 0;
+
+    img {
+      object-fit: contain;
+      object-position: bottom;
+    }
+  }
+}
+
+// Cancels `.flex`'s `position: relative` at desktop so it's no longer the
+// image's positioned ancestor - `.cardDesktop` (above) takes over that role
+// instead. The `div` element type raises specificity above `.flex`'s own
+// `position` rule (see `div.textWrapDesktop` above for why that's needed).
+div.flexDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    position: static;
+  }
 }

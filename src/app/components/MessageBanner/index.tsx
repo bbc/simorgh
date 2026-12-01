@@ -15,7 +15,7 @@ import useOptimizelyVariation, {
 import CallToActionLink from '../CallToActionLink';
 import Paragraph from '../Paragraph';
 import Image from '../Image';
-import ctaStyles from './index.module.scss';
+import layoutStyles from './index.module.scss';
 import styles from './index.styles';
 
 // Services excluded from the larger desktop image layout until optimizely experiment on the message banner is over
@@ -125,23 +125,28 @@ const MessageBanner = ({
   return (
     <div
       {...viewTracker}
-      css={[styles.card, hasDesktopImageLayout && styles.cardDesktop]}
+      css={styles.card}
+      className={clsx(hasDesktopImageLayout && layoutStyles.cardDesktop)}
     >
       <div
-        css={[styles.textWrap, hasDesktopImageLayout && styles.textWrapDesktop]}
+        css={styles.textWrap}
+        className={clsx(hasDesktopImageLayout && layoutStyles.textWrapDesktop)}
       >
         {children}
         <Paragraph size="longPrimer" css={styles.paragraph}>
           {description}
         </Paragraph>
       </div>
-      <div css={[styles.flex, hasDesktopImageLayout && styles.flexDesktop]}>
+      <div
+        css={styles.flex}
+        className={clsx(hasDesktopImageLayout && layoutStyles.flexDesktop)}
+      >
         <CallToActionLink
           url={link}
           className={clsx(
             'focusIndicatorInvert',
-            ctaStyles.callToActionLink,
-            hasDesktopImageLayout && ctaStyles.callToActionLinkDesktop,
+            layoutStyles.callToActionLink,
+            hasDesktopImageLayout && layoutStyles.callToActionLinkDesktop,
           )}
           enableGlow={shouldEnableGlow}
           eventTrackingData={eventTrackingDataWithoutItemCount}
@@ -149,7 +154,7 @@ const MessageBanner = ({
           <CallToActionLink.ButtonLikeWrapper>
             <CallToActionLink.Text
               shouldUnderlineOnHoverFocus
-              className={ctaStyles.callToActionLinkText}
+              className={layoutStyles.callToActionLinkText}
             >
               {linkText}
               <CallToActionLink.Chevron />
@@ -158,7 +163,8 @@ const MessageBanner = ({
         </CallToActionLink>
         {image && (
           <div
-            css={[styles.image, hasDesktopImageLayout && styles.imageDesktop]}
+            css={styles.image}
+            className={clsx(hasDesktopImageLayout && layoutStyles.imageDesktop)}
           >
             <Image
               alt=""
