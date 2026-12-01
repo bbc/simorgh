@@ -20,7 +20,7 @@ The `useOptimizelyVariation` hook handles:
 - Decides what variation to show a user via Optimizely, and returns it typed from the experiment's registered variations
 - Only accepts experiments listed in [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts)
 - Decides each experiment once per page, however many components call it, so Optimizely records one impression
-- Skips the decision while `enabled` is `false`
+- Returns `null` and records no impression while `enabled` is `false`, ignoring any variation the edge has already assigned to a server-side experiment
 - Uses the `useEffect` hook to prevent issues occuring via server side rendering
 
 It doesn't tag trackers with the experiment, so use it for logic that can't sit inside `<Experiment>`, such as a hook that changes copy.

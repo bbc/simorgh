@@ -9,7 +9,10 @@ import useClientSide from './useClientSide';
 type Props<Name extends ExperimentName> = {
   /** Registered in `Experiment/experiments`, which sets its type. */
   experimentName: Name;
-  /** Skips the decision, and returns null, while false. Defaults to true. */
+  /**
+   * While false, returns null and records no impression, ignoring any
+   * variation already assigned server-side. Defaults to true.
+   */
   enabled?: boolean;
 };
 
