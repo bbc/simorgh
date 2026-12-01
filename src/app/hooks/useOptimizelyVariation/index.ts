@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks -- an experiment's type never changes */
 import {
   EXPERIMENTS,
   ExperimentName,
@@ -22,13 +21,22 @@ const useOptimizelyVariation = <Name extends ExperimentName>({
   experimentName,
   enabled = true,
 }: Props<Name>) => {
-  const variation =
-    EXPERIMENTS[experimentName].type === 'server'
-      ? useServerSide(experimentName, enabled)
-      : useClientSide(experimentName, enabled);
+  const isServerSide = EXPERIMENTS[experimentName].type === 'server';
+
+  // Call both, so the hook order never changes; only one is enabled.
+  const serverVariation = useServerSide(
+    experimentName,
+    enabled && isServerSide,
+  );
+  const clientVariation = useClientSide(
+    experimentName,
+    enabled && !isServerSide,
+  );
 
   // Optimizely returns a string; narrow it to the registered variations.
-  return variation as VariationOf<Name> | null;
+  return (
+    isServerSide ? serverVariation : clientVariation
+  ) as VariationOf<Name> | null;
 };
 
 export default useOptimizelyVariation;

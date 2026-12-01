@@ -64,6 +64,10 @@ describe('useOptimizelyVariation custom hook', () => {
       CLIENT_EXPERIMENT,
       true,
     );
+    expect(mockServerSideHook).toHaveBeenLastCalledWith(
+      CLIENT_EXPERIMENT,
+      false,
+    );
 
     await renderUseOptimizelyVariation({
       experimentName: CLIENT_EXPERIMENT,
