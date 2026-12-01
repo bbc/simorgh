@@ -42,7 +42,11 @@ const shouldTrackOjClick = (componentName, experimentName) =>
   OJ_OPTIMIZELY_EXPERIMENTS.includes(experimentName);
 
 const useClickTrackerHandler = (eventTrackingData = {}) => {
-  const { isDismissal } = eventTrackingData;
+  const {
+    isDismissal,
+    additionalOptimizelyEvents = [],
+    trackRepeatClicks = false,
+  } = eventTrackingData;
   const {
     pageIdentifier,
     producerId,
@@ -82,7 +86,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       const shouldRegisterClick = [
         trackingIsEnabled,
         // count legitimate repeat clicks; optimizely calculates unique users
-        !wasClicked,
+        trackRepeatClicks || !wasClicked,
         isDismissal || isValidClick(event),
       ].every(Boolean);
 
@@ -115,6 +119,13 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                 optimizely.user.id,
                 overrideAttributes,
               );
+              additionalOptimizelyEvents.forEach(eventName => {
+                optimizely.track(
+                  eventName,
+                  optimizely.user.id,
+                  overrideAttributes,
+                );
+              });
             }
 
             // send the extra optimizely event for the total oj clicks metric
@@ -222,6 +233,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isPersonalisationOn,
       resonanceEnabled,
       preventNavigation,
+      additionalOptimizelyEvents,
+      trackRepeatClicks,
     ],
   );
 };

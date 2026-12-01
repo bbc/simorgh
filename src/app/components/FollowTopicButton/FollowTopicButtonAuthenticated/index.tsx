@@ -1,5 +1,4 @@
-import { use } from 'react';
-import { ServiceContext } from '#contexts/ServiceContext';
+import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
 import useTopicFollowButton, {
   FollowAction,
 } from '#app/hooks/useTopicFollowButton';
@@ -22,7 +21,7 @@ import type { FollowTopicButtonProps } from '../index';
 const FollowTopicButtonAuthenticatedInner = ({
   topicData,
 }: FollowTopicButtonProps) => {
-  const { translations } = use(ServiceContext);
+  const translations = useMyBBCLabelTranslations();
   const { followTopicButton, followTopicTooltip } = translations || {};
   const { topicId } = topicData;
 

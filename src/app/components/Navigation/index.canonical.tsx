@@ -66,6 +66,7 @@ type CanonicalNavigationContainerProps = {
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
   stickyNavExperimentVariant: string | null;
+  myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
   blocks?: TopStoryItem[];
 };
 
@@ -79,6 +80,7 @@ const CanonicalNavigationContainer = ({
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
   stickyNavExperimentVariant,
+  myNewsMastheadViewTracker,
   blocks,
 }: CanonicalNavigationContainerProps) => {
   const { isLite } = use(RequestContext);
@@ -232,7 +234,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper}>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -290,6 +292,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
+      myNewsMastheadViewTracker,
     ],
   );
 
@@ -298,7 +301,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper}>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -351,6 +354,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
+      myNewsMastheadViewTracker,
     ],
   );
 

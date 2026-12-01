@@ -1,5 +1,5 @@
 import { use } from 'react';
-import { ServiceContext } from '#contexts/ServiceContext';
+import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
 import { RequestContext } from '#app/contexts/RequestContext';
 import parseRoute from '#app/routes/utils/parseRoute';
 import useUASButton, { UASAction } from '#app/hooks/useUASButton';
@@ -23,7 +23,7 @@ const SaveArticleButtonAuthenticatedInner = ({
   saveArticlePageData,
 }: SaveArticleButtonProps) => {
   const { pathname } = use(RequestContext);
-  const { translations } = use(ServiceContext);
+  const translations = useMyBBCLabelTranslations();
   const { saveArticleButton, actionTooltip } = translations || {};
   const { assetId: articleId } = parseRoute(pathname);
   const {
