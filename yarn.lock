@@ -667,12 +667,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bbc/resonance@https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-2.10.0.tgz":
-  version: 2.10.0
-  resolution: "@bbc/resonance@https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-2.10.0.tgz"
+"@bbc/resonance@https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-4.3.0.tgz":
+  version: 4.3.0
+  resolution: "@bbc/resonance@https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-4.3.0.tgz"
   dependencies:
     uuid: "npm:14.0.0"
-  checksum: 10/58369df4749752e8c82f714a3df4e458bbb25efe8d6b937a38b22f805817ad0d447489d0dd1a0c48d8a090f8ad10f4f972bf4297b0e9c3a1ae35d495b44af62c
+  checksum: 10/35a6b2630be7a2d3539fa1dbd9519a30dad09f55cd5d8da6786465edd1237af681e9f022d548117786ae32269157ebbe25d6aa2e4115b6a4de5b6ff743a64199
   languageName: node
   linkType: hard
 
@@ -14504,7 +14504,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "simorgh@workspace:."
   dependencies:
-    "@bbc/resonance": "https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-2.10.0.tgz"
+    "@bbc/resonance": "https://mybbc-analytics.files.bbci.co.uk/resonance/resonance-4.3.0.tgz"
     "@bbc/reverb-url-helper": "https://mybbc-analytics.files.bbci.co.uk/reverb-url-helper/bbc-reverb-url-helper-2.5.0.tgz"
     "@bbc/web-vitals": "npm:2.6.0"
     "@cypress/webpack-preprocessor": "npm:7.1.1"
