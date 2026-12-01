@@ -1,10 +1,4 @@
-import initialiseLiteResonance, { LiteResonanceConfig } from '.';
-
-declare global {
-  interface Window {
-    bbcLiteResonanceConfig?: LiteResonanceConfig;
-  }
-}
+import initialiseLiteResonance from '.';
 
 const config = window.bbcLiteResonanceConfig;
 

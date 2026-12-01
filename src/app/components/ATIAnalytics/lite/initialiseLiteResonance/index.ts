@@ -14,6 +14,12 @@ export type LiteResonanceConfig = {
   connectionTypeEvent?: ResonanceEventModel;
 };
 
+declare global {
+  interface Window {
+    bbcLiteResonanceConfig?: LiteResonanceConfig;
+  }
+}
+
 // Must match the event name Resonance's ViewabilityEventListener subscribes to.
 const VIEWABILITY_EVENT_NAME = 'viewability';
 const VIEW_DWELL_TIME_MS = 1000;
