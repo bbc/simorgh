@@ -20,17 +20,18 @@ normal behaviour. There is no BFF change, new dependency or ML model.
 - A single end statement and heading separate reading from browsing
 - The main slot contains a white article preview: photograph, headline, real
   opening text, date and native full-article reading time when available
-- The full-article link opens the selected story; selecting a headline changes
-  the preview without navigating away
-- Up to four text-only choices use journalist-curated Related Content articles
-  in their authored order, without numbered format badges
-- With one, two or three articles, the next choice is **Explorar BBC Mundo**, so
-  there are never more than four choices
-- With four articles, all four choices remain articles; advancing beyond the
-  last preview offers the homepage fallback without adding a fifth choice
+- The full-article link opens the selected story; swiping or using the BBC
+  chevrons changes the preview without navigating away
+- Up to four previews use journalist-curated Related Content articles in their
+  authored order; the separate Related Content heading and selection boxes
+  beneath the preview are no longer displayed
+- With one, two or three articles, the next slide is **Explorar BBC Mundo**,
+  included in the position count
+- With four articles, the position count remains four; advancing beyond the
+  last preview offers the homepage fallback
 - With no eligible articles, the main slot shows **La historia continúa** and
-  an explicit **Explorar BBC Mundo** link; no empty choices or arrows are shown
-- The homepage choice displays the fallback first; the reader then chooses
+  an explicit **Explorar BBC Mundo** link; no arrows are shown
+- The homepage slide displays the fallback first; the reader then chooses
   whether to open the homepage. There is no automatic redirect
 
 The original B grouped sections remain below: Topic Discovery/related topics,
@@ -41,9 +42,8 @@ now featured above. Any fifth/sixth or non-article links in that rail are theref
 not repeated below. Other discovery sections retain their existing content.
 
 On mobile the treatment stays behind Continue Reading until the article is
-expanded. Native horizontal scrolling supports touch swiping; headline buttons
-and BBC chevrons provide alternative controls. Buttons expose their selected
-state and support arrow keys, Home and End. Every preview has unique IDs and an
+expanded. Native horizontal scrolling supports touch swiping; BBC chevrons
+provide keyboard-operable previous/next controls. Every preview has unique IDs and an
 ordinary destination link. A polite announcement identifies the selection;
 reduced-motion preferences suppress animated scrolling.
 
@@ -98,7 +98,7 @@ SIMORGH_BASE_URL=http://localhost.bbc.com:7081 SIMORGH_PUBLIC_STATIC_ASSETS_ORIG
 
 Examples checked against live article data on 24 November 2026:
 
-- **Tariffs: three related articles plus the homepage choice**:
+- **Tariffs: three related articles plus the homepage slide**:
   <http://localhost.bbc.com:7081/mundo/articles/cvg8w6ge2n2o?renderer_env=live>
 - **Crimea: another three-article selection**:
   <http://localhost.bbc.com:7081/mundo/articles/cje39lr0v1w7o?renderer_env=live>
@@ -106,7 +106,7 @@ Examples checked against live article data on 24 November 2026:
   <http://localhost.bbc.com:7081/mundo/articles/c64gn38yj4ygo?renderer_env=live>
 
 Content and curation can change. Expand Continue Reading on mobile and scroll to
-**Ahora, explora más**. Select a headline, swipe or use the chevrons, then follow
+**Ahora, explora más**. Swipe or use the chevrons, then follow
 **Leer el artículo completo**. Browser Back returns to the source article.
 Storybook under `Components/EndOfArticleTreatment` includes illustrative zero-,
 one-, two-, three- and four-article states for visual review.

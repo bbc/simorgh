@@ -221,11 +221,6 @@ h2.heading {
   }
 }
 
-.selection h3.choicesHeading {
-  color: theme.$palette-white;
-  margin-block: 0 theme.$spacings-double;
-}
-
 .card {
   background: theme.$palette-white;
   color: theme.$palette-grey-10;
@@ -391,69 +386,6 @@ h3.title {
     width: theme.$spacings-double;
     height: theme.$spacings-double;
   }
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: theme.$spacings-full;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-
-  > li {
-    display: flex;
-    min-width: 0;
-    flex: 0 0 100%;
-
-    @media #{theme.$mediaQueries-group-2-min-width} {
-      flex-basis: calc((100% - #{theme.$spacings-full}) / 2);
-    }
-  }
-
-  @media #{theme.$mediaQueries-group-4-min-width} {
-    > li:first-child:nth-last-child(3),
-    > li:first-child:nth-last-child(3) ~ li {
-      flex-basis: calc((100% - #{theme.$spacings-double}) / 3);
-    }
-  }
-}
-
-.choice {
-  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: theme.pixelsToRem-px-to-rem(44);
-  text-align: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: theme.pixelsToRem-px-to-rem(14);
-  cursor: pointer;
-  color: theme.$palette-white;
-  background: theme.$palette-black;
-  border: 1px solid theme.$palette-white;
-  border-block-end: 4px solid theme.$palette-postbox;
-  overflow-wrap: anywhere;
-
-  &:hover {
-    background: theme.$palette-grey-10;
-    text-decoration: underline;
-  }
-
-  &[aria-pressed='true'] {
-    color: theme.$palette-grey-10;
-    background: theme.$palette-white;
-    border-color: theme.$palette-white;
-    border-block-end-color: theme.$palette-postbox;
-  }
-}
-
-.choiceFormat {
-  @include theme.fontSizes-gel-font-size(brevier);
-  display: block;
-  margin-block-end: theme.$spacings-full;
 }
 
 .noJs {

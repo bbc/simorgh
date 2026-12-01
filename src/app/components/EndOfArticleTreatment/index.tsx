@@ -1,11 +1,4 @@
-import {
-  use,
-  useRef,
-  useState,
-  useEffect,
-  KeyboardEvent,
-  ReactNode,
-} from 'react';
+import { use, useRef, useState, useEffect, ReactNode } from 'react';
 import clsx from 'clsx';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { Chevron, ChevronOrientation } from '#app/components/icons';
@@ -30,13 +23,11 @@ const EndOfArticleTreatment = ({ previews, className, children }: Props) => {
   const activeIndexRef = useRef(0);
   const scrollPane = useRef<HTMLUListElement>(null);
   const cards = useRef<(HTMLLIElement | null)[]>([]);
-  const choices = useRef<(HTMLButtonElement | null)[]>([]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activePreview = previews[activeIndex];
   const slideCount = previews.length + 1;
   const showNavigation = previews.length > 0;
-  const includeHomepageChoice = previews.length < 4;
-  const choiceCount = previews.length + Number(includeHomepageChoice);
+  const positionCount = Math.min(slideCount, 4);
 
   const alignCard = (index: number, smooth = true) => {
     const pane = scrollPane.current;
@@ -109,26 +100,11 @@ const EndOfArticleTreatment = ({ previews, className, children }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dir]);
 
-  const navigateChoices = (event: KeyboardEvent, index: number) => {
-    const forward = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-    const backward = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
-    const next = {
-      [forward]: Math.min(index + 1, choiceCount - 1),
-      [backward]: Math.max(index - 1, 0),
-      Home: 0,
-      End: choiceCount - 1,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    select(next);
-    choices.current[next]?.focus();
-  };
-
   if (!copy || !previewCopy) return null;
   const count = activePreview
     ? copy.position
         .replace('{current}', String(activeIndex + 1))
-        .replace('{total}', String(choiceCount))
+        .replace('{total}', String(positionCount))
     : previewCopy.homepage;
 
   return (
@@ -224,57 +200,6 @@ const EndOfArticleTreatment = ({ previews, className, children }: Props) => {
                 />
               </button>
             </div>
-          </div>
-        )}
-        {choiceCount > 1 && (
-          <div className={styles.selection}>
-            <Heading
-              level={3}
-              size="pica"
-              id="article-end-choices-heading"
-              className={styles.choicesHeading}
-            >
-              {previewCopy.related}
-            </Heading>
-            <ul
-              className={styles.choices}
-              aria-labelledby="article-end-choices-heading"
-            >
-              {previews.map((preview, index) => (
-                <li key={preview.id}>
-                  <button
-                    type="button"
-                    className={styles.choice}
-                    aria-pressed={activeIndex === index}
-                    aria-controls={`article-end-slide-${preview.id}`}
-                    onClick={() => select(index)}
-                    onKeyDown={event => navigateChoices(event, index)}
-                    ref={element => {
-                      choices.current[index] = element;
-                    }}
-                  >
-                    {preview.title}
-                  </button>
-                </li>
-              ))}
-              {includeHomepageChoice && (
-                <li>
-                  <button
-                    type="button"
-                    className={styles.choice}
-                    aria-pressed={!activePreview}
-                    aria-controls="article-end-homepage-slide"
-                    onClick={() => select(previews.length)}
-                    onKeyDown={event => navigateChoices(event, previews.length)}
-                    ref={element => {
-                      choices.current[previews.length] = element;
-                    }}
-                  >
-                    {previewCopy.homepage}
-                  </button>
-                </li>
-              )}
-            </ul>
           </div>
         )}
         <VisuallyHiddenText aria-live="polite" aria-atomic="true">
