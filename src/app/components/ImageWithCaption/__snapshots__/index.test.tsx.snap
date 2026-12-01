@@ -40,32 +40,11 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
 }
 
 .emotion-3 {
-  color: #141414;
-  font-size: 0.9375rem;
-  line-height: 1.125rem;
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 400;
-  color: #545658;
   margin-top: 0.5rem;
   margin-inline: 0.5rem 0;
   padding-inline: 0.5rem;
   width: calc(100% - 0.5rem);
   border-inline-start: 0.0625rem solid #6E6E73;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-3 {
-    font-size: 0.9375rem;
-    line-height: 1.125rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-3 {
-    font-size: 0.875rem;
-    line-height: 1.125rem;
-  }
 }
 
 @media (min-width: 25rem) and (max-width: 37.4375rem) {
@@ -114,8 +93,9 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
       />
     </div>
     <figcaption
-      class="emotion-3"
+      class="text caption emotion-3"
       dir="ltr"
+      style="--gel-font-size-group-a: var(--font-size-long-primer-group-a, inherit); --gel-line-height-group-a: var(--line-height-long-primer-group-a, inherit); --gel-font-size-group-b: var(--font-size-long-primer-group-b, inherit); --gel-line-height-group-b: var(--line-height-long-primer-group-b, inherit); --gel-font-size-group-d: var(--font-size-long-primer-group-d, inherit); --gel-line-height-group-d: var(--line-height-long-primer-group-d, inherit);"
     >
       <span
         role="text"
@@ -175,29 +155,6 @@ exports[`Image with data should render an image with alt text and offscreen copy
   height: auto;
 }
 
-.emotion-3 {
-  color: #141414;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 400;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-3 {
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-3 {
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-}
-
 <div>
   <figure
     class="emotion-0"
@@ -218,8 +175,9 @@ exports[`Image with data should render an image with alt text and offscreen copy
         width="640"
       />
       <p
-        class="copyright emotion-3"
+        class="text copyright"
         role="text"
+        style="--gel-font-size-group-a: var(--font-size-minion-group-a, inherit); --gel-line-height-group-a: var(--line-height-minion-group-a, inherit); --gel-font-size-group-b: var(--font-size-minion-group-b, inherit); --gel-line-height-group-b: var(--line-height-minion-group-b, inherit); --gel-font-size-group-d: var(--font-size-minion-group-d, inherit); --gel-line-height-group-d: var(--line-height-minion-group-d, inherit);"
       >
         <span
           class="visuallyHiddenText"
@@ -272,29 +230,6 @@ exports[`Image with data should render an image with other originCode - this wou
   height: auto;
 }
 
-.emotion-3 {
-  color: #141414;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 400;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-3 {
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-3 {
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-}
-
 <div>
   <figure
     class="emotion-0"
@@ -315,8 +250,9 @@ exports[`Image with data should render an image with other originCode - this wou
         width="640"
       />
       <p
-        class="copyright emotion-3"
+        class="text copyright"
         role="text"
+        style="--gel-font-size-group-a: var(--font-size-minion-group-a, inherit); --gel-line-height-group-a: var(--line-height-minion-group-a, inherit); --gel-font-size-group-b: var(--font-size-minion-group-b, inherit); --gel-line-height-group-b: var(--line-height-minion-group-b, inherit); --gel-font-size-group-d: var(--font-size-minion-group-d, inherit); --gel-line-height-group-d: var(--line-height-minion-group-d, inherit);"
       >
         <span
           class="visuallyHiddenText"

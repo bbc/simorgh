@@ -207,9 +207,8 @@ export default {
       color: palette.GREY_1,
       paddingInline: `${spacings.DOUBLE}rem`,
     }),
-  description: ({ palette, spacings }: Theme) =>
+  description: ({ spacings }: Theme) =>
     css({
-      color: palette.GREY_2,
       margin: 0,
       marginTop: `${spacings.DOUBLE}rem`,
     }),

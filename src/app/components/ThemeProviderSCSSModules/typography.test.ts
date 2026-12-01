@@ -172,6 +172,22 @@ describe('static typography', () => {
 });
 
 describe('runtime typography', () => {
+  it('clears ancestor runtime inputs so omitted props inherit computed typography', () => {
+    expect(
+      extractBaseDeclarations(compileRuntimeTypography(), '.runtime'),
+    ).toMatchObject({
+      '--gel-font-family': 'initial',
+      '--gel-font-style': 'initial',
+      '--gel-font-weight': 'initial',
+      '--gel-font-size-group-a': 'initial',
+      '--gel-line-height-group-a': 'initial',
+      '--gel-font-size-group-b': 'initial',
+      '--gel-line-height-group-b': 'initial',
+      '--gel-font-size-group-d': 'initial',
+      '--gel-line-height-group-d': 'initial',
+    });
+  });
+
   it('references --gel-font-family, --gel-font-style, and --gel-font-weight with inherit fallbacks', () => {
     const declarations = extractBaseDeclarations(
       compileRuntimeTypography(),

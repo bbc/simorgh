@@ -8,6 +8,17 @@
 }
 
 @mixin from-custom-properties {
+  // Runtime inputs belong to this element, not an ancestor using this mixin.
+  --gel-font-family: initial;
+  --gel-font-style: initial;
+  --gel-font-weight: initial;
+  --gel-font-size-group-a: initial;
+  --gel-line-height-group-a: initial;
+  --gel-font-size-group-b: initial;
+  --gel-line-height-group-b: initial;
+  --gel-font-size-group-d: initial;
+  --gel-line-height-group-d: initial;
+
   font-family: var(--gel-font-family, inherit);
   font-style: var(--gel-font-style, inherit);
   font-weight: var(--gel-font-weight, inherit);

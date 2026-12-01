@@ -88,7 +88,11 @@ const MessageBanner = ({
     <div {...viewTracker} css={styles.card}>
       <div css={styles.textWrap}>
         {children}
-        <Paragraph size="longPrimer" css={styles.paragraph}>
+        <Paragraph
+          size="longPrimer"
+          className={ctaStyles.paragraph}
+          css={styles.paragraph}
+        >
           {description}
         </Paragraph>
       </div>

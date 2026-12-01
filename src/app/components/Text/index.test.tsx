@@ -1,3 +1,5 @@
+import { createRef } from 'react';
+import type { CSSProperties } from 'react';
 import Text from '.';
 import { render, screen } from '../react-testing-library-with-providers';
 
@@ -14,114 +16,109 @@ describe('Text', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('P');
   });
 
-  it('should render the correct typography for the mundo service', () => {
-    render(<Text>Hello World!</Text>, {
-      service: 'mundo',
-    });
+  it('should render the text in a strong element using the as prop', () => {
+    render(<Text as="strong">Hello World!</Text>);
 
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.25rem',
-      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-    });
-  });
-
-  it('should render the correct typography for the mundo service', () => {
-    render(<Text fontVariant="serifRegular">Hello World!</Text>, {
-      service: 'mundo',
-    });
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.25rem',
-      fontFamily: 'ReithSerif,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 500,
-    });
-  });
-
-  it('should render the correct typography for the arabic service', () => {
-    render(<Text>Hello World!</Text>, {
-      service: 'arabic',
-    });
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.5rem',
-      fontFamily:
-        '"BBC Reith Qalam","Times New Roman",Arial,Verdana,Geneva,Helvetica,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-    });
-  });
-
-  it('should render the correct typography for the atlas GEL size', () => {
-    render(<Text size="atlas">Hello World!</Text>);
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '4.875rem',
-      lineHeight: '5.25rem',
-      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-    });
-  });
-
-  it('should render the correct typography for the mundo service', () => {
-    render(<Text>Hello World!</Text>, {
-      service: 'mundo',
-    });
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.25rem',
-      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-    });
-  });
-
-  it('should render the correct typography for the mundo service', () => {
-    render(<Text fontVariant="serifRegular">Hello World!</Text>, {
-      service: 'mundo',
-    });
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.25rem',
-      fontFamily: 'ReithSerif,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 500,
-    });
-  });
-
-  it('should render the correct typography for the arabic service', () => {
-    render(<Text>Hello World!</Text>, {
-      service: 'arabic',
-    });
-
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.5rem',
-      fontFamily:
-        '"BBC Reith Qalam","Times New Roman",Arial,Verdana,Geneva,Helvetica,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-    });
+    expect(screen.getByText('Hello World!').nodeName).toBe('STRONG');
   });
 
   it('should render HTML attributes', () => {
     render(<Text tabIndex={-1}>Hello World!</Text>);
 
     expect(screen.getByText('Hello World!')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('should forward the ref to the rendered element', () => {
+    const ref = createRef<HTMLElement>();
+    render(<Text ref={ref}>Hello World!</Text>);
+
+    expect(ref.current).toBe(screen.getByText('Hello World!'));
+  });
+
+  it('should combine its own class with the className prop', () => {
+    render(<Text className="consumer-class">Hello World!</Text>);
+
+    expect(screen.getByText('Hello World!').className).toBe(
+      'text consumer-class',
+    );
+  });
+
+  it.each([
+    {
+      size: 'pica',
+      fontVariant: undefined,
+      fontSizeGroupA: 'var(--font-size-pica-group-a, inherit)',
+      lineHeightGroupD: 'var(--line-height-pica-group-d, inherit)',
+      fontFamily: '',
+      fontWeight: '',
+    },
+    {
+      size: 'atlas',
+      fontVariant: undefined,
+      fontSizeGroupA: 'var(--font-size-atlas-group-a, inherit)',
+      lineHeightGroupD: 'var(--line-height-atlas-group-d, inherit)',
+      fontFamily: '',
+      fontWeight: '',
+    },
+    {
+      size: 'doublePica',
+      fontVariant: 'serifBold',
+      fontSizeGroupA: 'var(--font-size-double-pica-group-a, inherit)',
+      lineHeightGroupD: 'var(--line-height-double-pica-group-d, inherit)',
+      fontFamily: 'var(--gel-font-variant-serif-bold-font-family, inherit)',
+      fontWeight: 'var(--gel-font-variant-serif-bold-font-weight, inherit)',
+    },
+  ] as const)(
+    'should set the typography custom properties for size $size and font variant $fontVariant',
+    ({
+      size,
+      fontVariant,
+      fontSizeGroupA,
+      lineHeightGroupD,
+      fontFamily,
+      fontWeight,
+    }) => {
+      render(
+        <Text size={size} fontVariant={fontVariant}>
+          Hello World!
+        </Text>,
+      );
+
+      const { style } = screen.getByText('Hello World!');
+
+      expect(style.getPropertyValue('--gel-font-size-group-a')).toBe(
+        fontSizeGroupA,
+      );
+      expect(style.getPropertyValue('--gel-line-height-group-d')).toBe(
+        lineHeightGroupD,
+      );
+      expect(style.getPropertyValue('--gel-font-family')).toBe(fontFamily);
+      expect(style.getPropertyValue('--gel-font-weight')).toBe(fontWeight);
+    },
+  );
+
+  it('should keep the generated typography properties when the style prop adds other styles', () => {
+    render(<Text style={{ textDecoration: 'underline' }}>Hello World!</Text>);
+
+    const { style } = screen.getByText('Hello World!');
+
+    expect(style.textDecoration).toBe('underline');
+    expect(style.getPropertyValue('--gel-font-size-group-a')).toBe(
+      'var(--font-size-pica-group-a, inherit)',
+    );
+  });
+
+  it('should let the style prop override the generated typography properties', () => {
+    render(
+      <Text style={{ '--gel-font-size-group-a': '2rem' } as CSSProperties}>
+        Hello World!
+      </Text>,
+    );
+
+    expect(
+      screen
+        .getByText('Hello World!')
+        .style.getPropertyValue('--gel-font-size-group-a'),
+    ).toBe('2rem');
   });
 });

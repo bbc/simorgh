@@ -172,8 +172,9 @@ exports[`Canonical Listen Media Loader renders a valid container 1`] = `
     </div>
   </div>
   <figcaption
-    class="css-xe4jyu"
+    class="Text_text__ONxJc Caption_caption__jUOPR css-f9lg1i"
     dir="ltr"
+    style="--gel-font-size-group-a:var(--font-size-long-primer-group-a, inherit);--gel-line-height-group-a:var(--line-height-long-primer-group-a, inherit);--gel-font-size-group-b:var(--font-size-long-primer-group-b, inherit);--gel-line-height-group-b:var(--line-height-long-primer-group-b, inherit);--gel-font-size-group-d:var(--font-size-long-primer-group-d, inherit);--gel-line-height-group-d:var(--line-height-long-primer-group-d, inherit)"
   >
     <span
       role="text"

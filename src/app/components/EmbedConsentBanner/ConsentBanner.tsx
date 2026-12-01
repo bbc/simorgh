@@ -10,6 +10,7 @@ import { Translations } from '../../models/types/translations';
 import useViewTracker from '../../hooks/useViewTracker';
 
 import consentBannerCss from './ConsentBanner.styles';
+import textStyles from './ConsentBanner.module.scss';
 import { ConsentBannerProviders, getEventTrackingData } from '.';
 
 type BannerUrls = {
@@ -210,6 +211,7 @@ const ConsentBanner = ({
         data-testid="banner-button"
         fontVariant="sansBold"
         css={consentBannerCss.button}
+        className={textStyles.button}
         {...clickHandler}
       >
         {consentTranslations.button}
