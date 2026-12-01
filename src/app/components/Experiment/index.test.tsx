@@ -112,7 +112,7 @@ describe('Experiment', () => {
       <Experiment name={SERVER_EXPERIMENT}>
         {variation =>
           // @ts-expect-error not a variation of this experiment
-          variation === 'not_a_variation' ? <p>Never</p> : null
+          variation === 'not_a_variation' && <p>Never</p>
         }
       </Experiment>,
     );

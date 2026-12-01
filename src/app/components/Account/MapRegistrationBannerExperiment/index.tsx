@@ -34,9 +34,7 @@ const MapRegistrationBannerExperiment = ({
 
   return (
     <Experiment name="newswb_ws_hindi_map_save_later_promo">
-      {variation =>
-        variation === 'registration_banner' ? <VariantBanner /> : null
-      }
+      {variation => variation === 'registration_banner' && <VariantBanner />}
     </Experiment>
   );
 };
