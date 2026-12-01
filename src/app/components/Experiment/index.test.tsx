@@ -109,7 +109,7 @@ describe('Experiment', () => {
     );
   });
 
-  describe('with activate', () => {
+  describe('client-side', () => {
     const mountSpy = jest.fn();
     let decide: jest.Mock;
     let optimizely: ReactSDKClient;
@@ -136,6 +136,12 @@ describe('Experiment', () => {
       </Experiment>
     );
 
+    const ImmediateExperiment = () => (
+      <Experiment name={EXPERIMENT_NAME} type={ExperimentType.CLIENT_SIDE}>
+        {variation => <Child variation={variation} />}
+      </Experiment>
+    );
+
     const withClient = (children: ReactNode) => (
       <OptimizelyContextProvider
         value={{ optimizely, isServerSide: false, timeout: undefined }}
@@ -155,6 +161,25 @@ describe('Experiment', () => {
         onReady: jest.fn(() => Promise.resolve({ success: true })),
         decide,
       } as unknown as ReactSDKClient;
+    });
+
+    it('decides once for several immediate experiments with the same name', async () => {
+      render(
+        withClient(
+          <>
+            <ImmediateExperiment />
+            <ImmediateExperiment />
+          </>,
+        ),
+      );
+
+      await waitFor(() =>
+        screen
+          .getAllByTestId('variation')
+          .forEach(element => expect(element).toHaveTextContent('variant_1')),
+      );
+      expect(decide).toHaveBeenCalledTimes(1);
+      expect(useOptimizelyVariation).not.toHaveBeenCalled();
     });
 
     it('does not decide the experiment until activated', async () => {
