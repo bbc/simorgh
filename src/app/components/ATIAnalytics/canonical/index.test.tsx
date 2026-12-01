@@ -9,7 +9,6 @@ import processClientDeviceAndSendStaticBeacon from '#app/lib/analyticsUtils/stat
 import * as beacon from '../../../lib/analyticsUtils/sendBeacon';
 import CanonicalATIAnalytics from '.';
 import { ResonanceBeaconConfig, ReverbBeaconConfig } from '../types';
-import initialiseLiteResonance from '../lite/initialiseLiteResonance';
 
 jest.mock('#app/lib/utilities/isOperaProxy', () => ({
   __esModule: true,
@@ -144,7 +143,7 @@ describe('Canonical ATI Analytics', () => {
     expect(sendPageViewBeaconLite).toContain(reverbBaseUrl);
   });
 
-  it('should inject the standalone Resonance script on lite when enabled', () => {
+  it('should inject the official Resonance package on lite when enabled', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);
 
     act(() => {
@@ -158,14 +157,17 @@ describe('Canonical ATI Analytics', () => {
     });
 
     const helmet = Helmet.peek();
-    const resonanceScript = helmet.scriptTags.find(script =>
-      script.innerHTML.includes(initialiseLiteResonance.toString()),
+    const resonanceScript = helmet.scriptTags.find(
+      script => script.src === '/spike/resonance-lite-package.js',
+    );
+    const resonanceConfig = helmet.scriptTags.find(script =>
+      script.innerHTML.includes('bbcLiteResonanceConfig'),
     );
 
     expect(resonanceScript).toBeDefined();
-    expect(resonanceScript?.innerHTML).toContain(
-      'https://bag.test.api.bbc.co.uk/v2/event',
-    );
+    expect(resonanceScript?.defer).toBe(true);
+    expect(resonanceConfig).toBeDefined();
+    expect(resonanceConfig?.innerHTML).toContain('c0000000001o');
   });
 
   it('should not send beacon when browser is Opera Mini', () => {

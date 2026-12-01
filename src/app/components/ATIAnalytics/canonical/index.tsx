@@ -14,10 +14,19 @@ import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
-import initialiseLiteResonance from '../lite/initialiseLiteResonance';
 import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
+
+const LITE_RESONANCE_SCRIPT_SRC = '/spike/resonance-lite-package.js';
+
+const setLiteResonanceConfig = (config: unknown) => {
+  (
+    window as Window & {
+      bbcLiteResonanceConfig?: unknown;
+    }
+  ).bbcLiteResonanceConfig = config;
+};
 
 const renderNoScriptTrackingPixel = ({ reverbParams }: ATIAnalyticsProps) => {
   return (
@@ -39,6 +48,30 @@ const renderNoScriptTrackingPixel = ({ reverbParams }: ATIAnalyticsProps) => {
 const addScript = ({ script, parameters, nonce }: InlineScriptProps) => {
   return <Helmet>{addInlineScript({ script, parameters, nonce })}</Helmet>;
 };
+
+const addLiteResonance = ({
+  resonanceParams,
+  pageType,
+  nonce,
+}: {
+  resonanceParams: NonNullable<ATIAnalyticsProps['resonanceParams']>;
+  pageType: string;
+  nonce?: string | null;
+}) => (
+  <Helmet>
+    {addInlineScript({
+      script: setLiteResonanceConfig,
+      parameters: [{ resonanceParams, pageType }],
+      nonce,
+    })}
+    <script
+      type="text/javascript"
+      src={LITE_RESONANCE_SCRIPT_SRC}
+      defer
+      {...(nonce ? { nonce } : {})}
+    />
+  </Helmet>
+);
 
 const CanonicalATIAnalytics = ({
   reverbParams,
@@ -82,11 +115,7 @@ const CanonicalATIAnalytics = ({
         })}
       {isLite &&
         resonanceParams &&
-        addScript({
-          script: initialiseLiteResonance,
-          parameters: [resonanceParams, pageType],
-          nonce,
-        })}
+        addLiteResonance({ resonanceParams, pageType, nonce })}
       {!isLite &&
         addScript({
           script: sendPageViewBeaconOperaMini,

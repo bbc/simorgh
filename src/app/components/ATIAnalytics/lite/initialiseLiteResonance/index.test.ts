@@ -1,23 +1,18 @@
+import { Resonance } from '@bbc/resonance';
 import type { ResonanceBeaconConfig } from '../../types';
 import initialiseLiteResonance from '.';
 
-type BagRequest = {
-  [key: string]: unknown;
-  events: Record<string, unknown>[];
-};
+jest.mock('@bbc/resonance', () => ({
+  Resonance: {
+    initialise: jest.fn(),
+  },
+}));
 
 type MockObserver = {
   callback: IntersectionObserverCallback;
   observe: jest.Mock;
   unobserve: jest.Mock;
-  trigger: (isIntersecting: boolean) => void;
-};
-
-const evaluateStringifiedScript = () => {
-  // eslint-disable-next-line no-new-func
-  return new Function(
-    `return (${initialiseLiteResonance.toString()})`,
-  )() as typeof initialiseLiteResonance;
+  trigger: (target: Element, isIntersecting: boolean) => void;
 };
 
 const resonanceParams = {
@@ -36,39 +31,20 @@ const resonanceParams = {
   },
 } as ResonanceBeaconConfig;
 
-const readBlob = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsText(blob);
-  });
-
-const bagMetadataKey = 'bag_metadata';
-const eventCategoryKey = 'event_category';
-
-const getRequests = async (sendBeacon: jest.Mock) =>
-  Promise.all(
-    (sendBeacon.mock.calls as [string, Blob][]).map(async ([, blob]) =>
-      JSON.parse(await readBlob(blob)),
-    ),
-  );
-
-describe('Lite Resonance standalone script', () => {
-  let sendBeacon: jest.Mock;
+describe('Lite Resonance adapter', () => {
   let observers: MockObserver[];
+  let viewabilityEvents: CustomEvent[];
 
   beforeEach(() => {
     jest.useFakeTimers();
-    sendBeacon = jest.fn();
     observers = [];
+    viewabilityEvents = [];
 
     document.body.innerHTML = '';
-    document.title = 'Test page';
-    Object.defineProperty(navigator, 'sendBeacon', {
-      configurable: true,
-      value: sendBeacon,
+    document.addEventListener('viewability', event => {
+      viewabilityEvents.push(event as CustomEvent);
     });
+
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: jest.fn(() => ({ matches: false })),
@@ -84,11 +60,12 @@ describe('Lite Resonance standalone script', () => {
       constructor(callback: IntersectionObserverCallback) {
         this.callback = callback;
         const observer = this as unknown as MockObserver;
-        observer.trigger = (isIntersecting: boolean) => {
+        observer.trigger = (target: Element, isIntersecting: boolean) => {
           callback(
             [
               {
                 isIntersecting,
+                target,
               } as IntersectionObserverEntry,
             ],
             observer as unknown as IntersectionObserver,
@@ -103,46 +80,12 @@ describe('Lite Resonance standalone script', () => {
   });
 
   afterEach(() => {
+    jest.clearAllMocks();
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
   });
 
-  it('sends a page-display BAG request with Resonance metadata', async () => {
-    const script = evaluateStringifiedScript();
-
-    script(resonanceParams, 'article');
-
-    const requests = (await getRequests(sendBeacon)) as BagRequest[];
-    const pageviewRequest = requests.find(
-      request =>
-        (request[bagMetadataKey] as Record<string, unknown>)[
-          eventCategoryKey
-        ] === 'page-view',
-    );
-
-    expect(pageviewRequest).toMatchObject({
-      bag_metadata: {
-        client_name: 'news',
-        collection_library_name: '@bbc/resonance-lib',
-        collection_library_version: '2.10.0',
-        event_category: 'page-view',
-      },
-      events: [
-        {
-          app_name: 'news',
-          app_type: 'responsive',
-          destination: 'NEWS_LANGUAGES_TEST',
-          event_name: 'page.display',
-          page_name: 'arabic.articles.test.page',
-          page_title: 'Test page',
-          producer: 'NEWS',
-          url: 'http://localhost/',
-        },
-      ],
-    });
-  });
-
-  it('sends a static component view to BAG after the dwell period', async () => {
+  it('initialises the official Resonance package and forwards static views', () => {
     const element = document.createElement('div');
     element.setAttribute(
       'data-static-resonance-view',
@@ -165,35 +108,70 @@ describe('Lite Resonance standalone script', () => {
     );
     document.body.appendChild(element);
 
-    const script = evaluateStringifiedScript();
-    script(resonanceParams, 'article');
-    sendBeacon.mockClear();
+    initialiseLiteResonance(resonanceParams, 'article');
 
-    observers[0].trigger(true);
+    expect(Resonance.initialise).toHaveBeenCalledWith(
+      resonanceParams.resonanceProperties,
+      resonanceParams.baseProperties,
+      resonanceParams.pageviewProperties,
+    );
+
+    observers.at(-1)?.trigger(element, true);
     jest.advanceTimersByTime(1000);
 
-    const requests = (await getRequests(sendBeacon)) as BagRequest[];
-    expect(requests.length).toBeGreaterThan(0);
-    expect(requests[0]).toMatchObject({
-      bag_metadata: {
-        event_category: 'viewability',
+    const viewEvent = viewabilityEvents.find(
+      event => event.detail.event.subcategory === 'most-read',
+    );
+
+    expect(viewEvent?.detail).toMatchObject({
+      event: {
+        action: 'view',
+        category: 'viewability',
+        subcategory: 'most-read',
       },
-      events: [
-        {
-          event: {
-            action: 'view',
-            category: 'viewability',
-            subcategory: 'most-read',
-          },
-          event_name: 'viewability.most-read.view',
-          group: {
-            name: 'article',
-          },
-          item: {
-            name: 'most-read',
-          },
+      experience: {
+        breakpoint: 'desktop',
+        globalPlatform: 'lite',
+      },
+    });
+  });
+
+  it('forwards static clicks as Resonance viewability events', () => {
+    const element = document.createElement('a');
+    element.setAttribute(
+      'data-static-resonance-click',
+      JSON.stringify({
+        event: {
+          action: 'select',
+          grouping: 'arabic.articles.test.page',
+          subcategory: 'most-read',
         },
-      ],
+        experience: {
+          globalPlatform: 'lite',
+        },
+        group: {
+          name: 'article',
+        },
+        item: {
+          name: 'most-read',
+        },
+      }),
+    );
+    document.body.appendChild(element);
+
+    initialiseLiteResonance(resonanceParams, 'article');
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const clickEvent = viewabilityEvents.find(
+      event => event.detail.event.action === 'select',
+    );
+
+    expect(clickEvent?.detail).toMatchObject({
+      event: {
+        action: 'select',
+        category: 'viewability',
+        subcategory: 'most-read',
+      },
     });
   });
 });
