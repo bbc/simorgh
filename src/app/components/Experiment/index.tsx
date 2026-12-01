@@ -1,14 +1,7 @@
 import { ReactNode } from 'react';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { ExperimentProvider } from '#app/contexts/ExperimentContext';
-import {
-  EXPERIMENTS,
-  ExperimentName,
-  ExperimentTypeOf,
-  VariationOf,
-} from './experiments';
+import { ExperimentName, ExperimentTypeOf, VariationOf } from './experiments';
 
 type Props<Name extends ExperimentName> = {
   /** Registered in `./experiments`, which sets its type and variations. */
@@ -29,10 +22,6 @@ const Experiment = <Name extends ExperimentName>({
 }: Props<Name>) => {
   const variation = useOptimizelyVariation({
     experimentName: name,
-    experimentType:
-      EXPERIMENTS[name].type === 'server'
-        ? ExperimentType.SERVER_SIDE
-        : ExperimentType.CLIENT_SIDE,
     ...(activate !== undefined && { enabled: activate }),
   });
 

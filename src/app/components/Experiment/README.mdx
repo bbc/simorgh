@@ -129,7 +129,6 @@ This means you don't need to:
 const Promo = () => {
   const variation = useOptimizelyVariation({
     experimentName: EXPERIMENT_NAME,
-    experimentType: ExperimentType.SERVER_SIDE,
   });
 
   const viewTracker = useViewTracker({

@@ -1,6 +1,4 @@
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import isLive from '#lib/utilities/isLive';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
@@ -10,7 +8,6 @@ import {
 const useShowLivePagePromoExperiment = () => {
   const experimentVariant = useOptimizelyVariation({
     experimentName: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-    experimentType: ExperimentType.SERVER_SIDE,
     // Temporary: disabled on Live
     enabled: !isLive(),
   });

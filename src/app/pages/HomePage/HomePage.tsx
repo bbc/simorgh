@@ -4,9 +4,7 @@ import AccountPromotionalBannerHomePageExperiment from '#app/components/Account/
 import useScrollDepthTracker, {
   getHomePageBounds,
 } from '#app/hooks/useScrollDepthTracker';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import {
@@ -57,7 +55,6 @@ const HomePage = ({ pageData }: HomePageProps) => {
   // Activate server-side experiment to enable visit/page-view tracking
   useOptimizelyVariation({
     experimentName: 'test_server_side_experiment_visits_aa',
-    experimentType: ExperimentType.SERVER_SIDE,
   });
 
   const scrollDepthRef = useScrollDepthTracker(

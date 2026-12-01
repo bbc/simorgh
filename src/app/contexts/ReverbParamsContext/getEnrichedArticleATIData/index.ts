@@ -1,6 +1,4 @@
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import {
   CORRESPONDENT_STORY_PAGE,
   PHOTO_GALLERY_PAGE,
@@ -21,7 +19,6 @@ export default ({ pageMetadata, serviceContext }) => {
   const testPageViewsExperimentName = 'test_page_views_aa_3';
   const testPageViewsVariant = useOptimizelyVariation({
     experimentName: testPageViewsExperimentName,
-    experimentType: ExperimentType.CLIENT_SIDE,
   });
 
   const isTestPageViewsVariant =
