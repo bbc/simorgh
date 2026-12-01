@@ -3,6 +3,7 @@ import {
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
 import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { ExperimentName } from '#app/components/Experiment/experiments';
 import useOptimizelyVariation, { ExperimentType } from '.';
 import useServerSide from './useServerSide';
 import useClientSide from './useClientSide';
@@ -30,10 +31,12 @@ describe('useOptimizelyVariation custom hook', () => {
     experimentName,
     experimentType,
     isServerSide,
+    enabled,
   }: {
     experimentName: string;
     experimentType: ExperimentType;
     isServerSide?: boolean;
+    enabled?: boolean;
   }) => {
     const renderFunction = isServerSide ? renderSSRHook : renderHook;
     const { result } = await act(async () => {
@@ -41,19 +44,49 @@ describe('useOptimizelyVariation custom hook', () => {
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
       return renderFunction(() =>
-        useOptimizelyVariation({ experimentName, experimentType }),
+        useOptimizelyVariation({
+          experimentName: experimentName as ExperimentName,
+          experimentType,
+          enabled,
+        }),
       );
     });
 
     return result.current;
   };
 
-  it('should return null if flagKey is not defined', async () => {
-    const result = await renderUseOptimizelyVariation({
-      experimentName: '',
+  it('passes enabled to the client side hook, defaulting to true', async () => {
+    mockClientSideHook.mockReturnValue(null);
+
+    await renderUseOptimizelyVariation({
+      experimentName: 'correct_experiment_id',
       experimentType: ExperimentType.CLIENT_SIDE,
     });
-    expect(result).toEqual(null);
+    expect(mockClientSideHook).toHaveBeenLastCalledWith(
+      'correct_experiment_id',
+      true,
+    );
+
+    await renderUseOptimizelyVariation({
+      experimentName: 'correct_experiment_id',
+      experimentType: ExperimentType.CLIENT_SIDE,
+      enabled: false,
+    });
+    expect(mockClientSideHook).toHaveBeenLastCalledWith(
+      'correct_experiment_id',
+      false,
+    );
+  });
+
+  it('only allows registered experiment names', () => {
+    // Type check only: never called.
+    const useTypeCheck = () =>
+      useOptimizelyVariation({
+        // @ts-expect-error not listed in Experiment/experiments
+        experimentName: 'not_an_experiment',
+        experimentType: ExperimentType.SERVER_SIDE,
+      });
+    expect(useTypeCheck).toBeDefined();
   });
 
   it('should call the serverSide hook if experimentType is set to SERVER_SIDE and return the correct server side variation', async () => {

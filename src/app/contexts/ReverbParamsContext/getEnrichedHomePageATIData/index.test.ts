@@ -63,7 +63,7 @@ describe('getEnrichedHomePageATIData', () => {
   });
 
   it('should include experiment details when a variant is active', () => {
-    mockUseOptimizelyVariation.mockImplementation(() => 'variant_a');
+    mockUseOptimizelyVariation.mockImplementation(() => 'on');
 
     const enrichedData = getEnrichedHomePageATIData({ pageMetadata });
 
@@ -77,7 +77,7 @@ describe('getEnrichedHomePageATIData', () => {
       producerId: null,
       producerName: 'HAUSA',
       experimentName: 'test_homepage_client_side_aa',
-      experimentVariant: 'variant_a',
+      experimentVariant: 'on',
     });
   });
 });

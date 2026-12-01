@@ -9,9 +9,10 @@ import {
 
 const useShowLivePagePromoExperiment = () => {
   const experimentVariant = useOptimizelyVariation({
-    // Temporary: an empty name disables the experiment on Live
-    experimentName: isLive() ? '' : LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+    experimentName: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
     experimentType: ExperimentType.SERVER_SIDE,
+    // Temporary: disabled on Live
+    enabled: !isLive(),
   });
 
   return experimentVariant === LIVE_PAGE_PROMO_EXPERIMENT_VARIANT;

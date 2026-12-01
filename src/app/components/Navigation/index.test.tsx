@@ -10,6 +10,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import type { VariationOf } from '#app/components/Experiment';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
@@ -66,6 +67,18 @@ describe('Navigation', () => {
     }) as unknown as ReactSDKClient;
 
   describe('sticky navigation experiment', () => {
+    beforeEach(() => {
+      // Decide sticky navigation for real, through the Optimizely client.
+      const { default: realUseOptimizelyVariation } = jest.requireActual<
+        typeof import('#app/hooks/useOptimizelyVariation')
+      >('#app/hooks/useOptimizelyVariation');
+      useOptimizelyVariationMock.mockImplementation(props =>
+        props.experimentName === 'newswb_ws_sticky_navigation'
+          ? realUseOptimizelyVariation(props)
+          : null,
+      );
+    });
+
     it('does not request a decision on non-article pages', async () => {
       const optimizely = createOptimizely('control');
 
@@ -137,9 +150,14 @@ describe('Navigation', () => {
   describe('live page promo experiment', () => {
     const livePageBlock = topStoriesBlocksWithLiveItem[1];
 
-    const renderWithLivePageExperiment = (variation: string | null) => {
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-        experimentName === 'newswb_ws_contextual_live_promo' ? variation : null,
+    const renderWithLivePageExperiment = (
+      variation: VariationOf<'newswb_ws_contextual_live_promo'> | null,
+    ) => {
+      useOptimizelyVariationMock.mockImplementation(
+        ({ experimentName, enabled = true }) =>
+          enabled && experimentName === 'newswb_ws_contextual_live_promo'
+            ? variation
+            : null,
       );
 
       return render(
@@ -160,7 +178,7 @@ describe('Navigation', () => {
       ).toHaveAttribute('href', livePageBlock.destinationUrl);
     });
 
-    it.each([null, 'off'])(
+    it.each([null, 'control'] as const)(
       'should not render the live page promo for the %s variation',
       variation => {
         const { queryByTestId } = renderWithLivePageExperiment(variation);
