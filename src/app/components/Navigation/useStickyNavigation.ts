@@ -10,7 +10,6 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import {
-  FOCUSABLE_ITEMS_SELECTOR,
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_EXIT_BUFFER_PX,
@@ -624,7 +623,7 @@ const useStickyNavigation = ({
   );
 
   // ---------------------------------------------------------------------
-  // accessibility: keeping focused content visible and the bar reachable
+  // accessibility: keeping focused content visible and preserving tab order
   // ---------------------------------------------------------------------
 
   useEffect(() => {
@@ -657,16 +656,8 @@ const useStickyNavigation = ({
     return () => document.removeEventListener('focusin', revealFocusedElement);
   }, [isVisible, height]);
 
-  // visible links and the menu button must remain reachable while the bar
-  // is pinned over the article
-  // dropdown links become tab stops when the menu opens and are excluded
-  // again when it closes, while scrollable row wrappers stay out of tab order
-  // use an explicit tabindex="0" rather than leaving the attribute off
-  // safari can limit keyboard navigation to form controls depending on the
-  // "press tab to highlight each item on a webpage" setting, so plain links
-  // may otherwise be skipped
-  // setting tabindex explicitly keeps the visible controls reachable without
-  // relying on those settings
+  // Keep the sticky bar out of the page's tab order. Only links inside an
+  // explicitly opened dropdown become tab stops; cleanup restores normal nav.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav || !isVisible) return undefined;
@@ -677,12 +668,8 @@ const useStickyNavigation = ({
     );
 
     tabStops.forEach(tabStop => {
-      const isControl = tabStop.matches(FOCUSABLE_ITEMS_SELECTOR);
-      const isInClosedDropdown = !isOpen && dropDownNav?.contains(tabStop);
-      tabStop.setAttribute(
-        'tabindex',
-        isControl && !isInClosedDropdown ? '0' : '-1',
-      );
+      const isInOpenDropdown = isOpen && dropDownNav?.contains(tabStop);
+      tabStop.setAttribute('tabindex', isInOpenDropdown ? '0' : '-1');
     });
 
     return () =>
