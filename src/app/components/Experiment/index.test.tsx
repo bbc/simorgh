@@ -67,6 +67,23 @@ describe('Experiment', () => {
     expect(screen.getByTestId('context')).toHaveTextContent('null');
   });
 
+  it('renders plain children and provides the experiment to them', () => {
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
+
+    render(
+      <Experiment name={SERVER_EXPERIMENT}>
+        <ContextReader />
+      </Experiment>,
+    );
+
+    expect(
+      JSON.parse(screen.getByTestId('context').textContent as string),
+    ).toEqual({
+      experimentName: SERVER_EXPERIMENT,
+      experimentVariant: 'variant_1',
+    });
+  });
+
   it('only allows activate on client-side experiments', () => {
     (useServerSide as jest.Mock).mockReturnValue(null);
 

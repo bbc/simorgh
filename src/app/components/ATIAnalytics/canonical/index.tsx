@@ -90,7 +90,7 @@ const CanonicalATIAnalytics = ({
         })}
       {renderNoScriptTrackingPixel({ reverbParams })}
       <Experiment name="newswb_ws_pwa_promo_prompt">
-        {() => <PWAInstallTracker />}
+        <PWAInstallTracker />
       </Experiment>
     </>
   );
