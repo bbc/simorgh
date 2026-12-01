@@ -8,7 +8,8 @@ import { ExperimentName, VariationOf } from './experiments';
 type Props<Name extends ExperimentName> = {
   /** Must be listed in `./experiments`, which also types `variation`. */
   name: Name;
-  children: (variation: VariationOf<Name> | null) => ReactNode;
+  /** A function receives the variation; plain children are only tagged. */
+  children: ReactNode | ((variation: VariationOf<Name> | null) => ReactNode);
 } & (
   | {
       type: ExperimentType.SERVER_SIDE;
@@ -39,7 +40,7 @@ const Experiment = <Name extends ExperimentName>({
 
   return (
     <ExperimentProvider experimentName={name} experimentVariant={variation}>
-      {children(variation)}
+      {typeof children === 'function' ? children(variation) : children}
     </ExperimentProvider>
   );
 };

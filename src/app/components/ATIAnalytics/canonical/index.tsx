@@ -93,7 +93,7 @@ const CanonicalATIAnalytics = ({
         name="newswb_ws_pwa_promo_prompt"
         type={ExperimentType.SERVER_SIDE}
       >
-        {() => <PWAInstallTracker />}
+        <PWAInstallTracker />
       </Experiment>
     </>
   );

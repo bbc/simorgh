@@ -53,7 +53,7 @@ import Experiment, { ExperimentType } from '#app/components/Experiment';
 
 ### Tag components in different parts of the page
 
-If the components aren't next to each other, wrap each one in its own `<Experiment>` with the same name.
+If the components aren't next to each other, wrap each one in its own `<Experiment>` with the same name. When a component doesn't change between variations and only needs its events tagged, pass it as plain children instead of a function.
 
 ```tsx
 // SecondaryColumn.tsx: the component being tested
@@ -69,7 +69,7 @@ If the components aren't next to each other, wrap each one in its own `<Experime
 
 // ArticlePage.tsx: further down the page, not varied, but its events are tagged
 <Experiment name="newswb_ws_top_stories_test" type={ExperimentType.SERVER_SIDE}>
-  {() => <MostRead data={mostReadInitialData} />}
+  <MostRead data={mostReadInitialData} />
 </Experiment>
 ```
 
@@ -130,7 +130,7 @@ const title = usePromoTitle();
 
 // ...and the promo's views and clicks are tagged with the experiment.
 <Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
-  {() => <Promo title={title} />}
+  <Promo title={title} />
 </Experiment>;
 ```
 
@@ -188,7 +188,7 @@ const Promo = () => {
 
 ```tsx
 <Experiment name="newswb_ws_promo_test" type={ExperimentType.SERVER_SIDE}>
-  {() => <Promo />}
+  <Promo />
 </Experiment>;
 
 const Promo = () => {
