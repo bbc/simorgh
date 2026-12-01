@@ -111,7 +111,7 @@ const usePromoTitle = () => {
 };
 ```
 
-Pass `enabled` to skip the decision for users who aren't eligible. The hook returns `null` while it's `false`:
+Pass `enabled` to only activate the experiment once the user is eligible. While it's `false`, the hook returns `null` and Optimizely records no impression. For a server-side experiment, any variation the edge has already assigned is ignored until then:
 
 ```ts
 const { service } = use(ServiceContext);
