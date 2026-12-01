@@ -132,16 +132,14 @@ export type ScrollDecision =
   | {
       kind: 'apply';
       bar: BarState;
-      unpinned: boolean;
-      /** The standard navigation was left open; close it before the bar appears. */
-      appearedWithMenuOpen: boolean;
-      hidden: boolean;
+      closeMenu: boolean;
+      resetSecondaryScroll: boolean;
     };
 
 /**
  * Decides what the bar should be doing for one frame. Rules apply in order:
- * scroll direction, pinned, Safari defer, visible, then the transitions the
- * caller must act on.
+ * scroll direction, pinned, Safari defer, visible, then the actions the caller
+ * must take.
  */
 export const decideScrollFrame = (
   frame: ScrollFrame,
@@ -210,12 +208,17 @@ export const decideScrollFrame = (
       isScrollingUp ||
       (previous.isVisible && !hasPassedHideDistance));
 
+  const unpinned = previous.isPinned && !isPinned;
+  const hidden = previous.isVisible && !isVisible;
+  // The standard and sticky navigation share menu state, so a menu left open
+  // on the standard one must close before the bar appears.
+  const appearedWithMenuOpen =
+    !previous.isVisible && isVisible && !isHeldForFocus && frame.isMenuOpen;
+
   return {
     kind: 'apply',
     bar: { isPinned, isVisible, downwardScrollStartY },
-    unpinned: previous.isPinned && !isPinned,
-    appearedWithMenuOpen:
-      !previous.isVisible && isVisible && !isHeldForFocus && frame.isMenuOpen,
-    hidden: previous.isVisible && !isVisible,
+    closeMenu: unpinned || hidden || appearedWithMenuOpen,
+    resetSecondaryScroll: hidden,
   };
 };

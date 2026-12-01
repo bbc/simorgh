@@ -285,20 +285,23 @@ describe('decideScrollFrame', () => {
     });
   });
 
-  describe('transitions the caller acts on', () => {
+  describe('actions the caller takes', () => {
     const pastExit = STICKY_NAV_EXIT_BUFFER_PX + 1;
     const deliberate = { ...quietCauses, isDeliberateScroll: true };
 
-    it('reports unpinned and hidden together when a visible bar unpins', () => {
+    it('closes the menu and resets the row when a visible bar unpins', () => {
       const decision = applied(
         frameOf({ ...scrollingUp, anchorTop: pastExit, causes: deliberate }),
         visible,
       );
 
-      expect(decision).toMatchObject({ unpinned: true, hidden: true });
+      expect(decision).toMatchObject({
+        closeMenu: true,
+        resetSecondaryScroll: true,
+      });
     });
 
-    it('reports hidden but not unpinned when scrolled away', () => {
+    it('closes the menu and resets the row when a pinned bar is scrolled away', () => {
       const started = { ...visible, downwardScrollStartY: 900 };
       const decision = applied(
         frameOf({
@@ -309,10 +312,27 @@ describe('decideScrollFrame', () => {
         started,
       );
 
-      expect(decision).toMatchObject({ unpinned: false, hidden: true });
+      expect(decision).toMatchObject({
+        bar: { isPinned: true, isVisible: false },
+        closeMenu: true,
+        resetSecondaryScroll: true,
+      });
     });
 
-    it('reports appearing with the menu open, but not with it closed', () => {
+    it('closes the menu without resetting the row when a hidden pinned bar unpins', () => {
+      const decision = applied(
+        frameOf({ ...scrollingUp, anchorTop: pastExit, causes: deliberate }),
+        pinnedHidden,
+      );
+
+      expect(decision).toMatchObject({
+        bar: { isPinned: false },
+        closeMenu: true,
+        resetSecondaryScroll: false,
+      });
+    });
+
+    it('closes the menu when the bar appears with it open, but not with it closed', () => {
       const open = applied(
         frameOf({ ...scrollingUp, isMenuOpen: true }),
         hidden,
@@ -322,11 +342,14 @@ describe('decideScrollFrame', () => {
         hidden,
       );
 
-      expect(open.appearedWithMenuOpen).toBe(true);
-      expect(closed.appearedWithMenuOpen).toBe(false);
+      expect(open).toMatchObject({
+        closeMenu: true,
+        resetSecondaryScroll: false,
+      });
+      expect(closed.closeMenu).toBe(false);
     });
 
-    it('does not report appearing with the menu open when rescued by focus', () => {
+    it('does not close the menu when the bar is rescued by focus', () => {
       const decision = applied(
         frameOf({
           scrollY: 0,
@@ -341,7 +364,21 @@ describe('decideScrollFrame', () => {
 
       expect(decision).toMatchObject({
         bar: { isVisible: true },
-        appearedWithMenuOpen: false,
+        closeMenu: false,
+        resetSecondaryScroll: false,
+      });
+    });
+
+    it('takes no action while the bar stays visible', () => {
+      const decision = applied(
+        frameOf({ ...scrollingUp, isMenuOpen: true }),
+        visible,
+      );
+
+      expect(decision).toMatchObject({
+        bar: { isPinned: true, isVisible: true },
+        closeMenu: false,
+        resetSecondaryScroll: false,
       });
     });
   });

@@ -203,19 +203,14 @@ const useStickyNavigation = ({
         return;
       }
 
-      const { bar, unpinned, appearedWithMenuOpen, hidden } = decision;
+      const { bar } = decision;
 
-      if (unpinned) closeMenuRef.current();
-
-      // The standard and sticky navigation share menu state, so a menu left
-      // open on the standard one must close before the bar appears.
-      if (appearedWithMenuOpen) closeMenuRef.current();
+      if (decision.closeMenu) closeMenuRef.current();
 
       // Reset in the same tick that hides the bar, not from an effect after
       // React commits, so the bar is never caught mid-transition showing
       // wherever its row was last scrolled to.
-      if (hidden) {
-        closeMenuRef.current();
+      if (decision.resetSecondaryScroll) {
         const secondaryScroll = secondaryScrollRef.current;
         if (secondaryScroll) secondaryScroll.scrollLeft = 0;
       }
