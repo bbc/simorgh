@@ -175,7 +175,7 @@ describe('Experiment', () => {
           .forEach(element => expect(element).toHaveTextContent('variant_1')),
       );
       expect(decide).toHaveBeenCalledTimes(1);
-      expect(useServerSide).not.toHaveBeenCalled();
+      expect(useServerSide).not.toHaveBeenCalledWith(expect.anything(), true);
     });
 
     it('does not decide the experiment until activated', async () => {
@@ -184,7 +184,7 @@ describe('Experiment', () => {
       await act(() => Promise.resolve());
 
       expect(decide).not.toHaveBeenCalled();
-      expect(useServerSide).not.toHaveBeenCalled();
+      expect(useServerSide).not.toHaveBeenCalledWith(expect.anything(), true);
       expect(screen.getByTestId('variation')).toHaveTextContent('null');
       expect(screen.getByTestId('context')).toHaveTextContent('null');
     });
