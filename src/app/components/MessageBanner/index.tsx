@@ -48,11 +48,13 @@ const MessageBanner = ({
   children,
   eventTrackingData,
 }: MessageBannerProps) => {
-  const { pageType, service } = use(RequestContext);
+  const { pageType, service, isLite } = use(RequestContext);
 
   const { mq } = useTheme();
 
   const hasDesktopImageLayout =
+    Boolean(image) &&
+    !isLite &&
     !DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES.includes(service);
 
   let shouldEnableGlow = false;
