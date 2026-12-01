@@ -7,6 +7,8 @@ export type LiteSiteMeasurement = {
   livePageWeight: number;
   localRequestCount: number;
   liveRequestCount: number;
+  localBeaconCount: number;
+  localBeaconSize: number;
 };
 
 export const measurements: LiteSiteMeasurement[] = [];

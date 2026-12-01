@@ -10,10 +10,20 @@ import {
   testSuites,
 } from './pageSuites';
 import { LiteSiteMeasurement, measurements } from './measurementResults';
+import {
+  aggregateRunsByPath,
+  getMedian,
+  getPageRows,
+} from './summariseMeasurements';
 import roundTo2Decimals from './helpers/roundTo2Decimals';
 
 const isMeasurementEnabled =
   `${Cypress.env('LITE_SITE_WEIGHT_MEASUREMENT')}` === 'true';
+
+const measurementRuns = Math.max(
+  1,
+  Math.floor(Number(Cypress.env('MEASUREMENT_RUNS'))) || 1,
+);
 
 const tests = [measureLiteSiteWeight];
 
@@ -22,15 +32,6 @@ const addTests = (suites: LiteSiteTestSuite[]) =>
     ...suite,
     tests,
   })) as unknown as TestDataType[];
-
-const getMedian = (values: number[]) => {
-  const sortedValues = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sortedValues.length / 2);
-
-  return sortedValues.length % 2 === 0
-    ? (sortedValues[middle - 1] + sortedValues[middle]) / 2
-    : sortedValues[middle];
-};
 
 const getSummaryRows = (
   scope: string,
@@ -70,35 +71,37 @@ const getSummaryRows = (
 };
 
 if (isMeasurementEnabled) {
-  runTestsForPage({
-    testSuites: addTests(testSuites),
-    pageType: 'all' as PageTypes,
-    skipInitialVisit: true,
-    testIsolation: true,
-  });
-
-  runTestsForPage({
-    testSuites: addTests(articleRelatedTestSuites),
-    pageType: 'all' as PageTypes,
-    skipInitialVisit: true,
-    testIsolation: true,
-  });
-
-  runTestsForPage({
-    testSuites: addTests(resonanceMeasurementTestSuites),
-    pageType: 'all' as PageTypes,
-    skipInitialVisit: true,
-    testIsolation: true,
+  Array.from({ length: measurementRuns }).forEach(() => {
+    [
+      testSuites,
+      articleRelatedTestSuites,
+      resonanceMeasurementTestSuites,
+    ].forEach(suites =>
+      runTestsForPage({
+        testSuites: addTests(suites),
+        pageType: 'all' as PageTypes,
+        skipInitialVisit: true,
+        testIsolation: true,
+      }),
+    );
   });
 
   after(() => {
+    const pages = aggregateRunsByPath(measurements);
+
+    cy.task(
+      'log',
+      `Lite site weight measurement per page (median of ${measurementRuns} run(s)):`,
+    );
+    cy.task('table', getPageRows(pages));
+
     cy.task('log', 'Lite site weight measurement summary:');
-    cy.task('table', getSummaryRows('All pages', measurements));
+    cy.task('table', getSummaryRows('All pages', pages));
 
     const pageTypeSummaries = Array.from(
-      new Set(measurements.map(({ pageType }) => pageType)),
+      new Set(pages.map(({ pageType }) => pageType)),
     ).flatMap(pageType => {
-      const pageTypeMeasurements = measurements.filter(
+      const pageTypeMeasurements = pages.filter(
         measurement => measurement.pageType === pageType,
       );
 

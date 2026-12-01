@@ -85,6 +85,11 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
                 livePageWeight,
                 localRequestCount: localRequestSizes.length,
                 liveRequestCount: liveRequestSizes.length,
+                localBeaconCount: localBeaconRequests.length,
+                localBeaconSize: localBeaconRequests.reduce(
+                  (total, { size }) => total + size,
+                  0,
+                ),
               });
 
               cy.task('log', 'Local request sizes:');
