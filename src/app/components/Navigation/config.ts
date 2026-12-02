@@ -20,12 +20,9 @@ export const STICKY_MIN_VIEWPORT_HEIGHT = 450;
 // towards it can hide it out from under the cursor.
 export const STICKY_NAV_EXIT_BUFFER_PX = 500;
 
-// Require a deliberate downward scroll before hiding the bar so small,
-// accidental direction changes do not make it jump in and out of view.
+// Require a minimum scroll distance (in pixels) before hiding or showing,
+// the sticky navigation in response to a change in scroll direction.
 export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 48;
-
-// Require a deliberate upward scroll before showing the bar so small,
-// accidental direction changes do not make it jump in and out of view.
 export const STICKY_NAV_SHOW_SCROLL_DISTANCE_PX = 16;
 
 // How long the bar takes to slide in and out. Shared between the JavaScript
