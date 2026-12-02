@@ -82,6 +82,14 @@ describe('useOptimizelyScrollDepth', () => {
     let rafCallbacks: FrameRequestCallback[];
     let requestAnimationFrameSpy: jest.SpyInstance;
     let cancelAnimationFrameSpy: jest.SpyInstance;
+    const scrollGeometryProperties = [
+      'scrollTop',
+      'scrollHeight',
+      'clientHeight',
+    ] as const;
+    let originalScrollGeometryDescriptors: Partial<
+      Record<(typeof scrollGeometryProperties)[number], PropertyDescriptor>
+    >;
 
     const flushAnimationFrame = () => {
       const callback = rafCallbacks.shift();
@@ -92,6 +100,12 @@ describe('useOptimizelyScrollDepth', () => {
 
     beforeEach(() => {
       rafCallbacks = [];
+      originalScrollGeometryDescriptors = Object.fromEntries(
+        scrollGeometryProperties.map(property => [
+          property,
+          Object.getOwnPropertyDescriptor(document.documentElement, property),
+        ]),
+      );
       requestAnimationFrameSpy = jest
         .spyOn(window, 'requestAnimationFrame')
         .mockImplementation((callback: FrameRequestCallback) => {
@@ -101,6 +115,17 @@ describe('useOptimizelyScrollDepth', () => {
       cancelAnimationFrameSpy = jest
         .spyOn(window, 'cancelAnimationFrame')
         .mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      scrollGeometryProperties.forEach(property => {
+        const descriptor = originalScrollGeometryDescriptors[property];
+        if (descriptor) {
+          Object.defineProperty(document.documentElement, property, descriptor);
+        } else {
+          Reflect.deleteProperty(document.documentElement, property);
+        }
+      });
     });
 
     it('calculates and updates scroll depth once per animation frame regardless of how many scroll events fire first', () => {
@@ -117,15 +142,21 @@ describe('useOptimizelyScrollDepth', () => {
 
       expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
 
+      const scrollTop = jest.fn(() => 25);
+      const scrollHeight = jest.fn(() => 200);
+      const clientHeight = jest.fn(() => 100);
       Object.defineProperties(document.documentElement, {
-        scrollTop: { configurable: true, value: 25 },
-        scrollHeight: { configurable: true, value: 200 },
-        clientHeight: { configurable: true, value: 100 },
+        scrollTop: { configurable: true, get: scrollTop },
+        scrollHeight: { configurable: true, get: scrollHeight },
+        clientHeight: { configurable: true, get: clientHeight },
       });
 
       flushAnimationFrame();
 
       expect(optimizelyMock.track).toHaveBeenCalledWith('scroll25');
+      expect(scrollTop).toHaveBeenCalledTimes(1);
+      expect(scrollHeight).toHaveBeenCalledTimes(1);
+      expect(clientHeight).toHaveBeenCalledTimes(1);
 
       act(() => {
         scrollListener(new Event('scroll'));
