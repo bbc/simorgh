@@ -53,7 +53,9 @@ export default () => {
   const textOnly = liteSite?.switch?.textOnly ?? DEFAULT_TRANSLATIONS.textOnly;
   const fullSite = liteSite?.switch?.fullSite ?? DEFAULT_TRANSLATIONS.fullSite;
 
-  const liteLink = `${canonicalLink}.lite`;
+  const liteUrl = new URL(canonicalLink);
+  liteUrl.pathname += '.lite';
+  const liteLink = liteUrl.toString();
 
   const text = isLite ? fullSite : textOnly;
 
