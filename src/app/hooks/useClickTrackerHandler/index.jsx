@@ -45,7 +45,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
   const {
     isDismissal,
     additionalOptimizelyEvents = [],
-git     additionalPianoExperimentAttributions = [],
+    additionalPianoExperimentAttributions = [],
     trackRepeatClicks = false,
   } = eventTrackingData;
   const {
