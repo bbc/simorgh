@@ -117,9 +117,15 @@ describe('useOptimizelyScrollDepth', () => {
 
       expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
 
+      Object.defineProperties(document.documentElement, {
+        scrollTop: { configurable: true, value: 25 },
+        scrollHeight: { configurable: true, value: 200 },
+        clientHeight: { configurable: true, value: 100 },
+      });
+
       flushAnimationFrame();
 
-      expect(optimizelyMock.track).not.toHaveBeenCalled();
+      expect(optimizelyMock.track).toHaveBeenCalledWith('scroll25');
 
       act(() => {
         scrollListener(new Event('scroll'));

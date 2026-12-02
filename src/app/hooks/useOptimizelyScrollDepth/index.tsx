@@ -21,10 +21,10 @@ const useOptimizelyScrollDepth = () => {
   useEffect(() => {
     const checkScrollDepth = () => {
       animationFrameRef.current = null;
-      setScrollDepth(previousScrollDepth => {
-        const depth = getScrollDepth();
-        return depth === previousScrollDepth ? previousScrollDepth : depth;
-      });
+      const depth = getScrollDepth();
+      setScrollDepth(previousScrollDepth =>
+        depth === previousScrollDepth ? previousScrollDepth : depth,
+      );
     };
 
     const handleScroll = () => {
