@@ -101,6 +101,21 @@ describe('useIsPWA', () => {
     expect(result.current).toBe(true);
   });
 
+  it('detects iOS standalone when first mounted during video fullscreen', () => {
+    mockMatchMedia({ '(display-mode: fullscreen)': true });
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.createElement('video'),
+    });
+    jest
+      .spyOn(window, 'navigator', 'get')
+      .mockImplementation(() => ({ standalone: true }) as unknown as Navigator);
+
+    const { result } = renderHook(() => useIsPWA());
+
+    expect(result.current).toBe(true);
+  });
+
   it('does not treat ordinary browser fullscreen as an installed app', () => {
     mockMatchMedia({ '(display-mode: fullscreen)': true });
     Object.defineProperty(document, 'fullscreenElement', {

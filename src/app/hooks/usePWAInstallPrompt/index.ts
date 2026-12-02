@@ -58,8 +58,7 @@ const usePWAInstallPrompt = ({
     const session = promptSession.current;
     try {
       await installPrompt.prompt();
-      if (!session.active) return;
-      onPromptShown?.();
+      if (session.active) onPromptShown?.();
     } catch (error) {
       if (session.active) onError?.(error);
       return;

@@ -13,15 +13,16 @@ const createGetSnapshot = () => {
   let lastIsPWA = false;
 
   return () => {
+    const isIOSStandalone =
+      (window.navigator as Navigator & { standalone?: boolean }).standalone ===
+      true;
+
     // Native fullscreen temporarily replaces the app's display mode.
     if (!document.fullscreenElement) {
-      lastIsPWA =
-        getMediaQueries().some(query => query.matches) ||
-        (window.navigator as Navigator & { standalone?: boolean })
-          .standalone === true;
+      lastIsPWA = getMediaQueries().some(query => query.matches);
     }
 
-    return lastIsPWA;
+    return isIOSStandalone || lastIsPWA;
   };
 };
 

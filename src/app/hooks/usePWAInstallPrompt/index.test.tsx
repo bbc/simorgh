@@ -182,6 +182,35 @@ describe('usePWAInstallPrompt', () => {
     expect(callbacks.onError).not.toHaveBeenCalled();
   });
 
+  it('still consumes a rejected user choice when unmounted during the browser prompt', async () => {
+    let resolvePrompt!: () => void;
+    const event = mockEvent();
+    event.prompt.mockReturnValue(
+      new Promise<void>(resolve => {
+        resolvePrompt = resolve;
+      }),
+    );
+    const getUserChoice = jest.fn(() =>
+      Promise.reject(new Error('Choice failed')),
+    );
+    Object.defineProperty(event, 'userChoice', { get: getUserChoice });
+    const onError = jest.fn();
+    const { result, unmount } = renderHook(() =>
+      usePWAInstallPrompt({ onError }),
+    );
+    act(() => window.dispatchEvent(event));
+    const pending = result.current.promptInstall();
+    unmount();
+
+    await act(async () => {
+      resolvePrompt();
+      await pending;
+    });
+
+    expect(getUserChoice).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('cancels pending user choices on unmount or display mode changes', async () => {
     let resolveChoice!: (choice: {
       outcome: 'accepted' | 'dismissed';
