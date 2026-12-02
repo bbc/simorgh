@@ -62,7 +62,7 @@ export default () => {
       className={clsx(styles.navLink, 'focusIndicatorRemove')}
       href={isLite ? canonicalLink : liteLink}
       {...(isLite && { 'data-ignore-lite': true })}
-      {...(isLite && { id: 'go-back-to-canonical-link' })}
+      {...(isLite && { 'data-opt-out-lite': true })}
       {...clickTrackerHandler}
     >
       <span className={styles.navContainer}>{text}</span>
