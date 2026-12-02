@@ -1,6 +1,7 @@
 import { PropsWithChildren, useMemo } from 'react';
 import PageLayoutWrapper from '#app/components/PageLayoutWrapper';
 import { AccountContext } from '#app/contexts/AccountContext';
+import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import { AccountContextProps } from '#app/models/types/account';
 import { NextRouter } from 'next/router';
 import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtime';
@@ -75,23 +76,35 @@ export const ClosedScreen = () => (
 export const FormWithMultipleSections = () => (
   <Component initialScreen="form" fixtureData={swahiliFormFixture} />
 );
+
+const signedOutAccountContext = {
+  isIdctaAvailable: true,
+  isRefreshAvailable: true,
+  isSignedIn: false,
+  signInUrl: mockIdctaConfig.signin_url,
+  registerUrl: mockIdctaConfig.register_url,
+  isArticlePersonalizationEnabled: false,
+  isArticlePersonalizationAvailable: false,
+  isTopicPersonalizationEnabled: false,
+  isTopicPersonalizationAvailable: false,
+  isPersonalisationOn: false,
+} satisfies AccountContextProps;
+
 export const FormSignInRequiredSignedOut = () => (
-  <Component initialScreen="form" fixtureData={hindiSignInRequiredFixture} />
+  <AccountContext.Provider value={signedOutAccountContext}>
+    <Component initialScreen="form" fixtureData={hindiSignInRequiredFixture} />
+  </AccountContext.Provider>
 );
+FormSignInRequiredSignedOut.globals = {
+  service: { service: 'hindi', variant: 'default' },
+};
+
 export const FormSignInRequiredSignedIn = () => (
   <AccountContext.Provider
     value={
       {
-        isIdctaAvailable: true,
-        isRefreshAvailable: true,
+        ...signedOutAccountContext,
         isSignedIn: true,
-        signInUrl: '',
-        registerUrl: '',
-        isArticlePersonalizationEnabled: false,
-        isArticlePersonalizationAvailable: false,
-        isTopicPersonalizationEnabled: false,
-        isTopicPersonalizationAvailable: false,
-        isPersonalisationOn: false,
       } satisfies AccountContextProps
     }
   >
