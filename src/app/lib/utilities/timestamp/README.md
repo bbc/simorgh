@@ -22,6 +22,12 @@ instance, without changing its timezone. Alternative-calendar consumers rely on
 this existing contract. `isValidDateTime(dateTime)` retains the existing
 coercion-based date validation.
 
+`isTimestampInCurrentYear({ timestamp, timezone, locale })` accepts milliseconds
+or an ISO date string, parses it consistently with Moment-based date formatting,
+and compares its Gregorian year with the current year in the given timezone using
+Temporal. Invalid timestamps return `undefined`. Temporal must be available in
+the runtime; the Next.js app loads its polyfill.
+
 ## Localised ISO durations
 
 ```ts
