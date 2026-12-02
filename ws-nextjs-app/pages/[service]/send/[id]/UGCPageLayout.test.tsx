@@ -208,22 +208,22 @@ describe('UGC Page Layout', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('Links registration to the unavailable page when its URL is missing', async () => {
-      const { getByRole } = await act(() =>
+    it('Does not show the registration link when no registration URL is available', async () => {
+      const { container: signInPageContainer } = await act(() =>
         render(<UGCPageLayout pageData={pageData} />, {
           ...renderOptions,
           idctaConfig: {
             ...mockIdctaConfig,
-            register_url: '',
+            register_url: undefined as unknown as string,
           },
         }),
       );
 
       expect(
-        getByRole('link', {
-          name: hindiTranslations.account?.register,
-        }),
-      ).toHaveAttribute('href', mockIdctaConfig.unavailable_url);
+        signInPageContainer.querySelector(
+          `a[href^="${mockIdctaConfig.register_url}"]`,
+        ),
+      ).not.toBeInTheDocument();
     });
 
     it.each([

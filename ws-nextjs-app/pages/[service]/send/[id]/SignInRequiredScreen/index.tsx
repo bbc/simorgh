@@ -17,7 +17,7 @@ const SignInRequiredScreen = () => {
   } = use(ServiceContext);
 
   return (
-    <section aria-labelledby="content" className={styles.signInRequired}>
+    <section className={styles.signInRequired}>
       <Heading level={1} id="content" tabIndex={-1} size="trafalgar">
         {signInRequiredHeading}
       </Heading>
