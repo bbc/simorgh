@@ -86,6 +86,29 @@ export const localisedMoment = ({
   return moment(timestamp).locale(locale);
 };
 
+export const isTimestampInCurrentYear = ({
+  timestamp,
+  timezone,
+  locale,
+}: {
+  timestamp: number | string;
+  timezone: string;
+  locale: Locale;
+}): boolean | undefined => {
+  if (!isValidDateTime(new Date(timestamp))) return undefined;
+
+  const publicationMoment = localisedMoment({ locale, timestamp });
+
+  if (!publicationMoment.isValid()) return undefined;
+
+  const publicationYear = Temporal.Instant.fromEpochMilliseconds(
+    publicationMoment.valueOf(),
+  ).toZonedDateTimeISO(timezone).year;
+  const currentYear = Temporal.Now.instant().toZonedDateTimeISO(timezone).year;
+
+  return publicationYear === currentYear;
+};
+
 export const formatUnixTimestamp = ({
   format,
   isRelative,
