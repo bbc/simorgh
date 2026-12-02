@@ -7,7 +7,6 @@ import type {
   AresMediaMetadataBlock,
   CaptionBlock,
 } from '#app/components/MediaLoader/types';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
 import type { Services } from '#app/models/types/global';
 import type {
@@ -17,6 +16,7 @@ import type {
 } from '#app/models/types/optimo';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import defaultToggles from '#app/lib/config/toggles';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import envConfig, {
   type EnvironmentConfigType,
@@ -326,14 +326,13 @@ const checkTopicTags = async (page: Page) => {
 
 const shouldTestTwoTierNavigation = (suite: ArticlePageTestSuite) => {
   const serviceName = getServiceConfig(suite)?.service ?? suite.service;
-  const excludedServices = ['magyarul', 'romania'];
+
   const servicesByEnv = {
     local: null,
     test: ['arabic', 'tamil'],
-    live: SERVICES_WITH_NEW_NAV.filter(
-      service => !excludedServices.includes(service),
-    ),
+    live: SERVICES_WITH_NEW_NAV,
   };
+
   return (
     servicesByEnv[appEnvFromProcess]?.includes(serviceName as Services) ?? false
   );

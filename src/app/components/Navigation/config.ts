@@ -1,4 +1,4 @@
-import { Services } from '#app/models/types/global';
+import SERVICES from '#app/lib/config/services';
 import type { VariationOf } from '#app/components/Experiment';
 
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
@@ -41,52 +41,16 @@ export const STICKY_NAV_ARTICLE_START_SELECTOR =
 
 export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
 
-const SERVICES_WITH_NEW_NAV: Services[] = [
-  'afaanoromoo',
-  'afrique',
-  'amharic',
-  'arabic',
-  'azeri',
-  'bengali',
-  'burmese',
-  'dari',
-  'gahuza',
-  'gujarati',
-  'hausa',
-  'hindi',
-  'igbo',
-  'indonesia',
-  'japanese',
-  'korean',
-  'kyrgyz',
-  'magyarul',
-  'marathi',
-  'mundo',
-  'nepali',
-  'pashto',
-  'persian',
-  'pidgin',
-  'polska',
-  'portuguese',
-  'punjabi',
-  'romania',
-  'russian',
-  'serbian',
-  'sinhala',
-  'somali',
-  'swahili',
-  'tamil',
-  'telugu',
-  'thai',
-  'tigrinya',
-  'turkce',
-  'ukchina',
-  'ukrainian',
-  'urdu',
-  'uzbek',
-  'vietnamese',
-  'yoruba',
-  'zhongwen',
-] as const;
-
-export default SERVICES_WITH_NEW_NAV;
+export const SERVICES_WITH_NEW_NAV = SERVICES.filter(
+  service =>
+    ![
+      'archive',
+      'cymrufyw',
+      'naidheachdan',
+      'news',
+      'newsround',
+      'scotland',
+      'sport',
+      'ws',
+    ].includes(service),
+);
