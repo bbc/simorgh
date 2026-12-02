@@ -22,7 +22,11 @@ export const STICKY_NAV_EXIT_BUFFER_PX = 500;
 
 // Require a deliberate downward scroll before hiding the bar so small,
 // accidental direction changes do not make it jump in and out of view.
-export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 24;
+export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 48;
+
+// Require a deliberate upward scroll before showing the bar so small,
+// accidental direction changes do not make it jump in and out of view.
+export const STICKY_NAV_SHOW_SCROLL_DISTANCE_PX = 16;
 
 // How long the bar takes to slide in and out. Shared between the JavaScript
 // animation lifecycle and the CSS transition declared on `stickyContainer`,
