@@ -744,7 +744,7 @@ describe('buildAnalyticsParams', () => {
     { platform: 'app', shouldReturnResonanceParams: true },
     { platform: 'canonical', shouldReturnResonanceParams: true },
     { platform: 'amp', shouldReturnResonanceParams: false },
-    { platform: 'lite', shouldReturnResonanceParams: false },
+    { platform: 'lite', shouldReturnResonanceParams: true },
   ])(
     'should return resonanceParams: $shouldReturnResonanceParams when resonanceEnabled is true and platform is $platform',
     ({ platform, shouldReturnResonanceParams }) => {

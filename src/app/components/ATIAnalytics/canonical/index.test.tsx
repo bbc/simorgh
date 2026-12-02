@@ -143,6 +143,33 @@ describe('Canonical ATI Analytics', () => {
     expect(sendPageViewBeaconLite).toContain(reverbBaseUrl);
   });
 
+  it('should inject the official Resonance package on lite when enabled', () => {
+    jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);
+
+    act(() => {
+      render(
+        <CanonicalATIAnalytics
+          reverbParams={mockReverbParams}
+          resonanceParams={mockResonanceParams}
+        />,
+        { isLite: true },
+      );
+    });
+
+    const helmet = Helmet.peek();
+    const resonanceScript = helmet.scriptTags.find(
+      script => script.src === '/spike/resonance-lite-package.js',
+    );
+    const resonanceConfig = helmet.scriptTags.find(script =>
+      script.innerHTML.includes('bbcLiteResonanceConfig'),
+    );
+
+    expect(resonanceScript).toBeDefined();
+    expect(resonanceScript?.defer).toBe(true);
+    expect(resonanceConfig).toBeDefined();
+    expect(resonanceConfig?.innerHTML).toContain('c0000000001o');
+  });
+
   it('should not send beacon when browser is Opera Mini', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => true);
 

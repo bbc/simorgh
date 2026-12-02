@@ -6,6 +6,7 @@ import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
+import { STATIC_RESONANCE_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
 import useTrackingToggle from '#hooks/useTrackingToggle';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
@@ -903,6 +904,25 @@ describe('useClickTrackerHandler', () => {
           }),
           item: expect.objectContaining({ link: nextPageUrl }),
         }),
+      );
+    });
+
+    it('should add static Resonance click metadata on Lite', () => {
+      const { getByTestId } = render(
+        <TestComponent hookProps={eventTrackingData} />,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+          isLite: true,
+        },
+      );
+
+      expect(getByTestId('test-component')).toHaveAttribute(
+        STATIC_RESONANCE_CLICK_TRACKING,
       );
     });
 
