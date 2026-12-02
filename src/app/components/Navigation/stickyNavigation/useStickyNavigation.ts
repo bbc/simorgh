@@ -175,6 +175,7 @@ const useStickyNavigation = ({
           previousScrollY,
           hasScrolled,
           anchorTop: resolveArticleStart()?.getBoundingClientRect().top ?? null,
+          navSlotTop: navSlotRef.current?.getBoundingClientRect().top ?? null,
           causes: observed.frame,
           isFocusInNav: navRef.current.contains(document.activeElement),
           isMenuOpen: isOpenRef.current,

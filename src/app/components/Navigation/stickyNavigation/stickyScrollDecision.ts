@@ -118,6 +118,7 @@ export type ScrollFrame = {
   hasScrolled: boolean;
   /** Top of the sticky navigation anchor, or null if the page has none. */
   anchorTop: number | null;
+  navSlotTop: number | null;
   causes: ScrollFrameCauses;
   isFocusInNav: boolean;
   isMenuOpen: boolean;
@@ -148,7 +149,7 @@ export const decideScrollFrame = (
   frame: ScrollFrame,
   previous: BarState,
 ): ScrollDecision => {
-  const { scrollY, previousScrollY, anchorTop, causes } = frame;
+  const { scrollY, previousScrollY, anchorTop, navSlotTop, causes } = frame;
 
   // Direction can't be trusted while a focus move may have caused the scroll.
   const isScrollingUp =
@@ -182,6 +183,9 @@ export const decideScrollFrame = (
   const isPastEntryPoint = anchorTop !== null && anchorTop <= 0;
   const isPastExitPoint =
     anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
+
+  const hasReachedNavSlot = navSlotTop !== null && navSlotTop >= 0;
+
   // The normal navigation must return at the page top, even within the buffer.
   const isAtPageTop = scrollY <= 0;
 
@@ -204,7 +208,10 @@ export const decideScrollFrame = (
   let isPinned: boolean;
   if (isHeldForFocus) isPinned = true;
   else if (previous.isPinned)
-    isPinned = causes.isFocusSettling || (!isAtPageTop && isPastExitPoint);
+    isPinned =
+      causes.isFocusSettling ||
+      (!isAtPageTop &&
+        (navSlotTop !== null ? !hasReachedNavSlot : isPastExitPoint));
   else isPinned = isPastEntryPoint && isScrollingUp && hasPassedShowDistance;
 
   // Safari can commit a scroll to the page top before reporting focus on the
