@@ -11,6 +11,7 @@ import Experiment from '.';
 // Registered experiments, one of each type.
 const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
 const CLIENT_EXPERIMENT = 'newswb_ws_message_banner_cta_glow';
+const OTHER_SERVER_EXPERIMENT = 'newswb_ws_hindi_map_save_later_promo';
 
 jest.mock('#app/hooks/useOptimizelyVariation/useServerSide', () => ({
   __esModule: true,
@@ -65,6 +66,49 @@ describe('Experiment', () => {
 
     expect(screen.getByTestId('variation')).toHaveTextContent('null');
     expect(screen.getByTestId('context')).toHaveTextContent('null');
+  });
+
+  describe('nested', () => {
+    const renderNested = () =>
+      render(
+        <Experiment name={SERVER_EXPERIMENT}>
+          <Experiment name={OTHER_SERVER_EXPERIMENT}>
+            <ContextReader />
+          </Experiment>
+        </Experiment>,
+      );
+
+    const bucket = (variations: Record<string, string | null>) =>
+      (useServerSide as jest.Mock).mockImplementation(
+        (name: string) => variations[name] ?? null,
+      );
+
+    it('provides the inner experiment when the user is in both', () => {
+      bucket({
+        [SERVER_EXPERIMENT]: 'variant',
+        [OTHER_SERVER_EXPERIMENT]: 'registration_banner',
+      });
+      renderNested();
+
+      expect(
+        JSON.parse(screen.getByTestId('context').textContent as string),
+      ).toEqual({
+        experimentName: OTHER_SERVER_EXPERIMENT,
+        experimentVariant: 'registration_banner',
+      });
+    });
+
+    it('keeps the outer experiment when the user is not in the inner one', () => {
+      bucket({ [SERVER_EXPERIMENT]: 'variant' });
+      renderNested();
+
+      expect(
+        JSON.parse(screen.getByTestId('context').textContent as string),
+      ).toEqual({
+        experimentName: SERVER_EXPERIMENT,
+        experimentVariant: 'variant',
+      });
+    });
   });
 
   it('renders plain children and provides the experiment to them', () => {

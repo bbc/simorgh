@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useMemo } from 'react';
+import { createContext, PropsWithChildren, use, useMemo } from 'react';
 
 export type ExperimentContextProps = {
   experimentName: string;
@@ -21,13 +21,15 @@ export const ExperimentProvider = ({
   experimentVariant,
   children,
 }: PropsWithChildren<ExperimentProviderProps>) => {
-  // Provide null when not bucketed, so an outer experiment can't leak in.
+  const outerExperiment = use(ExperimentContext);
+
+  // When not bucketed, keep any outer experiment: this UI is still part of it.
   const value = useMemo(
     () =>
       isActiveVariant(experimentVariant)
         ? { experimentName, experimentVariant }
-        : null,
-    [experimentName, experimentVariant],
+        : outerExperiment,
+    [experimentName, experimentVariant, outerExperiment],
   );
 
   return <ExperimentContext value={value}>{children}</ExperimentContext>;
