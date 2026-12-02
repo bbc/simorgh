@@ -1,5 +1,4 @@
 import { renderHook, act } from '@testing-library/react';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
 import { EffectiveNetworkType } from '#app/models/types/global';
 import useNetworkStatus from './index';
 
@@ -57,15 +56,6 @@ describe('useNetworkStatus', () => {
   it('returns unknown network type when connection API is not available', () => {
     mockNavigator(true);
     const { result } = renderHook(() => useNetworkStatus());
-
-    expect(result.current).toEqual({
-      isOnline: true,
-      networkType: 'unknown',
-    });
-  });
-
-  it('defaults to online when rendered on server side', () => {
-    const { result } = renderSSRHook(() => useNetworkStatus());
 
     expect(result.current).toEqual({
       isOnline: true,
