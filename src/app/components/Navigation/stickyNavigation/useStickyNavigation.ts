@@ -183,11 +183,9 @@ const useStickyNavigation = ({
         tracking.bar,
       );
 
+      tracking.bar = decision.bar;
+
       if (decision.kind === 'deferUnpin') {
-        tracking.bar = {
-          ...tracking.bar,
-          downwardScrollStartY: decision.downwardScrollStartY,
-        };
         scrollCausesRef.current = startFocusSettle(
           scrollCausesRef.current,
           now,
@@ -214,7 +212,6 @@ const useStickyNavigation = ({
         const secondaryScroll = secondaryScrollRef.current;
         if (secondaryScroll) secondaryScroll.scrollLeft = 0;
       }
-      tracking.bar = bar;
 
       setScrollState(previous => {
         const isUnchanged =

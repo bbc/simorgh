@@ -128,7 +128,7 @@ export type ScrollFrame = {
 };
 
 export type ScrollDecision =
-  | { kind: 'deferUnpin'; downwardScrollStartY: number | null }
+  | { kind: 'deferUnpin'; bar: BarState }
   | {
       kind: 'apply';
       bar: BarState;
@@ -195,7 +195,9 @@ export const decideScrollFrame = (
     !isPinned &&
     frame.hasScrolled &&
     !causes.isDeliberateScroll;
-  if (shouldDeferUnpin) return { kind: 'deferUnpin', downwardScrollStartY };
+  if (shouldDeferUnpin) {
+    return { kind: 'deferUnpin', bar: { ...previous, downwardScrollStartY } };
+  }
 
   // Hiding needs a deliberate downward scroll, so small direction changes
   // don't make the bar jump in and out of view.

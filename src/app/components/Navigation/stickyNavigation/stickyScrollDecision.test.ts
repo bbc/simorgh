@@ -256,9 +256,18 @@ describe('decideScrollFrame', () => {
     it('defers, keeping the bar as it is', () => {
       const decision = decideScrollFrame(frameOf(scrolledToTop), visible);
 
+      expect(decision).toEqual({ kind: 'deferUnpin', bar: visible });
+    });
+
+    it('records the start of a downward scroll while deferring', () => {
+      const decision = decideScrollFrame(
+        frameOf({ ...scrolledToTop, ...scrollingDown }),
+        visible,
+      );
+
       expect(decision).toEqual({
         kind: 'deferUnpin',
-        downwardScrollStartY: null,
+        bar: { ...visible, downwardScrollStartY: 1000 },
       });
     });
 
