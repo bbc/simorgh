@@ -22,22 +22,32 @@ export const isImageAdapterSource = (src?: string): src is string => {
   if (!src) return false;
 
   const url = parseTemplate(src);
+  if (!url) return false;
 
-  return Boolean(
-    url &&
-    url.protocol === 'https:' &&
-    ALLOWED_HOSTS.includes(url.hostname) &&
-    !url.port &&
-    !url.username &&
-    !url.password &&
-    !url.search &&
-    !url.hash &&
-    ACE_TEMPLATE_PATH.test(url.pathname) &&
-    LITERAL_WIDTH_PLACEHOLDER.test(src),
+  const {
+    protocol,
+    hostname,
+    port,
+    username,
+    password,
+    search,
+    hash,
+    pathname,
+  } = url;
+
+  return (
+    protocol === 'https:' &&
+    ALLOWED_HOSTS.includes(hostname) &&
+    !port &&
+    !username &&
+    !password &&
+    !search &&
+    !hash &&
+    ACE_TEMPLATE_PATH.test(pathname) &&
+    LITERAL_WIDTH_PLACEHOLDER.test(src)
   );
 };
 
-// Only resolves the width; iChef owns resizing, encoding and delivery.
 export const ichefLoader = ({ src, width }: ImageLoaderProps) => {
   if (!isImageAdapterSource(src) || !Number.isInteger(width) || width <= 0) {
     throw new TypeError(

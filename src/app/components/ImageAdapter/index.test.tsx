@@ -9,6 +9,13 @@ import ImageAdapter, { type ImageAdapterProps } from '.';
 const TEMPLATE =
   'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/cc66/live/5b34d420-b382-11e9-b6fd-e3056fffd1f1.jpg.webp';
 const FALLBACK_TEMPLATE = TEMPLATE.replace(/\.webp$/, '');
+const ICHEF_SRCSET_URL_PATTERN = String.raw`https:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/\d+\/cpsprodpb\/.+\.jpg`;
+const WEBP_CANDIDATE_PATTERN = new RegExp(
+  `^${ICHEF_SRCSET_URL_PATTERN}\\.webp \\d+w$`,
+);
+const FALLBACK_CANDIDATE_PATTERN = new RegExp(
+  `^${ICHEF_SRCSET_URL_PATTERN} \\d+w$`,
+);
 
 const defaultProps: ImageAdapterProps = {
   src: TEMPLATE,
@@ -42,15 +49,11 @@ describe('ImageAdapter', () => {
 
     expect(webpCandidates.length).toBeGreaterThan(0);
     expect(webpCandidates.length).toBe(fallbackCandidates.length);
-    webpCandidates.forEach(candidate => {
-      expect(candidate).toMatch(
-        /^https:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/\d+\/cpsprodpb\/.+\.jpg\.webp \d+w$/,
-      );
-    });
-    fallbackCandidates.forEach(candidate => {
-      expect(candidate).toMatch(
-        /^https:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/\d+\/cpsprodpb\/.+\.jpg \d+w$/,
-      );
+    [
+      [webpCandidates, WEBP_CANDIDATE_PATTERN],
+      [fallbackCandidates, FALLBACK_CANDIDATE_PATTERN],
+    ].forEach(([candidates, pattern]) => {
+      candidates.forEach(candidate => expect(candidate).toMatch(pattern));
     });
   });
 

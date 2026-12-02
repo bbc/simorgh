@@ -59,7 +59,6 @@ const ImageAdapter = ({
   }
 
   const isPriority = loading === 'priority';
-  // A `.webp` template gets a WebP <source>, with the original format as the fallback.
   const isWebpTemplate = src.endsWith('.webp');
   const fallbackTemplate = isWebpTemplate ? src.slice(0, -'.webp'.length) : src;
   const webpSrcSet = isWebpTemplate
