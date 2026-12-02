@@ -42,29 +42,89 @@ const buildNestedMediaImageBlock = (
   },
 });
 
-const buildArticle = (contentBlocks: unknown[]): Article =>
+const buildArticle = (
+  contentBlocks: unknown[],
+  defaultPromoImageBlocks?: unknown[],
+): Article =>
   ({
     content: { model: { blocks: contentBlocks } },
     metadata: {
       locators: { canonicalUrl: 'https://www.bbc.com/pidgin/articles/abc123' },
     },
-    promo: { headlines: { seoHeadline: 'Fallback seo headline' } },
+    promo: {
+      headlines: { seoHeadline: 'Fallback seo headline' },
+      images: defaultPromoImageBlocks
+        ? { defaultPromoImage: { blocks: defaultPromoImageBlocks } }
+        : undefined,
+    },
   }) as unknown as Article;
 
 const IMAGE_LOCATOR = 'ichef.test.bbci.co.uk/images/ic/$widthxn/image.jpg';
 const EXPECTED_PROMO_IMAGE =
   'https://ichef.test.bbci.co.uk/images/ic/320xn/image.jpg.webp';
+const DEFAULT_PROMO_IMAGE_LOCATOR =
+  'ichef.test.bbci.co.uk/images/ic/$widthxn/default-promo.jpg';
+const EXPECTED_DEFAULT_PROMO_IMAGE =
+  'https://ichef.test.bbci.co.uk/images/ic/320xn/default-promo.jpg.webp';
+const FILENAME_ONLY_MEDIA_LOCATOR = 'p01wppbn.jpg';
 
 describe('extractSaveArticleProps', () => {
-  it('extracts promo image from a top-level image block', () => {
-    const article = buildArticle([
-      buildHeadlineBlock('Top-level headline'),
-      buildImageBlock(IMAGE_LOCATOR, 'Top-level alt text'),
-    ]);
+  it('prefers default promo image blocks over content image blocks', () => {
+    const article = buildArticle(
+      [
+        buildHeadlineBlock('Top-level headline'),
+        buildImageBlock(IMAGE_LOCATOR, 'Content image alt text'),
+      ],
+      [
+        {
+          type: 'rawImage',
+          model: { locator: DEFAULT_PROMO_IMAGE_LOCATOR, originCode: 'mpv' },
+        },
+        { type: 'altText', model: buildTextChain('Default promo alt text') },
+      ],
+    );
+
+    expect(extractSaveArticleProps(article)).toMatchObject({
+      promoImage: EXPECTED_DEFAULT_PROMO_IMAGE,
+      promoImageAltText: 'Default promo alt text',
+      headline: 'Top-level headline',
+    });
+  });
+
+  it('falls back to content image blocks when default promo image blocks are empty', () => {
+    const article = buildArticle(
+      [
+        buildHeadlineBlock('Top-level headline'),
+        buildImageBlock(IMAGE_LOCATOR, 'Content image alt text'),
+      ],
+      [],
+    );
 
     expect(extractSaveArticleProps(article)).toMatchObject({
       promoImage: EXPECTED_PROMO_IMAGE,
-      promoImageAltText: 'Top-level alt text',
+      promoImageAltText: 'Content image alt text',
+      headline: 'Top-level headline',
+    });
+  });
+
+  it('falls back to content image blocks when default promo image is a filename-only mpv locator', () => {
+    const article = buildArticle(
+      [
+        buildHeadlineBlock('Top-level headline'),
+        buildImageBlock(IMAGE_LOCATOR, 'Content image alt text'),
+      ],
+      [
+        {
+          type: 'rawImage',
+          model: { locator: FILENAME_ONLY_MEDIA_LOCATOR, originCode: 'mpv' },
+        },
+        { type: 'altText', model: buildTextChain('Default promo alt text') },
+      ],
+    );
+
+    expect(extractSaveArticleProps(article)).toMatchObject({
+      promoImage: EXPECTED_PROMO_IMAGE,
+      promoImageAltText: 'Content image alt text',
       headline: 'Top-level headline',
     });
   });
