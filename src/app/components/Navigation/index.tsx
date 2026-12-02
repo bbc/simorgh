@@ -21,12 +21,12 @@ import {
   ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import useMyBBCLabelVariation from '#app/hooks/useMyBBCLabelTranslations/useMyBBCLabelVariation';
+import useMyBBCLabelVariation from '#app/hooks/useMyNewsLabelTranslations/useMyBBCLabelVariation';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
-} from '#app/hooks/useMyBBCLabelTranslations/config';
+} from '#app/hooks/useMyNewsLabelTranslations/config';
 import Canonical from './index.canonical';
 import Amp from './index.amp';
 import {
@@ -70,12 +70,15 @@ type RenderListItemsArgs = {
 
 const isBrasilMyNewsUrl = (url: string) => {
   try {
-    const parsed = new URL(url, 'https://www.bbc.com');
-    return (
-      ['www.bbc.com', 'bbc.com', 'www.bbc.co.uk', 'bbc.co.uk'].includes(
-        parsed.hostname,
-      ) && /^\/portuguese\/my-news\/?$/.test(parsed.pathname)
-    );
+    const { hostname, pathname } = new URL(url, 'https://www.bbc.com');
+    const isBbcHost = [
+      'www.bbc.com',
+      'bbc.com',
+      'www.bbc.co.uk',
+      'bbc.co.uk',
+    ].includes(hostname);
+
+    return isBbcHost && pathname.replace(/\/$/, '') === '/portuguese/my-news';
   } catch {
     return false;
   }
@@ -346,7 +349,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
   };
   const isStickyNavExperimentActive =
     stickyNavExperimentVariant && stickyNavExperimentVariant !== 'off';
-  const isMyNewsExperimentActive =
+  const isMyBBCExperimentActive =
     myNewsVariant === 'control' ||
     myNewsVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT;
 
@@ -368,12 +371,14 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
       : myNewsVariant,
     ...(isStickyNavExperimentActive && {
       additionalOptimizelyEvents: ['brasil-my-news-masthead-clicks'],
-      additionalPianoExperimentAttributions: [
-        {
-          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-          experimentVariant: myNewsVariant,
-        },
-      ],
+      ...(isMyBBCExperimentActive && {
+        additionalExperimentAttributions: [
+          {
+            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+            experimentVariant: myNewsVariant,
+          },
+        ],
+      }),
     }),
   };
   const myNewsClickTracker = useClickTrackerHandler({
@@ -449,7 +454,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
         dir,
         activeIndex: topActiveIndex,
         clickTracker: topNavClickTrackerHandler,
-        myNewsClickTracker: isMyNewsExperimentActive
+        myNewsClickTracker: isMyBBCExperimentActive
           ? myNewsClickTracker
           : undefined,
         myNewsVariant,
@@ -518,7 +523,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
         dir,
         activeIndex: topActiveIndex,
         clickTracker: stickyNavClickTrackerHandler,
-        myNewsClickTracker: isMyNewsExperimentActive
+        myNewsClickTracker: isMyBBCExperimentActive
           ? myNewsStickyClickTracker
           : undefined,
         myNewsVariant,
@@ -572,7 +577,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
         stickyDropdownListItems={stickyDropdownListItems}
         stickyNavExperimentVariant={stickyNavExperimentVariant}
         myNewsMastheadViewTracker={
-          isMyNewsExperimentActive ? myNewsMastheadViewTracker : undefined
+          isMyBBCExperimentActive ? myNewsMastheadViewTracker : undefined
         }
         menuAnnouncedText={navMenuText}
         dir={dir}

@@ -1,11 +1,11 @@
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
-import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import styles from './styles';
 
 const MyNewsPageGuest = () => {
-  const translations = useMyBBCLabelTranslations();
+  const translations = useMyNewsLabelTranslations();
 
   return (
     <>

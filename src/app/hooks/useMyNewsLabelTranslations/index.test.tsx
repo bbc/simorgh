@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
-import useMyBBCLabelTranslations from '.';
+import useMyNewsLabelTranslations from '.';
 import {
   MY_BBC_GUEST_TITLE,
   MY_BBC_LABEL,
@@ -39,7 +39,7 @@ const translations = {
 };
 
 const renderTranslations = (service: string) =>
-  renderHook(() => useMyBBCLabelTranslations(), {
+  renderHook(() => useMyNewsLabelTranslations(), {
     wrapper: ({ children }: PropsWithChildren) => (
       <ServiceContext.Provider
         value={{ service, translations } as unknown as ServiceConfig}
@@ -49,7 +49,7 @@ const renderTranslations = (service: string) =>
     ),
   });
 
-describe('useMyBBCLabelTranslations', () => {
+describe('useMyNewsLabelTranslations', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns the original translations in control', () => {

@@ -15,7 +15,7 @@ import {
  * Returns the service translations, with the "My News" references swapped for
  * "My BBC" when the user is in the BBC News Brasil My BBC label variant.
  */
-const useMyBBCLabelTranslations = () => {
+const useMyNewsLabelTranslations = () => {
   const { service, translations } = use(ServiceContext);
 
   const experimentVariant = useOptimizelyVariation({
@@ -27,10 +27,11 @@ const useMyBBCLabelTranslations = () => {
     experimentType: ExperimentType.SERVER_SIDE,
   });
 
-  const isVariant = experimentVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT;
+  const isMyBBCLabelVariant =
+    experimentVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT;
 
   return useMemo(() => {
-    if (!isVariant || !translations) return translations;
+    if (!isMyBBCLabelVariant || !translations) return translations;
 
     const { myNews, actionTooltip, followTopicTooltip } = translations;
 
@@ -53,7 +54,7 @@ const useMyBBCLabelTranslations = () => {
         },
       }),
     };
-  }, [isVariant, translations]);
+  }, [isMyBBCLabelVariant, translations]);
 };
 
-export default useMyBBCLabelTranslations;
+export default useMyNewsLabelTranslations;

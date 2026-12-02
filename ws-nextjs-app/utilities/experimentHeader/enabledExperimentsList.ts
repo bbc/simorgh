@@ -26,7 +26,7 @@ import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoEx
 import {
   MY_BBC_LABEL_EXPERIMENT_NAME,
   MY_BBC_LABEL_EXPERIMENT_SERVICE,
-} from '#app/hooks/useMyBBCLabelTranslations/config';
+} from '#app/hooks/useMyNewsLabelTranslations/config';
 
 /* 
 This is a maintained list of serverside experiments that we are running.

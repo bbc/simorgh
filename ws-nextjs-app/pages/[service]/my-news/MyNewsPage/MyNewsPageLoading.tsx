@@ -1,10 +1,10 @@
 import Heading from '#app/components/Heading';
-import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import MyNewsSpinner from '#app/components/MyNewsSpinner';
 import styles from './styles';
 
 const MyNewsPageLoading = () => {
-  const translations = useMyBBCLabelTranslations();
+  const translations = useMyNewsLabelTranslations();
   const loadingText = translations?.myNews?.loading;
 
   return (

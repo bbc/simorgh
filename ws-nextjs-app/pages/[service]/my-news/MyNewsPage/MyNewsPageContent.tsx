@@ -14,7 +14,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
 import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
 import Text from '#app/components/Text';
@@ -37,7 +37,7 @@ const MyNewsPageContent = ({
   showFollowedTopics,
 }: MyNewsPageContentProps) => {
   const { lang } = use(ServiceContext);
-  const translations = useMyBBCLabelTranslations();
+  const translations = useMyNewsLabelTranslations();
   const [areAllTopicsVisible, setAreAllTopicsVisible] = useState(false);
   const wasTopicsExpandedRef = useRef(areAllTopicsVisible);
   const shouldFocusFirstNewTopicRef = useRef(false);

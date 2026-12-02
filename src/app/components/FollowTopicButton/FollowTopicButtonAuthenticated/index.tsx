@@ -1,4 +1,4 @@
-import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useTopicFollowButton, {
   FollowAction,
 } from '#app/hooks/useTopicFollowButton';
@@ -21,7 +21,7 @@ import type { FollowTopicButtonProps } from '../index';
 const FollowTopicButtonAuthenticatedInner = ({
   topicData,
 }: FollowTopicButtonProps) => {
-  const translations = useMyBBCLabelTranslations();
+  const translations = useMyNewsLabelTranslations();
   const { followTopicButton, followTopicTooltip } = translations || {};
   const { topicId } = topicData;
 

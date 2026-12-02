@@ -4,7 +4,7 @@ import { use } from 'react';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import useMyBBCLabelTranslations from '#app/hooks/useMyBBCLabelTranslations';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import MetadataContainer from '#app/components/Metadata';
@@ -38,7 +38,7 @@ const MyNewsPage = ({ page }: MyNewsPageProps) => {
     isTopicPersonalizationEnabled,
   } = use(AccountContext);
   const { lang } = use(ServiceContext);
-  const translations = useMyBBCLabelTranslations();
+  const translations = useMyNewsLabelTranslations();
   const noJsHeading =
     translations?.myNews?.title || fallbackTranslations.noJsHeading;
   const noJsDescription =

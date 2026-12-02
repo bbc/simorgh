@@ -8,12 +8,20 @@ import {
   LIVE_RADIO_PAGE,
   MEDIA_ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
+import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import {
+  MY_BBC_LABEL,
+  MY_BBC_LABEL_EXPERIMENT_NAME,
+  MY_BBC_LABEL_EXPERIMENT_SERVICE,
+  MY_BBC_LABEL_EXPERIMENT_VARIANT,
+} from '#app/hooks/useMyNewsLabelTranslations/config';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
 import { waitFor } from '@testing-library/react';
+import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import {
   render,
   act,
@@ -27,6 +35,12 @@ import Navigation from './index';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { sendEventBeacon } from '../ATIAnalytics/beacon';
+
+const CONTROL_VARIANT = 'control';
+const BRASIL_MY_NEWS_LABEL = 'Notícias para você';
+const BRASIL_MASTHEAD_COMPONENT = 'brasil-my-news-masthead';
+const BRASIL_MASTHEAD_CLICK_EVENT = 'brasil-my-news-masthead-clicks';
+const NAVIGATION_CLICK_EVENT = 'navigation-clicks';
 
 jest.mock('../ATIAnalytics/beacon', () => ({
   __esModule: true,
@@ -67,47 +81,46 @@ describe('Navigation', () => {
 
   const stickyExperimentDecisions = () =>
     useOptimizelyVariationMock.mock.calls.filter(
-      ([{ experimentName }]) =>
-        experimentName === 'newswb_ws_sticky_navigation',
+      ([{ experimentName }]) => experimentName === STICKY_NAVIGATION_EXPERIMENT,
     );
 
   describe('Brasil My BBC experiment', () => {
     const brasilItems = [
       { title: 'Notícias', url: '/portuguese' },
-      { title: 'Notícias para você', url: '/portuguese/my-news' },
+      { title: BRASIL_MY_NEWS_LABEL, url: '/portuguese/my-news' },
     ];
 
     beforeEach(() => {
       useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-        experimentName === 'newswb_ws_brasil_my_bbc_label'
-          ? 'my_bbc_label'
+        experimentName === MY_BBC_LABEL_EXPERIMENT_NAME
+          ? MY_BBC_LABEL_EXPERIMENT_VARIANT
           : null,
       );
     });
 
     it('changes only the My News label and preserves its destination', () => {
       const { getByRole } = render(<Navigation navItems={brasilItems} />, {
-        service: 'portuguese',
+        service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
         pageType: HOME_PAGE,
       });
 
-      expect(getByRole('link', { name: 'Minha BBC' })).toHaveAttribute(
+      expect(getByRole('link', { name: MY_BBC_LABEL })).toHaveAttribute(
         'href',
         '/portuguese/my-news',
       );
       expect(getByRole('link', { name: 'Notícias' })).toBeInTheDocument();
     });
 
-    it.each(['control', null])(
+    it.each([CONTROL_VARIANT, null])(
       'retains the original label for decision %s',
       decision => {
         useOptimizelyVariationMock.mockReturnValue(decision);
         const { getByRole } = render(<Navigation navItems={brasilItems} />, {
-          service: 'portuguese',
+          service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
           pageType: HOME_PAGE,
         });
         expect(
-          getByRole('link', { name: 'Notícias para você' }),
+          getByRole('link', { name: BRASIL_MY_NEWS_LABEL }),
         ).toBeInTheDocument();
       },
     );
@@ -118,17 +131,17 @@ describe('Navigation', () => {
         { service: 'mundo', pageType: HOME_PAGE },
       );
       expect(
-        getByRole('link', { name: 'Notícias para você' }),
+        getByRole('link', { name: BRASIL_MY_NEWS_LABEL }),
       ).toBeInTheDocument();
       unmount();
 
       const amp = render(<Navigation navItems={brasilItems} />, {
-        service: 'portuguese',
+        service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
         pageType: HOME_PAGE,
         isAmp: true,
       });
       expect(
-        amp.getByRole('link', { name: 'Notícias para você' }),
+        amp.getByRole('link', { name: BRASIL_MY_NEWS_LABEL }),
       ).toBeInTheDocument();
     });
 
@@ -138,7 +151,7 @@ describe('Navigation', () => {
       const spy = jest
         .spyOn(viewTracking, 'default')
         .mockImplementation(data => {
-          if (data?.componentName === 'brasil-my-news-masthead') {
+          if (data?.componentName === BRASIL_MASTHEAD_COMPONENT) {
             return { ref: mastheadRef };
           }
           return originalViewTracker(data);
@@ -146,14 +159,14 @@ describe('Navigation', () => {
 
       const { getByRole, unmount } = render(
         <Navigation navItems={brasilItems} />,
-        { service: 'portuguese', pageType: HOME_PAGE },
+        { service: MY_BBC_LABEL_EXPERIMENT_SERVICE, pageType: HOME_PAGE },
       );
 
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({
-          componentName: 'brasil-my-news-masthead',
-          experimentName: 'newswb_ws_brasil_my_bbc_label',
-          experimentVariant: 'my_bbc_label',
+          componentName: BRASIL_MASTHEAD_COMPONENT,
+          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+          experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
           sendOptimizelyEvents: true,
         }),
       );
@@ -164,18 +177,18 @@ describe('Navigation', () => {
       );
       expect(
         mastheadRef.mock.calls[0][0].contains(
-          getByRole('link', { name: 'Minha BBC' }),
+          getByRole('link', { name: MY_BBC_LABEL }),
         ),
       ).toBe(true);
       unmount();
       spy.mockRestore();
     });
 
-    it.each(['control', 'my_bbc_label'])(
+    it.each([CONTROL_VARIANT, MY_BBC_LABEL_EXPERIMENT_VARIANT])(
       'sends a dedicated link click event for %s',
       decision => {
         useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-          experimentName === 'newswb_ws_brasil_my_bbc_label' ? decision : null,
+          experimentName === MY_BBC_LABEL_EXPERIMENT_NAME ? decision : null,
         );
         const optimizely = {
           track: jest.fn(),
@@ -192,19 +205,20 @@ describe('Navigation', () => {
           {
             pageMetadata: { atiAnalytics, type },
             pageType: HOME_PAGE,
-            service: 'portuguese',
+            service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
             toggles: { eventTracking: { enabled: true } },
           },
         );
 
         const link = getByRole('link', {
-          name: decision === 'control' ? 'Notícias para você' : 'Minha BBC',
+          name:
+            decision === CONTROL_VARIANT ? BRASIL_MY_NEWS_LABEL : MY_BBC_LABEL,
         });
         fireEvent.click(link);
         fireEvent.click(link);
 
         expect(optimizely.track).toHaveBeenCalledWith(
-          'brasil-my-news-masthead-clicks',
+          BRASIL_MASTHEAD_CLICK_EVENT,
           optimizely.user.id,
           optimizely.user.attributes,
         );
@@ -212,7 +226,7 @@ describe('Navigation', () => {
       },
     );
 
-    it('preserves both Piano attributions when both experiments are active', () => {
+    it('sends one Piano click with both experiment attributions', () => {
       const rect = jest
         .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
         .mockReturnValue({
@@ -227,9 +241,10 @@ describe('Navigation', () => {
           toJSON: () => ({}),
         });
       useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
-        if (experimentName === 'newswb_ws_brasil_my_bbc_label')
-          return 'my_bbc_label';
-        if (experimentName === 'newswb_ws_sticky_navigation') return 'control';
+        if (experimentName === MY_BBC_LABEL_EXPERIMENT_NAME)
+          return MY_BBC_LABEL_EXPERIMENT_VARIANT;
+        if (experimentName === STICKY_NAVIGATION_EXPERIMENT)
+          return CONTROL_VARIANT;
         return null;
       });
       const optimizely = {
@@ -250,36 +265,41 @@ describe('Navigation', () => {
         {
           pageMetadata: { atiAnalytics, type },
           pageType: ARTICLE_PAGE,
-          service: 'portuguese',
+          service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
           toggles: { eventTracking: { enabled: true } },
         },
       );
       fireEvent.scroll(window);
-      fireEvent.click(getByRole('link', { name: 'Minha BBC' }));
+      fireEvent.click(getByRole('link', { name: MY_BBC_LABEL }));
 
       expect(optimizely.track).toHaveBeenCalledWith(
-        'navigation-clicks',
+        NAVIGATION_CLICK_EVENT,
         optimizely.user.id,
         optimizely.user.attributes,
       );
       expect(optimizely.track).toHaveBeenCalledWith(
-        'brasil-my-news-masthead-clicks',
+        BRASIL_MASTHEAD_CLICK_EVENT,
         optimizely.user.id,
         optimizely.user.attributes,
       );
       rect.mockRestore();
 
       return waitFor(() => {
-        expect(mockSendEventBeacon).toHaveBeenCalledWith(
+        const clickBeacons = mockSendEventBeacon.mock.calls
+          .map(([trackingData]) => trackingData)
+          .filter(({ type: trackingType }) => trackingType === CLICK_EVENT);
+
+        expect(clickBeacons).toHaveLength(1);
+        expect(clickBeacons[0]).toEqual(
           expect.objectContaining({
-            experimentName: 'newswb_ws_sticky_navigation',
-            experimentVariant: 'control',
-          }),
-        );
-        expect(mockSendEventBeacon).toHaveBeenCalledWith(
-          expect.objectContaining({
-            experimentName: 'newswb_ws_brasil_my_bbc_label',
-            experimentVariant: 'my_bbc_label',
+            experimentName: STICKY_NAVIGATION_EXPERIMENT,
+            experimentVariant: CONTROL_VARIANT,
+            additionalExperimentAttributions: [
+              {
+                experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+                experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
+              },
+            ],
           }),
         );
       });
@@ -312,7 +332,7 @@ describe('Navigation', () => {
           height: 0,
           toJSON: () => ({}),
         });
-      useOptimizelyVariationMock.mockReturnValue('control');
+      useOptimizelyVariationMock.mockReturnValue(CONTROL_VARIANT);
       const optimizely = {
         track: jest.fn(),
         close: jest.fn(),
@@ -342,7 +362,7 @@ describe('Navigation', () => {
       fireEvent.click(getByRole('link', { name: 'Home' }));
 
       expect(optimizely.track).toHaveBeenCalledWith(
-        'navigation-clicks',
+        NAVIGATION_CLICK_EVENT,
         optimizely.user.id,
         optimizely.user.attributes,
       );
@@ -756,7 +776,7 @@ describe('Navigation', () => {
 
       expect(clickTrackerSpy).toHaveBeenCalledWith({
         componentName: 'navigation',
-        experimentName: 'newswb_ws_sticky_navigation',
+        experimentName: STICKY_NAVIGATION_EXPERIMENT,
         experimentVariant: null,
         optimizelyComponentName: 'navigation',
         sendOptimizelyEvents: true,
@@ -771,7 +791,7 @@ describe('Navigation', () => {
 
       expect(clickTrackerSpy).toHaveBeenCalledWith({
         componentName: 'scrollable-navigation',
-        experimentName: 'newswb_ws_sticky_navigation',
+        experimentName: STICKY_NAVIGATION_EXPERIMENT,
         experimentVariant: null,
         optimizelyComponentName: 'navigation',
         sendOptimizelyEvents: true,
