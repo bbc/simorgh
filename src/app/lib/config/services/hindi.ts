@@ -476,15 +476,13 @@ export const service: DefaultServiceConfig = {
           'ई-मेल {{emailLink}} अगर आप अपना विचार बदलते हैं, तो बस अपने रेफरेंस नंबर के साथ हमें ई-मेल करें कि आप अपनी भेजी सामग्री इस्तेमाल नहीं होने देना चाहते हैं',
         removalGuidelineText: undefined,
 
+        // Sign in required gate
+        signInRequiredHeading: 'जारी रखने के लिए साइन इन या रजिस्टर करें',
+        signInRequiredDescription:
+          'आपके फ़्री बीबीसी अकाउंट से साइन इन करना जल्द और आसान है',
+
         // Form Screen
         dataPolicyHeading: undefined,
-        // Draft translations; official translations for Mundo, Portuguese and Hindi
-        // will be provided as part of WS-3535.
-        signInRequiredHeading: 'प्रश्न भेजने के लिए साइन इन करें',
-        signInRequiredDescription:
-          'प्रश्न भेजने से पहले BBC खाते से साइन इन करें या नया खाता बनाएं।',
-        signInRequiredSignIn: 'साइन इन करें',
-        signInRequiredRegister: 'खाता बनाएं',
 
         // Uploading Screen
         uploadingHeading: 'आपकी फाइल अपलोड हो रही है...',
