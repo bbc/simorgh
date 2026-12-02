@@ -1,0 +1,22 @@
+@use '@scss/themeTokens' as theme;
+
+.signInRequired {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-inline: theme.$spacings-full;
+  }
+}
+
+p.description {
+  margin-block-start: theme.$spacings-full;
+}
+
+.actionButtonsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: theme.$spacings-full;
+  margin-block-start: theme.$spacings-triple;
+  padding-block-start: theme.$spacings-triple;
+  border-block-start: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-4;
+  flex-wrap: wrap;
+}
