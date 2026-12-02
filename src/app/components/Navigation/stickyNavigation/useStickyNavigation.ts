@@ -253,7 +253,11 @@ const useStickyNavigation = ({
     // settle window forced.
     const latchFocusNavigation = () => {
       scrollCausesRef.current = focusMoved(scrollCausesRef.current, Date.now());
-      tracking.bar = { ...tracking.bar, downwardScrollStartY: null };
+      tracking.bar = {
+        ...tracking.bar,
+        downwardScrollStartY: null,
+        upwardScrollStartY: null,
+      };
       window.clearTimeout(pending.focusSettleRecheckTimeout);
       pending.focusSettleRecheckTimeout = window.setTimeout(
         scheduleUpdate,
