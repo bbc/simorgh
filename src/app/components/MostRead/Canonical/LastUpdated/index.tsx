@@ -1,5 +1,5 @@
-import moment from 'moment-timezone';
 import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
+import { isTimestampInCurrentYear } from '#lib/utilities/timestamp';
 import Timestamp from '#app/components/TimestampContainer';
 
 interface LastUpdatedProps {
@@ -17,11 +17,13 @@ const LastUpdated = ({
   timezone,
   datetimeMonthDayFormat,
 }: LastUpdatedProps) => {
-  const publicationDate = moment(timestamp).locale(locale).tz(timezone);
-  const isPublishedThisYear = publicationDate.isSame(
-    moment().tz(timezone),
-    'year',
-  );
+  const isPublishedThisYear = isTimestampInCurrentYear({
+    timestamp,
+    timezone,
+    locale,
+  });
+
+  if (isPublishedThisYear === undefined) return null;
 
   return (
     <Timestamp

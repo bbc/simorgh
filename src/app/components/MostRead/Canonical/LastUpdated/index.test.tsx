@@ -1,4 +1,5 @@
 import '#lib/locales/moment/pcm';
+import moment from 'moment-timezone';
 import { render, screen } from '../../../react-testing-library-with-providers';
 import LastUpdated from '.';
 
@@ -42,6 +43,41 @@ describe('MostReadCanonical - LastUpdated', () => {
     );
 
     expect(screen.getByText('Last Updated: 11 January')).toBeInTheDocument();
+  });
+
+  it('does not render an invalid timestamp', () => {
+    const { container } = render(
+      <LastUpdated
+        timestamp="invalid"
+        prefix="Last Updated:"
+        locale="en-gb"
+        timezone="Europe/London"
+      />,
+    );
+
+    expect(container.querySelector('time')).not.toBeInTheDocument();
+  });
+
+  it('uses the rendered date when a date-only timestamp has no timezone', () => {
+    jest.setSystemTime(new Date('2026-01-02T12:00:00Z'));
+    moment.tz.setDefault('Asia/Tokyo');
+
+    try {
+      render(
+        <LastUpdated
+          timestamp="2026-01-01"
+          prefix="Last Updated:"
+          locale="en-gb"
+          timezone="Europe/London"
+        />,
+      );
+
+      expect(
+        screen.getByText('Last Updated: 31 December 2025'),
+      ).toBeInTheDocument();
+    } finally {
+      moment.tz.setDefault();
+    }
   });
 
   it('uses locale-specific same-year format for hungarian', () => {
