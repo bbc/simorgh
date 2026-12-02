@@ -189,6 +189,14 @@ describe('Promo component - Image', () => {
 });
 
 describe('Promo component - Timestamp', () => {
+  it('does not render an invalid timestamp', () => {
+    const { container } = render(<Fixture timestamp="invalid" />, {
+      service: 'mundo',
+    });
+
+    expect(container.querySelector('time')).not.toBeInTheDocument();
+  });
+
   describe('Publication year', () => {
     beforeEach(() => {
       jest.useFakeTimers();

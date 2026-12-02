@@ -1,8 +1,8 @@
 import { use } from 'react';
-import moment from 'moment-timezone';
 import Timestamp from '#app/components/TimestampContainer';
 import isTenHoursAgo from '#lib/utilities/isTenHoursAgo';
 import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
+import { isTimestampInCurrentYear } from '#lib/utilities/timestamp';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 
 const PromoTimestamp = ({
@@ -14,12 +14,13 @@ const PromoTimestamp = ({
     use(ServiceContext);
 
   const locale = serviceDatetimeLocale || datetimeLocale;
+  const isPublishedThisYear = isTimestampInCurrentYear({
+    timestamp: children,
+    timezone,
+    locale,
+  });
 
-  const publicationDate = moment(children).locale(locale).tz(timezone);
-  const isPublishedThisYear = publicationDate.isSame(
-    moment().tz(timezone),
-    'year',
-  );
+  if (isPublishedThisYear === undefined) return null;
 
   const isRelative = isTenHoursAgo(new Date(children).getTime());
 
