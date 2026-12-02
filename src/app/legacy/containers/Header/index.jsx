@@ -15,6 +15,7 @@ import NewNavigationContainer from '#src/app/components/Navigation';
 import LegacyNavigationContainer from '#src/app/legacy/containers/Navigation';
 import AccountHeader from '#app/components/Account/AccountHeader';
 import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
+import LiteSwitch from '#app/components/LiteSwitch';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import ConsentBanner from '../ConsentBanner';
 import BrandContainer from '../Brand';
@@ -124,6 +125,11 @@ const HeaderContainer = ({
     <AccountHeader />
   );
 
+  const liteSiteAllowList = ['afrique', 'urdu'];
+  const liteSiteSwitchHeader = liteSiteAllowList.includes(service) ? (
+    <LiteSwitch />
+  ) : null;
+
   return (
     <header role="banner" lang={serviceLang}>
       {shouldShowNewLogoBanner && <NewLogoBanner />}
@@ -143,7 +149,10 @@ const HeaderContainer = ({
           scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
           css={headerBrandCss}
         >
-          {brandBarAccountHeader}
+          <div css={styles.toggleContainer}>
+            {brandBarAccountHeader}
+            {liteSiteSwitchHeader}
+          </div>
         </Header>
       )}
       {isLite && <LiteSiteSummary />}

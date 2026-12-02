@@ -13,7 +13,7 @@ export default {
       width: '100%',
       maxWidth: `calc(${SVG_WRAPPER_MAX_WIDTH_ABOVE_1280PX} + ${spacings.QUADRUPLE}rem)`,
       margin: '0 auto',
-      padding: `${spacings.DOUBLE}rem ${spacings.FULL}rem`,
+      padding: `0 ${spacings.DOUBLE}rem`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -21,19 +21,16 @@ export default {
 
       [mq.GROUP_3_MIN_WIDTH]: {
         justifyContent: 'flex-start',
-        paddingInline: `${spacings.DOUBLE}rem`,
       },
 
-      '& > a': {
-        display: 'flex',
-        alignItems: 'center',
-        height: `${pixelsToRem(132)}rem`,
+      a: {
+        marginTop: `${pixelsToRem(5)}rem`,
       },
     }),
   headerBrand: ({ mq, spacings }: Theme) =>
     css({
       minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
-
+      zIndex: 999,
       [mq.GROUP_1_MIN_WIDTH]: {
         minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
       },
@@ -50,15 +47,15 @@ export default {
       '.brand-link': {
         paddingTop: `${pixelsToRem(2)}rem`,
 
-        '[data-brand-logo]': {
-          '--brand-height': '1.5rem',
+        svg: {
+          height: '1.5rem',
 
           [mq.GROUP_3_MIN_WIDTH]: {
-            '--brand-height': '1.875rem',
+            height: '1.875rem',
           },
         },
         [mq.GROUP_1_MIN_WIDTH]: {
-          flex: '0 1 auto',
+          // flex: '0 1 auto',
           minWidth: 0,
         },
       },
@@ -69,15 +66,11 @@ export default {
       },
       '.script-link-wrapper': {
         [mq.GROUP_0_MAX_WIDTH]: {
-          flexBasis: '100%',
+          // flexBasis: '100%',
           margin: `0 0 ${spacings.FULL}rem 0`,
         },
         [mq.GROUP_1_MIN_WIDTH]: {
-          display: 'flex',
           alignItems: 'center',
-          flex: '0 0 auto',
-          marginInlineStart: 'auto',
-          marginInlineEnd: `${pixelsToRem(-4)}rem`,
         },
       },
     }),
@@ -88,5 +81,20 @@ export default {
       fill: 'currentColor',
       height: `${SVG_HEIGHT}px`,
       maxWidth: `${LOGO_ASPECT_RATIO * SVG_HEIGHT}px`,
+    }),
+  toggleContainer: ({ spacings }: Theme) =>
+    css({
+      position: 'relative',
+      display: 'flex',
+      flexDirection: 'row-reverse',
+      alignItems: 'center',
+      gap: spacings.QUINTUPLE,
+    }),
+  removeLiteSiteOnboarding: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_3_MIN_WIDTH]: {
+        display: 'block',
+      },
+      display: 'none',
     }),
 };
