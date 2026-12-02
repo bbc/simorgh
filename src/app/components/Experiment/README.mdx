@@ -162,6 +162,12 @@ This means you don't need to:
 - thread experiment props down through child components (e.g. banner → buttons)
 - call `useOptimizelyVariation` conditionally, or add helper components just to activate an experiment later
 
+### Don't nest experiments that can overlap
+
+Trackers are only attributed to the nearest `<Experiment>`. If one is nested inside another, trackers inside the inner one never carry the outer experiment. When the user is only bucketed in the outer experiment, they send no experiment details and no Optimizely events at all.
+
+Only nest experiments that a user can't be in at the same time, for example because they target different services or are mutually exclusive in Optimizely.
+
 ### Before
 
 ```tsx
