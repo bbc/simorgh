@@ -16,6 +16,7 @@ import {
   getPageRows,
 } from './summariseMeasurements';
 import roundTo2Decimals from './helpers/roundTo2Decimals';
+import toCsv from './helpers/toCsv';
 
 const isMeasurementEnabled =
   `${Cypress.env('LITE_SITE_WEIGHT_MEASUREMENT')}` === 'true';
@@ -88,27 +89,34 @@ if (isMeasurementEnabled) {
 
   after(() => {
     const pages = aggregateRunsByPath(measurements);
+    const pageRows = getPageRows(pages);
+    const summaryRows = [
+      ...getSummaryRows('All pages', pages),
+      ...Array.from(new Set(pages.map(({ pageType }) => pageType))).flatMap(
+        pageType =>
+          getSummaryRows(
+            `${pageType}`,
+            pages.filter(measurement => measurement.pageType === pageType),
+          ),
+      ),
+    ];
+
+    const label = [
+      Cypress.env('MEASUREMENT_LABEL'),
+      Cypress.env('ONLY_SERVICE'),
+      new Date().toISOString().replace(/[:.]/g, '-'),
+    ]
+      .filter(Boolean)
+      .join('-');
+    const outputPath = `cypress/results/liteSiteWeight/${label}`;
+
+    cy.writeFile(`${outputPath}-pages.csv`, toCsv(pageRows));
+    cy.writeFile(`${outputPath}-summary.csv`, toCsv(summaryRows));
 
     cy.task(
       'log',
-      `Lite site weight measurement per page (median of ${measurementRuns} run(s)):`,
+      `Lite site weight results (median of ${measurementRuns} run(s)) written to ws-nextjs-app/${outputPath}-pages.csv and -summary.csv`,
     );
-    cy.task('table', getPageRows(pages));
-
-    cy.task('log', 'Lite site weight measurement summary:');
-    cy.task('table', getSummaryRows('All pages', pages));
-
-    const pageTypeSummaries = Array.from(
-      new Set(pages.map(({ pageType }) => pageType)),
-    ).flatMap(pageType => {
-      const pageTypeMeasurements = pages.filter(
-        measurement => measurement.pageType === pageType,
-      );
-
-      return getSummaryRows(`${pageType}`, pageTypeMeasurements);
-    });
-
-    cy.task('table', pageTypeSummaries);
   });
 } else {
   describe.skip('Lite site weight measurement', () => {
