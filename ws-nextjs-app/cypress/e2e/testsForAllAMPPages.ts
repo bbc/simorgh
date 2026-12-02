@@ -12,7 +12,7 @@ export default ({ service, pageType }: ServiceParametersType) => {
       const twoTierNavServices = {
         local: null, // Don't test two tier nav locally as the local environment can't fetch config
         test: ['arabic', 'tamil'], // Test env isn't guaranteed to have the new nav config, so only run tests for services we know have it
-        live: SERVICES_WITH_NEW_NAV.includes(service),
+        live: SERVICES_WITH_NEW_NAV,
       };
 
       const cypressAppEnv = getAppEnv();
