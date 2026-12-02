@@ -14,6 +14,10 @@ $button-bg: rgba(255, 255, 255, 0.14);
 $live-colour: #4fd1c5;
 $label-bg: #f5e6e6;
 
+$bg-base: #0a0a0a;   // near-black base
+$bg-glow: #4a4a4a;   // grey glow, top-right
+$bg-edge: #1e1e1e;   // slightly lighter edges, bottom-left
+
 @mixin from($width) {
   @media (min-width: #{$width}) {
     @content;
@@ -27,7 +31,18 @@ $label-bg: #f5e6e6;
   padding-block: #{theme.$spacings-triple};
   padding-inline: #{theme.pixelsToRem-px-to-rem(12)};
   color: $text;
-  background: linear-gradient($bg-top 0%, $bg-bottom 100%);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      $bg-glow 0%,
+      rgba(74, 74, 74, 0) 55%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      $bg-edge 0%,
+      rgba(30, 30, 30, 0) 50%
+    ),
+    $bg-base;
 
   @include from($group-2) {
     padding-inline: #{theme.pixelsToRem-px-to-rem(16)};
