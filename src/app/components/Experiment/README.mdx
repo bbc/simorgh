@@ -162,11 +162,16 @@ This means you don't need to:
 - thread experiment props down through child components (e.g. banner → buttons)
 - call `useOptimizelyVariation` conditionally, or add helper components just to activate an experiment later
 
-### Don't nest experiments that can overlap
+### Nested experiments
 
-Trackers are only attributed to the nearest `<Experiment>`. If one is nested inside another, trackers inside the inner one never carry the outer experiment. When the user is only bucketed in the outer experiment, they send no experiment details and no Optimizely events at all.
+Experiments often end up nested by accident, when one team tests a component and another tests something inside it. Trackers are attributed to the nearest `<Experiment>` the user is bucketed in:
 
-Only nest experiments that a user can't be in at the same time, for example because they target different services or are mutually exclusive in Optimizely.
+- In the inner experiment: tagged with the inner one only.
+- Only in the outer experiment: tagged with the outer one, as if the inner one weren't there.
+
+Reverb and Resonance carry a single experiment, so users in both never have the outer experiment in those tags. Optimizely isn't affected: an event counts for every experiment the user is in that uses it as a metric.
+
+Control counts as a variation, so two experiments on the same service usually include the same users. If they change the same component, put them in a mutually exclusive group in Optimizely. Each user then gets at most one of them, which keeps both the tracking and the results clean.
 
 ### Before
 
