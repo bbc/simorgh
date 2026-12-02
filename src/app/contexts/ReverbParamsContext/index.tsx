@@ -11,7 +11,6 @@ import { AccountContext } from '#app/contexts/AccountContext';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
-import withOptimizelyProvider from '#app/legacy/containers/PageHandlers/withOptimizelyProvider';
 import { buildAnalyticsParams } from '#app/lib/analyticsUtils/params/buildParams';
 import {
   ATIData,
@@ -177,7 +176,7 @@ const getPageViewsExperimentName = (pageType: PageTypes) => {
   }
 };
 
-const ReverbParamsContextProviderComponent = (
+export const ReverbParamsContextProvider = (
   props: PropsWithChildren<ReverbParamsProviderProps>,
 ) => {
   const { pageType } = use(RequestContext);
@@ -193,7 +192,3 @@ const ReverbParamsContextProviderComponent = (
     <ReverbParamsProvider {...props} />
   );
 };
-
-export const ReverbParamsContextProvider = withOptimizelyProvider(
-  ReverbParamsContextProviderComponent,
-);

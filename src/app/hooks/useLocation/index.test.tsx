@@ -2,7 +2,7 @@ import {
   renderHook,
   fireEvent,
 } from '#app/components/react-testing-library-with-providers';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { renderToString } from 'react-dom/server';
 import useLocation from '.';
 
 describe('useLocation', () => {
@@ -16,9 +16,15 @@ describe('useLocation', () => {
 
   it('preserves the empty search snapshot during server rendering', () => {
     window.history.replaceState({}, '', '/?client-only=true');
-    const { result } = renderSSRHook(() => useLocation());
+    let search: string | undefined;
+    const Probe = () => {
+      ({ search } = useLocation());
+      return null;
+    };
 
-    expect(result.current.search).toBe('');
+    renderToString(<Probe />);
+
+    expect(search).toBe('');
   });
   it('should set location to the current window location', () => {
     const { result } = renderHook(() => useLocation());

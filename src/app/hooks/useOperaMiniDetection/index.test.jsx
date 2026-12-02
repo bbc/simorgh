@@ -1,5 +1,5 @@
 import { renderHook } from '#app/components/react-testing-library-with-providers';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { renderToString } from 'react-dom/server';
 import useOperaMiniDetection from '.';
 
 describe('useOperaMiniDetection', () => {
@@ -13,8 +13,15 @@ describe('useOperaMiniDetection', () => {
 
   it('returns false during server rendering even on Opera Mini', () => {
     window.operamini = true;
-    const { result } = renderSSRHook(() => useOperaMiniDetection());
-    expect(result.current).toBe(false);
+    let isOperaMini;
+    const Probe = () => {
+      isOperaMini = useOperaMiniDetection();
+      return null;
+    };
+
+    renderToString(<Probe />);
+
+    expect(isOperaMini).toBe(false);
   });
 
   it('should return true when on Opera Mini', () => {

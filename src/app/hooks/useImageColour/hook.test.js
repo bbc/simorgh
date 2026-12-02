@@ -2,7 +2,8 @@ import {
   act,
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import ColorThief from './colorthief';
 import useImageColour from '.';
 
@@ -32,12 +33,18 @@ describe('useImageColour', () => {
   });
 
   it('does not create images during server rendering', () => {
-    const { result } = renderSSRHook(() =>
-      useImageColour('/image.jpg', { fallbackColour: '#123456' }),
-    );
+    let imageColour;
+    const Probe = () => {
+      imageColour = useImageColour('/image.jpg', {
+        fallbackColour: '#123456',
+      });
+      return null;
+    };
+
+    renderToString(createElement(Probe));
 
     expect(window.Image).not.toHaveBeenCalled();
-    expect(result.current).toMatchObject({
+    expect(imageColour).toMatchObject({
       colour: { hex: '#123456', isFallback: true },
       isLoading: true,
       error: null,

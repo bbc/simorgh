@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { renderHook } from '#app/components/react-testing-library-with-providers';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { renderToString } from 'react-dom/server';
 import useAndroidDetection from '.';
 
 describe('useAndroidDetection', () => {
@@ -13,8 +13,15 @@ describe('useAndroidDetection', () => {
       .spyOn(window, 'navigator', 'get')
       .mockImplementation(() => ({ userAgent: 'Android' }) as Navigator);
 
-    const { result } = renderSSRHook(() => useAndroidDetection());
-    expect(result.current).toBe(false);
+    let isAndroid: boolean | undefined;
+    const Probe = () => {
+      isAndroid = useAndroidDetection();
+      return null;
+    };
+
+    renderToString(<Probe />);
+
+    expect(isAndroid).toBe(false);
   });
 
   it('Returns true when user is on Android', () => {
