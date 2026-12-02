@@ -47,15 +47,14 @@ export default {
       '.brand-link': {
         paddingTop: `${pixelsToRem(2)}rem`,
 
-        svg: {
-          height: '1.5rem',
+        '[data-brand-logo]': {
+          '--brand-height': '1.5rem',
 
           [mq.GROUP_3_MIN_WIDTH]: {
-            height: '1.875rem',
+            '--brand-height': '1.875rem',
           },
         },
         [mq.GROUP_1_MIN_WIDTH]: {
-          // flex: '0 1 auto',
           minWidth: 0,
         },
       },
@@ -66,7 +65,6 @@ export default {
       },
       '.script-link-wrapper': {
         [mq.GROUP_0_MAX_WIDTH]: {
-          // flexBasis: '100%',
           margin: `0 0 ${spacings.FULL}rem 0`,
         },
         [mq.GROUP_1_MIN_WIDTH]: {
@@ -82,19 +80,12 @@ export default {
       height: `${SVG_HEIGHT}px`,
       maxWidth: `${LOGO_ASPECT_RATIO * SVG_HEIGHT}px`,
     }),
-  toggleContainer: ({ spacings }: Theme) =>
+  switchContainer: ({ spacings }: Theme) =>
     css({
       position: 'relative',
       display: 'flex',
       flexDirection: 'row-reverse',
       alignItems: 'center',
       gap: spacings.QUINTUPLE,
-    }),
-  removeLiteSiteOnboarding: ({ mq }: Theme) =>
-    css({
-      [mq.GROUP_3_MIN_WIDTH]: {
-        display: 'block',
-      },
-      display: 'none',
     }),
 };

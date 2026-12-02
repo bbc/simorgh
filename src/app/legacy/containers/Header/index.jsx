@@ -149,7 +149,7 @@ const HeaderContainer = ({
           scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
           css={headerBrandCss}
         >
-          <div css={styles.toggleContainer}>
+          <div css={styles.switchContainer}>
             {brandBarAccountHeader}
             {liteSiteSwitchHeader}
           </div>
