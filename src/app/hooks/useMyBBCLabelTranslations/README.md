@@ -9,7 +9,9 @@ subject to Editorial / UX approval.
 The existing tracking hooks send these Optimizely events for assigned users:
 
 - `brasil-my-news-masthead-views`: the masthead navigation row containing the
-  My News link was at least 50% visible for one second.
+  My News link was reported as intersecting for one second by the shared view
+  tracker. Its 50% observer notification threshold does not enforce a minimum
+  visible-area ratio.
 - `brasil-my-news-masthead-clicks`: the My News navigation link was clicked.
 
 The corresponding Piano events carry the existing service and account-state

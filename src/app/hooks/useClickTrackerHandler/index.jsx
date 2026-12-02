@@ -45,6 +45,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
   const {
     isDismissal,
     additionalOptimizelyEvents = [],
+git     additionalPianoExperimentAttributions = [],
     trackRepeatClicks = false,
   } = eventTrackingData;
   const {
@@ -141,7 +142,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
           }
 
           try {
-            await sendEventBeacon({
+            const pianoClickTrackingData = {
               type: CLICK_EVENT,
               campaignID,
               componentName,
@@ -165,7 +166,16 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                   experimentName,
                   experimentVariant,
                 }),
-            });
+            };
+            await Promise.all([
+              sendEventBeacon(pianoClickTrackingData),
+              ...additionalPianoExperimentAttributions.map(attribution =>
+                sendEventBeacon({
+                  ...pianoClickTrackingData,
+                  ...attribution,
+                }),
+              ),
+            ]);
             if (resonanceEnabled) {
               dispatchViewabilityEvent(
                 buildResonanceEventConfig({
@@ -234,6 +244,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       resonanceEnabled,
       preventNavigation,
       additionalOptimizelyEvents,
+      additionalPianoExperimentAttributions,
       trackRepeatClicks,
     ],
   );

@@ -13,6 +13,7 @@ import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
+import { waitFor } from '@testing-library/react';
 import {
   render,
   act,
@@ -25,6 +26,13 @@ import { service as indonesiaConfig } from '../../lib/config/services/indonesia'
 import Navigation from './index';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import { sendEventBeacon } from '../ATIAnalytics/beacon';
+
+jest.mock('../ATIAnalytics/beacon', () => ({
+  __esModule: true,
+  sendEventBeacon: jest.fn().mockResolvedValue(undefined),
+  default: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock('../../hooks/useViewTracker', () => ({
   __esModule: true,
@@ -43,6 +51,7 @@ jest.mock('../../hooks/useOptimizelyVariation', () => ({
 }));
 
 const useOptimizelyVariationMock = jest.mocked(useOptimizelyVariation);
+const mockSendEventBeacon = jest.mocked(sendEventBeacon);
 
 describe('Navigation', () => {
   const navItems = [
@@ -53,6 +62,7 @@ describe('Navigation', () => {
   beforeEach(() => {
     useOptimizelyVariationMock.mockClear();
     useOptimizelyVariationMock.mockReturnValue(null);
+    mockSendEventBeacon.mockClear();
   });
 
   const stickyExperimentDecisions = () =>
@@ -202,7 +212,7 @@ describe('Navigation', () => {
       },
     );
 
-    it('preserves sticky navigation click tracking when both experiments are active', () => {
+    it('preserves both Piano attributions when both experiments are active', () => {
       const rect = jest
         .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
         .mockReturnValue({
@@ -258,6 +268,21 @@ describe('Navigation', () => {
         optimizely.user.attributes,
       );
       rect.mockRestore();
+
+      return waitFor(() => {
+        expect(mockSendEventBeacon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            experimentName: 'newswb_ws_sticky_navigation',
+            experimentVariant: 'control',
+          }),
+        );
+        expect(mockSendEventBeacon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            experimentName: 'newswb_ws_brasil_my_bbc_label',
+            experimentVariant: 'my_bbc_label',
+          }),
+        );
+      });
     });
   });
 

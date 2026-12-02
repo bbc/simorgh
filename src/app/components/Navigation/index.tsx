@@ -368,6 +368,12 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
       : myNewsVariant,
     ...(isStickyNavExperimentActive && {
       additionalOptimizelyEvents: ['brasil-my-news-masthead-clicks'],
+      additionalPianoExperimentAttributions: [
+        {
+          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+          experimentVariant: myNewsVariant,
+        },
+      ],
     }),
   };
   const myNewsClickTracker = useClickTrackerHandler({
