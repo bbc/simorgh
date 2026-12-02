@@ -1,6 +1,7 @@
 import {
   STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
+  STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from '../config';
 import {
   BarState,
@@ -46,7 +47,10 @@ const frameOf = (overrides: Partial<ScrollFrame> = {}): ScrollFrame => {
   };
 };
 
-const scrollingUp = { previousScrollY: 1000, scrollY: 990 };
+const scrollingUp = {
+  previousScrollY: 1000,
+  scrollY: 1000 - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
+};
 const scrollingDown = { previousScrollY: 1000, scrollY: 1010 };
 
 const applied = (frame: ScrollFrame, previous: BarState) => {
@@ -134,10 +138,132 @@ describe('decideScrollFrame', () => {
     it('reveals a pinned bar and resets the downward scroll when scrolling up', () => {
       const started = { ...pinnedHidden, downwardScrollStartY: 1000 };
 
+      // The upward start is kept once the bar is revealed.
       expect(applied(frameOf(scrollingUp), started).bar).toEqual({
         isPinned: true,
         isVisible: true,
         downwardScrollStartY: null,
+        upwardScrollStartY: scrollingUp.previousScrollY,
+      });
+    });
+  });
+
+  // Pinning a bar and revealing one that is already pinned but hidden follow
+  // the same rules, so each case runs against both starting states.
+  describe.each([
+    ['pinning the bar', hidden, false],
+    ['revealing a pinned but hidden bar', pinnedHidden, true],
+  ])('scroll distance needed for %s', (_, previous, isPinnedBelowDistance) => {
+    const show = STICKY_NAV_SHOW_SCROLL_DISTANCE_PX;
+    const movedUp = (distance: number, from = 1000) => ({
+      previousScrollY: from,
+      scrollY: from - distance,
+    });
+    const movedDown = (distance: number, from = 1000) => ({
+      previousScrollY: from,
+      scrollY: from + distance,
+    });
+
+    it('stays hidden when upward movement is below the show distance', () => {
+      const { bar } = applied(frameOf(movedUp(show - 1)), previous);
+
+      expect(bar).toMatchObject({
+        isPinned: isPinnedBelowDistance,
+        isVisible: false,
+        upwardScrollStartY: 1000,
+      });
+    });
+
+    it('appears when upward movement reaches the show distance', () => {
+      const { bar } = applied(frameOf(movedUp(show)), previous);
+
+      expect(bar).toMatchObject({ isPinned: true, isVisible: true });
+    });
+
+    it('accumulates small upward movements across successive frames', () => {
+      const thirdOfShow = show / 3;
+      const first = applied(frameOf(movedUp(thirdOfShow)), previous).bar;
+      const second = applied(
+        frameOf(movedUp(thirdOfShow, 1000 - thirdOfShow)),
+        first,
+      ).bar;
+      const third = applied(
+        frameOf(movedUp(show - 2 * thirdOfShow, 1000 - 2 * thirdOfShow)),
+        second,
+      ).bar;
+
+      expect(first.isVisible).toBe(false);
+      expect(second).toMatchObject({
+        isVisible: false,
+        upwardScrollStartY: 1000,
+      });
+      expect(third).toMatchObject({ isPinned: true, isVisible: true });
+    });
+
+    it('starts measuring again when the reader scrolls down in between', () => {
+      const turnedY = 1000 - (show - 1);
+      const first = applied(frameOf(movedUp(show - 1)), previous).bar;
+      const afterDown = applied(frameOf(movedDown(1, turnedY)), first).bar;
+      const resumed = applied(
+        frameOf(movedUp(show - 1, turnedY + 1)),
+        afterDown,
+      ).bar;
+
+      expect(afterDown.upwardScrollStartY).toBeNull();
+      expect(resumed).toMatchObject({
+        isPinned: isPinnedBelowDistance,
+        isVisible: false,
+        upwardScrollStartY: turnedY + 1,
+      });
+    });
+
+    it('does not start measuring for focus-induced scrolling', () => {
+      const latched = { ...quietCauses, isFocusNavigationLatched: true };
+      const { bar } = applied(
+        frameOf({ ...movedUp(show * 2), causes: latched }),
+        previous,
+      );
+
+      expect(bar).toMatchObject({
+        isPinned: isPinnedBelowDistance,
+        isVisible: false,
+        upwardScrollStartY: null,
+      });
+    });
+  });
+
+  describe('scroll movement while the bar is visible', () => {
+    it('does not start measuring upward movement', () => {
+      const { bar } = applied(frameOf(scrollingUp), visible);
+
+      expect(bar).toMatchObject({
+        isVisible: true,
+        upwardScrollStartY: null,
+      });
+    });
+
+    it('stays visible after minor downward movement followed by upward movement', () => {
+      const downDistance = STICKY_NAV_HIDE_SCROLL_DISTANCE_PX - 1;
+      const afterDown = applied(
+        frameOf({ previousScrollY: 1000, scrollY: 1000 + downDistance }),
+        visible,
+      ).bar;
+      const afterUp = applied(
+        frameOf({
+          previousScrollY: 1000 + downDistance,
+          scrollY: 1000 + downDistance - 1,
+        }),
+        afterDown,
+      ).bar;
+
+      expect(afterDown).toMatchObject({
+        isVisible: true,
+        downwardScrollStartY: 1000,
+      });
+      expect(afterUp).toMatchObject({
+        isVisible: true,
+        downwardScrollStartY: null,
+        upwardScrollStartY: null,
       });
     });
   });
@@ -263,6 +389,19 @@ describe('decideScrollFrame', () => {
       const decision = decideScrollFrame(
         frameOf({ ...scrolledToTop, ...scrollingDown }),
         visible,
+      );
+
+      expect(decision).toEqual({
+        kind: 'deferUnpin',
+        bar: { ...visible, downwardScrollStartY: 1000 },
+      });
+    });
+
+    it('clears a retained upward start when the deferred scroll is downward', () => {
+      const retained = { ...visible, upwardScrollStartY: 1000 };
+      const decision = decideScrollFrame(
+        frameOf({ ...scrolledToTop, ...scrollingDown }),
+        retained,
       );
 
       expect(decision).toEqual({

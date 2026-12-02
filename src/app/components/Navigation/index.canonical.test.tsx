@@ -7,6 +7,7 @@ import {
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
+  STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
   STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import {
@@ -600,8 +601,26 @@ describe('Navigation - Canonical', () => {
 
         scrollTo(500);
 
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
+        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
+
+        scrollTo(501 - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX);
+
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
         expect(stickyNav).toHaveStyle({ position: 'fixed' });
+      });
+
+      it('does not count upward scrolling from before a focus move towards the distance needed to show the bar', () => {
+        const { container } = render(articleNavigation, stickyOptions);
+        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
+
+        scrollTo(500);
+        scrollTo(500 - (STICKY_NAV_SHOW_SCROLL_DISTANCE_PX - 1));
+        fireEvent.keyDown(window, { key: 'Tab' });
+        fireEvent.wheel(window, { deltaY: -100 });
+        scrollTo(500 - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX - 1);
+
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
       });
 
       it('hides the sticky navigation bar, and closes its dropdown menu, once the reader scrolls back up well past the start of the article', () => {
