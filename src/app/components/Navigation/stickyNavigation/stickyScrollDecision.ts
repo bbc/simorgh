@@ -1,6 +1,6 @@
 import {
-  STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
+  STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from '../config';
 
 // Time a pinned bar is held in place after focus moves, so the browser's own
@@ -101,12 +101,14 @@ export type BarState = {
   isPinned: boolean;
   isVisible: boolean;
   downwardScrollStartY: number | null;
+  upwardScrollStartY: number | null;
 };
 
 export const INITIAL_BAR_STATE: BarState = {
   isPinned: false,
   isVisible: false,
   downwardScrollStartY: null,
+  upwardScrollStartY: null,
 };
 
 export type ScrollFrame = {
@@ -115,6 +117,8 @@ export type ScrollFrame = {
   hasScrolled: boolean;
   /** Top of the sticky navigation anchor, or null if the page has none. */
   anchorTop: number | null;
+  /** Top of the slot where the standard navigation sits in the page flow. */
+  navSlotTop: number;
   causes: ScrollFrameCauses;
   isFocusInNav: boolean;
   isMenuOpen: boolean;
@@ -145,7 +149,7 @@ export const decideScrollFrame = (
   frame: ScrollFrame,
   previous: BarState,
 ): ScrollDecision => {
-  const { scrollY, previousScrollY, anchorTop, causes } = frame;
+  const { scrollY, previousScrollY, anchorTop, navSlotTop, causes } = frame;
 
   // Direction can't be trusted while a focus move may have caused the scroll.
   const isScrollingUp =
@@ -153,7 +157,7 @@ export const decideScrollFrame = (
   const isScrollingDown =
     scrollY > previousScrollY && !causes.isFocusNavigationLatched;
 
-  let { downwardScrollStartY } = previous;
+  let { downwardScrollStartY, upwardScrollStartY } = previous;
   if (isScrollingUp) {
     downwardScrollStartY = null;
   } else if (
@@ -164,12 +168,23 @@ export const decideScrollFrame = (
     downwardScrollStartY = previousScrollY;
   }
 
-  // The bar appears at the start of the article but has to be scrolled well
-  // clear of it before it goes away, so it isn't lost from under the cursor.
+  if (isScrollingDown) {
+    upwardScrollStartY = null;
+  } else if (
+    isScrollingUp &&
+    !previous.isVisible &&
+    upwardScrollStartY === null
+  ) {
+    upwardScrollStartY = previousScrollY;
+  }
+
+  // The bar appears once the reader scrolls up from past the article start.
   const isPastEntryPoint = anchorTop !== null && anchorTop <= 0;
-  const isPastExitPoint =
-    anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
-  // The normal navigation must return at the page top, even within the buffer.
+
+  // The bar hands back to the standard navigation once its slot is back in view.
+  const hasReachedNavSlot = navSlotTop >= 0;
+
+  // The standard navigation must return at the page top.
   const isAtPageTop = scrollY <= 0;
 
   // A bar on screen isn't taken away from someone using it: while focus
@@ -179,11 +194,20 @@ export const decideScrollFrame = (
     (causes.isFocusSettling ||
       (causes.isFocusNavigationLatched && frame.isFocusInNav));
 
+  // Require deliberate scroll movement in either direction to prevent
+  // the bar jumping in and out of view during small directional changes.
+  const hasPassedHideDistance =
+    downwardScrollStartY !== null &&
+    scrollY - downwardScrollStartY >= STICKY_NAV_HIDE_SCROLL_DISTANCE_PX;
+  const hasPassedShowDistance =
+    upwardScrollStartY !== null &&
+    upwardScrollStartY - scrollY >= STICKY_NAV_SHOW_SCROLL_DISTANCE_PX;
+
   let isPinned: boolean;
   if (isHeldForFocus) isPinned = true;
   else if (previous.isPinned)
-    isPinned = causes.isFocusSettling || (!isAtPageTop && isPastExitPoint);
-  else isPinned = isPastEntryPoint && isScrollingUp;
+    isPinned = causes.isFocusSettling || (!isAtPageTop && !hasReachedNavSlot);
+  else isPinned = isPastEntryPoint && isScrollingUp && hasPassedShowDistance;
 
   // Safari can commit a scroll to the page top before reporting focus on the
   // bar. Unpinning right away would make the bar inert first, so the caller
@@ -196,18 +220,16 @@ export const decideScrollFrame = (
     frame.hasScrolled &&
     !causes.isDeliberateScroll;
   if (shouldDeferUnpin) {
-    return { kind: 'deferUnpin', bar: { ...previous, downwardScrollStartY } };
+    return {
+      kind: 'deferUnpin',
+      bar: { ...previous, downwardScrollStartY, upwardScrollStartY },
+    };
   }
 
-  // Hiding needs a deliberate downward scroll, so small direction changes
-  // don't make the bar jump in and out of view.
-  const hasPassedHideDistance =
-    downwardScrollStartY !== null &&
-    scrollY - downwardScrollStartY >= STICKY_NAV_HIDE_SCROLL_DISTANCE_PX;
   const isVisible =
     isPinned &&
     (isHeldForFocus ||
-      isScrollingUp ||
+      (isScrollingUp && hasPassedShowDistance) ||
       (previous.isVisible && !hasPassedHideDistance));
 
   const unpinned = previous.isPinned && !isPinned;
@@ -219,7 +241,7 @@ export const decideScrollFrame = (
 
   return {
     kind: 'apply',
-    bar: { isPinned, isVisible, downwardScrollStartY },
+    bar: { isPinned, isVisible, downwardScrollStartY, upwardScrollStartY },
     closeMenu: unpinned || hidden || appearedWithMenuOpen,
     resetSecondaryScroll: hidden,
   };
