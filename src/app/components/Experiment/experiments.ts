@@ -3,9 +3,24 @@
 import type { PageTypes, Services } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
+  AUDIO_PAGE,
+  CORRESPONDENT_STORY_PAGE,
+  DOWNLOADS_PAGE,
   HOME_PAGE,
+  LIVE_PAGE,
+  LIVE_RADIO_PAGE,
+  LIVE_TV_PAGE,
   MEDIA_ARTICLE_PAGE,
+  MEDIA_ASSET_PAGE,
+  MOST_READ_PAGE,
+  MY_NEWS_PAGE,
+  PHOTO_GALLERY_PAGE,
+  STATIC_PAGE,
+  STORY_PAGE,
   TOPIC_PAGE,
+  TV_PAGE,
+  UGC_PAGE,
+  UNKNOWN_PAGE,
 } from '#app/routes/utils/pageTypes';
 
 export type ExperimentConfig = {
@@ -28,6 +43,32 @@ export type ExperimentConfig = {
  * an entry when its experiment ends.
  */
 export const EXPERIMENTS = {
+  newswb_ws_brasil_my_bbc_label: {
+    variations: ['control', 'my_bbc_label'],
+    type: 'server',
+    services: ['portuguese'],
+    pageTypes: [
+      HOME_PAGE,
+      ARTICLE_PAGE,
+      MEDIA_ARTICLE_PAGE,
+      TOPIC_PAGE,
+      MY_NEWS_PAGE,
+      LIVE_PAGE,
+      MOST_READ_PAGE,
+      AUDIO_PAGE,
+      TV_PAGE,
+      LIVE_RADIO_PAGE,
+      LIVE_TV_PAGE,
+      STATIC_PAGE,
+      DOWNLOADS_PAGE,
+      UGC_PAGE,
+      UNKNOWN_PAGE,
+      MEDIA_ASSET_PAGE,
+      STORY_PAGE,
+      PHOTO_GALLERY_PAGE,
+      CORRESPONDENT_STORY_PAGE,
+    ],
+  },
   newswb_ws_contextual_live_promo: {
     variations: ['control', 'on'],
     type: 'server',

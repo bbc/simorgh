@@ -45,6 +45,7 @@ const getComponentViewTracker = (
     optimizelyComponentName,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     groupTracker,
     itemTracker,
     viewThreshold,
@@ -107,6 +108,9 @@ const getComponentViewTracker = (
                 experimentName,
                 experimentVariant,
               }),
+            ...(additionalExperimentAttributions && {
+              additionalExperimentAttributions,
+            }),
           },
           trackingFlags: {
             trackingIsEnabled,
@@ -190,6 +194,7 @@ const getComponentViewTracker = (
     optimizely,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     detailedPlacement,
     itemTracker,
     groupTracker,

@@ -39,6 +39,7 @@ const useCustomEventTracker = ({
     isPersonalisationOn,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
   } = extractATITrackingProps({
     eventType: VIEW_EVENT,
   });
@@ -96,6 +97,9 @@ const useCustomEventTracker = ({
             statsDestination,
             experimentName,
             experimentVariant,
+            ...(additionalExperimentAttributions && {
+              additionalExperimentAttributions,
+            }),
             isSignedIn,
             hashedId,
             isPersonalisationOn,
@@ -119,6 +123,7 @@ const useCustomEventTracker = ({
       statsDestination,
       experimentName,
       experimentVariant,
+      additionalExperimentAttributions,
       isSignedIn,
       hashedId,
       isPersonalisationOn,

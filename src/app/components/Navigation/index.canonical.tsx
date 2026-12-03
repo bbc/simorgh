@@ -34,6 +34,7 @@ import {
   StickyNavigationVariant,
 } from './config';
 import useStickyNavigation from './useStickyNavigation';
+import { MyBBCMastheadRow } from './MyBBCLabelExperiment';
 import styles from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
@@ -71,6 +72,7 @@ type CanonicalNavigationContainerProps = {
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
   stickyNavExperimentVariant: StickyNavigationVariant | null;
+  isMyBBCLabelEligible?: boolean;
   blocks?: TopStoryItem[];
 };
 
@@ -84,6 +86,7 @@ const CanonicalNavigationContainer = ({
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
   stickyNavExperimentVariant,
+  isMyBBCLabelEligible = false,
   blocks,
 }: CanonicalNavigationContainerProps) => {
   const { isLite } = use(RequestContext);
@@ -243,7 +246,10 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper}>
+          <MyBBCMastheadRow
+            css={styles.navRowWrapper}
+            isEligible={isMyBBCLabelEligible}
+          >
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -268,7 +274,7 @@ const CanonicalNavigationContainer = ({
                 {dropdownListItems}
               </CanonicalDropdown>
             </div>
-          </div>
+          </MyBBCMastheadRow>
           <div css={styles.lowerNavWrapper}>
             <ScrollableNavigation
               ref={secondaryScrollRef}
@@ -301,6 +307,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
+      isMyBBCLabelEligible,
     ],
   );
 

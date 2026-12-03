@@ -46,6 +46,7 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         alwaysInView = false,
         experimentName,
         experimentVariant,
+        additionalExperimentAttributions,
         optimizelyComponentName,
         viewThreshold,
         isSignedIn,
@@ -84,6 +85,9 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
               experimentName,
               experimentVariant,
             }),
+          ...(additionalExperimentAttributions && {
+            additionalExperimentAttributions,
+          }),
         },
         trackingFlags: {
           trackingIsEnabled,

@@ -164,12 +164,14 @@ This means you don't need to:
 
 ### Nested experiments
 
-Experiments often end up nested by accident, when one team tests a component and another tests something inside it. Trackers are attributed to the nearest `<Experiment>` the user is bucketed in:
+Experiments often end up nested, when one team tests a component and another tests something inside it. Trackers are attributed to the nearest `<Experiment>` the user is bucketed in:
 
-- In the inner experiment: tagged with the inner one only.
+- In both: tagged with the inner experiment, and the outer one is sent too as an additional attribution.
 - Only in the outer experiment: tagged with the outer one, as if the inner one weren't there.
 
-Reverb and Resonance carry a single experiment, so users in both never have the outer experiment in those tags. Optimizely isn't affected: an event counts for every experiment the user is in that uses it as a metric.
+Reverb gets every experiment in one event. Resonance only carries one, so it gets the inner experiment. Optimizely isn't affected: an event counts for every experiment the user is in that uses it as a metric.
+
+To tag one part of a component with a second experiment, wrap only that part, and call its tracking hooks in a component rendered inside the inner `<Experiment>`. Trackers read the experiment where their hook is called, not where their element ends up. The Brasil My BBC label experiment does this for the My News link inside the navigation (`Navigation/MyBBCLabelExperiment.tsx`).
 
 Control counts as a variation, so two experiments on the same service usually include the same users. If they change the same component, put them in a mutually exclusive group in Optimizely. Each user then gets at most one of them, which keeps both the tracking and the results clean.
 

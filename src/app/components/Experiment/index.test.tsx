@@ -83,7 +83,7 @@ describe('Experiment', () => {
         (name: string) => variations[name] ?? null,
       );
 
-    it('provides the inner experiment when the user is in both', () => {
+    it('provides the inner experiment, then the outer one, when the user is in both', () => {
       bucket({
         [SERVER_EXPERIMENT]: 'variant',
         [OTHER_SERVER_EXPERIMENT]: 'registration_banner',
@@ -95,6 +95,28 @@ describe('Experiment', () => {
       ).toEqual({
         experimentName: OTHER_SERVER_EXPERIMENT,
         experimentVariant: 'registration_banner',
+        additionalExperimentAttributions: [
+          { experimentName: SERVER_EXPERIMENT, experimentVariant: 'variant' },
+        ],
+      });
+    });
+
+    it('does not repeat an experiment nested inside itself', () => {
+      bucket({ [SERVER_EXPERIMENT]: 'variant' });
+
+      render(
+        <Experiment name={SERVER_EXPERIMENT}>
+          <Experiment name={SERVER_EXPERIMENT}>
+            <ContextReader />
+          </Experiment>
+        </Experiment>,
+      );
+
+      expect(
+        JSON.parse(screen.getByTestId('context').textContent as string),
+      ).toEqual({
+        experimentName: SERVER_EXPERIMENT,
+        experimentVariant: 'variant',
       });
     });
 

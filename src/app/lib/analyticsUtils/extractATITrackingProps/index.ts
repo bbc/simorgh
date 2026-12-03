@@ -36,7 +36,11 @@ export default ({
   } = eventTrackingData || {};
 
   // Experiment attribution only ever comes from the nearest <Experiment>.
-  const { experimentName, experimentVariant } = experimentContext ?? {};
+  const {
+    experimentName,
+    experimentVariant,
+    additionalExperimentAttributions,
+  } = experimentContext ?? {};
 
   const {
     pageIdentifier,
@@ -69,6 +73,9 @@ export default ({
     optimizelyComponentName,
     experimentName,
     experimentVariant,
+    ...(additionalExperimentAttributions && {
+      additionalExperimentAttributions,
+    }),
     itemTracker,
     groupTracker,
     viewThreshold,
