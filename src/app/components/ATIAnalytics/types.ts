@@ -185,6 +185,10 @@ export interface ATIEventTrackingProps {
   detailedPlacement?: string;
   experimentName?: string;
   experimentVariant?: string | null;
+  additionalExperimentAttributions?: {
+    experimentName: string;
+    experimentVariant: string | null;
+  }[];
   ampExperimentName?: string;
   preventNavigation?: boolean;
   itemTracker?: ItemTracker;
