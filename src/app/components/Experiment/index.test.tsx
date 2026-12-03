@@ -41,22 +41,22 @@ describe('Experiment', () => {
   });
 
   it('decides a server-side experiment with the type from the registry', () => {
-    (useServerSide as jest.Mock).mockReturnValue('variant');
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
     expect(useServerSide).toHaveBeenCalledWith(SERVER_EXPERIMENT, true);
   });
 
   it('renders children with the variation and provides it to descendants', () => {
-    (useServerSide as jest.Mock).mockReturnValue('variant');
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
-    expect(screen.getByTestId('variation')).toHaveTextContent('variant');
+    expect(screen.getByTestId('variation')).toHaveTextContent('variant_1');
     expect(
       JSON.parse(screen.getByTestId('context').textContent as string),
     ).toEqual({
       experimentName: SERVER_EXPERIMENT,
-      experimentVariant: 'variant',
+      experimentVariant: 'variant_1',
     });
   });
 
@@ -112,7 +112,7 @@ describe('Experiment', () => {
   });
 
   it('renders plain children and provides the experiment to them', () => {
-    (useServerSide as jest.Mock).mockReturnValue('variant');
+    (useServerSide as jest.Mock).mockReturnValue('variant_1');
 
     render(
       <Experiment name={SERVER_EXPERIMENT}>
@@ -124,7 +124,7 @@ describe('Experiment', () => {
       JSON.parse(screen.getByTestId('context').textContent as string),
     ).toEqual({
       experimentName: SERVER_EXPERIMENT,
-      experimentVariant: 'variant',
+      experimentVariant: 'variant_1',
     });
   });
 
@@ -205,7 +205,7 @@ describe('Experiment', () => {
     beforeEach(() => {
       mountSpy.mockClear();
       // A fresh client per test, so decisions aren't shared between tests.
-      decide = jest.fn(() => ({ variationKey: 'variant' }));
+      decide = jest.fn(() => ({ variationKey: 'variant_1' }));
       optimizely = {
         onReady: jest.fn(() => Promise.resolve({ success: true })),
         decide,
@@ -225,7 +225,7 @@ describe('Experiment', () => {
       await waitFor(() =>
         screen
           .getAllByTestId('variation')
-          .forEach(element => expect(element).toHaveTextContent('variant')),
+          .forEach(element => expect(element).toHaveTextContent('variant_1')),
       );
       expect(decide).toHaveBeenCalledTimes(1);
       expect(useServerSide).not.toHaveBeenCalledWith(expect.anything(), true);
@@ -248,7 +248,7 @@ describe('Experiment', () => {
       rerender(renderDeferred(true));
 
       await waitFor(() =>
-        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant_1'),
       );
       expect(decide).toHaveBeenCalledTimes(1);
       expect(decide).toHaveBeenCalledWith(CLIENT_EXPERIMENT);
@@ -256,7 +256,7 @@ describe('Experiment', () => {
         JSON.parse(screen.getByTestId('context').textContent as string),
       ).toEqual({
         experimentName: CLIENT_EXPERIMENT,
-        experimentVariant: 'variant',
+        experimentVariant: 'variant_1',
       });
       expect(mountSpy).toHaveBeenCalledTimes(1);
     });
@@ -277,7 +277,7 @@ describe('Experiment', () => {
       await waitFor(() =>
         screen
           .getAllByTestId('variation')
-          .forEach(element => expect(element).toHaveTextContent('variant')),
+          .forEach(element => expect(element).toHaveTextContent('variant_1')),
       );
       expect(decide).toHaveBeenCalledTimes(1);
     });
@@ -285,7 +285,7 @@ describe('Experiment', () => {
     it('does not decide again when activate is toggled off and on', async () => {
       const { rerender } = render(renderDeferred(true));
       await waitFor(() =>
-        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant_1'),
       );
 
       rerender(renderDeferred(false));
@@ -293,7 +293,7 @@ describe('Experiment', () => {
 
       rerender(renderDeferred(true));
       await waitFor(() =>
-        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant_1'),
       );
 
       expect(decide).toHaveBeenCalledTimes(1);
@@ -312,7 +312,7 @@ describe('Experiment', () => {
       rerender(renderDeferred(true));
 
       await waitFor(() =>
-        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant_1'),
       );
       expect(decide).toHaveBeenCalledTimes(1);
     });
