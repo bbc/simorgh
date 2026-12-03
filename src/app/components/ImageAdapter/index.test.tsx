@@ -50,8 +50,8 @@ describe('ImageAdapter', () => {
     expect(webpCandidates.length).toBeGreaterThan(0);
     expect(webpCandidates.length).toBe(fallbackCandidates.length);
     [
-      [webpCandidates, WEBP_CANDIDATE_PATTERN],
-      [fallbackCandidates, FALLBACK_CANDIDATE_PATTERN],
+      [webpCandidates, WEBP_CANDIDATE_PATTERN] as const,
+      [fallbackCandidates, FALLBACK_CANDIDATE_PATTERN] as const,
     ].forEach(([candidates, pattern]) => {
       candidates.forEach(candidate => expect(candidate).toMatch(pattern));
     });
