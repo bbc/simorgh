@@ -17,7 +17,6 @@ const PromoTimestamp = ({
   const isPublishedThisYear = isTimestampInCurrentYear({
     timestamp: children,
     timezone,
-    locale,
   });
 
   if (isPublishedThisYear === undefined) return null;
