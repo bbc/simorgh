@@ -18,7 +18,13 @@ const SignInRequiredScreen = () => {
 
   return (
     <section className={styles.signInRequired}>
-      <Heading level={1} id="content" tabIndex={-1} size="trafalgar">
+      <Heading
+        level={1}
+        id="content"
+        tabIndex={-1}
+        size="trafalgar"
+        className={styles.heading}
+      >
         {signInRequiredHeading}
       </Heading>
       <Paragraph className={styles.description}>

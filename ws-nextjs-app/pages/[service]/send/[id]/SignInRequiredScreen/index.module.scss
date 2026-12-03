@@ -6,6 +6,10 @@
   }
 }
 
+.heading:focus {
+  outline: none;
+}
+
 p.description {
   margin-block-start: theme.$spacings-full;
 }
@@ -19,4 +23,8 @@ p.description {
   padding-block-start: theme.$spacings-triple;
   border-block-start: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-4;
   flex-wrap: wrap;
+
+  &:empty {
+    display: none;
+  }
 }
