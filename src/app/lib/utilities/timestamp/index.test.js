@@ -51,14 +51,12 @@ describe('Timestamp utility functions', () => {
         isTimestampInCurrentYear({
           timestamp: publicationTime,
           timezone: 'Asia/Tokyo',
-          locale,
         }),
       ).toBe(true);
       expect(
         isTimestampInCurrentYear({
           timestamp: publicationTime,
           timezone: 'GMT',
-          locale,
         }),
       ).toBe(false);
     });
@@ -70,7 +68,6 @@ describe('Timestamp utility functions', () => {
         isTimestampInCurrentYear({
           timestamp: new Date('2026-03-19T12:00:00Z').getTime(),
           timezone: 'GMT',
-          locale,
         }),
       ).toBe(true);
     });
@@ -80,16 +77,39 @@ describe('Timestamp utility functions', () => {
         isTimestampInCurrentYear({
           timestamp: '2026-01-01T00:00:00Z',
           timezone: 'GMT',
-          locale,
         }),
       ).toBe(true);
       expect(
         isTimestampInCurrentYear({
           timestamp: 'invalid',
           timezone: 'GMT',
-          locale,
         }),
       ).toBeUndefined();
+    });
+
+    it('returns false when the timezone is missing', () => {
+      expect(
+        isTimestampInCurrentYear({ timestamp: '2026-01-01T00:00:00Z' }),
+      ).toBe(false);
+    });
+
+    it('returns false when Temporal is unavailable', () => {
+      const originalTemporal = globalThis.Temporal;
+
+      try {
+        delete globalThis.Temporal;
+        expect(
+          isTimestampInCurrentYear({
+            timestamp: '2026-01-01T00:00:00Z',
+            timezone: 'GMT',
+          }),
+        ).toBe(false);
+        expect(
+          isTimestampInCurrentYear({ timestamp: 'invalid', timezone: 'GMT' }),
+        ).toBeUndefined();
+      } finally {
+        globalThis.Temporal = originalTemporal;
+      }
     });
   });
 
