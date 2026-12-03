@@ -9,10 +9,11 @@ import useClientSide from '.';
 describe('useOptimizelyVariation - useClientSide', () => {
   let optimizely: ReactSDKClient;
   let decide: jest.Mock;
+  let timeout: number | undefined;
 
   const wrapper = ({ children }: PropsWithChildren) => (
     <OptimizelyContextProvider
-      value={{ optimizely, isServerSide: false, timeout: undefined }}
+      value={{ optimizely, isServerSide: false, timeout }}
     >
       {children}
     </OptimizelyContextProvider>
@@ -21,6 +22,7 @@ describe('useOptimizelyVariation - useClientSide', () => {
   beforeEach(() => {
     // A fresh client per test, so decisions aren't shared between tests.
     decide = jest.fn(() => ({ variationKey: 'control' }));
+    timeout = undefined;
     optimizely = {
       onReady: jest.fn(() => Promise.resolve({ success: true })),
       decide,
@@ -34,6 +36,17 @@ describe('useOptimizelyVariation - useClientSide', () => {
 
     await waitFor(() => expect(result.current).toBe('control'));
     expect(decide).toHaveBeenCalledWith('my_experiment');
+  });
+
+  it("waits no longer than the provider's timeout", async () => {
+    timeout = 1000;
+
+    const { result } = renderHook(() => useClientSide('my_experiment', true), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current).toBe('control'));
+    expect(optimizely.onReady).toHaveBeenCalledWith({ timeout: 1000 });
   });
 
   it('does not decide while disabled', async () => {
