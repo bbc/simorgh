@@ -1,0 +1,62 @@
+# Weather
+
+A lightweight World Service forecast spike using SCSS Modules and small SVG
+weather icons, with no background photography or location search.
+
+## Routes
+
+- `/{service}/weather/forecast/` uses `weather.defaultLocation` in that service's
+  configuration. Only services with a weather configuration are supported.
+- `/{service}/weather/forecast/{locationId}` is a shareable location forecast,
+  rendered on the server. An explicit URL always takes precedence over a saved
+  preference.
+- The spike's old `/{service}/weather` route redirects to the forecast route.
+
+The browser restores a saved preference on the generic route. "Use my location"
+asks for permission, resolves coordinates to a BBC location ID, and adds a
+shareable URL to browser history using Next.js shallow routing. Back and Forward
+select the corresponding forecast without a full reload. Restoring a saved
+preference replaces the current history entry instead.
+
+Only the location ID is saved in `bbc-weather-user-location`; precise coordinates
+are sent to the locator solely for lookup and are never persisted. Preferences
+from the old spike are rewritten to remove coordinates. Unavailable storage does
+not prevent viewing a forecast. Superseded forecast requests are cancelled and
+ignored, so they cannot overwrite a more recent location.
+
+## Configuration and local development
+
+Each `envConfig/*.env` file declares the public
+`SIMORGH_WEATHER_LOCATOR_URL` and `SIMORGH_WEATHER_LOCATOR_API_KEY`. These are
+exposed through `getEnvConfig`, not embedded in the component.
+
+Local/test/preview use the test locator; live uses the production locator.
+**The live key is currently the test key as a temporary placeholder and must be
+replaced with a production-authorised key before live geolocation will work.**
+Default and explicit-location forecasts do not require the locator key.
+
+Use `yarn --cwd ws-nextjs-app dev-https` and visit
+`https://www.localhost.bbc.com:7081/mundo/weather/forecast/` for local geolocation.
+The HTTPS setup also points static assets at this host. The locator allows BBC
+origins, not plain `localhost`, via CORS. Geolocation requires a secure context
+and browser permission; permission denial, lookup failures and forecast failures
+show explicit errors. Trust the local development certificate before requesting
+geolocation.
+
+Local standalone builds also copy images and fonts into their public directory;
+non-local builds continue to use CDN-hosted static assets.
+
+## Component API
+
+`locationId` is required. Optional props are `datetimeLocale`, `className`,
+`initialWeatherData`, `useSavedLocation`, and
+`onLocationChange(locationId, replace)`. The page owns history changes; the
+component owns fetching, cancellation, expansion and location preferences.
+The server provides initial forecast data, avoiding a duplicate hydration fetch.
+
+## Remaining spike limitations
+
+The forecast broker currently supplies English condition descriptions and the
+interaction/error copy is English. Service titles and dates are localised.
+Editorially approved translations, additional service defaults, production
+locator provisioning and sitemap generation remain separate launch work.
