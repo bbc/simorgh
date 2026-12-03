@@ -1,5 +1,3 @@
-import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
-import { isTimestampInCurrentYear } from '#lib/utilities/timestamp';
 import Timestamp from '#app/components/TimestampContainer';
 
 interface LastUpdatedProps {
@@ -16,31 +14,19 @@ const LastUpdated = ({
   timestamp,
   timezone,
   datetimeMonthDayFormat,
-}: LastUpdatedProps) => {
-  const isPublishedThisYear = isTimestampInCurrentYear({
-    timestamp,
-    timezone,
-  });
-
-  if (isPublishedThisYear === undefined) return null;
-
-  return (
-    <Timestamp
-      timestamp={timestamp}
-      dateTimeFormat="YYYY-MM-DD"
-      prefix={prefix}
-      format={
-        isPublishedThisYear
-          ? datetimeMonthDayFormat || getDayAndMonthFormat(locale)
-          : 'LL'
-      }
-      locale={locale}
-      timezone={timezone}
-      isPublishedThisYear={isPublishedThisYear}
-      padding={false}
-      altCalendar={null}
-    />
-  );
-};
+}: LastUpdatedProps) => (
+  <Timestamp
+    timestamp={timestamp}
+    dateTimeFormat="YYYY-MM-DD"
+    prefix={prefix}
+    format="LL"
+    monthDayFormat={datetimeMonthDayFormat}
+    omitCurrentYear
+    locale={locale}
+    timezone={timezone}
+    padding={false}
+    altCalendar={null}
+  />
+);
 
 export default LastUpdated;

@@ -11,10 +11,12 @@ absolute dates and enabled padding. Prefix, alternative-calendar date, main date
 and suffix are separated by spaces. Alternative calendars are omitted for
 relative dates.
 
-`altCalendar.formatDate` is called as `formatDate(localisedMoment(...), { omitYear })`.
-`omitYear` mirrors `isPublishedThisYear`, so an `altCalendar` implementation can
-choose to omit its own year segment to stay consistent with a `format` that
-also omits the year during the current year.
+When `omitCurrentYear` is enabled, dates in the current Gregorian year use
+`monthDayFormat`, or a locale-derived day and month format if none is supplied.
+Other dates retain `format`. The year comparison uses the supplied timezone;
+if the timezone or Temporal is unavailable, the full date is retained.
+`altCalendar.formatDate` receives the same decision as its `omitYear` option.
+Relative dates are unchanged.
 
 `className` is forwarded to the `time` element. Semantic markup, accessible text
 and hydration-warning suppression are shared across canonical, AMP and Lite.

@@ -161,22 +161,51 @@ describe('Timestamp', () => {
         expect(time.textContent).toEqual('۱۱ ماه پیش');
       });
 
-      it('should omit the year from the alternative calendar when isPublishedThisYear is true', () => {
-        render(
-          <Timestamp
-            timestamp={defaultTimestamp}
-            dateTimeFormat="YYYY-MM-DD"
-            format="D MMMM"
-            isRelative={false}
-            isPublishedThisYear
-            locale="fa"
-            altCalendar={mockCalendar}
-          />,
-          { service: 'persian' },
-        );
+      describe('omitting the current year', () => {
+        beforeEach(() => {
+          jest.useFakeTimers();
+          jest.setSystemTime(new Date('2018-11-12T12:00:00Z'));
+        });
 
-        const time = screen.getByRole('time');
-        expect(time.textContent).toEqual('27 مهر - ۱۹ اکتبر');
+        afterEach(() => {
+          jest.useRealTimers();
+        });
+
+        it.each([
+          {
+            timestamp: '2018-10-19T17:10:06.000Z',
+            omitCurrentYear: true,
+            expected: '27 مهر - ۱۹ اکتبر',
+          },
+          {
+            timestamp: '2017-10-19T17:10:06.000Z',
+            omitCurrentYear: true,
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۷',
+          },
+          {
+            timestamp: '2018-10-19T17:10:06.000Z',
+            omitCurrentYear: false,
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
+          },
+        ])(
+          'keeps both calendars consistent for $timestamp (opt-in: $omitCurrentYear)',
+          ({ timestamp, omitCurrentYear, expected }) => {
+            render(
+              <Timestamp
+                timestamp={timestamp}
+                dateTimeFormat="YYYY-MM-DD"
+                format="LL"
+                omitCurrentYear={omitCurrentYear}
+                timezone="GMT"
+                locale="fa"
+                altCalendar={mockCalendar}
+              />,
+              { service: 'persian' },
+            );
+
+            expect(screen.getByRole('time')).toHaveTextContent(expected);
+          },
+        );
       });
     });
 
