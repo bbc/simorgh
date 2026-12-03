@@ -171,7 +171,10 @@ Experiments often end up nested by accident, when one team tests a component and
 
 Reverb and Resonance carry a single experiment, so users in both never have the outer experiment in those tags. Optimizely isn't affected: an event counts for every experiment the user is in that uses it as a metric.
 
-Control counts as a variation, so two experiments on the same service usually include the same users. If they change the same component, put them in a mutually exclusive group in Optimizely. Each user then gets at most one of them, which keeps both the tracking and the results clean.
+Control counts as a variation, so two experiments on the same service usually include the same users. To keep both the tracking and the results clean:
+
+1. **Make overlapping experiments mutually exclusive.** If two experiments on the same service change the same part of the page, put them in a mutually exclusive group in Optimizely. Each user is then in at most one of them, so the nearest `<Experiment>` is always the right one to tag, and neither experiment's results include the other's change.
+2. **Keep `<Experiment>` as tight as the change it tests.** Wrap only the components the experiment changes or measures. A wide wrapper, such as one around the whole navigation, makes any later experiment inside it nested by default.
 
 ### Before
 
