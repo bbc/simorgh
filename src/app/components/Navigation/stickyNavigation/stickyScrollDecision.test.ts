@@ -1,5 +1,4 @@
 import {
-  STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from '../config';
@@ -27,6 +26,10 @@ const quietCauses: ScrollFrameCauses = {
   isDeliberateScroll: false,
 };
 
+// Navigation slot positions used to test reconnection behaviour.
+const SLOT_ABOVE_VIEWPORT = -400;
+const SLOT_AT_VIEWPORT_TOP = 0;
+
 const hidden: BarState = INITIAL_BAR_STATE;
 const pinnedHidden: BarState = { ...hidden, isPinned: true };
 const visible: BarState = { ...pinnedHidden, isVisible: true };
@@ -39,6 +42,7 @@ const frameOf = (overrides: Partial<ScrollFrame> = {}): ScrollFrame => {
     previousScrollY,
     hasScrolled: scrollY !== previousScrollY,
     anchorTop: -10,
+    navSlotTop: SLOT_ABOVE_VIEWPORT,
     causes: quietCauses,
     isFocusInNav: false,
     isMenuOpen: false,
@@ -79,35 +83,87 @@ describe('decideScrollFrame', () => {
     });
   });
 
-  describe('leaving the pinned position', () => {
-    it('stays pinned until the article start passes the exit buffer', () => {
-      const atBuffer = frameOf({
-        ...scrollingUp,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX,
-      });
-      const pastBuffer = frameOf({
-        ...scrollingUp,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
-        causes: { ...quietCauses, isDeliberateScroll: true },
+  // The navigation slot retains the canonical navigation's position in the
+  // document flow, allowing the sticky navigation to unpin when it reaches
+  // the top of the viewport.
+  describe('reconnecting with the canonical navigation', () => {
+    const deliberate = { ...quietCauses, isDeliberateScroll: true };
+
+    describe.each([
+      ['visible', visible],
+      ['hidden', pinnedHidden],
+    ])('a pinned bar that is %s', (_, previous) => {
+      it.each([-1, -200])(
+        'stays pinned while the slot is above the viewport (top %ipx)',
+        navSlotTop => {
+          const { bar } = applied(frameOf({ navSlotTop }), previous);
+
+          expect(bar.isPinned).toBe(true);
+        },
+      );
+
+      it.each([0, 120])(
+        'unpins once the slot reaches the top of the viewport (top %ipx)',
+        navSlotTop => {
+          const { bar } = applied(frameOf({ navSlotTop }), previous);
+
+          expect(bar.isPinned).toBe(false);
+        },
+      );
+
+      it('unpins based on the navigation slot rather than the article start', () => {
+        const slotAbove = frameOf({ navSlotTop: -50, anchorTop: 5000 });
+        const slotReached = frameOf({ navSlotTop: 0, anchorTop: -5000 });
+
+        expect(applied(slotAbove, previous).bar.isPinned).toBe(true);
+        expect(applied(slotReached, previous).bar.isPinned).toBe(false);
       });
 
-      expect(applied(atBuffer, visible).bar.isPinned).toBe(true);
-      expect(applied(pastBuffer, visible).bar.isPinned).toBe(false);
+      it('unpins when the top of the page is reached', () => {
+        const frame = frameOf({
+          scrollY: 0,
+          previousScrollY: 0,
+          navSlotTop: -50,
+        });
+
+        expect(applied(frame, previous).bar.isPinned).toBe(false);
+      });
     });
 
-    it('unpins at the page top even within the exit buffer', () => {
-      const frame = frameOf({
-        scrollY: 0,
-        previousScrollY: 0,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX - 100,
+    describe('when the slot is reached by scrolling', () => {
+      const scrolledIntoSlot = {
+        previousScrollY: 450,
+        scrollY: 400,
+        navSlotTop: 0,
+        isOnScreen: true,
+      };
+
+      it('defers unpinning when scrolling may have been caused by focus', () => {
+        const decision = decideScrollFrame(frameOf(scrolledIntoSlot), visible);
+
+        expect(decision).toMatchObject({
+          kind: 'deferUnpin',
+          bar: { isPinned: true, isVisible: true },
+        });
       });
 
-      expect(applied(frame, visible).bar.isPinned).toBe(false);
+      it('closes the menu and resets the secondary scroll position on deliberate unpinning', () => {
+        const decision = applied(
+          frameOf({ ...scrolledIntoSlot, causes: deliberate }),
+          visible,
+        );
+
+        expect(decision).toMatchObject({
+          bar: { isPinned: false, isVisible: false },
+          closeMenu: true,
+          resetSecondaryScroll: true,
+        });
+      });
     });
   });
 
   describe('hiding the bar while scrolling down', () => {
-    it('records the start of a downward scroll only while visible', () => {
+    it('tracks downward scrolling only when the bar is visible', () => {
       expect(
         applied(frameOf(scrollingDown), visible).bar.downwardScrollStartY,
       ).toBe(1000);
@@ -116,7 +172,7 @@ describe('decideScrollFrame', () => {
       ).toBeNull();
     });
 
-    it('keeps the bar until a downward scroll passes the hide distance', () => {
+    it('keeps the bar visible until downward scrolling reaches the hide distance', () => {
       const started = { ...visible, downwardScrollStartY: 1000 };
       const before = frameOf({
         previousScrollY: 1000,
@@ -135,7 +191,7 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    it('reveals a pinned bar and resets the downward scroll when scrolling up', () => {
+    it('reveals the hidden bar and resets downward scroll tracking', () => {
       const started = { ...pinnedHidden, downwardScrollStartY: 1000 };
 
       // The upward start is kept once the bar is revealed.
@@ -180,7 +236,7 @@ describe('decideScrollFrame', () => {
       expect(bar).toMatchObject({ isPinned: true, isVisible: true });
     });
 
-    it('accumulates small upward movements across successive frames', () => {
+    it('accumulates upward scroll distance across multiple frames', () => {
       const thirdOfShow = show / 3;
       const first = applied(frameOf(movedUp(thirdOfShow)), previous).bar;
       const second = applied(
@@ -200,7 +256,7 @@ describe('decideScrollFrame', () => {
       expect(third).toMatchObject({ isPinned: true, isVisible: true });
     });
 
-    it('starts measuring again when the reader scrolls down in between', () => {
+    it('resets upward scroll tracking when the scroll direction changes', () => {
       const turnedY = 1000 - (show - 1);
       const first = applied(frameOf(movedUp(show - 1)), previous).bar;
       const afterDown = applied(frameOf(movedDown(1, turnedY)), first).bar;
@@ -217,7 +273,7 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    it('does not start measuring for focus-induced scrolling', () => {
+    it('does not track upward scrolling caused by focus', () => {
       const latched = { ...quietCauses, isFocusNavigationLatched: true };
       const { bar } = applied(
         frameOf({ ...movedUp(show * 2), causes: latched }),
@@ -233,7 +289,7 @@ describe('decideScrollFrame', () => {
   });
 
   describe('scroll movement while the bar is visible', () => {
-    it('does not start measuring upward movement', () => {
+    it('does not track upward scrolling while visible', () => {
       const { bar } = applied(frameOf(scrollingUp), visible);
 
       expect(bar).toMatchObject({
@@ -285,10 +341,10 @@ describe('decideScrollFrame', () => {
       expect(down.bar.downwardScrollStartY).toBeNull();
     });
 
-    it('holds an on-screen bar past the exit point while latched with focus inside', () => {
+    it('keeps the bar pinned during reconnection when focus navigation is latched and focus is inside the bar', () => {
       const frame = frameOf({
         ...scrollingUp,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        navSlotTop: SLOT_AT_VIEWPORT_TOP,
         causes: latched,
         isFocusInNav: true,
         isOnScreen: true,
@@ -307,7 +363,7 @@ describe('decideScrollFrame', () => {
       const frame = frameOf({
         scrollY: 1000,
         previousScrollY: 1000,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        navSlotTop: SLOT_AT_VIEWPORT_TOP,
         causes: latched,
         ...overrides,
       });
@@ -315,9 +371,9 @@ describe('decideScrollFrame', () => {
       expect(applied(frame, visible).bar.isPinned).toBe(false);
     });
 
-    it('keeps a pinned bar pinned (not necessarily visible) while focus settles', () => {
+    it('prevents unpinning while focus settles', () => {
       const frame = frameOf({
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        navSlotTop: SLOT_AT_VIEWPORT_TOP,
         causes: { ...quietCauses, isFocusSettling: true },
       });
 
@@ -327,10 +383,10 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    it('keeps an on-screen bar visible while focus settles, whatever the scroll', () => {
+    it('keeps the bar visible during focus settling regardless of scroll direction', () => {
       const frame = frameOf({
         ...scrollingDown,
-        anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        navSlotTop: SLOT_AT_VIEWPORT_TOP,
         causes: { ...quietCauses, isFocusSettling: true },
         isOnScreen: true,
       });
@@ -344,25 +400,25 @@ describe('decideScrollFrame', () => {
 
     // The scroll handler has just decided to hide the bar, but its phase
     // hasn't moved on yet, so it is still `onScreen` when focus arrives.
-    describe('rescuing a bar that was just told to hide', () => {
+    describe('restoring visibility when focus enters a hiding bar', () => {
       const settling = { ...quietCauses, isFocusSettling: true };
       const frame = (isOnScreen: boolean) =>
         frameOf({
           scrollY: 0,
           previousScrollY: 0,
-          anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+          navSlotTop: SLOT_AT_VIEWPORT_TOP,
           causes: settling,
           isOnScreen,
         });
 
-      it('pins and shows it again while it is still on screen', () => {
+      it('restores the pinned and visible state if the bar is still on screen', () => {
         expect(applied(frame(true), hidden).bar).toMatchObject({
           isPinned: true,
           isVisible: true,
         });
       });
 
-      it('leaves it alone once it is off screen', () => {
+      it('keeps the bar hidden and unpinned once it is off screen', () => {
         expect(applied(frame(false), hidden).bar).toMatchObject({
           isPinned: false,
           isVisible: false,
@@ -371,11 +427,11 @@ describe('decideScrollFrame', () => {
     });
   });
 
-  describe('deferring an unpin that nothing deliberate explains (Safari)', () => {
+  describe('deferring unpinning during potential focus-induced scrolling', () => {
     const scrolledToTop = {
       scrollY: 0,
       previousScrollY: 450,
-      anchorTop: STICKY_NAV_EXIT_BUFFER_PX + 1,
+      navSlotTop: SLOT_AT_VIEWPORT_TOP,
       isOnScreen: true,
     };
 
@@ -397,7 +453,7 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    it('clears a retained upward start when the deferred scroll is downward', () => {
+    it('resets upward scroll tracking when downward scrolling causes a deferred unpin', () => {
       const retained = { ...visible, upwardScrollStartY: 1000 };
       const decision = decideScrollFrame(
         frameOf({ ...scrolledToTop, ...scrollingDown }),
@@ -433,13 +489,16 @@ describe('decideScrollFrame', () => {
     });
   });
 
-  describe('actions the caller takes', () => {
-    const pastExit = STICKY_NAV_EXIT_BUFFER_PX + 1;
+  describe('menu and secondary scroll actions', () => {
     const deliberate = { ...quietCauses, isDeliberateScroll: true };
 
-    it('closes the menu and resets the row when a visible bar unpins', () => {
+    it('closes the menu and resets the secondary scroll position when a visible bar unpins', () => {
       const decision = applied(
-        frameOf({ ...scrollingUp, anchorTop: pastExit, causes: deliberate }),
+        frameOf({
+          ...scrollingUp,
+          navSlotTop: SLOT_AT_VIEWPORT_TOP,
+          causes: deliberate,
+        }),
         visible,
       );
 
@@ -449,7 +508,7 @@ describe('decideScrollFrame', () => {
       });
     });
 
-    it('closes the menu and resets the row when a pinned bar is scrolled away', () => {
+    it('closes the menu and resets the secondary scroll position when a pinned bar is scrolled away', () => {
       const started = { ...visible, downwardScrollStartY: 900 };
       const decision = applied(
         frameOf({
@@ -469,7 +528,11 @@ describe('decideScrollFrame', () => {
 
     it('closes the menu without resetting the row when a hidden pinned bar unpins', () => {
       const decision = applied(
-        frameOf({ ...scrollingUp, anchorTop: pastExit, causes: deliberate }),
+        frameOf({
+          ...scrollingUp,
+          navSlotTop: SLOT_AT_VIEWPORT_TOP,
+          causes: deliberate,
+        }),
         pinnedHidden,
       );
 
@@ -502,7 +565,7 @@ describe('decideScrollFrame', () => {
         frameOf({
           scrollY: 0,
           previousScrollY: 0,
-          anchorTop: pastExit,
+          navSlotTop: SLOT_AT_VIEWPORT_TOP,
           causes: { ...quietCauses, isFocusSettling: true },
           isOnScreen: true,
           isMenuOpen: true,
@@ -533,7 +596,7 @@ describe('decideScrollFrame', () => {
 });
 
 describe('scroll causes', () => {
-  it('latches and opens the settle window on a focus move, keeping the deliberate window', () => {
+  it('latches focus navigation and starts the settle window without clearing the deliberate scroll window', () => {
     const afterDeliberateInput = deliberateInput(NOW);
 
     expect(focusMoved(afterDeliberateInput, NOW + 10)).toEqual({
@@ -543,7 +606,7 @@ describe('scroll causes', () => {
     });
   });
 
-  it('releases the latch and the settle window on deliberate input', () => {
+  it('clears the focus latch and settle window on deliberate input', () => {
     expect(deliberateInput(NOW + 10)).toEqual({
       isFocusNavigationLatched: false,
       focusSettleUntil: 0,
@@ -551,14 +614,14 @@ describe('scroll causes', () => {
     });
   });
 
-  it('opens the settle window without latching', () => {
+  it('starts the focus settle window without latching focus navigation', () => {
     const causes = startFocusSettle(INITIAL_SCROLL_CAUSES, NOW);
 
     expect(causes.isFocusNavigationLatched).toBe(false);
     expect(isFocusSettling(causes, NOW)).toBe(true);
   });
 
-  it('stops settling when the window ends, but never unlatches on its own', () => {
+  it('retains the focus latch after the settle window expires', () => {
     const causes = focusMoved(INITIAL_SCROLL_CAUSES, NOW);
     const later = observeScrollFrame(
       causes,
@@ -593,7 +656,7 @@ describe('scroll causes', () => {
       expect(causes).toEqual(deliberate);
     });
 
-    it('does not revive a window that has already ended', () => {
+    it('does not renew an expired deliberate scroll window', () => {
       const { causes, frame } = observeScrollFrame(
         deliberate,
         NOW + DELIBERATE_SCROLL_WINDOW_MS,

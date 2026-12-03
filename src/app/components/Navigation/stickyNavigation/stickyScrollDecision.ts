@@ -1,5 +1,4 @@
 import {
-  STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from '../config';
@@ -118,7 +117,8 @@ export type ScrollFrame = {
   hasScrolled: boolean;
   /** Top of the sticky navigation anchor, or null if the page has none. */
   anchorTop: number | null;
-  navSlotTop: number | null;
+  /** Top of the slot where the standard navigation sits in the page flow. */
+  navSlotTop: number;
   causes: ScrollFrameCauses;
   isFocusInNav: boolean;
   isMenuOpen: boolean;
@@ -178,15 +178,13 @@ export const decideScrollFrame = (
     upwardScrollStartY = previousScrollY;
   }
 
-  // The bar appears at the start of the article but has to be scrolled well
-  // clear of it before it goes away, so it isn't lost from under the cursor.
+  // The bar appears once the reader scrolls up from past the article start.
   const isPastEntryPoint = anchorTop !== null && anchorTop <= 0;
-  const isPastExitPoint =
-    anchorTop !== null && anchorTop <= STICKY_NAV_EXIT_BUFFER_PX;
 
-  const hasReachedNavSlot = navSlotTop !== null && navSlotTop >= 0;
+  // The bar hands back to the standard navigation once its slot is back in view.
+  const hasReachedNavSlot = navSlotTop >= 0;
 
-  // The normal navigation must return at the page top, even within the buffer.
+  // The standard navigation must return at the page top.
   const isAtPageTop = scrollY <= 0;
 
   // A bar on screen isn't taken away from someone using it: while focus
@@ -208,10 +206,7 @@ export const decideScrollFrame = (
   let isPinned: boolean;
   if (isHeldForFocus) isPinned = true;
   else if (previous.isPinned)
-    isPinned =
-      causes.isFocusSettling ||
-      (!isAtPageTop &&
-        (navSlotTop !== null ? !hasReachedNavSlot : isPastExitPoint));
+    isPinned = causes.isFocusSettling || (!isAtPageTop && !hasReachedNavSlot);
   else isPinned = isPastEntryPoint && isScrollingUp && hasPassedShowDistance;
 
   // Safari can commit a scroll to the page top before reporting focus on the
