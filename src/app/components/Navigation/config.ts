@@ -22,8 +22,8 @@ export const STICKY_NAV_EXIT_BUFFER_PX = 500;
 
 // Minimum scroll distance (in pixels) before hiding or showing
 // the sticky navigation in response to a change in scroll direction.
-export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 200;
-export const STICKY_NAV_SHOW_SCROLL_DISTANCE_PX = 96;
+export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 300;
+export const STICKY_NAV_SHOW_SCROLL_DISTANCE_PX = 300;
 
 // How long the bar takes to slide in and out. Shared between the JavaScript
 // animation lifecycle and the CSS transition declared on `stickyContainer`,
