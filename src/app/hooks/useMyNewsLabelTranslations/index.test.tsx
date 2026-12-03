@@ -1,6 +1,9 @@
 import { PropsWithChildren } from 'react';
 import { renderHook } from '@testing-library/react';
+import { RequestContextProvider } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import type { Services } from '#app/models/types/global';
+import { HOME_PAGE } from '#app/routes/utils/pageTypes';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import useMyNewsLabelTranslations from '.';
@@ -38,14 +41,24 @@ const translations = {
   followTopicTooltip: tooltip,
 };
 
-const renderTranslations = (service: string) =>
+const renderTranslations = (
+  service: Services,
+  platform: { isAmp?: boolean; isApp?: boolean; isLite?: boolean } = {},
+) =>
   renderHook(() => useMyNewsLabelTranslations(), {
     wrapper: ({ children }: PropsWithChildren) => (
-      <ServiceContext.Provider
-        value={{ service, translations } as unknown as ServiceConfig}
+      <RequestContextProvider
+        pageType={HOME_PAGE}
+        pathname="/portuguese"
+        service={service}
+        {...platform}
       >
-        {children}
-      </ServiceContext.Provider>
+        <ServiceContext.Provider
+          value={{ service, translations } as unknown as ServiceConfig}
+        >
+          {children}
+        </ServiceContext.Provider>
+      </RequestContextProvider>
     ),
   });
 
@@ -90,6 +103,18 @@ describe('useMyNewsLabelTranslations', () => {
       expect.objectContaining({
         experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
       }),
+    );
+  });
+
+  it.each([
+    ['AMP', { isAmp: true }],
+    ['app', { isApp: true }],
+    ['Lite', { isLite: true }],
+  ])('disables the experiment for %s requests', (_, platform) => {
+    renderTranslations('portuguese', platform);
+
+    expect(mockUseOptimizelyVariation).toHaveBeenCalledWith(
+      expect.objectContaining({ experimentName: '' }),
     );
   });
 });
