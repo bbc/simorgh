@@ -6,7 +6,8 @@ weather icons, with no background photography or location search.
 ## Routes
 
 - `/{service}/weather/forecast/` uses `weather.defaultLocation` in that service's
-  configuration. Only services with a weather configuration are supported.
+  configuration. Every configured service has a default location and a localised
+  weather heading.
 - `/{service}/weather/forecast/{locationId}` is a shareable location forecast,
   rendered on the server. An explicit URL always takes precedence over a saved
   preference.
@@ -17,6 +18,14 @@ asks for permission, resolves coordinates to a BBC location ID, and adds a
 shareable URL to browser history using Next.js shallow routing. Back and Forward
 select the corresponding forecast without a full reload. Restoring a saved
 preference replaces the current history entry instead.
+
+Defaults use major cities for each service's audience. New location IDs were
+looked up using the locator's importance-ordered international search and the
+first result in the intended country, rather than the first result worldwide.
+UK-focused services retain UK cities; Punjabi uses Ludhiana for its
+Gurmukhi-reading audience, and UK China uses London rather than Shanghai.
+Script variants share a city's ID but use the appropriate script for the
+weather heading. The route selects the service's configured default variant.
 
 Only the location ID is saved in `bbc-weather-user-location`; precise coordinates
 are sent to the locator solely for lookup and are never persisted. Preferences
@@ -58,5 +67,5 @@ The server provides initial forecast data, avoiding a duplicate hydration fetch.
 
 The forecast broker currently supplies English condition descriptions and the
 interaction/error copy is English. Service titles and dates are localised.
-Editorially approved translations, additional service defaults, production
-locator provisioning and sitemap generation remain separate launch work.
+Editorially approved translations, production locator provisioning and sitemap
+generation remain separate launch work.

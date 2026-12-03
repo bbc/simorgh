@@ -433,6 +433,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'Hali ya hewa',
+      defaultLocation: '160263',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/swahili/taasisi-49283417',

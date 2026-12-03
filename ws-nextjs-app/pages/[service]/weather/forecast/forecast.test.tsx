@@ -9,6 +9,7 @@ import {
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
 import { WeatherComponentProps } from '#app/components/Weather/types';
+import services from '#app/lib/config/services';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import WeatherPage, { getServerSideProps } from './[[...location]].page';
 
@@ -88,11 +89,22 @@ describe('weather forecast route', () => {
     );
   });
 
+  it.each(services)('serves a default forecast for %s', async service => {
+    const result = await getServerSideProps(createContext(service));
+    expect(result).toEqual({
+      props: expect.objectContaining({
+        service,
+        status: 200,
+        serverLocationId: expect.stringMatching(/^[0-9]+$/),
+        initialWeatherData: forecast,
+      }),
+    });
+  });
+
   it.each([
     ['unknown-service', undefined],
     ['mundo', ['invalid']],
     ['mundo', ['2988507', 'extra']],
-    ['news', undefined],
   ])(
     'returns 404 for unsupported routes (%s, %s)',
     async (service, location) => {

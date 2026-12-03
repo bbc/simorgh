@@ -395,6 +395,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'Thời tiết',
+      defaultLocation: '1566083',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/vietnamese/institutional-49283563',

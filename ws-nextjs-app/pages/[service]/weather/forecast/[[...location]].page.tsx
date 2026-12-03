@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import services from '#app/lib/config/services';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
+import { getVariant } from '#app/lib/utilities/variantHandler';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { STATIC_PAGE } from '#app/routes/utils/pageTypes';
 import Weather from '#app/components/Weather';
@@ -33,10 +34,11 @@ export const getServerSideProps = withRequestProps(async context => {
     return { notFound: true };
   }
 
-  const config: { service: { default: ServiceConfig } } = await import(
+  const config: { service: Record<string, ServiceConfig> } = await import(
     `#app/lib/config/services/${service}`
   );
-  const { weather } = config.service.default;
+  const variant = getVariant({ service, variant: null });
+  const weather = config.service[variant]?.weather;
   if (!weather) return { notFound: true };
 
   const locationId = location?.[0] || weather.defaultLocation;

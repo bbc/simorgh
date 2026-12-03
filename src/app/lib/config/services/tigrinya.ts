@@ -400,6 +400,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'ኩነታት ኣየር',
+      defaultLocation: '343300',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/tigrinya/institutional-49283259',

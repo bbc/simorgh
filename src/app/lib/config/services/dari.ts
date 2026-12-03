@@ -480,6 +480,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'آب و هوا',
+      defaultLocation: '1138958',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/dari/articles/c8jpnremrrvo',

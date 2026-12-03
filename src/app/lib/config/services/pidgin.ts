@@ -393,6 +393,10 @@ export const service: DefaultServiceConfig = {
         url: '/pidgin',
       },
     ],
+    weather: {
+      title: 'Weather',
+      defaultLocation: '2332459',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/pidgin/institutional-48528766',

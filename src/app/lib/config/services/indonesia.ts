@@ -425,6 +425,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'Akhir dari %title%',
       },
     },
+    weather: {
+      title: 'Cuaca',
+      defaultLocation: '1642911',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/indonesia/institutional-49283175',

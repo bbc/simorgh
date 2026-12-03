@@ -334,6 +334,10 @@ export const service: DefaultServiceConfig = {
     radioSchedule: {
       hasRadioSchedule: false,
     },
+    weather: {
+      title: 'An t-sìde',
+      defaultLocation: '2648579',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/news/help-41670342',

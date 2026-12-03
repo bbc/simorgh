@@ -421,6 +421,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'Аба ырайы',
+      defaultLocation: '1528675',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/kyrgyz/institutional-49677275',

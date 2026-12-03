@@ -417,6 +417,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'هوا',
+      defaultLocation: '1168197',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/pashto/institutional-49283007',
