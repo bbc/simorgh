@@ -6,7 +6,7 @@ interface LastUpdatedProps {
   locale: string;
   prefix: string;
   timestamp: number | string;
-  timezone: string;
+  timezone?: string;
   datetimeMonthDayFormat?: string;
 }
 
@@ -20,7 +20,6 @@ const LastUpdated = ({
   const isPublishedThisYear = isTimestampInCurrentYear({
     timestamp,
     timezone,
-    locale,
   });
 
   if (isPublishedThisYear === undefined) return null;

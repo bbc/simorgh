@@ -45,6 +45,46 @@ describe('MostReadCanonical - LastUpdated', () => {
     expect(screen.getByText('Last Updated: 11 January')).toBeInTheDocument();
   });
 
+  it('shows the full date when the timezone is missing', () => {
+    jest.setSystemTime(new Date('2026-11-12T12:00:00Z'));
+
+    render(
+      <LastUpdated
+        timestamp="2026-11-03T05:17:09.393Z"
+        prefix="Last Updated:"
+        locale="en-gb"
+      />,
+    );
+
+    expect(
+      screen.getByText('Last Updated: 3 November 2026'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the full date when Temporal is unavailable', () => {
+    jest.setSystemTime(new Date('2026-11-12T12:00:00Z'));
+    const originalTemporal = globalThis.Temporal;
+
+    try {
+      // @ts-expect-error - simulating an environment without Temporal support
+      delete globalThis.Temporal;
+      render(
+        <LastUpdated
+          timestamp="2026-11-03T05:17:09.393Z"
+          prefix="Last Updated:"
+          locale="en-gb"
+          timezone="Europe/London"
+        />,
+      );
+
+      expect(
+        screen.getByText('Last Updated: 3 November 2026'),
+      ).toBeInTheDocument();
+    } finally {
+      globalThis.Temporal = originalTemporal;
+    }
+  });
+
   it('does not render an invalid timestamp', () => {
     const { container } = render(
       <LastUpdated
