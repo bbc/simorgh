@@ -21,7 +21,6 @@ import {
   ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import useMyBBCLabelVariation from '#app/hooks/useMyNewsLabelTranslations/useMyBBCLabelVariation';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
@@ -588,7 +587,10 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
 };
 
 const ExperimentNavigation = (props: NavigationContainerProps) => {
-  const myNewsVariant = useMyBBCLabelVariation();
+  const myNewsVariant = useOptimizelyVariation({
+    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+    experimentType: ExperimentType.SERVER_SIDE,
+  });
   return <NavigationContent {...props} myNewsVariant={myNewsVariant} />;
 };
 
