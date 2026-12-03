@@ -15,12 +15,6 @@ export const STICKY_NAV_PAGE_TYPES: readonly PageTypes[] = [ARTICLE_PAGE];
 // fixed bar would cover too much of the content it overlays.
 export const STICKY_MIN_VIEWPORT_HEIGHT = 450;
 
-// Once the sticky navigation is showing, the user has to scroll back up this
-// much further past its entry point before it disappears again. Without this
-// gap, scrolling up just enough to reveal the bar and then moving the mouse
-// towards it can hide it out from under the cursor.
-export const STICKY_NAV_EXIT_BUFFER_PX = 500;
-
 // Minimum scroll distance (in pixels) before hiding or showing
 // the sticky navigation in response to a change in scroll direction.
 export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 300;
