@@ -20,6 +20,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
   const {
     isDismissal,
     additionalOptimizelyEvents = [],
+    additionalExperimentAttributions = [],
     trackRepeatClicks = false,
   } = eventTrackingData;
   const {
@@ -38,7 +39,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
     optimizelyComponentName,
     experimentName,
     experimentVariant,
-    additionalExperimentAttributions = [],
     groupTracker,
     itemTracker,
     isSignedIn,

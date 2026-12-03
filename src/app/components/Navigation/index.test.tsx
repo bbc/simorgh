@@ -234,7 +234,7 @@ describe('Navigation', () => {
       },
     );
 
-    it('sends one Piano click with both experiment attributions', () => {
+    it('sends one Piano click attributed to My BBC, and both Optimizely click events', () => {
       const rect = jest
         .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
         .mockReturnValue({
@@ -302,13 +302,10 @@ describe('Navigation', () => {
           expect.objectContaining({
             experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
             experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
-            additionalExperimentAttributions: [
-              {
-                experimentName: STICKY_NAVIGATION_EXPERIMENT,
-                experimentVariant: CONTROL_VARIANT,
-              },
-            ],
           }),
+        );
+        expect(clickBeacons[0]).not.toHaveProperty(
+          'additionalExperimentAttributions',
         );
       });
     });

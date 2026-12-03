@@ -20,7 +20,7 @@ export type ExtractedTrackingProps = EventTrackingMetadata &
 /** Experiment details come from <Experiment>, not from props. */
 export type EventTrackingData = Omit<
   ExtractedTrackingProps,
-  'experimentName' | 'experimentVariant' | 'additionalExperimentAttributions'
+  'experimentName' | 'experimentVariant'
 >;
 
 export type EventTrackingProps = {
