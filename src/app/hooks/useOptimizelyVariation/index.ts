@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import isLive from '#lib/utilities/isLive';
 import {
   EXPERIMENTS,
   ExperimentName,
@@ -36,10 +38,24 @@ const useOptimizelyVariation = <Name extends ExperimentName>({
     enabled && !isServerSide,
   );
 
+  const variation = isServerSide ? serverVariation : clientVariation;
+
+  // The cast below trusts the registry, so flag keys it doesn't list.
+  useEffect(() => {
+    if (isLive() || !variation) return;
+
+    const { variations }: { variations: readonly string[] } =
+      EXPERIMENTS[experimentName];
+    if (!variations.includes(variation)) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `Optimizely returned "${variation}" for ${experimentName}, which isn't one of its variations in Experiment/experiments.`,
+      );
+    }
+  }, [experimentName, variation]);
+
   // Optimizely returns a string; narrow it to the registered variations.
-  return (
-    isServerSide ? serverVariation : clientVariation
-  ) as VariationOf<Name> | null;
+  return variation as VariationOf<Name> | null;
 };
 
 export default useOptimizelyVariation;
