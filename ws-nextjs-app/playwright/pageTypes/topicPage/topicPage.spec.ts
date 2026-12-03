@@ -1,4 +1,3 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import {
@@ -7,6 +6,7 @@ import {
   type Page,
   type APIRequestContext,
 } from '@playwright/test';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config'
 import appConfig from '../../../utilities/serviceConfigs';
 import { topicPageSuites, type TopicPageTestSuite } from './suites';
 import {

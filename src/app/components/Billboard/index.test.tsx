@@ -1,3 +1,4 @@
+import { matchers } from '@emotion/jest';
 import {
   fireEvent,
   render,
@@ -10,6 +11,8 @@ import * as MaskedImage from '../MaskedImage';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { service as pidginService } from '../../lib/config/services/pidgin';
+
+expect.extend(matchers);
 
 jest.mock('../MaskedImage', () => ({
   __esModule: true,
@@ -107,6 +110,67 @@ describe('Billboard', () => {
     expect(maskedImage.getAttribute('src')).toEqual(
       'https://ichef.test.bbci.co.uk/ace/ws/240/cpsdevpb/107B8/test/_63521576_66f7fe9f-1076-402a-988b-6e515cbb6b4b.jpg',
     );
+  });
+
+  it.each([
+    ['without promos', []],
+    ['with promos', pidginLiveBillboard.summaries],
+  ])('uses a compact text layout on Lite %s', (_, summaries) => {
+    const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
+
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+        summaries={summaries}
+      />,
+      { service: 'pidgin', isLite: true },
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: title });
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute(
+      'href',
+      link,
+    );
+    expect(screen.getByText(description)).toBeInTheDocument();
+    expect(Boolean(screen.queryByTestId('billboard-curation-grid'))).toBe(
+      summaries.length > 1,
+    );
+    expect(maskedImageSpy).not.toHaveBeenCalled();
+    expect(heading.parentElement).toHaveStyleRule('min-height', '0', {
+      media: '(min-width: 63rem)',
+    });
+    expect(heading.parentElement).toHaveStyleRule('max-width', '100%', {
+      media: '(min-width: 63rem)',
+    });
+
+    maskedImageSpy.mockRestore();
+  });
+
+  it('retains the image layout at desktop widths on canonical', () => {
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+      />,
+    );
+
+    const textContainer = screen.getByRole('heading', {
+      level: 2,
+      name: title,
+    }).parentElement;
+    expect(textContainer).toHaveStyleRule('min-height', '27.5rem', {
+      media: '(min-width: 63rem)',
+    });
+    expect(textContainer).toHaveStyleRule('max-width', '50%', {
+      media: '(min-width: 63rem)',
+    });
   });
 
   it('should have an masked image with the correct alt text', () => {
