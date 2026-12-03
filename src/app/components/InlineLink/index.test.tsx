@@ -40,6 +40,12 @@ describe('InlineLink', () => {
     expect(anchorEl).toHaveClass('focusIndicatorReducedWidth');
   });
 
+  it('should render without throwing when the link is a malformed URL', () => {
+    render(<InlineLink to="https://" text="Broken link" />);
+
+    expect(screen.getByText('Broken link')).toHaveAttribute('href', 'https://');
+  });
+
   it('should render rich inline children in place of the text prop', () => {
     render(
       <InlineLink to="/mundo/articles/ce42wzqr2mko">

@@ -24,6 +24,14 @@ const bbcDomains = [
   'bbcrussian.com',
 ];
 
+const getHostname = (url: string) => {
+  try {
+    return new URL(url, 'https://www.bbc.com').hostname;
+  } catch {
+    return null;
+  }
+};
+
 const InlineLink: FC<PropsWithChildren<Props>> = ({
   children,
   className,
@@ -35,7 +43,7 @@ const InlineLink: FC<PropsWithChildren<Props>> = ({
   ...htmlAttributes
 }: PropsWithChildren<Props>) => {
   const { externalLinkText } = use(ServiceContext);
-  const { hostname } = new URL(to, 'https://www.bbc.com');
+  const hostname = getHostname(to);
   const isExternalLink =
     hostname && !bbcDomains.some(bbcDomain => hostname === bbcDomain);
   const linkProps = {
