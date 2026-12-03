@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type * as axeCore from 'axe-core';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import type { Services } from '#app/models/types/global';
 import appConfig from '../../../utilities/serviceConfigs';
 import {
