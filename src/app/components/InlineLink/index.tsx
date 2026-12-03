@@ -44,6 +44,11 @@ const InlineLink: FC<PropsWithChildren<Props>> = ({
 }: PropsWithChildren<Props>) => {
   const { externalLinkText } = use(ServiceContext);
   const hostname = getHostname(to);
+
+  if (hostname === null) {
+    return children ?? text;
+  }
+
   const isExternalLink =
     hostname && !bbcDomains.some(bbcDomain => hostname === bbcDomain);
   const linkProps = {
