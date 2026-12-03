@@ -20,9 +20,8 @@ export const STICKY_MIN_VIEWPORT_HEIGHT = 450;
 export const STICKY_NAV_HIDE_SCROLL_DISTANCE_PX = 300;
 export const STICKY_NAV_SHOW_SCROLL_DISTANCE_PX = 300;
 
-// How long the bar takes to slide in and out. Shared between the JavaScript
-// animation lifecycle and the CSS transition declared on `stickyContainer`,
-// so the two can never drift out of step.
+// How long the bar takes to slide in and out, as set in the CSS transition
+// declared on `stickyContainer`.
 export const STICKY_TRANSITION_DURATION_MS = 400;
 
 export const FOCUSABLE_ITEMS_SELECTOR = 'a[href], button:not([disabled])';

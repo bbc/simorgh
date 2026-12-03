@@ -754,7 +754,7 @@ describe('Navigation - Canonical', () => {
         );
       });
 
-      it('positions the bar before revealing it and completes the exit transition before unpinning', () => {
+      it('positions the bar before revealing it', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
@@ -779,66 +779,51 @@ describe('Navigation - Canonical', () => {
         });
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
         expect(stickyNav).toHaveStyle({ transform: 'translateY(0)' });
-
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(SLOT_REACHED_Y);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(stickyNav).toHaveStyle({ transform: 'translateY(-100%)' });
-        expect(stickyNav).toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('hidden');
-        expect(stickyNav?.parentElement).toHaveStyle({ height: '88px' });
-
-        act(() => {
-          jest.advanceTimersByTime(400);
-        });
-        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-        expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
       });
 
-      describe('completing the exit transition', () => {
-        const renderBarSlidingAway = () => {
+      describe('when the bar reconnects with the standard navigation', () => {
+        const expectReturnedToPageFlow = (stickyNav: Element | null) => {
+          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
+          expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
+          expect(stickyNav).not.toHaveAttribute('inert');
+          expect(stickyNav).not.toHaveAttribute('aria-hidden');
+        };
+
+        it('returns a visible bar to the page flow straight away, without sliding out', () => {
           enableMotion();
           const { container } = render(articleNavigation, stickyOptions);
           const stickyNav = container.querySelector(
             '[data-e2e="sticky-nav"]',
           ) as HTMLElement;
           revealBar();
+          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
+          // Sliding out would make the bar inert and aria-hidden on the way.
+          const slideOutMarkers = new MutationObserver(() => undefined);
+          slideOutMarkers.observe(stickyNav, {
+            attributes: true,
+            attributeFilter: ['inert', 'aria-hidden'],
+          });
+
           fireEvent.wheel(window, { deltaY: -100 });
           scrollTo(SLOT_REACHED_Y);
-          expect(stickyNav).toHaveStyle({ position: 'fixed' });
-          return stickyNav;
-        };
 
-        // Testing Library's `transitionEnd` helper doesn't set `propertyName`.
-        const endTransition = (element: Element, propertyName: string) =>
-          fireEvent(
-            element,
-            Object.assign(new Event('transitionend', { bubbles: true }), {
-              propertyName,
-            }),
-          );
-
-        it('returns navigation to the document flow when the exit transition completes', () => {
-          const stickyNav = renderBarSlidingAway();
-
-          endTransition(stickyNav, 'transform');
-
-          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-          expect(stickyNav.parentElement).not.toHaveStyle({ height: '88px' });
+          expect(slideOutMarkers.takeRecords()).toHaveLength(0);
+          expectReturnedToPageFlow(stickyNav);
+          slideOutMarkers.disconnect();
         });
 
-        it('ignores transitions of other properties and of elements inside the bar', () => {
-          const stickyNav = renderBarSlidingAway();
-
-          endTransition(stickyNav, 'opacity');
-          endTransition(
-            screen.getByRole('button', { name: 'menu', hidden: true }),
-            'transform',
-          );
-
+        it('returns a hidden but pinned bar to the page flow straight away', () => {
+          enableMotion();
+          const { container } = render(articleNavigation, stickyOptions);
+          const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
+          revealBar();
+          scrollTo(HIDE_Y);
           expect(stickyNav).toHaveStyle({ position: 'fixed' });
+          expect(stickyNav).toHaveAttribute('inert');
+
+          scrollTo(SLOT_REACHED_Y);
+
+          expectReturnedToPageFlow(stickyNav);
         });
       });
 
@@ -864,18 +849,22 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('hides the bar when downward scrolling reaches the hide threshold', () => {
+      it('slides the bar out, staying pinned, when downward scrolling reaches the hide threshold', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
+        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
         revealBar();
         scrollTo(HIDE_Y);
         act(() => {
           jest.advanceTimersByTime(400);
         });
 
-        expect(
-          container.querySelector('[data-e2e="sticky-nav"]'),
-        ).toHaveAttribute('data-sticky-visible', 'false');
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).toHaveStyle({ transform: 'translateY(-100%)' });
+        expect(stickyNav).toHaveAttribute('inert');
+        expect(stickyNav).toHaveAttribute('aria-hidden', 'true');
+        expect(stickyNav?.parentElement).toHaveStyle({ height: '88px' });
       });
 
       it('keeps the bar visible and the dropdown open below the hide threshold', () => {
