@@ -1,4 +1,4 @@
-import { PageTypes, Services } from '#app/models/types/global';
+import { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import SERVICES from '#app/lib/config/services';
 
