@@ -17,7 +17,12 @@ import useMediaQuery from '#hooks/useMediaQuery';
 import { RequestContext } from '#app/contexts/RequestContext';
 import TopBarOJs from '#app/components/TopBarOJs';
 import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
-import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
+import {
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
+} from '#app/components/LivePagePromoExperiment/config';
+import Experiment from '#app/components/Experiment';
+import isLive from '#lib/utilities/isLive';
 import useToggle from '#app/hooks/useToggle';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { Direction } from '#app/models/types/global';
@@ -83,7 +88,6 @@ const CanonicalNavigationContainer = ({
 }: CanonicalNavigationContainerProps) => {
   const { isLite } = use(RequestContext);
   const { enabled: topBarOJsEnabled } = useToggle('topBarOJs');
-  const showLivePagePromo = useShowLivePagePromoExperiment();
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
@@ -217,10 +221,20 @@ const CanonicalNavigationContainer = ({
     () => topBarOJsEnabled && <TopBarOJs blocks={blocks ?? []} />,
     [topBarOJsEnabled, blocks],
   );
+  // Its own <Experiment>, so the promo isn't attributed to sticky navigation.
   const livePagePromo = useMemo(
     () =>
-      showLivePagePromo && <LivePagePromoExperiment blocks={blocks ?? []} />,
-    [showLivePagePromo, blocks],
+      // Temporary: disabled on Live
+      !isLive() && (
+        <Experiment name={LIVE_PAGE_PROMO_EXPERIMENT_NAME}>
+          {variation =>
+            variation === LIVE_PAGE_PROMO_EXPERIMENT_VARIANT && (
+              <LivePagePromoExperiment blocks={blocks ?? []} />
+            )
+          }
+        </Experiment>
+      ),
+    [blocks],
   );
   // Scrolling updates the sticky state several times a second. Nothing in
   // this subtree depends on that state, so it is rebuilt only when something

@@ -27,6 +27,7 @@ import { service as indonesiaConfig } from '../../lib/config/services/indonesia'
 import Navigation from './index';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import * as beacon from '../ATIAnalytics/beacon';
 
 jest.mock('../../hooks/useViewTracker', () => ({
   __esModule: true,
@@ -36,6 +37,11 @@ jest.mock('../../hooks/useViewTracker', () => ({
 jest.mock('../../hooks/useClickTrackerHandler', () => ({
   __esModule: true,
   ...jest.requireActual('../../hooks/useClickTrackerHandler'),
+}));
+
+jest.mock('../ATIAnalytics/beacon', () => ({
+  __esModule: true,
+  ...jest.requireActual('../ATIAnalytics/beacon'),
 }));
 
 jest.mock('../../hooks/useOptimizelyVariation', () => ({
@@ -186,6 +192,49 @@ describe('Navigation', () => {
         expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
       },
     );
+
+    it('attributes promo clicks to the live page promo experiment, not sticky navigation', async () => {
+      const sendEventBeaconSpy = jest
+        .spyOn(beacon, 'sendEventBeacon')
+        .mockResolvedValue(undefined);
+      useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
+        if (experimentName === 'newswb_ws_contextual_live_promo') return 'on';
+        if (experimentName === 'newswb_ws_sticky_navigation') return 'control';
+        return null;
+      });
+      const {
+        metadata: { atiAnalytics, type },
+      } = articleDataNews;
+
+      const { getByTestId } = render(
+        <Navigation
+          navItems={navItems}
+          // @ts-expect-error require partial data for testing purposes
+          propsForTopBarOJComponent={{ blocks: topStoriesBlocksWithLiveItem }}
+        />,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageType: ARTICLE_PAGE,
+          service: 'mundo',
+          toggles: { eventTracking: { enabled: true } },
+        },
+      );
+
+      fireEvent.click(
+        within(getByTestId('top-bar-live-promo')).getByRole('link'),
+      );
+
+      await waitFor(() =>
+        expect(sendEventBeaconSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            componentName: 'top-bar-live-promo',
+            experimentName: 'newswb_ws_contextual_live_promo',
+            experimentVariant: 'on',
+          }),
+        ),
+      );
+      sendEventBeaconSpy.mockRestore();
+    });
 
     it('should not render the live page promo on the live environment', () => {
       process.env.SIMORGH_APP_ENV = 'live';
