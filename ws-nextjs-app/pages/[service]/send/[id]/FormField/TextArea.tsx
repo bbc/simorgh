@@ -4,6 +4,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
 import Label from './FieldLabel';
 import styles from './styles';
+import textStyles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -49,10 +50,8 @@ export default ({
       />
       {hasWordLimit && (
         <Paragraph
-          css={[
-            styles.maxWordLabel,
-            useErrorTheme && styles.erroredMaxWordLabel,
-          ]}
+          className={useErrorTheme ? textStyles.erroredMaxWordLabel : undefined}
+          css={styles.maxWordLabel}
           fontVariant="sansRegular"
           size="brevier"
           id={describedByWordLimit}

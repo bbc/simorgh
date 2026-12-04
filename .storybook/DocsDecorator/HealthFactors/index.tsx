@@ -4,6 +4,7 @@ import Text from '../../../src/app/components/Text';
 import { Recommend, Warning, Activity } from './Icons';
 import SingleDoc from './SingleDoc';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import { HealthFactorsProps } from '../types';
 import { getActionCount } from '../../helpers/healthFactors';
 
@@ -68,7 +69,7 @@ const HealthFactors = ({ metadata }: HealthFactorsProps) => {
             size="greatPrimer"
             fontVariant="sansBold"
             as="strong"
-            css={styles.title}
+            className={textStyles.title}
           >
             {headline}
           </Text>
@@ -78,6 +79,7 @@ const HealthFactors = ({ metadata }: HealthFactorsProps) => {
           <Text
             size="longPrimer"
             fontVariant="sansRegular"
+            className={textStyles.date}
             css={styles.date}
             as="time"
           >

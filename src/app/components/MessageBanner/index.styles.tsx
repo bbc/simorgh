@@ -30,10 +30,9 @@ const styles = {
         width: '75%',
       },
     }),
-  paragraph: ({ palette }: Theme) =>
+  paragraph: () =>
     css({
       paddingBottom: '1rem',
-      color: palette.WHITE,
     }),
   image: ({ mq }: Theme) =>
     css({

@@ -168,26 +168,62 @@ describe('InlineLink', () => {
   );
 
   it.each`
-    size          | expected
-    ${'atlas'}    | ${'var(--font-size-atlas-group-a, inherit)'}
-    ${'elephant'} | ${'var(--font-size-elephant-group-a, inherit)'}
-    ${'imperial'} | ${'var(--font-size-imperial-group-a, inherit)'}
-    ${'royal'}    | ${'var(--font-size-royal-group-a, inherit)'}
-    ${'foolscap'} | ${'var(--font-size-foolscap-group-a, inherit)'}
-    ${'canon'}    | ${'var(--font-size-canon-group-a, inherit)'}
-  `('should apply provided font size ', ({ size, expected }) => {
+    size             | scale
+    ${'atlas'}       | ${'atlas'}
+    ${'canon'}       | ${'canon'}
+    ${'doublePica'}  | ${'double-pica'}
+    ${'greatPrimer'} | ${'great-primer'}
+    ${'bodyCopy'}    | ${'body-copy'}
+    ${'longPrimer'}  | ${'long-primer'}
+  `(
+    'should apply responsive $size font size and line height aliases',
+    ({ size, scale }) => {
+      render(
+        <InlineLink
+          to="/mundo/articles/ce42wzqr2mko"
+          text="Hello World!"
+          size={size}
+        />,
+      );
+
+      const { style } = screen.getByText('Hello World!');
+
+      expect(style.getPropertyValue('--gel-font-size')).toBe(
+        `var(--font-size-${scale}, inherit)`,
+      );
+      expect(style.getPropertyValue('--gel-line-height')).toBe(
+        `var(--line-height-${scale}, inherit)`,
+      );
+      expect(style.getPropertyValue('--gel-font-size-group-a')).toBe('');
+    },
+  );
+
+  it('should not set size custom properties when no size is provided so the parent size is inherited', () => {
+    render(
+      <InlineLink to="/mundo/articles/ce42wzqr2mko" text="Hello World!" />,
+    );
+
+    const { style } = screen.getByText('Hello World!');
+
+    expect(style.getPropertyValue('--gel-font-size')).toBe('');
+    expect(style.getPropertyValue('--gel-line-height')).toBe('');
+  });
+
+  it('should preserve caller inline styles alongside typography custom properties', () => {
     render(
       <InlineLink
         to="/mundo/articles/ce42wzqr2mko"
         text="Hello World!"
-        size={size}
+        size="pica"
+        style={{ color: 'red' }}
       />,
     );
 
-    const inlineLink = screen.getByText('Hello World!');
+    const { style } = screen.getByText('Hello World!');
 
-    expect(inlineLink.style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      expected,
+    expect(style.color).toBe('red');
+    expect(style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-pica, inherit)',
     );
   });
 

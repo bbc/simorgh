@@ -4,9 +4,11 @@ import {
   forwardRef,
   ForwardedRef,
 } from 'react';
-import { Theme } from '@emotion/react';
+import clsx from 'clsx';
 
 import { GelFontSize, FontVariant } from '../../models/types/theming';
+import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
+import styles from './index.module.scss';
 
 interface Props<T extends React.ElementType> {
   as?: T;
@@ -23,6 +25,7 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
     className,
     size = 'pica',
     fontVariant = 'sansRegular',
+    style,
     ...htmlAttributes
   }: Props<T> & Omit<ComponentPropsWithoutRef<T>, keyof Props<T>>,
   ref: ForwardedRef<HTMLElement>,
@@ -31,14 +34,14 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
   return (
     <Component
       {...(ref && { ref })}
-      css={({ fontSizes, fontVariants, palette }: Theme) => [
-        {
-          color: palette.GREY_10,
-        },
-        fontSizes[size],
-        fontVariants[fontVariant],
-      ]}
-      className={className}
+      className={clsx(styles.text, className)}
+      style={{
+        ...getTypographyCustomProperties({
+          size,
+          fontVariant: fontVariant === 'sansRegular' ? undefined : fontVariant,
+        }),
+        ...style,
+      }}
       {...htmlAttributes}
     >
       {children}

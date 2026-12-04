@@ -8,36 +8,31 @@ describe('Paragraph', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('P');
   });
 
-  it('should render the correct typography for the mundo service', async () => {
-    render(<Paragraph>Hello World!</Paragraph>, {
-      service: 'mundo',
-    });
+  it('should render the paragraph typography and reset the margin', async () => {
+    render(<Paragraph>Hello World!</Paragraph>);
 
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.25rem',
-      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-      margin: 0,
-    });
+    const paragraph = screen.getByText('Hello World!');
+
+    expect(paragraph).toHaveStyle({ margin: 0 });
+    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-body-copy, inherit)',
+    );
   });
 
-  it('should render the correct typography for the arabic service', async () => {
-    render(<Paragraph>Hello World!</Paragraph>, {
-      service: 'arabic',
-    });
+  it('should use the size and fontVariant props for the paragraph typography', async () => {
+    render(
+      <Paragraph size="brevier" fontVariant="sansBold">
+        Hello World!
+      </Paragraph>,
+    );
 
-    expect(screen.getByText('Hello World!')).toHaveStyle({
-      color: '#141414',
-      fontSize: '0.9375rem',
-      lineHeight: '1.5rem',
-      fontFamily:
-        '"BBC Reith Qalam","Times New Roman",Arial,Verdana,Geneva,Helvetica,sans-serif',
-      fontStyle: 'normal',
-      fontWeight: 400,
-      margin: 0,
-    });
+    const paragraph = screen.getByText('Hello World!');
+
+    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-brevier, inherit)',
+    );
+    expect(paragraph.style.getPropertyValue('--gel-font-weight')).toBe(
+      'var(--gel-font-variant-sans-bold-font-weight, inherit)',
+    );
   });
 });
