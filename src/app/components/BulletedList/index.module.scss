@@ -34,13 +34,12 @@
   }
 }
 
-// Opera Mini doesn't support custom properties, so it uses these static
-// declarations and ignores the later var() ones.
+// Opera Mini doesn't support custom properties, so bullets inherit the item colour.
 .showBulletPoints > li::before {
-  border: theme.pixelsToRem-px-to-rem(3) solid theme.$palette-shadow;
+  border: theme.pixelsToRem-px-to-rem(3) solid currentColor;
   border: theme.pixelsToRem-px-to-rem(3) solid
     var(--bulleted-list-bullet-colour);
-  background-color: theme.$palette-shadow;
+  background-color: currentColor;
   background-color: var(--bulleted-list-bullet-colour);
 }
 
