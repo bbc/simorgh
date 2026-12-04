@@ -317,7 +317,7 @@ describe('UGC Page Layout', () => {
 
         expect(formContainer.querySelector('form')).toBeInTheDocument();
         expect(
-          within(formContainer).queryByRole('region', {
+          within(formContainer).queryByRole('heading', {
             name: signInRequiredHeading,
           }),
         ).not.toBeInTheDocument();
