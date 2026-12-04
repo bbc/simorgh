@@ -6,6 +6,7 @@ import useAndroidDetection from '#app/hooks/useAdroidDetection';
 import { useFormContext } from '../FormContext';
 import InvalidMessageBox from './InvalidMessageBox';
 import styles from './styles';
+import moduleStyles from './index.module.scss';
 import { InvalidMessageCodes } from '../types';
 
 export type ErrorSummaryProps = {
@@ -53,7 +54,10 @@ const ErrorSummaryBox = forwardRef(
         return <Component key={id} id={id} labelText={labelText} />;
 
       return (
-        <BulletedListItem css={styles.listItem} key={`listItemFor-${id}`}>
+        <BulletedListItem
+          className={moduleStyles.errorSummaryListItem}
+          key={`listItemFor-${id}`}
+        >
           <Component id={id} labelText={labelText} />
         </BulletedListItem>
       );
@@ -73,7 +77,7 @@ const ErrorSummaryBox = forwardRef(
           <BulletedList
             bulletPointColour={WHITE}
             bulletPointShape="hidden"
-            css={styles.list}
+            className={moduleStyles.errorSummaryList}
           >
             {errorListItems}
           </BulletedList>

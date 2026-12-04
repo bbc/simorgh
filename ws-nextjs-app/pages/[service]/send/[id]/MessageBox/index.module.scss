@@ -7,3 +7,14 @@
     color: CanvasText;
   }
 }
+
+// Element-qualified so these beat BulletedList's own single-class rules.
+ul.errorSummaryList {
+  margin-bottom: 0;
+  padding-inline-start: 0; // reset
+  margin-top: theme.$spacings-half;
+}
+
+li.errorSummaryListItem {
+  margin-bottom: 0; // reset
+}
