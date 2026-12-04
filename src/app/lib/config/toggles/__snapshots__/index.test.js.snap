@@ -18,6 +18,9 @@ exports[`Toggles Config when application environment is live should contain corr
   "articlePortraitVideo": {
     "enabled": true,
   },
+  "clientSideOjs": {
+    "enabled": false,
+  },
   "comscoreAnalytics": {
     "enabled": true,
   },
@@ -127,6 +130,9 @@ exports[`Toggles Config when application environment is local should contain cor
     "enabled": true,
   },
   "articlePortraitVideo": {
+    "enabled": true,
+  },
+  "clientSideOjs": {
     "enabled": true,
   },
   "comscoreAnalytics": {
@@ -251,6 +257,9 @@ exports[`Toggles Config when application environment is test should contain corr
     "enabled": true,
   },
   "articlePortraitVideo": {
+    "enabled": true,
+  },
+  "clientSideOjs": {
     "enabled": true,
   },
   "comscoreAnalytics": {
