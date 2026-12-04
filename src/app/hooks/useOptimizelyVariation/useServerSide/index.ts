@@ -3,14 +3,16 @@ import { useContext, useEffect } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import activateExperiment from '../activateExperiment';
 
-export default (experimentName: string) => {
+export default (experimentName: string, isEnabled = true) => {
   const { optimizely } = useContext(OptimizelyContext);
   const { serverSideExperiments } = useContext(RequestContext);
 
-  const experiment = serverSideExperiments?.find(
-    ({ experimentName: serverSideExperiment }) =>
-      serverSideExperiment === experimentName,
-  );
+  const experiment = isEnabled
+    ? serverSideExperiments?.find(
+        ({ experimentName: serverSideExperiment }) =>
+          serverSideExperiment === experimentName,
+      )
+    : undefined;
   const { enabled, variation } = experiment || {};
   const activeVariation =
     enabled && variation && variation !== 'false' ? variation : null;

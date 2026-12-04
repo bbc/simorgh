@@ -93,17 +93,17 @@ describe('useMyNewsLabelTranslations', () => {
   it('only runs the experiment for the portuguese service', () => {
     renderTranslations('mundo');
 
-    expect(mockUseOptimizelyVariation).toHaveBeenCalledWith(
-      expect.objectContaining({ experimentName: '' }),
-    );
+    expect(mockUseOptimizelyVariation).toHaveBeenCalledWith({
+      experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+      enabled: false,
+    });
 
     renderTranslations('portuguese');
 
-    expect(mockUseOptimizelyVariation).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-      }),
-    );
+    expect(mockUseOptimizelyVariation).toHaveBeenLastCalledWith({
+      experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+      enabled: true,
+    });
   });
 
   it.each([
@@ -113,8 +113,9 @@ describe('useMyNewsLabelTranslations', () => {
   ])('disables the experiment for %s requests', (_, platform) => {
     renderTranslations('portuguese', platform);
 
-    expect(mockUseOptimizelyVariation).toHaveBeenCalledWith(
-      expect.objectContaining({ experimentName: '' }),
-    );
+    expect(mockUseOptimizelyVariation).toHaveBeenCalledWith({
+      experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+      enabled: false,
+    });
   });
 });

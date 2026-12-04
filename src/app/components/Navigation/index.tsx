@@ -6,9 +6,8 @@ import {
 } from '#psammead/psammead-navigation/src/DropdownNavigation';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import Experiment from '#app/components/Experiment';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
 import { Direction, Navigation, PageTypes } from '#app/models/types/global';
@@ -270,7 +269,6 @@ const StickyNavigationExperiment = ({
 }) => {
   const experimentVariant = useOptimizelyVariation({
     experimentName: STICKY_NAVIGATION_EXPERIMENT,
-    experimentType: ExperimentType.CLIENT_SIDE,
   });
 
   useEffect(() => {
@@ -341,13 +339,8 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
   const { blocks = [] } = propsForTopBarOJComponent || {};
 
   const stickyNavExperimentTrackingMetadata = {
-    sendOptimizelyEvents: true,
     optimizelyComponentName: NAVIGATION_TRACKING_COMPONENT,
-    experimentName: STICKY_NAVIGATION_EXPERIMENT,
-    experimentVariant: stickyNavExperimentVariant,
   };
-  const isStickyNavExperimentActive =
-    stickyNavExperimentVariant && stickyNavExperimentVariant !== 'off';
   const isMyBBCExperimentActive =
     myNewsVariant === 'control' ||
     myNewsVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT;
@@ -357,28 +350,8 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
     ...stickyNavExperimentTrackingMetadata,
   });
   const myNewsTrackingMetadata = {
-    sendOptimizelyEvents: true,
     trackRepeatClicks: true,
-    optimizelyComponentName: isStickyNavExperimentActive
-      ? NAVIGATION_TRACKING_COMPONENT
-      : 'brasil-my-news-masthead',
-    experimentName: isStickyNavExperimentActive
-      ? STICKY_NAVIGATION_EXPERIMENT
-      : MY_BBC_LABEL_EXPERIMENT_NAME,
-    experimentVariant: isStickyNavExperimentActive
-      ? stickyNavExperimentVariant
-      : myNewsVariant,
-    ...(isStickyNavExperimentActive && {
-      additionalOptimizelyEvents: ['brasil-my-news-masthead-clicks'],
-      ...(isMyBBCExperimentActive && {
-        additionalExperimentAttributions: [
-          {
-            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-            experimentVariant: myNewsVariant,
-          },
-        ],
-      }),
-    }),
+    optimizelyComponentName: 'brasil-my-news-masthead',
   };
   const myNewsClickTracker = useClickTrackerHandler({
     ...navEventTrackingMetadata,
@@ -390,9 +363,6 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
   });
   const myNewsMastheadViewTracker = useViewTracker({
     componentName: 'brasil-my-news-masthead',
-    sendOptimizelyEvents: true,
-    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-    experimentVariant: myNewsVariant,
   });
   const bottomNavClickTrackerHandler = useClickTrackerHandler({
     ...navEventTrackingMetadata,
@@ -586,13 +556,13 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
   );
 };
 
-const ExperimentNavigation = (props: NavigationContainerProps) => {
-  const myNewsVariant = useOptimizelyVariation({
-    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-    experimentType: ExperimentType.SERVER_SIDE,
-  });
-  return <NavigationContent {...props} myNewsVariant={myNewsVariant} />;
-};
+const ExperimentNavigation = (props: NavigationContainerProps) => (
+  <Experiment name={MY_BBC_LABEL_EXPERIMENT_NAME}>
+    {myNewsVariant => (
+      <NavigationContent {...props} myNewsVariant={myNewsVariant} />
+    )}
+  </Experiment>
+);
 
 const NavigationContainer = (props: NavigationContainerProps) => {
   const { service, navigation } = use(ServiceContext);

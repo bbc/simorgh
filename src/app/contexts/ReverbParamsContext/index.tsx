@@ -17,24 +17,21 @@ import {
 import {
   ARTICLE_PAGE,
   CORRESPONDENT_STORY_PAGE,
-  HOME_PAGE,
   MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
+import { PageTypes } from '#app/models/types/global';
 import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
 import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
-import getEnrichedHomePageATIData from './getEnrichedHomePageATIData';
 
 type ReverbParamsContextProps = {
   reverbParams: ReverbBeaconConfig;
   resonanceParams: ResonanceBeaconConfig | null;
-  experimentProps?: ComponentExperimentProps;
 };
 
 export const ReverbParamsContext = createContext<ReverbParamsContextProps>(
@@ -62,8 +59,6 @@ const getPageTypeHandler = pageType => {
       return getEnrichedMediaArticleATIData;
     case MOST_READ_PAGE:
       return getEnrichedMostReadATIData;
-    case HOME_PAGE:
-      return getEnrichedHomePageATIData;
     default:
       return null;
   }
@@ -116,11 +111,8 @@ export const ReverbParamsContextProvider = ({
     () => ({
       reverbParams,
       resonanceParams,
-      ...(enrichedAtiData?.experimentProps && {
-        experimentProps: enrichedAtiData.experimentProps,
-      }),
     }),
-    [reverbParams, resonanceParams, enrichedAtiData?.experimentProps],
+    [reverbParams, resonanceParams],
   );
 
   return (
