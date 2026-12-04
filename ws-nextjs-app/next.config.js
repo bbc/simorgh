@@ -90,6 +90,12 @@ module.exports = {
     NEXTJS: 'true',
   },
   generateEtags: false,
+  // Widths for ImageAdapter (Next.js Image). They match the promo image iChef widths
+  // (src/app/legacy/components/Promo/image.jsx) so URLs and cache entries stay the same.
+  images: {
+    deviceSizes: [85, 120, 170, 232, 325, 450, 660, 800],
+    imageSizes: [],
+  },
   output: 'standalone',
   /*
     Build-time tooling (webpack, its optional minifiers and sass) gets traced into
