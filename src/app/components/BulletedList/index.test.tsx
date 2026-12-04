@@ -26,6 +26,52 @@ describe('BulletedList', () => {
     expect(listItemEl.getAttribute('role')).toBe('listitem');
   });
 
+  it('should show round bullets by default', () => {
+    render(
+      <BulletedList>
+        <BulletedListItem>First item on the list</BulletedListItem>
+      </BulletedList>,
+    );
+    expect(screen.getByRole('list')).toHaveClass(
+      'showBulletPoints',
+      'roundBulletPoints',
+    );
+  });
+
+  it('should apply round bullet classes for the round shape', () => {
+    render(
+      <BulletedList bulletPointShape="round">
+        <BulletedListItem>First item on the list</BulletedListItem>
+      </BulletedList>,
+    );
+    expect(screen.getByRole('list')).toHaveClass(
+      'showBulletPoints',
+      'roundBulletPoints',
+    );
+  });
+
+  it('should show square bullets without the round class', () => {
+    render(
+      <BulletedList bulletPointShape="square">
+        <BulletedListItem>First item on the list</BulletedListItem>
+      </BulletedList>,
+    );
+    const listEl = screen.getByRole('list');
+    expect(listEl).toHaveClass('showBulletPoints');
+    expect(listEl).not.toHaveClass('roundBulletPoints');
+  });
+
+  it('should not apply bullet classes when bullets are hidden', () => {
+    render(
+      <BulletedList bulletPointShape="hidden">
+        <BulletedListItem>First item on the list</BulletedListItem>
+      </BulletedList>,
+    );
+    const listEl = screen.getByRole('list');
+    expect(listEl).not.toHaveClass('showBulletPoints');
+    expect(listEl).not.toHaveClass('roundBulletPoints');
+  });
+
   it('should default the bullet point colour to SHADOW', () => {
     render(
       <BulletedList>
