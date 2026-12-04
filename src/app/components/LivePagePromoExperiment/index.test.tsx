@@ -25,12 +25,12 @@ describe('LivePagePromoExperiment', () => {
     const { getByRole } = render(
       // @ts-expect-error require partial data for testing purposes
       <LivePagePromoExperiment blocks={topStoriesBlocksWithLiveItem} />,
+      { service: 'hindi' },
     );
 
-    const link = getByRole('link', {
-      name: `Live, ${livePageBlock.headline}`,
-    });
+    const link = getByRole('link');
 
+    expect(link).toHaveTextContent(livePageBlock.headline ?? '');
     expect(link).toHaveAttribute('href', livePageBlock.destinationUrl);
   });
 
@@ -44,6 +44,7 @@ describe('LivePagePromoExperiment', () => {
     const { container } = render(
       // @ts-expect-error require partial data for testing purposes
       <LivePagePromoExperiment blocks={blocks} />,
+      { service: 'hindi' },
     );
 
     expect(container).toBeEmptyDOMElement();
@@ -52,11 +53,19 @@ describe('LivePagePromoExperiment', () => {
   it('should register view and click trackers for the live promo', () => {
     const viewTrackerSpy = jest.spyOn(viewTracking, 'default');
     const clickTrackerSpy = jest.spyOn(clickTracking, 'default');
-    const eventTrackingData = { componentName: 'top-bar-live-promo' };
+    const eventTrackingData = {
+      componentName: 'top-bar-live-promo',
+      experimentName: 'newswb_ws_contextual_live_promo',
+      experimentVariant: 'variant',
+      sendOptimizelyEvents: true,
+      optimizelyViewEventName: 'live-promo-view',
+      optimizelyClickEventName: 'live-promo-click',
+    };
 
     render(
       // @ts-expect-error require partial data for testing purposes
       <LivePagePromoExperiment blocks={topStoriesBlocksWithLiveItem} />,
+      { service: 'hindi' },
     );
 
     expect(viewTrackerSpy).toHaveBeenCalledWith(eventTrackingData);

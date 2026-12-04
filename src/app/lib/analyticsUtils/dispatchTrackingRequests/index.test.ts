@@ -98,6 +98,24 @@ describe('dispatchTrackingRequests', () => {
       );
     });
 
+    it('uses the explicit Optimizely view event name when supplied', async () => {
+      await dispatchTrackingRequests({
+        ...viewTrackerRequestsParameters,
+        optimizelyParameters: {
+          ...viewTrackerRequestsParameters.optimizelyParameters,
+          sendOptimizelyEvents: true,
+          experimentVariant: 'variant',
+          optimizelyViewEventName: 'live-promo-view',
+        },
+      });
+
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'live-promo-view',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+    });
+
     it.each([
       {
         title: 'sendOptimizelyEvents is set to false in optimizelyParameters',

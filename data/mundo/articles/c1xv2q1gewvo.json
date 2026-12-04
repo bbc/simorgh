@@ -1393,7 +1393,7 @@
         {
           "headline": "Live Page (URL overtyped)",
           "destinationUrl": "/mundo/live/cemn2qq3x8vt",
-          "isLive": false,
+          "isLive": true,
           "summary": "A summary / description of the live events page",
           "image": {
             "id": "398a05ad-17d2-4fa6-958e-495f00195d4a",

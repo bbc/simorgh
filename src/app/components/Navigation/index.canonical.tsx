@@ -21,6 +21,7 @@ import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperim
 import useToggle from '#app/hooks/useToggle';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { Direction } from '#app/models/types/global';
+import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import useViewTracker from '#app/hooks/useViewTracker';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
@@ -81,9 +82,9 @@ const CanonicalNavigationContainer = ({
   stickyNavExperimentVariant,
   blocks,
 }: CanonicalNavigationContainerProps) => {
-  const { isLite } = use(RequestContext);
+  const { isLite, pageType } = use(RequestContext);
   const { enabled: topBarOJsEnabled } = useToggle('topBarOJs');
-  const showLivePagePromo = useShowLivePagePromoExperiment();
+  const showLivePagePromo = useShowLivePagePromoExperiment(blocks);
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
@@ -222,8 +223,11 @@ const CanonicalNavigationContainer = ({
   );
   const livePagePromo = useMemo(
     () =>
-      showLivePagePromo && <LivePagePromoExperiment blocks={blocks ?? []} />,
-    [showLivePagePromo, blocks],
+      showLivePagePromo &&
+      pageType !== LIVE_PAGE && (
+        <LivePagePromoExperiment blocks={blocks ?? []} />
+      ),
+    [showLivePagePromo, pageType, blocks],
   );
   // Scrolling updates the sticky state several times a second. Nothing in
   // this subtree depends on that state, so it is rebuilt only when something

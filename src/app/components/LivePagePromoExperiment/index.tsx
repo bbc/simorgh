@@ -1,26 +1,36 @@
+import { use } from 'react';
 import Promo from '#components/OptimoPromos';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import useViewTracker from '#app/hooks/useViewTracker';
-import { EventTrackingMetadata } from '#app/models/types/eventTracking';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import {
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
+} from './config';
+import getLivePageBlock from './getLivePageBlock';
 import styles from './index.module.scss';
 
 interface LivePagePromoExperimentProps {
   blocks: TopStoryItem[];
 }
 
-const eventTrackingData: EventTrackingMetadata = {
+const eventTrackingData: EventTrackingData = {
   componentName: 'top-bar-live-promo',
+  experimentName: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  experimentVariant: LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
+  sendOptimizelyEvents: true,
+  optimizelyViewEventName: 'live-promo-view',
+  optimizelyClickEventName: 'live-promo-click',
 };
 
 const ariaLabelledBy = 'live-page-promo-experiment';
 
-const getLivePageBlock = (blocks: TopStoryItem[] = []) =>
-  blocks.find(block => block?.type === 'tipo-live' && block?.isLive);
-
 const LivePagePromoExperiment = ({ blocks }: LivePagePromoExperimentProps) => {
+  const { service } = use(ServiceContext);
   const viewTracker = useViewTracker(eventTrackingData);
 
-  const livePageBlock = getLivePageBlock(blocks);
+  const livePageBlock = getLivePageBlock(blocks, service);
 
   if (!livePageBlock) {
     return null;

@@ -1,5 +1,5 @@
 /* eslint-disable import/no-unresolved */
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import * as optimizelyReactSdk from '@optimizely/react-sdk';
 import { UserInfo } from '@optimizely/react-sdk/dist/utils';
 import { render } from '@testing-library/react';
@@ -345,7 +345,50 @@ describe('AppOptimizelyProvider', () => {
     });
 
     afterEach(() => {
+      jest.dontMock('react');
       jest.resetModules();
+    });
+
+    it('records enrollment only after a dispatched live promo article decision', () => {
+      jest.resetModules();
+      jest.doMock('react', () => React);
+      const Provider = jest.requireActual('./index').default;
+      const { ServiceContext: FreshServiceContext } = jest.requireMock(
+        '#contexts/ServiceContext',
+      );
+      const { RequestContext: FreshRequestContext } = jest.requireActual(
+        '#contexts/RequestContext',
+      );
+      const { hasEnrolled } = jest.requireActual(
+        '#app/components/LivePagePromoExperiment/enrollment',
+      );
+
+      Cookie.set('ckns_mvt', 'visitor');
+      render(
+        <FreshServiceContext.Provider value={{ service: 'mundo' }}>
+          <FreshRequestContext.Provider value={{ pageType: 'article' }}>
+            <Provider>{null}</Provider>
+          </FreshRequestContext.Provider>
+        </FreshServiceContext.Provider>,
+      );
+
+      capturedDecisionListener?.({
+        decisionInfo: {
+          flagKey: 'newswb_ws_contextual_live_promo',
+          variationKey: 'control',
+          decisionEventDispatched: false,
+        },
+      });
+      expect(hasEnrolled()).toBe(false);
+
+      capturedDecisionListener?.({
+        decisionInfo: {
+          flagKey: 'newswb_ws_contextual_live_promo',
+          variationKey: 'control',
+          decisionEventDispatched: true,
+        },
+      });
+      expect(hasEnrolled()).toBe(true);
     });
 
     it('should call optimizely.track with page-views when decisionEventDispatched is true and the flag is active', () => {
@@ -443,6 +486,25 @@ describe('AppOptimizelyProvider', () => {
       expect(mockTrack.mock.calls.map(call => call[0])).toEqual([
         'visit',
         'page-views',
+      ]);
+    });
+
+    it('sends the return event after the visit and page view on a subsequent visit', () => {
+      const now = Date.now();
+      localStorage.setItem('optimizely_activation_ts', String(now - 86400000));
+      localStorage.setItem('last_visit_ts', String(now - 86400000));
+
+      capturedDecisionListener?.({
+        decisionInfo: {
+          experimentKey: 'newswb_ws_contextual_live_promo',
+          variationKey: 'control',
+        },
+      });
+
+      expect(mockTrack.mock.calls.map(call => call[0])).toEqual([
+        'visit',
+        'page-views',
+        'return-visit-within-7-days',
       ]);
     });
 

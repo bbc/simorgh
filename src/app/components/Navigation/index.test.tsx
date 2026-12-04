@@ -6,6 +6,7 @@ import {
   LIVE_TV_PAGE,
   AUDIO_PAGE,
   LIVE_RADIO_PAGE,
+  LIVE_PAGE,
   MEDIA_ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
@@ -13,6 +14,7 @@ import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
+import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import {
   render,
   act,
@@ -125,9 +127,32 @@ describe('Navigation', () => {
   });
 
   describe('live page promo experiment', () => {
-    const livePageBlock = topStoriesBlocksWithLiveItem[1];
+    const originalMatchMedia = window.matchMedia;
+    const livePageBlock = {
+      ...topStoriesBlocksWithLiveItem[1],
+      serviceIdentifier: 'mundo',
+      destinationUrl: '/mundo/live/cemn2qq3x8vt',
+    };
+    const blocks = [topStoriesBlocksWithLiveItem[0], livePageBlock];
 
-    const renderWithLivePageExperiment = (variation: string | null) => {
+    beforeEach(() => {
+      window.matchMedia = jest.fn().mockImplementation(query => ({
+        matches: query !== `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`,
+        media: query,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+      }));
+    });
+
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    const renderWithLivePageExperiment = (
+      variation: string | null,
+      pageType: typeof ARTICLE_PAGE | typeof LIVE_PAGE = ARTICLE_PAGE,
+      topBarOJsEnabled = true,
+    ) => {
       useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
         experimentName === 'newswb_ws_contextual_live_promo' ? variation : null,
       );
@@ -136,21 +161,73 @@ describe('Navigation', () => {
         <Navigation
           navItems={navItems}
           // @ts-expect-error require partial data for testing purposes
-          propsForTopBarOJComponent={{ blocks: topStoriesBlocksWithLiveItem }}
+          propsForTopBarOJComponent={{ blocks }}
         />,
-        { pageType: ARTICLE_PAGE, service: 'mundo' },
+        {
+          pageType,
+          service: 'mundo',
+          toggles: { topBarOJs: { enabled: topBarOJsEnabled } },
+        },
       );
     };
 
-    it('should render the live page promo for the "on" variation', () => {
-      const { getByTestId } = renderWithLivePageExperiment('on');
+    it('should render the live page promo for the "variant" variation', () => {
+      const { getByTestId } = renderWithLivePageExperiment('variant');
 
       expect(
         within(getByTestId('top-bar-live-promo')).getByRole('link'),
       ).toHaveAttribute('href', livePageBlock.destinationUrl);
     });
 
-    it.each([null, 'off'])(
+    it.each(['variant', 'control'])(
+      'preserves existing onward journeys for %s, including the live destination',
+      variation => {
+        const { getByTestId, queryByTestId } =
+          renderWithLivePageExperiment(variation);
+
+        expect(
+          within(getByTestId('top-bar-onward-journeys')).getByRole('link', {
+            name: /en vivo/i,
+          }),
+        ).toHaveAttribute(
+          'href',
+          `https://www.bbc.com${livePageBlock.destinationUrl}`,
+        );
+        if (variation === 'variant') {
+          expect(getByTestId('top-bar-live-promo')).toBeInTheDocument();
+        } else {
+          expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
+        }
+      },
+    );
+
+    it('respects the onward journeys toggle when showing the experimental promo', () => {
+      const { getByTestId, queryByTestId } = renderWithLivePageExperiment(
+        'variant',
+        ARTICLE_PAGE,
+        false,
+      );
+
+      expect(getByTestId('top-bar-live-promo')).toBeInTheDocument();
+      expect(queryByTestId('top-bar-onward-journeys')).not.toBeInTheDocument();
+    });
+
+    it('requests the experiment but does not render its promo on live pages', () => {
+      const { queryByTestId } = renderWithLivePageExperiment(
+        'variant',
+        LIVE_PAGE,
+      );
+
+      expect(useOptimizelyVariationMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          experimentName: 'newswb_ws_contextual_live_promo',
+        }),
+      );
+      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
+      expect(queryByTestId('top-bar-onward-journeys')).toBeInTheDocument();
+    });
+
+    it.each([null, 'control', 'off'])(
       'should not render the live page promo for the %s variation',
       variation => {
         const { queryByTestId } = renderWithLivePageExperiment(variation);
@@ -162,7 +239,7 @@ describe('Navigation', () => {
     it('should not render the live page promo on the live environment', () => {
       process.env.SIMORGH_APP_ENV = 'live';
 
-      const { queryByTestId } = renderWithLivePageExperiment('on');
+      const { queryByTestId } = renderWithLivePageExperiment('variant');
       delete process.env.SIMORGH_APP_ENV;
 
       expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();

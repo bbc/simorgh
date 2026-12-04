@@ -8,6 +8,7 @@ import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import useTrackingToggle from '#hooks/useTrackingToggle';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
 
 import useOptimizelyVariation from '../useOptimizelyVariation';
 import {
@@ -68,6 +69,10 @@ jest.mock('../../contexts/ServiceContext', () => {
 jest.mock('#app/components/ATIAnalytics/resonance/dispatchResonanceEvent', () =>
   jest.fn(),
 );
+
+jest.mock('#app/components/LivePagePromoExperiment/enrollment', () => ({
+  hasEnrolled: jest.fn(),
+}));
 
 const trackingToggleSpy = useTrackingToggle;
 
@@ -283,6 +288,52 @@ describe('useClickTrackerHandler', () => {
       const { onClick } = result.current;
 
       expect(onClick).toBeInstanceOf(Function);
+    });
+
+    it('sends one onward journey event for an enrolled live promo click', () => {
+      mockServiceContextValue = {
+        ...mockServiceContextValue,
+        service: 'mundo',
+      };
+      hasEnrolled.mockReturnValue(true);
+      const {
+        metadata: { atiAnalytics, type },
+      } = pidginData;
+      const { getByTestId } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <TestComponent
+            hookProps={{
+              componentName: 'top-bar-live-promo',
+              experimentName: 'newswb_ws_contextual_live_promo',
+              experimentVariant: 'variant',
+              sendOptimizelyEvents: true,
+              optimizelyClickEventName: 'live-promo-click',
+            }}
+          />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/mundo',
+          service: 'mundo',
+          toggles: defaultToggles,
+        },
+      );
+
+      fireEvent.click(getByTestId('test-component'));
+
+      expect(defaultOptimizely.track).toHaveBeenCalledTimes(2);
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'live-promo-click',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'oj_clicks',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
     });
 
     it('should track dismissal events without cancelling them', async () => {
@@ -746,6 +797,87 @@ describe('useClickTrackerHandler', () => {
         expect.anything(),
       );
     });
+
+    it('uses an explicit Optimizely click event name', () => {
+      const {
+        metadata: { atiAnalytics, type },
+      } = pidginData;
+      const { getByTestId } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <TestComponent
+            hookProps={{
+              ...eventTrackingData,
+              optimizelyClickEventName: 'live-promo-click',
+              experimentVariant: 'variant',
+              sendOptimizelyEvents: true,
+            }}
+          />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+        },
+      );
+
+      fireEvent.click(getByTestId('test-component'));
+
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'live-promo-click',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+    });
+
+    it.each([
+      { service: 'mundo', enrolled: true, expected: true },
+      { service: 'mundo', enrolled: false, expected: false },
+      { service: 'pidgin', enrolled: true, expected: false },
+    ])(
+      'tracks existing onward journey clicks for enrolled Mundo visitors: $service, $enrolled',
+      ({ service, enrolled, expected }) => {
+        mockServiceContextValue = {
+          ...mockServiceContextValue,
+          service,
+        };
+        hasEnrolled.mockReturnValue(enrolled);
+        const {
+          metadata: { atiAnalytics, type },
+        } = pidginData;
+        const { getByTestId } = render(
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            <TestComponent hookProps={{ componentName: 'top-stories' }} />
+          </OptimizelyProvider>,
+          {
+            pageMetadata: { atiAnalytics, type },
+            pageData: pidginData,
+            pageType: STORY_PAGE,
+            pathname: '/pidgin',
+            service,
+            toggles: defaultToggles,
+          },
+        );
+
+        fireEvent.click(getByTestId('test-component'));
+
+        if (expected) {
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'oj_clicks',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
+        } else {
+          expect(defaultOptimizely.track).not.toHaveBeenCalledWith(
+            'oj_clicks',
+            expect.anything(),
+            expect.anything(),
+          );
+        }
+      },
+    );
 
     it('should not send an Optimizely event for an off variation without control group tracking enabled', async () => {
       const {

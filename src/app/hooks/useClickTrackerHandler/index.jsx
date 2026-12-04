@@ -11,6 +11,9 @@ import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
+import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
+import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -29,10 +32,15 @@ const OJ_COMPONENT_NAMES = [
   'location-based-topic-oj',
   'portrait-video-carousel-article',
   'video-curation-grid',
+  'top-bar-oj',
+  'top-bar-live-promo',
 ];
 
 // handle the total oj clicks event to specific onward journey experiments
-const OJ_OPTIMIZELY_EXPERIMENTS = ['test_page_views_aa_3'];
+const OJ_OPTIMIZELY_EXPERIMENTS = [
+  'test_page_views_aa_3',
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+];
 
 const OJ_OPTIMIZELY_CLICK_EVENTS = ['oj_clicks'];
 
@@ -58,6 +66,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
     preventNavigation,
     sendOptimizelyEvents,
     optimizelyComponentName,
+    optimizelyClickEventName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -111,22 +120,38 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
             if (experimentVariant !== 'off') {
               optimizely.track(
-                `${optimizelyComponentName || componentName}-clicks`,
+                optimizelyClickEventName ||
+                  `${optimizelyComponentName || componentName}-clicks`,
                 optimizely.user.id,
                 overrideAttributes,
               );
             }
+          }
 
-            // send the extra optimizely event for the total oj clicks metric
-            if (shouldTrackOjClick(componentName, experimentName)) {
-              OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
-                optimizely.track(
-                  eventName,
-                  optimizely.user.id,
-                  overrideAttributes,
-                );
-              });
-            }
+          const trackExistingOjExperiment =
+            optimizely &&
+            experimentVariant &&
+            sendOptimizelyEvents &&
+            experimentName !== LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
+            shouldTrackOjClick(componentName, experimentName);
+          const trackLivePromoExperiment =
+            optimizely &&
+            service === 'mundo' &&
+            !isLive() &&
+            shouldTrackOjClick(
+              componentName,
+              LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+            ) &&
+            hasEnrolled();
+
+          if (trackExistingOjExperiment || trackLivePromoExperiment) {
+            OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
+              optimizely.track(
+                eventName,
+                optimizely.user.id,
+                optimizely.user.attributes,
+              );
+            });
           }
 
           try {
@@ -211,6 +236,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       sendOptimizelyEvents,
       experimentName,
       optimizelyComponentName,
+      optimizelyClickEventName,
       format,
       advertiserID,
       url,
