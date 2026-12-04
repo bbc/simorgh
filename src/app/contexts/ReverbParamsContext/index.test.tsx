@@ -11,18 +11,7 @@ import {
   MOST_READ_PAGE,
 } from '../../routes/utils/pageTypes';
 import { ReverbParamsContext, PageMetadata } from '.';
-import useOptimizelyVariation from '../../hooks/useOptimizelyVariation';
 import { buildAnalyticsParams } from '../../lib/analyticsUtils/params/buildParams';
-
-jest.mock('../../hooks/useOptimizelyVariation', () => {
-  const actual = jest.requireActual('../../hooks/useOptimizelyVariation');
-
-  return {
-    __esModule: true,
-    ...actual,
-    default: jest.fn(actual.default),
-  };
-});
 
 jest.mock('../../lib/analyticsUtils/params/buildParams', () => {
   const actual = jest.requireActual(
@@ -36,7 +25,6 @@ jest.mock('../../lib/analyticsUtils/params/buildParams', () => {
   };
 });
 
-const mockUseOptimizelyVariation = jest.mocked(useOptimizelyVariation);
 const mockBuildAnalyticsParams = jest.mocked(buildAnalyticsParams);
 const originalSimorghAppEnv = process.env.SIMORGH_APP_ENV;
 
@@ -280,61 +268,6 @@ describe('ReverbParamsContext', () => {
               x5: 'http%3A%2F%2Flocalhost%2F',
               x8: 'simorgh',
               x9: 'Di%20one%20wey%20dem%20dey%20read%20well%20well%20-%20BBC%20News%20Pidgin',
-            },
-            contentId:
-              'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
-            contentType: 'article',
-            destination: 'WS_NEWS_LANGUAGES_TEST',
-            name: 'news::pidgin.news.story.51745682.page',
-            producer: 'PIDGIN',
-          },
-          user: {
-            hashedId: null,
-            isSignedIn: false,
-            isPersonalisationOn: false,
-          },
-        },
-      },
-      resonanceParams: null,
-    });
-  });
-
-  it('should include experiment details when present', () => {
-    mockUseOptimizelyVariation.mockImplementation(() => 'on');
-
-    render(<TestComponent />, {
-      pageMetadata,
-      service: 'pidgin',
-    });
-
-    const testEl = screen.getByTestId('test-component');
-    const reverbParams = JSON.parse(testEl.textContent as string);
-
-    expect(reverbParams).toEqual({
-      reverbParams: {
-        eventDetails: {
-          eventName: 'pageView',
-        },
-        params: {
-          page: {
-            additionalProperties: {
-              app_name: 'news-pidgin',
-              app_type: 'responsive',
-              content_language: 'pcm',
-              mv_creation: 'on',
-              mv_test: 'test_page_views_aa_3',
-              product_platform: null,
-              referrer_url: null,
-              x11: '2020-03-04T18:58:43.000Z',
-              x12: '2020-03-04T19:26:11.000Z',
-              x13: null,
-              x14: '3d5d5e30-dd50-4041-96d5-c970b20005b9~7d65828a-85c1-41f4-96cf-c758da75e401',
-              x16: 'WS - Keep me on trend~WS - Update me',
-              x17: 'News',
-              x18: false,
-              x5: 'http%3A%2F%2Flocalhost%2F',
-              x8: 'simorgh',
-              x9: "Adams%20Oshiomhole%20say%20'I%20still%20be%20APC%20National%20Chairman'",
             },
             contentId:
               'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
