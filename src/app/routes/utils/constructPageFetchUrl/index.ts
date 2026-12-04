@@ -3,7 +3,7 @@ import pipe from 'ramda/src/pipe';
 import { getMostReadEndpoint } from '#app/lib/utilities/getUrlHelpers/getMostReadUrls';
 import getEnvironment from '#app/routes/utils/getEnvironment';
 import { getUrlPath } from '#lib/utilities/urlParser';
-import type {
+import {
   Environments,
   PageTypes,
   Services,
@@ -40,7 +40,9 @@ const getUgcId = (path: string) => path.match(/(u[a-zA-Z0-9]{8,})/)?.[1];
 export const isUgcIdCheck = (path: string) =>
   /\/send\/(u[a-zA-Z0-9]{8,})/.test(path);
 export const isOptimoIdCheck = (path: string) =>
-  /\/(articles|sgeulachdan|erthyglau)\/(c[a-zA-Z0-9]{10,}o)/.test(path);
+  /\/(articles|sgeulachdan|erthyglau|watch|listen)\/(c[a-zA-Z0-9]{10,}o)/.test(
+    path,
+  );
 export const isCpsIdCheck = (path: string) =>
   /[a-z0-9\-_]*[0-9]{5,9}[a-z0-9\-_]*(\/[a-z]+)?$/.test(path);
 export const isTipoIdCheck = (path: string) =>
@@ -72,7 +74,9 @@ const getId = ({ pageType, service, variant }: GetIdProps) => {
       getIdFunction = (path: string) => getCpsId(path);
       break;
     case HOME_PAGE:
-      getIdFunction = () => service;
+      getIdFunction = () => {
+        return service;
+      };
       break;
     case MOST_READ_PAGE:
       getIdFunction = () => service;
@@ -160,6 +164,7 @@ export interface UrlConstructParams {
   disableRadioSchedule?: boolean;
   mediaId?: string | null;
   lang?: string | null;
+  country?: string | null;
 }
 
 const constructPageFetchUrl = ({
@@ -172,6 +177,7 @@ const constructPageFetchUrl = ({
   disableRadioSchedule,
   mediaId,
   lang,
+  country,
 }: UrlConstructParams) => {
   const env = getEnvironment(pathname);
   const isLocal = !env || env === 'local';
@@ -208,6 +214,9 @@ const constructPageFetchUrl = ({
       lang,
     }),
     ...(env && { serviceEnv: env }),
+    ...(country && {
+      country,
+    }),
   };
 
   const host = `http://${process.env.HOSTNAME || 'localhost'}`;

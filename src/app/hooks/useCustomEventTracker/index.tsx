@@ -1,9 +1,10 @@
-// biome-ignore-all lint/suspicious/noEmptyBlockStatements: we want this
 import { use, useCallback } from 'react';
 
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
+import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import useTrackingToggle from '../useTrackingToggle';
 
@@ -38,12 +39,13 @@ const useCustomEventTracker = ({
     producerName,
     isSignedIn,
     hashedId,
+    isPersonalisationOn,
   } = extractATITrackingProps({
     eventType: VIEW_EVENT,
   });
 
   const { trackingIsEnabled } = useTrackingToggle();
-  const { service } = use(ServiceContext);
+  const { service, resonanceEnabled } = use(ServiceContext);
 
   const trackEvent = useCallback(
     async (stringifiedData = '') => {
@@ -61,6 +63,26 @@ const useCustomEventTracker = ({
       ].every(Boolean);
 
       if (shouldSendEvent) {
+        // Temporary Resonance dual-run, independent of the Reverb beacon below (see ticket).
+        if (resonanceEnabled) {
+          dispatchViewabilityEvent(
+            buildResonanceEventConfig({
+              type: VIEW_EVENT,
+              componentName: eventName,
+              ...(stringifiedData && {
+                itemTracker: { label: stringifiedData },
+              }),
+              campaignID,
+              pageIdentifier,
+              platform,
+              producerName,
+              experimentName,
+              experimentVariant,
+              isSignedIn,
+            }),
+          );
+        }
+
         try {
           await sendEventBeacon({
             type: VIEW_EVENT,
@@ -77,8 +99,12 @@ const useCustomEventTracker = ({
             experimentVariant,
             isSignedIn,
             hashedId,
+            isPersonalisationOn,
           });
-        } catch (_error) {}
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.warn('Custom event tracking failed:', error);
+        }
       }
     },
     [
@@ -90,11 +116,13 @@ const useCustomEventTracker = ({
       producerId,
       producerName,
       service,
+      resonanceEnabled,
       statsDestination,
       experimentName,
       experimentVariant,
       isSignedIn,
       hashedId,
+      isPersonalisationOn,
     ],
   );
 

@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
@@ -65,7 +65,6 @@ const styles = {
     css({
       display: 'flex',
       alignItems: 'center',
-      justifyContent: 'flex-start',
       gap: `${spacings.FULL}rem`,
       marginTop: `${spacings.DOUBLE}rem`,
       flexWrap: 'wrap',

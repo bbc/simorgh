@@ -4,23 +4,13 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { getBrandPath } from '#app/legacy/containers/Brand';
-import type { Summary } from '#app/models/types/curationData';
+import { RelatedTopic, Summary } from '#app/models/types/curationData';
 import Promo from '#components/Promo';
 import styles from './index.styles';
 
-type RelatedTopicLink = {
-  url: string;
-  scheme?: string;
-  host?: string;
-  path?: string;
-};
-
-type RelatedTopic = {
-  link: RelatedTopicLink;
-  title: string;
-};
 export interface HighImpactPromoProps extends Summary {
   relatedTopic?: RelatedTopic | null;
+  showRelatedTopic?: boolean;
 }
 
 const HighImpactPromo = ({
@@ -32,16 +22,30 @@ const HighImpactPromo = ({
   headingLevel = 3,
   eventTrackingData,
   relatedTopic,
+  showRelatedTopic,
 }: HighImpactPromoProps) => {
   const { isAmp } = use(RequestContext);
   const { dir, service, brandName } = use(ServiceContext) || {};
 
+  const relatedTopicToShow = showRelatedTopic ? relatedTopic : null;
   const subjectLink =
-    relatedTopic?.link?.url || (service ? getBrandPath(service) : undefined);
-  const subjectText = relatedTopic?.title || brandName;
+    relatedTopicToShow?.link?.url ||
+    (service ? getBrandPath(service) : undefined);
+  const subjectText = relatedTopicToShow?.title || brandName;
   const hasSubject = Boolean(subjectLink && subjectText);
 
   const clickTrackerHandler = useClickTrackerHandler(eventTrackingData);
+  const relatedTopicClickTrackerHandler = useClickTrackerHandler({
+    ...eventTrackingData,
+    itemTracker: {
+      ...eventTrackingData?.itemTracker,
+      type: 'simple-curation-grid-related-topic',
+      text: subjectText,
+    },
+  });
+  const subjectClickTrackerHandler = relatedTopicToShow
+    ? relatedTopicClickTrackerHandler
+    : clickTrackerHandler;
 
   return (
     <div data-testid="high-impact-promo" css={styles.promo} dir={dir}>
@@ -70,7 +74,7 @@ const HighImpactPromo = ({
           <Promo.A
             href={subjectLink}
             css={styles.subject}
-            {...clickTrackerHandler}
+            {...subjectClickTrackerHandler}
           >
             {subjectText}
           </Promo.A>

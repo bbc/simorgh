@@ -27,9 +27,10 @@ export const optOutScript = (window: Window) => {
   window.localStorage.setItem('isOptedIntoLiteRedirect', 'false');
 };
 
-export const OptOutOfLiteRedirect = () => (
-  <script>
-    {`
+export const OptOutOfLiteRedirect = () => {
+  return (
+    <script>
+      {`
       window.addEventListener('DOMContentLoaded', () => {
         document
             .getElementById('go-back-to-canonical-link')
@@ -38,15 +39,18 @@ export const OptOutOfLiteRedirect = () => (
                         });
         });
       `}
-  </script>
-);
+    </script>
+  );
+};
 
 // THIS COMPONENT IS ONLY TO BE USED WITH CANONICAL RENDERERS
 // DO NOT USE IT WITH LITE AND AMP RENDERERS
-export default () => (
-  <script>
-    {`
+export default ({ nonce = null }: { nonce?: string | null } = {}) => {
+  return (
+    <script {...(nonce ? { nonce } : {})}>
+      {`
         (${redirectScript.toString()})(window)
       `}
-  </script>
-);
+    </script>
+  );
+};

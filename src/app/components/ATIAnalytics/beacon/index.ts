@@ -1,6 +1,6 @@
+import { buildReverbEventModel } from '../../../lib/analyticsUtils/atiUrl';
 import sendBeacon from '../../../lib/analyticsUtils/sendBeacon';
-import { buildReverbEventModel } from '../atiUrl';
-import type { ATIEventTrackingProps } from '../types';
+import { ATIEventTrackingProps } from '../types';
 
 export const sendEventBeacon = async ({
   campaignID,
@@ -14,11 +14,13 @@ export const sendEventBeacon = async ({
   url,
   experimentName,
   experimentVariant,
+  additionalExperimentAttributions,
   itemTracker,
   groupTracker,
   eventGroupingName,
   isSignedIn,
   hashedId,
+  isPersonalisationOn,
 }: ATIEventTrackingProps) => {
   const reverbParams = buildReverbEventModel({
     pageIdentifier,
@@ -32,11 +34,13 @@ export const sendEventBeacon = async ({
     url,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     itemTracker,
     groupTracker,
     eventGroupingName,
     isSignedIn,
     hashedId,
+    isPersonalisationOn,
   });
 
   await sendBeacon(reverbParams);

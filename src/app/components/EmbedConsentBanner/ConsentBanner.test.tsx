@@ -6,6 +6,11 @@ import {
 } from '../react-testing-library-with-providers';
 import ConsentBanner from './ConsentBanner';
 
+jest.mock('../../hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useViewTracker'),
+}));
+
 const mockCanonicalClickHandler = {
   onClick: jest.fn(() => null),
 };

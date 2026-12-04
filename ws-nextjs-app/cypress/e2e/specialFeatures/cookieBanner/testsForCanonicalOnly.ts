@@ -39,7 +39,7 @@ const assertCookieExpiryDate = (cookieName, timestamp) => {
   });
 };
 
-const inOneYear = (Date.now() / 1000 + 60 * 60 * 24 * 365).toFixed();
+const inOneYear = (new Date() / 1000 + 60 * 60 * 24 * 365).toFixed();
 
 const ensureAllCookieExpiryDates = () => {
   assertCookieExpiryDate('ckns_explicit', inOneYear);
@@ -54,7 +54,7 @@ const ensureExplicitPolicyCookieExpiryDates = () => {
 
 export default ({ service, variant = 'default', pageType, path }) => {
   describe('Canonical consent banner', () => {
-    before(() => cy.getToggles(service));
+    before(() => cy.fetchToggles(service));
     beforeEach(() => cy.fixture(`toggles/${service}.json`).as('toggles'));
 
     it('should have a privacy & cookie banner, which disappears once "accepted" ', function test() {

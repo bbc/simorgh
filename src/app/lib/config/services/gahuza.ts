@@ -1,8 +1,8 @@
 import latin from '../../../components/ThemeProvider/fontScripts/latin';
 import '#psammead/moment-timezone-include/tz/GMT';
-import '#psammead/psammead-locales/moment/rw';
+import '#lib/locales/moment/rw';
 import withContext from '../../../contexts/utils/withContext';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -60,7 +60,6 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
-      matchSummary: 'Incamake y’umukino',
       and: 'na',
       readTime: {
         readTimePrefix: 'Igihe co gusoma',
@@ -76,11 +75,24 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'Raba vyose',
       home: `Urupapuro rw'itangiriro`,
+      topicDiscovery: {
+        heading: 'Menya byinshi',
+        moreAboutTopic: 'Ibindi bijyanye na {topic}',
+        fetchErrorMessage: 'Ntibyashoboye gufunguka. Ongera ugerageze',
+      },
+      googlePreferredSource: {
+        linkText: 'Ongeraho nk’isoko wifuza kuri Google',
+      },
       continueReading: 'Komeza usome',
       currentPage: 'Uru rupapuro',
       skipLinkText: 'Simbira ku birimwo',
+      skipContent: {
+        text: 'Simbuka %title% ukomeze',
+        endTextVisuallyHidden: 'Iherezo rya %title%',
+      },
       relatedContent: 'Ibindi bisa n’ibi',
       relatedTopics: 'Ibindi bisa n’ibi',
+      showMore: 'Erekana ibindi',
       moreOnThis: '',
       navMenuText: 'Imice',
       liteSite: {
@@ -303,6 +315,94 @@ export const service: DefaultServiceConfig = {
       topStoriesTitle: "Inkuru iri kw'isonga",
       featuresAnalysisTitle: 'Ivyo BBC Gahuza ibahitiramwo',
       latestMediaTitle: 'Ibiheruka',
+      sport: {
+        keyEventsTitle: "Ibyabaye by'ingenzi",
+        matchSummary: 'Incamake y’umukino',
+        assists: 'Imipira yatanze ibitego',
+        penalties: 'Penaliti',
+        ht: 'Igice cya mbere kirangiye',
+        ft: 'Umukino urangiye',
+        et: 'Igihe cy’inyongera',
+        afterExtraTime: 'Nyuma y’igihe cy’inyongera',
+        penaltyAbbreviation: 'PEN',
+        ownGoal: 'igitego cyitsinze',
+        versus: 'vs',
+        kickOff: 'gutangira',
+        timeToBeConfirmed: 'Igihe kizemezwa',
+        teamToBeConfirmed: 'Ikipe izemezwa',
+        afterFullTime: 'nyuma y’igihe cyuzuye',
+        atFullTime: 'igihe cyuzuye',
+        onPenalties: 'kuri penaliti',
+        onAggregate: 'ku giteranyo',
+        win: 'itsinda',
+        winOnPenalties: {
+          prefix: 'itsinda ku penaliti',
+          suffix: '',
+        },
+        worldCupTeamNames: {
+          algeria: 'Algeriya',
+          argentina: 'Argentina',
+          australia: 'Australia',
+          austria: 'Austria',
+          belgium: 'Ububiligi',
+          'bosnia-herzegovina': 'Bosnia na Herzegovina',
+          brazil: 'Brasil',
+          canada: 'Canada',
+          'cape-verde': 'Cabo Verde',
+          colombia: 'Colombia',
+          croatia: 'Croatia',
+          curacao: 'Kurasawo',
+          'czech-republic': 'Czechia',
+          'dr-congo': 'Republika ya Demokrasi ya Kongo',
+          ecuador: 'Ecuador',
+          egypt: 'Misiri',
+          england: 'Ubwongereza',
+          france: 'Ubufaransa',
+          germany: 'Ubudage',
+          ghana: 'Ghana',
+          haiti: 'Haiti',
+          iran: 'Irani',
+          iraq: 'Irake',
+          'ivory-coast': "Côte d'Ivoire",
+          japan: 'Ubuyapani',
+          jordan: 'Jordan',
+          mexico: 'Mexico',
+          morocco: 'Maroke',
+          netherlands: 'Ubuholandi',
+          'new-zealand': 'New Zealand',
+          norway: 'Norvege',
+          panama: 'Panama',
+          paraguay: 'Paraguay',
+          portugal: 'Portugal',
+          qatar: 'Qatar',
+          'saudi-arabia': 'Saudi Arabia',
+          scotland: 'Esikotilande',
+          senegal: 'Senegal',
+          'south-africa': "Afurika y'epfo",
+          'south-korea': 'Republika ya Korea',
+          spain: 'Espanye',
+          sweden: 'Swede',
+          switzerland: 'Ubusuwisi',
+          tunisia: 'Tunisia',
+          turkey: 'Turkey',
+          uruguay: 'Uruguay',
+          usa: 'USA',
+          uzbekistan: 'Uzbekistan',
+        },
+        tournaments: {
+          fifaWorldCup: "Igikombe c'isi ca FIFA",
+        },
+        stages: {
+          groupStage: "Urwego rw'amatsinda",
+
+          last32: 'Igice ca 16 gishira ica nyuma',
+          last16: 'Igice ca 8 gishira ica nyuma',
+          quarterFinals: 'Igice ca kane gishira ica nyuma',
+          semiFinals: 'Igice ca kabiri gishira ica nyuma',
+          final: 'Urukino rwa nyuma',
+          thirdPlaceFinal: 'Ikibanza ca gatatu',
+        },
+      },
     },
     mostRead: {
       header: 'Izisomwa na benshi',

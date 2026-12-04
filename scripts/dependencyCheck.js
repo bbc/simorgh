@@ -1,12 +1,11 @@
-// biome-ignore-all lint/suspicious/noConsole: we want this
-const path = require('node:path');
+/* eslint-disable no-console */
+const path = require('path');
 const depcheck = require('depcheck');
 
 const options = {
   specials: ['bin', 'eslint', 'jest', 'babel', 'webpack'],
   ignoreDirs: ['build', '.storybook', '.yarn', 'cypress'],
   ignoreMatches: [
-    'puppeteer',
     'isarray',
     'jest-environment-jsdom',
     '@testing-library/dom',
@@ -15,6 +14,8 @@ const options = {
     '@emotion/cache',
     '@emotion/server',
     'aws-embedded-metrics',
+    '@scss', // webpack alias for src/app/components, resolved via resolve.alias in webpack/next.js,
+    'dotenv',
   ],
 };
 
@@ -27,7 +28,7 @@ depcheck(
 
     // Filter out dependencies prefixed with "#".
     const missingFiltered = Object.keys(missing).reduce((obj, key) => {
-      if (key.startsWith('#')) {
+      if (key.startsWith('#') || key.startsWith('@scss/')) {
         return obj;
       }
 

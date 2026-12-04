@@ -1,7 +1,11 @@
 import isLive from '#app/lib/utilities/isLive';
+import type { Services } from '#app/models/types/global';
+import UasError, { type UasErrorBody } from './errors';
 import getAuthHeaders from './getAuthHeaders';
 import { refreshTokensIfExpired } from './tokenRefresh/tokenManager';
 import type { ActivityType } from './uasUtility';
+
+export { default as UasError } from './errors';
 
 export type UasMethod = 'POST' | 'DELETE' | 'GET';
 
@@ -12,6 +16,7 @@ export interface UasApiRequestBody {
   resourceId?: string;
   action?: string;
   actionContext?: string;
+  resourceTitle?: Services;
   metaData?: Record<string, unknown>;
   activityTime?: string;
 }
@@ -21,7 +26,10 @@ interface UasRequestOptions {
   globalId?: string;
   signal?: AbortSignal;
   queryParams?: Record<string, string | number>;
+  isRefreshAvailable: boolean;
 }
+
+export const UAS_CLIENT_TIMEOUT_MS = 10000;
 
 const getUasHost = () =>
   isLive() ? 'activity.api.bbc.com' : 'activity.test.api.bbc.com';
@@ -59,13 +67,40 @@ const validateRequest = (method: UasMethod, options: UasRequestOptions) => {
   // TODO : Add more validation , if needed
 };
 
+// UAS returns JSON ({ key, message }) for some errors and a plain-text string
+// for others, so we read the raw text and only parse JSON when possible.
+const parseUasErrorBody = async (
+  response: Response,
+): Promise<UasErrorBody | undefined> => {
+  let text: string | undefined;
+  try {
+    text = (await response.clone().text()).trim();
+  } catch {
+    return undefined;
+  }
+
+  if (!text) return undefined;
+
+  try {
+    return JSON.parse(text) as UasErrorBody;
+  } catch {
+    return { message: text };
+  }
+};
+
 const uasApiRequest = async (
   method: UasMethod,
   activityType: ActivityType,
-  { body, globalId, signal, queryParams }: UasRequestOptions = {},
+  {
+    body,
+    globalId,
+    signal,
+    queryParams,
+    isRefreshAvailable,
+  }: UasRequestOptions,
 ): Promise<Response> => {
   // Basic validation to ensure required parameters are present based on method
-  validateRequest(method, { body, globalId });
+  validateRequest(method, { body, globalId, isRefreshAvailable });
 
   const url = buildUrl(
     activityType,
@@ -73,7 +108,7 @@ const uasApiRequest = async (
     queryParams,
   );
 
-  await refreshTokensIfExpired();
+  await refreshTokensIfExpired(isRefreshAvailable);
 
   const headers: HeadersInit = {
     ...getAuthHeaders(),
@@ -88,12 +123,12 @@ const uasApiRequest = async (
     headers,
     credentials: 'include',
     body: method === 'POST' ? JSON.stringify(body) : undefined,
-    // Allow callers to abort the request
-    ...(signal ? { signal } : {}),
+    signal: signal ?? AbortSignal.timeout(UAS_CLIENT_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new Error(`UAS request failed with status ${response.status}`);
+    const errorBody = await parseUasErrorBody(response);
+    throw new UasError(response.status, errorBody);
   }
 
   return response;

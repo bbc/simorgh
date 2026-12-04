@@ -1,7 +1,7 @@
 import { GetServerSidePropsContext } from 'next';
 
 import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
-import getToggles from '#app/lib/utilities/getToggles/withCache';
+import fetchToggles from '#app/lib/utilities/fetchToggles';
 import PageDataParams from '#app/models/types/pageDataParams';
 import handleError from '#app/routes/utils/handleError';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
@@ -20,10 +20,6 @@ export default async (context: GetServerSidePropsContext) => {
 
   const { service, variant } = parseRoute(resolvedUrl);
 
-  const toggles = await getToggles(service);
-  const { enabled: scheduleIsEnabled } = toggles.liveRadioSchedule;
-  const disableRadioSchedule = !scheduleIsEnabled;
-
   if (!service) {
     context.res.statusCode = NOT_FOUND;
 
@@ -31,13 +27,16 @@ export default async (context: GetServerSidePropsContext) => {
       props: {
         service,
         status: NOT_FOUND,
-        timeOnServer: Date.now(),
         variant: variant || null,
         pageType: LIVE_RADIO_PAGE,
         pathname: resolvedUrlWithoutQuery,
       },
     };
   }
+
+  const toggles = await fetchToggles({ service });
+  const { enabled: scheduleIsEnabled } = toggles.liveRadioSchedule;
+  const disableRadioSchedule = !scheduleIsEnabled;
 
   const { data } = await getPageData({
     id: resolvedUrlWithoutQuery,
@@ -68,7 +67,6 @@ export default async (context: GetServerSidePropsContext) => {
       props: {
         service,
         status,
-        timeOnServer: Date.now(),
         variant: variant || null,
         pageType: LIVE_RADIO_PAGE,
         pathname: resolvedUrlWithoutQuery,

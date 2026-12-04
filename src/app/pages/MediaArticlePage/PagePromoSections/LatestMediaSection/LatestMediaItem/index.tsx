@@ -3,7 +3,8 @@ import { forwardRef } from 'react';
 import BlurredBackground from '#app/components/Image/BlurredBackground';
 import Promo from '../../../../../legacy/components/OptimoPromos';
 import LatestMediaIndicator from '../LatestMediaIndicator';
-import type { LatestMediaItemProp } from '../types';
+import { LatestMediaItemProp } from '../types';
+import timestampStyles from './index.module.scss';
 import styles from './index.styles';
 
 const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
@@ -54,7 +55,7 @@ const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
                 />
               </Promo.Link>
             </Promo.Title>
-            <Promo.Timestamp css={styles.timeStamp}>
+            <Promo.Timestamp className={timestampStyles.timeStamp}>
               {timestamp}
             </Promo.Timestamp>
           </div>

@@ -1,13 +1,13 @@
-import type { PageTypes, Services } from '#app/models/types/global';
-import type {
+import { PageTypes, Services } from '#app/models/types/global';
+import {
   LiveRadioBlock,
   MediaOverrides,
   MediaType,
   OnDemandAudioBlock,
   OnDemandTVBlock,
 } from '#app/models/types/media';
-import type { OptimoImageBlock } from '#app/models/types/optimo';
-import type { Translations } from '#app/models/types/translations';
+import { OptimoImageBlock } from '#app/models/types/optimo';
+import { Translations } from '#app/models/types/translations';
 
 export type SMPEvent = {
   playlist?: {
@@ -110,6 +110,9 @@ export type PlayerUiConfig = {
   pictureInPicture?: {
     enabled: boolean;
   };
+  cta?: {
+    mode?: 'duration' | null;
+  };
 };
 
 export type ConfigBuilderProps = {
@@ -124,6 +127,7 @@ export type ConfigBuilderProps = {
   embedded?: boolean;
   lang: string;
   defaultImage: string;
+  holdingImageURL?: string;
 };
 
 export type Orientations = 'landscape' | 'portrait';
@@ -154,6 +158,7 @@ export type MediaInfo = {
 };
 
 export type Player = {
+  currentTime: (time?: number) => number;
   dispatchEvent(
     dispatchEvent: string,
     parameters?: { adTag: string | null },
@@ -382,4 +387,5 @@ export type BuildConfigProps = {
   showAdsBasedOnLocation?: boolean;
   embedded?: boolean;
   defaultImage: string;
+  holdingImageURL?: string;
 };

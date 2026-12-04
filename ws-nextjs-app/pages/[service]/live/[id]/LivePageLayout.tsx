@@ -1,7 +1,6 @@
 import { RefObject, use, useRef, useState } from 'react';
 
 import ATIAnalytics from '#app/components/ATIAnalytics';
-import { ATIData } from '#app/components/ATIAnalytics/types';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import LinkedDataContainer from '#app/components/LinkedData';
 import { MediaCollection } from '#app/components/MediaLoader/types';
@@ -11,7 +10,7 @@ import PortraitVideoCarousel from '#app/components/PortraitVideoCarousel';
 import HeadToHeadV2 from '#app/components-webcore/SportDataHeader/head-to-head-v2';
 import { HeadToHeadV2Data } from '#app/components-webcore/SportDataHeader/head-to-head-v2/types';
 import { RequestContext } from '#app/contexts/RequestContext';
-import useLivePagePolling from '#app/hooks/useLivePagePolling';
+import usePolling from '#app/hooks/usePolling';
 import useToggle from '#app/hooks/useToggle';
 import getLiveBlogPostingSchema from '#app/lib/seoUtils/getLiveBlogPostingSchema';
 import { PortraitVideoItems } from '#app/models/types/optimo';
@@ -62,7 +61,6 @@ export type ComponentProps = {
     promoImage: LivePromoImage | null;
     startDateTime?: string;
     endDateTime?: string;
-    metadata: { atiAnalytics: ATIData };
     mediaCollections: MediaCollection[] | null;
     portraitVideoItems?: PortraitVideoItems | null;
     sportDataEventContent?: {
@@ -70,6 +68,7 @@ export type ComponentProps = {
       sportDataEvent: HeadToHeadV2Data;
       title: string;
     } | null;
+    taggings?: { predicate: string; value: string }[]; // TODO
   };
 };
 
@@ -102,22 +101,45 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
     isLive,
     summaryPoints: { content: keyPoints },
     liveTextStream,
-    metadata: { atiAnalytics = undefined } = {},
     headerImage,
     promoImage,
     mediaCollections,
     portraitVideoItems,
     sportDataEventContent,
+    taggings,
   } = pageData;
 
-  const { currentStreamData, hasPendingUpdate, applyPendingUpdate } =
-    useLivePagePolling(pageData, livePagePollingEnabled && isLive);
+  const initialStreamData = liveTextStream?.content?.data ?? null;
 
-  const {
-    sportDataEvent: sportData,
-    live: isSportDataLive,
-    title: sportDataTitle,
-  } = sportDataEventContent || {};
+  const polledStreamData = usePolling<
+    StreamResponse['data'],
+    StreamResponse['data'] | null
+  >({
+    initialData: initialStreamData,
+    enabled:
+      livePagePollingEnabled && isLive && initialStreamData?.page?.index === 1,
+    endpoint: 'stream',
+    params: { liveTextStreamId: liveTextStream.id, type: 'curated' },
+    returnedData: response =>
+      response?.results && response.results.length > 0 ? response : null,
+  });
+
+  const [currentStreamData, setCurrentStreamData] = useState(initialStreamData);
+
+  const polledFirstPostUrn = polledStreamData?.results?.[0]?.urn;
+  const currentFirstPostUrn = currentStreamData?.results?.[0]?.urn;
+  const hasPendingUpdate = Boolean(
+    polledFirstPostUrn && polledFirstPostUrn !== currentFirstPostUrn,
+  );
+
+  const applyPendingUpdate = () => {
+    if (hasPendingUpdate) {
+      setCurrentStreamData(polledStreamData);
+    }
+  };
+
+  const { sportDataEvent: sportData, live: isSportDataLive = false } =
+    sportDataEventContent || {};
   const showSportData = !!sportData && Boolean(sportHeaderEnabled);
 
   const {
@@ -183,7 +205,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
 
   return (
     <>
-      <ATIAnalytics atiData={atiAnalytics} />
+      <ATIAnalytics />
       <ChartbeatAnalytics title={metaTitle ?? pageTitle} />
       <MetadataContainer
         title={metaTitle}
@@ -217,14 +239,15 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
       />
       <main>
         <Header
-          showLiveLabel={showSportData ? (isSportDataLive ?? isLive) : isLive}
-          title={showSportData && sportDataTitle ? sportDataTitle : title}
+          showLiveLabel={showSportData ? isSportDataLive : isLive}
+          title={title}
           description={description}
           imageUrl={imageUrl}
           imageUrlTemplate={imageUrlTemplate}
           imageWidth={imageWidth}
           mediaCollections={mediaCollections}
           showSportData={showSportData}
+          taggings={taggings}
         />
         {showSportData && (
           <HeadToHeadV2
@@ -261,6 +284,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
               isFirstPostVisible={isFirstPostVisible}
               hasPendingUpdate={hasPendingUpdate}
               streamRef={streamRef as RefObject<HTMLDivElement>}
+              pageId={liveTextStream.id}
             />
           </div>
         </div>

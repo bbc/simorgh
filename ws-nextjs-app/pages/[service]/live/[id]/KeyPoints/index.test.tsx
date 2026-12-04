@@ -3,6 +3,7 @@ import {
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import KeyPoints from '.';
 import { emptyKeyPoints, multipleKeyPoints, singleKeyPoint } from './fixture';
 
@@ -10,11 +11,21 @@ const singleKeyPointBlocks = singleKeyPoint.model.blocks;
 const multipleKeyPointsBlocks = multipleKeyPoints.model.blocks;
 const emptyKeyPointsBlocks = emptyKeyPoints.model.blocks;
 
+jest.mock('#app/hooks/useOptimizelyVariation', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
+  default: jest.fn(),
+}));
+
 describe('Key Points', () => {
+  beforeEach(() => {
+    mockMatchMedia();
+  });
+
   it('should render a section with data-e2e, role and aria-label attributes', async () => {
-    const { container } = await act(async () =>
-      render(<KeyPoints keyPointsContent={singleKeyPointBlocks} />),
-    );
+    const { container } = await act(async () => {
+      return render(<KeyPoints keyPointsContent={singleKeyPointBlocks} />);
+    });
 
     expect(container.querySelector('section')).toHaveAttribute('aria-label');
     expect(container.querySelector('section')).toHaveAttribute(
@@ -60,9 +71,9 @@ describe('Key Points', () => {
   });
 
   it('should not render if there are no key points', async () => {
-    const { container } = await act(async () =>
-      render(<KeyPoints keyPointsContent={emptyKeyPointsBlocks} />),
-    );
+    const { container } = await act(async () => {
+      return render(<KeyPoints keyPointsContent={emptyKeyPointsBlocks} />);
+    });
 
     expect(container.querySelector('[data-e2e="key-points"]')).toBeFalsy();
   });

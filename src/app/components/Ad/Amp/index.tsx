@@ -3,19 +3,12 @@ import { use } from 'react';
 import pathOr from 'ramda/src/pathOr';
 import { Helmet } from 'react-helmet';
 
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { AMP_ACCESS_JS, AMP_ADS_JS } from '#app/lib/amp/boilerplate';
 import { RequestContext } from '#contexts/RequestContext';
-import {
-  AMP_ACCESS_JS,
-  AMP_ADS_JS,
-} from '#psammead/psammead-assets/src/amp-boilerplate';
+import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTogglesEndpoint';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import type {
-  Direction,
-  PageTypes,
-  Services,
-} from '../../../models/types/global';
-import { type AdProps, SLOT_TYPES, type SlotType } from '../types';
+import { Direction, PageTypes, Services } from '../../../models/types/global';
+import { AdProps, SLOT_TYPES, SlotType } from '../types';
 import adStyles from '../utilities/adSlot.styles';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
 import AdSlot from './AdSlot';
@@ -32,9 +25,7 @@ const AMP_ACCESS_DATA = (endpoint: string) => ({
 const LABEL_LINK = 'https://www.bbc.com/usingthebbc/cookies/';
 
 export const AMP_ACCESS_FETCH = (service: Services) => {
-  const togglesEndpoint = `${
-    getEnvConfig().SIMORGH_CONFIG_URL
-  }?application=simorgh&service=${service}`;
+  const togglesEndpoint = constructTogglesEndpoint({ service, isAmp: true });
 
   return (
     <script id="amp-access" type="application/json">
@@ -58,19 +49,21 @@ const AdContent = ({
   slotType,
   pageType,
   service,
-}: AdContentProps) => (
-  <>
-    <a
-      css={[styles.link, { textAlign: dir === 'ltr' ? 'right' : 'left' }]}
-      dir={dir}
-      href={LABEL_LINK}
-      tabIndex={-1}
-    >
-      {label}
-    </a>
-    <AdSlot service={service} slotType={slotType} pageType={pageType} />
-  </>
-);
+}: AdContentProps) => {
+  return (
+    <>
+      <a
+        css={[styles.link, { textAlign: dir === 'ltr' ? 'right' : 'left' }]}
+        dir={dir}
+        href={LABEL_LINK}
+        tabIndex={-1}
+      >
+        {label}
+      </a>
+      <AdSlot service={service} slotType={slotType} pageType={pageType} />
+    </>
+  );
+};
 
 const AdWithoutPlaceholder = ({
   dir,
@@ -79,12 +72,51 @@ const AdWithoutPlaceholder = ({
   pageType,
   service,
   ariaLabel,
-}: AdContentProps) => (
-  <div
-    css={styles.display}
-    amp-access="toggles.ads.enabled"
-    amp-access-hide="true"
-  >
+}: AdContentProps) => {
+  return (
+    <div
+      css={styles.display}
+      amp-access="data.toggles.ads.enabled"
+      amp-access-hide="true"
+    >
+      <section
+        css={styles.section}
+        aria-label={ariaLabel}
+        role="region"
+        data-e2e="advertisement"
+        aria-hidden="true"
+      >
+        <div
+          css={
+            slotType === SLOT_TYPES.MPU
+              ? adStyles.ampMpu
+              : adStyles.ampLeaderboard
+          }
+        >
+          <div css={styles.wrapper}>
+            <AdContent
+              dir={dir}
+              label={label}
+              pageType={pageType}
+              service={service}
+              slotType={slotType}
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+const AdWithPlaceholder = ({
+  dir,
+  label,
+  ariaLabel,
+  slotType,
+  pageType,
+  service,
+}: AdContentProps) => {
+  return (
     <section
       css={styles.section}
       aria-label={ariaLabel}
@@ -100,57 +132,24 @@ const AdWithoutPlaceholder = ({
         }
       >
         <div css={styles.wrapper}>
-          <AdContent
-            dir={dir}
-            label={label}
-            pageType={pageType}
-            service={service}
-            slotType={slotType}
-          />
+          <div
+            css={styles.display}
+            amp-access="data.toggles.ads.enabled"
+            amp-access-hide="true"
+          >
+            <AdContent
+              dir={dir}
+              label={label}
+              pageType={pageType}
+              service={service}
+              slotType={slotType}
+            />
+          </div>
         </div>
       </div>
     </section>
-  </div>
-);
-
-const AdWithPlaceholder = ({
-  dir,
-  label,
-  ariaLabel,
-  slotType,
-  pageType,
-  service,
-}: AdContentProps) => (
-  <section
-    css={styles.section}
-    aria-label={ariaLabel}
-    role="region"
-    data-e2e="advertisement"
-    aria-hidden="true"
-  >
-    <div
-      css={
-        slotType === SLOT_TYPES.MPU ? adStyles.ampMpu : adStyles.ampLeaderboard
-      }
-    >
-      <div css={styles.wrapper}>
-        <div
-          css={styles.display}
-          amp-access="toggles.ads.enabled"
-          amp-access-hide="true"
-        >
-          <AdContent
-            dir={dir}
-            label={label}
-            pageType={pageType}
-            service={service}
-            slotType={slotType}
-          />
-        </div>
-      </div>
-    </div>
-  </section>
-);
+  );
+};
 
 const AmpAd = ({ slotType }: AdProps) => {
   const { translations, dir, service, showAdPlaceholder } = use(ServiceContext);

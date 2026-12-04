@@ -3,7 +3,7 @@ import '#psammead/moment-timezone-include/tz/GMT';
 import jalaali from '#psammead/psammead-calendars/src';
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import withContext from '../../../contexts/utils/withContext';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -48,6 +48,15 @@ export const service: DefaultServiceConfig = {
     homePageTitle: 'صفحه اول',
     showAdPlaceholder: true,
     showRelatedTopics: true,
+    electionBanner: {
+      title: 'انتخابات میان‌دوره‌ای آمریکا ۲۰۲۶',
+      electionThingIds: ['19994837-27b8-463f-965d-fbb0ac1622a3'],
+      electionCurationIds: [
+        'urn:bbc:vivo:curation:bfb7e45d-785b-4694-8e24-56279c635a12',
+      ],
+      assocPressIframeSrc:
+        'https://interactives.apelections.org/election-results/customers/layouts/organization-layouts/published/108620/35021.html',
+    },
     podcastPromo: {
       title: 'معرفی خبرنامه',
       brandTitle: 'خبرنامه بی‌بی‌سی فارسی',
@@ -67,7 +76,6 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
-      matchSummary: 'خلاصه مسابقه',
       and: 'و',
       pagination: {
         page: 'صفحه',
@@ -84,11 +92,24 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'بیشتر',
       home: 'صفحه اول',
+      topicDiscovery: {
+        heading: 'بیشتر بخوانید',
+        moreAboutTopic: 'بیشتر درباره {topic}',
+        fetchErrorMessage: 'بارگذاری ناموفق بود. لطفاً دوباره تلاش کنید',
+      },
+      googlePreferredSource: {
+        linkText: 'به عنوان منبع ترجیحی در Google اضافه کنید',
+      },
       continueReading: 'ادامه مطلب را بخوانید',
       currentPage: 'صفحه فعلی',
       skipLinkText: 'مشاهده محتوا',
+      skipContent: {
+        text: 'رد کردن %title% و ادامه',
+        endTextVisuallyHidden: 'پایان %title%',
+      },
       relatedContent: 'مطالب مرتبط',
       relatedTopics: 'موضوعات مرتبط',
+      showMore: 'نمایش بیشتر',
       moreOnThis: '',
       navMenuText: 'صفحه ها',
       liteSite: {
@@ -388,6 +409,95 @@ export const service: DefaultServiceConfig = {
         // Closed Screen
         closedHeading: 'امکان ارسال دیگر وجود ندارد.',
         closedDescription: 'امکان ارسال در {{date}} تمام شد.',
+      },
+      sport: {
+        keyEventsTitle: 'رویدادهای کلیدی',
+        matchSummary: 'خلاصه مسابقه',
+        assists: 'پاس گل',
+        penalties: 'پنالتی',
+        ht: 'پایان نیمه اول',
+        ft: 'پایان بازی',
+        et: 'وقت اضافه',
+        afterExtraTime: 'پس از وقت اضافه',
+        penaltyAbbreviation: 'پن',
+        ownGoal: 'گل به خودی',
+        versus: 'مقابل',
+        kickOff: 'شروع',
+        timeToBeConfirmed: 'زمان باید تأیید شود',
+        teamToBeConfirmed: 'تیم باید تأیید شود',
+        afterFullTime: 'پس از وقت کامل',
+        atFullTime: 'در وقت کامل',
+        onPenalties: 'در پنالتی‌ها',
+        onAggregate: 'در مجموع',
+        win: 'برنده می‌شود',
+        winOnPenalties: {
+          prefix: 'با پنالتی',
+          suffix: 'پیروز می‌شود',
+        },
+        venue: 'محل برگزاری',
+        attendance: 'تعداد تماشاگران',
+        worldCupTeamNames: {
+          algeria: 'الجزایر',
+          argentina: 'آرژانتین',
+          australia: 'استرالیا',
+          austria: 'اتریش',
+          belgium: 'بلژیک',
+          'bosnia-herzegovina': 'بوسنی و هرزگوین',
+          brazil: 'برزیل',
+          canada: 'کانادا',
+          'cape-verde': 'کیپ ورد',
+          colombia: 'کلمبیا',
+          croatia: 'کرواسی',
+          curacao: 'کوراسائو',
+          'czech-republic': 'جمهوری چک',
+          'dr-congo': 'جمهوری دموکراتیک کنگو',
+          ecuador: 'اکوادور',
+          egypt: 'مصر',
+          england: 'انگلستان',
+          france: 'فرانسه',
+          germany: 'آلمان',
+          ghana: 'غنا',
+          haiti: 'هائیتی',
+          iran: 'ایران',
+          iraq: 'عراق',
+          'ivory-coast': 'ساحل عاج',
+          japan: 'ژاپن',
+          jordan: 'اردن',
+          mexico: 'مکزیک',
+          morocco: 'مراکش',
+          netherlands: 'هلند',
+          'new-zealand': 'نیوزیلند',
+          norway: 'نروژ',
+          panama: 'پاناما',
+          paraguay: 'پاراگوا',
+          portugal: 'پرتغال',
+          qatar: 'قطر',
+          'saudi-arabia': 'عربستان سعودی',
+          scotland: 'اسکاتلند',
+          senegal: 'سنگال',
+          'south-africa': 'آفریقای جنوبی',
+          'south-korea': 'کره جنوبی',
+          spain: 'اسپانیا',
+          sweden: 'سوئد',
+          switzerland: 'سوئیس',
+          tunisia: 'تونس',
+          turkey: 'ترکیه',
+          uruguay: 'اروگوئه',
+          usa: 'ایالات متحده آمریکا',
+          uzbekistan: 'ازبکستان',
+        },
+        tournaments: {
+          fifaWorldCup: 'جام جهانی',
+        },
+        stages: {
+          groupStage: 'مرحله گروهی',
+          last32: 'یک شانزدهم نهایی',
+          last16: 'یک هشتم نهایی',
+          quarterFinals: 'یک چهارم نهایی',
+          semiFinals: 'نیمه نهایی',
+          final: 'فینال',
+          thirdPlaceFinal: 'دیدار رده بندی',
+        },
       },
     },
     mostRead: {

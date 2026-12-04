@@ -1,8 +1,7 @@
 import { ChangeEvent } from 'react';
 
-import { Services, Variants } from '#app/models/types/global';
-
 // Disabled due to known bug in ts-lint: https://github.com/typescript-eslint/tslint-to-eslint-config/issues/856
+// eslint-disable-next-line no-shadow
 export enum InvalidMessageCodes {
   ErrorSummary = 'errorSummary',
   FieldRequired = 'validationRequired',
@@ -24,6 +23,7 @@ export type FileData = {
 
 export type OnChangeInputValue =
   | ChangeEvent<HTMLInputElement>['target']['value']
+  | string[]
   | FileData[]
   | boolean;
 
@@ -52,15 +52,15 @@ export type InvalidMessageBoxProps = {
   validationCriteria?: ValidationConditions;
 };
 
-export type FetchParameters = {
-  id: string;
-  service: Services;
-  variant?: Variants;
+export type FieldOption = {
+  label: string;
+  value: string;
 };
 
-type Section = {
+export type Section = {
   sectionText: {
     title: string;
+    description?: string;
   };
   fields: Field[];
 };
@@ -86,6 +86,8 @@ export type ValidationConditions = {
   max?: number;
   fileTypes?: string[];
   mandatory?: boolean;
+  multiSelect?: boolean;
+  options?: FieldOption[];
   wordLimit?: number;
 };
 
@@ -119,6 +121,7 @@ export type PageProps = {
     settings: {
       replyEmailAddress: string;
       retentionPeriodDays: string;
+      pageBackgroundTemplateUrl?: string;
     };
     sections: Section[];
     privacyNotice: {

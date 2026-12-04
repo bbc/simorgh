@@ -2,8 +2,7 @@ import { GetServerSidePropsContext } from 'next';
 
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
 import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
-import getToggles from '#app/lib/utilities/getToggles/withCache';
-import isTest from '#app/lib/utilities/isTest';
+import fetchToggles from '#app/lib/utilities/fetchToggles';
 import PageDataParams from '#app/models/types/pageDataParams';
 import handleError from '#app/routes/utils/handleError';
 import { AUDIO_PAGE } from '#app/routes/utils/pageTypes';
@@ -43,7 +42,6 @@ export default async (context: GetServerSidePropsContext) => {
       props: {
         service,
         status: NOT_FOUND,
-        timeOnServer: Date.now(),
         variant: variant || null,
         pageType: AUDIO_PAGE,
         pathname: resolvedUrlWithoutQuery,
@@ -55,7 +53,7 @@ export default async (context: GetServerSidePropsContext) => {
     id: resolvedUrlWithoutQuery,
     service,
     variant: variant || undefined,
-    rendererEnv: isTest() ? 'live' : rendererEnv,
+    rendererEnv,
     resolvedUrl: resolvedUrlWithoutQuery,
     pageType: AUDIO_PAGE,
   });
@@ -79,7 +77,6 @@ export default async (context: GetServerSidePropsContext) => {
       props: {
         service,
         status,
-        timeOnServer: Date.now(),
         variant: variant || null,
         pageType: AUDIO_PAGE,
         pathname: resolvedUrlWithoutQuery,
@@ -91,7 +88,7 @@ export default async (context: GetServerSidePropsContext) => {
     throw handleError('AudioPage data is malformed', 500);
   }
 
-  const toggles = await getToggles(service);
+  const toggles = await fetchToggles({ service });
 
   const { externalLinkVersionId, brandId, recentEpisodes } = pageData;
   const { enabled: scheduleIsEnabled } = toggles.onDemandRadioSchedule;

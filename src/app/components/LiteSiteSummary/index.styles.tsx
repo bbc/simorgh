@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 import pixelsToRem from '../../utilities/pixelsToRem';
 
@@ -29,25 +29,6 @@ export default {
       marginBottom: `${spacings.HALF}rem`,
       [mq.GROUP_1_MIN_WIDTH]: {
         marginBottom: `${spacings.FULL}rem`,
-      },
-    }),
-  bottomLinkSpacing: ({ spacings, mq }: Theme) =>
-    css({
-      padding: `${spacings.HALF}rem 0 ${spacings.DOUBLE}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        padding: `${spacings.FULL}rem 0 ${spacings.DOUBLE}rem`,
-      },
-    }),
-  topLinkSpacing: ({ spacings }: Theme) =>
-    css({
-      padding: `${spacings.FULL + spacings.HALF}rem 0 ${spacings.FULL + spacings.HALF}rem`,
-    }),
-  singleLinkSpacing: ({ spacings, mq }: Theme) =>
-    css({
-      padding: `${spacings.FULL + spacings.HALF}rem 0 ${spacings.FULL + spacings.HALF}rem`,
-      marginBottom: `${spacings.FULL + spacings.HALF}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        marginBottom: `${spacings.HALF}rem`,
       },
     }),
 };

@@ -1,21 +1,26 @@
-import type { FC, PropsWithChildren, ReactElement } from 'react';
+import { FC, PropsWithChildren, ReactElement } from 'react';
 
-import { type RenderOptions, render } from '@testing-library/react';
+import { RenderOptions, render } from '@testing-library/react';
 
 import { AccountProvider } from '#app/contexts/AccountContext';
-import type { IdctaConfig } from '#app/models/types/account';
+import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
+import { IdctaConfig } from '#app/models/types/account';
 import { EventTrackingContextProvider } from '../contexts/EventTrackingContext';
 import { RequestContextProvider } from '../contexts/RequestContext';
+import {
+  PageMetadata,
+  ReverbParamsContextProvider,
+} from '../contexts/ReverbParamsContext';
 import { ServiceContextProvider } from '../contexts/ServiceContext';
 import { ToggleContextProvider } from '../contexts/ToggleContext';
 import { UserContextProvider } from '../contexts/UserContext';
-import type {
+import {
   PageTypes,
+  ServerSideExperiment,
   Services,
   Toggles,
   Variants,
 } from '../models/types/global';
-import type { ATIData } from './ATIAnalytics/types';
 import ThemeProvider from './ThemeProvider';
 
 jest.mock('./ThemeProvider');
@@ -31,7 +36,7 @@ interface Props extends PropsWithChildren {
   isApp?: boolean;
   isLite?: boolean;
   pageData?: object;
-  atiData?: ATIData;
+  pageMetadata?: PageMetadata;
   bbcOrigin?: string | null;
   pageType?: PageTypes;
   derivedPageType?: string | null;
@@ -46,11 +51,12 @@ interface Props extends PropsWithChildren {
   pageLang?: string;
   isUK?: boolean | null;
   idctaConfig?: IdctaConfig | null;
+  serverSideExperiments?: ServerSideExperiment[] | null;
 }
 
 const AllTheProviders: FC<Props> = ({
   children,
-  atiData,
+  pageMetadata,
   id = null,
   isAmp = false,
   isApp = false,
@@ -69,43 +75,53 @@ const AllTheProviders: FC<Props> = ({
   isNextJs = false,
   isUK = null,
   idctaConfig = null,
-}: Props) => (
-  <ToggleContextProvider toggles={toggles}>
-    <ServiceContextProvider
-      service={service}
-      variant={variant}
-      pageLang={pageLang}
-    >
-      <RequestContextProvider
-        id={id}
-        bbcOrigin={bbcOrigin}
-        pageType={pageType}
-        isAmp={isAmp}
-        isApp={isApp}
-        isLite={isLite}
-        isNextJs={isNextJs}
+  serverSideExperiments = null,
+}: Props) => {
+  return (
+    <ToggleContextProvider toggles={toggles}>
+      <ServiceContextProvider
         service={service}
         variant={variant}
-        pathname={pathname}
-        derivedPageType={derivedPageType}
-        showAdsBasedOnLocation={showAdsBasedOnLocation}
-        showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
-        statusCode={statusCode}
-        isUK={isUK}
+        pageLang={pageLang}
       >
-        <AccountProvider initialConfig={idctaConfig}>
-          <EventTrackingContextProvider atiData={atiData}>
-            <UserContextProvider>
-              <ThemeProvider service={service} variant={variant}>
-                {children}
-              </ThemeProvider>
-            </UserContextProvider>
-          </EventTrackingContextProvider>
-        </AccountProvider>
-      </RequestContextProvider>
-    </ServiceContextProvider>
-  </ToggleContextProvider>
-);
+        <RequestContextProvider
+          id={id}
+          bbcOrigin={bbcOrigin}
+          pageType={pageType}
+          isAmp={isAmp}
+          isApp={isApp}
+          isLite={isLite}
+          isNextJs={isNextJs}
+          service={service}
+          variant={variant}
+          pathname={pathname}
+          derivedPageType={derivedPageType}
+          showAdsBasedOnLocation={showAdsBasedOnLocation}
+          showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
+          statusCode={statusCode}
+          isUK={isUK}
+          serverSideExperiments={serverSideExperiments}
+        >
+          <AppOptimizelyProvider>
+            <AccountProvider initialConfig={idctaConfig}>
+              <ReverbParamsContextProvider metadata={pageMetadata}>
+                <EventTrackingContextProvider
+                  atiData={pageMetadata?.atiAnalytics}
+                >
+                  <UserContextProvider>
+                    <ThemeProvider service={service} variant={variant}>
+                      {children}
+                    </ThemeProvider>
+                  </UserContextProvider>
+                </EventTrackingContextProvider>
+              </ReverbParamsContextProvider>
+            </AccountProvider>
+          </AppOptimizelyProvider>
+        </RequestContextProvider>
+      </ServiceContextProvider>
+    </ToggleContextProvider>
+  );
+};
 
 const customRender = (
   ui: ReactElement,
@@ -119,7 +135,7 @@ const customRender = (
     bbcOrigin,
     pageData,
     pageType,
-    atiData,
+    pageMetadata,
     derivedPageType,
     pathname,
     service,
@@ -132,6 +148,7 @@ const customRender = (
     pageLang,
     isUK,
     idctaConfig,
+    serverSideExperiments,
   } = options || {};
 
   return render(ui, {
@@ -143,7 +160,7 @@ const customRender = (
         isLite={isLite}
         bbcOrigin={bbcOrigin}
         pageData={pageData}
-        atiData={atiData}
+        pageMetadata={pageMetadata}
         pageType={pageType}
         derivedPageType={derivedPageType}
         pathname={pathname}
@@ -157,6 +174,7 @@ const customRender = (
         pageLang={pageLang}
         isUK={isUK}
         idctaConfig={idctaConfig}
+        serverSideExperiments={serverSideExperiments}
       >
         {children}
       </AllTheProviders>

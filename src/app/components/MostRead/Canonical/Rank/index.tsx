@@ -1,29 +1,11 @@
-import {
-  Bengali,
-  Burmese,
-  EasternArabic,
-  Nepali,
-  WesternArabic,
-} from '../../../../legacy/psammead/psammead-locales/src/numerals';
-import type { Services } from '../../../../models/types/global';
-import type { ColumnLayout, MostReadRankProps, Size } from '../../types';
+import { Services } from '../../../../models/types/global';
+import { ColumnLayout, MostReadRankProps, Size } from '../../types';
+import serviceNumerals from '../../utilities/getServiceNumerals';
 import styles, {
   getMultiColumnCss,
   getOneColumnCss,
   getTwoColumnCss,
 } from './index.styles';
-
-export const serviceNumerals = (service: Services) => {
-  const servicesNonWesternNumerals = {
-    bengali: Bengali,
-    burmese: Burmese,
-    dari: EasternArabic,
-    nepali: Nepali,
-    pashto: EasternArabic,
-    persian: EasternArabic,
-  };
-  return servicesNonWesternNumerals[service] || WesternArabic;
-};
 
 interface ColumnCssProps {
   listIndex: number | string;

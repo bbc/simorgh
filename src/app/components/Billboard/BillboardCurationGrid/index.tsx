@@ -1,7 +1,7 @@
 import moment from 'moment';
 
 import CurationPromo from '../../Curation/CurationPromo';
-import type { CurationGridProps } from '../../Curation/types';
+import { CurationGridProps } from '../../Curation/types';
 import styles from './index.styles';
 
 const BillboardCurationGrid = ({
@@ -35,12 +35,14 @@ const BillboardCurationGrid = ({
         <ul css={styles.list} role="list" data-testid="billboard-promos">
           {top4SummariesForGrid.map((promo, i) => (
             <li css={styles.item} key={promo.id || promo.link}>
-              <CurationPromo
-                {...promo}
-                lazy
-                headingLevel={3}
-                eventTrackingData={withItemTracking(promo, i)}
-              />
+              <div css={styles.billboardCurationGridStylingOverrides}>
+                <CurationPromo
+                  {...promo}
+                  lazy
+                  headingLevel={3}
+                  eventTrackingData={withItemTracking(promo, i)}
+                />
+              </div>
             </li>
           ))}
         </ul>

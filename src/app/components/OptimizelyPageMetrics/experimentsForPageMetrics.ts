@@ -1,5 +1,11 @@
-import type { PageTypes } from '#app/models/types/global';
-import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
+import { PageTypes } from '#app/models/types/global';
+import {
+  ARTICLE_PAGE,
+  HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
+  TOPIC_PAGE,
+} from '#app/routes/utils/pageTypes';
 
 // Any running serverside and client side experiments which collect Optimizely Page Metrics; page view, page complete, scroll depth
 // Includes PageType so that different experiments can be run on different pageTypes
@@ -11,14 +17,24 @@ type ExperimentsForPageTypeMetrics = {
 
 const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
-    // include tod2 so page-level metrics also fire on article pages for this experiment
     pageType: ARTICLE_PAGE,
-    activeExperiments: ['newswb_ws_tod_article_2', 'test_page_views_aa_2'],
+    activeExperiments: ['newswb_ws_sticky_navigation'],
   },
   {
-    // include media article pages so page metrics still count after clicking into a video page
     pageType: MEDIA_ARTICLE_PAGE,
-    activeExperiments: ['newswb_ws_tod_article_2'],
+    activeExperiments: [],
+  },
+  {
+    pageType: HOME_PAGE,
+    activeExperiments: [
+      'test_server_side_experiment_visits_aa',
+      HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
+      'newswb_ws_message_banner_cta_glow',
+    ],
+  },
+  {
+    pageType: TOPIC_PAGE,
+    activeExperiments: ['newswb_ws_hindi_editorial_picks_follow_promo'],
   },
 ];
 

@@ -1,19 +1,25 @@
 /* eslint-disable no-console */
 
-import type { ReactNode } from 'react';
+import { ReactNode } from 'react';
 
-import type { ATIData } from '#app/components/ATIAnalytics/types';
+import { ATIData } from '#app/components/ATIAnalytics/types';
 import {
   AllTheProviders,
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
-import type { Toggles } from '#app/models/types/global';
+import { PageTypes, Services, Toggles } from '#app/models/types/global';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
+import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import useSwipeTracker from '.';
 import fixtureData from './fixtureData.json';
 
+jest.mock(
+  '../../components/ATIAnalytics/resonance/dispatchResonanceEvent',
+  () => jest.fn(),
+);
+
 const {
-  metadata: { atiAnalytics },
+  metadata: { atiAnalytics, type },
 } = fixtureData;
 
 const eventTrackingData = {
@@ -40,22 +46,24 @@ window.__reverb = {
 };
 
 const wrapper = ({
-  atiData,
+  pageMetadata,
   children,
   toggles = defaultToggles,
+  service = 'hindi',
 }: {
-  atiData?: ATIData;
+  pageMetadata?: { atiAnalytics: ATIData; type: PageTypes };
   children?: ReactNode | null;
   toggles?: Toggles;
+  service?: Services;
 }) => (
   <AllTheProviders
-    atiData={atiData}
+    pageMetadata={pageMetadata}
     bbcOrigin="https://www.test.bbc.com"
     pageData={fixtureData}
     pageType={HOME_PAGE}
     isAmp={false}
-    service="hindi"
-    pathname="/hindi"
+    service={service}
+    pathname={`/${service}`}
     toggles={toggles}
   >
     {children}
@@ -84,7 +92,8 @@ describe('useSwipeTracker', () => {
           const {
             result: { current: swipeTracker },
           } = renderHook(() => useSwipeTracker(eventTrackingData), {
-            wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+            wrapper: props =>
+              wrapper({ ...props, pageMetadata: { atiAnalytics, type } }),
           });
 
           await swipeTracker({
@@ -136,6 +145,87 @@ describe('useSwipeTracker', () => {
             false,
           );
         });
+      });
+    });
+
+    describe('Resonance dual-run', () => {
+      const pageMetadata = { atiAnalytics, type: type as PageTypes };
+
+      const swipeData = {
+        ...eventTrackingData,
+        groupTracker: {
+          name: 'group name',
+          itemCount: 20,
+        },
+        itemTracker: {
+          type: 'portrait-video',
+          position: 2,
+        },
+      };
+
+      it('should dispatch a resonance event when resonanceEnabled is true', async () => {
+        const {
+          result: { current: swipeTracker },
+        } = renderHook(() => useSwipeTracker(eventTrackingData), {
+          wrapper: props =>
+            wrapper({
+              ...props,
+              service: 'arabic',
+              pageMetadata,
+            }),
+        });
+
+        await swipeTracker(swipeData);
+
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+        expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            event: expect.objectContaining({
+              action: 'view',
+              subcategory: 'portrait-video-modal',
+            }),
+            group: expect.objectContaining({
+              name: 'group name',
+              itemCount: 20,
+            }),
+            item: expect.objectContaining({
+              type: 'portrait-video',
+              position: 2,
+            }),
+          }),
+        );
+      });
+
+      it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
+        const {
+          result: { current: swipeTracker },
+        } = renderHook(() => useSwipeTracker(eventTrackingData), {
+          wrapper: props => wrapper({ ...props, pageMetadata }),
+        });
+
+        await swipeTracker(swipeData);
+
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
+      });
+
+      it('should not dispatch a resonance event when tracking is disabled', async () => {
+        const {
+          result: { current: swipeTracker },
+        } = renderHook(() => useSwipeTracker(eventTrackingData), {
+          wrapper: props =>
+            wrapper({
+              ...props,
+              service: 'arabic',
+              pageMetadata,
+              toggles: { eventTracking: { enabled: false } },
+            }),
+        });
+
+        await swipeTracker(swipeData);
+
+        expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
       });
     });
   });

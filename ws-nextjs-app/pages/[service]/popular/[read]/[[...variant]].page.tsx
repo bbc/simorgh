@@ -1,4 +1,3 @@
-import { GetServerSidePropsContext } from 'next';
 import dynamic from 'next/dynamic';
 
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
@@ -11,6 +10,7 @@ import nodeLogger from '#lib/logger.node';
 import deriveVariant from '#utilities/deriveVariant';
 import logResponseTime from '#utilities/logResponseTime';
 import getPageData from '#utilities/pageRequests/getPageData';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 
 const MostReadAsTopicPage = dynamic(
   () => import('#app/pages/TopicPage/TopicPage'),
@@ -18,9 +18,7 @@ const MostReadAsTopicPage = dynamic(
 
 const logger = nodeLogger(__filename);
 
-export const getServerSideProps = async (
-  context: GetServerSidePropsContext,
-) => {
+export const getServerSideProps = withRequestProps(async context => {
   const { resolvedUrl } = context;
 
   logResponseTime({ path: resolvedUrl }, context.res, () => null);
@@ -70,7 +68,6 @@ export const getServerSideProps = async (
       props: {
         service,
         status,
-        timeOnServer: Date.now(),
         variant,
         pageType: MOST_READ_PAGE,
         pathname: resolvedUrlWithoutQuery,
@@ -113,10 +110,9 @@ export const getServerSideProps = async (
       pathname: resolvedUrlWithoutQuery,
       service,
       status: data.status,
-      timeOnServer: Date.now(),
       variant,
     },
   };
-};
+});
 
 export default MostReadAsTopicPage;

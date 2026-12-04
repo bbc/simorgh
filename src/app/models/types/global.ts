@@ -1,4 +1,4 @@
-import type * as PAGE_TYPES from '../../routes/utils/pageTypes';
+import * as PAGE_TYPES from '../../routes/utils/pageTypes';
 
 export type Environments = 'local' | 'test' | 'live';
 
@@ -27,6 +27,7 @@ export type Toggles =
 export type Navigation = {
   title: string;
   url: string;
+  type?: string;
   hideOnLiteSite?: boolean;
   subItems?: Navigation[];
 };
@@ -66,7 +67,7 @@ export type UkrainianService = {
 
 export type UzbekService = {
   service: 'uzbek';
-  variant: 'default' | 'cyr' | 'lat';
+  variant: 'cyr' | 'lat';
 };
 
 export type ServicesWithVariants =

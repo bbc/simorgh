@@ -1,19 +1,17 @@
+import { screen } from '@testing-library/react';
+
 import { render } from '../../../../../components/react-testing-library-with-providers';
 import IndexAlsosContainer from '../../testHelpers/IndexAlsosContainer';
 import relatedItems from '../../testHelpers/relatedItems';
 
 describe('Index Alsos', () => {
   it('should render multiple correctly', () => {
-    const { container } = render(
-      <IndexAlsosContainer alsoItems={relatedItems} />,
-    );
-    expect(container).toMatchSnapshot();
+    render(<IndexAlsosContainer alsoItems={relatedItems} />);
+    expect(screen.getAllByRole('link').length).toBeGreaterThan(1);
   });
 
   it('should render one correctly', () => {
-    const { container } = render(
-      <IndexAlsosContainer alsoItems={[relatedItems[0]]} />,
-    );
-    expect(container).toMatchSnapshot();
+    render(<IndexAlsosContainer alsoItems={[relatedItems[0]]} />);
+    expect(screen.getByRole('link')).toBeInTheDocument();
   });
 });

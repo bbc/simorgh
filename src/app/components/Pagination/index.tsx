@@ -1,5 +1,4 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
-import { type PropsWithChildren, use } from 'react';
+import { PropsWithChildren, use } from 'react';
 
 import {
   GROUP_2_MAX_WIDTH_BP,
@@ -9,7 +8,8 @@ import {
   GROUP_4_MIN_WIDTH_BP,
 } from '#app/components/ThemeProvider/mediaQueries';
 import { RequestContext } from '#app/contexts/RequestContext';
-import type { Direction } from '#app/models/types/global';
+import isDarkUiPage from '#app/lib/utilities/isDarkUIPage';
+import { Direction } from '#app/models/types/global';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { Ellipsis, LeftChevron, RightChevron } from '../icons';
@@ -66,17 +66,25 @@ const LinkComponent = ({
   pageNumber,
   isActive,
   ...rest
-}: PropsWithChildren<LinkComponentProps>) => (
-  <a
-    css={isActive ? styles.activeA : styles.inactiveA}
-    href={`?page=${pageNumber}`}
-    className="focusIndicatorOutlineBlack"
-    {...(isActive && { 'aria-current': 'page' })}
-    {...rest}
-  >
-    {children}
-  </a>
-);
+}: PropsWithChildren<LinkComponentProps>) => {
+  const { pageType, primaryMediaType } = use(RequestContext);
+
+  const focusIndicatorClassName = isDarkUiPage({ pageType, primaryMediaType })
+    ? 'focusIndicatorInvert'
+    : 'focusIndicatorOutlineBlack';
+
+  return (
+    <a
+      css={isActive ? styles.activeA : styles.inactiveA}
+      href={`?page=${pageNumber}`}
+      className={focusIndicatorClassName}
+      {...(isActive && { 'aria-current': 'page' })}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+};
 
 const PreviousArrow = ({
   activePage,
@@ -188,6 +196,7 @@ const Pagination = ({
       <div
         css={styles.textSummary}
         data-testid="topic-pagination-summary"
+        // eslint-disable-next-line jsx-a11y/aria-role
         role="text"
       >
         {tokens}

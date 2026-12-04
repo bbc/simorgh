@@ -2,13 +2,13 @@ import { use } from 'react';
 
 import { Helmet } from 'react-helmet';
 
-import type { Services } from '#app/models/types/global';
+import { Services } from '#app/models/types/global';
 import { RequestContext } from '#contexts/RequestContext';
 import getBrandedImage from '#lib/utilities/getBrandedImage';
 import serialiseForScript from '#lib/utilities/serialiseForScript';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import getAboutTagsContent from './getAboutTagsContent';
-import type { BylineLinkedData, LinkedDataProps } from './types';
+import { BylineLinkedData, LinkedDataProps } from './types';
 
 type OrgAuthor = {
   noBylinesPolicy?: string | null | undefined;
@@ -89,7 +89,7 @@ const LinkedData = ({
     languageName,
     lang,
   } = use(ServiceContext);
-  const { canonicalNonUkLink } = use(RequestContext);
+  const { canonicalNonUkLink, nonce } = use(RequestContext);
   const IMG_TYPE = 'ImageObject';
   const ORG_TYPE = isTrustProjectParticipant
     ? 'NewsMediaOrganization'
@@ -99,7 +99,7 @@ const LinkedData = ({
   const LANGUAGE_TYPE = 'Language';
   const isNotRadioChannel = type !== 'RadioChannel';
   const brandedIndexImage = imageLocator
-    ? getBrandedImage(imageLocator, service)
+    ? getBrandedImage({ locator: imageLocator, service })
     : null;
 
   const logo = {
@@ -249,7 +249,7 @@ const LinkedData = ({
 
   return (
     <Helmet>
-      <script type="application/ld+json">
+      <script type="application/ld+json" {...(nonce ? { nonce } : {})}>
         {serialiseForScript({
           '@context': 'https://schema.org',
           '@graph': [{ ...linkedData }, ...entities],

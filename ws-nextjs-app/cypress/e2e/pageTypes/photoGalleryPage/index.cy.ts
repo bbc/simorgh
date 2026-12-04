@@ -2,7 +2,10 @@ import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import {
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -153,25 +156,39 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-photo-gallery',
     tests: [...atiAnalyticsTests],
   },
+  {
+    path: '/korean/features-41397333',
+    runforEnv: ['live'],
+    service: 'korean',
+    pageIdentifier: 'korean.features.photo_gallery.41397333.page',
+    siteId: 57,
+    applicationType: 'responsive',
+    contentType: 'article-photo-gallery',
+    tests: [assertResonancePageView],
+  },
 ] as unknown as TestDataType[];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? canonicalSmokeTestSuites
   : canonicalNonSmokeTestSuites;
 
-const ampTestSuites = canonicalTestSuites.map(testSuite => ({
-  ...testSuite,
-  path: `${testSuite.path}.amp`,
-  tests: [testsForAllPages, testsForAllAMPPages],
-}));
+const ampTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.amp`,
+    tests: [testsForAllPages, testsForAllAMPPages],
+  };
+});
 
 const liteTestSuites = canonicalTestSuites
   .filter(({ service }) => !['news', 'sport', 'newsround'].includes(service))
-  .map(testSuite => ({
-    ...testSuite,
-    path: `${testSuite.path}.lite`,
-    tests: [testsForAllPages, liteArticleTests],
-  }));
+  .map(testSuite => {
+    return {
+      ...testSuite,
+      path: `${testSuite.path}.lite`,
+      tests: [testsForAllPages, liteArticleTests],
+    };
+  });
 
 runTestsForPage({
   pageType: PHOTO_GALLERY_PAGE,

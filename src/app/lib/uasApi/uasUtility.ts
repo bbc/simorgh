@@ -1,7 +1,5 @@
-import extractPromoImage from '#app/lib/utilities/extractPromoImage';
-import buildIChefURL from '#app/lib/utilities/ichefURL';
+import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
 import type { Services } from '#app/models/types/global';
-import type { Article, OptimoRawImageBlock } from '#app/models/types/optimo';
 import type { UasApiRequestBody } from './index';
 
 export interface SavedArticle {
@@ -24,79 +22,136 @@ const FAVOURITES_CONFIG = {
   action: 'favourited',
 } as const;
 
-export type ActivityType = (typeof FAVOURITES_CONFIG)['activityType'];
+const FOLLOWS_CONFIG = {
+  activityType: 'follows',
+  resourceDomain: 'world-service-news',
+  resourceType: 'topic',
+  action: 'followed',
+} as const;
+
+export type ActivityType =
+  | (typeof FAVOURITES_CONFIG)['activityType']
+  | (typeof FOLLOWS_CONFIG)['activityType'];
 
 const buildGlobalId = (
   resourceId: string,
-  resourceDomain = FAVOURITES_CONFIG.resourceDomain,
-  resourceType = FAVOURITES_CONFIG.resourceType,
+  resourceDomain: string = FAVOURITES_CONFIG.resourceDomain,
+  resourceType: string = FAVOURITES_CONFIG.resourceType,
 ): string => `urn:bbc:${resourceDomain}:${resourceType}:${resourceId}`;
+
+interface MetadataComparisonResult {
+  hasChanges: boolean;
+}
+
+/**
+ * Extracts current live metadata from article page data.
+ *
+ * To add a new field: add it to the returned object below.
+ * The compareMetadataWithSaved function will automatically include it.
+ *
+ * @param saveArticlePageData - Current article metadata props
+ * @param articleId - Article's unique identifier
+ * @param service - BBC service name (e.g., 'arabic', 'portuguese')
+ * @returns Object with tracked metadata fields
+ */
+const sanitiseMetadataString = (value: string | null | undefined): string =>
+  value?.replace(/\s+/g, ' ').trim() ?? '';
+
+const buildCurrentMetadata = (
+  saveArticlePageData: SaveArticlePageData,
+  { articleId, service }: { articleId: string; service: Services },
+): Record<string, unknown> => {
+  const { headline, promoImage, promoImageAltText, canonicalUrl } =
+    saveArticlePageData;
+  return {
+    articleId,
+    service,
+    title: sanitiseMetadataString(headline),
+    promoImage,
+    promoImageAltText: sanitiseMetadataString(promoImageAltText),
+    locatorUrl: canonicalUrl,
+  };
+};
+
+/**
+ * Compares current article metadata against saved metadata.
+ *
+ * New fields added to buildCurrentMetadata() are automatically included in
+ * comparisons.
+ *
+ * @param currentMetadata - Live metadata from article
+ * @param savedMetadata - Metadata stored in UAS
+ * @returns Object with hasChanges flag
+ */
+const compareMetadataWithSaved = (
+  currentMetadata: Record<string, unknown>,
+  savedMetadata: Record<string, unknown>,
+): MetadataComparisonResult => ({
+  hasChanges: Object.entries(currentMetadata).some(
+    ([key, value]) => savedMetadata[key] !== value,
+  ),
+});
 
 const createFavouritesPayload = ({
   articleId,
   service,
-  articleTitle,
-  promoImage,
-  promoImageAltText,
-  locatorUrl,
+  saveArticlePageData,
 }: {
   articleId: string;
   service: Services;
-  articleTitle: string;
-  promoImage?: string;
-  promoImageAltText?: string;
-  locatorUrl?: string;
+  saveArticlePageData: SaveArticlePageData;
 }): UasApiRequestBody => ({
   activityType: FAVOURITES_CONFIG.activityType,
   resourceDomain: FAVOURITES_CONFIG.resourceDomain,
   resourceType: FAVOURITES_CONFIG.resourceType,
   resourceId: articleId,
   action: FAVOURITES_CONFIG.action,
-  metaData: {
-    service,
+  resourceTitle: service,
+  metaData: buildCurrentMetadata(saveArticlePageData, {
     articleId,
-    title: articleTitle,
-    promoImage: promoImage || '',
-    promoImageAltText: promoImageAltText || '',
-    locatorUrl: locatorUrl || '',
-  },
+    service,
+  }),
 });
 
-const extractPromoImageFromArticleData = (articlePageData?: Article) => {
-  const promoImageBlocks =
-    articlePageData?.promo?.images?.defaultPromoImage?.blocks ?? [];
+export interface FollowTopicData {
+  topicId: string;
+  title: string;
+  url: string;
+}
 
-  const { altText, rawBlock } = extractPromoImage(promoImageBlocks);
+const buildTopicMetadata = (
+  { topicId, title, url }: FollowTopicData,
+  service: Services,
+): Record<string, unknown> => ({
+  topicId,
+  title: sanitiseMetadataString(title),
+  locatorUrl: url,
+  service,
+});
 
-  return {
-    altText,
-    promoImageRawBlock: rawBlock,
-  };
-};
+const createFollowsPayload = (
+  topicData: FollowTopicData,
+  service: Services,
+): UasApiRequestBody => ({
+  activityType: FOLLOWS_CONFIG.activityType,
+  resourceDomain: FOLLOWS_CONFIG.resourceDomain,
+  resourceType: FOLLOWS_CONFIG.resourceType,
+  resourceId: topicData.topicId,
+  action: FOLLOWS_CONFIG.action,
+  resourceTitle: service,
+  metaData: buildTopicMetadata(topicData, service),
+});
 
-const buildPromoImageUrl = (promoImageObj?: {
-  altText: string;
-  promoImageRawBlock?: OptimoRawImageBlock;
-}): string => {
-  if (
-    !promoImageObj?.promoImageRawBlock?.model?.locator ||
-    !promoImageObj?.promoImageRawBlock?.model?.originCode
-  ) {
-    return '';
-  }
-
-  return buildIChefURL({
-    originCode: promoImageObj.promoImageRawBlock.model.originCode,
-    locator: promoImageObj.promoImageRawBlock.model.locator,
-    resolution: 320,
-  });
-};
-
+export type { MetadataComparisonResult };
 export {
+  buildCurrentMetadata,
   buildGlobalId,
-  buildPromoImageUrl,
+  buildTopicMetadata,
+  compareMetadataWithSaved,
   createFavouritesPayload,
-  extractPromoImageFromArticleData,
+  createFollowsPayload,
   FAVOURITES_CONFIG,
+  FOLLOWS_CONFIG,
+  sanitiseMetadataString,
   USER_ID_COOKIE_KEY,
 };

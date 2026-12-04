@@ -3,13 +3,25 @@ import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { Chevron, ChevronOrientation } from '#app/components/icons';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { ComponentExperimentProps } from '#app/models/types/global';
 import styles from './index.styles';
+
+const SCROLL_TOLERANCE_PX = 1;
 
 type ScrollableTabsProps = {
   tabs: { id: string; label: string }[];
   activeTabId: string;
   onTabChange: (tabId: string) => void;
   labelledBy: string;
+  groupTracker?: EventTrackingData['groupTracker'];
+  experimentProps?: ComponentExperimentProps;
+  setShouldFocusPromos?: (value: boolean) => void;
+  onTabKeyDown?: (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    tabId: string,
+    isActive: boolean,
+  ) => void;
 };
 
 const ScrollableTabs = ({
@@ -17,6 +29,9 @@ const ScrollableTabs = ({
   activeTabId,
   onTabChange,
   labelledBy,
+  groupTracker,
+  experimentProps,
+  onTabKeyDown,
 }: ScrollableTabsProps) => {
   const { dir } = use(ServiceContext);
   const tabListRef = useRef<HTMLDivElement>(null);
@@ -32,11 +47,14 @@ const ScrollableTabs = ({
 
     const { scrollLeft, scrollWidth, clientWidth } = el;
     const absScroll = Math.abs(scrollLeft);
-    const isOverflowing = scrollWidth > clientWidth + 1;
+    const isOverflowing = scrollWidth > clientWidth + SCROLL_TOLERANCE_PX;
 
     setHasOverflow(isOverflowing);
-    setCanScrollStart(isOverflowing && absScroll > 0);
-    setCanScrollEnd(isOverflowing && absScroll + clientWidth + 1 < scrollWidth);
+    setCanScrollStart(isOverflowing && absScroll > SCROLL_TOLERANCE_PX);
+    setCanScrollEnd(
+      isOverflowing &&
+        absScroll + clientWidth + SCROLL_TOLERANCE_PX < scrollWidth,
+    );
   }, []);
 
   useEffect(() => {
@@ -102,12 +120,20 @@ const ScrollableTabs = ({
         aria-labelledby={labelledBy}
         css={styles.tabList}
       >
-        {tabs.map(tab => {
+        {tabs.map((tab, index) => {
           const isActive = tab.id === activeTabId;
 
           const clickTrackerHandler = getClickTrackerHandler({
-            componentName: `topic-discovery-tab-${tab.id}`,
+            componentName: 'topic-discovery-tab',
+            groupTracker,
+            itemTracker: {
+              type: 'topic-discovery-tab',
+              text: tab.label,
+              position: index + 1,
+              resourceId: tab.id,
+            },
             preventNavigation: true,
+            ...(experimentProps && experimentProps),
           });
 
           return (
@@ -121,10 +147,18 @@ const ScrollableTabs = ({
               aria-selected={isActive}
               aria-controls={`tabpanel-${tab.id}`}
               css={[styles.tab, isActive && styles.tabActive]}
+              onFocus={event => {
+                event.currentTarget.scrollIntoView({
+                  block: 'nearest',
+                  inline: 'nearest',
+                  behavior: 'smooth',
+                });
+              }}
               onClick={event => {
                 onTabChange(tab.id);
                 clickTrackerHandler?.onClick?.(event);
               }}
+              onKeyDown={event => onTabKeyDown?.(event, tab.id, isActive)}
             >
               {tab.label}
             </button>

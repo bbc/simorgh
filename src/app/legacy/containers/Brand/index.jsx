@@ -7,16 +7,11 @@ import { servicesWithVariants } from '#lib/utilities/variantHandler';
 import Brand from '#psammead/psammead-brand/src';
 import { RequestContext } from '../../../contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { isGlobalLanguageHomepage } from '../Header/NewLogoBanner';
 
 const StyledBrand = styled(Brand)`
   position: relative;
   z-index: 1;
-  svg {
-    fill: currentColor;
-    @media screen and (forced-colors: active) {
-      fill: linkText;
-    }
-  }
 `;
 
 export const getBrandPath = (service, variant) => {
@@ -38,13 +33,16 @@ const BrandContainer = ({
   const { variant } = use(RequestContext);
 
   const { brandSVG } = useTheme();
+
   const svgMaxHeight = 24;
   const svgMinHeight = 16;
-  const svgRatio = brandSVG?.ratio;
+  const svgRatio = brandSVG && brandSVG.ratio;
   const minWidth = svgRatio * svgMinHeight;
   const maxWidth = svgRatio * svgMaxHeight;
 
   const brandPath = getBrandPath(service, variant);
+  const { pathname } = use(RequestContext);
+  const isLanguagesPage = isGlobalLanguageHomepage(pathname);
 
   return (
     <StyledBrand
@@ -58,6 +56,7 @@ const BrandContainer = ({
       skipLink={skipLink}
       scriptLink={scriptLink}
       ref={brandRef}
+      isLanguagesPage={isLanguagesPage}
       {...props}
     >
       {children}

@@ -1,13 +1,13 @@
-import type { PropsWithChildren } from 'react';
+import { PropsWithChildren } from 'react';
 
+import Timestamp from '#app/components/Timestamp';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import TEXT_VARIANTS from '#storybook/withServicesDecorator/text-variants';
 import { ServiceContextProvider } from '../../../contexts/ServiceContext';
-import Timestamp from '../../../legacy/psammead/psammead-timestamp/src';
-import type { Direction, Services } from '../../../models/types/global';
+import { Direction, Services } from '../../../models/types/global';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
-import type { MostReadBaseProps, MostReadData, Size } from '../types';
+import { MostReadBaseProps, MostReadData, Size } from '../types';
 
 const lastUpdated = () => (
   // This will return the provided english translations

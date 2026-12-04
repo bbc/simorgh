@@ -1,4 +1,4 @@
-import type { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
 import Grid, { GelPageGrid } from '#components/Grid';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
@@ -9,7 +9,7 @@ import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
 import MetadataContainer from '../../components/Metadata';
-import type { LiveRadioPageProps } from './types';
+import { LiveRadioPageProps } from './types';
 
 const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {
   const {
@@ -25,7 +25,7 @@ const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {
   const hasRadioScheduleData = Boolean(radioScheduleData);
   return (
     <>
-      <ATIAnalytics atiData={pageData?.metadata.atiAnalytics} />
+      <ATIAnalytics />
       <ChartbeatAnalytics
         mediaPageType="Radio"
         title={name}

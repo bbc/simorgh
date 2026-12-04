@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
-import type { PageTypes } from '#app/models/types/global';
+import { PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   AV_EMBEDS,
@@ -13,11 +13,7 @@ import {
   MEDIA_ASSET_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import type {
-  AresMediaBlock,
-  AresMediaMetadataBlock,
-  MediaBlock,
-} from '../types';
+import { AresMediaBlock, AresMediaMetadataBlock, MediaBlock } from '../types';
 
 const SUPPORTED_PAGE_TYPES = [
   AV_EMBEDS,
@@ -54,7 +50,7 @@ type Props = {
 };
 
 const Metadata = ({ blocks, embedURL }: Props) => {
-  const { pageType } = use(RequestContext);
+  const { pageType, nonce } = use(RequestContext);
 
   if (!SUPPORTED_PAGE_TYPES.includes(pageType)) return null;
 
@@ -92,7 +88,9 @@ const Metadata = ({ blocks, embedURL }: Props) => {
 
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(metadataJson)}</script>
+      <script type="application/ld+json" {...(nonce ? { nonce } : {})}>
+        {JSON.stringify(metadataJson)}
+      </script>
     </Helmet>
   );
 };

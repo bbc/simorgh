@@ -1,9 +1,14 @@
 import { render } from '#app/components/react-testing-library-with-providers';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import type { Services } from '#app/models/types/global';
-import type { ServiceConfig } from '#app/models/types/serviceConfig';
+import { Services } from '#app/models/types/global';
+import { ServiceConfig } from '#app/models/types/serviceConfig';
 import * as viewTracking from '../../hooks/useViewTracker';
 import ReadTimeArticle from '.';
+
+jest.mock('../../hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useViewTracker'),
+}));
 
 const ReadTimeWithContext = ({
   readTimeValue,

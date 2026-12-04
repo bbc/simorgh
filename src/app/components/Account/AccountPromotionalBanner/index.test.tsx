@@ -51,7 +51,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      await screen.findByRole('heading', { name: 'Discover your BBC' }),
+      await screen.findByRole('heading', { name: 'Your very own BBC' }),
     ).toBeInTheDocument();
   });
 
@@ -66,6 +66,9 @@ describe('AccountPromotionalBanner', () => {
       'href',
       expect.stringContaining('https://example.com/signin'),
     );
+    expect(signInLink.querySelector('.external-svg')).toHaveStyle({
+      '--icon-source': `url("${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images/icons/account.svg")`,
+    });
   });
 
   it('shows a register link when rendered', () => {
@@ -85,7 +88,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders({ initialIsSignedIn: true });
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -100,7 +103,7 @@ describe('AccountPromotionalBanner', () => {
     await user.click(closeButton);
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -108,7 +111,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders({ 'id-availability': 'RED' });
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -117,7 +120,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -126,7 +129,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -154,7 +157,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -170,7 +173,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).toBeInTheDocument();
   });
 
@@ -182,7 +185,7 @@ describe('AccountPromotionalBanner', () => {
     renderWithProviders();
 
     expect(
-      screen.queryByRole('heading', { name: 'Discover your BBC' }),
+      screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).toBeInTheDocument();
   });
 });

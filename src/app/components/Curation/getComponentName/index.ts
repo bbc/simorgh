@@ -1,5 +1,5 @@
 import {
-  type Curation,
+  Curation,
   VISUAL_PROMINENCE,
   VISUAL_STYLE,
 } from '#app/models/types/curationData';
@@ -58,7 +58,7 @@ export default ({
     [`${BANNER}_${LOW}`]: NOT_SUPPORTED,
     [`${BANNER}_${NORMAL}`]: MESSAGE_BANNER,
     [`${BANNER}_${MAXIMUM}`]: BILLBOARD,
-    [`${BANNER}_${HIGH}`]: NOT_SUPPORTED,
+    [`${BANNER}_${HIGH}`]: BILLBOARD,
     [`${NONE}_${NORMAL}`]: SIMPLE_CURATION_GRID,
     [`${NONE}_${HIGH}`]: HIERARCHICAL_CURATION_GRID,
     [`${COLLECTION}_${HIGH}`]: HIERARCHICAL_CURATION_GRID,

@@ -1,12 +1,12 @@
 import styled from '@emotion/styled';
 
+import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
   GEL_GROUP_4_SCREEN_WIDTH_MAX,
   GEL_GROUP_4_SCREEN_WIDTH_MIN,
 } from '#psammead/gel-foundations/src/breakpoints';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
-import { grid } from '#psammead/psammead-styles/src/detection';
 
 const twoOfSixColumnsMaxWidthScaleable = `33.33%`;
 // (2 / 6) * 100 = 0.3333333333 = 33.33%
@@ -109,7 +109,7 @@ const ImageGridItem = styled.div`
   position: relative;
   ${({ promoType, dir }) => imageGridFallbackStyles[promoType](dir)}
 
-  @supports (${grid}) {
+  @supports (${GRID_SUPPORT_QUERY}) {
     width: initial;
     ${({ promoType }) => imageGridStyles[promoType]}
   }

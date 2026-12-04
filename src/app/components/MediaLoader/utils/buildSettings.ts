@@ -3,7 +3,7 @@ import isLive from '#app/lib/utilities/isLive';
 import onClient from '#app/lib/utilities/onClient';
 import { LIVE_TV_PAGE } from '#app/routes/utils/pageTypes';
 import configForMediaBlockType from '../configs';
-import type { BuildConfigProps, PlayerConfig } from '../types';
+import { BuildConfigProps, PlayerConfig } from '../types';
 
 const isTestRequested = () => {
   if (isLive()) {
@@ -40,6 +40,7 @@ const buildSettings = ({
   showAdsBasedOnLocation = false,
   embedded,
   defaultImage,
+  holdingImageURL,
 }: BuildConfigProps) => {
   const { model: mediaOverrides } =
     filterForBlockType(blocks, 'mediaOverrides') || {};
@@ -86,6 +87,7 @@ const buildSettings = ({
     embedded,
     lang,
     defaultImage,
+    holdingImageURL,
   });
 
   if (!config) return null;

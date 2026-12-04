@@ -3,7 +3,10 @@ import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import {
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -44,13 +47,6 @@ const canonicalSmokeTestSuites = [
     runforEnv: ['live'],
     tests: canonicalTests,
   },
-  // DISABLED DUE TO AN UNKNOWN FAULT ARISING FROM AMP MEDIA LOADER WHEN SERVING AUDIO CONTENT.
-  // {
-  //   path: '/persian/tv-and-radio-51780528', // CPS MAP with audio clip
-  //   service: 'persian',
-  //   runforEnv: ['live'],
-  //   tests: canonicalTests,
-  // },
   {
     path: '/persian/iran-23231114', // CPS MAP with audio clip
     service: 'persian',
@@ -233,6 +229,16 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-media-asset',
     tests: [...atiAnalyticsTests],
   },
+  {
+    path: '/arabic/media-53135426',
+    runforEnv: ['live'],
+    service: 'arabic',
+    pageIdentifier: 'arabic.embedded_media.media_asset.53135426.page',
+    siteId: 5,
+    applicationType: 'responsive',
+    contentType: 'article-media-asset',
+    tests: [assertResonancePageView],
+  },
 ] as unknown as TestDataType[];
 
 // TC2 MAPs  do not support AMP pages
@@ -344,11 +350,13 @@ const canonicalTestSuites = Cypress.env('SMOKE')
   ? canonicalSmokeTestSuites
   : canonicalNonSmokeTestSuites;
 
-const ampTestSuites = canonicalTestSuites.map(testSuite => ({
-  ...testSuite,
-  path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
-  tests: [...ampTests],
-}));
+const ampTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
+    tests: [...ampTests],
+  };
+});
 
 // SKIPPED: We are not able to set page-type headers in cy.click and cy.back
 const liteTestSuites = Cypress.env('SMOKE')
@@ -356,11 +364,13 @@ const liteTestSuites = Cypress.env('SMOKE')
       .filter(
         ({ service }) => !['news', 'sport', 'newsround'].includes(service),
       )
-      .map(testSuite => ({
-        ...testSuite,
-        path: `${testSuite.path}.lite`,
-        tests: [liteTests],
-      }))
+      .map(testSuite => {
+        return {
+          ...testSuite,
+          path: `${testSuite.path}.lite`,
+          tests: [liteTests],
+        };
+      })
   : [];
 
 runTestsForPage({

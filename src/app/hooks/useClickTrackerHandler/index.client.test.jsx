@@ -1,11 +1,15 @@
+/* eslint-disable no-console */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { createContext } from 'react';
 
 import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
 
+import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
-import * as trackingToggle from '#hooks/useTrackingToggle';
+import useTrackingToggle from '#hooks/useTrackingToggle';
 import {
   AllTheProviders,
   act,
@@ -14,12 +18,59 @@ import {
   renderHook,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
-import * as serviceContextModule from '../../contexts/ServiceContext';
-import * as useOptimizelyVariation from '../useOptimizelyVariation';
+import useOptimizelyVariation from '../useOptimizelyVariation';
 import useClickTrackerHandler from '.';
 import pidginData from './fixtureData/tori-51745682.json';
 
-const trackingToggleSpy = jest.spyOn(trackingToggle, 'default');
+let mockServiceContextValue = {
+  atiAnalyticsProducerId: '70',
+  atiAnalyticsProducerName: 'PIDGIN',
+  service: 'pidgin',
+};
+
+jest.mock('#hooks/useTrackingToggle', () => {
+  const actual = jest.requireActual('#hooks/useTrackingToggle');
+
+  return {
+    __esModule: true,
+    ...actual,
+    default: jest.fn(actual.default),
+  };
+});
+
+jest.mock('../useOptimizelyVariation', () => {
+  const actual = jest.requireActual('../useOptimizelyVariation');
+
+  return {
+    __esModule: true,
+    ...actual,
+    default: jest.fn(actual.default),
+  };
+});
+
+jest.mock('../../contexts/ServiceContext', () => {
+  const serviceContext = createContext({
+    atiAnalyticsProducerId: '70',
+    atiAnalyticsProducerName: 'PIDGIN',
+    service: 'pidgin',
+  });
+
+  return {
+    __esModule: true,
+    ServiceContext: serviceContext,
+    ServiceContextProvider: ({ children }) => (
+      <serviceContext.Provider value={mockServiceContextValue}>
+        {children}
+      </serviceContext.Provider>
+    ),
+  };
+});
+
+jest.mock('#app/components/ATIAnalytics/resonance/dispatchResonanceEvent', () =>
+  jest.fn(),
+);
+
+const trackingToggleSpy = useTrackingToggle;
 
 const windowLocationAssignSpy = jest.spyOn(window.location, 'assign');
 
@@ -59,19 +110,28 @@ const defaultOptimizely = {
   user: { attributes: { foo: 'bar' }, id: 'test' },
 };
 
-const wrapper = ({ children }) => (
-  <AllTheProviders
-    bbcOrigin="https://www.test.bbc.com"
-    pageData={pidginData}
-    pageType={STORY_PAGE}
-    isAmp={false}
-    service="pidgin"
-    pathname="/pidgin/tori-51745682"
-    toggles={defaultToggles}
-  >
-    {children}
-  </AllTheProviders>
-);
+const createWrapper =
+  pageMetadata =>
+  ({ children }) => (
+    <AllTheProviders
+      bbcOrigin="https://www.test.bbc.com"
+      pageData={pidginData}
+      pageMetadata={pageMetadata}
+      pageType={STORY_PAGE}
+      isAmp={false}
+      service="pidgin"
+      pathname="/pidgin/tori-51745682"
+      toggles={defaultToggles}
+    >
+      {children}
+    </AllTheProviders>
+  );
+
+const wrapper = createWrapper();
+const trackingWrapper = createWrapper({
+  atiAnalytics: pidginData.metadata.atiAnalytics,
+  type: pidginData.metadata.type,
+});
 
 const TestComponent = ({ hookProps }) => {
   const handleClick = useClickTrackerHandler(hookProps);
@@ -104,17 +164,12 @@ beforeEach(() => {
   jest.clearAllMocks();
   console.error = jest.fn();
 
-  jest.spyOn(useOptimizelyVariation, 'default').mockReturnValue(null);
-
-  jest.replaceProperty(
-    serviceContextModule,
-    'ServiceContext',
-    createContext({
-      atiAnalyticsProducerId: '70',
-      atiAnalyticsProducerName: 'PIDGIN',
-      service: 'pidgin',
-    }),
-  );
+  useOptimizelyVariation.mockReturnValue(null);
+  mockServiceContextValue = {
+    atiAnalyticsProducerId: '70',
+    atiAnalyticsProducerName: 'PIDGIN',
+    service: 'pidgin',
+  };
 });
 
 afterEach(() => {
@@ -128,16 +183,13 @@ describe('useClickTrackerHandler', () => {
 
   describe('Click tracking - Reverb', () => {
     beforeEach(() => {
-      jest.replaceProperty(
-        serviceContextModule,
-        'ServiceContext',
-        createContext({
-          atiAnalyticsProducerId: '70',
-          atiAnalyticsProducerName: 'PIDGIN',
-          service: 'pidgin',
-        }),
-      );
+      mockServiceContextValue = {
+        atiAnalyticsProducerId: '70',
+        atiAnalyticsProducerName: 'PIDGIN',
+        service: 'pidgin',
+      };
 
+      // eslint-disable-next-line no-underscore-dangle
       window.__reverb = {
         __reverbLoadedPromise: Promise.resolve(reverbMock),
       };
@@ -177,7 +229,7 @@ describe('useClickTrackerHandler', () => {
       },
     ])('$title', async ({ trackingData, expectedItemEvent }) => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const TestLink = () => {
@@ -196,7 +248,7 @@ describe('useClickTrackerHandler', () => {
       };
 
       const { getByText } = render(<TestLink />, {
-        atiData: atiAnalytics,
+        pageMetadata: { atiAnalytics, type },
         pageData: pidginData,
         pageType: STORY_PAGE,
         pathname: '/pidgin',
@@ -234,15 +286,38 @@ describe('useClickTrackerHandler', () => {
       expect(onClick).toBeInstanceOf(Function);
     });
 
+    it('should track dismissal events without cancelling them', async () => {
+      const { result } = renderHook(
+        () =>
+          useClickTrackerHandler({
+            ...eventTrackingData,
+            isDismissal: true,
+          }),
+        { wrapper: trackingWrapper },
+      );
+      const event = {
+        currentTarget: document,
+        key: 'Escape',
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      };
+
+      await act(() => result.current.onClick(event));
+
+      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(event.stopPropagation).not.toHaveBeenCalled();
+    });
+
     it('should send a single tracking request on click', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
         <TestComponent hookProps={eventTrackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -289,13 +364,13 @@ describe('useClickTrackerHandler', () => {
         .mockImplementationOnce(() => false);
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
         <TestComponent hookProps={eventTrackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -311,13 +386,13 @@ describe('useClickTrackerHandler', () => {
 
     it('should send tracking request on click of child element (button)', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByText } = render(
         <TestComponent hookProps={eventTrackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -354,7 +429,7 @@ describe('useClickTrackerHandler', () => {
 
     it('should send tracking request with the URL of the next page on click of a link', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const TestLink = () => {
@@ -375,7 +450,7 @@ describe('useClickTrackerHandler', () => {
       };
 
       const { getByText } = render(<TestLink />, {
-        atiData: atiAnalytics,
+        pageMetadata: { atiAnalytics, type },
         pageData: pidginData,
         pageType: STORY_PAGE,
         pathname: '/pidgin',
@@ -414,7 +489,7 @@ describe('useClickTrackerHandler', () => {
       };
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const TestComponentContainer = () => {
@@ -428,7 +503,7 @@ describe('useClickTrackerHandler', () => {
       };
 
       const { getByText } = render(<TestComponentContainer />, {
-        atiData: atiAnalytics,
+        pageMetadata: { atiAnalytics, type },
         pageData: pidginData,
         pageType: STORY_PAGE,
         pathname: '/pidgin',
@@ -478,7 +553,7 @@ describe('useClickTrackerHandler', () => {
       const url = 'https://bbc.com/pidgin';
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByText } = render(
@@ -486,7 +561,7 @@ describe('useClickTrackerHandler', () => {
           hookProps={{ ...eventTrackingData, href: url }}
         />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -506,13 +581,13 @@ describe('useClickTrackerHandler', () => {
 
     it('should not send tracking request on right click', () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByText } = render(
         <TestComponent hookProps={eventTrackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -531,7 +606,7 @@ describe('useClickTrackerHandler', () => {
     it('should not navigate to the next page if preventNavigation is true', async () => {
       const url = 'https://bbc.com/pidgin';
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByText } = render(
@@ -543,7 +618,7 @@ describe('useClickTrackerHandler', () => {
           }}
         />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -562,13 +637,13 @@ describe('useClickTrackerHandler', () => {
     it('should be able to override the campaignID that is sent to ATI', async () => {
       const campaignID = 'custom-campaign';
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
         <TestComponent hookProps={{ ...eventTrackingData, campaignID }} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -598,7 +673,7 @@ describe('useClickTrackerHandler', () => {
 
     it('should use componentName property if provided in eventTrackingData object', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
@@ -613,7 +688,7 @@ describe('useClickTrackerHandler', () => {
           />
         </OptimizelyProvider>,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -632,9 +707,81 @@ describe('useClickTrackerHandler', () => {
       );
     });
 
+    it('should use the Optimizely component name without changing the Piano component name', async () => {
+      const {
+        metadata: { atiAnalytics, type },
+      } = pidginData;
+
+      const { getByTestId } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <TestComponent
+            hookProps={{
+              ...eventTrackingData,
+              optimizelyComponentName: 'sticky-navigation',
+              experimentName: 'mockExperiment',
+              experimentVariant: 'variation_a',
+              sendOptimizelyEvents: true,
+            }}
+          />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+        },
+      );
+
+      fireEvent.click(getByTestId('test-component'));
+
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'sticky-navigation-clicks',
+        defaultOptimizely.user.id,
+        { foo: 'bar' },
+      );
+      expect(defaultOptimizely.track).not.toHaveBeenCalledWith(
+        'brand-clicks',
+        expect.anything(),
+        expect.anything(),
+      );
+    });
+
+    it('should not send an Optimizely event for an off variation without control group tracking enabled', async () => {
+      const {
+        metadata: { atiAnalytics, type },
+      } = pidginData;
+
+      const { getByTestId } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <TestComponent
+            hookProps={{
+              ...eventTrackingData,
+              experimentName: 'mockExperiment',
+              experimentVariant: 'off',
+              sendOptimizelyEvents: true,
+            }}
+          />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+        },
+      );
+
+      fireEvent.click(getByTestId('test-component'));
+
+      expect(defaultOptimizely.track).not.toHaveBeenCalled();
+    });
+
     it('should fire event to Optimizely if optimizely object exists', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
@@ -649,7 +796,7 @@ describe('useClickTrackerHandler', () => {
           />
         </OptimizelyProvider>,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -673,7 +820,7 @@ describe('useClickTrackerHandler', () => {
       const mockOptimizely = undefined;
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { getByTestId } = render(
@@ -681,7 +828,7 @@ describe('useClickTrackerHandler', () => {
           hookProps={{ ...eventTrackingData, ...mockOptimizely }}
         />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -696,16 +843,194 @@ describe('useClickTrackerHandler', () => {
     });
   });
 
+  describe('Resonance dual-run', () => {
+    const {
+      metadata: { atiAnalytics, type },
+    } = pidginData;
+
+    const nextPageUrl = 'https://www.bbc.com/pidgin/articles/c93gd1yxng1o';
+
+    const TestLink = ({ trackingData }) => {
+      const { onClick: handleClick } = useClickTrackerHandler(trackingData);
+
+      return (
+        <a href={nextPageUrl} onClick={handleClick}>
+          Link
+        </a>
+      );
+    };
+
+    const renderTestLink = ({
+      trackingData = eventTrackingData,
+      pageMetadata = { atiAnalytics, type },
+      toggles = defaultToggles,
+    } = {}) =>
+      render(<TestLink trackingData={trackingData} />, {
+        pageMetadata,
+        pageData: pidginData,
+        pageType: STORY_PAGE,
+        pathname: '/pidgin',
+        service: 'pidgin',
+        toggles,
+      });
+
+    beforeEach(() => {
+      mockServiceContextValue = {
+        atiAnalyticsProducerId: '70',
+        atiAnalyticsProducerName: 'PIDGIN',
+        service: 'pidgin',
+        resonanceEnabled: true,
+      };
+
+      // eslint-disable-next-line no-underscore-dangle
+      window.__reverb = {
+        __reverbLoadedPromise: Promise.resolve(reverbMock),
+      };
+    });
+
+    it('should dispatch a select event with the destination URL when resonanceEnabled is true', async () => {
+      const { getByText } = renderTestLink();
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+      expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: expect.objectContaining({
+            action: 'select',
+            grouping: atiAnalytics.pageIdentifier,
+            subcategory: 'brand',
+          }),
+          item: expect.objectContaining({ link: nextPageUrl }),
+        }),
+      );
+    });
+
+    it('should prefer the url from the tracking data over the destination URL', async () => {
+      const { getByText } = renderTestLink({
+        trackingData: {
+          ...eventTrackingData,
+          url: 'https://www.bbc.com/pidgin/custom-url',
+        },
+      });
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          item: expect.objectContaining({
+            link: 'https://www.bbc.com/pidgin/custom-url',
+          }),
+        }),
+      );
+    });
+
+    it('should include item and group tracker data', async () => {
+      const { getByText } = renderTestLink({
+        trackingData: {
+          ...eventTrackingData,
+          groupTracker: { name: 'group name', itemCount: 20 },
+          itemTracker: { type: 'portrait-video-promo', position: 1 },
+        },
+      });
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          group: expect.objectContaining({
+            name: 'group name',
+            itemCount: 20,
+          }),
+          item: expect.objectContaining({
+            type: 'portrait-video-promo',
+            position: 1,
+          }),
+        }),
+      );
+    });
+
+    it('should navigate to the destination URL after dispatching', async () => {
+      const { getByText } = renderTestLink();
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+      expect(windowLocationAssignSpy).toHaveBeenCalledWith(nextPageUrl);
+      expect(dispatchViewabilityEvent.mock.invocationCallOrder[0]).toBeLessThan(
+        windowLocationAssignSpy.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('should still dispatch and navigate when the Reverb event fails', async () => {
+      reverbMock.userActionEvent.mockRejectedValueOnce(
+        new Error('Reverb failed'),
+      );
+
+      const { getByText } = renderTestLink();
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+      expect(windowLocationAssignSpy).toHaveBeenCalledWith(nextPageUrl);
+    });
+
+    it('should only dispatch once for repeat clicks on the same link', async () => {
+      const { getByText } = renderTestLink();
+
+      await act(() => userEvent.click(getByText('Link')));
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not dispatch when resonanceEnabled is false', async () => {
+      mockServiceContextValue = {
+        ...mockServiceContextValue,
+        resonanceEnabled: false,
+      };
+
+      const { getByText } = renderTestLink();
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
+      expect(windowLocationAssignSpy).toHaveBeenCalledWith(nextPageUrl);
+    });
+
+    it('should not dispatch when tracking is disabled', async () => {
+      const { getByText } = renderTestLink({
+        toggles: { eventTracking: { enabled: false } },
+      });
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch when required ATI tracking props are missing', async () => {
+      const { getByText } = renderTestLink({
+        pageMetadata: null,
+      });
+
+      await act(() => userEvent.click(getByText('Link')));
+
+      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Error handling', () => {
     it('should not throw error and not send event to ATI when no tracking data passed into hook', async () => {
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { container, getByText } = render(
         <TestComponent hookProps={undefined} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -724,7 +1049,7 @@ describe('useClickTrackerHandler', () => {
       const { container, getByText } = render(
         <TestComponent hookProps={eventTrackingData} />,
         {
-          atiData: undefined,
+          pageMetadata: undefined,
           pageData: undefined,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -745,13 +1070,13 @@ describe('useClickTrackerHandler', () => {
       };
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { container, getByText } = render(
         <TestComponent hookProps={trackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',
@@ -770,13 +1095,13 @@ describe('useClickTrackerHandler', () => {
       const trackingData = ['unexpected data type'];
 
       const {
-        metadata: { atiAnalytics },
+        metadata: { atiAnalytics, type },
       } = pidginData;
 
       const { container, getByText } = render(
         <TestComponent hookProps={trackingData} />,
         {
-          atiData: atiAnalytics,
+          pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
           pathname: '/pidgin',

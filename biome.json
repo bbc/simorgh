@@ -37,6 +37,12 @@
         "useFocusableInteractive": "off",
         "useKeyWithClickEvents": "error",
         "useSemanticElements": "off",
+        "useValidAriaRole": {
+          "level": "error",
+          "options": {
+            "allowInvalidRoles": ["text"]
+          }
+        },
         "useValidAriaValues": "off"
       },
       "complexity": {
@@ -144,6 +150,39 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["ws-nextjs-app/cypress.config.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/app/components/PageLayoutWrapper/setPageWrapperInlineJs/index.ts",
+        "src/app/components/ATIAnalytics/canonical/sendPageViewBeaconOperaMini/index.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noInnerDeclarations": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.ts", "**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noCommonJs": "error"
+          }
+        }
+      }
+    },
     {
       "includes": [
         "*/cypress/**/*.js",

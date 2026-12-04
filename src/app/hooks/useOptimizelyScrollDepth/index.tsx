@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 
 import { OptimizelyContext } from '@optimizely/react-sdk';
 
@@ -17,6 +17,31 @@ const useOptimizelyScrollDepth = () => {
   const [scrollFifty, setScrollFifty] = useState(false);
   const [scrollSeventyFive, setScrollSeventyFive] = useState(false);
   const [scrollHundred, setScrollHundred] = useState(false);
+  const animationFrameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const checkScrollDepth = () => {
+      animationFrameRef.current = null;
+      const depth = getScrollDepth();
+      setScrollDepth(previousScrollDepth =>
+        depth === previousScrollDepth ? previousScrollDepth : depth,
+      );
+    };
+
+    const handleScroll = () => {
+      if (animationFrameRef.current !== null) return;
+      animationFrameRef.current = requestAnimationFrame(checkScrollDepth);
+    };
+
+    document.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener('scroll', handleScroll);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (scrollDepth >= 25 && !scrollTwentyFive) {
@@ -38,14 +63,6 @@ const useOptimizelyScrollDepth = () => {
       optimizely?.track('scroll100');
       setScrollHundred(true);
     }
-
-    document.addEventListener('scroll', () => setScrollDepth(getScrollDepth), {
-      passive: true,
-    });
-    return () =>
-      document.removeEventListener('scroll', () =>
-        setScrollDepth(getScrollDepth),
-      );
   }, [
     optimizely,
     scrollDepth,

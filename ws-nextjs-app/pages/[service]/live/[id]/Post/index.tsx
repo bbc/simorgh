@@ -1,5 +1,3 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
-
 import dynamic from 'next/dynamic';
 import { use } from 'react';
 
@@ -10,19 +8,20 @@ import Heading from '#app/components/Heading';
 import ImageWithCaption from '#app/components/ImageWithCaption';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
-import { isPortraitVideo } from '#app/components/MediaLoader/utils/isPortraitVideo';
 import Text from '#app/components/Text';
+import TimeStampContainer from '#app/components/TimestampContainer';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Blocks from '#app/legacy/containers/Blocks';
 import UnorderedList from '#app/legacy/containers/BulletedList';
 import Paragraph from '#app/legacy/containers/Paragraph';
 import SocialEmbedContainer from '#app/legacy/containers/SocialEmbed';
-import TimeStampContainer from '#app/legacy/psammead/psammead-timestamp-container/src';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
 import isTenHoursAgo from '#app/lib/utilities/isTenHoursAgo';
 import { OptimoBlock } from '#models/types/optimo';
 import ShareButton from '../ShareButton';
+import timestampStyles from './index.module.scss';
+import StreamVideoPost from './StreamVideoPost';
 import styles from './styles';
 import {
   ComponentToRenderProps,
@@ -65,8 +64,8 @@ const PostBreakingNewsLabel = ({
 }: {
   isBreakingNews: boolean;
   breakingNewsLabelText?: string;
-}) =>
-  isBreakingNews ? (
+}) => {
+  return isBreakingNews ? (
     <>
       <Text
         css={styles.breakingNewsLabel}
@@ -79,6 +78,7 @@ const PostBreakingNewsLabel = ({
       <VisuallyHiddenText>, </VisuallyHiddenText>
     </>
   ) : null;
+};
 
 const PostHeaderBanner = ({
   isBreakingNews,
@@ -104,9 +104,12 @@ const PostHeaderBanner = ({
   const locale = serviceDatetimeLocale || datetimeLocale;
   const isRelative = isTenHoursAgo(new Date(curated).getTime());
   return (
-    <span css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}>
+    <span
+      className={timestampStyles.postHeaderBanner}
+      css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}
+    >
       <TimeStampContainer
-        css={styles.timeStamp}
+        className={timestampStyles.timeStamp}
         timestamp={curated}
         dateTimeFormat={postDateTimeFormat || 'DD MMMM YYYY'}
         format={postDateFormat || 'D MMMM YYYY'}
@@ -124,53 +127,54 @@ const PostHeaderBanner = ({
   );
 };
 
+const postHeadingComponentsToRender = {
+  headline: (props: { blocks: PostHeadline['model'] }) => {
+    const { blocks } = props;
+
+    const headingText = blocks?.[0]?.model?.blocks?.[0]?.model?.text;
+
+    return (
+      <Text
+        fontVariant="sansBold"
+        size="greatPrimer"
+        className="headingStyling"
+        css={[styles.postHeadings, styles.postHeadline]}
+      >
+        {headingText}
+      </Text>
+    );
+  },
+  subheadline: (props: { blocks: PostHeadline['model'] }) => {
+    const { blocks } = props;
+
+    const headingText = blocks?.[0]?.model?.blocks?.[0]?.model?.text;
+
+    return (
+      <>
+        <VisuallyHiddenText>{`, `}</VisuallyHiddenText>
+        <Text
+          fontVariant="sansRegular"
+          size="brevier"
+          className="headingStyling"
+          css={[styles.postHeadings, styles.postSubHeadline]}
+        >
+          {headingText}
+        </Text>
+      </>
+    );
+  },
+};
+
 const PostHeading = ({
   headerBlocks,
 }: {
   headerBlocks: PostHeadingBlock[];
-}) => {
-  const componentsToRender = {
-    headline: (props: { blocks: PostHeadline['model'] }) => {
-      const { blocks } = props;
-
-      const headingText = blocks?.[0]?.model?.blocks?.[0]?.model?.text;
-
-      return (
-        <Text
-          fontVariant={'sansBold'}
-          size={'greatPrimer'}
-          className="headingStyling"
-          css={[styles.postHeadings, styles.postHeadline]}
-        >
-          {headingText}
-        </Text>
-      );
-    },
-    subheadline: (props: { blocks: PostHeadline['model'] }) => {
-      const { blocks } = props;
-
-      const headingText = blocks?.[0]?.model?.blocks?.[0]?.model?.text;
-
-      return (
-        <>
-          <VisuallyHiddenText>{`, `}</VisuallyHiddenText>
-          <Text
-            fontVariant={'sansRegular'}
-            size={'brevier'}
-            className="headingStyling"
-            css={[styles.postHeadings, styles.postSubHeadline]}
-          >
-            {headingText}
-          </Text>
-        </>
-      );
-    },
-  };
-
-  return (
-    <Blocks blocks={headerBlocks} componentsToRender={componentsToRender} />
-  );
-};
+}) => (
+  <Blocks
+    blocks={headerBlocks}
+    componentsToRender={postHeadingComponentsToRender}
+  />
+);
 
 const PostByline = ({
   postContributorBlocks,
@@ -182,65 +186,57 @@ const PostByline = ({
   return <Byline blocks={[contributorData]} />;
 };
 
-const PostContent = ({ contentBlocks }: { contentBlocks: OptimoBlock[] }) => {
-  const componentsToRender = {
-    paragraph: (props: ComponentToRenderProps) => (
-      <Paragraph
-        blocks={props.blocks}
-        className="postStyles"
-        css={styles.bodyText}
-      />
-    ),
-    unorderedList: (props: ComponentToRenderProps) => (
-      <UnorderedList
-        blocks={props.blocks}
-        blockGroupType={props.blockGroupType}
-        blockGroupIndex={props.blockGroupIndex}
-        className="postStyles"
-        css={styles.bodyText}
-      />
-    ),
-    orderedList: (props: ComponentToRenderProps) => (
-      <UnorderedList
-        blocks={props.blocks}
-        blockGroupType={props.blockGroupType}
-        blockGroupIndex={props.blockGroupIndex}
-        className="postStyles"
-        css={styles.bodyText}
-      />
-    ),
-    image: (props: { blocks: OptimoBlock[] }) => (
-      <ImageWithCaption
-        {...props}
-        sizes="(min-width: 1008px) 760px, 100vw"
-        className="mediaStyles"
-        css={styles.bodyMedia}
-        position={[9]}
-      />
-    ),
-    video: (props: { blocks: MediaBlock[] }) => {
-      const { blocks } = props;
-      const isPortrait = isPortraitVideo(blocks);
-
-      return (
-        <div css={isPortrait && styles.portraitVideoPlayer}>
-          <MediaLoader
-            blocks={props.blocks}
-            css={[styles.bodyMedia, styles.videoPost]}
-          />
-        </div>
-      );
-    },
-    audio: (props: { blocks: MediaBlock[] }) => (
-      <MediaLoader blocks={props.blocks} css={styles.audioPost} />
-    ),
-    social: SocialEmbedContainer,
-    oEmbed: OEmbed,
-  };
-  return (
-    <Blocks blocks={contentBlocks} componentsToRender={componentsToRender} />
-  );
+const postContentComponentsToRender = {
+  paragraph: (props: ComponentToRenderProps) => (
+    <Paragraph
+      blocks={props.blocks}
+      className="postStyles"
+      css={styles.bodyText}
+    />
+  ),
+  unorderedList: (props: ComponentToRenderProps) => (
+    <UnorderedList
+      blocks={props.blocks}
+      blockGroupType={props.blockGroupType}
+      blockGroupIndex={props.blockGroupIndex}
+      className="postStyles"
+      css={styles.bodyText}
+    />
+  ),
+  orderedList: (props: ComponentToRenderProps) => (
+    <UnorderedList
+      blocks={props.blocks}
+      blockGroupType={props.blockGroupType}
+      blockGroupIndex={props.blockGroupIndex}
+      className="postStyles"
+      css={styles.bodyText}
+    />
+  ),
+  image: (props: { blocks: OptimoBlock[] }) => (
+    <ImageWithCaption
+      {...props}
+      sizes="(min-width: 1008px) 760px, 100vw"
+      className="mediaStyles"
+      css={styles.bodyMedia}
+      position={[9]}
+    />
+  ),
+  video: (props: { blocks: MediaBlock[] }) => (
+    <StreamVideoPost blocks={props.blocks} />
+  ),
+  audio: (props: { blocks: MediaBlock[] }) => (
+    <MediaLoader blocks={props.blocks} css={styles.audioPost} />
+  ),
+  social: SocialEmbedContainer,
+  oEmbed: OEmbed,
 };
+
+const PostContent = ({ contentBlocks }: { contentBlocks: OptimoBlock[] }) => (
+  <Blocks
+    blocks={contentBlocks}
+    componentsToRender={postContentComponentsToRender}
+  />
+);
 
 const Post = ({
   post,
@@ -281,6 +277,7 @@ const Post = ({
   return (
     <article css={styles.postContainer}>
       <Heading id={urn} tabIndex={-1} level={3} css={styles.heading}>
+        {/* eslint-disable-next-line jsx-a11y/aria-role */}
         <span role="text">
           <PostHeaderBanner
             isBreakingNews={isBreakingNews}

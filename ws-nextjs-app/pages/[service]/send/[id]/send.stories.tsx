@@ -6,6 +6,7 @@ import PageLayoutWrapper from '#app/components/PageLayoutWrapper';
 import hausaClosedFormFixture from '#data/hausa/send/u143732177.json';
 import mundoFormFixture from '#data/mundo/send/test2qq3x8vt.json';
 import somaliFormFixture from '#data/somali/send/u130092370.json';
+import swahiliFormFixture from '#data/swahili/send/u244742000.json';
 import { FormScreen, PageProps } from './types';
 import UGCPage from './UGCPageLayout';
 
@@ -22,7 +23,7 @@ const Component = ({
   fixtureData,
 }: {
   initialScreen: FormScreen;
-  // biome-ignore lint/suspicious/noExplicitAny: we want this
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fixtureData: any;
 }) => {
   const { data } = fixtureData;
@@ -64,4 +65,8 @@ export const ErrorScreen = () => (
 );
 export const ClosedScreen = () => (
   <Component initialScreen="form" fixtureData={hausaClosedFormFixture} />
+);
+
+export const FormWithMultipleSections = () => (
+  <Component initialScreen="form" fixtureData={swahiliFormFixture} />
 );

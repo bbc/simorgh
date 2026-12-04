@@ -1,7 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
-import { GetServerSideProps } from 'next';
 import { ParsedUrlQuery } from 'querystring';
 import { use, useEffect } from 'react';
 
@@ -26,6 +25,7 @@ import nodeLogger from '#lib/logger.node';
 import isLocal from '#lib/utilities/isLocal';
 import { Services, Variants } from '#models/types/global';
 import logResponseTime from '#utilities/logResponseTime';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import styles from './wrappedStyles';
 
 interface PageDataParams extends ParsedUrlQuery {
@@ -39,7 +39,7 @@ interface PageDataParams extends ParsedUrlQuery {
 
 const logger = nodeLogger(__filename);
 
-export const getServerSideProps: GetServerSideProps = async context => {
+export const getServerSideProps = withRequestProps(async context => {
   logResponseTime(
     {
       path: context.resolvedUrl,
@@ -90,10 +90,9 @@ export const getServerSideProps: GetServerSideProps = async context => {
       pathname: context.resolvedUrl,
       service,
       status: 200,
-      timeOnServer: Date.now(), // TODO: check if needed?
     },
   };
-};
+});
 
 const pageLayout = () => {
   const { datetimeLocale, locale } = use(ServiceContext);
@@ -146,7 +145,6 @@ const pageLayout = () => {
       }, 0);
     const article = document.getElementById('article');
     article.innerText = new Intl.NumberFormat(locale).format(pageTypeCounts);
-    // const average = document.getElementById('average');
     /// average.innerText = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(totalWords / pageTypeCounts);
     const topics = Object.keys(wsWrapped[thisYear].topicCounts)
       .sort((a, b) => {

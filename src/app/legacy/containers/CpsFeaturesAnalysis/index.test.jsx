@@ -12,12 +12,22 @@ import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import FeaturesAnalysis from '.';
 import features from './fixtures.json';
 
+jest.mock('#hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useViewTracker'),
+}));
+
+jest.mock('#hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useClickTrackerHandler'),
+}));
+
 const renderFeaturesAnalysis = ({
   content = features,
   bbcOrigin = 'https://www.test.bbc.co.uk',
   isAmp = false,
-} = {}) =>
-  render(
+} = {}) => {
+  return render(
     <ServiceContextProvider service="pidgin">
       <RequestContextProvider
         bbcOrigin={bbcOrigin}
@@ -33,11 +43,12 @@ const renderFeaturesAnalysis = ({
       </RequestContextProvider>
     </ServiceContextProvider>,
   );
+};
 
 const renderFeaturesAnalysisNull = ({
   bbcOrigin = 'https://www.test.bbc.co.uk',
-} = {}) =>
-  render(
+} = {}) => {
+  return render(
     <ServiceContextProvider service="pidgin">
       <RequestContextProvider
         bbcOrigin={bbcOrigin}
@@ -53,12 +64,13 @@ const renderFeaturesAnalysisNull = ({
       </RequestContextProvider>
     </ServiceContextProvider>,
   );
+};
 
 const renderFeaturesAnalysisNoTitle = ({
   content = features,
   bbcOrigin = 'https://www.test.bbc.co.uk',
-} = {}) =>
-  render(
+} = {}) => {
+  return render(
     <ServiceContextProvider service="ws">
       <RequestContextProvider
         bbcOrigin={bbcOrigin}
@@ -74,6 +86,7 @@ const renderFeaturesAnalysisNoTitle = ({
       </RequestContextProvider>
     </ServiceContextProvider>,
   );
+};
 
 jest.mock('#lib/utilities/isLive', () => jest.fn());
 

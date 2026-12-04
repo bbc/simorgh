@@ -1,5 +1,7 @@
-// biome-ignore-all lint/nursery/useImportsFirst: we want this
-import sendCustomMetric, { type Params } from '.';
+/* eslint-disable import/first */
+/* eslint-disable import/order */
+// biome-ignore-all lint/nursery/useImportsFirst: The mocked module is imported after registering the mock.
+import sendCustomMetric, { Params } from '.';
 
 const metricParams = {
   metricName: 'Metric Name',
@@ -84,6 +86,10 @@ describe('Cloudwatch Custom Metrics', () => {
 
       expect(metricsLogger.putDimensions).toHaveBeenCalledWith({
         PageType: 'article',
+        StatusCode: '500',
+      });
+
+      expect(metricsLogger.putDimensions).toHaveBeenCalledWith({
         StatusCode: '500',
       });
     });

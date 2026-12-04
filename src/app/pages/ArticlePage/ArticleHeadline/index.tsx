@@ -6,7 +6,8 @@ import Headings from '#containers/Headings';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
 import useToggle from '#hooks/useToggle';
-import type { ComponentToRenderProps } from '../types';
+import { ComponentToRenderProps } from '../types';
+import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 
 const ArticleHeadline = (props: ComponentToRenderProps) => {
@@ -45,7 +46,7 @@ const ArticleHeadline = (props: ComponentToRenderProps) => {
           <CallToActionLink
             url={`${pathname}.lite`}
             eventTrackingData={eventTrackingData}
-            css={styles.liteSiteLink}
+            className={ctaStyles.liteSiteLink}
             alignWithMargin
             size="brevier"
           >

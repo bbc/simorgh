@@ -1,9 +1,9 @@
 import { use } from 'react';
 
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useToggle from '#hooks/useToggle';
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { SERVICES_WITH_NEW_NAV } from '../../Navigation/config';
 import styles from './index.styles';
 
 const ScriptLink = () => {

@@ -1,12 +1,12 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`Navigation - Canonical snapshots should correctly render Canonical navigation 1`] = `
+exports[`Navigation - Canonical snapshots renders the navigation bar correctly 1`] = `
 .emotion-0 {
   position: relative;
   background-color: #FFFFFF;
 }
 
-@media (min-width: 62.9375rem) {
+@media (min-width:62.9375rem) {
   .emotion-0::after {
     content: '';
     position: absolute;
@@ -17,7 +17,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   }
 }
 
-.emotion-0 .e11sm0on2::after {
+.emotion-0 .ejhjkr43::after {
   left: 0;
 }
 
@@ -28,13 +28,13 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   background-color: #FFFFFF;
 }
 
-@media (min-width: 37.5rem) {
+@media (min-width:37.5rem) {
   .emotion-2 {
     margin: 0 0.8rem;
   }
 }
 
-@media (min-width: 66rem) {
+@media (min-width:66rem) {
   .emotion-2 {
     margin: 0 auto;
   }
@@ -92,14 +92,21 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   pointer-events: none;
 }
 
-@media (max-width: 37.4375rem) {
+@media (max-width:37.4375rem) {
   .emotion-7 {
     white-space: nowrap;
     overflow-x: scroll;
     scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
+    scroll-padding-inline-end: 3rem;
     scrollbar-width: none;
     -ms-overflow-style: none;
+  }
+
+  @media (min-width:25rem) {
+    .emotion-7 {
+      scroll-padding-inline-end: 6rem;
+    }
   }
 
   .emotion-7::-webkit-scrollbar {
@@ -129,13 +136,11 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
     overflow: hidden;
     pointer-events: none;
     background: linear-gradient(
-            to right,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 1) 100%
+            to right,rgba(255, 255, 255, 0) 0%,rgba(255, 255, 255, 1) 100%
           );
   }
 
-  @media (min-width: 25rem) {
+  @media (min-width:25rem) {
     .emotion-7:after {
       width: 6rem;
     }
@@ -219,6 +224,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   width: 2.75rem;
   background-color: #B80000;
   color: #FFFFFF;
+  overflow: hidden;
   width: 2.75rem;
   height: 2.75rem;
 }
@@ -240,14 +246,14 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   border: 0.25rem solid #000000;
 }
 
-@media (min-width: 37.5rem) {
+@media (min-width:37.5rem) {
   .emotion-9 {
     display: none;
     visibility: hidden;
   }
 }
 
-@media (min-width: 20rem) {
+@media (min-width:20rem) {
   .emotion-9 {
     height: 2.75rem;
     width: 2.75rem;
@@ -271,35 +277,13 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
 }
 
 .emotion-11 {
-  color: #000000;
-  fill: currentColor;
-}
-
-@media screen and (forced-colors: active) {
-  .emotion-11 {
-    fill: linkText;
-  }
-}
-
-.emotion-13 {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
-.emotion-14 {
   background-color: #FFFFFF;
   clear: both;
   overflow: hidden;
   height: 0;
   -webkit-transition: all 0.2s ease-out;
   transition: all 0.2s ease-out;
-  transition-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  transition-timing-function: cubic-bezier(0,0,0.58,1);
   visibility: hidden;
   position: absolute;
   top: 100%;
@@ -309,46 +293,46 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   border-bottom: 0.1875rem solid #B80000;
 }
 
-@media (min-width: 37.5rem) {
-  .emotion-14 {
+@media (min-width:37.5rem) {
+  .emotion-11 {
     display: none;
     visibility: hidden;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .emotion-14 {
+@media (prefers-reduced-motion:reduce) {
+  .emotion-11 {
     -webkit-transition: none;
     transition: none;
   }
 }
 
-.emotion-14 ul {
+.emotion-11 ul {
   padding: 0;
   border: none;
 }
 
-.emotion-14 ul li {
+.emotion-11 ul li {
   padding: 0;
 }
 
-.emotion-14 ul li:last-child {
+.emotion-11 ul li:last-child {
   padding-bottom: 0;
 }
 
-.emotion-14 a {
+.emotion-11 a {
   display: block;
   position: relative;
   padding-inline: 0.5rem;
 }
 
-.emotion-14 a:hover {
+.emotion-11 a:hover {
   background-color: #E6E8EA;
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.emotion-14 a:before {
+.emotion-11 a:before {
   content: "";
   position: absolute;
   top: 0;
@@ -360,39 +344,46 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   opacity: 0;
 }
 
-.emotion-14 a:hover::before {
+.emotion-11 a:hover::before {
   opacity: 1;
 }
 
-.emotion-14 a:focus-visible {
+.emotion-11 a:focus-visible {
   outline-offset: -0.1875rem;
 }
 
-.emotion-16 {
+.emotion-13 {
   width: 100%;
   position: relative;
   z-index: 1;
 }
 
-@media (max-width: 37.4375rem) {
-  .emotion-17 {
+@media (max-width:37.4375rem) {
+  .emotion-14 {
     white-space: nowrap;
     overflow-x: scroll;
     scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
+    scroll-padding-inline-end: 3rem;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
 
-  .emotion-17::-webkit-scrollbar {
+  @media (min-width:25rem) {
+    .emotion-14 {
+      scroll-padding-inline-end: 6rem;
+    }
+  }
+
+  .emotion-14::-webkit-scrollbar {
     display: none;
   }
 
-  .emotion-17:focus-visible {
+  .emotion-14:focus-visible {
     outline: none;
   }
 
-  .emotion-17:focus-visible::after {
+  .emotion-14:focus-visible::after {
     outline: 0.1875rem solid #000000;
     content: '';
     position: absolute;
@@ -400,7 +391,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
     height: 100%;
   }
 
-  .emotion-17:after {
+  .emotion-14:after {
     content: ' ';
     height: 100%;
     width: 3rem;
@@ -411,25 +402,23 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
     overflow: hidden;
     pointer-events: none;
     background: linear-gradient(
-            to right,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 1) 100%
+            to right,rgba(255, 255, 255, 0) 0%,rgba(255, 255, 255, 1) 100%
           );
   }
 
-  @media (min-width: 25rem) {
-    .emotion-17:after {
+  @media (min-width:25rem) {
+    .emotion-14:after {
       width: 6rem;
     }
   }
 }
 
-.emotion-17 li {
+.emotion-14 li {
   -webkit-margin-end: 0;
   margin-inline-end: 0;
 }
 
-.emotion-17 li a {
+.emotion-14 li a {
   padding: 0 0.5rem;
   height: 2.75rem;
   display: -webkit-box;
@@ -445,7 +434,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   justify-content: center;
 }
 
-.emotion-17 li:before {
+.emotion-14 li:before {
   content: "";
   position: absolute;
   inset-inline-end: 0;
@@ -461,23 +450,23 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
   opacity: 1;
 }
 
-.emotion-17 li:last-child:before {
+.emotion-14 li:last-child:before {
   display: none;
 }
 
-.emotion-19 {
+.emotion-16 {
   position: absolute;
   width: 100%;
   inset-inline-start: 0;
 }
 
 @media (min-width: 1041px) {
-  .emotion-19 {
+  .emotion-16 {
     width: 100%;
   }
 }
 
-.emotion-19::after {
+.emotion-16::after {
   content: '';
   position: absolute;
   inset-block-end: 0;
@@ -525,7 +514,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
             >
               <svg
                 aria-hidden="true"
-                class="emotion-11 emotion-12"
+                class="navigation"
                 focusable="false"
                 height="2.75rem"
                 viewBox="0 0 44 44"
@@ -536,31 +525,46 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
                 />
               </svg>
               <span
-                class="emotion-13"
+                class="visuallyHiddenText"
               >
                 menu
               </span>
             </button>
           </div>
           <div
-            class="emotion-14 emotion-15"
-            data-e2e="dropdown-nav"
-            height="0"
+            role="presentation"
           >
-            <ul
-              data-testid="dropdown"
+            <div
+              class="emotion-11 emotion-12"
+              data-e2e="dropdown-nav"
+              height="0"
             >
-              <li>
-                Dropdown Items
-              </li>
-            </ul>
+              <ul
+                data-testid="dropdown"
+              >
+                <li>
+                  <a
+                    href="/item1"
+                  >
+                    Item 1
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/item2"
+                  >
+                    Item 2
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
         <div
-          class="emotion-16"
+          class="emotion-13"
         >
           <div
-            class="emotion-17 emotion-8"
+            class="emotion-14 emotion-8"
             data-e2e="scrollable-nav-secondary"
             dir="ltr"
           >
@@ -575,7 +579,7 @@ exports[`Navigation - Canonical snapshots should correctly render Canonical navi
         </div>
       </div>
       <div
-        class="emotion-19"
+        class="emotion-16"
       />
     </div>
   </nav>

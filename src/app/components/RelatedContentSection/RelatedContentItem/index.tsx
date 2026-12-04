@@ -2,11 +2,11 @@ import isEmpty from 'ramda/src/isEmpty';
 import path from 'ramda/src/path';
 import pathOr from 'ramda/src/pathOr';
 
-import type { ViewTracker } from '#app/lib/analyticsUtils/types';
-import buildIChefURL from '#app/lib/utilities/ichefURL';
+import { ViewTracker } from '#app/lib/analyticsUtils/types';
+import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import Promo from '#components/OptimoPromos';
-import { createSrcsets } from '#lib/utilities/srcSet';
-import type { EventTrackingBlock } from '../../../models/types/eventTracking';
+import { EventTrackingBlock } from '../../../models/types/eventTracking';
+import timestampStyles from './index.module.scss';
 import styles from './index.styles';
 
 type RelatedContentItemProps = {
@@ -134,17 +134,12 @@ const RelatedContentItem = ({
     item,
   );
 
-  const { primarySrcset, fallbackSrcset } = createSrcsets({
-    originCode,
-    locator,
+  const { primarySrcset, fallbackSrcset, src } = createIchefSrcSet({
+    originCode: originCode as string,
+    locator: locator as string,
     originalImageWidth: width,
     imageResolutions,
-  });
-
-  const src = buildIChefURL({
-    originCode,
-    locator,
-    resolution: DEFAULT_IMAGE_RES,
+    srcResolution: DEFAULT_IMAGE_RES,
   });
 
   const timestamp = pathOr<string>(
@@ -159,6 +154,7 @@ const RelatedContentItem = ({
 
   return (
     <div
+      className={timestampStyles.wrapper}
       css={[styles.wrapper, headlineFirst && styles.promoFullWidth]}
       {...viewTracker}
     >
@@ -186,7 +182,7 @@ const RelatedContentItem = ({
               <Promo.Content headline={headline} />
             </Promo.Link>
           </Promo.Title>
-          <Promo.Timestamp css={styles.promoTimestamp}>
+          <Promo.Timestamp className={timestampStyles.promoTimestamp}>
             {timestamp}
           </Promo.Timestamp>
         </Promo.ContentWrapper>

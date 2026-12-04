@@ -1,4 +1,4 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import config from '../support/config/services';
 import getAppEnv from '../support/helpers/getAppEnv';
 import { ServiceParametersType } from '../types';

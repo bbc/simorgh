@@ -3,22 +3,32 @@ import { Fragment, use } from 'react';
 import path from 'ramda/src/path';
 
 import Curation from '#app/components/Curation';
+import FollowTopicButton from '#app/components/FollowTopicButton';
+import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import getTopicPageUrl from '#app/lib/utilities/getTopicPageUrl';
+import parseRoute from '#app/routes/utils/parseRoute';
 import AdContainer from '../../components/Ad';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
 import MetadataContainer from '../../components/Metadata';
 import Pagination from '../../components/Pagination';
+import { RequestContext } from '../../contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import getItemList from '../../lib/seoUtils/getItemList';
 import getNthCurationByStyleAndProminence from '../utils/getNthCurationByStyleAndProminence';
-import styles from './index.styles';
+import EditorialPicksPromoExperiment, {
+  EDITORIAL_PICKS_TOPIC_ID,
+} from './EditorialPicksPromoExperiment';
+import styles from './index.module.scss';
 import TopicDescription from './TopicDescription';
 import TopicImage from './TopicImage';
+import TopicPageElectionBanner from './TopicPageElectionBanner';
 import TopicTitle from './TopicTitle';
 
 const TopicPage = ({ pageData }) => {
-  const { lang, translations, brandName } = use(ServiceContext);
+  const { lang, translations, brandName, service } = use(ServiceContext);
+  const { pathname, variant } = use(RequestContext);
   const {
     title,
     description,
@@ -28,11 +38,10 @@ const TopicPage = ({ pageData }) => {
     curations,
     pageCount,
     activePage,
-    metadata: { atiAnalytics } = {},
   } = pageData;
 
+  const { assetId: topicId } = parseRoute(pathname);
   const topStoriesTitle = path(['topStoriesTitle'], translations);
-
   const { pageXOfY, previousPage, nextPage, page } = {
     pageXOfY: 'Page {x} of {y}',
     previousPage: 'Previous Page',
@@ -52,13 +61,25 @@ const TopicPage = ({ pageData }) => {
 
   const itemList = getItemList({ curations, name: brandName });
 
+  const buildTopicURL = getTopicPageUrl({
+    service,
+    topicId,
+    variant,
+    topicsPath: translations?.topicsPath,
+    absolute: true,
+  });
+
   return (
-    <>
+    <div className={styles.pageWrapper}>
+      <EditorialPicksPromoExperiment topicId={topicId} />
       <AdContainer slotType="leaderboard" />
-      <main css={styles.main} role="main">
-        <div css={styles.inner}>
-          <ATIAnalytics atiData={atiAnalytics} />
+      <main className={styles.main} role="main">
+        <div className={styles.inner}>
+          <ATIAnalytics />
           <ChartbeatAnalytics title={title} />
+          {service === 'hindi' && topicId === EDITORIAL_PICKS_TOPIC_ID && (
+            <OptimizelyPageMetrics trackPageComplete trackPageDepth />
+          )}
           <MetadataContainer
             title={metadataTitle}
             socialHeadline={metadataBaseTitle}
@@ -73,13 +94,25 @@ const TopicPage = ({ pageData }) => {
             headline={title}
             entities={[itemList]}
           />
-          <div css={styles.title}>
-            <div css={styles.inline}>
+          <div className={styles.title}>
+            <div className={styles.inline}>
               {imageData && <TopicImage image={imageData.url} />}
               <TopicTitle>{title}</TopicTitle>
             </div>
             {description && <TopicDescription>{description}</TopicDescription>}
+            {topicId && (
+              <FollowTopicButton
+                topicData={{
+                  topicId,
+                  title,
+                  url: buildTopicURL,
+                }}
+              />
+            )}
           </div>
+          <TopicPageElectionBanner
+            curationIds={curations.map(({ curationId }) => curationId)}
+          />
           {curations.map(
             ({
               visualProminence,
@@ -109,7 +142,7 @@ const TopicPage = ({ pageData }) => {
                     topStoriesTitle={topStoriesTitle}
                     position={position}
                     link={link}
-                    curationLength={curations?.length}
+                    curationLength={curations && curations.length}
                     nthCurationByStyleAndProminence={
                       nthCurationByStyleAndProminence
                     }
@@ -129,7 +162,7 @@ const TopicPage = ({ pageData }) => {
           />
         </div>
       </main>
-    </>
+    </div>
   );
 };
 

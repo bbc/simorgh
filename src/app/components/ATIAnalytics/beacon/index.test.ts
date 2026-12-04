@@ -1,6 +1,11 @@
 import * as sendBeacon from '../../../lib/analyticsUtils/sendBeacon';
 import { sendEventBeacon } from '.';
 
+jest.mock('../../../lib/analyticsUtils/sendBeacon', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../../lib/analyticsUtils/sendBeacon'),
+}));
+
 const sendBeaconSpy = jest.spyOn(sendBeacon, 'default');
 
 const reverbMock = {
@@ -10,6 +15,7 @@ const reverbMock = {
   userActionEvent: jest.fn(),
 };
 
+// eslint-disable-next-line no-underscore-dangle
 window.__reverb = {
   __reverbLoadedPromise: Promise.resolve(reverbMock),
 };

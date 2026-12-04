@@ -13,7 +13,9 @@ const retrieveDownloads = async (service: Services) => {
       return downloads;
     };
     return retrieveDownloads().then(data => data);
-  } catch (_e) {
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: Preserve the existing fetch error diagnostic.
+    console.error(error);
     return false;
   }
 };

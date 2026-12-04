@@ -11,14 +11,21 @@ import Cookie from 'js-cookie';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useToggle from '#app/hooks/useToggle';
 import appendCtaQueryParams from '#app/lib/idcta/appendCtaQueryParams';
 import { getIdctaUserOrigin } from '#app/lib/idcta/getIDCTAUserOrigin';
-import { TOKEN_COOKIE_NAME } from '#app/lib/uasApi/tokenRefresh/tokenManager';
+import {
+  getDecodedToken,
+  TOKEN_COOKIE_NAME,
+} from '#app/lib/uasApi/tokenRefresh/tokenManager';
 import { USER_ID_COOKIE_KEY } from '#app/lib/uasApi/uasUtility';
 import isLocal from '#app/lib/utilities/isLocal';
 import onClient from '#app/lib/utilities/onClient';
 import { AccountContextProps, IdctaConfig } from '#app/models/types/account';
+
+// Claim set by Account in the ckns_id JWT when a signed-in user opts out of personalisation
+const ENABLE_PERSONALISATION_CLAIM = 'ep';
 
 export const AccountContext = createContext<AccountContextProps>(
   {} as AccountContextProps,
@@ -28,9 +35,6 @@ type AccountProviderProps = {
   initialConfig: IdctaConfig | null;
 };
 
-const getClientCookie = (cookieName: string) =>
-  onClient() ? Cookie.get(cookieName) : undefined;
-
 export const AccountProvider = ({
   children,
   initialConfig,
@@ -38,13 +42,21 @@ export const AccountProvider = ({
   const { locale, atiAnalyticsProducerName } = use(ServiceContext);
   const { isAmp = false, isApp = false, isLite = false } = use(RequestContext);
   const [pageToReturnTo, setPageToReturnTo] = useState<string | null>(null);
+  const isHydrated = useHydrationDetection();
   const { service } = use(ServiceContext);
   const { enabled: isPersonalizationToggleEnabled, value: accountService } =
     useToggle('uasPersonalization');
+  const {
+    enabled: topicUasPersonalizationEnabled,
+    value: topicAccountService,
+  } = useToggle('topicUasPersonalization');
 
   useEffect(() => {
     setPageToReturnTo(window.location.href);
   }, []);
+
+  const getClientCookie = (cookieName: string) =>
+    onClient() && isHydrated ? Cookie.get(cookieName) : undefined;
 
   // IDCTA / UAS is not available on AMP, Lite or App platforms — ensure provider
   // centralises this logic so individual components don't need to check platform.
@@ -54,14 +66,15 @@ export const AccountProvider = ({
     !isLite &&
     !isApp;
 
-  const buildAccountUrl = (url?: string) =>
-    isIdctaAvailable && url
+  const buildAccountUrl = (url?: string) => {
+    return isIdctaAvailable && url
       ? appendCtaQueryParams(url, {
           pageToReturnTo,
           lang: locale,
           userOrigin: getIdctaUserOrigin(atiAnalyticsProducerName),
         })
       : initialConfig?.unavailable_url;
+  };
 
   const signInUrl = buildAccountUrl(initialConfig?.signin_url);
   const registerUrl = buildAccountUrl(initialConfig?.register_url);
@@ -79,39 +92,71 @@ export const AccountProvider = ({
     isIdctaAvailable &&
     Boolean(initialConfig?.initialIsSignedIn || signedInToken);
 
-  const isPersonalizationAvailable =
+  // Personalization for saved articles
+  const isArticlePersonalizationAvailable =
     isIdctaAvailable &&
     isPersonalizationToggleEnabled &&
     (isLocal()
       ? accountService?.toString().split('|').includes(service)
       : true);
 
-  const isPersonalizationEnabled = isPersonalizationAvailable && isSignedIn;
+  const isArticlePersonalizationEnabled =
+    isArticlePersonalizationAvailable && isSignedIn;
+
+  // Personalization for followed topics
+  const isTopicPersonalizationAvailable =
+    isIdctaAvailable &&
+    topicUasPersonalizationEnabled &&
+    (isLocal()
+      ? topicAccountService?.toString().split('|').includes(service)
+      : true);
+
+  const isTopicPersonalizationEnabled =
+    isTopicPersonalizationAvailable && isSignedIn;
+
+  const decodedIdToken = signedInToken ? getDecodedToken(signedInToken) : null;
+  const hasOptedOutOfPersonalisation =
+    decodedIdToken?.[ENABLE_PERSONALISATION_CLAIM] === false;
+
+  const isPersonalisationOn =
+    (isArticlePersonalizationEnabled || isTopicPersonalizationEnabled) &&
+    !hasOptedOutOfPersonalisation;
+
+  const isRefreshAvailable =
+    isIdctaAvailable && initialConfig?.availability?.refresh === 'GREEN';
 
   const value = useMemo(
     () => ({
       hashedUserId,
       isIdctaAvailable,
+      isRefreshAvailable,
       isSignedIn,
       signInUrl,
       signOutUrl,
       registerUrl,
       settingsUrl,
       forYouUrl,
-      isPersonalizationAvailable,
-      isPersonalizationEnabled,
+      isArticlePersonalizationAvailable,
+      isArticlePersonalizationEnabled,
+      isTopicPersonalizationAvailable,
+      isTopicPersonalizationEnabled,
+      isPersonalisationOn,
     }),
     [
       hashedUserId,
       forYouUrl,
       isIdctaAvailable,
+      isRefreshAvailable,
       isSignedIn,
       registerUrl,
       settingsUrl,
       signInUrl,
       signOutUrl,
-      isPersonalizationAvailable,
-      isPersonalizationEnabled,
+      isArticlePersonalizationAvailable,
+      isArticlePersonalizationEnabled,
+      isTopicPersonalizationAvailable,
+      isTopicPersonalizationEnabled,
+      isPersonalisationOn,
     ],
   );
 

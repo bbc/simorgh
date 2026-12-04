@@ -1,8 +1,8 @@
-// biome-ignore-all lint/suspicious/noEmptyBlockStatements: we want this
+/* eslint-disable no-console */
 /* eslint-disable no-unused-expressions */
 import { Services } from '#app/models/types/global';
 
-const SERVICE_WORKER_CACHE = 'simorghCache_v1';
+const SERVICE_WORKER_CACHE = 'simorghCache_v4';
 
 export const serviceWorkerIsAvailable = () => {
   it('Service Worker is available', () => {
@@ -21,9 +21,9 @@ export const serviceWorkerIsRegistered = ({
   it('Service Worker is registered', () => {
     cy.window().then(win => {
       win.navigator.serviceWorker.getRegistrations().then(registrations => {
-        const serviceWorkerInScope = registrations.find(registration =>
-          registration.scope.endsWith(`${service}/`),
-        );
+        const serviceWorkerInScope = registrations.find(registration => {
+          return registration.scope.endsWith(`${service}/`);
+        });
         expect(serviceWorkerInScope).not.to.be.null;
       });
     });
@@ -37,9 +37,9 @@ export const serviceWorkerCaching = () => {
         win.caches
           .keys()
           .then(keys => {
-            expect(keys).to.include('simorghCache_v1');
+            expect(keys).to.include(SERVICE_WORKER_CACHE);
           })
-          .catch(_err => {});
+          .catch(err => console.error(err));
       });
     });
 
@@ -56,16 +56,17 @@ export const serviceWorkerCaching = () => {
                   `${JSON.stringify(keys)}`,
                 ).to.have.lengthOf.greaterThan(0);
               })
-              .catch(_err => {});
+              .catch(err => console.error(err));
           })
-          .catch(_err => {});
+          .catch(err => console.error(err));
       });
     });
 
     const cacheableItems = [
+      '.svg',
       'woff2',
       'frosted_promo',
-      'https://mybbc-analytics.files.bbci.co.uk/reverb-client-js/reverb-3.12.0.js',
+      'https://mybbc-analytics.files.bbci.co.uk/reverb-client-js/reverb-3.14.0.js',
       'https://mybbc-analytics.files.bbci.co.uk/reverb-client-js/smarttag-5.29.4.min.js',
     ];
 
@@ -86,7 +87,7 @@ export const serviceWorkerCaching = () => {
                 ).to.have.lengthOf.greaterThan(0);
               });
             })
-            .catch(_err => {}),
+            .catch(err => console.error(err)),
         );
       });
     });

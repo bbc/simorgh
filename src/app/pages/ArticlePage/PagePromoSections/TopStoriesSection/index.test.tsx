@@ -1,4 +1,4 @@
-import type { Services } from '#app/models/types/global';
+import { Services } from '#app/models/types/global';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import * as clickTracking from '#hooks/useClickTrackerHandler';
 import * as viewTracking from '#hooks/useViewTracker';
@@ -17,7 +17,17 @@ import {
   topStoriesLiveLabelItem,
   topStoriesSingleItem,
 } from './fixture';
-import type { TopStoryItem } from './types';
+import { TopStoryItem } from './types';
+
+jest.mock('#hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useClickTrackerHandler'),
+}));
+
+jest.mock('#hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useViewTracker'),
+}));
 
 type Props = {
   fixtureData: TopStoryItem[];

@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 const styles = {
   promoWrapper: ({ mq, spacings }: Theme) =>
@@ -57,10 +57,6 @@ const styles = {
   promoStyle: () =>
     css({
       backgroundColor: 'transparent',
-    }),
-  timeStamp: ({ spacings }: Theme) =>
-    css({
-      paddingTop: `${spacings.FULL}rem`,
     }),
 };
 

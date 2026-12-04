@@ -1,15 +1,19 @@
 import { GetServerSidePropsContext } from 'next';
 
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
-import { OK } from '#app/lib/statusCodes.const';
-import { PageTypes } from '#app/models/types/global';
+import { MARKDOWN_REGEX } from '#app/lib/regex.const';
+import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { PageTypes, ToggleDefinition } from '#app/models/types/global';
 import { ArticleMetadata } from '#app/models/types/optimo';
 import PageDataParams from '#app/models/types/pageDataParams';
 import handleError from '#app/routes/utils/handleError';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import parseRoute from '#app/routes/utils/parseRoute';
+import articleToMarkdown from '#app/utilities/articleToMarkdown';
 import getPathExtension from '#app/utilities/getPathExtension';
 import nodeLogger from '#lib/logger.node';
+import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
 import getPageData from '../../../utilities/pageRequests/getPageData';
 import shouldRender from '../../../utilities/shouldRender';
 import augmentWithDisclaimer from './augmentWithDisclaimer';
@@ -29,7 +33,10 @@ const getDerivedArticleType = (metadata: ArticleMetadata) => {
   return pageType;
 };
 
-export default async (context: GetServerSidePropsContext) => {
+export default async (
+  context: GetServerSidePropsContext,
+  { toggles = {} }: { toggles?: Record<string, ToggleDefinition> } = {},
+) => {
   const {
     resolvedUrl,
     req: { headers: reqHeaders },
@@ -39,18 +46,53 @@ export default async (context: GetServerSidePropsContext) => {
     context.query as PageDataParams;
 
   const resolvedUrlWithoutQuery = resolvedUrl.split('?')?.[0];
+  const canonicalPathname = getRequestUrl(context).split('?')[0];
 
-  const { isAmp } = getPathExtension(resolvedUrlWithoutQuery);
+  const { isAmp, isMarkdown } = getPathExtension(resolvedUrlWithoutQuery);
   const { variant } = parseRoute(resolvedUrl);
+  const canRenderMarkdown = toggles.renderMarkDown?.enabled === true;
+
+  if (isMarkdown && !canRenderMarkdown) {
+    context.res.statusCode = NOT_FOUND;
+    logger.error(ROUTING_INFORMATION, {
+      url: resolvedUrlWithoutQuery,
+      status: NOT_FOUND,
+      pageType: ARTICLE_PAGE,
+    });
+
+    return {
+      props: {
+        service,
+        status: NOT_FOUND,
+        timeOnServer: Date.now(),
+        variant: variant || null,
+        pageType: ARTICLE_PAGE,
+        pathname: canonicalPathname,
+      },
+    };
+  }
+
+  const articlePath = resolvedUrlWithoutQuery.replace(MARKDOWN_REGEX, '');
+
+  const countryHeader =
+    reqHeaders['x-country'] || reqHeaders['x-bbc-edge-country'];
+  const country = countryHeader
+    ? (Array.isArray(countryHeader) ? countryHeader[0] : countryHeader)
+        .toString()
+        .toLowerCase()
+    : null;
+
+  const shouldFetchCountryCuration = getEnvConfig().SIMORGH_APP_ENV !== 'live';
 
   const { data } = await getPageData({
-    id: resolvedUrlWithoutQuery,
+    id: articlePath,
     service,
     variant: variant || undefined,
     rendererEnv,
     resolvedUrl: resolvedUrlWithoutQuery,
     pageType: ARTICLE_PAGE,
     isAmp,
+    ...(shouldFetchCountryCuration && country && { country }),
   });
 
   const { pageData, status } = data;
@@ -79,10 +121,9 @@ export default async (context: GetServerSidePropsContext) => {
       props: {
         service,
         status: renderStatus,
-        timeOnServer: Date.now(),
         variant: variant || null,
         pageType: ARTICLE_PAGE,
-        pathname: resolvedUrlWithoutQuery,
+        pathname: canonicalPathname,
       },
     };
   }
@@ -90,8 +131,6 @@ export default async (context: GetServerSidePropsContext) => {
   if (!data?.pageData?.article) {
     throw handleError('Article data is malformed', 500);
   }
-
-  const country = reqHeaders['x-country']?.toString()?.toLowerCase() || null;
 
   const { article, secondaryData } = data?.pageData || {};
   const isArticleOlderThanSixHours =
@@ -103,14 +142,40 @@ export default async (context: GetServerSidePropsContext) => {
     `public, stale-if-error=90, stale-while-revalidate=30, max-age=${maxAge}`,
   );
 
+  if (isMarkdown) {
+    const canonicalUrl =
+      article.metadata.locators?.canonicalUrl ||
+      `https://www.bbc.com${canonicalPathname.replace(MARKDOWN_REGEX, '')}`;
+    const markdown = articleToMarkdown({ article, canonicalUrl });
+    routingInfoLogger(ROUTING_INFORMATION, {
+      url: resolvedUrlWithoutQuery,
+      status,
+      pageType: ARTICLE_PAGE,
+    });
+    const existingLinks = context.res.getHeader('Link');
+    context.res.setHeader(
+      'Link',
+      [existingLinks, `<${canonicalUrl}>; rel="canonical"`]
+        .flat()
+        .filter(link => link !== undefined)
+        .join(', '),
+    );
+    context.res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    context.res.setHeader('x-markdown-tokens', Math.floor(markdown.length / 3));
+    context.res.end(markdown);
+    return { props: {} };
+  }
+
   const {
     topStories = null,
     features = null,
     latestMedia = null,
     mostRead = null,
     billboardCuration = null,
-    mediaCuration = null,
+    videoCuration: mediaCuration = null,
     portraitVideoItems = null,
+    countryCuration = null,
+    countryTopicIdToReorder = null,
   } = secondaryData || {};
 
   const transformedArticleData = transformPageData()(article);
@@ -138,9 +203,11 @@ export default async (context: GetServerSidePropsContext) => {
         },
         mostRead,
         portraitVideoItems,
+        countryCuration,
+        countryTopicIdToReorder,
       },
       pageType: derivedPageType,
-      pathname: resolvedUrlWithoutQuery,
+      pathname: canonicalPathname,
       service,
       status,
       variant: variant || null,

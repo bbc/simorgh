@@ -1,19 +1,30 @@
 import {
   act,
   render,
+  screen,
 } from '#app/components/react-testing-library-with-providers';
 import * as AndroidDetectionModule from '#hooks/useAndroidDetection';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import * as FormContextModule from '../FormContext';
 import { InvalidMessageCodes } from '../types';
 import ErrorSummaryBox from './ErrorSummaryBox';
+import InvalidMessageBox from './InvalidMessageBox';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ query: { id: 'u1234' } }),
 }));
 
-jest.mock('#hooks/useAndroidDetection', () => ({
+jest.mock('#hooks/useAndroidDetection', () => {
+  return {
+    __esModule: true,
+    default: jest.fn().mockReturnValue(false),
+  };
+});
+
+jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
-  default: jest.fn().mockReturnValue(false),
+  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
+  default: jest.fn(),
 }));
 
 jest.mock('../FormContext', () => {
@@ -34,8 +45,27 @@ const labelMap = {
 } as Record<string, string>;
 
 describe('ErrorSummaryBox', () => {
+  it('renders the error symbol as a decorative recolourable mask', async () => {
+    const { container } = await act(() =>
+      render(
+        <InvalidMessageBox
+          id="error"
+          messageCode={InvalidMessageCodes.FieldRequired}
+        />,
+      ),
+    );
+    const icon = container.querySelector('.external-svg');
+
+    expect(icon).toHaveClass('mask', 'errorIcon');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon).toHaveStyle({
+      '--icon-source': `url("${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images/icons/error.svg")`,
+    });
+  });
   beforeEach(() => {
     jest.restoreAllMocks();
+
+    mockMatchMedia();
   });
 
   it('should render an unordered list for multiple validation errors', async () => {
@@ -58,9 +88,9 @@ describe('ErrorSummaryBox', () => {
           },
         ],
       }));
-    const { container } = await act(() =>
-      render(<ErrorSummaryBox labelMap={labelMap} />),
-    );
+    const { container } = await act(() => {
+      return render(<ErrorSummaryBox labelMap={labelMap} />);
+    });
 
     const unorderedList = container.querySelector('ul');
     const listItem = container.querySelectorAll('li'); // fix for multiples
@@ -81,9 +111,9 @@ describe('ErrorSummaryBox', () => {
           },
         ],
       }));
-    const { container } = await act(() =>
-      render(<ErrorSummaryBox labelMap={labelMap} />),
-    );
+    const { container } = await act(() => {
+      return render(<ErrorSummaryBox labelMap={labelMap} />);
+    });
 
     const unorderedList = container.querySelector('ul[role=list]');
     const name = container.querySelector('span>a[href="#txt49018765"'); // add check for nombre
@@ -104,9 +134,9 @@ describe('ErrorSummaryBox', () => {
           },
         ],
       }));
-    const { container } = await act(() =>
-      render(<ErrorSummaryBox labelMap={labelMap} />),
-    );
+    const { container } = await act(() => {
+      return render(<ErrorSummaryBox labelMap={labelMap} />);
+    });
 
     const inputWithError = container.querySelector('a[href="#txt49018765"]');
     expect(inputWithError).toBeInTheDocument();
@@ -126,13 +156,13 @@ describe('ErrorSummaryBox', () => {
           },
         ],
       }));
-    const { container } = await act(() =>
-      render(<ErrorSummaryBox labelMap={labelMap} />),
-    );
+    await act(() => {
+      return render(<ErrorSummaryBox labelMap={labelMap} />);
+    });
 
-    const inputWithError = container.querySelectorAll('span')[1];
+    const inputWithError = screen.getByText(labelMap.txt49018765);
     expect(inputWithError).toBeInTheDocument();
-    expect(inputWithError?.textContent).toEqual(`Nombre`);
+    expect(inputWithError.closest('a')).toBeNull();
   });
 
   it('should prefix fileUpload href so that focus is taken to Upload button label', async () => {
@@ -147,9 +177,9 @@ describe('ErrorSummaryBox', () => {
           },
         ],
       }));
-    const { container } = await act(() =>
-      render(<ErrorSummaryBox labelMap={labelMap} />),
-    );
+    const { container } = await act(() => {
+      return render(<ErrorSummaryBox labelMap={labelMap} />);
+    });
 
     const inputWithError = container.querySelector(
       'a[href="#label-upl130087996"]',

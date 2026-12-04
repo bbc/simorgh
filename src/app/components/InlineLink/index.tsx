@@ -1,16 +1,17 @@
-import { FC, HTMLAttributes, use } from 'react';
+import { FC, HTMLAttributes, PropsWithChildren, use } from 'react';
 
-import { Theme } from '@emotion/react';
+import clsx from 'clsx';
 
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { FontVariant, GelFontSize } from '../../models/types/theming';
-import { styles } from './index.styles';
+import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
+import styles from './index.module.scss';
 
 interface Props extends HTMLAttributes<HTMLElement> {
   className?: string;
   fontVariant?: FontVariant;
   size?: GelFontSize;
-  text: string;
+  text?: string;
   to: string;
 }
 
@@ -24,16 +25,31 @@ const bbcDomains = [
   'bbcrussian.com',
 ];
 
-const InlineLink: FC<Props> = ({
-  className = 'focusIndicatorReducedWidth',
+const getHostname = (url: string) => {
+  try {
+    return new URL(url, 'https://www.bbc.com').hostname;
+  } catch {
+    return null;
+  }
+};
+
+const InlineLink: FC<PropsWithChildren<Props>> = ({
+  children,
+  className,
   fontVariant,
   size,
   text,
   to,
+  style,
   ...htmlAttributes
-}: Props) => {
+}: PropsWithChildren<Props>) => {
   const { externalLinkText } = use(ServiceContext);
-  const { hostname } = new URL(to, 'https://www.bbc.com');
+  const hostname = getHostname(to);
+
+  if (hostname === null) {
+    return children ?? text;
+  }
+
   const isExternalLink =
     hostname && !bbcDomains.some(bbcDomain => hostname === bbcDomain);
   const linkProps = {
@@ -41,18 +57,17 @@ const InlineLink: FC<Props> = ({
       typeof text === 'string' && {
         'aria-label': text.concat(externalLinkText),
       }),
-    className,
-    css: ({ fontSizes, fontVariants }: Theme) => [
-      styles.self,
-      size && fontSizes[size],
-      fontVariant && fontVariants[fontVariant],
-    ],
+    className: clsx(styles.self, 'focusIndicatorReducedWidth', className),
+    style: {
+      ...getTypographyCustomProperties({ size, fontVariant }),
+      ...style,
+    },
     ...htmlAttributes,
   };
 
   return (
     <a {...linkProps} href={to}>
-      {text}
+      {children ?? text}
     </a>
   );
 };

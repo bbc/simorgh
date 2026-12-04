@@ -1,7 +1,7 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
-import { grid } from '../../../../legacy/psammead/psammead-styles/src/detection';
-import type { Services } from '../../../../models/types/global';
+import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
+import { Services } from '../../../../models/types/global';
 import {
   GROUP_0_MAX_WIDTH,
   GROUP_1_ONLY,
@@ -9,7 +9,7 @@ import {
   GROUP_3_MIN_WIDTH,
   GROUP_5_MIN_WIDTH,
 } from '../../../ThemeProvider/mediaQueries';
-import type { Size } from '../../types';
+import { Size } from '../../types';
 import {
   doubleDigitDefault,
   doubleDigitMedium,
@@ -199,52 +199,56 @@ const getTwoColumnCss = ({
   numberOfItems,
   service,
   size,
-}: MultiColumnProps) => [
-  getOneColumnCss({ numberOfItems, service, size }),
-  css({
-    [GROUP_3_MIN_WIDTH]: {
-      minWidth: getGroup3WithTwoColumns({
-        listIndex,
-        numberOfItems,
-        supportsGrid: false,
-        service,
-        size,
-      }),
-    },
-    [`@supports (${grid})`]: {
+}: MultiColumnProps) => {
+  return [
+    getOneColumnCss({ numberOfItems, service, size }),
+    css({
       [GROUP_3_MIN_WIDTH]: {
         minWidth: getGroup3WithTwoColumns({
           listIndex,
           numberOfItems,
-          supportsGrid: true,
+          supportsGrid: false,
           service,
           size,
         }),
       },
-    },
-  }),
-];
+      [`@supports (${GRID_SUPPORT_QUERY})`]: {
+        [GROUP_3_MIN_WIDTH]: {
+          minWidth: getGroup3WithTwoColumns({
+            listIndex,
+            numberOfItems,
+            supportsGrid: true,
+            service,
+            size,
+          }),
+        },
+      },
+    }),
+  ];
+};
 
 const getMultiColumnCss = ({
   listIndex,
   numberOfItems,
   service,
   size,
-}: MultiColumnProps) => [
-  getTwoColumnCss({
-    listIndex,
-    numberOfItems,
-    service,
-    size,
-  }),
-  css({
-    [GROUP_5_MIN_WIDTH]: {
-      minWidth: listHasDoubleDigits(numberOfItems)
-        ? isFiveOrTen({ listIndex, service, numberOfItems, size })
-        : getRankMinWidth({ service, numberOfItems, size }).group5,
-    },
-  }),
-];
+}: MultiColumnProps) => {
+  return [
+    getTwoColumnCss({
+      listIndex,
+      numberOfItems,
+      service,
+      size,
+    }),
+    css({
+      [GROUP_5_MIN_WIDTH]: {
+        minWidth: listHasDoubleDigits(numberOfItems)
+          ? isFiveOrTen({ listIndex, service, numberOfItems, size })
+          : getRankMinWidth({ service, numberOfItems, size }).group5,
+      },
+    }),
+  ];
+};
 
 export default styles;
 export { getMultiColumnCss, getOneColumnCss, getTwoColumnCss };

@@ -1,10 +1,15 @@
-import type { ReactSDKClient } from '@optimizely/react-sdk';
+import { ReactSDKClient } from '@optimizely/react-sdk';
 
-import type { Platforms, Services } from '#app/models/types/global';
+import { Platforms, Services } from '#app/models/types/global';
 import dispatchTrackingRequests from '.';
 
+jest.mock('../../../components/ATIAnalytics/beacon', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../../components/ATIAnalytics/beacon'),
+}));
+
 const sendEventBeaconSpy = jest.spyOn(
-  // biome-ignore lint/style/noCommonJs: we want this
+  // biome-ignore lint/style/noCommonJs: Spy on the mocked module instance.
   require('../../../components/ATIAnalytics/beacon'),
   'sendEventBeacon',
 );
@@ -21,6 +26,7 @@ const reverbMock = {
   userActionEvent: jest.fn(),
 };
 
+// eslint-disable-next-line no-underscore-dangle
 window.__reverb = {
   __reverbLoadedPromise: Promise.resolve(reverbMock),
 };

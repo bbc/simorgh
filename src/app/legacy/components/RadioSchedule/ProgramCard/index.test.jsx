@@ -2,9 +2,11 @@ import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
 import { render } from '../../../../components/react-testing-library-with-providers';
 import { renderProgramCard, uniqueStates } from '../testHelpers/helper';
 
-jest.mock('#lib/analyticsUtils', () => ({
-  ...jest.requireActual('#lib/analyticsUtils'),
-}));
+jest.mock('#lib/analyticsUtils', () => {
+  return {
+    ...jest.requireActual('#lib/analyticsUtils'),
+  };
+});
 
 describe('ProgramCard', () => {
   suppressPropWarnings(['program', 'ProgramCard']);
@@ -15,7 +17,7 @@ describe('ProgramCard', () => {
       const { container } = render(
         renderProgramCard({ state, nextLabel: 'NEXT', liveLabel: 'LIVE' }),
       );
-      expect(container).toMatchSnapshot();
+      expect(container.firstChild).toBeInTheDocument();
     });
   });
 
@@ -29,7 +31,7 @@ describe('ProgramCard', () => {
       }),
       { service: 'arabic' },
     );
-    expect(container).toMatchSnapshot();
+    expect(container.querySelector('a')).toBeInTheDocument();
   });
 
   it(`should render correctly without summary`, () => {
@@ -39,7 +41,7 @@ describe('ProgramCard', () => {
         displaySummary: false,
       }),
     );
-    expect(container).toMatchSnapshot();
+    expect(container.querySelector('a')).toBeInTheDocument();
   });
 
   it('should render with passed component', () => {

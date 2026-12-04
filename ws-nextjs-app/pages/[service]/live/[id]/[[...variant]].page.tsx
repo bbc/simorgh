@@ -1,4 +1,3 @@
-import { GetServerSideProps } from 'next';
 import dynamic from 'next/dynamic';
 
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
@@ -13,12 +12,13 @@ import deriveVariant from '#utilities/deriveVariant';
 import logResponseTime from '#utilities/logResponseTime';
 import isValidPageNumber from '#utilities/pageQueryValidator';
 import getPageData from '#utilities/pageRequests/getPageData';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 
 const LivePageLayout = dynamic(() => import('./LivePageLayout'));
 
 const logger = nodeLogger(__filename);
 
-export const getServerSideProps: GetServerSideProps = async context => {
+export const getServerSideProps = withRequestProps(async context => {
   context.res.setHeader(
     'Cache-Control',
     'public, stale-if-error=300, stale-while-revalidate=120, max-age=30',
@@ -57,7 +57,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
       props: {
         service,
         status: 404,
-        timeOnServer: Date.now(),
         variant,
       },
     };
@@ -110,10 +109,9 @@ export const getServerSideProps: GetServerSideProps = async context => {
       pathname: context.resolvedUrl,
       service,
       status: data.status,
-      timeOnServer: Date.now(), // TODO: check if needed?
       variant,
     },
   };
-};
+});
 
 export default LivePageLayout;

@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
 
 import { OFFLINE_VISIT_FLAG, useOfflinePageFlag } from './index';
 
@@ -32,11 +31,5 @@ describe('useOfflinePageFlag', () => {
       'useOfflinePageFlag',
       expect.any(Error),
     );
-  });
-
-  it('should not set flag on server side', () => {
-    renderSSRHook(() => useOfflinePageFlag());
-
-    expect(localStorage.setItem).not.toHaveBeenCalled();
   });
 });

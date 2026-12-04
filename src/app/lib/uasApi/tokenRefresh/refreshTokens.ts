@@ -1,9 +1,12 @@
 import isLive from '#app/lib/utilities/isLive';
+import { UAS_CLIENT_TIMEOUT_MS } from '..';
+import UasError from '../errors';
 
-const getSessionUrl = (): string =>
-  isLive()
+const getSessionUrl = (): string => {
+  return isLive()
     ? 'https://session.bbc.com/session'
     : 'https://session.test.bbc.com/session';
+};
 
 const refreshTokens = async (): Promise<Response> => {
   const url = getSessionUrl();
@@ -13,10 +16,11 @@ const refreshTokens = async (): Promise<Response> => {
     headers: {
       'Content-Type': 'application/json',
     },
+    signal: AbortSignal.timeout(UAS_CLIENT_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new Error(`Token refresh failed with status code ${response.status}`);
+    throw new UasError(response.status);
   }
 
   return response;

@@ -6,15 +6,26 @@ import {
   render,
 } from '#app/components/react-testing-library-with-providers';
 import serbianCyrCps from '#data/serbian/av-embeds/cyr/srbija-68707945.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import AvEmbedsPage from './AvEmbedsPageLayout';
 
 // @ts-expect-error Mocking require to prevent race condition.
 window.require = jest.fn();
 
+jest.mock('#app/hooks/useOptimizelyVariation', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
+  default: jest.fn(),
+}));
+
 describe('AV Embeds Page', () => {
+  beforeEach(() => {
+    mockMatchMedia();
+  });
+
   it('should render the AV Embeds page', async () => {
-    const { getByTestId } = await act(async () =>
-      render(
+    const { getByTestId } = await act(async () => {
+      return render(
         <AvEmbedsPage
           pageData={{
             mediaBlock: serbianCyrCps.data.avEmbed.content.model
@@ -25,15 +36,15 @@ describe('AV Embeds Page', () => {
             },
           }}
         />,
-      ),
-    );
+      );
+    });
 
     expect(getByTestId('avembeds-mediaplayer')).toBeInTheDocument();
   });
 
   it('should render meta tags on AV Embeds page', async () => {
-    await act(async () =>
-      render(
+    await act(async () => {
+      return render(
         <AvEmbedsPage
           pageData={{
             mediaBlock: serbianCyrCps.data.avEmbed.content.model
@@ -49,8 +60,8 @@ describe('AV Embeds Page', () => {
           service: 'serbian',
           variant: 'cyr',
         },
-      ),
-    );
+      );
+    });
 
     const helmetMetaTags = Helmet.peek()?.metaTags;
 

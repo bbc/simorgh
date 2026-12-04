@@ -2,11 +2,11 @@ import { use } from 'react';
 
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import SkipLinkWrapper from '#app/legacy/components/SkipLinkWrapper';
-import type { OptimoBlock } from '#app/models/types/optimo';
+import { OptimoBlock } from '#app/models/types/optimo';
 import useViewTracker from '#hooks/useViewTracker';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { ServiceContext } from '../../contexts/ServiceContext';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import Promo from './Promo';
 import PromoList from './PromoList';
 
@@ -77,7 +77,7 @@ const ArticleLinksBlock = ({
       <SkipLinkWrapper {...skipLinkProps}>
         {typeof title === 'string' && title.length > 0 && (
           <strong
-            css={styles.labelComponent}
+            className={styles.labelComponent}
             id={ariaLabel}
             data-testid="eoj-recommendations-heading"
           >
@@ -85,7 +85,7 @@ const ArticleLinksBlock = ({
           </strong>
         )}
         {isSingleItem ? (
-          <div css={styles.promoContainer} {...viewTracker}>
+          <div className={styles.promoContainer} {...viewTracker}>
             <Promo block={blocksWithoutTitle[0]} clickTracker={clickTracker} />
           </div>
         ) : (

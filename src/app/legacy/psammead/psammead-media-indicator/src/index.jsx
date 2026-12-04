@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
+import { mediaIcons } from '#app/components/icons/shared';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
-import { mediaIcons } from '#psammead/psammead-assets/src/svgs';
 
 const StyledMediaIndicator = styled.div`
   color: ${props => props.theme.palette.EBON};

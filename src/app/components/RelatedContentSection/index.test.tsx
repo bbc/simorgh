@@ -4,8 +4,8 @@ import { ToggleContextProvider } from '#contexts/ToggleContext';
 import * as clickTracking from '#hooks/useClickTrackerHandler';
 import * as viewTracking from '#hooks/useViewTracker';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
-import type { Services } from '../../models/types/global';
-import type { OptimoBlock } from '../../models/types/optimo';
+import { Services } from '../../models/types/global';
+import { OptimoBlock } from '../../models/types/optimo';
 import ThemeProvider from '../ThemeProvider';
 import RelatedContentSection from '.';
 import {
@@ -17,6 +17,16 @@ import {
 } from './fixture';
 
 jest.mock('../ThemeProvider');
+
+jest.mock('#hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useClickTrackerHandler'),
+}));
+
+jest.mock('#hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useViewTracker'),
+}));
 
 jest.mock('#app/hooks/useIsPWA', () => ({
   __esModule: true,

@@ -1,6 +1,9 @@
-import type { PropsWithChildren } from 'react';
+import { PropsWithChildren, useContext } from 'react';
 
-import styles from './index.styles';
+import clsx from 'clsx';
+
+import CallToActionLinkContext from '../CallToActionLinkContext';
+import styles from './index.module.scss';
 
 type ButtonLikeWrapperProps = {
   className?: string;
@@ -9,10 +12,18 @@ type ButtonLikeWrapperProps = {
 const ButtonLikeWrapper = ({
   children,
   className,
-}: PropsWithChildren<ButtonLikeWrapperProps>) => (
-  <div css={styles.flexWrapper} className={className}>
-    {children}
-  </div>
-);
+  ...rest
+}: PropsWithChildren<ButtonLikeWrapperProps>) => {
+  const { isGlowing } = useContext(CallToActionLinkContext);
+
+  return (
+    <div
+      className={clsx(styles.flexWrapper, isGlowing && styles.glow, className)}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+};
 
 export default ButtonLikeWrapper;

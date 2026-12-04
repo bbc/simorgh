@@ -6,10 +6,10 @@ import pathOr from 'ramda/src/pathOr';
 
 import LiveLabel from '#app/components/LiveLabel';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import detokenise from '#app/lib/utilities/detokenise';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
-import detokenise from '#psammead/psammead-detokeniser/src';
 import { Link } from '#psammead/psammead-story-promo/src';
-import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 import durationDictionary, { programStateConfig } from '../utilities';
@@ -75,8 +75,10 @@ const ScheduleItemHeader = ({
     translations,
   );
 
-  // If state is live, we want the screenreader text to be dealt with by the LiveLabel
+  // The visible live label is read out after "Listen Live" rather than being
+  // replaced by it, so it stays in the accessible name (WCAG 2.5.3)
   const listenLabelTranslations = {
+    live: listenLive,
     next: listenNext,
     onDemand: listen,
   };
@@ -116,24 +118,25 @@ const ScheduleItemHeader = ({
 
   const content = (
     // This is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
-    // biome-ignore lint/a11y/useValidAriaRole: we want this
+    // eslint-disable-next-line jsx-a11y/aria-role
     <span role="text" id={`scheduleItem-${id}`}>
-      {/* VisuallyHiddenText outside of the Live Label is only present if the state is not live */}
       {listenLabel && (
         <VisuallyHiddenText>{`${listenLabel}, `}</VisuallyHiddenText>
       )}
-      {isLive && <LiveLabel offScreenText={`${listenLive}, `} />}
+      {isLive && <LiveLabel />}
       {isNext && (
         <NextLabel aria-hidden="true" dir={dir}>
           {`${nextLabel} `}
         </NextLabel>
       )}
-      {brandTitle}
-      <VisuallyHiddenText>{`, ${formattedStartTime}, `}</VisuallyHiddenText>
+      {brandTitle}{' '}
+      {/* Start time comes after the visible text so the accessible name contains the visible label (WCAG 2.5.3) */}
       <TitleWrapper suppressHydrationWarning {...programStateConfig[state]}>
         {episodeTitle}
       </TitleWrapper>
-      <VisuallyHiddenText>{`, ${formattedDuration} `}</VisuallyHiddenText>
+      <VisuallyHiddenText>
+        {`, ${formattedStartTime}, ${formattedDuration} `}
+      </VisuallyHiddenText>
     </span>
   );
   const linkProps = { [linkComponentAttr]: link };

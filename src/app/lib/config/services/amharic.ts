@@ -1,8 +1,8 @@
 import noAscendersOrDescenders from '../../../components/ThemeProvider/fontScripts/noAscOrDesc';
 import '#psammead/moment-timezone-include/tz/Africa/Addis_Ababa';
-import '#psammead/psammead-locales/moment/am';
+import '#lib/locales/moment/am';
 import withContext from '../../../contexts/utils/withContext';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -60,7 +60,6 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
-      matchSummary: 'የጨዋታ ማጠቃለያ',
       and: 'እና',
       readTime: {
         readTimePrefix: 'የንባብ ጊዜ',
@@ -77,10 +76,23 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'ሁሉንም ይመልከቱ',
       home: 'ዜና',
+      topicDiscovery: {
+        heading: 'ተጨማሪ ያግኙ',
+        moreAboutTopic: 'ስለ {topic} ተጨማሪ',
+        fetchErrorMessage: 'መጫን አልተሳካም። እባክዎ እንደገና ይሞክሩ',
+      },
+      googlePreferredSource: {
+        linkText: 'በGoogle ላይ እንደ ተመራጭ ያክሉ',
+      },
       currentPage: 'መነሻ ገፅ',
       skipLinkText: 'ወደ ዋናው ይዘት ይለፉ',
+      skipContent: {
+        text: '%title% ይዝለሉ ቀጥሉ',
+        endTextVisuallyHidden: '%title% መጨረሻ',
+      },
       relatedContent: 'በዚህ ዘገባ ላይ ተጨማሪ መረጃ',
       relatedTopics: 'ተያያዥ ርዕሶች',
+      showMore: 'ተጨማሪ አሳይ',
       moreOnThis: '',
       navMenuText: 'ክፍሎች',
       liteSite: {
@@ -351,6 +363,93 @@ export const service: DefaultServiceConfig = {
         // Closed Screen
         closedHeading: 'ይህ አሁን ዝግ ነው',
         closedDescription: 'ይህ የተዘጋው {{date}} ነው።',
+      },
+      sport: {
+        keyEventsTitle: 'አስፈላጊ ክስተቶች',
+        matchSummary: 'የጨዋታ ማጠቃለያ',
+        assists: 'አስተላላፊ አግባብ',
+        penalties: 'ፔናልቲ',
+        ht: 'እረፍት (ከፍተኛ ጊዜ)',
+        ft: 'ጨዋታ መጨረሻ',
+        et: 'ተጨማሪ ጊዜ',
+        afterExtraTime: 'ከተጨማሪ ጊዜ በኋላ',
+        penaltyAbbreviation: 'ፔና',
+        ownGoal: 'ራስ ግብ',
+        versus: 'ከ',
+        kickOff: 'መጀመሪያ',
+        timeToBeConfirmed: 'ሰዓት ይረጋገጣል',
+        teamToBeConfirmed: 'ቡድን ይረጋገጣል',
+        afterFullTime: 'ከሙሉ ጊዜ በኋላ',
+        atFullTime: 'በሙሉ ጊዜ',
+        onPenalties: 'በፍትህ ምቶች',
+        onAggregate: 'በድምር',
+        win: 'ያሸንፋል',
+        winOnPenalties: {
+          prefix: '',
+          suffix: 'በፔናልቲ ያሸንፋል',
+        },
+        worldCupTeamNames: {
+          algeria: 'አልጄሪያ',
+          argentina: 'አርጀንቲና',
+          australia: 'አውስትራሊያ',
+          austria: 'ኦስትሪያ',
+          belgium: 'ቤልጂየም',
+          'bosnia-herzegovina': 'ቦስኒያ እና ሄርዜጎቪና',
+          brazil: 'ብራዚል',
+          canada: 'ካናዳ',
+          'cape-verde': 'ኬፕ ቨርዲ',
+          colombia: 'ኮሎምቢያ',
+          croatia: 'ክሮሺያ',
+          curacao: 'ኩራሳዎ',
+          'czech-republic': 'ቼክ ሪፐብሊክ',
+          'dr-congo': 'የኮንጎ ዲሞክራቲክ ሪፐብሊክ',
+          ecuador: 'ኢኳዶር',
+          egypt: 'ግብጽ',
+          england: 'እንግሊዝ',
+          france: 'ፈረንሳይ',
+          germany: 'ጀርመን',
+          ghana: 'ጋና',
+          haiti: 'ሄይቲ',
+          iran: 'ኢራን',
+          iraq: 'ኢራቅ',
+          'ivory-coast': 'አይቮሪ ኮስት',
+          japan: 'ጃፓን',
+          jordan: 'ዮርዳኖስ',
+          mexico: 'ሜክሲኮ',
+          morocco: 'ሞሮኮ',
+          netherlands: 'ኔዘርላንድስ',
+          'new-zealand': 'ኒው ዚላንድ',
+          norway: 'ኖርዌይ',
+          panama: 'ፓናማ',
+          paraguay: 'ፓራጓይ',
+          portugal: 'ፖርቱጋል',
+          qatar: 'ኳታር',
+          'saudi-arabia': 'ሳኡዲ አረቢያ',
+          scotland: 'ስኮትላንድ',
+          senegal: 'ሴኔጋል',
+          'south-africa': 'ደቡብ አፍሪካ',
+          'south-korea': 'ደቡብ ኮሪያ',
+          spain: 'ስፔን',
+          sweden: 'ስዊዲን',
+          switzerland: 'ስዊትዘርላንድ',
+          tunisia: 'ቱኒዚያ',
+          turkey: 'ቱርክ',
+          uruguay: 'ኡራጓይ',
+          usa: 'ዩኤስ አሜሪካ',
+          uzbekistan: 'ኡዝቤክስታን',
+        },
+        tournaments: {
+          fifaWorldCup: 'የፊፋ ዓለም ዋንጫ',
+        },
+        stages: {
+          groupStage: 'የምድብ ጨዋታ',
+          last32: 'የ32ቱ ዙር',
+          last16: 'የምድብ አላፊዎች',
+          quarterFinals: 'ሩብ ፍፃሜ',
+          semiFinals: 'ግማሽ ፍፃሜ',
+          final: 'ፍፃሜ',
+          thirdPlaceFinal: 'ሦስተኛ ደረጃ',
+        },
       },
     },
     mostRead: {

@@ -1,13 +1,17 @@
-import type { OptimizelyContextInterface } from '@optimizely/react-sdk/dist/Context';
+/* eslint-disable import/no-unresolved */
+import { OptimizelyContextInterface } from '@optimizely/react-sdk/dist/Context';
 
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { sendEventBeacon } from '../../../components/ATIAnalytics/beacon';
 
 type OptimizelyParameters =
   | (Pick<OptimizelyContextInterface, 'optimizely'> &
       Pick<
         EventTrackingData,
-        'sendOptimizelyEvents' | 'experimentVariant' | 'componentName'
+        | 'sendOptimizelyEvents'
+        | 'experimentVariant'
+        | 'componentName'
+        | 'optimizelyComponentName'
       >)
   | undefined;
 
@@ -33,7 +37,7 @@ type ViewTrackerRequestsParameters = {
   };
 };
 
-const shouldDispatchEventBeacon = ({
+export const shouldDispatchEventBeacon = ({
   campaignID,
   componentName,
   pageIdentifier,
@@ -69,8 +73,13 @@ const trackComponentInOptimizely = (
 ) => {
   if (!optimizelyParameters) return;
 
-  const { optimizely, sendOptimizelyEvents, experimentVariant, componentName } =
-    optimizelyParameters;
+  const {
+    optimizely,
+    sendOptimizelyEvents,
+    experimentVariant,
+    componentName,
+    optimizelyComponentName,
+  } = optimizelyParameters;
 
   if (
     optimizely &&
@@ -81,7 +90,7 @@ const trackComponentInOptimizely = (
     const overrideAttributes = optimizely.user.attributes;
 
     optimizely.track(
-      `${componentName}-views`,
+      `${optimizelyComponentName || componentName}-views`,
       optimizely.user.id as string,
       overrideAttributes,
     );

@@ -1,15 +1,20 @@
 import { use, useState } from 'react';
 
 import CurationGrid from '#app/components/Curation/CurationGrid';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import type { TopicTag } from '#app/models/types/metadata';
+import getTopicPageUrl from '#app/lib/utilities/getTopicPageUrl';
+import { TopicTag } from '#app/models/types/metadata';
 import styles from './index.styles';
 import ScrollableTabs from './ScrollableTabs';
 import useFetchTopicPromos from './useFetchTopicPromos';
 
-type ExtractedTopic = Pick<TopicTag, 'topicId' | 'topicName' | 'topicUrl'>;
+export type ExtractedTopic = Pick<
+  TopicTag,
+  'topicId' | 'topicName' | 'topicUrl'
+>;
 
 type TopicDiscoveryProps = {
   topics: ExtractedTopic[];
@@ -18,19 +23,47 @@ type TopicDiscoveryProps = {
 
 const HEADING_ID = 'topic-discovery-heading';
 
-const eventTrackingData = {
-  componentName: 'topic-discovery',
-};
-
 const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
-  const { translations } = use(ServiceContext);
+  const { service, translations, dir } = use(ServiceContext);
+  const { variant } = use(RequestContext);
   const {
     heading = 'Discover more',
-    moreFromTopic = 'More from {topic}',
+    moreAboutTopic = 'More about {topic}',
     fetchErrorMessage = 'Failed to load. Please try again later.',
   } = translations.topicDiscovery || {};
 
+  const buildTopicPageUrl = (topicId: string) =>
+    getTopicPageUrl({
+      service,
+      topicId,
+      variant,
+      topicsPath: translations?.topicsPath,
+    });
+
   const [activeTabId, setActiveTabId] = useState(topics?.[0]?.topicId || '');
+  const [shouldFocusPromos, setShouldFocusPromos] = useState(false);
+  const activeTopic = topics?.find(topic => topic.topicId === activeTabId);
+  const currentTopic = activeTopic || topics?.[0];
+  const tabs = topics
+    ? topics.map(topic => ({
+        id: topic.topicId,
+        label: topic.topicName,
+      }))
+    : [];
+
+  const handleTabChange = (tabId: string) => {
+    setActiveTabId(tabId);
+    setShouldFocusPromos(true);
+  };
+  const groupTracker = {
+    name: heading,
+    type: 'topic-discovery',
+    ...(topics?.length > 0 && { itemCount: topics.length }),
+  };
+  const eventTrackingData = {
+    componentName: 'topic-discovery',
+    groupTracker,
+  };
 
   const { topicPromos, isLoading, isError } = useFetchTopicPromos({
     activeTabId,
@@ -42,20 +75,76 @@ const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
     componentName: 'topic-discovery-fetch-error-message',
   });
 
-  const moreFromLinkClickTracker = useClickTrackerHandler({
-    componentName: 'topic-discovery-more-from-link',
+  const moreAboutLinkClickTracker = useClickTrackerHandler({
+    componentName: 'topic-discovery-more-about-link',
+    groupTracker,
+    itemTracker: {
+      type: 'topic-discovery-more-about-link',
+      text: currentTopic
+        ? moreAboutTopic.replace('{topic}', currentTopic.topicName)
+        : undefined,
+      resourceId: currentTopic?.topicId,
+    },
   });
 
+  const focusNextTab = () => {
+    const currentIndex = tabs.findIndex(tab => tab.id === activeTabId);
+    const nextTab = tabs[currentIndex + 1];
+
+    if (!nextTab) return false;
+
+    setActiveTabId(nextTab.id);
+    setShouldFocusPromos(false);
+    requestAnimationFrame(() => {
+      document.getElementById(`tab-${nextTab.id}`)?.focus();
+    });
+
+    return true;
+  };
+  const handleMoreLinkKeyDown = (
+    event: React.KeyboardEvent<HTMLAnchorElement>,
+  ) => {
+    if (event.key !== 'Tab' || event.shiftKey) {
+      return;
+    }
+    const movedToNextTab = focusNextTab();
+
+    if (movedToNextTab) {
+      event.preventDefault();
+    }
+  };
+
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    tabId: string,
+    isActive: boolean,
+  ) => {
+    if (
+      event.key !== 'Tab' ||
+      event.shiftKey ||
+      !isActive ||
+      !shouldFocusPromos
+    ) {
+      return;
+    }
+
+    const firstPromoLink = document.querySelector(
+      `#tabpanel-${tabId} a, #tabpanel-${tabId} button`,
+    ) as HTMLElement | null;
+
+    if (!firstPromoLink) {
+      return;
+    }
+
+    event.preventDefault();
+    firstPromoLink.focus();
+    setShouldFocusPromos(false);
+  };
+
   if (!topics || topics.length === 0) return null;
-
-  const activeTopic = topics.find(
-    topic => topic.topicId === activeTabId,
-  ) as ExtractedTopic;
-
-  const tabs = topics.map(topic => ({
-    id: topic.topicId,
-    label: topic.topicName,
-  }));
+  const selectedTopic = currentTopic as ExtractedTopic;
+  const selectedTopicUrl =
+    selectedTopic.topicUrl || buildTopicPageUrl(selectedTopic.topicId);
 
   const showLoadingState = Boolean(isLoading && !isError);
   const showErrorMessage = Boolean(!isLoading && isError);
@@ -67,6 +156,7 @@ const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
       css={styles.section}
       className={className}
       data-testid="topic-discovery"
+      dir={dir}
       {...viewTracker}
     >
       <h2 id={HEADING_ID} css={styles.heading}>
@@ -75,10 +165,14 @@ const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
       <ScrollableTabs
         tabs={tabs}
         activeTabId={activeTabId}
-        onTabChange={setActiveTabId}
+        onTabChange={handleTabChange}
         labelledBy={HEADING_ID}
+        groupTracker={groupTracker}
+        setShouldFocusPromos={setShouldFocusPromos}
+        onTabKeyDown={handleTabKeyDown}
       />
       <div
+        key={activeTabId}
         role="tabpanel"
         id={`tabpanel-${activeTabId}`}
         aria-labelledby={`tab-${activeTabId}`}
@@ -91,7 +185,7 @@ const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
                 <>
                   <div css={styles.skeletonGrid} aria-live="polite">
                     {Array.from({ length: 4 }).map((_, index) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: we want this
+                      // biome-ignore lint/suspicious/noArrayIndexKey: Skeleton placeholders are a fixed list.
                       <div key={index} css={styles.skeletonCard} aria-hidden>
                         <div css={styles.skeletonImage} />
                         <div css={styles.skeletonTextLines}>
@@ -102,31 +196,47 @@ const TopicDiscovery = ({ topics, className }: TopicDiscoveryProps) => {
                       </div>
                     ))}
                   </div>
-                  <div css={styles.skeletonMoreFromLinkContainer}>
-                    <div css={styles.skeletonMoreFromLink} aria-hidden />
+                  <div css={styles.skeletonMoreAboutLinkContainer}>
+                    <div css={styles.skeletonMoreAboutLink} aria-hidden />
                   </div>
                 </>
               );
             case showErrorMessage:
               return (
-                <p css={styles.errorMessage} {...errorMessageViewTracker}>
+                <div
+                  role="alert"
+                  css={styles.errorMessage}
+                  {...errorMessageViewTracker}
+                >
                   {fetchErrorMessage}
-                </p>
+                </div>
               );
             default:
               return (
                 <>
                   <CurationGrid
                     summaries={topicPromos}
-                    eventTrackingData={eventTrackingData}
+                    eventTrackingData={{
+                      componentName: 'topic-discovery-curation-grid',
+                      groupTracker: {
+                        name: selectedTopic.topicName,
+                        type: 'topic-discovery-curation-grid',
+                        link: selectedTopicUrl,
+                        resourceId: selectedTopic.topicId,
+                        ...(topicPromos?.length > 0 && {
+                          itemCount: topicPromos.length,
+                        }),
+                      },
+                    }}
                   />
                   <a
-                    css={styles.moreFromLink}
-                    href={activeTopic?.topicUrl}
-                    data-testid="topic-discovery-more-from"
-                    {...moreFromLinkClickTracker}
+                    css={styles.moreAboutLink}
+                    href={selectedTopicUrl}
+                    data-testid="topic-discovery-more-about"
+                    onKeyDown={handleMoreLinkKeyDown}
+                    {...moreAboutLinkClickTracker}
                   >
-                    {moreFromTopic.replace('{topic}', activeTopic.topicName)}
+                    {moreAboutTopic.replace('{topic}', selectedTopic.topicName)}
                   </a>
                 </>
               );

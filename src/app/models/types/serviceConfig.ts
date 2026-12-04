@@ -1,6 +1,6 @@
-import type { CollapsibleNavigationSection } from '#app/components/CollapsibleNavigation/types';
-import type { PromotionalBannerConfig } from '#app/components/PromotionalBanner/index.types';
-import type {
+import { CollapsibleNavigationSection } from '#app/components/CollapsibleNavigation/types';
+import { PromotionalBannerConfig } from '#app/components/PromotionalBanner/index.types';
+import {
   ChineseService,
   Direction,
   Navigation,
@@ -12,7 +12,7 @@ import type {
   Variants,
   ZhongwenService,
 } from './global';
-import type { Translations } from './translations';
+import { Translations } from './translations';
 
 export type DefaultServiceConfig = {
   [_key in ServicesWithNoVariants['variant']]: ServiceConfig;
@@ -34,7 +34,13 @@ export type UkrainianConfig = {
   [_key in UkrainianService['variant']]: ServiceConfig;
 };
 
+// Uzbek originally only supported Cyrillic script, so its config had a single 'default' entry.
+// When Latin transliteration was introduced, 'cyr' and 'lat' variants were added and 'default'
+// was kept as a legacy alias for the Cyrillic config. It is not a routable URL variant —
+// UzbekService['variant'] covers only the two routable variants: 'cyr' and 'lat'.
 export type UzbekConfig = {
+  default: ServiceConfig;
+} & {
   [_key in UzbekService['variant']]: ServiceConfig;
 };
 
@@ -112,15 +118,29 @@ export type ServiceConfig = {
   googleSiteVerification?: string;
   promotionalBanner?: PromotionalBannerConfig;
   electionBanner?: {
+    title?: string;
     heights?: {
       desktop: number;
       tablet: number;
       mobile: number;
     };
-    electionThingIds: string[];
-    iframeSrc: string;
-    iframeDevSrc: string;
+    electionThingIds?: string[];
+    electionCurationIds?: string[];
+    iframeSrc?: string;
+    iframeDevSrc?: string;
+    assocPressIframeSrc?: string;
   };
+  articleMessageBanners?: ArticleMessageBannerConfig[];
+  resonanceEnabled?: boolean;
+};
+
+export type ArticleMessageBannerConfig = {
+  thingIds: string[];
+  linkHref: string;
+  heading: string;
+  linkText: string;
+  description?: string;
+  image?: string;
 };
 
 export type PodcastPromo = {

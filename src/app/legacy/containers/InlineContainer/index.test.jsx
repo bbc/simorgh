@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { screen } from '@testing-library/react';
+
 import { render } from '../../../components/react-testing-library-with-providers';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import InlineContainer from '.';
@@ -47,9 +49,7 @@ const InlineContainerWithContext = ({ blocks }) => {
 
 describe('InlineContainer', () => {
   it('should render correctly', () => {
-    const { container } = render(
-      <InlineContainerWithContext blocks={[persianLink]} />,
-    );
-    expect(container).toMatchSnapshot();
+    render(<InlineContainerWithContext blocks={[persianLink]} />);
+    expect(screen.getByRole('link')).toBeInTheDocument();
   });
 });

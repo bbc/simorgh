@@ -31,6 +31,9 @@ export default {
   eventTracking: {
     enabled: true,
   },
+  googlePreferredSource: {
+    enabled: false,
+  },
   homePageRadioSchedule: {
     enabled: true,
   },
@@ -73,17 +76,23 @@ export default {
     enabled: true,
     value: 4,
   },
+  relaxedCsp: {
+    enabled: false,
+  },
   scriptLink: {
     enabled: true,
   },
   sportDataPolling: {
-    enabled: true,
+    enabled: false,
   },
   showSportDataHeader: {
-    enabled: true,
+    enabled: false,
   },
   topBarOJs: {
     enabled: true,
+  },
+  topicUasPersonalization: {
+    enabled: false,
   },
   variantCookie: {
     enabled: true,

@@ -1,11 +1,14 @@
-import useSportDataPolling from '#app/hooks/useSportDataPolling';
+import { use } from 'react';
+
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import usePolling from '#app/hooks/usePolling';
 import useToggle from '#app/hooks/useToggle';
 import { Actions } from './components/actions';
 import ConditionalOnwardJourneyLink from './components/conditional-onward-journey-link';
-import Footer from './components/footer';
 import { HeadToHeadBanner } from './components/head-to-head-banner';
 import HeadToHeadHeader from './components/head-to-head-header';
 import styles from './index.styles';
+import translateSportData from './transformers/translateSportData';
 import { HeadToHeadV2Data } from './types';
 
 export const HeadToHeadV2 = ({
@@ -13,29 +16,37 @@ export const HeadToHeadV2 = ({
   isConciseView,
   shouldShowActions,
   maximumContainerScoreDigits,
-  teamBadgePlaceholderFallbackType = 'badge',
   isSportDataLive = false,
 }: {
   initialSportData: HeadToHeadV2Data;
   isConciseView?: boolean;
   shouldShowActions?: boolean;
   maximumContainerScoreDigits?: number;
-  teamBadgePlaceholderFallbackType?: 'badge' | 'flag';
   isSportDataLive?: boolean;
 }) => {
   const { enabled: sportHeaderPollEnabled } = useToggle('sportDataPolling');
+  const { translations, service } = use(ServiceContext);
 
-  const { currentSportData } = useSportDataPolling(
-    initialSportData,
-    Boolean(sportHeaderPollEnabled) && isSportDataLive,
-  );
+  const currentSportData = usePolling<
+    { sportDataEvent: HeadToHeadV2Data },
+    HeadToHeadV2Data
+  >({
+    initialData: initialSportData,
+    enabled: Boolean(sportHeaderPollEnabled) && isSportDataLive,
+    endpoint: 'sport',
+    params: { sportDataEventUrn: initialSportData.urn },
+    returnedData: response => response.sportDataEvent,
+  });
 
   const hasActions =
     (currentSportData?.home?.actions?.length ?? 0) > 0 ||
     (currentSportData?.away?.actions?.length ?? 0) > 0;
 
-  // TODO: Re-enable badge visibility logic once we have the necessary badge mappings in place
-  const shouldHideBadges = true;
+  const translatedSportData = translateSportData(
+    currentSportData,
+    translations,
+    service,
+  );
 
   return (
     <div css={styles.wrapper({ isConciseView })}>
@@ -43,32 +54,25 @@ export const HeadToHeadV2 = ({
         <div css={styles.container({ isConciseView })}>
           {!isConciseView && (
             <HeadToHeadHeader
-              date={currentSportData.date}
-              status={currentSportData.status}
-              tournamentDescriptionLabel={
-                currentSportData.tournamentDescriptionLabel
-              }
+              date={translatedSportData.date}
+              time={translatedSportData.time}
+              status={translatedSportData.status}
+              tournament={translatedSportData.tournament?.name}
+              stage={translatedSportData.stage?.name}
+              service={service}
             />
           )}
           <HeadToHeadBanner
-            data={currentSportData}
+            data={translatedSportData}
             isConciseView={isConciseView ?? false}
-            eventSummary={currentSportData.accessibleEventSummary}
-            shouldHideBadges={shouldHideBadges}
+            eventSummary={translatedSportData.accessibleEventSummary}
+            shouldHideBadges={isConciseView ?? false}
             maxScoreLength={maximumContainerScoreDigits}
-            teamBadgePlaceholderFallbackType={teamBadgePlaceholderFallbackType}
           />
           {hasActions && shouldShowActions && (
-            <Actions data={currentSportData} />
+            <Actions data={translatedSportData} />
           )}
-          {!isConciseView && <Actions data={currentSportData} />}
-          {!isConciseView && (
-            <Footer
-              venue={currentSportData.venue?.name || 'To be confirmed'}
-              attendanceValue={currentSportData.attendance?.value}
-              attendanceInfo={currentSportData.attendance?.additionalInfo}
-            />
-          )}
+          {!isConciseView && <Actions data={translatedSportData} />}
         </div>
       </ConditionalOnwardJourneyLink>
     </div>

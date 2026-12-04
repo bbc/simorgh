@@ -2,7 +2,7 @@ import latin from '../../../components/ThemeProvider/fontScripts/latin';
 import 'moment/locale/hu';
 import '#psammead/moment-timezone-include/tz/Europe/Budapest';
 import withContext from '../../../contexts/utils/withContext';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -45,7 +45,6 @@ export const service: DefaultServiceConfig = {
     showAdPlaceholder: false,
     showRelatedTopics: true,
     translations: {
-      matchSummary: 'Mérkőzés összefoglaló',
       and: 'és',
       pagination: {
         page: 'Lap',
@@ -66,10 +65,23 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'Összes megtekintése',
       home: 'Főoldal',
+      topicDiscovery: {
+        heading: 'Továbbiak felfedezése',
+        moreAboutTopic: 'Több a {topic} témáról',
+        fetchErrorMessage: 'Nem sikerült betölteni. Kérjük, próbálja újra',
+      },
+      googlePreferredSource: {
+        linkText: 'Hozzáadás preferált forrásként a Google-on',
+      },
       currentPage: 'Jelenlegi oldal',
       skipLinkText: 'Ugrás a tartalomra',
+      skipContent: {
+        text: '%title% kihagyása és folytatás',
+        endTextVisuallyHidden: 'A(z) %title% vége',
+      },
       relatedContent: 'Kapcsolódó tartalom',
       relatedTopics: 'Kapcsolódó téma',
+      showMore: 'Továbbiak megjelenítése',
       navMenuText: 'Menü',
       liteSite: {
         onboardingMessage:
@@ -321,6 +333,87 @@ export const service: DefaultServiceConfig = {
         errorDescription: 'Kérjük, próbálja meg később.',
         closedHeading: 'Ez most bezárt',
         closedDescription: 'Bezárt {{date}}.',
+      },
+      sport: {
+        keyEventsTitle: 'Fő események',
+        matchSummary: 'Mérkőzés összefoglaló',
+        assists: 'Gólpasszok',
+        penalties: 'Büntetők',
+        ht: 'Félidő vége',
+        ft: 'Mérkőzés vége',
+        et: 'Hosszabbítás',
+        afterExtraTime: 'Hosszabbítás után',
+        penaltyAbbreviation: '11m',
+        ownGoal: 'öngól',
+        versus: 'ellen',
+        kickOff: 'kezdőrúgás',
+        timeToBeConfirmed: 'Időpont megerősítésre vár',
+        teamToBeConfirmed: 'Csapat megerősítésre vár',
+        afterFullTime: 'teljes idő után',
+        atFullTime: 'teljes időben',
+        onPenalties: 'büntetőkkel',
+        onAggregate: 'összesítésben',
+        win: 'nyer',
+        winOnPenalties: {
+          prefix: '',
+          suffix: 're nyer büntetőkkel',
+        },
+        worldCupTeamNames: {
+          algeria: 'Algéria',
+          argentina: 'Argentína',
+          australia: 'Ausztrália',
+          austria: 'Ausztria',
+          belgium: 'Belgium',
+          'bosnia-herzegovina': 'Bosznia-Hercegovina',
+          brazil: 'Brazília',
+          canada: 'Kanada',
+          'cape-verde': 'Zöld-foki Köztársaság',
+          colombia: 'Kolumbia',
+          croatia: 'Horvátország',
+          curacao: 'Curaçao',
+          'czech-republic': 'Csehország',
+          'dr-congo': 'Kongói Demokratikus Köztársaság',
+          ecuador: 'Ecuador',
+          egypt: 'Egyiptom',
+          england: 'Anglia',
+          france: 'Franciaország',
+          germany: 'Németország',
+          ghana: 'Ghána',
+          haiti: 'Haiti',
+          iran: 'Irán',
+          iraq: 'Irak',
+          'ivory-coast': 'Elefántcsontpart',
+          japan: 'Japán',
+          jordan: 'Jordánia',
+          mexico: 'Mexikó',
+          morocco: 'Marokkó',
+          netherlands: 'Hollandia',
+          'new-zealand': 'Új-Zéland',
+          norway: 'Norvégia',
+          panama: 'Panama',
+          paraguay: 'Paraguay',
+          portugal: 'Portugália',
+          qatar: 'Katar',
+          'saudi-arabia': 'Szaúd-Arábia',
+          scotland: 'Skócia',
+          senegal: 'Szenegál',
+          'south-africa': 'Dél-afrikai Köztársaság',
+          'south-korea': 'Koreai Köztársaság',
+          spain: 'Spanyolország',
+          sweden: 'Svédország',
+          switzerland: 'Svájc',
+          tunisia: 'Tunézia',
+          turkey: 'Törökország',
+          uruguay: 'Uruguay',
+          usa: 'Egyesült Államok',
+          uzbekistan: 'Üzbegisztán',
+        },
+        tournaments: {
+          fifaWorldCup: 'FIFA labdarúgó-világbajnokság',
+        },
+        stages: {
+          groupStage: 'Csoportkör',
+        },
       },
     },
     mostRead: {

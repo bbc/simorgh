@@ -7,12 +7,12 @@ import {
   AMP_LIST_JS,
   AMP_MUSTACHE_JS,
   AMP_SCRIPT_JS,
-} from '#psammead/psammead-assets/src/amp-boilerplate';
+} from '#app/lib/amp/boilerplate';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import type { Direction } from '../../../models/types/global';
+import { Direction } from '../../../models/types/global';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
-import type { Size } from '../types';
+import { Size } from '../types';
 import generateCSPHash from '../utilities/generateCSPHash';
 import getRemoteDataScript from './getRemoteDataScript';
 import styles from './index.styles';

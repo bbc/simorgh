@@ -1,7 +1,12 @@
 import { MOST_READ_PAGE } from '#app/routes/utils/pageTypes';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import runTestsForPage from '../../../support/helpers/runTestsForPage';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import runTestsForPage, {
+  TestDataType,
+} from '../../../support/helpers/runTestsForPage';
+import {
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertMostReadComponentClick,
@@ -51,13 +56,15 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests,
   },
-];
+] as unknown as TestDataType[];
 
-const liteTestSuites = testSuites.map(testSuite => ({
-  ...testSuite,
-  path: `${testSuite.path}.lite`,
-  tests: [crossPlatformTests],
-}));
+const liteTestSuites = testSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.lite`,
+    tests: [crossPlatformTests],
+  };
+});
 
 const atiAnalyticsTestSuites = [
   {
@@ -78,7 +85,17 @@ const atiAnalyticsTestSuites = [
       assertMostReadComponentClick,
     ],
   },
-];
+  {
+    path: '/marathi/popular/read',
+    runforEnv: ['live'],
+    service: 'marathi',
+    pageIdentifier: 'marathi.popular.read.page',
+    siteId: 59,
+    applicationType: 'responsive',
+    contentType: 'list-datadriven',
+    tests: [assertResonancePageView],
+  },
+] as unknown as TestDataType[];
 
 const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   const excludedLiteTests = [
@@ -103,7 +120,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
 runTestsForPage({
   pageType: MOST_READ_PAGE,
-  testSuites: [...testSuites, ...liteTestSuites],
+  testSuites: [...testSuites, ...liteTestSuites] as unknown as TestDataType[],
 });
 
 runTestsForPage({

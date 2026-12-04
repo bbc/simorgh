@@ -1,9 +1,15 @@
+/* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
 
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 import pathOr from 'ramda/src/pathOr';
 
+import Timestamp from '#app/components/TimestampContainer';
+import {
+  formatDuration,
+  formatUnixTimestamp,
+} from '#app/lib/utilities/timestamp';
 import EpisodeList from '#containers/EpisodeList';
 import { RequestContext } from '#contexts/RequestContext';
 import {
@@ -15,11 +21,6 @@ import {
   GEL_SPACING_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
 import SectionLabel from '#psammead/psammead-section-label/src';
-import Timestamp from '#psammead/psammead-timestamp-container/src';
-import {
-  formatDuration,
-  formatUnixTimestamp,
-} from '#psammead/psammead-timestamp-container/src/utilities';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 
@@ -38,22 +39,10 @@ const InlineDiv = styled.div`
   display: inline;
 `;
 
-const getAmpImageComponent =
-  ({ image, altText }) =>
-  () => (
-    <amp-img
-      layout="responsive"
-      width="16"
-      height="9"
-      src={image}
-      alt={altText}
-    />
-  );
-
 const RecentVideoEpisodes = ({ masterBrand, episodes }) => {
   const { service, dir, timezone, datetimeLocale, translations } =
     use(ServiceContext);
-  const { isAmp, variant } = use(RequestContext);
+  const { variant } = use(RequestContext);
 
   const {
     palette: { MIDNIGHT_BLACK },
@@ -105,9 +94,6 @@ const RecentVideoEpisodes = ({ masterBrand, episodes }) => {
               duration={formatDuration({
                 duration: episode.duration,
                 locale: datetimeLocale,
-              })}
-              {...(isAmp && {
-                as: getAmpImageComponent(episode),
               })}
             />
             {/* these must be concatenated for screen reader UX */}

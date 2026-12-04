@@ -1,5 +1,9 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
+import {
+  LIVE_LIGHT,
+  SPORT_YELLOW,
+} from '#app/components/ThemeProvider/palette';
 import pixelsToRem from '../../../utilities/pixelsToRem';
 
 // Constants for grid areas
@@ -13,6 +17,8 @@ const HOME_SCORE = 'home_score';
 const VERTICAL_LINE = 'vertical_line';
 const AWAY_SCORE = 'away_score';
 
+const LIVE_ACCENT_COLOUR = LIVE_LIGHT;
+const SCORE_ACCENT_COLOUR = SPORT_YELLOW;
 // Helper for centre min-width calculation
 const getCentreMinWidthPx = (maxScoreLength?: number) =>
   maxScoreLength && maxScoreLength > 1
@@ -43,17 +49,19 @@ export default {
       }),
   container:
     ({ isConciseView }: { isConciseView?: boolean }) =>
-    ({ mq, palette }: Theme) =>
+    ({ mq, palette, spacings }: Theme) =>
       css({
         fontFamily: 'ReithSans, Helvetica, Arial, freesans, sans-serif',
         fontWeight: 400,
         fontFeatureSettings: "'ss01' off",
         color: palette.LUNAR_LIGHT,
-        padding: isConciseView ? '8px' : '0',
-        ...(!isConciseView && { paddingBottom: `${pixelsToRem(24)}rem` }),
+        padding: isConciseView ? `${spacings.FULL}rem` : 0,
+        ...(!isConciseView && { paddingBottom: `${spacings.TRIPLE}rem` }),
         [mq.GROUP_2_MAX_WIDTH]: {
-          paddingTop: isConciseView ? '8px' : '0',
-          ...(!isConciseView && { paddingBottom: `${pixelsToRem(8)}rem` }),
+          paddingTop: isConciseView ? `${spacings.FULL}rem` : 0,
+          ...(!isConciseView && {
+            paddingBottom: `${spacings.FULL}rem`,
+          }),
         },
       }),
 
@@ -155,58 +163,6 @@ export default {
       lineHeight: 1.08,
       paddingInline: `${pixelsToRem(32)}rem`,
     },
-  }),
-
-  // ==================== Footer ====================
-  footer: css({
-    fontSize: `${pixelsToRem(14)}rem`,
-    lineHeight: 1.2857142857142858,
-    paddingBlockEnd: `${pixelsToRem(16)}rem`,
-    textAlign: 'center',
-    [`@media (min-width: ${pixelsToRem(600)}rem)`]: {
-      fontSize: '1rem',
-      lineHeight: 1.375,
-      paddingBlockEnd: `${pixelsToRem(8)}rem`,
-    },
-  }),
-
-  footerTextWrapper: css({
-    display: 'inline-block',
-    fontSize: `${pixelsToRem(13)}rem`,
-    '&:not(:first-child)': {
-      marginInlineStart: `${pixelsToRem(8)}rem`,
-    },
-  }),
-
-  venue: css({
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingBlockEnd: `${pixelsToRem(4)}rem`,
-  }),
-
-  attendanceValue: css({
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-  }),
-
-  venueLabel: css({
-    color: '#a8a8a8',
-    paddingInlineEnd: `${pixelsToRem(4)}rem`,
-  }),
-
-  attendanceLabel: css({
-    color: '#a8a8a8',
-    paddingInlineEnd: `${pixelsToRem(4)}rem`,
-  }),
-
-  horizontalRule: css({
-    width: `${pixelsToRem(12)}rem`,
-    border: 'none',
-    borderBlockStart: `${pixelsToRem(1)}rem solid #FFD230`,
-    paddingBlockEnd: `${pixelsToRem(4)}rem`,
   }),
 
   // ==================== Grouped Events ====================
@@ -445,13 +401,14 @@ export default {
   }),
 
   // ==================== Period ====================
-  period: css({
-    display: 'flex',
-    justifyContent: 'center',
-    color: '#FFD230',
-    fontSize: '1rem',
-    lineHeight: 1.375,
-  }),
+  period: ({ isLive }: { isLive: boolean }) =>
+    css({
+      display: 'flex',
+      justifyContent: 'center',
+      color: isLive ? LIVE_ACCENT_COLOUR : SCORE_ACCENT_COLOUR,
+      fontSize: '1rem',
+      lineHeight: 1.375,
+    }),
 
   // ==================== Score ====================
   score: css({
@@ -481,16 +438,17 @@ export default {
     textAlign: 'start',
   }),
 
-  verticalLine: css({
-    borderInlineStart: `${pixelsToRem(2)}rem solid #FFD230`,
-    display: 'inline-block',
-    marginInline: `${pixelsToRem(16)}rem`,
-    gridArea: VERTICAL_LINE,
-    height: `${pixelsToRem(38)}rem`,
-    [`@media (min-width: ${pixelsToRem(600)}rem)`]: {
-      height: `${pixelsToRem(44)}rem`,
-    },
-  }),
+  verticalLine: ({ isLive }: { isLive: boolean }) =>
+    css({
+      borderInlineStart: `${pixelsToRem(2)}rem solid ${isLive ? LIVE_ACCENT_COLOUR : SCORE_ACCENT_COLOUR}`,
+      display: 'inline-block',
+      marginInline: `${pixelsToRem(16)}rem`,
+      gridArea: VERTICAL_LINE,
+      height: `${pixelsToRem(38)}rem`,
+      [`@media (min-width: ${pixelsToRem(600)}rem)`]: {
+        height: `${pixelsToRem(44)}rem`,
+      },
+    }),
 
   // ==================== Score Details ====================
   scoreDetailsWrapper: css({

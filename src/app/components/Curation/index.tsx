@@ -1,19 +1,19 @@
-// biome-ignore-all lint/correctness/useHookAtTopLevel: we want this
+import { use } from 'react';
 
+import { RequestContext } from '#app/contexts/RequestContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
 import RadioSchedule from '#app/legacy/containers/RadioSchedule';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import {
-  type Curation,
+  Curation,
   VISUAL_PROMINENCE,
   VISUAL_STYLE,
 } from '#app/models/types/curationData';
-import type { ComponentExperimentProps } from '#app/models/types/global';
 import Billboard from '../Billboard';
 import Embed from '../Embeds/OEmbed';
 import MediaLoader from '../MediaLoader';
-import MessageBanner from '../MessageBanner';
 import MostRead from '../MostRead';
 import PortraitVideoCarousel from '../PortraitVideoCarousel';
 import SocialLinks from '../SocialLinks';
@@ -21,12 +21,14 @@ import { GHOST } from '../ThemeProvider/palette';
 import UsefulLinks from '../UsefulLinks';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import CurationGrid from './CurationGrid';
+import CurationMessageBanner from './CurationMessageBanner';
 import getComponentName, { COMPONENT_NAMES } from './getComponentName';
 import HierarchicalGrid from './HierarchicalGrid';
 import styles from './index.styles';
 import Subheading from './Subhead';
 
 const {
+  SIMPLE_CURATION_GRID,
   HIERARCHICAL_CURATION_GRID,
   MESSAGE_BANNER,
   NOT_SUPPORTED,
@@ -47,28 +49,13 @@ const getGridComponent = (componentName: string | null) => {
   switch (componentName) {
     case HIERARCHICAL_CURATION_GRID:
       return HierarchicalGrid;
+    case SIMPLE_CURATION_GRID:
     default:
       return CurationGrid;
   }
 };
 
-const enterFakeScreenCallback = () => {
-  const consentBanner = document.getElementById('consent-banner');
-  if (consentBanner) {
-    consentBanner.style.zIndex = '-1';
-  }
-};
-
-const exitFakeScreenCallback = () => {
-  const consentBanner = document.getElementById('consent-banner');
-  if (consentBanner) {
-    consentBanner.style.zIndex = '2147483647';
-  }
-};
-
 interface CurationProps extends Curation {
-  // keep this local so we do not change the shared bff curation data shape
-  experimentProps?: ComponentExperimentProps;
   curationContentType?: string;
   pageType?: string;
 }
@@ -90,9 +77,9 @@ export default ({
   renderVisuallyHiddenH2Title = false,
   curationId,
   mediaCollection,
-  experimentProps,
   curationContentType,
   pageType,
+  isVideoCollection = false,
 }: CurationProps) => {
   const componentName = getComponentName({
     visualStyle,
@@ -104,6 +91,18 @@ export default ({
   });
 
   const GridComponent = getGridComponent(componentName);
+
+  const { isLite } = use(RequestContext);
+
+  const isCurationGrid =
+    componentName === SIMPLE_CURATION_GRID ||
+    componentName === HIERARCHICAL_CURATION_GRID;
+
+  const shouldStyleAsVideoCollection =
+    !isLite && isCurationGrid && isVideoCollection;
+
+  const isLiveEnvironment = getEnvConfig().SIMORGH_APP_ENV === 'live';
+  const showRelatedTopic = !isLiveEnvironment && isCurationGrid;
 
   const isFirstCuration = position === 0;
 
@@ -122,10 +121,10 @@ export default ({
     title: linkText,
   } = firstSummary || {};
 
-  const experimentTrackingProps = experimentProps || {};
-
   const eventTrackingData: EventTrackingData = {
-    componentName,
+    componentName: shouldStyleAsVideoCollection
+      ? `${componentName}-video`
+      : componentName,
     groupTracker: {
       name: curationSubheading,
       type: componentName,
@@ -134,14 +133,14 @@ export default ({
       ...(curationId && { resourceId: curationId }),
       ...(summaries?.length > 0 && { itemCount: summaries.length }),
     },
-    ...experimentTrackingProps,
   };
 
   switch (componentName) {
     case NOT_SUPPORTED:
       return null;
     case BILLBOARD: {
-      const billboardId = `billboard-${nthCurationByStyleAndProminence}`;
+      const billboardId =
+        `billboard-${visualProminence}-${nthCurationByStyleAndProminence}`.toLowerCase();
       if (firstSummary) {
         return (
           <div css={styles.billboardContainer}>
@@ -151,6 +150,7 @@ export default ({
               link={summaryLink}
               image={imageUrl}
               id={billboardId}
+              prominence={visualProminence}
               eventTrackingData={eventTrackingData}
               showLiveLabel={summaryIsLive}
               altText={imageAlt}
@@ -164,7 +164,7 @@ export default ({
     case MESSAGE_BANNER:
       if (firstSummary) {
         return (
-          <MessageBanner
+          <CurationMessageBanner
             heading={title}
             description={description}
             link={summaryLink}
@@ -236,24 +236,22 @@ export default ({
           aria-labelledby="bbcMediaPlayer0"
           data-testid={mediaCollectionId}
         >
-          <MediaLoader
-            blocks={mediaCollection}
-            eventMapping={{
-              enterFakeFullscreen: enterFakeScreenCallback,
-              exitFakeFullscreen: exitFakeScreenCallback,
-            }}
-          />
+          <MediaLoader blocks={mediaCollection} />
         </section>
       ) : null;
     }
+    case SIMPLE_CURATION_GRID:
+    case HIERARCHICAL_CURATION_GRID:
     default:
       if (summaries.length > 0) {
+        // biome-ignore lint/correctness/useHookAtTopLevel: Existing conditional tracking hooks need a separate component refactor.
         const viewTracker = useViewTracker({
           ...eventTrackingData,
           viewThreshold: 0.2,
         });
 
         const curationSubheadingClickTracker =
+          // biome-ignore lint/correctness/useHookAtTopLevel: Existing conditional tracking hooks need a separate component refactor.
           useClickTrackerHandler(eventTrackingData);
 
         // Show heading if more than one curation, or if only one and pageType is 'article'
@@ -283,7 +281,9 @@ export default ({
                 summaries={summaries}
                 headingLevel={gridHeadingLevel}
                 isFirstCuration={isFirstCuration}
+                isVideoCollection={shouldStyleAsVideoCollection}
                 eventTrackingData={eventTrackingData}
+                showRelatedTopic={showRelatedTopic}
               />
             </div>
           </section>
@@ -293,7 +293,9 @@ export default ({
               summaries={summaries}
               headingLevel={2}
               isFirstCuration={isFirstCuration}
+              isVideoCollection={shouldStyleAsVideoCollection}
               eventTrackingData={eventTrackingData}
+              showRelatedTopic={showRelatedTopic}
             />
           </div>
         );

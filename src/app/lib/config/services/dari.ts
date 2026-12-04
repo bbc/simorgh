@@ -1,8 +1,8 @@
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
-import '#psammead/psammead-locales/moment/fa-af';
+import '#lib/locales/moment/fa-af';
 import '#psammead/moment-timezone-include/tz/Asia/Kabul';
 import withContext from '../../../contexts/utils/withContext';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -27,7 +27,7 @@ export const service: DefaultServiceConfig = {
     audioCaptionOffscreenText: 'توضیح صدا، ',
     defaultCaptionOffscreenText: 'توضیح، ',
     imageCopyrightOffscreenText: 'منبع تصویر، ',
-    locale: 'fa-af',
+    locale: 'fa-AF',
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405
     isoLang: 'fa-af',
     datetimeLocale: 'fa-af',
@@ -46,7 +46,6 @@ export const service: DefaultServiceConfig = {
     showAdPlaceholder: true,
     showRelatedTopics: true,
     translations: {
-      matchSummary: 'خلاصه مسابقه',
       and: 'و',
       readTime: {
         readTimePrefix: 'زمان مطالعه',
@@ -63,10 +62,23 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'بیشتر',
       home: 'صفحه اول',
+      topicDiscovery: {
+        heading: 'بیشتر بخوانید',
+        moreAboutTopic: 'بیشتر درباره {topic}',
+        fetchErrorMessage: 'بارگیری ناموفق بود. لطفاً دوباره تلاش کنید',
+      },
+      googlePreferredSource: {
+        linkText: 'به عنوان منبع ترجیحی در Google اضافه کنید',
+      },
       currentPage: 'صفحه فعلی',
       skipLinkText: 'مشاهده محتوا',
+      skipContent: {
+        text: 'از %title% بگذر و ادامه بده',
+        endTextVisuallyHidden: 'پایان %title%',
+      },
       relatedContent: 'مطالب مرتبط',
       relatedTopics: 'موضوعات مرتبط',
+      showMore: 'نمایش بیشتر',
       moreOnThis: '',
       navMenuText: 'صفحه ها',
       liteSite: {
@@ -360,6 +372,93 @@ export const service: DefaultServiceConfig = {
         // Closed Screen
         closedHeading: 'امکان ارسال دیگر وجود ندارد.',
         closedDescription: 'امکان ارسال در {{date}} تمام شد.',
+      },
+      sport: {
+        keyEventsTitle: 'رویدادهای مهم',
+        matchSummary: 'خلاصه مسابقه',
+        assists: 'پاس گل',
+        penalties: 'پنالتی',
+        ht: 'پایان نیمه اول',
+        ft: 'پایان بازی',
+        et: 'وقت اضافی',
+        afterExtraTime: 'پس از وقت اضافی',
+        penaltyAbbreviation: 'پن',
+        ownGoal: 'گول به دروازه خودی',
+        versus: 'در برابر',
+        kickOff: 'شروع',
+        timeToBeConfirmed: 'زمان باید تأیید شود',
+        teamToBeConfirmed: 'تیم باید تأیید شود',
+        afterFullTime: 'پس از وقت کامل',
+        atFullTime: 'در وقت کامل',
+        onPenalties: 'در پنالتی‌ها',
+        onAggregate: 'در مجموع',
+        win: 'برنده می‌شود',
+        winOnPenalties: {
+          prefix: 'با پنالتی',
+          suffix: 'پیروز می‌شود',
+        },
+        worldCupTeamNames: {
+          algeria: 'الجزایر',
+          argentina: 'ارجنتاین',
+          australia: 'استرالیا',
+          austria: 'اتریش',
+          belgium: 'بلجیم',
+          'bosnia-herzegovina': 'بوسنیا و هرزگووینا',
+          brazil: 'برازیل',
+          canada: 'کانادا',
+          'cape-verde': 'کیپ ورد',
+          colombia: 'کلمبیا',
+          croatia: 'کرواسیا',
+          curacao: 'کوراسائو',
+          'czech-republic': 'چکیا',
+          'dr-congo': 'جمهوری دموکراتیک کنگو',
+          ecuador: 'اکوادور',
+          egypt: 'مصر',
+          england: 'انگلستان',
+          france: 'فرانسه',
+          germany: 'آلمان',
+          ghana: 'غنا',
+          haiti: 'هایتی',
+          iran: 'ایران',
+          iraq: 'عراق',
+          'ivory-coast': 'ساحل عاج',
+          japan: 'جاپان',
+          jordan: 'اردن',
+          mexico: 'مکسیکو',
+          morocco: 'مراکش',
+          netherlands: 'هالند',
+          'new-zealand': 'نیوزیلند',
+          norway: 'ناروی',
+          panama: 'پاناما',
+          paraguay: 'پاراگوای',
+          portugal: 'پرتگال',
+          qatar: 'قطر',
+          'saudi-arabia': 'عربستان سعودی',
+          scotland: 'اسکاتلند',
+          senegal: 'سنگال',
+          'south-africa': 'افریقای جنوبی',
+          'south-korea': 'جمهوری کوریا',
+          spain: 'اسپانیا',
+          sweden: 'سویدن',
+          switzerland: 'سویس',
+          tunisia: 'تونس',
+          turkey: 'ترکیه',
+          uruguay: 'یوروگوای',
+          usa: 'ایالات متحده',
+          uzbekistan: 'ازبکستان',
+        },
+        tournaments: {
+          fifaWorldCup: 'جام جهانی ۲۰۲۶',
+        },
+        stages: {
+          groupStage: 'مرحله گروهی',
+          last32: 'یک شانزدهم نهایی',
+          last16: 'یک هشتم نهایی',
+          quarterFinals: 'یک چهارم نهایی',
+          semiFinals: 'نیمه نهایی',
+          final: 'نهایی',
+          thirdPlaceFinal: 'مقام سوم',
+        },
       },
     },
     mostRead: {

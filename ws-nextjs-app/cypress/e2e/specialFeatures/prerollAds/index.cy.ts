@@ -1,4 +1,4 @@
-// biome-ignore-all lint/suspicious/noEmptyBlockStatements: we want this
+/* eslint-disable @typescript-eslint/no-empty-function */
 import path from 'ramda/src/path';
 
 import getAppEnv from '../../../support/helpers/getAppEnv';
@@ -38,7 +38,7 @@ describe('Media Asset Pages - Preroll Ads', () => {
         if (paths.length > 0) {
           paths.forEach(url => {
             it(url, () => {
-              cy.getToggles(service).then(() => {
+              cy.fetchToggles(service).then(() => {
                 cy.fixture(`toggles/${service}.json`).then(toggles => {
                   const adsEnabled = path(['preroll', 'enabled'], toggles);
 

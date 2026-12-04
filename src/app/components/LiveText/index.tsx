@@ -1,10 +1,9 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
-import { type PropsWithChildren, use } from 'react';
+import { PropsWithChildren, use } from 'react';
 
 import { ServiceContext } from '../../contexts/ServiceContext';
-import type { TextProps } from '../LiveLabel/types';
+import { TextProps } from '../LiveLabel/types';
 import VisuallyHiddenText from '../VisuallyHiddenText';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 const Text = ({
   lang = 'en-GB',
@@ -46,15 +45,19 @@ const Text = ({
     <span
       // The id below is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
       id={id}
+      // eslint-disable-next-line jsx-a11y/aria-role
       role="text"
       className={className}
     >
       <span
-        css={styles.liveLabelText}
+        className={styles.liveLabelText}
         dir={dir}
         {...(ariaHidden && { 'aria-hidden': 'true' })}
       >
-        {`${liveLabel}`}
+        {/* The trailing space isn't rendered (the label is inline-block) but
+        stops the label running into the following text in the accessible
+        name (WCAG 2.5.3) */}
+        {`${liveLabel} `}
       </span>
       {screenReaderText && (
         <VisuallyHiddenText lang={lang}>{screenReaderText}</VisuallyHiddenText>

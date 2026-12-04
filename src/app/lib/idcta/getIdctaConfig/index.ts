@@ -1,10 +1,10 @@
-import type { IncomingHttpHeaders } from 'node:http';
+import { IncomingHttpHeaders } from 'http';
 
 import nodeLogger from '#app/lib/logger.node';
-import getToggleDefinitions from '#app/lib/utilities/getToggleDefinition';
+import getToggle from '#app/lib/utilities/getToggle';
 import isLocal from '#app/lib/utilities/isLocal';
-import type { IdctaConfig } from '#app/models/types/account';
-import type { Services, Toggles } from '#app/models/types/global';
+import { IdctaConfig } from '#app/models/types/account';
+import { Services, Toggles } from '#app/models/types/global';
 import fetchIdctaConfig from '../fetchIdctaConfig';
 
 const logger = nodeLogger(__filename);
@@ -22,9 +22,10 @@ export default async function getIdctaConfig(
   service: Services,
   requestHeaders?: IncomingHttpHeaders,
 ): Promise<IdctaConfig | null> {
-  const toggleDefinitions = getToggleDefinitions(toggles);
-  const { enabled: isAccountEnabled, value: accountService = '' } =
-    toggleDefinitions.account || {};
+  const { enabled: isAccountEnabled, value: accountService = '' } = getToggle(
+    toggles,
+    'account',
+  );
 
   const shouldFetchConfig =
     isAccountEnabled &&
@@ -54,6 +55,7 @@ export default async function getIdctaConfig(
 
   return {
     'id-availability': config['id-availability'],
+    availability: config.availability,
     unavailable_url: config.unavailable_url,
     signin_url: config.signin_url,
     register_url: config.register_url,

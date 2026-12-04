@@ -4,11 +4,9 @@ import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
-import type { Summary } from '#app/models/types/curationData';
-import getLocator from '#lib/utilities/imageSrcHelpers/locator';
-import { createSrcsets } from '#lib/utilities/srcSet';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { Summary } from '#app/models/types/curationData';
+import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import Image from '../Image';
 import styles from './index.styles';
@@ -42,9 +40,8 @@ const SocialLinkImage = ({ imageUrl }: { imageUrl: string }) => {
   }
 
   const { primarySrcset, primaryMimeType, fallbackSrcset, fallbackMimeType } =
-    createSrcsets({
-      originCode: getOriginCode(imagePath),
-      locator: getLocator(imagePath),
+    prepareIchefImage({
+      imageUrlTemplate: imageUrl,
       imageResolutions: [DEFAULT_IMAGE_SIZE, DEFAULT_IMAGE_SIZE_2X],
       originalImageWidth: DEFAULT_IMAGE_SIZE_2X,
     });
@@ -84,6 +81,7 @@ const SocialLink = ({
         {...clickTrackerHandler}
       >
         {hasDescription ? (
+          // eslint-disable-next-line jsx-a11y/aria-role
           <span id={linkLabelId}>
             {summary.title}
             <VisuallyHiddenText>{`, ${summary.description}`}</VisuallyHiddenText>

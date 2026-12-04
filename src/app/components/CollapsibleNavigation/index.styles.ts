@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
@@ -46,7 +46,7 @@ const styles = {
         transform: 'translateY(-50%)',
         width: `${pixelsToRem(1)}rem`,
         height: `${pixelsToRem(20)}rem`,
-        backgroundColor: palette.GREY_10,
+        backgroundColor: palette.GREY_5,
       },
       '&:nth-last-child(2)::after': {
         background: 'none',

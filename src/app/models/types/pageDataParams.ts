@@ -1,6 +1,6 @@
-import type { ParsedUrlQuery } from 'node:querystring';
+import { ParsedUrlQuery } from 'querystring';
 
-import type { PageTypes, Services } from './global';
+import { PageTypes, Services } from './global';
 
 export default interface PageDataParams extends ParsedUrlQuery {
   id?: string;
@@ -11,4 +11,5 @@ export default interface PageDataParams extends ParsedUrlQuery {
   renderer_env?: string;
   resolvedUrl: string;
   pageType: PageTypes;
+  country?: string;
 }

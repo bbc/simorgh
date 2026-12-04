@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
+
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
+import { getLocalisedTime } from '../helpers/localise-datetime';
 import styles from '../index.styles';
 
 interface TimeData {
@@ -7,16 +10,28 @@ interface TimeData {
 }
 
 interface TimeProps {
+  date: string;
   time: TimeData;
 }
 
-const Time = ({ time }: TimeProps) => (
-  <>
-    <time css={styles.fixtureTime} aria-hidden="true">
-      {time.displayTimeUK}
-    </time>
-    <VisuallyHiddenText>{time.accessibleTime}</VisuallyHiddenText>
-  </>
-);
+const Time = ({ date, time }: TimeProps) => {
+  const [localisedTime, setLocalisedTime] = useState(time.displayTimeUK);
+
+  useEffect(() => {
+    const clientTime = getLocalisedTime(date, time.displayTimeUK);
+    setLocalisedTime(clientTime);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <time css={styles.fixtureTime} aria-hidden="true">
+        {localisedTime}
+      </time>
+
+      <VisuallyHiddenText>{localisedTime}</VisuallyHiddenText>
+    </>
+  );
+};
 
 export default Time;

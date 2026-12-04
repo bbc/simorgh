@@ -3,6 +3,7 @@ import { cloneElement, useRef } from 'react';
 import styled from '@emotion/styled';
 import { Helmet } from 'react-helmet';
 
+import { navigationIcons } from '#app/components/icons/shared';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
   GEL_GROUP_B_MIN_WIDTH,
@@ -12,7 +13,6 @@ import {
   GEL_SPACING_HLF,
   GEL_SPACING_HLF_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
-import { navigationIcons } from '#psammead/psammead-assets/src/svgs';
 import VisuallyHiddenText from '../../../../../components/VisuallyHiddenText';
 
 export const NAV_BAR_TOP_BOTTOM_SPACING = 0.75; // 12px
@@ -126,7 +126,7 @@ export const DropdownLi = ({
       <StyledDropdownLink href={url} aria-labelledby={ariaId} {...clickTracker}>
         {active && currentPageText ? (
           // ID is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
-          // biome-ignore lint/a11y/useValidAriaRole: we want this
+          // eslint-disable-next-line jsx-a11y/aria-role
           <StyledCurrentLink dir={dir} id={ariaId} role="text">
             <VisuallyHiddenText>{`${currentPageText}, `}</VisuallyHiddenText>
             {children}
@@ -202,6 +202,7 @@ export const CanonicalMenuButton = ({
   onClick,
   dir = 'ltr',
   className = '',
+  ...props
 }) => (
   <MenuButton
     onClick={onClick}
@@ -209,6 +210,7 @@ export const CanonicalMenuButton = ({
     aria-label={announcedText}
     dir={dir}
     className={`${className} focusIndicatorRemove`}
+    {...props}
   >
     {isOpen ? navigationIcons.cross : navigationIcons.hamburger}
     <VisuallyHiddenText>{announcedText}</VisuallyHiddenText>
@@ -241,7 +243,7 @@ export const AmpMenuButton = ({
     <amp-state id="menuState">
       <script
         type="application/json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: this is fine
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: AMP state requires inline JSON.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(initialState) }}
       />
     </amp-state>

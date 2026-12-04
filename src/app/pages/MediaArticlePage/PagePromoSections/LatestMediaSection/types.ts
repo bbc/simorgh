@@ -1,4 +1,4 @@
-import type { EventTrackingBlock } from '../../../../models/types/eventTracking';
+import { EventTrackingBlock } from '../../../../models/types/eventTracking';
 
 export type Media = 'video' | 'audio';
 
@@ -21,11 +21,6 @@ export type LatestMediaItemProp = {
   ref: () => Promise<void>;
   eventTrackingData: EventTrackingBlock;
   isPortraitImage?: boolean;
-};
-
-export type ImageProp = {
-  src: string;
-  useLargeImages: boolean;
 };
 
 export type LatestMediaIndicatorProp = {

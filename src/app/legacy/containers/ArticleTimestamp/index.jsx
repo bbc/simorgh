@@ -1,8 +1,8 @@
 import { use } from 'react';
 
+import Timestamp from '#app/components/TimestampContainer';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import { GridItemMedium, PopOutGridItemMedium } from '#components/Grid';
-import Timestamp from '#psammead/psammead-timestamp-container/src';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import {
   formatType,

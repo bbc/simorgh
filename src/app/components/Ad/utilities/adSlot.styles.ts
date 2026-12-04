@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 /** Ad Slot Widths (for custom breakpoints)
  *
@@ -102,6 +102,10 @@ const styles = {
       visibility: 'hidden',
       padding: 0,
       marginBottom: `${spacings.TRIPLE}rem`,
+
+      '#dotcom-mpu': {
+        marginInline: 'auto !important',
+      },
 
       [`@media (min-width: ${MPU_WIDTH_MIN})`]: {
         minHeight: MPU_HEIGHTS.GROUP_1,

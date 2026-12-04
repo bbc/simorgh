@@ -1,0 +1,260 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="docs/SCSS-Modules-Migration" />
+
+# SCSS Modules migration
+
+Simorgh is migrating component styling from Emotion CSS-in-JS (`ThemeProvider`) to SCSS Modules + CSS custom properties (`ThemeProviderSCSSModules`).
+
+This page covers **how the migration is being sequenced**. For the styling rules themselves, see [Coding standards: Styles](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/Styles.mdx).
+
+## Scope
+
+This programme covers `src/app/components/**` only. Components under `src/app/legacy/**` — including `containers/` and `psammead/` — are explicitly out of scope for now, as is page-level styling in `ws-nextjs-app/pages` (for example `live/[id]`, `av-embeds`, `my-news`). Consumer-owned overrides may still need to move with a component migration to preserve its styling contract.
+
+Legacy components need modernisation *and* a styling change. Converting them to SCSS Modules now would invest effort in code that may later be removed or rewritten. They are handled after the modern set, and each one gets one of three decisions:
+
+- **Delete** — nothing uses it any more.
+- **Fold in** — still used, but doesn't warrant being its own component. Inline it into its consumer, or merge it into an existing modern component that already does the same job.
+- **Modernise and convert** — it earns its place, so bring it up to current standards and move it to SCSS Modules.
+
+## Definition of done
+
+This programme is complete when `src/app/components` contains no imports from `@emotion/*`, no `index.styles.*` files, and no `css` props. The last check matters because `tsconfig.json` sets `jsxImportSource` to `@emotion/react` globally, so a component can use Emotion's `css` prop — as `Heading` and `Paragraph` currently do — without importing `@emotion` or having its own `index.styles.*` file.
+
+## Current status
+
+The initial batch, the revised early sequence and a parallel batch of three components are complete on `latest`. This includes `Spinner`, `VisuallyHiddenText`, `LiveText`, `Footer/Link`, `Curation/CurationMessageBanner`, `CallToActionLink` and its sub-components, `Embeds/EmbedImages`, `ContinueReadingButton` and `TopicTags`, as well as the earlier components listed below.
+
+- Other production components using SCSS Modules include `Copyright`, `ReadTime`, `InlineLink`, and `EmbedError`.
+- Other components using SCSS Modules include `ArticleLinksBlock` and its `Promo`/`PromoList` children, `Curation/Subhead`, `SaveButton`, `FollowTopicButton`, `ActionTooltip`, `EpisodeDescriptionFormatter`, and the `GooglePreferredSource` link and divider components.
+- `Example/index.module.scss` is a reference implementation rather than a production migration.
+
+The shared SCSS setup is done: `ThemeProviderSCSSModules`, the shared tokens and mixins, and a theme for every service. The remaining work is converting components.
+
+The `CallToActionLink` migration also moved the CTA styles owned by `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary`, and `MessageBanner` into SCSS Modules, but those consumers still use Emotion for other elements. The `ArticleHeadline` and downloads page consumers were updated outside this programme's component scope.
+
+Counts of style files are an inventory rather than a count of fully migrated components: some components use both styling approaches, and Emotion can also be used without an `index.styles.*` file.
+
+The parallel batch was merged on 27 November 2026:
+
+| Component | Merged PR | What changed or needed checking |
+|---|---|---|
+| `ContinueReadingButton` | [#14722](https://github.com/bbc/simorgh/pull/14722) | Combines its class with the consumer's `className`. The on-demand audio page's override moved to SCSS; the podcast button is now full width on small screens (an agreed bug fix) and keeps its forced-colours border. |
+| `Embeds/EmbedImages` | [#14723](https://github.com/bbc/simorgh/pull/14723) | Responsive padding, canonical and AMP images, Lite null rendering, and updated pidgin integration snapshots (class name only). |
+| `TopicTags` | [#14724](https://github.com/bbc/simorgh/pull/14724) | Responsive typography, interaction and dark UI states, RTL, and single/multiple-tag layouts. |
+
+All PR checks passed, and testers checked #14722 and #14724 on article and topic pages for several services. The batch-level checks have also been run; see [Parallel batch checks](#parallel-batch-checks).
+
+### Parallel batch checks
+
+These checks ran on 27 November 2026 against production builds of `latest` after the batch (`b78deb8417`) and of the commit before it (`f0ab267fe2`), using local fixtures on `localhost:7081`.
+
+**AMP/Lite CSS.** All 11 measured article pages stay well below the 75,000-byte AMP limit, and `yarn amp:validate` passed on all 7 of its pages.
+
+| AMP page | Before (bytes) | After (bytes) | Change | Headroom after (bytes) |
+|---|---|---|---|---|
+| `/hindi/articles/c9w59wnx27ro` | 61,720 | 62,149 | +429 | 12,851 |
+| `/russian/articles/c6wyzl2xdyz2o` | 59,524 | 60,182 | +658 | 14,818 |
+| `/arabic/articles/c8j91j2ljppo` | 53,200 | 53,817 | +617 | 21,183 |
+| `/tamil/articles/cqxdxv159rlo` | 53,046 | 53,686 | +640 | 21,314 |
+| `/gujarati/articles/cx2zevlw204o` | 43,361 | 43,959 | +598 | 31,041 |
+| `/pidgin/articles/c7rk5dgy3j4o` | 42,515 | 42,554 | +39 | 32,446 |
+| `mundo`, `news`, `persian`, `serbian` (cyr and lat) | | | 0 | 26,461 or more |
+
+Lite pages changed by the same amounts. Almost all of the increase comes from `TopicTags`. On the Russian page its rules grew from 887 to 1,313 bytes, because the SCSS version always includes the dark UI rule and sets typography with custom properties. Another 232 bytes comes from declaring those custom properties on `:root`. The resolved font sizes didn't change. `ContinueReadingButton` CSS doesn't appear on AMP or Lite, and `EmbedImages` and `TopicTags` CSS only appears on pages that render them.
+
+**`EmbedImages` with `ContinueReadingButton`.** No local fixture contains both, so embed-image blocks were added temporarily before and after the `continueReading` block on the Russian and Arabic (RTL) articles. At 289px wide:
+
+- Embeds have 8px padding on both sides and a 24px bottom margin, and are symmetric in RTL.
+- The button renders below the first embed with correct styles, and the Arabic button text aligns to the right.
+- Pressing the button reveals the hidden embed, removes the button and moves focus into the revealed content.
+
+Wider breakpoints were checked from the emitted CSS, not in a resized browser: embed padding increases at 25rem and is removed at 63rem, and the button is hidden at 63rem.
+
+During testing, icons were missing on `localhost.bbc.com:7081`. This was a local setup problem, not a migration bug: icons were loaded from `localhost:7081` without the CORS header CSS masks need. [PR #14727](https://github.com/bbc/simorgh/pull/14727) fixes it; until it merges, test on `localhost:7081`.
+
+## Lessons from migrations
+
+The first component migrations happened in [PR #14371](https://github.com/bbc/simorgh/pull/14371), which was merged into [PR #14332](https://github.com/bbc/simorgh/pull/14332) before that work reached `latest`. [PR #14410](https://github.com/bbc/simorgh/pull/14410) then followed up on the typography API and documentation. Later migrations showed again how important consumer audits, visual checks and AMP/Lite measurement are.
+
+### Audit consumers before deleting Emotion styles
+
+The owning component is not the whole styling contract. Before removing an `index.styles.*` file, search every consumer for:
+
+- **Consumer `css` overrides:** Find overrides such as `Disclaimer`'s `css={styles.inlineLink}` before deleting the shared style file. Either migrate the consumer's override, keep a compatibility path, or stop and report the consumer as blocked; otherwise the prop may reach the DOM unused and silently lose its styling.
+- **Replacing rather than composing classes:** Check every consumer that supplies `className`. `EmbedError` originally passed a module class to `InlineLink`, which replaced `InlineLink`'s default `focusIndicatorReducedWidth` class. Preserve shared defaults by composing classes or making the shared component merge its own class with consumer classes.
+- **Direct helper imports:** Search for consumers importing helpers from `index.styles.*`. The legacy send-form pages imported `InlineLink` style helpers, so those styles had to be localised in the page tree before the component's Emotion style file could be removed.
+- **Contextual cascade overrides:** Identify which component owns each default, visited, hover, focus, and focus-visible state. For example, move an `EmbedError` default-state override into a meaningful ancestor selector such as `.errorLinkWrapper .inlineLink`, leave `:visited`, `:hover`, and `:focus` to `InlineLink` when it owns those states, and do not rely on Emotion's stylesheet injection order. Verify the result in AMP/Lite as well as canonical output because stylesheet order and inlining differ by edition.
+
+### Treat typography as two APIs
+
+Typography has a compile-known path and a runtime path. When scale and variant are SCSS literals, use `typography-from-scale-and-variant`. When values arrive as React props, use the typed `getTypographyCustomProperties` helper with `typography-from-custom-properties`. Sass variables and mixin arguments cannot consume React runtime values.
+
+Use GEL typography breakpoints for typography, not layout breakpoints: Group B begins at 320px and Group D at 600px. Test the compiled Sass output for all responsive groups and test the runtime helper's custom-property mappings independently.
+
+Font fallback aliases are part of the public typography contract. Compare a new alias chain with the legacy resolver before changing it, especially for variants such as `serifRegular`, where fallback order affects font weight.
+
+### Expand verification beyond Jest
+
+Jest mocks `.module.scss`, so component tests cannot validate compiled selectors, Sass mixins, cascade order, or service theme output. Every migration batch should include:
+
+1. Focused component tests for DOM/class/attribute contracts and consumer overrides.
+2. A production build to catch SCSS, TypeScript, and deleted-style-file consumers.
+3. Sass contract tests when shared typography or theme mixins change.
+4. Browser or Storybook/Chromatic checks for RTL, dark UI, responsive typography, and AMP/Lite-rendered components.
+5. Relevant canonical, AMP and Lite integration suites against the production build, including review of affected consumer snapshots. These inspect rendered HTML and class names, not computed CSS.
+
+Snapshots are useful for structural changes, but they are not a substitute for compiled-CSS or visual verification.
+
+### Keep migrations focused
+
+Preserve existing behaviour and public APIs; justify API or typing changes separately using actual consumer needs. Test observable output with explicit expected values rather than importing production style objects, and distinguish migration regression checks from additional general coverage.
+
+Keep shared components and the consumer overrides needed to preserve them in the same reviewable PR, even if a consumer is outside the programme's normal scope. Small commits can make the component and consumer changes easier to review. Preserve useful comments explaining non-obvious accessibility or compatibility decisions.
+
+When a consumer is only partly migrated, put the styles it owns in its existing `index.module.scss`, or create one next to its `index.tsx`. Add its remaining styles there when it is fully migrated; until then it can keep Emotion styles for other elements. If the component's entry file isn't `index`, name the module after that file instead.
+
+Compare the Emotion and SCSS declarations, and the rendered result, rather than assuming they match:
+
+- Converting `px` to `rem` changes the size when the root font size isn't 16px.
+- When two rules have the same specificity, Emotion and SCSS can load them in a different order, so a different rule may win. For example, the `CurationMessageBanner` heading colour needed a more specific selector to override the shared `Text` colour.
+- If Storybook looks different, check the computed styles in stories and on real pages before putting it down to a Storybook problem.
+
+In `ContinueReadingButton`, the podcast override's higher specificity changed the button's small-screen width and removed its forced-colours border. The full-width button was kept as an agreed bug fix, and the border was restored in the override.
+
+### Check browser support and emitted CSS
+
+The Next.js PostCSS configuration used in this batch left `padding-inline` and `margin-inline` unchanged. The `EmbedImages` and `TopicTags` migrations use equal physical left/right values as a compatibility exception for the original symmetric spacing on older browsers, including Opera Mini. Review the exception and verify the affected browsers; it is not a blanket replacement for direction-aware logical properties.
+
+Enabling `postcss-preset-env`'s logical-properties plugin (stage 2) would convert these shorthands repository-wide, but it also rewrites start/end properties into `[dir]`-scoped or `:dir()` rules. The `[dir]` form raises specificity, and Opera Mini doesn't support `:dir()`. Don't enable it without testing RTL, specificity and cascade order in canonical, AMP and Lite output.
+
+See the migration skill's [logical properties and browser support](https://github.com/bbc/simorgh/blob/latest/.github/skills/migrate-component-to-scss-modules/SKILL.md#logical-properties-and-browser-support) section for the conversion checks.
+
+### Validate the actual contract
+
+Jest's SCSS mock confirms class wiring, not that an override wins or that forced colours and responsive layout render correctly.
+
+A component's own `__snapshots__` folder isn't the only place its markup is recorded. Integration snapshots under `ws-nextjs-app/integration/pages/` capture production-rendered pages, which can include the component. Search the integration suites for where the component's markup is captured, and check what each snapshot records, before deciding whether to update it:
+
+- `EmbedImages` has no snapshots of its own, but the pidgin article integration snapshots (`integration/pages/articles/pidginEmbedImages/`) recorded its wrapper's Emotion class. The canonical and AMP snapshots needed regenerating; only the class name changed.
+- `TopicTags` appears in integration tests through the shared helper `integration/common/topicTags.ts`, which only snapshots each link's text and `href`. The migration didn't change those, so no update was needed.
+
+The migration skill's [verification steps](https://github.com/bbc/simorgh/blob/latest/.github/skills/migrate-component-to-scss-modules/SKILL.md#step-5-verify) cover each component PR. Measuring representative AMP/Lite CSS payloads and checking combined visual and cascade effects are batch-level checks. Run them once a batch's PRs come together (see [Ongoing guardrails](#ongoing-guardrails)), because no single component PR covers them.
+
+### Order by contract risk, not only style size
+
+The first batch was small by style-line count, but `InlineLink` was a shared primitive with many consumers and therefore had a larger contract surface than its size suggested. Future batches should score shared components by consumer count, runtime props, legacy consumers, service/theme sensitivity, and AMP/Lite exposure before assigning them to an early batch.
+
+### Measure AMP/Lite during the migration
+
+The CSS payload investigation found that the SCSS theme adds a fixed cost to AMP/Lite, where CSS is inlined and subject to AMP's 75 KB limit. Measure representative production pages after each meaningful batch and do not introduce CSS reordering optimisations without browser-level computed-style comparisons. A media-query compaction experiment saved bytes but produced real cascade regressions when elements carried multiple generated classes.
+
+The `amp:validate` check includes a large Russian article (`c6wyzl2xdyz2o`) as an early warning. Its AMP CSS measured 60,182 bytes on a local production build on 27 November 2026, down from an earlier 68,169 bytes; the Hindi article in the same check was larger, at 62,149 bytes. `amphtml-validator` fails with `STYLESHEET_TOO_LONG` if a page's CSS goes over 75,000 bytes. This article isn't necessarily the page with the most CSS, because CSS varies by service, page layout, feature toggles and which components render. Keep checking several services and page types, and leave room below the limit, rather than relying on one page.
+
+SCSS imports are static, so a component's CSS can be included even when it renders nothing; Emotion only added styles for components that rendered. [PR #14585](https://github.com/bbc/simorgh/pull/14585) removes AMP/Lite rules for module classes that don't appear in the rendered HTML, which greatly reduced the CSS added by the CTA migration. Keep measuring the real output, because this doesn't replace checking the budget. Take particular care with classes added after the first render, because their rules may have been removed.
+
+## Batching principles
+
+Work is submitted in small PRs so review stays tractable.
+
+- **Size by style-line count, not component count.** Three 20-line components is a very different review from three 250-line ones. Roughly 150 lines of style per PR keeps review effort consistent.
+- **Delete the `index.styles.*` file once a component is fully migrated.** If you only move a consumer's override for the component you're migrating, the consumer can keep its other Emotion styles for now. Don't define the same style in both places.
+- **Order by risk**, using the four axes below.
+
+### Risk axes
+
+| Axis | Lower risk | Higher risk |
+|---|---|---|
+| Blast radius | Used in one or two places | Shared primitive used across many pages |
+| Test churn | No `__snapshots__` folder | Has snapshots |
+| Verification effort | Canonical only | Also renders on AMP or Lite |
+| Coupling | Self-contained | Renders, or passes styles into, an Emotion-styled legacy component |
+
+Most components have no snapshots, so snapshot churn is limited and predictable.
+
+## Blocked components
+
+These cannot be fully migrated without a decision that goes beyond styling. Keep them out of the styling-only batches described above — each needs its own piece of work.
+
+| Component | Blocker |
+|---|---|
+| `Disclaimer` | Renders `GridItemLarge` from `legacy/components/Grid` |
+| `MostRead/Canonical/Item` | Renders `Grid` from `legacy/components/Grid` |
+| `MostRead/Canonical/List` | Renders `psammead-grid` |
+| `MostRead/Label` | Passes a `css` prop into `psammead-section-label`, and uses a palette value as a runtime prop |
+| `RelatedTopics` | Passes a `css` prop into `psammead-section-label`, and uses a palette value as a runtime prop |
+| `Recommendations` | Passes a `css` prop into `psammead-section-label`, and uses a palette value as a runtime prop |
+| `RelatedContentSection` | Imports a legacy Emotion styles file directly (`OptimoPromos/PromoItem/index.styles`) |
+
+For the grid cases, our styling standards direct us away from `psammead-grid`, so these need a native layout replacement rather than a like-for-like port.
+
+Rendering a legacy component is not itself a blocker. `ArticleLinksBlock` renders `SkipLinkWrapper` and migrated fine, because the legacy child is self-contained and keeps its own styles. The problem arises when the legacy child **controls the layout of your content**, or when styles are **passed into** it.
+
+Legacy imports that are **pure utilities** never block migration. `ReadTime` now
+imports its localised ISO-duration formatter from `#app/lib/utilities/timestamp`.
+
+## Deferred to the end
+
+- **AMP and Lite components** — `Ad/*`, `MostRead/Amp`, `AmpIframe`, `Embeds/AmpIframeEmbed`, `MediaLoader/Amp`. Grouping these lets them share a single round of manual testing on the AMP platform rather than requiring one per batch.
+- **The largest components** — `Curation/HierarchicalGrid`, `MostRead/Canonical/Rank`, `Navigation`, `CollapsibleNavigation`. Each warrants a dedicated PR rather than sharing one.
+- **Components with heavy legacy coupling** — `MostRead`, `Navigation` and `Curation` hold most of the remaining legacy imports.
+
+## Original suggested early sequence
+
+**As of August 2026, at the outset of the migration.** This was the starting plan. The status column below reflects the current tree; the ordering remains a useful guide, not a complete project tracker.
+
+| Batch | Components                                      | Why                                                                                       | Status         |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------- |
+| 1     | `Copyright`, `ReadTime`, `InlineLink`           | Small, self-contained, have tests and stories, no snapshots — proves the pattern          | **Complete**   |
+| 2     | `VisuallyHiddenText`, `Spinner`, `LiveText`     | `VisuallyHiddenText` is tiny but used in ~200 places, so it unlocks a lot for little risk | **Complete**   |
+| 3     | `Footer/Link`, `Curation/CurationMessageBanner` | Small, with few consumers and no legacy imports                                           | **Complete**   |
+| 4     | `CallToActionLink` and its sub-components       | A cohesive unit; migrating together avoids a split-brain component                        | **Complete**   |
+
+## Revised sequence
+
+The original batches grouped components by approximate size and cohesion. The first migration showed that the more important measure is the contract surface: consumer count, runtime props, accessibility behaviour, theme/service inputs, pseudo-states, and dependencies on other Emotion components. This revised sequence is now complete:
+
+| Order | Scope | Merged PR | Reason for the revised order |
+|---|---|---|---|
+| 1 | `Spinner` | [#14496](https://github.com/bbc/simorgh/pull/14496) | Few styles; the main check was that its class combines with the icon's own class. |
+| 2 | `VisuallyHiddenText` | [#14497](https://github.com/bbc/simorgh/pull/14497) | Simple styles but used in about 200 places, so it got its own PR and accessibility checks. |
+| 3 | `LiveText` | [#14505](https://github.com/bbc/simorgh/pull/14505) | Depends on translations, text direction, screen-reader text and live-label typography. |
+| 4 | `Footer/Link` | [#14524](https://github.com/bbc/simorgh/pull/14524) | Shown or hidden at runtime, has inverted focus styles, and `ActionTooltip` overrides it. |
+| 5 | `Curation/CurationMessageBanner` | [#14527](https://github.com/bbc/simorgh/pull/14527) | Needed agreement on which styles it owns and which belong to `Heading`, `Text` and `MessageBanner`. |
+| 6 | `CallToActionLink` and its sub-components | [#14611](https://github.com/bbc/simorgh/pull/14611) | Higher risk, so it got its own PR covering the link, its sub-components and the consumers that override them. |
+
+## Next steps
+
+1. **Finish partly migrated consumers.** `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary` and `MessageBanner` use SCSS for some elements but still use Emotion for others. Each can be a small follow-up PR; keep the SCSS they already have.
+2. **Plan `LiveLabel` and `LivePulse` together.** `LiveLabel` sets the pulse's size, and Billboard and the live-page header override it too, so they need checking as one piece of work. Keep reduced-motion behaviour, dark UI, translations and screen-reader text working.
+3. **Give `BulletedList` its own PR.** Check its legacy consumers first. It sets bullet shape and colour from props and has dark UI styles, and its class names, `ref` and list semantics must keep working.
+4. **Check `latest` and open PRs before picking the next components.** This list is a starting point, not a commitment, and doesn't cover every dependency.
+
+### Coordinating parallel migrations
+
+When migrating several components at once, give each its own branch (or worktree) from the same starting commit, so each becomes its own PR. Check which consumers the components share before starting. If two migrations need to change the same file, stop and agree who makes the change. Review each PR on its own, then check the pages where they appear together once they're combined.
+
+For example, `EmbedImages` and `ContinueReadingButton` are in separate files but both render on article pages, so their integration snapshots can overlap. The integration test runner (`yarn test:integration` from the repository root) stops whatever is running on port 7081, builds the app and starts it there. The command with the same name in `ws-nextjs-app` only runs Jest, and needs an app already running. Run it for one migration at a time, and check nothing else you need is using port 7081 first, because the runner will stop it.
+
+## Ongoing guardrails
+
+1. **Measure representative AMP/Lite pages after each meaningful batch.** The migration has a fixed theme cost, and no single asset should be treated as the definitive high-water mark; use production builds and real rendered pages rather than Jest's mocked SCSS output.
+2. **Maintain representative, service-aware AMP fixture coverage.** Keep the large Russian canary and add coverage for other high-risk shapes, including Arabic and different component combinations. The goal is to protect a headroom margin below 75 KB, not to find a single page that sits exactly at the limit.
+3. **Do not use CSS reordering as a migration shortcut.** The abandoned media-query compaction experiment produced real computed-style regressions when elements carried multiple generated classes. Any future CSS transformation must be verified with browser-level computed styles across representative viewports.
+
+## Tooling
+
+Migrations are largely done by AI. Two files tell it how:
+
+- `.github/instructions/styling-standards.instructions.md` — the styling rules, applied automatically whenever a file in `src/app/components` is edited.
+- `.github/skills/migrate-component-to-scss-modules/SKILL.md` — the step-by-step conversion process, including the Emotion-to-SCSS value lookup and the checks listed above.
+
+Those two files guide how each component is migrated. Use this page to plan which components to migrate, and in what order. The AI doesn't read this page automatically, so include it in your request or ask the agent to read it when starting a migration.
+
+## Verifying a batch
+
+1. Run the tests for each migrated component and for the components and pages that use it. Find any integration snapshots that record their markup, update only those, and check the diff only changes class names.
+2. Check that fully migrated components have no Emotion imports or `css` props left, and that no consumer still passes them a `css` override or imports their deleted `index.styles.*` file.
+3. Build the app and check the result in a browser: a few services including a right-to-left one (for example `arabic`), dark UI, a range of screen widths, hover, focus and forced colours, and AMP/Lite pages where the component appears there.
+4. Measure AMP/Lite CSS size on a few representative pages. In each PR, list which checks were run, which weren't, and any intended visual changes.

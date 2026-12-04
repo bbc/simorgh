@@ -2,7 +2,7 @@ import latinWithDiacritics from '../../../components/ThemeProvider/fontScripts/l
 import '#psammead/moment-timezone-include/tz/Europe/London';
 import withContext from '../../../contexts/utils/withContext';
 import 'moment/locale/gd';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -53,6 +53,7 @@ export const service: DefaultServiceConfig = {
       skipLinkText: 'Air adhart',
       relatedContent: 'Co-cheangailte',
       relatedTopics: 'Cuspairean Ceangailte',
+      showMore: 'Seall barrachd',
       moreOnThis: '',
       navMenuText: 'Earrannan',
       mediaAssetPage: {

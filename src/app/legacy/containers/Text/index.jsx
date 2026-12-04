@@ -1,11 +1,14 @@
 import Blocks from '../Blocks';
 import unorderedList from '../BulletedList';
-import paragraph from '../Paragraph';
+import Paragraph from '../Paragraph';
+
+const ArticleParagraph = props => <Paragraph {...props} isArticleBody />;
 
 const TextContainer = ({
   blocks,
+  isArticleBody = false,
   componentsToRender = {
-    paragraph,
+    paragraph: isArticleBody ? ArticleParagraph : Paragraph,
     unorderedList,
     orderedList: unorderedList,
   },

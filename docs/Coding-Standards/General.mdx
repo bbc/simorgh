@@ -4,12 +4,18 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Coding standards: General
 
-## Avoid disabling ESLint rules
+## Avoid disabling Biome rules
 
-ESLint is a tool enables that you to enforce a set of style, formatting, and coding standards for your codebase. It looks at your code, and tells you when you're not following the coding standards that have been setup and can also find problems before you even run the application.
+Biome checks formatting and coding standards and can find problems before running the application.
 
-It’s possible to disable specific ESLint rules with a code comment e.g `/* eslint-disable-next-line react/no-danger */`. This example refers to use of React’s `dangerouslySetInnerHTML` prop which is a common source of application vulnerabilities.
+Specific rules can be suppressed with a `biome-ignore` comment explaining why the exception is necessary. Suppressions should be a last resort: discuss a rule with the team before changing it globally.
 
-We should avoid disabling ESLint rules because these rules are normally in place for a good reason.
+### Differences from ESLint
 
-If there is a rule that you think is not relevant then review the ESLint rule with the team and raise a PR to disable it globally. Disabling rules in individual files should be considered a last resort.
+The migration does not enforce every previous ESLint rule:
+
+- `import/prefer-default-export` required a default export when a module had exactly one named export. Biome's `noDefaultExport` does the opposite, so it is not an equivalent.
+- `import/named` has no reliable equivalent in the current setup. Biome's `noUnresolvedImports` reports false positives for CommonJS modules and React imports in this repository. TypeScript checks many TypeScript imports, but does not replace the rule for all JavaScript files.
+- `camelcase` ignored property names; Biome's `useNamingConvention` has different defaults and produces thousands of existing findings. Naming conventions remain a review responsibility.
+- Airbnb's `no-restricted-syntax` prohibited `for...in`, `for...of`, labels and `with`. Biome's `noForIn` covers the first, while `noLoopFunc` checks a different issue. The other restrictions are not fully enforced by this configuration.
+- TypeScript files use `noCommonJs` to prohibit `require` and CommonJS exports. This is broader than `@typescript-eslint/no-var-requires` and is disabled by Biome for `.cts` files; existing cases that must load CommonJS dynamically have specific exceptions.

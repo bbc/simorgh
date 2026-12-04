@@ -1,4 +1,4 @@
-import { use, useRef, useState } from 'react';
+import { use, useCallback, useRef, useState } from 'react';
 
 import { createPortal } from 'react-dom';
 
@@ -6,15 +6,13 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
 import useViewTracker from '#app/hooks/useViewTracker';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import SkipLinkWrapper from '#components/SkipLinkWrapper';
 import Subheading from '../Curation/Subhead';
 import Heading from '../Heading';
 import { BumpLoader } from '../MediaLoader';
-import type { PortraitClipMediaBlock } from '../MediaLoader/types';
+import { PortraitClipMediaBlock } from '../MediaLoader/types';
 import PortraitVideoModal from '../PortraitVideoModal';
 import styles from './index.styles';
 import PortraitCarouselNavigation from './PortraitVideoCarouselNavigation';
@@ -47,15 +45,15 @@ const PortraitVideoCarousel = ({
   const { isLite, isAmp, nonce } = use(RequestContext);
   const { translations } = use(ServiceContext);
 
-  const isHydrated = useHydrationDetection();
+  const { skipContent } = translations || {};
+  const {
+    text: skipLinkText = 'Skip %title% and continue',
+    endTextVisuallyHidden = 'End of %title%',
+  } = skipContent || {};
 
-  // EXPERIMENT: Homepage Portrait Video 2
-  const playDurationExperimentName = 'newswb_ws_homepage_portrait_video';
-  const playDurationVariation =
-    useOptimizelyVariation({
-      experimentName: playDurationExperimentName,
-      experimentType: ExperimentType.CLIENT_SIDE,
-    }) ?? undefined;
+  const fallbackTitle = translations?.media?.video || 'Video';
+
+  const isHydrated = useHydrationDetection();
 
   const eventTrackingDataExtended = {
     ...eventTrackingData,
@@ -63,16 +61,16 @@ const PortraitVideoCarousel = ({
       ...eventTrackingData?.groupTracker,
       itemCount: blocks.length,
     },
-    ...(playDurationVariation && {
-      sendOptimizelyEvents: true,
-      experimentName: playDurationExperimentName,
-      experimentVariation: playDurationVariation,
-    }),
   };
 
   const viewTracker = useViewTracker(eventTrackingDataExtended);
 
   const subheadingClickTracker = useClickTrackerHandler(eventTrackingData);
+
+  const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false);
+    setSelectedVideoIndex(null);
+  }, []);
 
   if (isLite || isAmp) return null;
 
@@ -81,11 +79,6 @@ const PortraitVideoCarousel = ({
       setSelectedVideoIndex(index);
       setIsModalOpen(true);
     }
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedVideoIndex(null);
   };
 
   return (
@@ -99,62 +92,68 @@ const PortraitVideoCarousel = ({
         className={className}
         {...viewTracker}
       >
-        {link && title ? (
-          <Subheading link={link} {...subheadingClickTracker}>
-            {title}
-          </Subheading>
-        ) : (
-          title && (
-            <Heading
-              level={2}
-              size="doublePica"
-              fontVariant="sansBold"
-              css={styles.heading}
-            >
+        <SkipLinkWrapper
+          endTextId="end-of-portrait-video-carousel"
+          text={skipLinkText}
+          endTextVisuallyHidden={endTextVisuallyHidden}
+          terms={{ '%title%': title || fallbackTitle }}
+        >
+          {link && title ? (
+            <Subheading link={link} {...subheadingClickTracker}>
               {title}
-            </Heading>
-          )
-        )}
-        <noscript>
-          <PortraitVideoNoJs />
-        </noscript>
-        <div css={styles.carouselContainer}>
-          <PortraitCarouselNavigation
-            scrollPaneRef={scrollRef}
-            backgroundColor={backgroundColor}
-          />
-          <ul
-            ref={scrollRef}
-            css={styles.carousel}
-            data-testid="pv-carousel"
-            tabIndex={-1}
-            role="list"
-          >
-            {blocks.map((block, index) => (
-              <PortraitVideoPromo
-                key={block?.model?.video?.id}
-                block={block}
-                onClick={() => handlePromoClick(index)}
-                blockPosition={index}
-                eventTrackingData={eventTrackingDataExtended}
-                playDurationVariation={playDurationVariation}
-                isHydrated={isHydrated}
-              />
-            ))}
-          </ul>
-        </div>
-        {isModalOpen &&
-          selectedVideoIndex !== null &&
-          createPortal(
-            <PortraitVideoModal
-              blocks={blocks}
-              selectedVideoIndex={selectedVideoIndex}
-              onClose={handleCloseModal}
-              nonce={nonce}
-              eventTrackingData={eventTrackingDataExtended}
-            />,
-            document.body,
+            </Subheading>
+          ) : (
+            title && (
+              <Heading
+                level={2}
+                size="doublePica"
+                fontVariant="sansBold"
+                css={styles.heading}
+              >
+                {title}
+              </Heading>
+            )
           )}
+          <noscript>
+            <PortraitVideoNoJs />
+          </noscript>
+          <div css={styles.carouselContainer}>
+            <PortraitCarouselNavigation
+              scrollPaneRef={scrollRef}
+              backgroundColor={backgroundColor}
+            />
+            <ul
+              ref={scrollRef}
+              css={styles.carousel}
+              data-testid="pv-carousel"
+              tabIndex={-1}
+              role="list"
+            >
+              {blocks.map((block, index) => (
+                <PortraitVideoPromo
+                  key={block?.model?.video?.id}
+                  block={block}
+                  onClick={() => handlePromoClick(index)}
+                  blockPosition={index}
+                  eventTrackingData={eventTrackingDataExtended}
+                  isHydrated={isHydrated}
+                />
+              ))}
+            </ul>
+          </div>
+          {isModalOpen &&
+            selectedVideoIndex !== null &&
+            createPortal(
+              <PortraitVideoModal
+                blocks={blocks}
+                selectedVideoIndex={selectedVideoIndex}
+                onClose={handleCloseModal}
+                nonce={nonce}
+                eventTrackingData={eventTrackingDataExtended}
+              />,
+              document.body,
+            )}
+        </SkipLinkWrapper>
       </section>
     </>
   );

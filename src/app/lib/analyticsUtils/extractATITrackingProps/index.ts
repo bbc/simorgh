@@ -1,7 +1,7 @@
 import { use } from 'react';
 
 import { EventTrackingContext } from '#app/contexts/EventTrackingContext';
-import type { EventTrackingData, EventTrackingProps } from '../types';
+import { EventTrackingData, EventTrackingProps } from '../types';
 
 export default ({
   eventTrackingData,
@@ -19,8 +19,10 @@ export default ({
     detailedPlacement,
     preventNavigation,
     sendOptimizelyEvents,
+    optimizelyComponentName,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     itemTracker,
     groupTracker,
     viewThreshold,
@@ -35,6 +37,7 @@ export default ({
     producerName,
     isSignedIn,
     hashedId,
+    isPersonalisationOn,
   } = eventTrackingContext;
 
   const campaignID =
@@ -55,13 +58,18 @@ export default ({
     producerName,
     preventNavigation,
     sendOptimizelyEvents,
+    optimizelyComponentName,
     experimentName,
     experimentVariant,
+    ...(additionalExperimentAttributions && {
+      additionalExperimentAttributions,
+    }),
     itemTracker,
     groupTracker,
     viewThreshold,
     alwaysInView,
     isSignedIn,
     hashedId,
+    isPersonalisationOn,
   };
 };

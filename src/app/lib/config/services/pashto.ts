@@ -1,10 +1,10 @@
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
-import '#psammead/psammead-locales/moment/ps';
+import '#lib/locales/moment/ps';
 import '#psammead/moment-timezone-include/tz/GMT';
 
 import withContext from '../../../contexts/utils/withContext';
 import jalaali from '../../../legacy/psammead/psammead-calendars/src';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -50,7 +50,6 @@ export const service: DefaultServiceConfig = {
     showAdPlaceholder: true,
     showRelatedTopics: true,
     translations: {
-      matchSummary: 'د لوبې لنډیز',
       and: 'او',
       pagination: {
         page: 'پاڼه',
@@ -67,10 +66,23 @@ export const service: DefaultServiceConfig = {
       },
       seeAll: 'ټول وګورئ',
       home: 'کور پاڼه',
+      topicDiscovery: {
+        heading: 'نور وپلټئ',
+        moreAboutTopic: 'د {topic} په اړه نور',
+        fetchErrorMessage: 'پورته کول ناکام شول. مهرباني وکړئ بیا هڅه وکړئ',
+      },
+      googlePreferredSource: {
+        linkText: 'په Google کې د غوره سرچینې په توګه اضافه کړئ',
+      },
       currentPage: 'اوسنۍ پاڼه',
       skipLinkText: 'مطلب ته ورشئ',
+      skipContent: {
+        text: '%title% پریږدئ او دوام ورکړئ',
+        endTextVisuallyHidden: 'د %title% پای',
+      },
       relatedContent: 'ورته مطالب',
       relatedTopics: 'اړونده مطالب',
+      showMore: 'نور وښایاست',
       moreOnThis: '',
       navMenuText: 'برخې',
       liteSite: {
@@ -298,6 +310,93 @@ export const service: DefaultServiceConfig = {
       },
       topStoriesTitle: 'مهم خبرونه',
       featuresAnalysisTitle: 'ځانګړي مطالب',
+      sport: {
+        keyEventsTitle: 'مهمے پېړې',
+        matchSummary: 'د لوبې لنډیز',
+        assists: 'اسسټ',
+        penalties: 'پنالټي',
+        ht: 'د لومړۍ نیمایي پای',
+        ft: 'د لوبې پای',
+        et: 'اضافي وخت',
+        afterExtraTime: 'له اضافي وخت وروسته',
+        penaltyAbbreviation: 'پن',
+        ownGoal: 'خپل ګول',
+        versus: 'پر وړاندې',
+        kickOff: 'پیل',
+        timeToBeConfirmed: 'وخت به تایید شي',
+        teamToBeConfirmed: 'لوبډله باید تایید شي',
+        afterFullTime: 'د بشپړ وخت وروسته',
+        atFullTime: 'د بشپړ وخت کې',
+        onPenalties: 'په پنالټیو کې',
+        onAggregate: 'په مجموعي ډول',
+        win: 'ګټي',
+        winOnPenalties: {
+          prefix: 'په پنالټیو کې',
+          suffix: 'سره ګټي',
+        },
+        worldCupTeamNames: {
+          algeria: 'الجزایر',
+          argentina: 'ارجنتاين',
+          australia: 'استرالیا',
+          austria: 'اتريش',
+          belgium: 'بلجيم',
+          'bosnia-herzegovina': 'بوسنيا هرڅو گووينا',
+          brazil: 'برازیل',
+          canada: 'کاناډا',
+          'cape-verde': 'کيپ وردې',
+          colombia: 'کولمبيا',
+          croatia: 'کرووېشيا',
+          curacao: 'کوراساو',
+          'czech-republic': 'د چک جمهوريت',
+          'dr-congo': 'د کانگو دېموکراتيک جمهوريت',
+          ecuador: 'اېکوادور',
+          egypt: 'مصر',
+          england: 'انګلستان',
+          france: 'فرانسه',
+          germany: 'جرمني يا آلمان',
+          ghana: 'گانا',
+          haiti: 'هايتي يا هيتي',
+          iran: 'ايران',
+          iraq: 'عراق',
+          'ivory-coast': 'د عاج ساحل',
+          japan: 'جاپان',
+          jordan: 'اردن',
+          mexico: 'مکسيکو',
+          morocco: 'مراکش يا المغرب',
+          netherlands: 'هالنډ',
+          'new-zealand': 'نيو زيلاند',
+          norway: 'ناروې',
+          panama: 'پاناما',
+          paraguay: 'پاراگواى',
+          portugal: 'پرتگال',
+          qatar: 'قطر',
+          'saudi-arabia': 'سعودي عربستان',
+          scotland: 'سکاټلنډ',
+          senegal: 'سېنېگال',
+          'south-africa': 'جنوبي ( سويلي ) افريقا',
+          'south-korea': 'جنوبي کوریا',
+          spain: 'اسپانيا',
+          sweden: 'سويدن',
+          switzerland: 'سويس',
+          tunisia: 'تونس',
+          turkey: 'ترکیه',
+          uruguay: 'يوروگواى',
+          usa: 'د امريکا متحد ايالتونه',
+          uzbekistan: 'ازبکستان',
+        },
+        tournaments: {
+          fifaWorldCup: 'د ۲۰۲۶ نړیوال جام',
+        },
+        stages: {
+          groupStage: 'ګروپي پړاو',
+          last32: 'د ۳۲ لوبډلو پړاو',
+          last16: 'د ۱۶ لوبډلو پړاو',
+          quarterFinals: 'منځلوبې',
+          semiFinals: 'نیمه پایلوبې',
+          final: 'پایلوبه',
+          thirdPlaceFinal: 'درېیم ځای',
+        },
+      },
     },
     mostRead: {
       header: 'تر ټولو ډېر لوستل شوي',

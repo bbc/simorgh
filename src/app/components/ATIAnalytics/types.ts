@@ -1,6 +1,13 @@
-import type { RequestContextProps } from '../../contexts/RequestContext';
-import type { PageTypes, Platforms, Services } from '../../models/types/global';
-import type { ServiceConfig } from '../../models/types/serviceConfig';
+/* eslint-disable camelcase */
+import type {
+  BaseProperties,
+  PageviewProperties,
+  ResonanceProperties,
+} from '@bbc/resonance';
+
+import { RequestContextProps } from '../../contexts/RequestContext';
+import { PageTypes, Platforms, Services } from '../../models/types/global';
+import { ServiceConfig } from '../../models/types/serviceConfig';
 
 export interface AMPAnalyticsData {
   transport: {
@@ -40,6 +47,7 @@ export interface PageData {
     analyticsLabels?: {
       counterName?: string;
       contentId?: string;
+      // eslint-disable-next-line camelcase
       nations_producer?: string;
       pageIdentifier?: string;
       pageTitle?: string;
@@ -86,22 +94,11 @@ export interface ATIDataWithContexts {
   atiData: ATIData;
 }
 
-export interface ATIConfigurationDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
-export interface ReverbDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
 export type ReverbPageVars = {
   name?: string | null;
   additionalProperties?: {
     app_name?: string | null;
+    app_type?: string | null;
     content_language?: string | null;
     type?: string | null;
   };
@@ -114,25 +111,53 @@ export type ReverbPageVars = {
 export type ReverbUserVars = {
   isSignedIn: boolean;
   hashedId?: string | null;
+  isPersonalisationOn?: boolean;
 };
 
 export type ReverbEventDetails = {
+  actionName?: string;
   anchorElement?: HTMLElement;
+  background?: boolean;
+  container?: string;
   experience?: {
-    engine_type: Array<string>;
+    engine_type?: Array<string>;
     engine_id: Array<string>;
   };
   event?: {
     category: string;
-    action: 'select' | 'view';
+    action?: 'select' | 'view' | 'serve';
     grouping?: string;
+    interaction_type?: string;
+    spec_id?: string;
+    spec_version?: string;
   };
-  eventName: 'pageView' | 'sectionView' | 'sectionClick';
+  error?: {
+    engine?: string;
+    name?: string;
+    message?: string;
+    code?: string;
+    type?: string;
+  };
+  eventName:
+    | 'pageView'
+    | 'sectionView'
+    | 'sectionClick'
+    | 'activation'
+    | 'error';
   eventPublisher?: string;
   group?: string | object;
   isClick?: boolean;
   item?: string | object;
   originalEvent?: Event;
+  // Appended to 'actionName' by Reverb to form the 'creation' slot as 'actionName~type'
+  type?: string;
+};
+
+// possible task - type this ourselves and not rely on imported types
+export type ResonanceBeaconConfig = {
+  resonanceProperties: ResonanceProperties;
+  pageviewProperties: PageviewProperties;
+  baseProperties: BaseProperties;
 };
 
 export type ReverbBeaconConfig = {
@@ -142,6 +167,7 @@ export type ReverbBeaconConfig = {
 
 export interface ATIAnalyticsProps {
   reverbParams: ReverbBeaconConfig;
+  resonanceParams?: ResonanceBeaconConfig | null;
 }
 
 export interface ATIEventTrackingProps {
@@ -160,6 +186,10 @@ export interface ATIEventTrackingProps {
   detailedPlacement?: string;
   experimentName?: string;
   experimentVariant?: string | null;
+  additionalExperimentAttributions?: {
+    experimentName: string;
+    experimentVariant: string | null;
+  }[];
   ampExperimentName?: string;
   preventNavigation?: boolean;
   itemTracker?: ItemTracker;
@@ -168,6 +198,7 @@ export interface ATIEventTrackingProps {
   eventGroupingName?: string;
   isSignedIn?: boolean;
   hashedId?: string | null;
+  isPersonalisationOn?: boolean;
 }
 
 export interface ItemTracker {
@@ -203,6 +234,7 @@ export interface ATIPageTrackingProps {
   libraryVersion?: string;
   platform?: Platforms;
   statsDestination?: string;
+  destinationSiteId?: number | null;
   timePublished?: string | null;
   timeUpdated?: string | null;
   categoryName?: string | null;
@@ -213,8 +245,5 @@ export interface ATIPageTrackingProps {
   experimentVariant?: string | null;
   isSignedIn?: boolean;
   hashedId?: string | null;
-}
-
-export interface ATIProps {
-  atiData?: ATIData;
+  isPersonalisationOn?: boolean;
 }

@@ -1,10 +1,10 @@
 import { use } from 'react';
 
+import TimeStampContainer from '#app/components/TimestampContainer';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import TimeStampContainer from '#app/legacy/psammead/psammead-timestamp-container/src';
 import fallbackTranslations from '../fallbackTranslations';
 import GenericMessage from '../GenericMessage';
-import styles from './styles';
+import styles from './index.module.scss';
 
 type Props = {
   title: string;
@@ -29,7 +29,7 @@ export default function ClosedScreen({ title, closingTime }: Props) {
         <>
           {`${dateDescription?.[0]}`}
           <TimeStampContainer
-            css={styles.timestamp}
+            className={styles.timestamp}
             timestamp={closingTime}
             dateTimeFormat="DD MMMM YYYY"
             format="D MMMM YYYY"

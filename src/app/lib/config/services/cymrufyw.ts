@@ -2,7 +2,7 @@ import '#psammead/moment-timezone-include/tz/Europe/London';
 import latinWithDiacritics from '../../../components/ThemeProvider/fontScripts/latinWithDiacritics';
 import withContext from '../../../contexts/utils/withContext';
 import 'moment/locale/cy';
-import type { DefaultServiceConfig } from '../../../models/types/serviceConfig';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {
@@ -54,6 +54,7 @@ export const service: DefaultServiceConfig = {
       relatedContent: 'Cynnwys perthnasol',
       topicsPath: 'pynciau',
       relatedTopics: 'Pynciau Cysylltiedig',
+      showMore: 'Dangos mwy',
       moreOnThis: '',
       navMenuText: 'Adrannau',
       mediaAssetPage: {

@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 
-import detokenise from '#psammead/psammead-detokeniser/src';
+import detokenise from '#app/lib/utilities/detokenise';
 import { visuallyHiddenStyle } from '../../../lib/styles.const';
 
 const BORDER_WIDTH = '0.125rem';
@@ -40,14 +40,16 @@ const SkipLinkWrapper = ({
   text,
   endTextVisuallyHidden,
   terms,
-}) => (
-  <Wrapper>
-    <SkipLink href={`#${endTextId}`}>{detokenise(text, terms)}</SkipLink>
-    {children}
-    <EndText tabIndex="-1" id={endTextId}>
-      {detokenise(endTextVisuallyHidden, terms)}
-    </EndText>
-  </Wrapper>
-);
+}) => {
+  return (
+    <Wrapper>
+      <SkipLink href={`#${endTextId}`}>{detokenise(text, terms)}</SkipLink>
+      {children}
+      <EndText tabIndex="-1" id={endTextId}>
+        {detokenise(endTextVisuallyHidden, terms)}
+      </EndText>
+    </Wrapper>
+  );
+};
 
 export default SkipLinkWrapper;

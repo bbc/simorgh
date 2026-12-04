@@ -1,19 +1,15 @@
-import {
-  type Dispatch,
-  type MouseEvent,
-  type SetStateAction,
-  use,
-  useEffect,
-} from 'react';
+import { Dispatch, MouseEvent, SetStateAction, use, useEffect } from 'react';
+
+import clsx from 'clsx';
 
 import { TriangleDown } from '#app/components/icons';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import type { ComponentExperimentProps } from '#app/models/types/global';
-import styles from './index.styles';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { ComponentExperimentProps } from '#app/models/types/global';
+import styles from './index.module.scss';
 
 export type ContinueReadingButtonProps = {
   showAllContent: boolean;
@@ -78,10 +74,9 @@ const ContinueReadingButton = ({
   return (
     <button
       id="continue-reading-button"
-      css={styles.continueReadingButton}
+      className={clsx(styles.continueReadingButton, className)}
       type="button"
       onClick={handleEvent}
-      className={className}
       data-testid="continue-reading-button"
       {...viewRef}
     >

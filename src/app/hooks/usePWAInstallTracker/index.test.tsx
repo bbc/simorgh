@@ -1,12 +1,21 @@
+import { PropsWithChildren } from 'react';
+
 import { renderHook } from '@testing-library/react';
 
-import * as useCustomEventTrackerModule from '../useCustomEventTracker';
+import { ToggleContextProvider } from '#contexts/ToggleContext';
+import useCustomEventTracker from '../useCustomEventTracker';
 import usePWAInstallTracker from '.';
 
+jest.mock('../useCustomEventTracker', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
 const mockTrackEvent = jest.fn();
-const mockUseCustomEventTracker = jest.spyOn(
-  useCustomEventTrackerModule,
-  'default',
+const mockUseCustomEventTracker = jest.mocked(useCustomEventTracker);
+
+const wrapper = ({ children }: PropsWithChildren) => (
+  <ToggleContextProvider>{children}</ToggleContextProvider>
 );
 
 describe('usePWAInstallTracker', () => {
@@ -24,7 +33,7 @@ describe('usePWAInstallTracker', () => {
   });
 
   it('should initialize useCustomEventTracker with correct eventName', () => {
-    renderHook(() => usePWAInstallTracker());
+    renderHook(() => usePWAInstallTracker(), { wrapper });
 
     expect(mockUseCustomEventTracker).toHaveBeenCalledWith({
       eventName: 'pwa-installed',
@@ -32,7 +41,7 @@ describe('usePWAInstallTracker', () => {
   });
 
   it('should add appinstalled event listener on mount', () => {
-    renderHook(() => usePWAInstallTracker());
+    renderHook(() => usePWAInstallTracker(), { wrapper });
 
     expect(addEventListenerSpy).toHaveBeenCalledWith(
       'appinstalled',
@@ -41,7 +50,7 @@ describe('usePWAInstallTracker', () => {
   });
 
   it('should call trackEvent when appinstalled event is fired', () => {
-    renderHook(() => usePWAInstallTracker());
+    renderHook(() => usePWAInstallTracker(), { wrapper });
 
     expect(addEventListenerSpy.mock.calls[0][0]).toBe('appinstalled');
 
@@ -54,7 +63,7 @@ describe('usePWAInstallTracker', () => {
   });
 
   it('should only track the event once even if appinstalled event is fired multiple times', () => {
-    renderHook(() => usePWAInstallTracker());
+    renderHook(() => usePWAInstallTracker(), { wrapper });
 
     const addedHandler = addEventListenerSpy.mock.calls[0][1];
 

@@ -1,24 +1,52 @@
-// biome-ignore-all format: formatting was messing up this file
-// biome-ignore-all lint/suspicious/noTsIgnore: ts errors
-// @ts-nocheck
+/* eslint-disable no-console */
 
-import { createContext, ReactNode } from 'react';
+import { createContext, PropsWithChildren, ReactNode } from 'react';
 
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
 
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import {
   act,
+  render,
   renderHook,
+  waitFor,
 } from '#app/components/react-testing-library-with-providers';
 import { Toggles } from '#app/models/types/global';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { EventTrackingContextProvider } from '#contexts/EventTrackingContext';
 import { RequestContextProvider } from '#contexts/RequestContext';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
-import * as serviceContextModule from '../../contexts/ServiceContext';
+import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import useViewTracker from '.';
 import fixtureData from './fixtureData.json';
+
+let mockServiceContextValue = {
+  atiAnalyticsProducerId: '70',
+  atiAnalyticsProducerName: 'PIDGIN',
+  service: 'pidgin',
+  resonanceEnabled: false,
+};
+
+jest.mock('../../contexts/ServiceContext', () => {
+  const serviceContext = createContext({
+    atiAnalyticsProducerId: '70',
+    atiAnalyticsProducerName: 'PIDGIN',
+    service: 'pidgin',
+    resonanceEnabled: false,
+  });
+
+  return {
+    __esModule: true,
+    ServiceContext: serviceContext,
+    ServiceContextProvider: ({ children }: PropsWithChildren) => (
+      <serviceContext.Provider value={mockServiceContextValue}>
+        {children}
+      </serviceContext.Provider>
+    ),
+  };
+});
 
 process.env.SIMORGH_ATI_BASE_URL = 'https://logws1363.ati-host.net?';
 
@@ -46,13 +74,14 @@ const IntersectionObserver = jest.fn(cb => {
 
 const getObserverInstance = (element: HTMLElement) => {
   try {
-    // @ts-ignore - Required for testing purposes. Using @ts-expect-error causes github actions to fail.
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error - Required for testing purposes. Using @ts-expect-error causes github actions to fail.
     const [instance] = Array.from(observers).find(([, item]) =>
       item.elements.has(element),
     );
 
     return instance;
-  } catch (_e) {
+  } catch {
     throw new Error('Failed to find IntersectionObserver for element.');
   }
 };
@@ -75,6 +104,15 @@ jest.mock('#app/lib/utilities/getUUID', () =>
   jest.fn().mockImplementation(() => '12345678-abcd-1fed-0123-a1b2c3d4e5f6'),
 );
 
+jest.mock(
+  '../../components/ATIAnalytics/resonance/dispatchResonanceEvent',
+  () => jest.fn(),
+);
+jest.mock(
+  '../../components/ATIAnalytics/resonance/buildResonanceEventConfig',
+  () => jest.fn(config => ({ mockedResonanceConfig: config })),
+);
+
 const {
   metadata: { atiAnalytics },
 } = fixtureData;
@@ -87,16 +125,12 @@ beforeEach(() => {
   // @ts-expect-error mocking required for tests
   global.IntersectionObserver = IntersectionObserver;
 
-  jest.replaceProperty(
-    serviceContextModule,
-    'ServiceContext',
-    // @ts-expect-error override service context for tests
-    createContext({
-      atiAnalyticsProducerId: '70',
-      atiAnalyticsProducerName: 'PIDGIN',
-      service: 'pidgin',
-    }),
-  );
+  mockServiceContextValue = {
+    atiAnalyticsProducerId: '70',
+    atiAnalyticsProducerName: 'PIDGIN',
+    service: 'pidgin',
+    resonanceEnabled: false,
+  };
 });
 
 afterEach(() => {
@@ -148,13 +182,13 @@ const wrapper = ({
       service="pidgin"
       pathname="/pidgin/tori-51745682"
     >
-      <serviceContextModule.ServiceContextProvider service="pidgin">
+      <ServiceContextProvider service="pidgin">
         <ToggleContextProvider toggles={toggles}>
           <EventTrackingContextProvider atiData={atiData}>
             {children}
           </EventTrackingContextProvider>
         </ToggleContextProvider>
-      </serviceContextModule.ServiceContextProvider>
+      </ServiceContextProvider>
     </RequestContextProvider>
   </OptimizelyProvider>
 );
@@ -265,6 +299,50 @@ describe('useViewTracker', () => {
         const { observe } = getObserverInstance(element);
 
         expect(observe).toHaveBeenCalledWith(element);
+      });
+
+      it('should keep the observer connected on mount and reconnect it when the tracking key changes', async () => {
+        const TrackedElement = ({
+          viewTrackerKey,
+        }: {
+          viewTrackerKey: string;
+        }) => {
+          const { ref } = useViewTracker({ ...trackingData, viewTrackerKey });
+
+          return <div data-testid="tracked-element" ref={ref} />;
+        };
+
+        const renderTrackedElement = (viewTrackerKey: string) => (
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            {wrapper({
+              children: <TrackedElement viewTrackerKey={viewTrackerKey} />,
+            })}
+          </OptimizelyProvider>
+        );
+        const { getByTestId, rerender } = render(renderTrackedElement('first'));
+        const element = getByTestId('tracked-element');
+        await waitFor(() =>
+          expect(() => getObserverInstance(element)).not.toThrow(),
+        );
+        const firstObserver = getObserverInstance(element);
+
+        expect(firstObserver.disconnect).not.toHaveBeenCalled();
+
+        await act(async () => {
+          rerender(renderTrackedElement('second'));
+          await Promise.resolve();
+          await Promise.resolve();
+        });
+
+        await waitFor(() =>
+          expect(() => getObserverInstance(element)).not.toThrow(),
+        );
+        const nextObserver = getObserverInstance(element);
+
+        expect(firstObserver.disconnect).toHaveBeenCalled();
+        expect(nextObserver).not.toBe(firstObserver);
+        expect(nextObserver.observe).toHaveBeenCalledWith(element);
+        expect(nextObserver.disconnect).not.toHaveBeenCalled();
       });
 
       it('should not send event to ATI when element is not in view', async () => {
@@ -388,62 +466,62 @@ describe('useViewTracker', () => {
           threshold: 0.8,
           expected: 0.8,
         },
-      ])(
-        'should send event to ATI and return correct tracking url when element is $expected or more in view for more than 1 second - $title',
-        async ({ threshold, expected }) => {
-          const { result } = renderHook(
-            () =>
-              useViewTracker({
-                ...trackingData,
-                viewThreshold: threshold,
-              }),
-            {
-              wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
-            },
-          );
-          const element = document.createElement('div');
+      ])('should send event to ATI and return correct tracking url when element is $expected or more in view for more than 1 second - $title', async ({
+        threshold,
+        expected,
+      }) => {
+        const { result } = renderHook(
+          () =>
+            useViewTracker({
+              ...trackingData,
+              viewThreshold: threshold,
+            }),
+          {
+            wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+          },
+        );
+        const element = document.createElement('div');
 
-          await result.current.ref(element);
+        await result.current.ref(element);
 
-          const observerInstance = getObserverInstance(element);
+        const observerInstance = getObserverInstance(element);
 
-          act(() => {
-            triggerIntersection({
-              changes: [{ isIntersecting: true }],
-              observer: observerInstance,
-            });
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true }],
+            observer: observerInstance,
           });
+        });
 
-          await act(() => {
-            jest.advanceTimersByTime(1100);
-          });
+        await act(() => {
+          jest.advanceTimersByTime(1100);
+        });
 
-          const [[, options]] = (global.IntersectionObserver as jest.Mock).mock
-            .calls;
+        const [[, options]] = (global.IntersectionObserver as jest.Mock).mock
+          .calls;
 
-          expect(global.IntersectionObserver).toHaveBeenCalledTimes(1);
-          expect(options).toEqual({ threshold: [expected] });
-          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-          expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
-            'viewability',
-            '',
-            {
-              event: { action: 'view', category: 'viewability' },
-              group: {
-                name: 'article-sty',
-                type: 'most-read',
-              },
-              item: {
-                link: 'http://www.bbc.com/pidgin/tori-51745682',
-                name: 'most-read',
-              },
+        expect(global.IntersectionObserver).toHaveBeenCalledTimes(1);
+        expect(options).toEqual({ threshold: [expected] });
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
+          'viewability',
+          '',
+          {
+            event: { action: 'view', category: 'viewability' },
+            group: {
+              name: 'article-sty',
+              type: 'most-read',
             },
-            undefined,
-            undefined,
-            false,
-          );
-        },
-      );
+            item: {
+              link: 'http://www.bbc.com/pidgin/tori-51745682',
+              name: 'most-read',
+            },
+          },
+          undefined,
+          undefined,
+          false,
+        );
+      });
 
       it('should only send one view event when mutiple elements are viewed', async () => {
         const { result } = renderHook(() => useViewTracker(trackingData), {
@@ -789,57 +867,120 @@ describe('useViewTracker', () => {
               type: 'portrait-video',
             },
           },
-        ])(
-          '$title',
-          async ({
-            eventTrackingData,
-            expectedItemEvent,
-            expectedGroupEvent,
-          }) => {
-            const { result } = renderHook(
-              () => useViewTracker(eventTrackingData),
-              {
-                wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
-              },
-            );
-            const element = document.createElement('div');
+        ])('$title', async ({
+          eventTrackingData,
+          expectedItemEvent,
+          expectedGroupEvent,
+        }) => {
+          const { result } = renderHook(
+            () => useViewTracker(eventTrackingData),
+            {
+              wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+            },
+          );
+          const element = document.createElement('div');
 
-            await result.current.ref(element);
+          await result.current.ref(element);
 
-            const observerInstance = getObserverInstance(element);
+          const observerInstance = getObserverInstance(element);
 
-            act(() => {
-              triggerIntersection({
-                changes: [{ isIntersecting: true }],
-                observer: observerInstance,
-              });
+          act(() => {
+            triggerIntersection({
+              changes: [{ isIntersecting: true }],
+              observer: observerInstance,
             });
+          });
 
-            await act(() => {
-              jest.advanceTimersByTime(1100);
-            });
+          await act(() => {
+            jest.advanceTimersByTime(1100);
+          });
 
-            const [[, options]] = (global.IntersectionObserver as jest.Mock)
-              .mock.calls;
+          const [[, options]] = (global.IntersectionObserver as jest.Mock).mock
+            .calls;
 
-            expect(global.IntersectionObserver).toHaveBeenCalledTimes(1);
-            expect(options).toEqual({ threshold: [0.5] });
-            expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-            expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
-              'viewability',
-              '',
-              {
-                event: { action: 'view', category: 'viewability' },
-                group: expectedGroupEvent,
-                item: expectedItemEvent,
-              },
-              undefined,
-              undefined,
-              false,
-            );
-          },
-        );
+          expect(global.IntersectionObserver).toHaveBeenCalledTimes(1);
+          expect(options).toEqual({ threshold: [0.5] });
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+          expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
+            'viewability',
+            '',
+            {
+              event: { action: 'view', category: 'viewability' },
+              group: expectedGroupEvent,
+              item: expectedItemEvent,
+            },
+            undefined,
+            undefined,
+            false,
+          );
+        });
       });
+    });
+  });
+
+  describe('Resonance dual-run', () => {
+    const trackingData = {
+      componentName: 'most-read',
+      format: 'CHD=promo::2',
+      url: 'http://www.bbc.com/pidgin/tori-51745682',
+    };
+
+    it('should dispatch a resonance event when resonanceEnabled is true', async () => {
+      mockServiceContextValue = {
+        atiAnalyticsProducerId: '70',
+        atiAnalyticsProducerName: 'PIDGIN',
+        service: 'pidgin',
+        resonanceEnabled: true,
+      };
+
+      const { result } = renderHook(() => useViewTracker(trackingData), {
+        wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+      });
+      const element = document.createElement('div');
+
+      await result.current.ref(element);
+
+      const observerInstance = getObserverInstance(element);
+
+      act(() => {
+        triggerIntersection({
+          changes: [{ isIntersecting: true }],
+          observer: observerInstance,
+        });
+      });
+
+      await act(() => {
+        jest.advanceTimersByTime(1100);
+      });
+
+      expect(buildResonanceEventConfig).toHaveBeenCalledTimes(1);
+      expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
+      const { result } = renderHook(() => useViewTracker(trackingData), {
+        wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+      });
+      const element = document.createElement('div');
+
+      await result.current.ref(element);
+
+      const observerInstance = getObserverInstance(element);
+
+      act(() => {
+        triggerIntersection({
+          changes: [{ isIntersecting: true }],
+          observer: observerInstance,
+        });
+      });
+
+      await act(() => {
+        jest.advanceTimersByTime(1100);
+      });
+
+      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
+      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -2,7 +2,10 @@ import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import {
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -226,25 +229,39 @@ const atiAnalyticsTestSuites = [
     contentType: 'article',
     tests: [...atiAnalyticsTests],
   },
+  {
+    path: '/marathi/india-53414454',
+    runforEnv: ['live'],
+    service: 'marathi',
+    pageIdentifier: 'marathi.india.story.53414454.page',
+    siteId: 59,
+    applicationType: 'responsive',
+    contentType: 'article',
+    tests: [assertResonancePageView],
+  },
 ] as unknown as TestDataType[];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? canonicalSmokeTestSuites
   : canonicalNonSmokeTestSuites;
 
-const ampTestSuites = [...canonicalTestSuites].map(testSuite => ({
-  ...testSuite,
-  path: `${testSuite.path}.amp`,
-  tests: [...ampTests],
-}));
+const ampTestSuites = [...canonicalTestSuites].map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.amp`,
+    tests: [...ampTests],
+  };
+});
 
 const liteTestSuites = canonicalSmokeTestSuites
   .filter(({ service }) => service !== 'news' && service !== 'hausa')
-  .map(testSuite => ({
-    ...testSuite,
-    path: `${testSuite.path}.lite`,
-    tests: [liteArticleTests],
-  }));
+  .map(testSuite => {
+    return {
+      ...testSuite,
+      path: `${testSuite.path}.lite`,
+      tests: [liteArticleTests],
+    };
+  });
 
 runTestsForPage({
   pageType: STORY_PAGE,

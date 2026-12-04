@@ -1,7 +1,6 @@
-// biome-ignore-all lint/security/noGlobalEval: this is fine
-
+// biome-ignore-all lint/security/noGlobalEval: The tests execute the generated AMP script.
+import { WesternArabic } from '#lib/locales/numerals';
 import { data as pidginMostRead } from '../../../../../../data/pidgin/mostRead/index.json';
-import { WesternArabic } from '../../../../legacy/psammead/psammead-locales/src/numerals';
 import { transformData } from '.';
 
 describe('getRemoteDataScript', () => {

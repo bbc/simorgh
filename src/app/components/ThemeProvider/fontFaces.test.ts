@@ -1,4 +1,5 @@
-// biome-ignore-all lint/suspicious/useIterableCallbackReturn: this is fine
+/* eslint-disable consistent-return */
+/* eslint-disable array-callback-return */
 
 import * as emotionReact from '@emotion/react';
 
@@ -8,6 +9,11 @@ import { Services, ServicesVariantsProps } from '#app/models/types/global';
 import serviceConfigs from '#utilities/serviceConfigs';
 import { pwaThemes, themes } from './__mocks__/themes';
 import getFontFaces, * as fontFaces from './fontFaces';
+
+jest.mock('@emotion/react', () => ({
+  __esModule: true,
+  ...jest.requireActual('@emotion/react'),
+}));
 
 const themeSpy = jest.spyOn(emotionReact, 'useTheme');
 
@@ -55,6 +61,7 @@ const servicesWithNoFonts = Object.entries(themes)
     if (baseTheme.fontFaces.length === 0) {
       return service;
     }
+    return undefined;
   })
   .filter(Boolean) as Services[];
 

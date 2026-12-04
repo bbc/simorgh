@@ -1,14 +1,15 @@
 import { use } from 'react';
 
+import clsx from 'clsx';
 import moment from 'moment';
 
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useViewTracker from '#app/hooks/useViewTracker';
-import { formatDuration } from '#app/legacy/psammead/psammead-timestamp-container/src/utilities';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import type { Services } from '#app/models/types/global';
-import styles from './index.styles';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { formatDuration } from '#app/lib/utilities/timestamp';
+import { Services } from '#app/models/types/global';
+import styles from './index.module.scss';
 
 type ReadTimeProps = {
   readTimeValue: number;
@@ -92,12 +93,11 @@ const ReadTimeArticle = ({ readTimeValue, className }: ReadTimeProps) => {
 
   return (
     <div
-      className={className}
-      css={styles.readTimeContainer}
+      className={clsx(styles.readTimeContainer, className)}
       {...viewRef}
       data-testid="read-time"
     >
-      <Text css={styles.readTimeText} size="brevier">
+      <Text className={styles.readTimeText} size="brevier">
         {readTimeText}
       </Text>
     </div>

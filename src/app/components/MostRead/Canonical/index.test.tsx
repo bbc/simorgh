@@ -7,14 +7,24 @@ import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import { ToggleContextProvider } from '../../../contexts/ToggleContext';
 import * as clickTracking from '../../../hooks/useClickTrackerHandler';
 import * as viewTracking from '../../../hooks/useViewTracker';
-import type { Services } from '../../../models/types/global';
+import { Services } from '../../../models/types/global';
 import { render } from '../../react-testing-library-with-providers';
-import type { MostReadData } from '../types';
+import { MostReadData } from '../types';
 import {
   setFreshPromoTimestamp,
   setStalePromoTimestamp,
 } from '../utilities/testHelpers';
 import CanonicalMostRead from '.';
+
+jest.mock('../../../hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../../hooks/useViewTracker'),
+}));
+
+jest.mock('../../../hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../../hooks/useClickTrackerHandler'),
+}));
 
 interface MostReadCanonicalProps {
   service: Services;

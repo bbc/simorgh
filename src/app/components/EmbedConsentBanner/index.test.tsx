@@ -6,6 +6,11 @@ import {
 } from '../react-testing-library-with-providers';
 import { EmbedConsentBannerAmp, EmbedConsentBannerCanonical } from '.';
 
+jest.mock('../../hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useClickTrackerHandler'),
+}));
+
 describe('Embed Consent Banner', () => {
   it('should render correct elements for the banner', () => {
     render(<EmbedConsentBannerCanonical provider="youtube" />, {

@@ -1,6 +1,6 @@
 import { use } from 'react';
 
-import useCombinedClickTrackerHandler from '#containers/StoryPromo/useCombinedClickTrackerHandler';
+import useCombinedClickTrackerHandler from '#hooks/useCombinedClickTrackerHandler';
 import makeRelativeUrlPath from '../../../../lib/utilities/makeRelativeUrlPath';
 import PromoContext from '../PromoContext';
 import StyledLink from './index.styles';

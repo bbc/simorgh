@@ -1,6 +1,6 @@
 import { use } from 'react';
 
-import { mediaIcons } from '#psammead/psammead-assets/src/svgs';
+import { mediaIcons } from '#app/components/icons/shared';
 import PromoContext from '../PromoContext';
 import { MediaIndicatorAlignment, MediaIndicatorWrapper } from './index.styles';
 

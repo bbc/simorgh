@@ -1,29 +1,26 @@
-import styled from '@emotion/styled';
+import clsx from 'clsx';
 
-import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
+import styles from './DateTimeDuration.module.scss';
 import { withEpisodeContext } from './helpers';
 
-const borderStyling = dir => props =>
-  `
-${
-  dir === 'ltr'
-    ? `  
-    padding-left: ${GEL_SPACING};
-    margin-left: ${GEL_SPACING};
-    border-left: 0.0625rem solid ${props.theme.palette.PEBBLE};`
-    : `
-    padding-right: ${GEL_SPACING};
-    margin-right: ${GEL_SPACING};
-    border-right: 0.0625rem solid ${props.theme.palette.PEBBLE};`
-}
-`;
-
-const DateTimeDuration = styled.span`
-  ${({ theme: { fontSizes } }) => fontSizes.brevier};
-  ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
-  color: ${({ theme }) =>
-    theme.isDarkUi ? theme.palette.PEBBLE : theme.palette.METAL};
-  ${({ hasBorder, dir }) => hasBorder && borderStyling(dir)}
-`;
+const DateTimeDuration = ({
+  as: Component = 'span',
+  hasBorder = false,
+  dir,
+  className,
+  ref,
+  ...props
+}) => (
+  <Component
+    {...props}
+    dir={dir}
+    ref={ref}
+    className={clsx(
+      styles.dateTimeDuration,
+      hasBorder && styles.hasBorder,
+      className,
+    )}
+  />
+);
 
 export default withEpisodeContext(DateTimeDuration);

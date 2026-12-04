@@ -1,4 +1,3 @@
-// biome-ignore-all lint/security/noGlobalEval: this is fine
 import sendStaticBeacon, { addSendStaticBeaconToWindow } from '.';
 
 let XMLHttpRequestSpy: jest.SpyInstance<XMLHttpRequest | undefined, []>;
@@ -12,7 +11,7 @@ describe('sendStaticBeacon', () => {
 
   beforeEach(() => {
     XMLHttpRequestSpy = jest.spyOn(window, 'XMLHttpRequest');
-    eval(addSendStaticBeaconToWindow());
+    addSendStaticBeaconToWindow();
   });
 
   afterEach(() => {
@@ -31,7 +30,7 @@ describe('sendStaticBeacon', () => {
       () => XMLHttpRequestMock as XMLHttpRequest,
     );
 
-    eval(sendStaticBeacon('https://foobar.com'));
+    sendStaticBeacon('https://foobar.com');
 
     expect(XMLHttpRequestMock.open).toHaveBeenCalledWith(
       'GET',

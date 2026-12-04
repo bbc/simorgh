@@ -3,11 +3,13 @@ import {
   screen,
 } from '#app/components/react-testing-library-with-providers';
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
-import {
-  type Summary,
-  VISUAL_PROMINENCE,
-} from '#app/models/types/curationData';
+import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
 import CurationGrid from '.';
+
+jest.mock('#app/hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useClickTrackerHandler'),
+}));
 
 const eventTrackingData = { componentName: 'simple-curation-grid' };
 

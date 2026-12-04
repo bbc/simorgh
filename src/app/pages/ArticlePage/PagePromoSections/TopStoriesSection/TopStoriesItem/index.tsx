@@ -1,9 +1,10 @@
-import { type ForwardedRef, forwardRef } from 'react';
+import { ForwardedRef, forwardRef } from 'react';
 
-import type { EventTrackingBlock } from '#app/models/types/eventTracking';
+import { EventTrackingBlock } from '#app/models/types/eventTracking';
 import Promo from '#components/OptimoPromos';
 import { getIsLive } from '#lib/utilities/getStoryPromoInfo';
-import type { TopStoryItem } from '../types';
+import { TopStoryItem } from '../types';
+import timestampStyles from './index.module.scss';
 import styles from './index.styles';
 
 const getArticleTopStoryItem = (item: TopStoryItem) => {
@@ -131,7 +132,7 @@ const TopStoriesItem = forwardRef(
               </Promo.Link>
             </Promo.Title>
             {timestamp && (
-              <Promo.Timestamp css={styles.timestamp}>
+              <Promo.Timestamp className={timestampStyles.timestamp}>
                 {timestamp}
               </Promo.Timestamp>
             )}

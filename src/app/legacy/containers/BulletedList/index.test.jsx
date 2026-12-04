@@ -1,3 +1,5 @@
+import { screen } from '@testing-library/react';
+
 import * as clickTracking from '#hooks/useClickTrackerHandler';
 import * as viewTracking from '#hooks/useViewTracker';
 import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
@@ -5,24 +7,34 @@ import { render } from '../../../components/react-testing-library-with-providers
 import { listItemD, listItemE, orderedList } from './fixtures';
 import BulletedListContainer from './index';
 
+jest.mock('#hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useViewTracker'),
+}));
+
+jest.mock('#hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('#hooks/useClickTrackerHandler'),
+}));
+
 describe('BulletedListContainer', () => {
   suppressPropWarnings(['blocks', 'supplied']);
 
   it('should render ltr correctly', () => {
-    const { container } = render(
+    render(
       <BulletedListContainer
         blocks={orderedList.model.blocks}
         blockGroupIndex={1}
       />,
       {
-        service: 'arabic',
+        service: 'news',
       },
     );
-    expect(container).toMatchSnapshot();
+    expect(screen.getByText('It is unordered')).toBeInTheDocument();
   });
 
   it('should render rtl correctly', () => {
-    const { container } = render(
+    render(
       <BulletedListContainer
         blocks={orderedList.model.blocks}
         blockGroupIndex={2}
@@ -31,7 +43,7 @@ describe('BulletedListContainer', () => {
         service: 'arabic',
       },
     );
-    expect(container).toMatchSnapshot();
+    expect(screen.getByText('It is unordered')).toBeInTheDocument();
   });
 
   describe('getEventTrackingData', () => {

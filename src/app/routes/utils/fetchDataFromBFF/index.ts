@@ -5,8 +5,8 @@ import getErrorStatusCode from '#app/routes/utils/fetchPageData/utils/getErrorSt
 import getEnvironment from '#app/routes/utils/getEnvironment';
 import { BFF_FETCH_ERROR } from '#lib/logger.const';
 import nodeLogger from '#lib/logger.node';
-import type { FetchError, GetAgent } from '#models/types/fetch';
-import type { PageTypes, Services, Variants } from '#models/types/global';
+import { FetchError, GetAgent } from '#models/types/fetch';
+import { PageTypes, Services, Variants } from '#models/types/global';
 
 const logger = nodeLogger(__filename);
 
@@ -19,6 +19,7 @@ interface FetchDataFromBffParams {
   disableRadioSchedule?: boolean;
   page?: string;
   getAgent?: GetAgent;
+  country?: string | null;
 }
 
 export default async ({
@@ -30,6 +31,7 @@ export default async ({
   disableRadioSchedule,
   page,
   getAgent,
+  country,
 }: FetchDataFromBffParams) => {
   const environment = getEnvironment(pathname);
 
@@ -44,6 +46,7 @@ export default async ({
     isAmp,
     disableRadioSchedule,
     page,
+    country,
   });
 
   const useCerts = certsRequired(pathname);

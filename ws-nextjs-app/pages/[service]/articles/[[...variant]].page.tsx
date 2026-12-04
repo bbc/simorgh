@@ -1,9 +1,8 @@
-import { GetServerSideProps } from 'next';
 import dynamic from 'next/dynamic';
 
-import withOptimizelyProvider from '#app/legacy/containers/PageHandlers/withOptimizelyProvider';
 import { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import handleArticleRoute from './handleArticleRoute';
 import { ArticlePageProps } from './types';
 
@@ -16,10 +15,7 @@ type PageProps = {
   pageType?: PageTypes;
 } & ArticlePageProps;
 
-const PageTypeToRender = withOptimizelyProvider(function PageTypeToRender({
-  pageType,
-  ...rest
-}: PageProps) {
+const PageTypeToRender = ({ pageType, ...rest }: PageProps) => {
   switch (pageType) {
     case ARTICLE_PAGE:
       return <ArticlePage {...rest} />;
@@ -28,9 +24,8 @@ const PageTypeToRender = withOptimizelyProvider(function PageTypeToRender({
     default:
       return null;
   }
-});
+};
 
 export default PageTypeToRender;
 
-export const getServerSideProps: GetServerSideProps = async context =>
-  handleArticleRoute(context);
+export const getServerSideProps = withRequestProps(handleArticleRoute);

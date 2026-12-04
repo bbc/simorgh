@@ -21,7 +21,14 @@ const generateCSPHash = ({
       .replace(/=/g, '')
       .replace(/\+/g, '-')
       .replace(/\//g, '_')}`;
-  } catch (_err) {
+  } catch {
+    // biome-ignore lint/suspicious/noConsole: Preserve the existing hash generation diagnostic.
+    console.warn(
+      `Failed to create hash with params script = ${script}, 
+      sha = ${sha}, 
+      encoding = ${encoding}, 
+      base = ${base}`,
+    );
     return undefined;
   }
 };

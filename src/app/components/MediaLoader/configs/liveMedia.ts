@@ -4,7 +4,7 @@ import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import onClient from '#app/lib/utilities/onClient';
 import { LIVE_TV_PAGE } from '#app/routes/utils/pageTypes';
 import filterForBlockType from '#lib/utilities/blockHandlers';
-import type { ConfigBuilderProps, ConfigBuilderReturnProps } from '../types';
+import { ConfigBuilderProps, ConfigBuilderReturnProps } from '../types';
 
 export default ({
   blocks,
@@ -77,7 +77,7 @@ export default ({
       plugins: {
         toLoad: [
           {
-            html: 'https://static.files.bbci.co.uk/dazzler-edge-plugin/v1_0_1/DazzlerEdgePlugin.min.js',
+            html: 'https://static.files.bbci.co.uk/dazzler-edge-plugin/v1_0_2/DazzlerEdgePlugin.min.js',
             playerOnly: true,
             // @ts-expect-error - this is a custom property used to pass data to the plugin when it initializes
             data: {

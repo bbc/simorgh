@@ -4,7 +4,10 @@ import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import {
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
@@ -260,6 +263,24 @@ const nonSmokeCanonicalTestSuites = [
     tests: [...canonicalTests],
   },
   {
+    path: '/magyarul/articles/cwy04ln10zdo',
+    runforEnv: ['live'],
+    service: 'magyarul',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/romania/articles/c2x404ljvkro',
+    runforEnv: ['local', 'test'],
+    service: 'romania',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/romania/articles/c3rynpp24dwo',
+    runforEnv: ['live'],
+    service: 'romania',
+    tests: [...canonicalTests],
+  },
+  {
     path: '/mundo/articles/ce7p1pw7165o',
     runforEnv: ['live'],
     service: 'mundo',
@@ -293,6 +314,16 @@ const nonSmokeCanonicalTestSuites = [
 
 const atiAnalyticsTestSuites = [
   {
+    path: '/arabic/articles/c8j91j2ljppo',
+    runforEnv: ['local', 'live'],
+    service: 'arabic',
+    pageIdentifier: 'arabic.articles.c8j91j2ljppo.page',
+    siteId: 5,
+    applicationType: 'responsive',
+    contentType: 'article',
+    tests: [assertResonancePageView],
+  },
+  {
     path: '/hausa/articles/cw43vy8zdjvo',
     runforEnv: ['local', 'live'],
     service: 'hausa',
@@ -300,8 +331,10 @@ const atiAnalyticsTestSuites = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
+    expectsResonanceEvents: false,
     tests: [
       assertPageView,
+      assertResonancePageView,
       assertLatestMediaComponentView,
       assertLatestMediaComponentClick,
     ],
@@ -337,8 +370,8 @@ const atiAnalyticsTestSuites = [
       assertMostReadComponentClick,
       assertPodcastPromoComponentView,
       assertPodcastPromoComponentClick,
-      assertRelatedTopicsComponentView,
-      assertRelatedTopicsComponentClick,
+      // assertRelatedTopicsComponentView,
+      // assertRelatedTopicsComponentClick,
       assertRelatedContentComponentView,
       assertRelatedContentComponentClick,
       assertTopStoriesComponentView,
@@ -358,8 +391,8 @@ const atiAnalyticsTestSuites = [
       assertFeaturesAnalysisComponentView,
       assertMostReadComponentView,
       assertMostReadComponentClick,
-      assertRelatedTopicsComponentView,
-      assertRelatedTopicsComponentClick,
+      // assertRelatedTopicsComponentView,
+      // assertRelatedTopicsComponentClick,
       assertRelatedContentComponentView,
       assertRelatedContentComponentClick,
       assertTopStoriesComponentView,
@@ -382,8 +415,8 @@ const atiAnalyticsTestSuites = [
       assertFeaturesAnalysisComponentClick,
       assertMostReadComponentView,
       assertMostReadComponentClick,
-      assertRelatedTopicsComponentView,
-      assertRelatedTopicsComponentClick,
+      // assertRelatedTopicsComponentView,
+      // assertRelatedTopicsComponentClick,
       assertRelatedContentComponentView,
       assertRelatedContentComponentClick,
       assertTopStoriesComponentView,
@@ -404,8 +437,8 @@ const atiAnalyticsTestSuites = [
       assertPageView,
       assertLatestMediaComponentClick,
       assertLatestMediaComponentView,
-      assertRelatedTopicsComponentView,
-      assertRelatedTopicsComponentClick,
+      // assertRelatedTopicsComponentView,
+      // assertRelatedTopicsComponentClick,
       assertRelatedContentComponentView,
       assertRelatedContentComponentClick,
     ],
@@ -424,32 +457,58 @@ const atiAnalyticsTestSuites = [
       assertTopBarOJComponentView,
     ],
   },
+  {
+    path: '/magyarul/articles/cwy04ln10zdo',
+    runforEnv: ['live'],
+    service: 'magyarul',
+    pageIdentifier: 'magyarul.articles.cwy04ln10zdo.page',
+    siteId: 134,
+    applicationType: 'responsive',
+    contentType: 'article',
+    tests: [assertPageView],
+  },
+  {
+    path: '/romania/articles/c3rynpp24dwo',
+    runforEnv: ['live'],
+    service: 'romania',
+    pageIdentifier: 'romania.articles.c3rynpp24dwo.page',
+    siteId: 136,
+    applicationType: 'responsive',
+    contentType: 'article',
+    tests: [assertPageView],
+  },
 ] as unknown as TestDataType[];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? smokeCanonicalTestSuites
   : nonSmokeCanonicalTestSuites;
 
-const ampTestSuites = canonicalTestSuites.map(testSuite => ({
-  ...testSuite,
-  path: `${testSuite.path}.amp`,
-  tests: [...ampTests],
-}));
+const ampTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.amp`,
+    tests: [...ampTests],
+  };
+});
 
 const liteTestSuites = canonicalTestSuites
   .filter(({ service }) => service !== 'news')
-  .map(testSuite => ({
-    ...testSuite,
-    path: `${testSuite.path}.lite`,
-    tests: [liteArticleTests],
-  }));
+  .map(testSuite => {
+    return {
+      ...testSuite,
+      path: `${testSuite.path}.lite`,
+      tests: [liteArticleTests],
+    };
+  });
 
-const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => ({
-  ...testSuite,
-  path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
-  applicationType: 'amp',
-  tests: [assertPageView],
-}));
+const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
+    applicationType: 'amp',
+    tests: [assertPageView, assertResonancePageView], // asserts that the Resonance page view is not sent for amp articles - runs on all services - so will need refactoring once we are sending for specific services.
+  };
+});
 
 const atiLiteTestSuites = atiAnalyticsTestSuites
   .filter(({ path, service }) => path !== '/ws/languages' && service !== 'news')

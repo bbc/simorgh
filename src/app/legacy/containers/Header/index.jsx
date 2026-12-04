@@ -3,7 +3,7 @@ import { use, useRef, useState } from 'react';
 import AccountHeader from '#app/components/Account/AccountHeader';
 import ScriptLink from '#app/components/Header/ScriptLink';
 import LiteSiteSummary from '#app/components/LiteSiteSummary';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import {
   ARTICLE_PAGE,
   ERROR_PAGE,
@@ -20,16 +20,9 @@ import { ServiceContext } from '../../../contexts/ServiceContext';
 import BrandContainer from '../Brand';
 import ConsentBanner from '../ConsentBanner';
 import styles from './index.styles';
-import NewLogoBanner from './NewLogoBanner';
+import NewLogoBanner, { isGlobalLanguageHomepage } from './NewLogoBanner';
 
-const Header = ({
-  brandRef,
-  skipLink,
-  scriptLink,
-  linkId,
-  children,
-  className,
-}) => {
+const Header = ({ brandRef, skipLink, scriptLink, linkId, className }) => {
   const [showConsentBanner, setShowConsentBanner] = useState(true);
 
   const handleBannerBlur = event => {
@@ -48,7 +41,7 @@ const Header = ({
 
   // linkId={linkId || 'topPage'} is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: we want this
+    // biome-ignore lint/a11y/noStaticElementInteractions: The wrapper observes focus leaving the consent banner.
     <div onBlur={handleBannerBlur}>
       {showConsentBanner && <ConsentBanner onDismissFocusRef={brandRef} />}
       <BrandContainer
@@ -57,15 +50,17 @@ const Header = ({
         brandRef={brandRef}
         linkId={linkId || 'topPage'}
         className={className}
-      >
-        {children}
-      </BrandContainer>
+      />
     </div>
   );
 };
 
-const HeaderContainer = ({ navItems, propsForTopBarOJComponent }) => {
-  const { isAmp, isApp, pageType, isLite } = use(RequestContext);
+const HeaderContainer = ({
+  navItems,
+  propsForTopBarOJComponent,
+  primaryMediaType,
+}) => {
+  const { isAmp, isApp, pageType, pathname, isLite } = use(RequestContext);
   const { service, translations, dir, scriptLink, lang, serviceLang } =
     use(ServiceContext);
   const { skipLinkText } = translations;
@@ -90,6 +85,10 @@ const HeaderContainer = ({ navItems, propsForTopBarOJComponent }) => {
 
   const shouldUseNewNav = SERVICES_WITH_NEW_NAV.includes(service);
 
+  const isLanguagesPage = isGlobalLanguageHomepage(pathname);
+
+  const shouldShowNewLogoBanner = shouldUseNewNav || isLanguagesPage;
+
   let shouldRenderScriptSwitch = false;
 
   if (scriptLink) {
@@ -112,32 +111,28 @@ const HeaderContainer = ({ navItems, propsForTopBarOJComponent }) => {
     ? NewNavigationContainer
     : LegacyNavigationContainer;
 
+  const brandBarAccountHeader = shouldShowNewLogoBanner ? null : (
+    <AccountHeader />
+  );
+
+  const headerbrandIdentifier = isAmp ? { linkId: 'brandLink' } : { brandRef };
+
   return (
     <header role="banner" lang={serviceLang}>
-      {shouldUseNewNav && <NewLogoBanner />}
-      {isAmp ? (
-        <Header
-          linkId="brandLink"
-          skipLink={skipLink}
-          scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
-          css={headerBrandCss}
-        >
-          <AccountHeader />
-        </Header>
-      ) : (
-        <Header
-          brandRef={brandRef}
-          skipLink={skipLink}
-          scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
-          css={headerBrandCss}
-        >
-          <AccountHeader />
-        </Header>
-      )}
+      {shouldShowNewLogoBanner && <NewLogoBanner />}
+      <Header
+        {...headerbrandIdentifier}
+        skipLink={skipLink}
+        scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
+        css={headerBrandCss}
+      >
+        {brandBarAccountHeader}
+      </Header>
       {isLite && <LiteSiteSummary />}
       <NavigationComponent
         navItems={navItems}
         propsForTopBarOJComponent={propsForTopBarOJComponent}
+        primaryMediaType={primaryMediaType}
       />
     </header>
   );

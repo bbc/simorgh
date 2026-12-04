@@ -6,13 +6,10 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import extractWorldServiceFromUrl from '#app/lib/utilities/extractWorldServiceFromUrl';
 import isMedia from '#app/lib/utilities/isMedia';
-import {
-  type Summary,
-  VISUAL_PROMINENCE,
-} from '#app/models/types/curationData';
+import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
 import CurationPromo from '../CurationPromo';
 import HighImpactPromo from '../HighImpactPromo';
-import type { CurationGridProps } from '../types';
+import { CurationGridProps } from '../types';
 import styles from './index.styles';
 
 const isHighImpact = ({ visualProminence }: Summary): boolean =>
@@ -22,7 +19,9 @@ const CurationGrid = ({
   summaries,
   isFirstCuration,
   headingLevel,
+  isVideoCollection = false,
   eventTrackingData,
+  showRelatedTopic,
 }: CurationGridProps) => {
   const { isLite } = use(RequestContext);
 
@@ -40,7 +39,12 @@ const CurationGrid = ({
   const buildPromoEventTrackingData = (promo: Summary, i: number) => {
     const componentName =
       eventTrackingData?.componentName || 'simple-curation-grid';
+
     const promoType = `${componentName}-promo`;
+    const trackingComponentName =
+      componentName === 'topic-discovery-curation-grid'
+        ? promoType
+        : componentName;
     return {
       itemTracker: {
         type: promoType,
@@ -53,6 +57,7 @@ const CurationGrid = ({
         }),
       },
       ...eventTrackingData,
+      componentName: trackingComponentName,
     };
   };
 
@@ -69,15 +74,22 @@ const CurationGrid = ({
       position: index,
     };
     if (!shouldUseHighImpact) {
-      return <CurationPromo {...commonProps} headingLevel={headingLevel} />;
+      return (
+        <CurationPromo
+          {...commonProps}
+          headingLevel={headingLevel}
+          isVideoCollection={isVideoCollection}
+          showRelatedTopic={showRelatedTopic}
+        />
+      );
     }
 
     return service ? (
       <ServiceContextProvider service={service}>
-        <HighImpactPromo {...commonProps} />
+        <HighImpactPromo {...commonProps} showRelatedTopic={showRelatedTopic} />
       </ServiceContextProvider>
     ) : (
-      <HighImpactPromo {...commonProps} />
+      <HighImpactPromo {...commonProps} showRelatedTopic={showRelatedTopic} />
     );
   };
 
@@ -85,18 +97,26 @@ const CurationGrid = ({
     <div data-testid="curation-grid-normal">
       {hasMultiplePromos ? (
         <ul
-          css={[styles.list, hasHighImpactPromo && styles.listStretchHeight]}
+          css={[
+            isVideoCollection ? styles.videoCollectionList : styles.list,
+            hasHighImpactPromo && styles.listStretchHeight,
+          ]}
           role="list"
           data-testid="topic-promos"
         >
           {summaries.map((promo, index) => (
-            <li css={styles.item} key={promo.id}>
+            <li
+              css={isVideoCollection ? styles.videoCollection : styles.item}
+              key={promo.id}
+            >
               {renderPromo(promo, index)}
             </li>
           ))}
         </ul>
       ) : (
-        <div css={styles.item}>{renderPromo(firstPromo, 0)}</div>
+        <div css={isVideoCollection ? styles.videoCollection : styles.item}>
+          {renderPromo(firstPromo, 0)}
+        </div>
       )}
     </div>
   );

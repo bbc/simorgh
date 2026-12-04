@@ -3,6 +3,16 @@ import * as viewTracking from '../../hooks/useViewTracker';
 import { fireEvent, render } from '../react-testing-library-with-providers';
 import ContinueReadingButton from './index';
 
+jest.mock('../../hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useViewTracker'),
+}));
+
+jest.mock('../../hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useClickTrackerHandler'),
+}));
+
 describe('ContinueReadingButton', () => {
   const mockSetShowAllContent = jest.fn();
 
@@ -19,6 +29,21 @@ describe('ContinueReadingButton', () => {
     );
 
     expect(getByTestId('continue-reading-button')).toBeInTheDocument();
+  });
+
+  it('composes a consumer className with its own class', () => {
+    const { getByTestId } = render(
+      <ContinueReadingButton
+        showAllContent={false}
+        setShowAllContent={mockSetShowAllContent}
+        className="consumerClass"
+      />,
+    );
+
+    const button = getByTestId('continue-reading-button');
+
+    expect(button).toHaveClass('continueReadingButton');
+    expect(button).toHaveClass('consumerClass');
   });
 
   it('does not render the button when showAllContent is true', () => {

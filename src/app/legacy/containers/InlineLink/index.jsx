@@ -2,8 +2,8 @@ import { use } from 'react';
 
 import pathOr from 'ramda/src/pathOr';
 
+import InlineLink from '#app/components/InlineLink';
 import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
-import InlineLink from '#psammead/psammead-inline-link/src';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Blocks from '../Blocks';
 import fragment from '../Fragment';
@@ -16,8 +16,7 @@ const InlineLinkContainer = ({ locator, isExternal, blocks, onClick }) => {
   const linkText = pathOr(null, [0, 'model', 'text'], blocks);
   return (
     <InlineLink
-      href={makeRelativeUrlPath(locator)}
-      className="focusIndicatorReducedWidth"
+      to={makeRelativeUrlPath(locator)}
       aria-label={isExternal ? `${linkText}${externalLinkText}` : null}
       onClick={event => {
         if (onClick) {

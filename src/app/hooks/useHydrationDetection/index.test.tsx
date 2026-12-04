@@ -1,4 +1,4 @@
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { renderToString } from 'react-dom/server';
 
 import {
   renderHook,
@@ -8,8 +8,15 @@ import useHydrationDetection from '.';
 
 describe('useHydrationDetection', () => {
   it('should return false on initial render (server-side)', () => {
-    const { result } = renderSSRHook(() => useHydrationDetection());
-    expect(result.current).toBe(false);
+    let isHydrated: boolean | undefined;
+    const Probe = () => {
+      isHydrated = useHydrationDetection();
+      return null;
+    };
+
+    renderToString(<Probe />);
+
+    expect(isHydrated).toBe(false);
   });
 
   it('should return true after hydration (client-side)', async () => {

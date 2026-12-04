@@ -1,7 +1,9 @@
-import { forwardRef } from 'react';
+import { forwardRef, use } from 'react';
 
 import styled from '@emotion/styled';
 
+import { RequestContext } from '#app/contexts/RequestContext';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import {
   GEL_GROUP_1_SCREEN_WIDTH_MIN,
   GEL_GROUP_2_SCREEN_WIDTH_MIN,
@@ -13,12 +15,14 @@ import {
   GEL_SPACING_HLF,
 } from '#psammead/gel-foundations/src/spacings';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
+import styles from './index.module.scss';
 
 const SVG_WRAPPER_MAX_WIDTH_ABOVE_1280PX = '63rem';
 const SIZE_OF_BRAND_LINK_WITH_VARIANT_BELOW_239PX = '2.625rem';
 
 const SvgWrapper = styled.div`
   flex: 1;
+  min-width: 0;
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -38,17 +42,20 @@ const Banner = styled.div`
   align-items: stretch;
 
   @media (min-width: ${GEL_GROUP_1_SCREEN_WIDTH_MIN}) {
-    min-height: ${60 / 16}rem;
+    min-height: ${props =>
+      props.isLanguagesPage ? `${44 / 16}rem` : `${60 / 16}rem`};
     padding: 0 ${GEL_SPACING};
   }
 
   @media (min-width: ${GEL_GROUP_2_SCREEN_WIDTH_MIN}) {
-    min-height: ${60 / 16}rem;
+    min-height: ${props =>
+      props.isLanguagesPage ? `${44 / 16}rem` : `${60 / 16}rem`};
     padding: 0 ${GEL_SPACING_DBL};
   }
 
   @media (min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) {
-    min-height: ${64 / 16}rem;
+    min-height: ${props =>
+      props.isLanguagesPage ? `${44 / 16}rem` : `${64 / 16}rem`};
   }
 `;
 
@@ -57,6 +64,8 @@ const StyledLink = styled.a`
   display: flex;
   align-items: center;
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   min-height: ${SIZE_OF_BRAND_LINK_WITH_VARIANT_BELOW_239PX};
 
   &:hover::before,
@@ -78,27 +87,6 @@ const StyledLink = styled.a`
   }
 `;
 
-// `currentColor` has been used to address high contrast mode in Firefox.
-const BrandSvg = styled.svg`
-  box-sizing: content-box;
-  color: ${props => props.theme.palette.BRAND_LOGO};
-  fill: currentColor;
-  height: ${20 / 16}rem;
-  max-width: 100%;
-
-  @media (min-width: ${GEL_GROUP_2_SCREEN_WIDTH_MIN}) {
-    height: ${24 / 16}rem;
-  }
-
-  @media (min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) {
-    height: ${30 / 16}rem;
-  }
-
-  @media screen and (-ms-high-contrast: active), print {
-    fill: windowText;
-  }
-`;
-
 const LocalisedBrandName = ({
   linkId = null,
   product,
@@ -107,7 +95,7 @@ const LocalisedBrandName = ({
   const brandId = `BrandLink-${linkId}`;
   return serviceLocalisedName ? (
     // id={`BrandLink-${linkId}` is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
-    // biome-ignore lint/a11y/useValidAriaRole: we want this
+    // eslint-disable-next-line jsx-a11y/aria-role
     <VisuallyHiddenText role="text" id={brandId}>
       <span lang="en-GB">{`${product}, `}</span>
       <span>{serviceLocalisedName}</span>
@@ -117,24 +105,53 @@ const LocalisedBrandName = ({
   );
 };
 
-const StyledBrand = ({ linkId, product, serviceLocalisedName = null, svg }) =>
-  svg ? (
+const StyledBrand = ({
+  linkId,
+  product,
+  serviceLocalisedName = null,
+  svg,
+  isLanguagesPage = false,
+}) => {
+  const { isAmp } = use(RequestContext);
+  const {
+    SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN,
+    SIMORGH_PUBLIC_STATIC_ASSETS_PATH,
+  } = getEnvConfig();
+  const src = svg
+    ? `${SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${SIMORGH_PUBLIC_STATIC_ASSETS_PATH}${svg.path.slice(1)}`
+    : undefined;
+
+  return svg ? (
     <>
-      <BrandSvg
-        id={linkId !== 'footer' ? 'brandSvgHeader' : 'brandSvgFooter'}
-        viewBox={[
-          svg.viewbox.minX || 0,
-          svg.viewbox.minY || 0,
-          svg.viewbox.width,
-          svg.viewbox.height,
-        ].join(' ')}
-        xmlns="http://www.w3.org/2000/svg"
-        focusable="false"
+      <span
+        className={styles.brand}
         aria-hidden="true"
-        height="32"
+        data-brand-logo=""
+        data-is-languages-page={isLanguagesPage && linkId !== 'footer'}
+        style={{
+          '--brand-source': `url("${src}")`,
+          '--brand-ratio': svg.ratio,
+        }}
       >
-        {svg.group}
-      </BrandSvg>
+        {isAmp ? (
+          <span
+            id={linkId !== 'footer' ? 'brandSvgHeader' : 'brandSvgFooter'}
+            className={`external-svg ${styles.ampImage}`}
+            aria-hidden="true"
+          />
+        ) : (
+          <img
+            id={linkId !== 'footer' ? 'brandSvgHeader' : 'brandSvgFooter'}
+            className={`external-svg ${styles.image}`}
+            aria-hidden="true"
+            alt=""
+            src={src}
+            width={svg.ratio * 32}
+            height="32"
+            loading="eager"
+          />
+        )}
+      </span>
       <LocalisedBrandName
         linkId={linkId}
         product={product}
@@ -142,6 +159,7 @@ const StyledBrand = ({ linkId, product, serviceLocalisedName = null, svg }) =>
       />
     </>
   ) : null;
+};
 
 const Brand = forwardRef((props, ref) => {
   const {
@@ -153,11 +171,18 @@ const Brand = forwardRef((props, ref) => {
     skipLink = null,
     linkId = null,
     children,
+    serviceLocalisedName,
+    isLanguagesPage,
     ...rest
   } = props;
 
   return (
-    <Banner svgHeight={svgHeight} scriptLink={scriptLink} {...rest}>
+    <Banner
+      svgHeight={svgHeight}
+      scriptLink={scriptLink}
+      isLanguagesPage={isLanguagesPage && linkId !== 'footer'}
+      {...rest}
+    >
       <SvgWrapper ref={ref} className="brand-svg-wrapper">
         {url ? (
           <StyledLink

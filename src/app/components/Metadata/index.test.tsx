@@ -7,9 +7,7 @@ import {
   ARTICLE_PAGE,
   AUDIO_PAGE,
   HOME_PAGE,
-  LIVE_PAGE,
   LIVE_RADIO_PAGE,
-  MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
@@ -29,7 +27,7 @@ import services from '#utilities/serviceConfigs';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import { getAuthorTwitterHandle } from '../Byline/utilities';
 import { render, waitFor } from '../react-testing-library-with-providers';
-import MetadataContainer, { OG_EXPERIMENT_SERVICES } from './index';
+import MetadataContainer from './index';
 import { MetadataProps } from './types';
 
 const dotComOrigin = 'https://www.bbc.com';
@@ -84,7 +82,6 @@ const MetadataWithContext = ({
   imageHeight,
   aboutTags,
   mentionsTags,
-  hasAppleItunesAppBanner,
   hasAmpPage,
   isUK = false,
   isLite = false,
@@ -114,7 +111,6 @@ const MetadataWithContext = ({
         imageAltText={imageAltText}
         imageHeight={imageHeight}
         imageWidth={imageWidth}
-        hasAppleItunesAppBanner={hasAppleItunesAppBanner}
         hasAmpPage={hasAmpPage}
       />
     </RequestContextProvider>
@@ -1134,13 +1130,11 @@ describe('Metadata', () => {
     interface CanonicalCPSAssetInternationalOriginProps {
       service: Services;
       platform: Platform;
-      hasAppleItunesAppBanner: boolean;
     }
 
     const CanonicalCPSAssetInternationalOrigin = ({
       service,
       platform,
-      hasAppleItunesAppBanner,
     }: CanonicalCPSAssetInternationalOriginProps) => (
       <MetadataWithContext
         service={service}
@@ -1150,23 +1144,22 @@ describe('Metadata', () => {
         pageType={STORY_PAGE}
         pathname={`/${service}/asset-12345678`}
         {...newsArticleMetadataProps}
-        hasAppleItunesAppBanner={hasAppleItunesAppBanner}
       />
     );
 
     it.each`
       service      | iTunesAppId
-      ${'arabic'}  | ${558497376}
-      ${'mundo'}   | ${515255747}
-      ${'russian'} | ${504278066}
+      ${'arabic'}  | ${6761256736}
+      ${'mundo'}   | ${6761256736}
+      ${'russian'} | ${6761256736}
+      ${'hindi'}   | ${6761256736}
     `(
-      'should be rendered for $service because iTunesAppId is configured ($iTunesAppId) and hasAppleItunesAppBanner is true',
+      'should be rendered for $service because iTunesAppId is configured ($iTunesAppId)',
       async ({ service, iTunesAppId }) => {
         render(
           <CanonicalCPSAssetInternationalOrigin
             service={service}
             platform="canonical"
-            hasAppleItunesAppBanner
           />,
         );
 
@@ -1185,18 +1178,16 @@ describe('Metadata', () => {
     );
 
     it.each`
-      service     | reason                                            | platform       | hasAppleItunesAppBanner
-      ${'arabic'} | ${'platform is AMP'}                              | ${'amp'}       | ${true}
-      ${'mundo'}  | ${'hasAppleItunesAppBanner is false'}             | ${'canonical'} | ${false}
-      ${'pidgin'} | ${'service does not have iTunesAppId configured'} | ${'canonical'} | ${true}
+      service     | reason                                            | platform
+      ${'arabic'} | ${'platform is AMP'}                              | ${'amp'}
+      ${'pidgin'} | ${'service does not have iTunesAppId configured'} | ${'canonical'}
     `(
       `should not be rendered for $service because $reason`,
-      ({ service, platform, hasAppleItunesAppBanner }) => {
+      ({ service, platform }) => {
         render(
           <CanonicalCPSAssetInternationalOrigin
             service={service}
             platform={platform}
-            hasAppleItunesAppBanner={hasAppleItunesAppBanner}
           />,
         );
 
@@ -1205,130 +1196,5 @@ describe('Metadata', () => {
         ).not.toBeInTheDocument();
       },
     );
-  });
-
-  describe('Opengraph Image Experiment', () => {
-    beforeEach(() => {
-      delete process.env.SIMORGH_APP_ENV;
-    });
-
-    const getOgImageTag = () => {
-      const metaTags = Helmet.peek()?.metaTags;
-      // @ts-expect-error - property does exist on Helmet meta tags
-      return metaTags?.find(tag => tag.property === 'og:image');
-    };
-
-    OG_EXPERIMENT_SERVICES.forEach(service => {
-      describe(`for ${service} service`, () => {
-        it.each`
-          env        | pageType              | pathName                      | expectedUrl
-          ${'local'} | ${ARTICLE_PAGE}       | ${`/${service}/c0000000001o`} | ${`http://localhost:7081/${service}/og/c0000000001o`}
-          ${'test'}  | ${ARTICLE_PAGE}       | ${`/${service}/c0000000001o`} | ${`https://web-cdn.test.api.bbci.co.uk/${service}/og/c0000000001o`}
-          ${'local'} | ${MEDIA_ARTICLE_PAGE} | ${`/${service}/c0000000001o`} | ${`http://localhost:7081/${service}/og/c0000000001o`}
-          ${'test'}  | ${MEDIA_ARTICLE_PAGE} | ${`/${service}/c0000000001o`} | ${`https://web-cdn.test.api.bbci.co.uk/${service}/og/c0000000001o`}
-          ${'local'} | ${LIVE_PAGE}          | ${`/${service}/c0000000001t`} | ${`http://localhost:7081/${service}/og/c0000000001t`}
-          ${'test'}  | ${LIVE_PAGE}          | ${`/${service}/c0000000001t`} | ${`https://web-cdn.test.api.bbci.co.uk/${service}/og/c0000000001t`}
-        `(
-          `should return the Opengraph image API url for $pageType page on $env Env`,
-          ({ env, pageType, pathName, expectedUrl }) => {
-            process.env.SIMORGH_APP_ENV = env;
-
-            render(
-              // @ts-expect-error - testing with subset of data
-              <MetadataWithContext
-                service={service as Services}
-                bbcOrigin={dotCoDotUKOrigin}
-                pageType={pageType}
-                pathname={pathName}
-              />,
-            );
-
-            const ogImageTag = getOgImageTag();
-
-            expect(ogImageTag?.content).toEqual(expectedUrl);
-          },
-        );
-
-        it(`should return the default image if on Live Env`, () => {
-          process.env.SIMORGH_APP_ENV = 'live';
-
-          render(
-            // @ts-expect-error - testing with subset of data
-            <MetadataWithContext
-              service={service as Services}
-              bbcOrigin={dotCoDotUKOrigin}
-              pageType={ARTICLE_PAGE}
-              pathname={`/${service}/c0000000001o`}
-            />,
-          );
-
-          const ogImageTag = getOgImageTag();
-
-          expect(ogImageTag?.content).toEqual(
-            `https://static.files.bbci.co.uk/ws/simorgh-assets/public/${service}/images/metadata/poster-1024x576.png`,
-          );
-        });
-
-        it(`should return the default image if the id cannot be determined from the pathname`, () => {
-          process.env.SIMORGH_APP_ENV = 'test';
-
-          render(
-            // @ts-expect-error - testing with subset of data
-            <MetadataWithContext
-              service={service as Services}
-              bbcOrigin={dotCoDotUKOrigin}
-              pageType={ARTICLE_PAGE}
-              pathname={`/${service}/c000000001o`} // Malformed Article ID
-            />,
-          );
-
-          const ogImageTag = getOgImageTag();
-
-          expect(ogImageTag?.content).toEqual(
-            `https://static.files.bbci.co.uk/ws/simorgh-assets/public/${service}/images/metadata/poster-1024x576.png`,
-          );
-        });
-      });
-    });
-
-    it('should return the default image if service is not in the experiment', () => {
-      process.env.SIMORGH_APP_ENV = 'test';
-
-      render(
-        // @ts-expect-error - testing with subset of data
-        <MetadataWithContext
-          service="pidgin"
-          bbcOrigin={dotCoDotUKOrigin}
-          pageType={ARTICLE_PAGE}
-          pathname="/pidgin/c0000000001o"
-        />,
-      );
-
-      const ogImageTag = getOgImageTag();
-
-      expect(ogImageTag?.content).toEqual(
-        'https://static.files.bbci.co.uk/ws/simorgh-assets/public/pidgin/images/metadata/poster-1024x576.png',
-      );
-    });
-
-    it('should return the default image if page type is not in the experiment', () => {
-      process.env.SIMORGH_APP_ENV = 'test';
-
-      render(
-        // @ts-expect-error - testing with subset of data
-        <MetadataWithContext
-          service="mundo"
-          bbcOrigin={dotCoDotUKOrigin}
-          pageType={STORY_PAGE}
-          pathname="/mundo/c0000000001o"
-        />,
-      );
-
-      const ogImageTag = getOgImageTag();
-
-      expect(ogImageTag?.content).toEqual(
-        'https://static.files.bbci.co.uk/ws/simorgh-assets/public/mundo/images/metadata/poster-1024x576.png',
-      );
-    });
   });
 });

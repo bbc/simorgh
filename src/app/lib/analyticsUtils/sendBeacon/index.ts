@@ -1,74 +1,23 @@
-import type {
+import initialiseResonance from '#app/components/ATIAnalytics/resonance/initialiseResonance';
+import {
+  ResonanceBeaconConfig,
   ReverbBeaconConfig,
   ReverbEventDetails,
-  ReverbPageVars,
-  ReverbUserVars,
 } from '#app/components/ATIAnalytics/types';
-import type { ReverbClient } from '#app/models/types/eventTracking';
+import { ReverbClient } from '#app/models/types/eventTracking';
 import { ATI_LOGGING_ERROR } from '../../logger.const';
 import nodeLogger from '../../logger.node';
 import onClient from '../../utilities/onClient';
 
 const logger = nodeLogger(__filename);
 
-const setReverbPageValues = async ({
-  pageVars,
-  userVars,
-}: {
-  pageVars: ReverbPageVars;
-  userVars: ReverbUserVars;
-}) => {
-  window.bbcpage = {};
-
-  window.bbcpage = Object.assign(window.bbcpage, {
-    getName() {
-      return Promise.resolve(pageVars.name);
-    },
-    getLanguage() {
-      return Promise.resolve(pageVars?.additionalProperties?.content_language);
-    },
-    getDestination() {
-      return Promise.resolve(pageVars.destination);
-    },
-    getProducer() {
-      return Promise.resolve(pageVars.producer);
-    },
-    getSection() {
-      return Promise.resolve('');
-    },
-    getContentId() {
-      return Promise.resolve(pageVars.contentId);
-    },
-    getContentType() {
-      return Promise.resolve(pageVars.contentType);
-    },
-    getEdition() {
-      return Promise.resolve('');
-    },
-    getReferrer() {
-      return Promise.resolve('');
-    },
-    getAdditionalProperties() {
-      return Promise.resolve(pageVars.additionalProperties);
-    },
-    additionalProperties: {
-      testDomain: 'local.ati-host.net',
-      trace: '',
-      customVars: '',
-    },
-  });
-
-  window.bbcuser = {
-    getHashedId: () => Promise.resolve(userVars.hashedId ?? null),
-    isSignedIn: () => Promise.resolve(userVars.isSignedIn),
-  };
-};
-
 const reverbPageViews = async ({
   reverbInstance,
 }: {
   reverbInstance: ReverbClient;
-}) => reverbInstance.viewEvent();
+}) => {
+  return reverbInstance.viewEvent();
+};
 
 type ReverbComponentTrackingProps = {
   reverbInstance: ReverbClient;
@@ -80,7 +29,11 @@ const reverbComponentTracking = async ({
   eventDetails,
 }: ReverbComponentTrackingProps) => {
   const {
+    actionName = '',
     anchorElement,
+    background,
+    container,
+    error,
     experience,
     event,
     eventPublisher,
@@ -88,10 +41,19 @@ const reverbComponentTracking = async ({
     isClick,
     item,
     originalEvent,
+    type,
   } = eventDetails;
 
-  const actionName = '';
-  const actionAdditionalLabels = { event, group, item, experience };
+  const actionAdditionalLabels = {
+    event,
+    group,
+    item,
+    experience,
+    ...(error && { error }),
+    ...(type && { type }),
+    ...(background !== undefined && { background }),
+    ...(container && { container }),
+  };
 
   return reverbInstance.userActionEvent(
     eventPublisher,
@@ -107,6 +69,8 @@ const reverbHandlers = {
   pageView: reverbPageViews,
   sectionView: reverbComponentTracking,
   sectionClick: reverbComponentTracking,
+  activation: reverbComponentTracking,
+  error: reverbComponentTracking,
 };
 
 const callReverb = async (eventDetails: ReverbEventDetails) => {
@@ -130,21 +94,27 @@ const callReverb = async (eventDetails: ReverbEventDetails) => {
   );
 };
 
-const sendBeacon = async (reverbBeaconConfig: ReverbBeaconConfig) => {
+const sendBeacon = async (
+  reverbBeaconConfig: ReverbBeaconConfig,
+  resonanceBeaconConfig?: ResonanceBeaconConfig | null,
+) => {
   if (onClient()) {
     try {
-      const {
-        params: { page, user },
-        eventDetails,
-      } = reverbBeaconConfig;
-
-      await setReverbPageValues({ pageVars: page, userVars: user });
+      const { eventDetails } = reverbBeaconConfig;
 
       await callReverb(eventDetails);
     } catch (error) {
       logger.error(ATI_LOGGING_ERROR, {
         error,
       });
+    }
+
+    if (resonanceBeaconConfig) {
+      try {
+        await initialiseResonance(resonanceBeaconConfig);
+      } catch (error) {
+        logger.error(ATI_LOGGING_ERROR, { error });
+      }
     }
   }
 };

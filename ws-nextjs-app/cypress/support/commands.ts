@@ -25,7 +25,7 @@ declare global {
       testResponseCodeAndRetry: (
         props: TestResponseCodeAndRetry,
       ) => Chainable<Record<string, unknown>>;
-      getToggles(serviceID: string): Chainable;
+      fetchToggles(serviceID: string): Chainable;
       hasNoscriptImgAtiUrl(atiUrl: string): Chainable;
       testResponseCodeAndType(
         props: TestResponseAndTypeFunctionProps,
@@ -44,20 +44,26 @@ const getPageDataFromWindow = () => {
 };
 
 const keyGenFn = identity as (...v: unknown[]) => string;
-const environmentConfig = envConfig as EnvironmentConfigType;
-const getToggles = memoizeWith(keyGenFn, service => {
+const fetchToggles = memoizeWith(keyGenFn, service => {
   const togglesFixture = `cypress/fixtures/toggles/${service}.json`;
+  const togglesEndpoint = new URL(
+    `${(envConfig as EnvironmentConfigType).togglesUrl}/fd/ws-toggles`,
+  );
+  togglesEndpoint.searchParams.set('service', service);
+  togglesEndpoint.searchParams.set('application', 'simorgh');
 
-  if (getAppEnv() === 'local') {
+  const appEnv = getAppEnv();
+
+  if (appEnv === 'local') {
     cy.writeFile(togglesFixture, defaultToggles.local);
   } else {
     cy.request({
-      url: `${environmentConfig.togglesUrl}?application=simorgh&service=${service}&__amp_source_origin=${environmentConfig.baseUrl}`,
-      headers: {
-        Origin: 'https://www.bbc.com',
-      },
+      url: togglesEndpoint.toString(),
+      ...(appEnv !== 'live' && {
+        headers: { 'ctx-service-env': 'test' },
+      }),
     }).then(response => {
-      cy.writeFile(togglesFixture, response.body.toggles);
+      cy.writeFile(togglesFixture, response.body.data.toggles);
     });
   }
 });
@@ -131,7 +137,7 @@ const testResponseCodeAndType = ({
 
 Cypress.Commands.add('getPageDataFromWindow', getPageDataFromWindow);
 Cypress.Commands.add('testResponseCodeAndRetry', testResponseCodeAndRetry);
-Cypress.Commands.add('getToggles', getToggles);
+Cypress.Commands.add('fetchToggles', fetchToggles);
 Cypress.Commands.add('hasNoscriptImgAtiUrl', hasNoscriptImgAtiUrl);
 Cypress.Commands.add('testResponseCodeAndType', testResponseCodeAndType);
 
@@ -147,7 +153,7 @@ Cypress.Commands.overwrite(
       typeof urlOrOptions === 'string' ? (options ?? {}) : urlOrOptions;
     const { failOnStatusCode = true, headers } = visitOptionsObj;
 
-    // biome-ignore lint/suspicious/noExplicitAny: we want this
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalFnAsAny = originalFn as (...args: any[]) => Cypress.Chainable;
     const runVisit = () => {
       if (typeof urlOrOptions === 'string') {
@@ -191,11 +197,16 @@ Cypress.Commands.overwrite(
     // Pre-check: Verify the page returns a 200 response before visiting.
     // This mitigates Lambda cold-start failures where the first request returns a 500,
     // retrying here means before() hooks never surface these transient failures directly.
-    return checkStatus().then(() => {
-      return runVisit().then(() => {
-        // Handle Continue Reading button if it appears when cy.visit() is called
-        handleContinueReadingButton();
-      });
-    });
+    // runVisit() returns a promise rather than a chainable, so this .then() would
+    // otherwise time out at defaultCommandTimeout instead of pageLoadTimeout.
+    return checkStatus().then(
+      { timeout: Cypress.config('pageLoadTimeout') },
+      () => {
+        return runVisit().then(() => {
+          // Handle Continue Reading button if it appears when cy.visit() is called
+          handleContinueReadingButton();
+        });
+      },
+    );
   },
 );

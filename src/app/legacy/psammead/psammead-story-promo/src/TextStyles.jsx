@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 
+import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MAX,
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
@@ -10,7 +11,6 @@ import {
   GEL_SPACING,
   GEL_SPACING_DBL,
 } from '#psammead/gel-foundations/src/spacings';
-import { grid } from '#psammead/psammead-styles/src/detection';
 
 const twoOfSixColumnsMaxWidthScaleable = `33.33%`;
 // (2 / 6) * 100 = 0.3333333333 = 33.33%
@@ -139,7 +139,7 @@ const TextGridItem = styled.div`
   ${({ promoType, displayImage, dir }) =>
     textGridFallbackStyles[promoType]({ displayImage, dir })}
 
-  @supports (${grid}) {
+  @supports (${GRID_SUPPORT_QUERY}) {
     display: block;
     width: initial;
     padding: initial;

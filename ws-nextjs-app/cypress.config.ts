@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/noCommonJs: we want this
 /* eslint-disable no-param-reassign */
 
 import webpackPreprocessor from '@cypress/webpack-preprocessor';
@@ -31,6 +30,16 @@ export default defineConfig({
       }, {});
 
       config.baseUrl = env.baseUrl;
+
+      // Debugging console logs to see running config
+      /* eslint-disable no-console */
+      console.log('\n\n\n\n\n');
+      console.log('Cypress running config:');
+      console.log('SMOKE:', config.env.SMOKE);
+      console.log('APP_ENV:', config.env.APP_ENV);
+      console.log('Base URL:', config.baseUrl);
+      // console.log('UK:', config.env.UK);
+      console.log('\n\n\n\n\n');
       /* eslint-enable no-console */
 
       const options = {
@@ -57,7 +66,10 @@ export default defineConfig({
             ],
           },
           plugins: [
-            MomentTimezoneInclude({ startYear: 2010, endYear: 2025 }),
+            MomentTimezoneInclude({
+              startYear: 2010,
+              endYear: new Date().getFullYear() + 1,
+            }),
             new DefinePlugin({
               process: { env: envVars },
             }),
@@ -74,19 +86,26 @@ export default defineConfig({
       const logPrinterOptions = {
         defaultTrimLength: 2000,
       };
+      // biome-ignore lint/style/noCommonJs: Cypress loads this plugin when registering event handlers.
       require('cypress-terminal-report/src/installLogsPrinter')(
         on,
         logPrinterOptions,
       );
 
       on('task', {
-        log(_message) {
+        log(message) {
+          // eslint-disable-next-line no-console
+          console.log(message);
           return null;
         },
-        table(_message) {
+        table(message) {
+          // eslint-disable-next-line no-console
+          console.table(message);
           return null;
         },
-        error(_message) {
+        error(message) {
+          // eslint-disable-next-line no-console
+          console.error(message);
           return null;
         },
       });

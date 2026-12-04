@@ -1,4 +1,4 @@
-import type { Services, Variants } from '#app/models/types/global';
+import { Services, Variants } from '#app/models/types/global';
 
 export type PodcastExternalLinksParams = {
   service: Services;
@@ -7,10 +7,8 @@ export type PodcastExternalLinksParams = {
   versionId: string;
 };
 
-export type ExternalLinks = {
-  [key: string]: {
-    linkText: string;
-    linkUrl: string;
-    linkType: string;
-  };
+export type ExternalLink = {
+  linkText: string;
+  linkUrl: string;
+  linkType: string;
 };

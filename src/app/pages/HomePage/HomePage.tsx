@@ -1,26 +1,31 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
 import { Fragment, use } from 'react';
 
-import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
-import PWAPromotionalBanner from '#app/components/PWAPromotionalBanner';
+import AccountPromotionalBannerHomePageExperiment from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
+import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
+import useScrollDepthTracker, {
+  getHomePageBounds,
+} from '#app/hooks/useScrollDepthTracker';
 import Ad from '../../components/Ad';
 import MPU from '../../components/Ad/MPU';
 import ATIAnalytics from '../../components/ATIAnalytics';
-import type { ATIData } from '../../components/ATIAnalytics/types';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import HomeCuration from '../../components/Curation';
 import LinkedData from '../../components/LinkedData';
 import MetadataContainer from '../../components/Metadata';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import getItemList from '../../lib/seoUtils/getItemList';
-import type {
+import {
   Curation,
   VisualProminence,
   VisualStyle,
 } from '../../models/types/curationData';
 import getIndexOfFirstNonBanner from '../utils/getIndexOfFirstNonBanner';
 import getNthCurationByStyleAndProminence from '../utils/getNthCurationByStyleAndProminence';
+import HomePageElectionBanner from './HomePageElectionBanner';
 import styles from './index.styles';
 
 export interface HomePageProps {
@@ -32,7 +37,6 @@ export interface HomePageProps {
     seoTitle?: string;
     seoDescription?: string;
     metadata: {
-      atiAnalytics: ATIData;
       type: string;
     };
   };
@@ -48,14 +52,20 @@ const HomePage = ({ pageData }: HomePageProps) => {
     brandName,
   } = use(ServiceContext);
   const { topStoriesTitle, home } = translations;
-  const {
-    title,
-    description,
-    seoTitle,
-    seoDescription,
-    metadata: { atiAnalytics },
-  } = pageData;
+  const { title, description, seoTitle, seoDescription } = pageData;
   const { curations } = pageData;
+
+  // Activate server-side experiment to enable visit/page-view tracking
+  useOptimizelyVariation({
+    experimentName: 'test_server_side_experiment_visits_aa',
+    experimentType: ExperimentType.SERVER_SIDE,
+  });
+
+  const scrollDepthRef = useScrollDepthTracker(
+    'homepage-scroll-depth',
+    true,
+    getHomePageBounds,
+  );
 
   const metadataTitle = seoTitle || homePageTitle;
   const metadataDescription = seoDescription || description;
@@ -64,10 +74,9 @@ const HomePage = ({ pageData }: HomePageProps) => {
 
   return (
     <>
-      {/* EXPERIMENT: PWA Promotional Banner */}
-      <PWAPromotionalBanner />
-      <AccountPromotionalBanner />
+      <AccountPromotionalBannerHomePageExperiment />
       <ChartbeatAnalytics title={title} />
+      <OptimizelyPageMetrics trackPageComplete trackPageDepth />
       <MetadataContainer
         title={metadataTitle}
         lang={lang}
@@ -82,14 +91,16 @@ const HomePage = ({ pageData }: HomePageProps) => {
         entities={[itemList]}
       />
       <Ad slotType="leaderboard" />
-      <main role="main" css={styles.main}>
-        <ATIAnalytics atiData={atiAnalytics} />
+      <main role="main" css={styles.main} ref={scrollDepthRef}>
+        <ATIAnalytics />
         <VisuallyHiddenText id="content" tabIndex={-1} as="h1">
+          {/* eslint-disable-next-line jsx-a11y/aria-role */}
           <span role="text">
             <span lang="en-GB">{product}</span>, {serviceLocalizedName} - {home}
           </span>
         </VisuallyHiddenText>
         <div css={styles.inner}>
+          <HomePageElectionBanner />
           <div css={styles.margins}>
             {curations.map(
               (

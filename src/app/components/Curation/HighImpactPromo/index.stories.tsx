@@ -1,6 +1,6 @@
 import fixture from '#data/ws/homePage/index.json';
 import HighImpactPromo from '.';
-import type { BaseCuration, Summary } from '#app/models/types/curationData';
+import { BaseCuration, Summary } from '#app/models/types/curationData';
 import metadata from './metadata.json';
 import readme from './README.md';
 
@@ -12,7 +12,11 @@ interface ExternalProps {
 }
 
 const Component = ({ relatedTopic }: ExternalProps) => (
-  <HighImpactPromo {...baseProps} relatedTopic={relatedTopic} />
+  <HighImpactPromo
+    {...baseProps}
+    relatedTopic={relatedTopic}
+    showRelatedTopic
+  />
 );
 
 export default {

@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useMemo } from 'react';
+import { PropsWithChildren, useMemo } from 'react';
 
 import { render } from '@testing-library/react';
 import { Helmet } from 'react-helmet';
@@ -6,11 +6,21 @@ import { Helmet } from 'react-helmet';
 import { RequestContextProvider } from '../../contexts/RequestContext';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import { UserContext } from '../../contexts/UserContext';
-import type { PageTypes, Platforms } from '../../models/types/global';
+import { PageTypes, Platforms } from '../../models/types/global';
 import { ARTICLE_PAGE } from '../../routes/utils/pageTypes';
 import ChartbeatAnalytics from '.';
 import * as amp from './amp';
 import * as testUtils from './utils';
+
+jest.mock('./amp', () => ({
+  __esModule: true,
+  ...jest.requireActual('./amp'),
+}));
+
+jest.mock('./utils', () => ({
+  __esModule: true,
+  ...jest.requireActual('./utils'),
+}));
 
 const sendCanonicalChartbeatBeacon = jest.fn();
 

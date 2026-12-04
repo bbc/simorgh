@@ -5,8 +5,8 @@ import { ServiceParametersType } from '../../../types';
 
 const twoYearsAgo = new Date().getFullYear() - 2;
 
-const isArticleLessThanTwoYearsOld = () =>
-  cy
+const isArticleLessThanTwoYearsOld = () => {
+  return cy
     .get(`main time`)
     .invoke('attr', 'datetime')
     .then(fullDate => {
@@ -15,13 +15,14 @@ const isArticleLessThanTwoYearsOld = () =>
       const isNewArticle = Number(fullDate.split('-')[0]) > Number(twoYearsAgo);
       return isNewArticle && getAppEnv() === 'live';
     });
+};
 export default ({ service, pageType, isAmp }: ServiceParametersType) => {
   describe(`Running tests for ${service} ${pageType} `, () => {
     describe(`Recommendations on ${service} ${pageType}`, () => {
       it('Recommendations have images', () => {
         isArticleLessThanTwoYearsOld().then(runRecommendationTests => {
           if (runRecommendationTests) {
-            cy.getToggles(service);
+            cy.fetchToggles(service);
             cy.fixture(`toggles/${service}.json`).then(toggles => {
               const mostReadEnabled = path(['mostRead', 'enabled'], toggles);
 
@@ -58,7 +59,7 @@ export default ({ service, pageType, isAmp }: ServiceParametersType) => {
       it('Recommendations have titles', () => {
         isArticleLessThanTwoYearsOld().then(runRecommendationTests => {
           if (runRecommendationTests) {
-            cy.getToggles(service);
+            cy.fetchToggles(service);
             cy.fixture(`toggles/${service}.json`).then(toggles => {
               const mostReadEnabled = path(['mostRead', 'enabled'], toggles);
 

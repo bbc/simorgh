@@ -1,7 +1,17 @@
-import { useEffect, useState } from 'react';
+import { use } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
+
+import { AccountContext } from '#app/contexts/AccountContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
 import getRecentActivity from '#app/lib/uasApi/getRecentActivity';
+import uasKeys from '#app/lib/uasApi/queryKeys';
 import type { SavedArticle } from '#app/lib/uasApi/uasUtility';
+import {
+  ERROR_TRACKING_FEATURES,
+  UAS_ERROR_ACTIONS,
+} from '../useErrorTracking/errorTracking.const';
 
 interface UseRecentActivityParams {
   itemsPerPage?: number;
@@ -12,55 +22,47 @@ interface UseRecentActivityReturn {
   savedArticles: SavedArticle[];
   total: number;
   isLoading: boolean;
-  error: string | null;
+  error: Error | null;
 }
 
 const useUASRecentActivity = ({
   itemsPerPage = 10,
   startIndex = 0,
 }: UseRecentActivityParams = {}): UseRecentActivityReturn => {
-  const [savedArticles, setSavedArticles] = useState<SavedArticle[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    hashedUserId = '',
+    isRefreshAvailable,
+    isArticlePersonalizationEnabled,
+  } = use(AccountContext);
+  const { service } = use(ServiceContext);
 
-  useEffect(() => {
-    const abortController = new AbortController();
+  const isQueryEnabled = !!hashedUserId && isArticlePersonalizationEnabled;
 
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
+  const { data, isLoading, error } = useQuery({
+    queryKey: uasKeys.favouritesPage(hashedUserId, startIndex, service),
+    queryFn: ({ signal }) =>
+      getRecentActivity({
+        itemsPerPage,
+        startIndex,
+        signal,
+        isRefreshAvailable,
+        service,
+      }),
+    enabled: isQueryEnabled,
+  });
 
-        const result = await getRecentActivity({
-          itemsPerPage,
-          startIndex,
-          signal: abortController.signal,
-        });
+  useTrackErrorEffect({
+    error,
+    feature: ERROR_TRACKING_FEATURES.SAVE_ARTICLE_UAS,
+    action: UAS_ERROR_ACTIONS.FETCH_ACTIVITY,
+  });
 
-        setSavedArticles(result.savedArticles);
-        setTotal(result.total);
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
-
-        const errorMessage =
-          err instanceof Error ? err.message : 'Failed to load articles';
-        setError(errorMessage);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      abortController.abort();
-    };
-  }, [itemsPerPage, startIndex]);
-
-  return { savedArticles, total, isLoading, error };
+  return {
+    savedArticles: data?.savedArticles ?? [],
+    total: data?.total ?? 0,
+    isLoading,
+    error,
+  };
 };
 
 export default useUASRecentActivity;

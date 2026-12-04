@@ -1,6 +1,9 @@
+import { matchers } from '@emotion/jest';
+
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import * as viewTracking from '../../hooks/useViewTracker';
 import { service as pidginService } from '../../lib/config/services/pidgin';
+import { VISUAL_PROMINENCE } from '../../models/types/curationData';
 import * as MaskedImage from '../MaskedImage';
 import {
   fireEvent,
@@ -9,6 +12,23 @@ import {
 } from '../react-testing-library-with-providers';
 import Billboard from '.';
 import { kyrgyzBillboard, pidginLiveBillboard } from './fixtures';
+
+expect.extend(matchers);
+
+jest.mock('../MaskedImage', () => ({
+  __esModule: true,
+  ...jest.requireActual('../MaskedImage'),
+}));
+
+jest.mock('../../hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useViewTracker'),
+}));
+
+jest.mock('../../hooks/useClickTrackerHandler', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../hooks/useClickTrackerHandler'),
+}));
 
 describe('Billboard', () => {
   const summary = kyrgyzBillboard.summaries[0];
@@ -91,6 +111,67 @@ describe('Billboard', () => {
     expect(maskedImage.getAttribute('src')).toEqual(
       'https://ichef.test.bbci.co.uk/ace/ws/240/cpsdevpb/107B8/test/_63521576_66f7fe9f-1076-402a-988b-6e515cbb6b4b.jpg',
     );
+  });
+
+  it.each([
+    ['without promos', []],
+    ['with promos', pidginLiveBillboard.summaries],
+  ])('uses a compact text layout on Lite %s', (_, summaries) => {
+    const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
+
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+        summaries={summaries}
+      />,
+      { service: 'pidgin', isLite: true },
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: title });
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute(
+      'href',
+      link,
+    );
+    expect(screen.getByText(description)).toBeInTheDocument();
+    expect(Boolean(screen.queryByTestId('billboard-curation-grid'))).toBe(
+      summaries.length > 1,
+    );
+    expect(maskedImageSpy).not.toHaveBeenCalled();
+    expect(heading.parentElement).toHaveStyleRule('min-height', '0', {
+      media: '(min-width: 63rem)',
+    });
+    expect(heading.parentElement).toHaveStyleRule('max-width', '100%', {
+      media: '(min-width: 63rem)',
+    });
+
+    maskedImageSpy.mockRestore();
+  });
+
+  it('retains the image layout at desktop widths on canonical', () => {
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+      />,
+    );
+
+    const textContainer = screen.getByRole('heading', {
+      level: 2,
+      name: title,
+    }).parentElement;
+    expect(textContainer).toHaveStyleRule('min-height', '27.5rem', {
+      media: '(min-width: 63rem)',
+    });
+    expect(textContainer).toHaveStyleRule('max-width', '50%', {
+      media: '(min-width: 63rem)',
+    });
   });
 
   it('should have an masked image with the correct alt text', () => {
@@ -269,6 +350,66 @@ describe('Billboard', () => {
     expect(
       screen.queryByTestId('billboard-curation-grid'),
     ).not.toBeInTheDocument();
+  });
+
+  describe('High Prominence', () => {
+    it('renders a plain image without the masked image treatment', () => {
+      const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
+
+      render(
+        <Billboard
+          heading={title}
+          description={description}
+          link={link}
+          image={imageUrl}
+          altText={imageAlt}
+          prominence={VISUAL_PROMINENCE.HIGH}
+        />,
+      );
+
+      expect(maskedImageSpy).not.toHaveBeenCalled();
+      expect(screen.getByAltText(imageAlt)).toBeInTheDocument();
+
+      maskedImageSpy.mockRestore();
+    });
+
+    it('includes an 800w resolution in the srcset', () => {
+      render(
+        <Billboard
+          heading={title}
+          description={description}
+          link={link}
+          image={imageUrl}
+          altText={imageAlt}
+          prominence={VISUAL_PROMINENCE.HIGH}
+        />,
+      );
+
+      const image = screen.getByAltText(imageAlt);
+      const srcset = image.getAttribute('srcset');
+      expect(srcset).toContain('800w');
+    });
+
+    it('renders the curation grid when promo items are present', () => {
+      const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
+
+      render(
+        <Billboard
+          heading={title}
+          description={description ?? ''}
+          link={link}
+          image={imageUrl}
+          altText={imageAlt}
+          prominence={VISUAL_PROMINENCE.HIGH}
+          summaries={pidginLiveBillboard.summaries}
+        />,
+      );
+
+      expect(maskedImageSpy).not.toHaveBeenCalled();
+      expect(screen.getByTestId('billboard-curation-grid')).toBeInTheDocument();
+
+      maskedImageSpy.mockRestore();
+    });
   });
 
   describe('Event Tracking', () => {

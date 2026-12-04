@@ -1,20 +1,29 @@
-import type { PropsWithChildren } from 'react';
+import { PropsWithChildren } from 'react';
 
-import { OptimizelyProvider, type ReactSDKClient } from '@optimizely/react-sdk';
-import { renderHook } from '@testing-library/react-hooks/server';
+import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
+import { act } from '@testing-library/react';
 
-import type {
-  PageTypes,
-  ServerSideExperiment,
-  Services,
-} from '#app/models/types/global';
-import { RequestContextProvider } from '#contexts/RequestContext';
-import * as activateExperiment from '../activateExperiment';
+import {
+  AllTheProviders,
+  renderHook,
+} from '#app/components/react-testing-library-with-providers';
+import { ServerSideExperiment } from '#app/models/types/global';
+import { HOME_PAGE } from '#app/routes/utils/pageTypes';
+import activateExperiment from '../activateExperiment';
 import useServerSide from '.';
 
-const spyActivateExperiment = jest
-  .spyOn(activateExperiment, 'default')
-  .mockImplementation(jest.fn());
+jest.mock('#app/hooks/useOptimizelyVariation', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
+  default: jest.fn(() => null),
+}));
+
+jest.mock('../activateExperiment', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+const spyActivateExperiment = jest.mocked(activateExperiment);
 
 const optimizely = {
   setUser: jest.fn(() => Promise.resolve()),
@@ -28,48 +37,67 @@ describe('useOptimizelyVariation - useServerSide', () => {
   const renderUseServerSide = (params: {
     experimentName: string;
     serverSideExperiments?: ServerSideExperiment[];
+    withOptimizely?: boolean;
   }) => {
-    const { experimentName, serverSideExperiments } = params;
-
-    const props = {
+    const {
+      experimentName,
       serverSideExperiments,
-      isAmp: false,
-      pageType: 'STY' as PageTypes,
-      service: 'news' as Services,
-      pathname: 'bar',
+      withOptimizely = true,
+    } = params;
+
+    const wrapper = ({ children }: PropsWithChildren) => {
+      const providers = (
+        // HOME_PAGE avoids ReverbParamsContext's article ATI enrichment, which calls client-side Optimizely
+        <AllTheProviders
+          service="news"
+          pageType={HOME_PAGE}
+          pathname="bar"
+          isAmp={false}
+          toggles={{ eventTracking: { enabled: true } }}
+          serverSideExperiments={serverSideExperiments}
+        >
+          {children}
+        </AllTheProviders>
+      );
+
+      return withOptimizely ? (
+        <OptimizelyProvider
+          optimizely={optimizely as unknown as ReactSDKClient}
+          isServerSide
+        >
+          {providers}
+        </OptimizelyProvider>
+      ) : (
+        providers
+      );
     };
-    const wrapper = ({ children }: PropsWithChildren) => (
-      <OptimizelyProvider
-        optimizely={optimizely as unknown as ReactSDKClient}
-        isServerSide
-      >
-        <RequestContextProvider {...props}>{children}</RequestContextProvider>
-      </OptimizelyProvider>
-    );
     return renderHook(() => useServerSide(experimentName), {
       wrapper,
-    }).result.current;
+    });
   };
 
   it('should return null if optimizely is not defined', () => {
-    const { result } = renderHook(() => useServerSide('foo'));
+    const { result } = renderUseServerSide({
+      experimentName: 'foo',
+      withOptimizely: false,
+    });
     expect(result.current).toEqual(null);
   });
 
   it('should return null if mvtExperiments is falsy', () => {
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments: undefined,
       experimentName: 'foo',
     });
-    expect(result).toEqual(null);
+    expect(result.current).toEqual(null);
   });
 
   it('should return null if mvtExperiments is an empty array', () => {
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments: [],
       experimentName: 'foo',
     });
-    expect(result).toEqual(null);
+    expect(result.current).toEqual(null);
   });
 
   it('should return null if given experiment is not in array', () => {
@@ -80,12 +108,12 @@ describe('useOptimizelyVariation - useServerSide', () => {
         enabled: true,
       },
     ];
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments:
         mockServerSideExperiments as ServerSideExperiment[],
       experimentName: 'bar',
     });
-    expect(result).toEqual(null);
+    expect(result.current).toEqual(null);
   });
 
   it('should return a variation when the experiment is enabled', () => {
@@ -97,12 +125,12 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments:
         mockServerSideExperiments as ServerSideExperiment[],
       experimentName: 'foo',
     });
-    expect(result).toEqual('control');
+    expect(result.current).toEqual('control');
   });
 
   it('should return null when the experiment is not enabled', () => {
@@ -114,12 +142,12 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments:
         mockServerSideExperiments as ServerSideExperiment[],
       experimentName: 'foo',
     });
-    expect(result).toBeFalsy();
+    expect(result.current).toBeFalsy();
   });
 
   it('should return null when the experiment variation is string "false"', () => {
@@ -131,12 +159,12 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments:
         mockServerSideExperiments as ServerSideExperiment[],
       experimentName: 'foo',
     });
-    expect(result).toBeNull();
+    expect(result.current).toBeNull();
   });
 
   it('should return null when the experiment variation is boolean "false"', () => {
@@ -148,15 +176,15 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    const result = renderUseServerSide({
+    const { result } = renderUseServerSide({
       serverSideExperiments:
         mockServerSideExperiments as unknown as ServerSideExperiment[],
       experimentName: 'foo',
     });
-    expect(result).toBeNull();
+    expect(result.current).toBeNull();
   });
 
-  it('should call activate experiment if experiment is enabled', () => {
+  it('should call activate experiment (via useEffect) if experiment is enabled', async () => {
     const mockServerSideExperiments = [
       {
         experimentName: 'foo',
@@ -165,15 +193,18 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    renderUseServerSide({
-      serverSideExperiments:
-        mockServerSideExperiments as ServerSideExperiment[],
-      experimentName: 'foo',
+    await act(async () => {
+      renderUseServerSide({
+        serverSideExperiments:
+          mockServerSideExperiments as ServerSideExperiment[],
+        experimentName: 'foo',
+      });
     });
-    expect(spyActivateExperiment).toHaveBeenCalled();
+
+    expect(spyActivateExperiment).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call activate experiment if experiment is disabled', () => {
+  it('should not call activate experiment if experiment is disabled', async () => {
     const mockServerSideExperiments = [
       {
         experimentName: 'foo',
@@ -182,11 +213,38 @@ describe('useOptimizelyVariation - useServerSide', () => {
       },
     ];
 
-    renderUseServerSide({
-      serverSideExperiments:
-        mockServerSideExperiments as ServerSideExperiment[],
-      experimentName: 'foo',
+    await act(async () => {
+      renderUseServerSide({
+        serverSideExperiments:
+          mockServerSideExperiments as ServerSideExperiment[],
+        experimentName: 'foo',
+      });
     });
+
     expect(spyActivateExperiment).not.toHaveBeenCalled();
+  });
+
+  it('should not re-activate the experiment on rerender', async () => {
+    let rerender: (() => void) | undefined;
+
+    await act(async () => {
+      ({ rerender } = renderUseServerSide({
+        serverSideExperiments: [
+          { experimentName: 'foo', variation: 'control', enabled: true },
+        ] as ServerSideExperiment[],
+        experimentName: 'foo',
+      }));
+    });
+
+    expect(spyActivateExperiment).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      rerender?.();
+    });
+    await act(async () => {
+      rerender?.();
+    });
+
+    expect(spyActivateExperiment).toHaveBeenCalledTimes(1);
   });
 });

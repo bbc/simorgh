@@ -1,6 +1,6 @@
-import { createContext, type PropsWithChildren, useMemo } from 'react';
+import { createContext, PropsWithChildren, useMemo } from 'react';
 
-import type {
+import {
   Environments,
   PageTypes,
   Platforms,
@@ -37,10 +37,11 @@ export type RequestContextProps = {
   showAdsBasedOnLocation: boolean;
   showCookieBannerBasedOnCountry: boolean;
   statsDestination: string;
+  destinationSiteId: number | null;
   statusCode: number | null;
-  timeOnServer: number | null;
   variant: Variants | null;
   country?: string | null;
+  primaryMediaType: string | null;
   nonce?: string | null;
   cspHeader: string | null;
 };
@@ -50,6 +51,7 @@ export const RequestContext = createContext<RequestContextProps>(
 );
 
 type RequestProviderProps = {
+  primaryMediaType?: string | null;
   bbcOrigin?: string | null;
   derivedPageType?: string | null;
   id?: string | null;
@@ -63,7 +65,6 @@ type RequestProviderProps = {
   showAdsBasedOnLocation?: boolean;
   showCookieBannerBasedOnCountry?: boolean;
   statusCode?: number | null;
-  timeOnServer?: number | null;
   serverSideExperiments?: ServerSideExperiment[] | null;
   variant?: Variants | null;
   isUK?: boolean | null;
@@ -91,9 +92,9 @@ export const RequestContextProvider = ({
   nonce = null,
   cspHeader = null,
   statusCode = null,
-  timeOnServer = null,
   variant = null,
   isUK = null,
+  primaryMediaType = null,
 }: PropsWithChildren<RequestProviderProps>) => {
   let { origin } = getOriginContext(bbcOrigin);
   const env: Environments = getEnv(origin);
@@ -115,11 +116,12 @@ export const RequestContextProvider = ({
 
   const platform = getPlatform();
 
-  const statsDestination = getStatsDestination({
-    isUK: platform === 'amp' ? true : formattedIsUK, // getDestination requires that statsDestination is a PS variant on AMP
-    env,
-    service,
-  });
+  const { destinationName: statsDestination, destinationSiteId } =
+    getStatsDestination({
+      isUK: platform === 'amp' ? true : formattedIsUK, // getDestination requires that statsDestination is a PS variant on AMP
+      env,
+      service,
+    });
 
   const value = useMemo(
     () => ({
@@ -135,9 +137,9 @@ export const RequestContextProvider = ({
       isNextJs,
       platform,
       statsDestination,
+      destinationSiteId,
       statusCode,
       variant,
-      timeOnServer,
       showAdsBasedOnLocation,
       showCookieBannerBasedOnCountry,
       service,
@@ -147,6 +149,7 @@ export const RequestContextProvider = ({
       country,
       nonce,
       cspHeader,
+      primaryMediaType,
     }),
     [
       derivedPageType,
@@ -166,12 +169,13 @@ export const RequestContextProvider = ({
       showAdsBasedOnLocation,
       showCookieBannerBasedOnCountry,
       statsDestination,
+      destinationSiteId,
       statusCode,
-      timeOnServer,
       variant,
       country,
       cspHeader,
       nonce,
+      primaryMediaType,
     ],
   );
 

@@ -1,12 +1,12 @@
-import type { ATIData } from '#app/components/ATIAnalytics/types';
-import type { PortraitClipMediaBlock } from '#app/components/MediaLoader/types';
-import type { Tag } from '#app/components/Metadata/types';
-import type { MostReadData } from '#app/components/MostRead/types';
-import type { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import type { LatestMedia } from '#app/pages/MediaArticlePage/PagePromoSections/LatestMediaSection/types';
-import type { Curation } from './curationData';
-import type { PageTypes } from './global';
-import type { MetadataFormats, MetadataTaggings, TopicTag } from './metadata';
+import { ATIData } from '#app/components/ATIAnalytics/types';
+import { PortraitClipMediaBlock } from '#app/components/MediaLoader/types';
+import { Tag } from '#app/components/Metadata/types';
+import { MostReadData } from '#app/components/MostRead/types';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import { LatestMedia } from '#app/pages/MediaArticlePage/PagePromoSections/LatestMediaSection/types';
+import { Curation, Summary } from './curationData';
+import { PageTypes } from './global';
+import { MetadataFormats, MetadataTaggings, TopicTag } from './metadata';
 
 export type OptimoBlock = {
   type: string;
@@ -161,6 +161,15 @@ export type PortraitVideoItems = {
   };
 };
 
+export type CountryCuration = {
+  topicId: string;
+  title: string;
+  curationId: string;
+  curationType: string;
+  link: string;
+  summaries: Summary[];
+};
+
 export type Article = {
   content: ArticleContent;
   metadata: ArticleMetadata;
@@ -170,4 +179,6 @@ export type Article = {
   recommendations?: Recommendation[];
   relatedContent?: RelatedContent;
   portraitVideoItems?: PortraitVideoItems;
+  countryCuration?: CountryCuration;
+  countryTopicIdToReorder?: string | null;
 };

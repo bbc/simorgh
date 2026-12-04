@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 export default {
   wrapper: () =>
@@ -14,9 +14,5 @@ export default {
   promoTitle: ({ spacings }: Theme) =>
     css({
       paddingBottom: `${spacings.FULL}rem`,
-    }),
-  promoTimestamp: ({ palette }: Theme) =>
-    css({
-      color: palette.GREY_6,
     }),
 };

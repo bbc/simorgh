@@ -1,8 +1,8 @@
-import { Fragment, type PropsWithChildren, use } from 'react';
+import { Fragment, PropsWithChildren, use } from 'react';
 
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { LeftChevron, RightChevron } from '../../icons';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 interface Props {
   link?: string;
@@ -25,12 +25,16 @@ const Subhead = ({
           {...curationSubheadingClickTracker}
         >
           <span>{innerChildren}</span>
-          {dir === 'ltr' ? <RightChevron /> : <LeftChevron />}
+          {dir === 'ltr' ? (
+            <RightChevron className={styles.chevron} />
+          ) : (
+            <LeftChevron className={styles.chevron} />
+          )}
         </a>
       )
     : Fragment;
   return (
-    <h2 css={styles.h2} id={id}>
+    <h2 className={styles.h2} id={id}>
       <Wrapper>{children}</Wrapper>
     </h2>
   );

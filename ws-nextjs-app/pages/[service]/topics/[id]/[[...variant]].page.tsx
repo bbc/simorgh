@@ -1,4 +1,3 @@
-import { GetServerSidePropsContext } from 'next';
 import dynamic from 'next/dynamic';
 
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
@@ -10,15 +9,14 @@ import { TOPIC_PAGE } from '#app/routes/utils/pageTypes';
 import nodeLogger from '#lib/logger.node';
 import deriveVariant from '#utilities/deriveVariant';
 import logResponseTime from '#utilities/logResponseTime';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import getPageData from '../../../../utilities/pageRequests/getPageData';
 
 const TopicPage = dynamic(() => import('#app/pages/TopicPage/TopicPage'));
 
 const logger = nodeLogger(__filename);
 
-export const getServerSideProps = async (
-  context: GetServerSidePropsContext,
-) => {
+export const getServerSideProps = withRequestProps(async context => {
   const { resolvedUrl } = context;
 
   logResponseTime({ path: resolvedUrl }, context.res, () => null);
@@ -67,7 +65,6 @@ export const getServerSideProps = async (
       props: {
         service,
         status,
-        timeOnServer: Date.now(),
         variant,
         pageType: TOPIC_PAGE,
         pathname: resolvedUrlWithoutQuery,
@@ -106,10 +103,9 @@ export const getServerSideProps = async (
       pathname: resolvedUrlWithoutQuery,
       service,
       status: data.status,
-      timeOnServer: Date.now(),
       variant,
     },
   };
-};
+});
 
 export default TopicPage;

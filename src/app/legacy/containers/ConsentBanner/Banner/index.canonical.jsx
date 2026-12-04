@@ -1,8 +1,8 @@
-// biome-ignore-all lint/suspicious/noEmptyBlockStatements: we want this
 import { use, useEffect, useRef } from 'react';
 
 import styled from '@emotion/styled';
 
+import PLAYER_FULLSCREEN_CLASS from '#lib/mediaPlayerFullscreen.const';
 import { ConsentBanner } from '#psammead/psammead-consent-banner/src';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 import getDataAttribute from './getDataAttribute';
@@ -19,6 +19,10 @@ const ConsentBannerWrapper = styled.div`
   left: 0;
   width: 100%;
   z-index: 2147483647;
+
+  body.${PLAYER_FULLSCREEN_CLASS} & {
+    z-index: -1;
+  }
 `;
 
 const AcceptButton = ({ message, onClick, dataAttribute }) => (

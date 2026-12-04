@@ -1,43 +1,83 @@
-import { use, useCallback, useState } from 'react';
+import { use, useCallback, useEffect, useState } from 'react';
 
 import { Helmet } from 'react-helmet';
 
-import CallToActionLink from '#app/components/CallToActionLink';
-import { AccountIcon } from '#app/components/icons';
-import Paragraph from '#app/components/Paragraph';
+import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import PromotionalBanner from '#app/components/PromotionalBanner';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import useToggle from '#app/hooks/useToggle';
 import useViewTracker from '#app/hooks/useViewTracker';
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import onClient from '#app/lib/utilities/onClient';
-import { AccountContext } from '#contexts/AccountContext';
 import styles from './index.styles';
+import useAccountPromoBannerEligibility from './useAccountPromoBannerEligibility';
 import {
+  ACCOUNT_BANNER_DISMISS_KEY,
+  ACCOUNT_BANNER_LAST_DISMISS_KEY,
   buildAccountBannerClientScript,
   DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+  isAccountPromoBannerVisible,
   setAccountPromoBannerDismissed,
 } from './utilities';
 
-const AccountPromotionalBanner = () => {
-  const { enabled: accountEnabled } = useToggle('account');
-  const { isSignedIn, isIdctaAvailable, signInUrl, registerUrl } =
-    use(AccountContext);
+type AccountPromotionalBannerProps = {
+  experimentName?: string;
+  experimentVariant?: string;
+  title?: string;
+  description?: string;
+};
+
+const AccountPromotionalBanner = ({
+  experimentName,
+  experimentVariant,
+  title: titleOverride,
+  description: descriptionOverride,
+}: AccountPromotionalBannerProps = {}) => {
+  const isEligible = useAccountPromoBannerEligibility();
   const { translations } = use(ServiceContext);
   const { nonce } = use(RequestContext);
   const accountPromoBannerTranslations = translations?.accountPromoBanner;
-  const signInText = translations?.account?.signIn;
-  const registerText = translations?.account?.register;
   const [isDismissed, setIsDismissed] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let visible = false;
+
+    if (isEligible && accountPromoBannerTranslations && !isDismissed) {
+      try {
+        visible = isAccountPromoBannerVisible({
+          cookies: document.cookie,
+          dismissalCount: localStorage.getItem(ACCOUNT_BANNER_DISMISS_KEY),
+          lastDismissed: localStorage.getItem(ACCOUNT_BANNER_LAST_DISMISS_KEY),
+        });
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Unable to check account banner dismissal state', error);
+      }
+    }
+
+    root.classList.toggle(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+      visible,
+    );
+    return () => {
+      root.classList.remove(DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS);
+    };
+  }, [isEligible, accountPromoBannerTranslations, isDismissed]);
 
   const viewTracker = useViewTracker({
     componentName: 'account-promotional-banner',
+    ...(experimentName && { experimentName }),
+    ...(experimentVariant && { experimentVariant }),
+    ...(experimentVariant && { sendOptimizelyEvents: true }),
   });
 
   const { onClick: onCloseClickTrack } = useClickTrackerHandler({
     componentName: 'account-promotional-banner-close',
+    ...(experimentName && { experimentName }),
+    ...(experimentVariant && { experimentVariant }),
+    ...(experimentVariant && { sendOptimizelyEvents: true }),
   });
 
   const handleCloseClick = useCallback(
@@ -54,20 +94,19 @@ const AccountPromotionalBanner = () => {
     [onCloseClickTrack],
   );
 
-  if (
-    isDismissed ||
-    isSignedIn ||
-    !accountEnabled ||
-    !isIdctaAvailable ||
-    !signInUrl ||
-    !registerUrl ||
-    !accountPromoBannerTranslations
-  ) {
+  if (isDismissed || !isEligible || !accountPromoBannerTranslations) {
     return null;
   }
 
-  const { title, description, closeLabel, buttonSeparatorText } =
-    accountPromoBannerTranslations;
+  const {
+    title: defaultTitle,
+    description: defaultDescription,
+    closeLabel,
+    buttonSeparatorText,
+  } = accountPromoBannerTranslations;
+
+  const title = titleOverride ?? defaultTitle;
+  const description = descriptionOverride ?? defaultDescription;
 
   return (
     <>
@@ -90,40 +129,12 @@ const AccountPromotionalBanner = () => {
           isDismissible
           onClose={handleCloseClick}
         >
-          <CallToActionLink
-            url={signInUrl}
-            className="focusIndicatorInvert"
-            css={[styles.callToActionLink, styles.signInLink]}
-            eventTrackingData={{
-              componentName: 'account-promotional-banner-sign-in',
-            }}
-          >
-            <CallToActionLink.ButtonLikeWrapper>
-              <AccountIcon css={styles.accountIcon} />
-              <CallToActionLink.Text shouldUnderlineOnHoverFocus>
-                {signInText}
-              </CallToActionLink.Text>
-            </CallToActionLink.ButtonLikeWrapper>
-          </CallToActionLink>
-
-          <Paragraph size="bodyCopy" css={styles.buttonSeparatorText}>
-            {buttonSeparatorText}
-          </Paragraph>
-
-          <CallToActionLink
-            url={registerUrl}
-            className="focusIndicatorInvert"
-            css={[styles.callToActionLink, styles.registerLink]}
-            eventTrackingData={{
-              componentName: 'account-promotional-banner-register',
-            }}
-          >
-            <CallToActionLink.ButtonLikeWrapper>
-              <CallToActionLink.Text shouldUnderlineOnHoverFocus>
-                {registerText}
-              </CallToActionLink.Text>
-            </CallToActionLink.ButtonLikeWrapper>
-          </CallToActionLink>
+          <AccountActionButtons
+            signInComponentName="account-promotional-banner-sign-in"
+            registerComponentName="account-promotional-banner-register"
+            experimentName={experimentName}
+            experimentVariant={experimentVariant}
+          />
         </PromotionalBanner>
       </div>
     </>

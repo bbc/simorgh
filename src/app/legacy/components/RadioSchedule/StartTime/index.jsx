@@ -2,10 +2,11 @@ import { use } from 'react';
 
 import styled from '@emotion/styled';
 
+import { coreIcons } from '#app/components/icons/shared';
+import TimestampContainer from '#app/components/TimestampContainer';
 import { GEL_SPACING_HLF } from '#psammead/gel-foundations/src/spacings';
-import { coreIcons } from '#psammead/psammead-assets/src/svgs';
-import TimestampContainer from '#psammead/psammead-timestamp-container/src';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
+import timestampStyles from './index.module.scss';
 
 const Wrapper = styled.div`
   display: flex;
@@ -29,21 +30,15 @@ const StyledClock = styled.span`
   }
 `;
 
-const ClockIcon = ({ dir = 'ltr' }) => (
-  <StyledClock dir={dir}>{coreIcons.clock}</StyledClock>
-);
+const ClockIcon = ({ dir = 'ltr' }) => {
+  return <StyledClock dir={dir}>{coreIcons.clock}</StyledClock>;
+};
 
 const StyledTimestamp = styled.span`
   display: flex;
   align-items: center;
   flex-direction: row;
   width: 100%;
-
-  > time {
-    color: ${props => props.theme.palette.RHINO};
-    ${({ theme: { fontSizes } }) => fontSizes.minion};
-    ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
-  }
 
   &::after {
     content: '';
@@ -59,19 +54,26 @@ export const StartTimestamp = ({
   timezone = 'Europe/London',
   locale = 'en-gb',
   dir = 'ltr',
-}) => (
-  <StyledTimestamp dir={dir} aria-hidden="true">
-    <TimestampContainer
-      timestamp={timestamp}
-      dateTimeFormat="YYYY-MM-DD"
-      format="HH:mm"
-      isRelative={false}
-      padding={false}
-      timezone={timezone}
-      locale={locale}
-    />
-  </StyledTimestamp>
-);
+}) => {
+  return (
+    <StyledTimestamp
+      dir={dir}
+      aria-hidden="true"
+      className={timestampStyles.startTimestamp}
+    >
+      <TimestampContainer
+        className={timestampStyles.timestamp}
+        timestamp={timestamp}
+        dateTimeFormat="YYYY-MM-DD"
+        format="HH:mm"
+        isRelative={false}
+        padding={false}
+        timezone={timezone}
+        locale={locale}
+      />
+    </StyledTimestamp>
+  );
+};
 
 const StartTime = ({ timestamp }) => {
   const { locale, timezone, dir } = use(ServiceContext);

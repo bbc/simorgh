@@ -1,6 +1,6 @@
-import type { ATIData } from '#app/components/ATIAnalytics/types';
-import type { Summary } from '#app/models/types/curationData';
-import type { Services } from '#app/models/types/global';
+import { ATIData } from '#app/components/ATIAnalytics/types';
+import { Summary } from '#app/models/types/curationData';
+import { Services } from '#app/models/types/global';
 
 export type Topic = {
   topicName: string;
@@ -24,10 +24,6 @@ export type PageData = {
   headline: string;
   summaries: Summary[];
   totalItems: number;
-  metadata: {
-    type: string;
-    atiAnalytics?: ATIData;
-  };
 };
 
 export type TopicsPageProps = {

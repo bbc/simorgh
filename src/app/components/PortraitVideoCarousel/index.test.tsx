@@ -1,7 +1,13 @@
 import { act } from 'react';
 
+import hindiLivePage from '#data/hindi/live/cm93v1d6rw4pt.json';
 import { service as pidginConfig } from '#lib/config/services/pidgin';
-import { render, screen } from '../react-testing-library-with-providers';
+import { Player, PortraitClipMediaBlock } from '../MediaLoader/types';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '../react-testing-library-with-providers';
 import Component from '.';
 import fixture from './fixture';
 
@@ -12,6 +18,55 @@ const eventTrackingData = {
 const defaultAriaLabel = pidginConfig.default.translations.media.watch;
 
 describe('PortraitVideoCarousel', () => {
+  it('does not pause or reload the Hindi live-page carousel when its parent updates', () => {
+    const blocks = hindiLivePage.data.portraitVideoItems.portraitVideo
+      .blocks as PortraitClipMediaBlock[];
+    const mockPlayer = {
+      load: jest.fn(),
+      bind: jest.fn(),
+      pause: jest.fn(),
+    } satisfies Partial<Player>;
+    const mockRequire = jest.fn();
+    const mockBump = { player: () => mockPlayer };
+    const originalRequirejs = window.requirejs;
+    const originalEmbeddedMedia = window.embeddedMedia;
+    window.requirejs = mockRequire;
+    Object.defineProperty(window, 'embeddedMedia', {
+      configurable: true,
+      writable: true,
+      value: { api: { players: () => ({ carousel: mockPlayer }) } },
+    });
+
+    const { rerender, unmount } = render(
+      <Component blocks={blocks} eventTrackingData={eventTrackingData} />,
+      { service: 'hindi', pageType: 'live' },
+    );
+
+    try {
+      fireEvent.click(screen.getAllByTestId('promo-button')[0]);
+      const initialisePlayer = mockRequire.mock.calls[0][1];
+      initialisePlayer(mockBump);
+      expect(mockPlayer.load).toHaveBeenCalledTimes(1);
+
+      // Successful polls redraw the page even when the videos are unchanged.
+      rerender(
+        <Component
+          blocks={blocks}
+          eventTrackingData={{ ...eventTrackingData }}
+        />,
+      );
+
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(mockRequire).toHaveBeenCalledTimes(1);
+      expect(mockPlayer.pause).not.toHaveBeenCalled();
+      expect(mockPlayer.load).toHaveBeenCalledTimes(1);
+    } finally {
+      unmount();
+      window.requirejs = originalRequirejs;
+      window.embeddedMedia = originalEmbeddedMedia;
+    }
+  });
+
   it('Should contain the expected number of portrait video blocks', async () => {
     await act(async () => {
       render(<Component {...fixture} eventTrackingData={eventTrackingData} />);
@@ -49,8 +104,27 @@ describe('PortraitVideoCarousel', () => {
     const heading = screen.getByRole('heading', { level: 2 });
     expect(heading).toHaveTextContent(fixture.title);
 
-    const linkElement = screen.getByRole('link');
+    const linkElement = screen.getByRole('link', { name: fixture.title });
     expect(linkElement).toHaveAttribute('href', link);
+  });
+
+  it('Should render the heading with a URI link correctly', async () => {
+    const uriLink = 'https://www.bbc.com/news';
+    await act(async () => {
+      render(
+        <Component
+          {...fixture}
+          link={uriLink}
+          eventTrackingData={eventTrackingData}
+        />,
+      );
+    });
+
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading).toHaveTextContent(fixture.title);
+
+    const linkElement = screen.getByRole('link', { name: fixture.title });
+    expect(linkElement).toHaveAttribute('href', uriLink);
   });
 
   it('Should render without a title', async () => {
@@ -123,5 +197,45 @@ describe('PortraitVideoCarousel', () => {
     });
 
     expect(screen.queryByTestId('portrait-video-carousel')).toBeNull();
+  });
+
+  it('Should render a skip link with the correct text', async () => {
+    await act(async () => {
+      render(<Component {...fixture} eventTrackingData={eventTrackingData} />);
+    });
+
+    const skipLink = screen.getByText(`Skip ${fixture.title} and continue`);
+    expect(skipLink).toBeInTheDocument();
+    expect(skipLink).toHaveAttribute('href', '#end-of-portrait-video-carousel');
+  });
+
+  it('Should render the skip link end marker with the correct ID', async () => {
+    const { container } = await act(async () => {
+      return render(
+        <Component {...fixture} eventTrackingData={eventTrackingData} />,
+      );
+    });
+
+    const endMarker = container.querySelector(
+      '#end-of-portrait-video-carousel',
+    );
+    expect(endMarker).toBeInTheDocument();
+    expect(endMarker).toHaveTextContent(`End of ${fixture.title}`);
+  });
+
+  it('Should render skip link with fallback text when no title is provided', async () => {
+    await act(async () => {
+      render(
+        <Component
+          {...fixture}
+          title={undefined}
+          eventTrackingData={eventTrackingData}
+        />,
+        { service: 'pidgin' },
+      );
+    });
+
+    const skipLink = screen.getByText('Skip Video and continue');
+    expect(skipLink).toBeInTheDocument();
   });
 });

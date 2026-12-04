@@ -1,8 +1,14 @@
+/* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
 
 import styled from '@emotion/styled';
 import pathOr from 'ramda/src/pathOr';
 
+import Timestamp from '#app/components/TimestampContainer';
+import {
+  formatDuration,
+  formatUnixTimestamp,
+} from '#app/lib/utilities/timestamp';
 import EpisodeList from '#containers/EpisodeList';
 import { RequestContext } from '#contexts/RequestContext';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
@@ -17,13 +23,9 @@ import {
   GEL_SPACING_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
 import SectionLabel from '#psammead/psammead-section-label/src';
-import Timestamp from '#psammead/psammead-timestamp-container/src';
-import {
-  formatDuration,
-  formatUnixTimestamp,
-} from '#psammead/psammead-timestamp-container/src/utilities';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
+import timestampStyles from './index.module.scss';
 
 const Spacer = styled.aside`
   position: relative;
@@ -38,12 +40,15 @@ const StyledSectionLabel = styled(SectionLabel)`
     margin-bottom: ${GEL_SPACING_TRPL};
   }
 `;
-const StyledTimestamp = styled(Timestamp)`
+const InlineDiv = styled.div`
   display: inline;
 `;
 
-const InlineDiv = styled.div`
-  display: inline;
+// inline-block so its trailing space separates the duration and date in the
+// accessible name without being rendered. The duration always starts its own
+// line, so this doesn't change how it wraps.
+const VisibleDuration = styled.span`
+  display: inline-block;
 `;
 
 const RecentAudioEpisodes = ({
@@ -115,10 +120,11 @@ const RecentAudioEpisodes = ({
             >
               {/* these must be concatenated for screen reader UX */}
               <VisuallyHiddenText>{`${audioLabel}, `}</VisuallyHiddenText>
+              {/* Plain spaces ({' '}) stop visible words running together in the accessible name (WCAG 2.5.3) */}
               <EpisodeList.Title className="episode-list__title--hover episode-list__title--visited">
                 {episode.brandTitle}
               </EpisodeList.Title>
-              <VisuallyHiddenText>, </VisuallyHiddenText>
+              <VisuallyHiddenText>,</VisuallyHiddenText>{' '}
               <EpisodeList.Description className="episode-list__description--hover episode-list__description--visited">
                 {episode.episodeTitle ||
                   `${formattedTimestamp({
@@ -137,19 +143,20 @@ const RecentAudioEpisodes = ({
                 })} `}
               </VisuallyHiddenText>
               <EpisodeList.DateTimeDuration>
-                <span aria-hidden="true">
+                <VisibleDuration aria-hidden="true">
                   {` ${durationLabel} ${formatDuration({
                     duration: episode.duration,
                     locale: datetimeLocale,
-                  })}`}
-                </span>
+                  })} `}
+                </VisibleDuration>
               </EpisodeList.DateTimeDuration>
               {episode.episodeTitle && (
                 <InlineDiv>
                   <EpisodeList.DateTimeDuration
                     hasBorder
                     dir={dir}
-                    as={StyledTimestamp}
+                    as={Timestamp}
+                    className={timestampStyles.timestamp}
                     timestamp={episode.timestamp}
                     format="LL"
                     dateTimeFormat="YYYY-MM-DD"

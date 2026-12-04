@@ -1,19 +1,19 @@
 import type { Component } from 'react';
 import { use } from 'react';
 
-import type { ATIData } from '#app/components/ATIAnalytics/types';
-import type { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import { ATIData } from '#app/components/ATIAnalytics/types';
+import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
 import { RequestContext } from '#app/contexts/RequestContext';
-import type { PageTypes } from '#app/models/types/global';
-import type { OnDemandTVBlock } from '#app/models/types/media';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import { PageTypes } from '#app/models/types/global';
+import { OnDemandTVBlock } from '#app/models/types/media';
 import Grid, { GelPageGrid } from '#components/Grid';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
 import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
 import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
-import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
@@ -109,7 +109,7 @@ const OnDemandTvPage = ({
         title={headline}
         contentType={atiAnalytics.contentType as ContentType}
       />
-      <ATIAnalytics atiData={atiAnalytics} />
+      <ATIAnalytics />
       <ComscoreAnalytics />
       <MetadataContainer
         title={metadataTitle}

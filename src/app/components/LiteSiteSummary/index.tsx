@@ -7,6 +7,7 @@ import CallToActionLink from '../CallToActionLink';
 import Paragraph from '../Paragraph';
 import Text from '../Text';
 import defaultTranslations from './defaultTranslations';
+import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 
 const LiteSiteSummary = () => {
@@ -45,10 +46,10 @@ const LiteSiteSummary = () => {
             url={canonicalLink}
             data-ignore-lite
             {...clickTrackerHandler}
-            css={
+            className={
               informationPageLink
-                ? styles.topLinkSpacing
-                : styles.singleLinkSpacing
+                ? ctaStyles.topLinkSpacing
+                : ctaStyles.singleLinkSpacing
             }
             alignWithMargin
             size="brevier"
@@ -61,7 +62,7 @@ const LiteSiteSummary = () => {
           <Paragraph data-e2e="information-page">
             <CallToActionLink
               url={informationPageLink}
-              css={styles.bottomLinkSpacing}
+              className={ctaStyles.bottomLinkSpacing}
               alignWithMargin
               size="brevier"
               fontVariant="sansRegular"

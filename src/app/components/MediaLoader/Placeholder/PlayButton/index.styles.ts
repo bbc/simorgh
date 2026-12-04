@@ -1,4 +1,4 @@
-import { css, type Theme } from '@emotion/react';
+import { css, Theme } from '@emotion/react';
 
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
@@ -36,13 +36,19 @@ const styles = {
     }),
   iconWrapper: ({ palette, spacings, mq }: Theme) =>
     css({
-      '> svg': {
+      '> .external-svg': {
         color: palette.WHITE,
-        fill: 'currentColor',
         height: `${spacings.TRIPLE}rem`,
         width: `${spacings.TRIPLE}rem`,
+        "@supports not ((mask-image: url('')) or (-webkit-mask-image: url('')))":
+          { filter: 'invert(1)' },
         [mq.FORCED_COLOURS]: {
           color: 'canvasText',
+          "@supports not ((mask-image: url('')) or (-webkit-mask-image: url('')))":
+            {
+              filter: 'none',
+              '@media (prefers-color-scheme: dark)': { filter: 'invert(1)' },
+            },
         },
       },
     }),

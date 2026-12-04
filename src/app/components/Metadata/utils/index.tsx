@@ -1,13 +1,6 @@
-// biome-ignore-all lint/suspicious/noTsIgnore: we want to hide ts errors
-
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import type { Services } from '#app/models/types/global';
-import type {
-  AlternateLink,
-  AppleItunesApp,
-  IconSizes,
-  IconType,
-} from '../types';
+import { Services } from '#app/models/types/global';
+import { AlternateLink, AppleItunesApp, IconSizes, IconType } from '../types';
 
 export const getIconAssetUrl = (service: Services, size: string) =>
   `https://static.files.bbci.co.uk/ws/simorgh-assets/public/${service}/images/icons/icon-${size}.png`;
@@ -46,18 +39,19 @@ export const getIconLinks = (service: Services, iconSizes: IconSizes) => {
     return null;
   }
   const iconTypes = Object.keys(iconSizes);
-  return iconTypes.map(iconType =>
-    createIconLinks(service, iconSizes, iconType),
-  );
+  return iconTypes.map(iconType => {
+    return createIconLinks(service, iconSizes, iconType);
+  });
 };
 
-export const getAppleTouchUrl = (service: Services) =>
-  [
+export const getAppleTouchUrl = (service: Services) => {
+  return [
     getEnvConfig().SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN,
     getEnvConfig().SIMORGH_PUBLIC_STATIC_ASSETS_PATH,
     service,
     '/images/icons/icon-192x192.png',
   ].join('');
+};
 
 export const renderAlternateLinks = (link: AlternateLink) => (
   <link
@@ -72,16 +66,10 @@ export const renderAppleItunesApp = ({
   iTunesAppId,
   canonicalLink,
   isAmp,
-  hasAppleItunesAppBanner,
 }: AppleItunesApp) => {
   const isCanonical = !isAmp;
 
-  const shouldRender = [
-    iTunesAppId,
-    canonicalLink,
-    isCanonical,
-    hasAppleItunesAppBanner,
-  ].every(Boolean);
+  const shouldRender = [iTunesAppId, canonicalLink, isCanonical].every(Boolean);
 
   if (shouldRender) {
     const content = `app-id=${iTunesAppId}, app-argument=${canonicalLink}?utm_medium=banner&utm_content=apple-itunes-app`;

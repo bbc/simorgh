@@ -3,7 +3,8 @@ import { use } from 'react';
 import styled from '@emotion/styled';
 import is from 'ramda/src/is';
 
-import { getMimeType } from '#lib/utilities/srcSet';
+import Image from '#app/components/Image';
+import { getMimeType } from '#app/utilities/imageSrcSets';
 import {
   GEL_SPACING_DBL,
   GEL_SPACING_QUAD,
@@ -11,7 +12,6 @@ import {
 } from '#psammead/gel-foundations/src/spacings';
 import { RequestContext } from '../../../contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import ImageWithPlaceholder from '../ImageWithPlaceholder';
 
 const paddingDir = ({ dir }) => `padding-${dir === 'rtl' ? 'left' : 'right'}`;
 
@@ -63,13 +63,13 @@ const OnDemandImage = ({
 
   return (
     <ImageContainer data-e2e="on-demand-image" dir={dir} className={className}>
-      <ImageWithPlaceholder
+      <Image
         src={src}
         alt={alt}
-        srcset={srcset}
-        primaryMimeType={getMimeType(srcset)}
+        srcSet={srcset}
+        mediaType={getMimeType(srcset)}
         sizes={sizes}
-        ratio={100}
+        aspectRatio={[1, 1]}
         width={mediumImageSize}
         height={mediumImageSize}
       />

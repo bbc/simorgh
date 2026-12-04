@@ -32,9 +32,9 @@ const ErrorLink = ({ id, labelText }: ListItemsProps) => {
   );
 };
 
-const ErrorLabel = ({ labelText }: ListItemsProps) => (
-  <Text css={styles.plainLabel}>{labelText}</Text>
-);
+const ErrorLabel = ({ labelText }: ListItemsProps) => {
+  return <Text css={styles.plainLabel}>{labelText}</Text>;
+};
 
 const ErrorSummaryBox = forwardRef(
   ({ labelMap }: ErrorSummaryProps, ref: ForwardedRef<HTMLDivElement>) => {
@@ -50,7 +50,8 @@ const ErrorSummaryBox = forwardRef(
     const errorListItems = validationErrors.map(({ id }) => {
       const labelText = labelMap[id];
 
-      if (isSingleError) return <Component id={id} labelText={labelText} />;
+      if (isSingleError)
+        return <Component key={id} id={id} labelText={labelText} />;
 
       return (
         <BulletedListItem css={styles.listItem} key={`listItemFor-${id}`}>

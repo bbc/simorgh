@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
 
+import InlineLink from '#app/components/InlineLink';
 import { REITH_SANS } from '#app/components/ThemeProvider/fontFamilies';
 import Grid, { GelPageGrid } from '#components/Grid';
 import idSanitiser from '#lib/utilities/idSanitiser';
-import InlineLink from '#psammead/psammead-inline-link/src';
 import Paragraph from '#psammead/psammead-paragraph/src';
 
 const StatusCode = styled.span`
@@ -87,12 +87,7 @@ const ErrorMain = ({
       </ul>
       <CustomParagraph>
         {callToActionFirst}
-        <InlineLink
-          href={callToActionLinkUrl}
-          className="focusIndicatorReducedWidth"
-        >
-          {callToActionLinkText}
-        </InlineLink>
+        <InlineLink to={callToActionLinkUrl} text={callToActionLinkText} />
         {callToActionLast}
       </CustomParagraph>
     </Grid>

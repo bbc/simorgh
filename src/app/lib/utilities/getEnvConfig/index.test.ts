@@ -1,6 +1,11 @@
 import * as onClient from '../onClient';
 import { getEnvConfig } from '.';
 
+jest.mock('../onClient', () => ({
+  __esModule: true,
+  ...jest.requireActual('../onClient'),
+}));
+
 const onClientSpy = jest.spyOn(onClient, 'default');
 
 describe('getEnvConfig', () => {

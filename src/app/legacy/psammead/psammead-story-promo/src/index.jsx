@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 
+import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
 import {
   GEL_GROUP_1_SCREEN_WIDTH_MAX,
   GEL_GROUP_2_SCREEN_WIDTH_MAX,
@@ -15,7 +16,6 @@ import {
   GEL_SPACING_HLF,
   GEL_SPACING_QUAD,
 } from '#psammead/gel-foundations/src/spacings';
-import { grid } from '#psammead/psammead-styles/src/detection';
 import ImageGridItem from './ImageStyles';
 import TextGridItem from './TextStyles';
 
@@ -39,7 +39,7 @@ const wrapperStyles = {
 
 const StoryPromoWrapper = styled.div`
   position: relative; /* This is needed to contain the faux-block-link to the Story Promo */
-  @supports (${grid}) {
+  @supports (${GRID_SUPPORT_QUERY}) {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-column-gap: ${GEL_SPACING};

@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef } from 'react';
 
 import { Helmet } from 'react-helmet';
 
@@ -7,16 +7,17 @@ import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
 import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
 import sendPageViewBeaconLite from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
 import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
 import addInlineScript, {
-  type InlineScriptProps,
+  InlineScriptProps,
 } from '#app/lib/utilities/addInlineScript';
 import isOperaProxy from '#app/lib/utilities/isOperaProxy';
-import type { ATIAnalyticsProps } from '../types';
+import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
 
@@ -37,12 +38,16 @@ const renderNoScriptTrackingPixel = ({ reverbParams }: ATIAnalyticsProps) => {
   );
 };
 
-const addScript = ({ script, parameters, nonce }: InlineScriptProps) => (
-  <Helmet>{addInlineScript({ script, parameters, nonce })}</Helmet>
-);
+const addScript = ({ script, parameters, nonce }: InlineScriptProps) => {
+  return <Helmet>{addInlineScript({ script, parameters, nonce })}</Helmet>;
+};
 
-const CanonicalATIAnalytics = ({ reverbParams }: ATIAnalyticsProps) => {
+const CanonicalATIAnalytics = ({
+  reverbParams,
+  resonanceParams,
+}: ATIAnalyticsProps) => {
   const { isLite, nonce } = use(RequestContext);
+  const isHydrated = useHydrationDetection();
 
   usePWAInstallTracker();
 
@@ -50,11 +55,18 @@ const CanonicalATIAnalytics = ({ reverbParams }: ATIAnalyticsProps) => {
   useConnectionBackOnlineTracker();
   usePWAOfflineTracking();
 
-  const [reverbBeaconConfig] = useState(reverbParams);
+  // Cookie-derived values (e.g. hashedUserId) on AccountContext are only populated
+  // once isHydrated is true, to keep this component's first client render matching
+  // the server-rendered markup. Wait for that render before snapshotting the beacon
+  // payload, and use a ref (rather than state) to guarantee it's only ever sent once.
+  const hasSentBeacon = useRef(false);
 
   useEffect(() => {
-    if (!isOperaProxy()) sendBeacon(reverbBeaconConfig);
-  }, [reverbBeaconConfig]);
+    if (hasSentBeacon.current || !isHydrated || isOperaProxy()) return;
+
+    hasSentBeacon.current = true;
+    sendBeacon(reverbParams, resonanceParams);
+  }, [isHydrated, reverbParams, resonanceParams]);
 
   const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
   const operaMiniPageViewReverbURL =
@@ -62,7 +74,7 @@ const CanonicalATIAnalytics = ({ reverbParams }: ATIAnalyticsProps) => {
 
   return (
     <>
-      {addScript({ script: addSendStaticBeaconToWindow(), nonce })}
+      {addScript({ script: addSendStaticBeaconToWindow, nonce })}
       {isLite &&
         addScript({
           script: sendPageViewBeaconLite,
@@ -71,7 +83,8 @@ const CanonicalATIAnalytics = ({ reverbParams }: ATIAnalyticsProps) => {
         })}
       {!isLite &&
         addScript({
-          script: sendPageViewBeaconOperaMini(operaMiniPageViewReverbURL),
+          script: sendPageViewBeaconOperaMini,
+          parameters: [operaMiniPageViewReverbURL, isOperaProxy],
           nonce,
         })}
       {renderNoScriptTrackingPixel({ reverbParams })}

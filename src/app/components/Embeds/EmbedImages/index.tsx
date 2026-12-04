@@ -1,12 +1,12 @@
-import { type PropsWithChildren, use } from 'react';
+import { PropsWithChildren, use } from 'react';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import Image from '../../Image';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 type Props = {
-  // biome-ignore lint/suspicious/noExplicitAny: we want this
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blocks: any;
 };
 
@@ -35,8 +35,8 @@ const EmbedImages = ({ blocks: embedImages }: PropsWithChildren<Props>) => {
   if (!locator || !alt || !width || !height) return null;
 
   return (
-    <div css={styles.embedDiv} data-e2e="embed-image">
-      <Image src={src} alt={alt} width={width} height={height} />
+    <div className={styles.embedDiv} data-e2e="embed-image">
+      <Image src={src} alt={alt} width={width} height={height} lazyLoad />
     </div>
   );
 };

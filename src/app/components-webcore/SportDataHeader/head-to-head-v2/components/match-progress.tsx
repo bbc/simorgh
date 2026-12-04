@@ -1,6 +1,6 @@
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { isInProgressStatus } from '../helpers/event-status-groups';
-import { getFallbackFootballPeriodLabel } from '../helpers/event-summary';
+import getFallbackFootballPeriodLabel from '../helpers/getFallbackFootballPeriodLabel';
 import styles from '../index.styles';
 import type { HeadToHeadV2Data } from '../types';
 import { shouldShowScores } from './centre';
@@ -22,14 +22,14 @@ const MatchProgress = ({ data, isConciseView }: MatchProgressProps) => {
 
   const fallbackPeriod =
     periodLabel &&
-    getFallbackFootballPeriodLabel(
-      periodLabel,
+    getFallbackFootballPeriodLabel({
+      labels: periodLabel,
       status,
-      home.runningScores,
-      away.runningScores,
-      home.fullName,
-      away.fullName,
-    );
+      homeRunningScores: home.runningScores,
+      awayRunningScores: away.runningScores,
+      homeName: home.fullName,
+      awayName: away.fullName,
+    });
 
   const shouldDisplayPeriod =
     periodLabel && fallbackPeriod && shouldShowScores(status);

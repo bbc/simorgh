@@ -9,22 +9,20 @@ import FormField from '../FormField';
 import fallbackTranslations from '../fallbackTranslations';
 import ErrorSummaryBox from '../MessageBox/ErrorSummaryBox';
 import Submit from '../SubmitButton';
-import { Field } from '../types';
+import { Section } from '../types';
 import styles from './styles';
 
 type Props = {
   title: string;
-  sectionTitle: string;
   description: string;
-  fields: Field[];
+  sections: Section[];
   privacyNotice: string;
 };
 
 export default function FormScreen({
   title,
-  sectionTitle,
   description,
-  fields,
+  sections,
   privacyNotice,
 }: Props) {
   const { handleSubmit, submitted, validationErrors, attemptedSubmitCount } =
@@ -51,16 +49,54 @@ export default function FormScreen({
     } else {
       document.title = title;
     }
-  }, [title, hasValidationErrors, hasAttemptedSubmit, validationRequired]);
+  }, [
+    title,
+    hasValidationErrors,
+    hasAttemptedSubmit,
+    // refocuses on error summary box after every submission attempt
+    attemptedSubmitCount,
+    validationRequired,
+  ]);
 
-  const formFields = fields?.map(({ id, label, htmlType }) => (
-    <FormField key={id} id={id} label={label} htmlType={htmlType} />
-  ));
+  const fields = sections?.flatMap(section => section.fields ?? []) ?? [];
 
   const labelMap: Record<string, string> = {};
   fields?.forEach(({ id, label }) => {
     labelMap[id] = label;
   });
+
+  const formSections = sections?.map(
+    ({ sectionText, fields: sectionFields = [] }) => {
+      const sectionKey =
+        sectionText?.title ??
+        sectionFields.map(({ id }) => id).join('-') ??
+        'section';
+
+      return (
+        <fieldset key={sectionKey} css={styles.fieldset}>
+          {(sectionText?.title || sectionText?.description) && (
+            <legend css={styles.legend}>
+              {sectionText?.title && (
+                <Heading level={2} size="doublePica">
+                  {sectionText.title}
+                </Heading>
+              )}
+              {sectionText?.description && (
+                <div
+                  // eslint-disable-next-line react/no-danger
+                  dangerouslySetInnerHTML={{ __html: sectionText.description }}
+                  css={[styles.description, styles.fieldsetDescription]}
+                />
+              )}
+            </legend>
+          )}
+          {sectionFields.map(({ id, label, htmlType }) => (
+            <FormField key={id} id={id} label={label} htmlType={htmlType} />
+          ))}
+        </fieldset>
+      );
+    },
+  );
 
   return (
     <>
@@ -75,28 +111,23 @@ export default function FormScreen({
       </Heading>
       {description && (
         <div
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: we want this
+          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: description }}
-          css={styles.description}
+          css={[styles.description, styles.formDescription]}
         />
-      )}
-      {sectionTitle && (
-        <Heading level={2} size="doublePica">
-          {sectionTitle}
-        </Heading>
       )}
       <form onSubmit={handleSubmit} noValidate>
         <LiveRegionContextProvider>
           {hasAttemptedSubmit && hasValidationErrors && (
             <ErrorSummaryBox ref={ref} labelMap={labelMap} />
           )}
-          {formFields}
+          {formSections}
 
           {privacyNotice && (
             <div css={styles.privacyContainer}>
               <strong css={styles.privacyHeading}>{dataPolicyHeading}</strong>
               <div
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: we want this
+                // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{ __html: privacyNotice }}
                 css={styles.privacyNotice}
               />

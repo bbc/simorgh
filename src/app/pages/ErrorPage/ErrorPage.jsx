@@ -3,8 +3,13 @@ import { use } from 'react';
 import { useTheme } from '@emotion/react';
 import { Helmet } from 'react-helmet';
 
+import ArticleNotFoundUASCleanup from '#app/components/ArticleNotFoundUASCleanup';
+import { AccountContext } from '#app/contexts/AccountContext';
+import { RequestContext } from '#app/contexts/RequestContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import ErrorMain from '#components/ErrorMain';
-import { ServiceContext } from '../../contexts/ServiceContext';
+import { NOT_FOUND } from '#lib/statusCodes.const';
 
 /*
  * MVP Metadata for the error
@@ -36,14 +41,22 @@ const ErrorMetadata = ({ dir, lang, messaging, brandName, themeColor }) => {
 
 const ErrorPage = ({ errorCode }) => {
   const { brandName, dir, lang, translations } = use(ServiceContext);
+  const { pageType } = use(RequestContext);
+  const { isArticlePersonalizationEnabled } = use(AccountContext);
   const messaging = translations.error[errorCode] || translations.error[500];
 
   const {
     palette: { BRAND_BACKGROUND },
   } = useTheme();
 
+  const shouldRenderArticleCleanup =
+    isArticlePersonalizationEnabled &&
+    errorCode === NOT_FOUND &&
+    (pageType === ARTICLE_PAGE || pageType === MEDIA_ARTICLE_PAGE);
+
   return (
     <>
+      {shouldRenderArticleCleanup && <ArticleNotFoundUASCleanup />}
       <ErrorMetadata
         brandName={brandName}
         dir={dir}

@@ -1,40 +1,44 @@
-import { use, useState } from 'react';
+import { use, useCallback, useState } from 'react';
 
 import { useTheme } from '@emotion/react';
 
 import ArticleLinksBlock from '#app/components/ArticleLinksBlock';
 import ContinueReadingButton, {
-  type ContinueReadingButtonProps,
+  ContinueReadingButtonProps,
 } from '#app/components/ContinueReadingButton';
 import Curation from '#app/components/Curation';
-import type { BylineLinkedData } from '#app/components/LinkedData/types';
+import ElectionBanner from '#app/components/ElectionBanner';
+import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
+import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
+import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
+import { BylineLinkedData } from '#app/components/LinkedData/types';
 import MediaLoader from '#app/components/MediaLoader';
-import type { MediaBlock } from '#app/components/MediaLoader/types';
+import { MediaBlock } from '#app/components/MediaLoader/types';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import PortraitVideoCarousel from '#app/components/PortraitVideoCarousel';
-import PWAPromotionalBanner from '#app/components/PWAPromotionalBanner';
 import ReadTimeArticle from '#app/components/ReadTime';
 import Recommendations from '#app/components/Recommendations';
 import RelatedTopics from '#app/components/RelatedTopics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCountryTopic';
+import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
+import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
 import { singleTextBlock } from '#app/models/blocks';
 import {
   VISUAL_PROMINENCE,
   VISUAL_STYLE,
 } from '#app/models/types/curationData';
-import type { ComponentExperimentProps } from '#app/models/types/global';
-import type { Recommendation } from '#app/models/types/onwardJourney';
-import type {
+import { ComponentExperimentProps } from '#app/models/types/global';
+import { Recommendation } from '#app/models/types/onwardJourney';
+import {
   Article,
   OptimoBlock,
   OptimoBylineBlock,
   OptimoBylineContributorBlock,
 } from '#app/models/types/optimo';
-import type { Translations } from '#app/models/types/translations';
-import { PHOTO_GALLERY_PAGE, STORY_PAGE } from '#app/routes/utils/pageTypes';
+import { Translations } from '#app/models/types/translations';
+import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
 import ArticleMetadata from '#containers/ArticleMetadata';
 import Timestamp from '#containers/ArticleTimestamp';
 import Blocks from '#containers/Blocks';
@@ -44,12 +48,13 @@ import Headings from '#containers/Headings';
 import NielsenAnalytics from '#containers/NielsenAnalytics';
 import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
 import SocialEmbedContainer from '#containers/SocialEmbed';
-import text from '#containers/Text';
+import TextContainer from '#containers/Text';
 import visuallyHiddenHeadline from '#containers/VisuallyHiddenHeadline';
 import { RequestContext } from '#contexts/RequestContext';
+import useMediaQuery from '#hooks/useMediaQuery';
+import useScrollDepthTracker from '#hooks/useScrollDepthTracker';
 import useToggle from '#hooks/useToggle';
 import extractPromoImage from '#lib/utilities/extractPromoImage';
-import isLive from '#lib/utilities/isLive';
 import {
   getAboutTags,
   getArticleId,
@@ -78,6 +83,7 @@ import UnsupportedEmbed from '../../components/Embeds/UnsupportedEmbed';
 import Uploader from '../../components/Embeds/Uploader';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import LinkedData from '../../components/LinkedData';
+import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
 import {
   isPortraitVideo,
   isPortraitVideoUnderHeadline,
@@ -87,10 +93,10 @@ import RelatedContentSection from '../../components/RelatedContentSection';
 import TopicDiscovery from '../../components/TopicDiscovery';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import ArticleHeadline from './ArticleHeadline';
+import ArticleMessageBanner from './ArticleMessageBanner';
 import styles from './ArticlePage.styles';
-import ElectionBanner from './ElectionBanner';
 import SecondaryColumn from './SecondaryColumn';
-import type { ComponentToRenderProps, TimeStampProps } from './types';
+import { ComponentToRenderProps, TimeStampProps } from './types';
 
 const getImageComponent =
   (preloadLeadImageToggle: boolean) => (props: ComponentToRenderProps) => (
@@ -109,8 +115,13 @@ const getTimestampComponent =
     lastPublished: string,
     readTimeValue: number | undefined,
     readTimeTranslations: Translations['readTime'],
-    articleTitle: string,
-    articlePageData?: Article,
+    articlePageData: Article,
+    isAmp: boolean,
+    isApp: boolean,
+    isLite: boolean,
+    isGoogleReferralTraffic: boolean,
+    googlePreferredSourceEnabled: boolean,
+    showSaveArticleButton: boolean,
   ) =>
   (props: ComponentToRenderProps & TimeStampProps) => {
     const shouldDisplayReadTime = !!(readTimeTranslations && readTimeValue);
@@ -141,10 +152,23 @@ const getTimestampComponent =
             )}
           </>
         )}
-        <SaveArticleButton
-          articleTitle={articleTitle}
-          articlePageData={articlePageData}
-        />
+        {!isAmp && !isLite && !isApp && (
+          <GooglePreferredSource
+            isGoogleReferralTraffic={isGoogleReferralTraffic}
+            googlePreferredSourceEnabled={googlePreferredSourceEnabled}
+          />
+        )}
+        {showSaveArticleButton && (
+          <SaveArticleButton
+            saveArticlePageData={extractSaveArticleProps(articlePageData)}
+          />
+        )}
+        {!isAmp && !isLite && !isApp && (
+          <GooglePreferredSourceDivider
+            isGoogleReferralTraffic={isGoogleReferralTraffic}
+            googlePreferredSourceEnabled={googlePreferredSourceEnabled}
+          />
+        )}
       </>
     );
   };
@@ -158,10 +182,11 @@ const getWsojComponent = ({
   experimentProps,
 }: {
   data: Recommendation[];
-  experimentProps?: ComponentExperimentProps | null;
+  experimentProps?: ComponentExperimentProps;
 }) => (
   <Recommendations data={data} {...(experimentProps && { experimentProps })} />
 );
+
 const DisclaimerWithPaddingOverride = (props: ComponentToRenderProps) => (
   <Disclaimer {...props} increasePaddingOnDesktop={false} />
 );
@@ -171,6 +196,10 @@ const getPodcastPromoComponent = (podcastPromoEnabled: boolean) => () =>
 
 const getHeadlineComponent = (props: ComponentToRenderProps) => (
   <ArticleHeadline {...props} />
+);
+
+const ArticleBodyText = (props: ComponentToRenderProps) => (
+  <TextContainer {...props} isArticleBody />
 );
 
 const getVideoComponent =
@@ -207,65 +236,49 @@ const getContinueReadingButton =
     />
   );
 
-const ArticlePage = ({
-  pageData,
-  showTopicDiscoveryComponent = false,
-}: {
-  pageData: Article;
-  showTopicDiscoveryComponent?: boolean;
-}) => {
+const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const [showAllContent, setShowAllContent] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
   const { isApp, isAmp, isLite, pageType } = use(RequestContext);
 
   const {
     articleAuthor,
+    electionBanner,
     isTrustProjectParticipant,
     showRelatedTopics,
-    brandName,
     translations,
   } = use(ServiceContext);
+
+  // Track when viewport enters GROUP_4_MIN_WIDTH (1008px+) where button is hidden
+  const handleDesktopMediaQueryChange = useCallback(mediaQueryList => {
+    setIsDesktopViewport(mediaQueryList.matches);
+  }, []);
+
+  useMediaQuery(
+    `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`,
+    handleDesktopMediaQueryChange,
+  );
 
   const { enabled: preloadLeadImageToggle } = useToggle('preloadLeadImage');
   const { enabled: continueReadingButtonToggle } = useToggle(
     'continueReadingButton',
   );
-  const { enabled: isTopBarOJsEnabled } = useToggle('topBarOJs');
+  const { enabled: topicDiscoveryEnabled } = useToggle('topicDiscovery');
+  const { enabled: googlePreferredSourceEnabled } = useToggle(
+    'googlePreferredSource',
+  );
+  const { enabled: electionBannerEnabled } = useToggle('electionBanner');
+
+  const isGoogleReferralTraffic = isGoogleReferral();
 
   const {
     palette: { GREY_2 },
   } = useTheme();
 
-  // test experiment to verify if page views are being tracked correctly
-  const testPageViewsExperimentName = 'test_page_views_aa_2';
-  const testPageViewsVariant = useOptimizelyVariation({
-    experimentName: testPageViewsExperimentName,
-    experimentType: ExperimentType.CLIENT_SIDE,
-  });
-
-  const getActiveExperimentProps = (
-    experimentName: string,
-    experimentVariant: string | null,
-  ): ComponentExperimentProps | null =>
-    experimentVariant && experimentVariant !== 'off'
-      ? {
-          sendOptimizelyEvents: true,
-          experimentName,
-          experimentVariant,
-        }
-      : null;
-
-  const testPageViewsExperimentProps = getActiveExperimentProps(
-    testPageViewsExperimentName,
-    testPageViewsVariant,
-  );
-
   const allowAdvertising = pageData?.metadata?.allowAdvertising ?? false;
   const adcampaign = pageData?.metadata?.adCampaignKeyword;
 
-  const {
-    metadata: { atiAnalytics },
-    mostRead: mostReadInitialData,
-  } = pageData;
+  const { mostRead: mostReadInitialData } = pageData;
 
   const { enabled: podcastPromoEnabled } = useToggle('podcastPromo');
   const { enabled: articlePortraitVideoEnabled } = useToggle(
@@ -273,6 +286,9 @@ const ArticlePage = ({
   );
   const { enabled: articleVideoCurationEnabled } = useToggle(
     'articleVideoCuration',
+  );
+  const { enabled: countryCurationEnabled } = useToggle(
+    'locationTopicCuration',
   );
 
   const headline = getHeadline(pageData) ?? '';
@@ -284,6 +300,13 @@ const ArticlePage = ({
   const blocks = pageData?.content?.model?.blocks ?? [];
   const mediaCurationContent = pageData?.secondaryColumn?.mediaCuration;
   const startsWithHeading = blocks?.[0]?.type === 'headline' || false;
+
+  const countryTopicToReorder = pageData?.countryTopicIdToReorder ?? null;
+
+  const topicDiscoveryTopics = repositionCountryTopic(
+    topics,
+    countryTopicToReorder,
+  );
 
   const bylineBlock = blocks.find(
     (block): block is OptimoBylineBlock =>
@@ -308,21 +331,25 @@ const ArticlePage = ({
   const taggings = pageData?.metadata?.passport?.taggings ?? [];
   const formats = pageData?.metadata?.passport?.predicates?.formats ?? [];
 
+  const shouldShowElectionBanner = isElectionBannerVisible({
+    aboutTags,
+    electionBannerEnabled,
+    electionThingIds: electionBanner?.electionThingIds,
+    taggings,
+  });
+
   const isPGL = pageData?.metadata?.type === PHOTO_GALLERY_PAGE;
-  const isSTY = pageData?.metadata?.type === STORY_PAGE;
-  const isCPS = isPGL || isSTY;
   const isTC2Asset = pageData?.metadata?.analyticsLabels?.contentId
     ?.split(':')
     ?.includes('topcat');
 
-  const atiData = {
-    ...atiAnalytics,
-    ...(isCPS && { pageTitle: `${atiAnalytics.pageTitle} - ${brandName}` }),
-    ...(testPageViewsExperimentProps && {
-      experimentName: testPageViewsExperimentProps.experimentName,
-      experimentVariant: testPageViewsExperimentProps.experimentVariant,
-    }),
-  };
+  const showCountryCuration = Boolean(
+    !isAmp &&
+      !isLite &&
+      !isApp &&
+      countryCurationEnabled &&
+      pageData?.countryCuration?.summaries?.length,
+  );
 
   const showPortraitVideoCarousel = Boolean(
     pageData?.portraitVideoItems?.portraitVideo?.blocks?.length &&
@@ -354,6 +381,24 @@ const ArticlePage = ({
       continueReadingButtonToggle,
   );
 
+  // Extract block types
+  // Check if block types include embeds
+  const articleEmbedTypes = ['embedHtml', 'oEmbed'];
+
+  const hasEmbeds = blocks.some(block =>
+    articleEmbedTypes.includes(block.type),
+  );
+
+  // On desktop (GROUP_4+), all content is visible, so enable scroll tracking immediately
+  // On mobile/tablet, only enable tracking when button is clicked and content is expanded
+  const scrollDepthEnabled =
+    !hasEmbeds &&
+    (isDesktopViewport || !showContinueReadingButton || showAllContent);
+  const scrollDepthRef = useScrollDepthTracker(
+    'article-scroll-depth',
+    scrollDepthEnabled,
+  );
+
   const promoImageBlocks =
     pageData?.promo?.images?.defaultPromoImage?.blocks ?? [];
 
@@ -370,7 +415,7 @@ const ArticlePage = ({
     subheadline: Headings,
     audio: MediaLoader,
     video: getVideoComponent(translations, blocks),
-    text,
+    text: ArticleBodyText,
     image: getImageComponent(preloadLeadImageToggle),
     timestamp: getTimestampComponent(
       hasByline,
@@ -379,8 +424,13 @@ const ArticlePage = ({
       lastPublished,
       readTimeValue,
       translations.readTime,
-      headline,
       pageData,
+      isAmp,
+      isApp,
+      isLite,
+      isGoogleReferralTraffic,
+      googlePreferredSourceEnabled,
+      !isTC2Asset,
     ),
     social: SocialEmbedContainer,
     embed: UnsupportedEmbed,
@@ -391,7 +441,7 @@ const ArticlePage = ({
     group: gist,
     links: ArticleLinksBlock,
     mpu: getMpuComponent(allowAdvertising),
-    wsoj: ({ data }: { data: Recommendation[] }) => getWsojComponent({ data }),
+    wsoj: getWsojComponent,
     disclaimer: DisclaimerWithPaddingOverride,
     podcastPromo: getPodcastPromoComponent(podcastPromoEnabled),
     ...(showContinueReadingButton && {
@@ -414,13 +464,12 @@ const ArticlePage = ({
 
   const authors = bylineLinkedData?.map(data => data?.authorName).join(',');
 
-  const showRelatedTopicsComponent = Boolean(
-    showRelatedTopics && topics.length > 0 && !showTopicDiscoveryComponent,
-  );
-
-  // EXPERIMENT: Topic Discovery
   const showTopicDiscovery =
-    showTopicDiscoveryComponent && !isAmp && !isLite && !isLive();
+    topicDiscoveryEnabled && !isAmp && !isLite && !isApp;
+
+  const showRelatedTopicsComponent = Boolean(
+    showRelatedTopics && topics.length > 0 && !showTopicDiscovery,
+  );
 
   const showMediaCuration = Boolean(
     !isAmp &&
@@ -431,15 +480,12 @@ const ArticlePage = ({
       articleVideoCurationEnabled,
   );
 
-  // EXPERIMENT: PWA Promotional Banner
-  const shouldRenderPWAPromotionalBanner =
-    !isTopBarOJsEnabled || !pageData?.secondaryColumn?.topStories?.length;
+  const shouldApplyCollapsedArticleSpacing =
+    showContinueReadingButton && !showAllContent;
 
   return (
     <div css={styles.pageWrapper}>
-      {/* EXPERIMENT: PWA Promotional Banner */}
-      {shouldRenderPWAPromotionalBanner && <PWAPromotionalBanner />}
-      <ATIAnalytics atiData={atiData} />
+      <ATIAnalytics />
       <ChartbeatAnalytics
         sectionName={pageData?.relatedContent?.section?.name}
         title={headline}
@@ -482,17 +528,30 @@ const ArticlePage = ({
       {allowAdvertising && (
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
-      <ElectionBanner aboutTags={aboutTags} taggings={taggings} />
+      {shouldShowElectionBanner && <ElectionBanner aboutTags={aboutTags} />}
+      <ArticleMessageBanner aboutTags={aboutTags} taggings={taggings} />
       <div css={styles.grid}>
-        <div css={!isPGL ? styles.primaryColumn : styles.pglColumn}>
-          <main css={styles.mainContent} role="main">
+        <div
+          css={[
+            !isPGL ? styles.primaryColumn : styles.pglColumn,
+            shouldApplyCollapsedArticleSpacing && styles.collapsedArticleColumn,
+          ]}
+        >
+          <main
+            css={[
+              styles.mainContent,
+              shouldApplyCollapsedArticleSpacing && styles.collapsedMainContent,
+            ]}
+            role="main"
+            ref={scrollDepthRef}
+          >
             <Blocks
               blocks={articleBlocks}
               componentsToRender={componentsToRender}
             />
             <OptimizelyPageMetrics trackPageComplete />
           </main>
-          <OptimizelyPageMetrics trackPageView trackPageDepth trackVisit />
+          <OptimizelyPageMetrics trackPageDepth />
           {showTopicDiscovery && (
             <TopicDiscovery
               css={[
@@ -500,7 +559,7 @@ const ArticlePage = ({
                   ? [!showAllContent && styles.hideTopicDiscovery]
                   : []),
               ]}
-              topics={topics}
+              topics={topicDiscoveryTopics}
             />
           )}
           {showRelatedTopicsComponent && (
@@ -515,6 +574,7 @@ const ArticlePage = ({
               mobileDivider={false}
             />
           )}
+          {showCountryCuration && <LocationBasedTopicOJ pageData={pageData} />}
           {showPortraitVideoCarousel && (
             <PortraitVideoCarousel
               {...portraitVideoCarouselProps}

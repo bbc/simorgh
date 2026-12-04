@@ -1,11 +1,12 @@
-import type { OEmbedData } from '#app/components/Embeds/types';
-import type {
+import { OEmbedData } from '#app/components/Embeds/types';
+import {
+  MediaBlock,
   MediaCollection,
   PortraitClipMediaBlock,
 } from '#app/components/MediaLoader/types';
-import type { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import type { RadioScheduleData } from '#app/models/types/radioSchedule';
-import type { MostReadData } from '../../components/MostRead/types';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { RadioScheduleData } from '#app/models/types/radioSchedule';
+import { MostReadData } from '../../components/MostRead/types';
 
 // This maps to the Summary type definition from the BFF
 interface BaseSummary {
@@ -23,6 +24,18 @@ interface BaseSummary {
   position?: number;
 }
 
+export type RelatedTopicLink = {
+  url: string;
+  scheme?: string;
+  host?: string;
+  path?: string;
+};
+
+export type RelatedTopic = {
+  link: RelatedTopicLink;
+  title: string;
+};
+
 export interface Summary extends BaseSummary {
   mediaType?: 'audio' | 'video' | 'photogallery';
   lazy?: boolean;
@@ -31,6 +44,8 @@ export interface Summary extends BaseSummary {
   eventTrackingData?: EventTrackingData;
   visualProminence?: VisualProminence | string;
   isPortraitImage?: boolean;
+  inSituMedia?: MediaBlock[];
+  relatedTopic?: RelatedTopic | null;
 }
 
 export const VISUAL_STYLE = {
@@ -86,6 +101,7 @@ export interface BaseCuration {
   associatedContent?: {
     uri?: string;
   };
+  isVideoCollection?: boolean;
 }
 
 export interface Curation extends BaseCuration {
