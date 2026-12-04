@@ -242,7 +242,8 @@ const Post = ({
   post: PostType;
   hasShareApi?: boolean;
 }) => {
-  const headerBlocks: PostHeadingBlock[] = post?.header?.model?.blocks ?? [];
+  const headerBlocks = (post?.header?.model?.blocks ??
+    []) as PostHeadingBlock[];
   const enrichedHeaderBlocks = enrichHeaderBlocksWithId({ headerBlocks });
 
   const postHeadline = filterForBlockType(
