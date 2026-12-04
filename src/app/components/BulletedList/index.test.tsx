@@ -26,26 +26,53 @@ describe('BulletedList', () => {
     expect(listItemEl.getAttribute('role')).toBe('listitem');
   });
 
-  it('should confirm that the list-style is none, so that screen-readers do not read out "bullet', () => {
-    const { getByRole } = render(
+  it('should default the bullet point colour to SHADOW', () => {
+    render(
       <BulletedList>
         <BulletedListItem>First item on the list</BulletedListItem>
       </BulletedList>,
     );
-    const listEl = getByRole('list');
-    const listStyle = window.getComputedStyle(listEl);
-    expect(listStyle.listStyleType).toBe('none');
+    expect(
+      screen.getByRole('list').style.getPropertyValue('--bullet-point-colour'),
+    ).toBe('#3F3F42');
   });
 
-  it('should confirm that the margin-top property is zero', () => {
-    const { getByRole } = render(
-      <BulletedList>
+  it('should set the bullet point colour custom property from the prop', () => {
+    render(
+      <BulletedList bulletPointColour="#FFFFFF">
         <BulletedListItem>First item on the list</BulletedListItem>
       </BulletedList>,
     );
-    const listEl = getByRole('list');
-    const listStyle = window.getComputedStyle(listEl);
-    expect(listStyle.marginTop).toBe('0px');
+    expect(
+      screen.getByRole('list').style.getPropertyValue('--bullet-point-colour'),
+    ).toBe('#FFFFFF');
+  });
+
+  it('should not set the bullet point colour when bullet points are hidden', () => {
+    render(
+      <BulletedList bulletPointShape="hidden" bulletPointColour="#FFFFFF">
+        <BulletedListItem>First item on the list</BulletedListItem>
+      </BulletedList>,
+    );
+    expect(screen.getByRole('list')).not.toHaveAttribute('style');
+  });
+
+  it('should combine consumer class names with its own', () => {
+    render(
+      <BulletedList className="consumerList">
+        <BulletedListItem className="consumerListItem">
+          First item on the list
+        </BulletedListItem>
+      </BulletedList>,
+    );
+    expect(screen.getByRole('list')).toHaveClass(
+      'bulletedList',
+      'consumerList',
+    );
+    expect(screen.getByRole('listitem')).toHaveClass(
+      'bulletListItem',
+      'consumerListItem',
+    );
   });
 
   it('should render correctly from ltr', () => {
