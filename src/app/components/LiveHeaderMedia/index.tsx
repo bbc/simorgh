@@ -30,7 +30,7 @@ type LiveHeaderMediaProps = {
   clickCallback?: () => void;
 };
 
-const DEFAULT_WATCH__NOW = 'Watch Live';
+const DEFAULT_WATCH_NOW = 'Watch Live';
 const DEFAULT_CLOSE_VIDEO = 'Close video';
 const DEFAULT_NO_JS_MESSAGE = newsConfig.default.translations.media.noJs;
 
@@ -60,7 +60,7 @@ const LiveHeaderMedia = ({
 
   const {
     media: {
-      watch = DEFAULT_WATCH__NOW,
+      watch = DEFAULT_WATCH_NOW,
       closeVideo = DEFAULT_CLOSE_VIDEO,
       noJs = DEFAULT_NO_JS_MESSAGE,
     },

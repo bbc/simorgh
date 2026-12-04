@@ -179,29 +179,29 @@ const pageLayout = () => {
     }
     const graphMax = Math.max(...Object.values(monthValues));
 
-    const my_canvas = document.getElementById('my_canvas');
-    const gctx = my_canvas.getContext('2d');
+    const myCanvas = document.getElementById('my_canvas');
+    const gctx = myCanvas.getContext('2d');
 
-    const bar_width = 50;
-    const y_gap = 30; // Gap below the graph
-    const bar_gap = 60; // Gap between Bars including width of the bar
+    const barWidth = 50;
+    const yGap = 30; // Gap below the graph
+    const barGap = 60; // Gap between Bars including width of the bar
     let x = 20; // Margin of graph from left
     let y;
     let i;
     let y1;
     let x1;
 
-    y = my_canvas.height - y_gap;
+    y = myCanvas.height - yGap;
 
-    my_canvas.width = monthValues.length * bar_gap + x;
+    myCanvas.width = monthValues.length * barGap + x;
     gctx.moveTo(x - 5, y);
-    gctx.lineTo(my_canvas.width, y); // Base line of graph
+    gctx.lineTo(myCanvas.width, y); // Base line of graph
     gctx.stroke();
 
     const getGraphYValue = initialValue => {
       return !initialValue
         ? initialValue
-        : (initialValue / graphMax) * (y - y_gap);
+        : (initialValue / graphMax) * (y - yGap);
     };
 
     for (i = 0; i < monthValues.length; i++) {
@@ -209,7 +209,7 @@ const pageLayout = () => {
       gctx.textAlign = 'left';
       gctx.textBaseline = 'top';
       gctx.fillStyle = '#666';
-      gctx.fillText(tempMonths[i].toUpperCase(), x + bar_width / 2 - 17, y + 5); // Write base text for classes
+      gctx.fillText(tempMonths[i].toUpperCase(), x + barWidth / 2 - 17, y + 5); // Write base text for classes
 
       gctx.beginPath();
       gctx.lineWidth = 2;
@@ -219,14 +219,14 @@ const pageLayout = () => {
       gctx.fillStyle = '#000000';
       gctx.fillText(
         monthValues[i] ? monthValues[i] : '',
-        x1 + bar_width / 2 - 10,
+        x1 + barWidth / 2 - 10,
         y1 - 20,
       ); // text at top of the bar
 
       gctx.fillStyle = '#B80000';
-      gctx.fillRect(x1, y1, bar_width, getGraphYValue(monthValues[i])); // Filled bar
+      gctx.fillRect(x1, y1, barWidth, getGraphYValue(monthValues[i])); // Filled bar
 
-      x += bar_gap;
+      x += barGap;
     }
   }, []);
   return (

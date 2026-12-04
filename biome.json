@@ -97,7 +97,25 @@
         "useBlockStatements": "off",
         "useConsistentBuiltinInstantiation": "off",
         "useExportsLast": "off",
-        "useImportType": "off"
+        "useImportType": "off",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "requireAscii": false,
+            "strictCase": false,
+            "conventions": [
+              { "selector": { "kind": "classMember" }, "match": ".*" },
+              { "selector": { "kind": "objectLiteralMember" }, "match": ".*" },
+              { "selector": { "kind": "typeMember" }, "match": ".*" },
+              { "selector": { "kind": "enumMember" }, "match": ".*" },
+              {
+                "selector": { "kind": "any" },
+                "match": "[_$]*([^_]+|[A-Z0-9_$]+)[_$]*",
+                "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+              }
+            ]
+          }
+        }
       },
       "suspicious": {
         "noAlert": "error",

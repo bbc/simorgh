@@ -16,6 +16,6 @@ The migration does not enforce every previous ESLint rule:
 
 - `import/prefer-default-export` required a default export when a module had exactly one named export. Biome's `noDefaultExport` does the opposite, so it is not an equivalent.
 - `import/named` has no reliable equivalent in the current setup. Biome's `noUnresolvedImports` reports false positives for CommonJS modules and React imports in this repository. TypeScript checks many TypeScript imports, but does not replace the rule for all JavaScript files.
-- `camelcase` ignored property names; Biome's `useNamingConvention` has different defaults and produces thousands of existing findings. Naming conventions remain a review responsibility.
+- `camelcase` is approximated by Biome's `useNamingConvention`, configured to allow constants and ignore property names. Biome does not check unaliased named imports or destructured object properties, unlike the former ESLint rule. Its case formats also reject some names ESLint permitted, such as `CONSTANT__NAME` and `name$part`.
 - Airbnb's `no-restricted-syntax` prohibited `for...in`, `for...of`, labels and `with`. Biome's `noForIn` covers the first, while `noLoopFunc` checks a different issue. The other restrictions are not fully enforced by this configuration.
 - TypeScript files use `noCommonJs` to prohibit `require` and CommonJS exports. This is broader than `@typescript-eslint/no-var-requires` and is disabled by Biome for `.cts` files; existing cases that must load CommonJS dynamically have specific exceptions.
