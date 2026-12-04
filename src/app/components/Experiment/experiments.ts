@@ -115,10 +115,6 @@ export const EXPERIMENTS = {
     pageTypesForMetrics: [ARTICLE_PAGE],
   },
   // A/A tests: variation keys not confirmed against Optimizely.
-  test_homepage_client_side_aa: {
-    variations: ['off', 'on'],
-    type: 'client',
-  },
   test_page_views_aa_3: {
     variations: ['off', 'on'],
     type: 'client',
