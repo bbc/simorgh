@@ -1,5 +1,4 @@
 import React, {
-  PropsWithChildren,
   useState,
   use,
   useEffect,
@@ -28,7 +27,6 @@ import useToggle from '#app/hooks/useToggle';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { Direction } from '#app/models/types/global';
 import useViewTracker from '#app/hooks/useViewTracker';
-import { MY_BBC_LABEL_EXPERIMENT_NAME } from '#app/hooks/useMyNewsLabelTranslations/config';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
@@ -63,37 +61,6 @@ const findFirstFocusableAfter = (nav: HTMLElement) => {
   return candidate instanceof HTMLElement ? candidate : null;
 };
 
-const NavRow = ({ children }: PropsWithChildren) => (
-  <div css={styles.navRowWrapper}>{children}</div>
-);
-
-const MyNewsMastheadTracker = ({
-  isBucketed,
-  children,
-}: PropsWithChildren<{ isBucketed: boolean }>) => {
-  const viewTracker = useViewTracker({
-    componentName: 'brasil-my-news-masthead',
-  });
-
-  return (
-    <div css={styles.navRowWrapper} {...(isBucketed && viewTracker)}>
-      {children}
-    </div>
-  );
-};
-
-// The row's own trackers are created outside it, so only the masthead view
-// is attributed to My BBC.
-const MyNewsMastheadRow = ({ children }: PropsWithChildren) => (
-  <Experiment name={MY_BBC_LABEL_EXPERIMENT_NAME}>
-    {variation => (
-      <MyNewsMastheadTracker isBucketed={variation !== null}>
-        {children}
-      </MyNewsMastheadTracker>
-    )}
-  </Experiment>
-);
-
 type CanonicalNavigationContainerProps = {
   dir: Direction;
   menuAnnouncedText: string;
@@ -104,7 +71,7 @@ type CanonicalNavigationContainerProps = {
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
   stickyNavExperimentVariant: StickyNavigationVariant | null;
-  isMyNewsExperimentEnabled?: boolean;
+  myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
   blocks?: TopStoryItem[];
 };
 
@@ -118,12 +85,11 @@ const CanonicalNavigationContainer = ({
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
   stickyNavExperimentVariant,
-  isMyNewsExperimentEnabled = false,
+  myNewsMastheadViewTracker,
   blocks,
 }: CanonicalNavigationContainerProps) => {
   const { isLite } = use(RequestContext);
   const { enabled: topBarOJsEnabled } = useToggle('topBarOJs');
-  const MastheadRow = isMyNewsExperimentEnabled ? MyNewsMastheadRow : NavRow;
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
@@ -279,7 +245,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <MastheadRow>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -304,7 +270,7 @@ const CanonicalNavigationContainer = ({
                 {dropdownListItems}
               </CanonicalDropdown>
             </div>
-          </MastheadRow>
+          </div>
           <div css={styles.lowerNavWrapper}>
             <ScrollableNavigation
               ref={secondaryScrollRef}
@@ -337,7 +303,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
-      MastheadRow,
+      myNewsMastheadViewTracker,
     ],
   );
 
@@ -346,7 +312,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <MastheadRow>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -371,7 +337,7 @@ const CanonicalNavigationContainer = ({
                 {stickyDropdownListItems}
               </CanonicalDropdown>
             </div>
-          </MastheadRow>
+          </div>
           <div css={styles.lowerNavWrapper}>
             <ScrollableNavigation
               ref={secondaryScrollRef}
@@ -399,7 +365,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
-      MastheadRow,
+      myNewsMastheadViewTracker,
     ],
   );
 

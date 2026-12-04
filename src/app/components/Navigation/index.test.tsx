@@ -11,7 +11,7 @@ import {
 import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
-import { use } from 'react';
+import { use, useRef } from 'react';
 import type { VariationOf } from '#app/components/Experiment';
 import {
   ExperimentContext,
@@ -40,7 +40,11 @@ import Navigation from './index';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { sendEventBeacon } from '../ATIAnalytics/beacon';
-import { STICKY_NAVIGATION_EXPERIMENT } from './config';
+import {
+  NAVIGATION_TRACKING_COMPONENT,
+  STICKY_NAVIGATION_EXPERIMENT,
+  STICKY_NAVIGATION_TREATMENT,
+} from './config';
 
 const CONTROL_VARIANT = 'control';
 const BRASIL_MY_NEWS_LABEL = 'Notícias para você';
@@ -237,6 +241,128 @@ describe('Navigation', () => {
         expect(optimizely.track).toHaveBeenCalledTimes(2);
       },
     );
+
+    describe('when the nav switches to the sticky tree', () => {
+      const renderSwitchingToSticky = () => {
+        const nonMatchingQueries = [
+          '(prefers-reduced-motion: reduce)',
+          '(orientation: landscape) and (max-height: 500px)',
+        ];
+        jest.mocked(window.matchMedia).mockImplementation(
+          query =>
+            ({
+              media: query,
+              matches: !nonMatchingQueries.includes(query),
+              addEventListener: jest.fn(),
+              removeEventListener: jest.fn(),
+            }) as unknown as MediaQueryList,
+        );
+        const rect = (top: number) => ({
+          x: 0,
+          y: top,
+          top,
+          bottom: top + 88,
+          left: 0,
+          right: 320,
+          width: 320,
+          height: 88,
+          toJSON: () => ({}),
+        });
+        const getBoundingClientRect = jest
+          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+          .mockReturnValue(rect(400));
+        useOptimizelyVariationMock.mockImplementation(
+          ({ experimentName, enabled = true }) => {
+            if (!enabled) return null;
+            if (experimentName === MY_BBC_LABEL_EXPERIMENT_NAME)
+              return MY_BBC_LABEL_EXPERIMENT_VARIANT;
+            if (experimentName === STICKY_NAVIGATION_EXPERIMENT)
+              return STICKY_NAVIGATION_TREATMENT;
+            return null;
+          },
+        );
+
+        const mastheadTrackerInstances = new Set<object>();
+        const viewTrackerExperiments = new Map<
+          string,
+          ExperimentContextProps
+        >();
+        const originalViewTracker = viewTracking.default;
+        jest.spyOn(viewTracking, 'default').mockImplementation(data => {
+          /* eslint-disable react-hooks/rules-of-hooks -- runs during render, as the hook does */
+          const instance = useRef({});
+          viewTrackerExperiments.set(
+            data?.componentName ?? '',
+            use(ExperimentContext),
+          );
+          /* eslint-enable react-hooks/rules-of-hooks */
+          if (data?.componentName === BRASIL_MASTHEAD_COMPONENT) {
+            mastheadTrackerInstances.add(instance.current);
+          }
+          return originalViewTracker(data);
+        });
+
+        const { container } = render(
+          <>
+            <Navigation navItems={brasilItems} />
+            <main>
+              <p data-sticky-nav-anchor>Article body</p>
+            </main>
+          </>,
+          { service: MY_BBC_LABEL_EXPERIMENT_SERVICE, pageType: ARTICLE_PAGE },
+        );
+        const stickyTreeBeforeScroll = container.querySelector(
+          '[data-e2e="sticky-nav"]',
+        );
+        // Scroll past the article start, which activates sticky navigation.
+        getBoundingClientRect.mockReturnValue(rect(-288));
+        fireEvent.scroll(window);
+
+        return {
+          container,
+          stickyTreeBeforeScroll,
+          mastheadTrackerInstances,
+          viewTrackerExperiments,
+        };
+      };
+
+      const defaultMatchMedia = jest
+        .mocked(window.matchMedia)
+        .getMockImplementation();
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+        if (defaultMatchMedia) {
+          jest.mocked(window.matchMedia).mockImplementation(defaultMatchMedia);
+        }
+      });
+
+      it('keeps one masthead view tracker, so it sends one view', () => {
+        const { container, stickyTreeBeforeScroll, mastheadTrackerInstances } =
+          renderSwitchingToSticky();
+
+        expect(stickyTreeBeforeScroll).toBeNull();
+        expect(
+          container.querySelector('[data-e2e="sticky-nav"]'),
+        ).toBeInTheDocument();
+        expect(mastheadTrackerInstances.size).toBe(1);
+      });
+
+      it('keeps sticky navigation attribution for the rest of the nav', () => {
+        const { viewTrackerExperiments } = renderSwitchingToSticky();
+
+        expect(viewTrackerExperiments.get(BRASIL_MASTHEAD_COMPONENT)).toEqual({
+          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+          experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
+        });
+        expect(
+          viewTrackerExperiments.get(NAVIGATION_TRACKING_COMPONENT),
+        ).toEqual({
+          experimentName: STICKY_NAVIGATION_EXPERIMENT,
+          experimentVariant: STICKY_NAVIGATION_TREATMENT,
+        });
+      });
+    });
 
     it('sends one Piano click with both experiment attributions', () => {
       const rect = jest

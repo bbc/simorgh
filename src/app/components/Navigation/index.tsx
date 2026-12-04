@@ -1,4 +1,4 @@
-import React, { use, useEffect, useState } from 'react';
+import React, { ReactNode, use, useEffect, useState } from 'react';
 import { NavigationUl, NavigationLi } from '#psammead/psammead-navigation/src';
 import {
   DropdownUl,
@@ -9,6 +9,10 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import Experiment from '#app/components/Experiment';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
+import {
+  ExperimentContext,
+  ExperimentContextProps,
+} from '#app/contexts/ExperimentContext';
 import { Direction, Navigation, PageTypes } from '#app/models/types/global';
 import {
   TV_PAGE,
@@ -80,6 +84,53 @@ const isBrasilMyNewsUrl = (url: string) => {
   } catch {
     return false;
   }
+};
+
+type MastheadViewTracker = ReturnType<typeof useViewTracker> | undefined;
+
+const MyNewsMastheadViewTracker = ({
+  isBucketed,
+  outerExperiment,
+  children,
+}: {
+  isBucketed: boolean;
+  outerExperiment: ExperimentContextProps;
+  children: (viewTracker: MastheadViewTracker) => ReactNode;
+}) => {
+  const viewTracker = useViewTracker({
+    componentName: 'brasil-my-news-masthead',
+  });
+
+  // Only the masthead view belongs to My BBC; the rest of the nav keeps the
+  // experiment it's rendered under.
+  return (
+    <ExperimentContext value={outerExperiment}>
+      {children(isBucketed ? viewTracker : undefined)}
+    </ExperimentContext>
+  );
+};
+
+// Above the switch between the normal and sticky trees, so the masthead keeps
+// one view tracker and sends one view per page.
+const MyNewsMastheadTracking = ({
+  children,
+}: {
+  children: (viewTracker: MastheadViewTracker) => ReactNode;
+}) => {
+  const outerExperiment = use(ExperimentContext);
+
+  return (
+    <Experiment name={MY_BBC_LABEL_EXPERIMENT_NAME}>
+      {variation => (
+        <MyNewsMastheadViewTracker
+          isBucketed={variation !== null}
+          outerExperiment={outerExperiment}
+        >
+          {children}
+        </MyNewsMastheadViewTracker>
+      )}
+    </Experiment>
+  );
 };
 
 type MyNewsListItemProps = React.PropsWithChildren<{
@@ -516,22 +567,32 @@ const NavigationContent = ({
 
   const NavigationRenderer = isAmp ? Amp : Canonical;
 
+  const renderNavigation = (
+    myNewsMastheadViewTracker?: MastheadViewTracker,
+  ) => (
+    <NavigationRenderer
+      topScrollableListItems={topScrollableListItems}
+      bottomScrollableListItems={bottomScrollableListItems}
+      dropdownListItems={dropdownListItems}
+      stickyTopScrollableListItems={stickyTopScrollableListItems}
+      stickyBottomScrollableListItems={stickyBottomScrollableListItems}
+      stickyDropdownListItems={stickyDropdownListItems}
+      stickyNavExperimentVariant={stickyNavExperimentVariant}
+      myNewsMastheadViewTracker={myNewsMastheadViewTracker}
+      menuAnnouncedText={navMenuText}
+      dir={dir}
+      blocks={blocks}
+    />
+  );
+
   return (
     <>
       <div css={styles.brandDivider} />
-      <NavigationRenderer
-        topScrollableListItems={topScrollableListItems}
-        bottomScrollableListItems={bottomScrollableListItems}
-        dropdownListItems={dropdownListItems}
-        stickyTopScrollableListItems={stickyTopScrollableListItems}
-        stickyBottomScrollableListItems={stickyBottomScrollableListItems}
-        stickyDropdownListItems={stickyDropdownListItems}
-        stickyNavExperimentVariant={stickyNavExperimentVariant}
-        isMyNewsExperimentEnabled={isMyNewsExperimentEnabled}
-        menuAnnouncedText={navMenuText}
-        dir={dir}
-        blocks={blocks}
-      />
+      {isMyNewsExperimentEnabled ? (
+        <MyNewsMastheadTracking>{renderNavigation}</MyNewsMastheadTracking>
+      ) : (
+        renderNavigation()
+      )}
     </>
   );
 };
