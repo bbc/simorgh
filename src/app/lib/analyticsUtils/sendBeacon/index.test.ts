@@ -1,4 +1,6 @@
 /* eslint-disable global-require */
+// biome-ignore assist/source/organizeImports: Initialize the logger mock before importing modules that create loggers.
+import loggerMock from '#testHelpers/loggerMock';
 import { Resonance } from '@bbc/resonance';
 
 import {
@@ -7,7 +9,6 @@ import {
 } from '#app/components/ATIAnalytics/types';
 import { waitFor } from '#app/components/react-testing-library-with-providers';
 import { ATI_LOGGING_ERROR } from '#app/lib/logger.const';
-import loggerMock from '#testHelpers/loggerMock';
 import * as onClient from '../../utilities/onClient';
 import sendBeacon from './index';
 
