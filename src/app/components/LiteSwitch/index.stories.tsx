@@ -3,7 +3,6 @@ import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import { RequestContextProvider } from '#app/contexts/RequestContext';
 import { StoryArgs, StoryProps } from '#app/models/types/storybook';
 import readme from './README.md';
-import metadata from './metadata.json';
 import BrandContainer from '#app/legacy/containers/Brand';
 
 const Component = ({
@@ -26,6 +25,9 @@ const Component = ({
 
 export default {
   title: 'Components/LiteSwitch',
+  parameters: {
+    docs: { readme },
+  },
   Component,
 };
 

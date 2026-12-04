@@ -123,8 +123,8 @@ const HeaderContainer = ({
     <AccountHeader />
   );
 
-  const liteSiteAllowList = ['afrique', 'urdu'];
-  const liteSiteSwitchHeader = liteSiteAllowList.includes(service) ? (
+  const liteSiteSwitchAllowList = ['afrique', 'urdu'];
+  const liteSiteSwitchHeader = liteSiteSwitchAllowList.includes(service) ? (
     <LiteSwitch />
   ) : null;
 
