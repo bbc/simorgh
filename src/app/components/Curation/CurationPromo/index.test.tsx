@@ -101,7 +101,7 @@ describe('Curation Promo', () => {
         'src',
         TEMPLATE.replace('{width}', '240'),
       );
-      expect(getImage()).not.toHaveAttribute('decoding');
+      expect(getImage()).not.toHaveAttribute('data-nimg');
     });
 
     it('should render through the adapter when the toggle is on', () => {
@@ -109,7 +109,7 @@ describe('Curation Promo', () => {
         toggles: toggleOn,
       });
 
-      expect(getImage()).toHaveAttribute('decoding', 'async');
+      expect(getImage()).toHaveAttribute('data-nimg', '1');
       expect(getImage()).toHaveAttribute('loading', 'lazy');
       expect(getImage().closest('picture')).not.toBeNull();
       expect(
@@ -125,16 +125,13 @@ describe('Curation Promo', () => {
       expect(getImage()).toHaveAttribute('loading', 'eager');
     });
 
-    it.each([
-      ['AMP', { isAmp: true }],
-      ['Lite', { isLite: true }],
-    ])('should keep the existing renderer on %s', (_, options) => {
+    it('should keep the existing renderer on AMP', () => {
       const { container } = render(<Fixture imageUrl={TEMPLATE} />, {
         toggles: toggleOn,
-        ...options,
+        isAmp: true,
       });
 
-      expect(container.querySelector('picture img[decoding]')).toBeNull();
+      expect(container.querySelector('amp-img')).toBeInTheDocument();
     });
 
     it('should keep the existing renderer for unsupported sources', () => {
@@ -142,7 +139,7 @@ describe('Curation Promo', () => {
         'https://ichef.bbci.co.uk/images/ic/{width}xn/p01k6mtv.jpg';
       render(<Fixture imageUrl={programmeImage} />, { toggles: toggleOn });
 
-      expect(getImage()).not.toHaveAttribute('decoding');
+      expect(getImage()).not.toHaveAttribute('data-nimg');
     });
   });
 

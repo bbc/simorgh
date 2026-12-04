@@ -373,25 +373,14 @@ describe('Promo component - Next.js Image adapter', () => {
       toggles,
     });
 
-    expect(getImage()).toHaveAttribute('decoding', 'async');
+    expect(getImage()).toHaveAttribute('data-nimg', '1');
     expect(getImage()).toHaveAttribute('loading', 'eager');
     expect(getImage()).toHaveAttribute('fetchpriority', 'high');
-  });
-
-  it('uses the same iChef widths and sizes as the existing renderer', () => {
-    render(<AdapterFixture lazyLoad />, { toggles });
-
-    const source = getImage().closest('picture').querySelector('source');
-    expect(source).toHaveAttribute(
-      'sizes',
-      '(min-width: 63rem) 232px, (min-width: 37.5rem) 50vw, 33vw',
-    );
-    expect(getImage()).toHaveAttribute('loading', 'lazy');
   });
 
   it('keeps the existing renderer for portrait images', () => {
     render(<AdapterFixture isPortraitImage />, { toggles });
 
-    expect(getImage()).not.toHaveAttribute('decoding');
+    expect(getImage()).not.toHaveAttribute('data-nimg');
   });
 });

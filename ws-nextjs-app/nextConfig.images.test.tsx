@@ -1,15 +1,15 @@
 import { render } from '@testing-library/react';
 import ImageAdapter from '#app/components/ImageAdapter';
+import { IMAGE_RESOLUTIONS } from '#app/legacy/components/Promo/image';
 
 // Runs in the Next.js app Jest project, which applies the real `images` config from next.config.js.
-const PROMO_WIDTHS = [85, 120, 170, 232, 325, 450, 660, 800];
 const PROMO_SIZES = '(min-width: 63rem) 232px, (min-width: 37.5rem) 50vw, 33vw';
 const TEMPLATE =
   'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/17CDB/production/_123699479_indigena.jpg.webp';
 const FALLBACK_TEMPLATE = TEMPLATE.replace(/\.webp$/, '');
 
 const toSrcSet = (template: string) =>
-  PROMO_WIDTHS.map(
+  IMAGE_RESOLUTIONS.map(
     width => `${template.replace('{width}', String(width))} ${width}w`,
   ).join(', ');
 

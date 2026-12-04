@@ -13,7 +13,7 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import useToggle from '#app/hooks/useToggle';
 import { createResponsiveSrcSet } from '#app/utilities/imageSrcSets';
 
-const IMAGE_RESOLUTIONS = [85, 120, 170, 232, 325, 450, 660, 800];
+export const IMAGE_RESOLUTIONS = [85, 120, 170, 232, 325, 450, 660, 800];
 const PROGRAMME_IMAGE_RESOLUTIONS = [96, 128, 176, 240, 352, 464, 672, 800];
 
 // 16:9 at the largest promo resolution; the adapter derives the aspect ratio from these.
