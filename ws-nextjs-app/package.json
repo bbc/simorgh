@@ -79,7 +79,7 @@
   },
   "dependencies": {
     "autoprefixer": "10.6.2",
-    "next": "16.4.5",
+    "next": "16.4.6",
     "postcss": "8.5.24",
     "postcss-selector-parser": "7.1.6",
     "temporal-polyfill": "0.3.0"
