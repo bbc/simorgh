@@ -35,6 +35,10 @@ const baseServiceConfig = {
 export const service: SerbianConfig = {
   lat: {
     ...baseServiceConfig,
+    weather: {
+      title: 'Vreme',
+      defaultLocation: '792680',
+    },
 
     articleTimestampPrefix: 'Ažurirano',
     articleTimestampSuffix: '',
@@ -533,6 +537,10 @@ export const service: SerbianConfig = {
   },
   cyr: {
     ...baseServiceConfig,
+    weather: {
+      title: 'Време',
+      defaultLocation: '792680',
+    },
     articleTimestampPrefix: 'Ажурирано',
     articleTimestampSuffix: '',
     brandName: 'BBC News на српском',

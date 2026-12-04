@@ -397,6 +397,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: '날씨',
+      defaultLocation: '1835848',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/korean/institutional-49283197',

@@ -433,6 +433,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'မိုးလေဝသ',
+      defaultLocation: '1298824',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/burmese/institutional-51387206',

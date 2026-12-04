@@ -392,6 +392,10 @@ export const service: DefaultServiceConfig = {
         url: '/thai',
       },
     ],
+    weather: {
+      title: 'สภาพอากาศ',
+      defaultLocation: '1609350',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/thai/institutional-49281839',

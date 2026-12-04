@@ -435,6 +435,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: '%title% vége',
       },
     },
+    weather: {
+      title: 'Időjárás',
+      defaultLocation: '3054643',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/magyarul/articles/c8xr72zw50xo',

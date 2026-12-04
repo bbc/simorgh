@@ -446,6 +446,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'Koniec %title%',
       },
     },
+    weather: {
+      title: 'Pogoda',
+      defaultLocation: '756135',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/polska/articles/c0l0x321d1xo',

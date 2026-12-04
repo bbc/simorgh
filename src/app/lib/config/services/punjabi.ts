@@ -404,6 +404,10 @@ export const service: DefaultServiceConfig = {
         url: '/punjabi',
       },
     ],
+    weather: {
+      title: 'ਮੌਸਮ',
+      defaultLocation: '1264728',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/punjabi/institutional-49282853',

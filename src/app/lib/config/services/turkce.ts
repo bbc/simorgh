@@ -420,6 +420,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'Haberin sonu',
       },
     },
+    weather: {
+      title: 'Hava durumu',
+      defaultLocation: '745044',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/turkce/kurumsal-50221017',

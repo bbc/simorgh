@@ -37,6 +37,10 @@ const baseServiceConfig = {
 export const service: ChineseConfig = {
   simp: {
     ...baseServiceConfig,
+    weather: {
+      title: '天气',
+      defaultLocation: '2643743',
+    },
     externalLinkText: ', 外部',
     homePageTitle: '主页',
     lang: `zh-hans`,
@@ -323,6 +327,10 @@ export const service: ChineseConfig = {
   },
   trad: {
     ...baseServiceConfig,
+    weather: {
+      title: '天氣',
+      defaultLocation: '2643743',
+    },
     lang: `zh-hant`,
     locale: `zh-Hant`,
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405

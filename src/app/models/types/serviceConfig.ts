@@ -130,6 +130,10 @@ export type ServiceConfig = {
     iframeDevSrc?: string;
     assocPressIframeSrc?: string;
   };
+  weather?: {
+    title: string;
+    defaultLocation: string;
+  };
   articleMessageBanners?: ArticleMessageBannerConfig[];
   resonanceEnabled?: boolean;
 };

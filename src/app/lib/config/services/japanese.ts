@@ -376,6 +376,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: '天気',
+      defaultLocation: '1850147',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/japanese/help-49677253',
