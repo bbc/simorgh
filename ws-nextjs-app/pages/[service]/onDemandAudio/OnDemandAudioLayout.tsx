@@ -1,5 +1,4 @@
 import { use, useState } from 'react';
-import path from 'ramda/src/path';
 import is from 'ramda/src/is';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
@@ -60,7 +59,7 @@ const OnDemandAudioPage = ({
 
   const PLAYER_ID = 'on-demand-audio-player';
 
-  const pageType = path(['metadata', 'type'], pageData);
+  const pageType = pageData?.metadata?.type;
 
   const { serviceName } = use(ServiceContext);
   const { isLite, pathname, canonicalNonUkLink } = use(RequestContext);

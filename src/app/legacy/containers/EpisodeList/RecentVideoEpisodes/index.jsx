@@ -2,7 +2,6 @@
 import { use } from 'react';
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import Timestamp from '#app/components/TimestampContainer';
 import {
   formatDuration,
@@ -57,13 +56,10 @@ const RecentVideoEpisodes = ({ masterBrand, episodes }) => {
       isRelative: false,
     });
 
-  const recentEpisodesTranslation = pathOr(
-    'Recent Episodes',
-    ['media', 'recentEpisodes'],
-    translations,
-  );
-  const durationLabel = pathOr('Duration', ['media', 'duration'], translations);
-  const videoLabel = pathOr('Video', ['media', 'video'], translations);
+  const recentEpisodesTranslation =
+    translations?.media?.recentEpisodes ?? 'Recent Episodes';
+  const durationLabel = translations?.media?.duration ?? 'Duration';
+  const videoLabel = translations?.media?.video ?? 'Video';
   const getUrl = episodeId =>
     '/'.concat(
       [service, variant, masterBrand, 'tv', episodeId]
