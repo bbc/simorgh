@@ -79,7 +79,7 @@ describe('public directory', () => {
 
           expect(iconSrc).toHaveLength(expectedIconNames.length);
 
-          const version = ['magyarul'].includes(service) ? 2 : 1;
+          const version = ['magyarul', 'uzbek'].includes(service) ? 2 : 1;
 
           const expectedIconSrc = expectedIconNames.map(
             iconName =>
