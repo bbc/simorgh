@@ -11,7 +11,12 @@ import {
 import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import { use } from 'react';
 import type { VariationOf } from '#app/components/Experiment';
+import {
+  ExperimentContext,
+  ExperimentContextProps,
+} from '#app/contexts/ExperimentContext';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
@@ -150,15 +155,16 @@ describe('Navigation', () => {
       ).toBeInTheDocument();
     });
 
-    // TODO: My BBC tracking still passes experiment props, which trackers now
-    // ignore. Unskip once it's migrated to <Experiment>.
-    it.skip('attaches the experiment view tracker to the masthead', () => {
+    it('attaches the experiment view tracker to the masthead', () => {
       const mastheadRef = jest.fn();
+      let mastheadExperiment: ExperimentContextProps = null;
       const originalViewTracker = viewTracking.default;
       const spy = jest
         .spyOn(viewTracking, 'default')
         .mockImplementation(data => {
           if (data?.componentName === BRASIL_MASTHEAD_COMPONENT) {
+            // eslint-disable-next-line react-hooks/rules-of-hooks -- runs during render, as the hook does
+            mastheadExperiment = use(ExperimentContext);
             return { ref: mastheadRef };
           }
           return originalViewTracker(data);
@@ -170,13 +176,12 @@ describe('Navigation', () => {
       );
 
       expect(spy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          componentName: BRASIL_MASTHEAD_COMPONENT,
-          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-          experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
-          sendOptimizelyEvents: true,
-        }),
+        expect.objectContaining({ componentName: BRASIL_MASTHEAD_COMPONENT }),
       );
+      expect(mastheadExperiment).toEqual({
+        experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+        experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
+      });
       expect(mastheadRef).toHaveBeenCalledWith(
         expect.objectContaining({
           nodeType: Node.ELEMENT_NODE,
@@ -191,9 +196,7 @@ describe('Navigation', () => {
       spy.mockRestore();
     });
 
-    // TODO: My BBC tracking still passes experiment props, which trackers now
-    // ignore. Unskip once it's migrated to <Experiment>.
-    it.skip.each([CONTROL_VARIANT, MY_BBC_LABEL_EXPERIMENT_VARIANT] as const)(
+    it.each([CONTROL_VARIANT, MY_BBC_LABEL_EXPERIMENT_VARIANT] as const)(
       'sends a dedicated link click event for %s',
       decision => {
         useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
@@ -301,12 +304,12 @@ describe('Navigation', () => {
         expect(clickBeacons).toHaveLength(1);
         expect(clickBeacons[0]).toEqual(
           expect.objectContaining({
-            experimentName: STICKY_NAVIGATION_EXPERIMENT,
-            experimentVariant: CONTROL_VARIANT,
+            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+            experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
             additionalExperimentAttributions: [
               {
-                experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-                experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
+                experimentName: STICKY_NAVIGATION_EXPERIMENT,
+                experimentVariant: CONTROL_VARIANT,
               },
             ],
           }),
