@@ -1,19 +1,20 @@
 import { use } from 'react';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+
 import Image from '#app/components/Image';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
+import { RequestContext } from '../../contexts/RequestContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import Heading from '../Heading';
-import MaskedImage from '../MaskedImage';
-import styles from './index.styles';
-import Text from '../Text';
 import LivePulse from '../LivePulse';
 import LiveText from '../LiveText';
-import { ServiceContext } from '../../contexts/ServiceContext';
-import { RequestContext } from '../../contexts/RequestContext';
+import MaskedImage from '../MaskedImage';
+import Text from '../Text';
 import BillboardCurationGrid from './BillboardCurationGrid';
+import styles from './index.styles';
 
 type BillboardProminence =
   | typeof VISUAL_PROMINENCE.HIGH

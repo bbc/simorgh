@@ -1,17 +1,18 @@
 import { expect, type Page, type Request } from '@playwright/test';
+
 import {
+  type AppEnv,
+  COMPONENTS,
+  captureResonanceRequests,
+  getAppName,
   getATIParamsFromURL,
   getATIUrls,
-  getAppName,
+  getCapturedResonancePayloads,
   getResonanceAppName,
   getResonanceBagUrl,
-  isViewabilityViewRequest,
   isViewabilityClickRequest,
-  captureResonanceRequests,
-  getCapturedResonancePayloads,
+  isViewabilityViewRequest,
   trackResonanceEventRequests,
-  COMPONENTS,
-  type AppEnv,
 } from './helpers';
 
 export type AtiAssertionFnProps = {

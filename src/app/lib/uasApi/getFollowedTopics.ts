@@ -1,5 +1,5 @@
-import nodeLogger from '#lib/logger.node';
 import type { Services } from '#app/models/types/global';
+import nodeLogger from '#lib/logger.node';
 import { UAS_API_ERROR } from '../logger.const';
 import uasApiRequest from './index';
 import { FOLLOWS_CONFIG } from './uasUtility';

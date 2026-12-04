@@ -1,9 +1,7 @@
 import { CanonicalChartbeatConfig } from '../../types';
 
 // eslint-disable-next-line func-names
-const setChartbeatConfig = function (
-  chartbeatConfig: CanonicalChartbeatConfig,
-) {
+const setChartbeatConfig = (chartbeatConfig: CanonicalChartbeatConfig) => {
   // eslint-disable-next-line no-underscore-dangle, camelcase, no-var
   var sfAsyncConfig = window._sf_async_config || {};
   // eslint-disable-next-line no-underscore-dangle, camelcase

@@ -1,10 +1,7 @@
 import { use } from 'react';
+
 import styled from '@emotion/styled';
-import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
-import {
-  GEL_GROUP_3_SCREEN_WIDTH_MIN,
-  GEL_GROUP_4_SCREEN_WIDTH_MIN,
-} from '#psammead/gel-foundations/src/breakpoints';
+
 import IMAGE from '#app/components/Image';
 import BlurredBackground from '#app/components/Image/BlurredBackground';
 import ImageAdapter from '#app/components/ImageAdapter';
@@ -12,6 +9,11 @@ import { isImageAdapterSource } from '#app/components/ImageAdapter/ichefLoader';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useToggle from '#app/hooks/useToggle';
 import { createResponsiveSrcSet } from '#app/utilities/imageSrcSets';
+import {
+  GEL_GROUP_3_SCREEN_WIDTH_MIN,
+  GEL_GROUP_4_SCREEN_WIDTH_MIN,
+} from '#psammead/gel-foundations/src/breakpoints';
+import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 
 export const IMAGE_RESOLUTIONS = [85, 120, 170, 232, 325, 450, 660, 800];
 const PROGRAMME_IMAGE_RESOLUTIONS = [96, 128, 176, 240, 352, 464, 672, 800];

@@ -152,8 +152,7 @@ export const service: DefaultServiceConfig = {
       },
       consentBanner: {
         privacy: {
-          title:
-            'ما سیاست‌های حفظ حریم خصوصی و کوکی‌های خود را به روز کرده‌ایم',
+          title: 'ما سیاست‌های حفظ حریم خصوصی و کوکی‌های خود را به روز کرده‌ایم',
           description: {
             uk: {
               first:

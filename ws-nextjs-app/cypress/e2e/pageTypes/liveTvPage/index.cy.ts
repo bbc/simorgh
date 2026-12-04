@@ -1,5 +1,4 @@
 import { LIVE_TV_PAGE } from '#app/routes/utils/pageTypes';
-import { assertLiveTvPage } from './assertions';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
@@ -7,6 +6,7 @@ import {
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
+import { assertLiveTvPage } from './assertions';
 
 const testSuites = [
   {

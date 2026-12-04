@@ -1,15 +1,10 @@
 /* eslint-disable no-underscore-dangle */
-import defaultToggles from '#app/lib/config/toggles';
-import { test, expect, type Page } from '@playwright/test';
+
+import { expect, type Page, test } from '@playwright/test';
+
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import defaultToggles from '#app/lib/config/toggles';
 import appConfig from '../../../utilities/serviceConfigs';
-import { onDemandTVSuites } from './suites';
-import {
-  appEnvFromProcess,
-  baseURL,
-  shouldRunForEnv,
-} from '../../utilities/env';
-import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -18,6 +13,13 @@ import {
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import {
+  appEnvFromProcess,
+  baseURL,
+  shouldRunForEnv,
+} from '../../utilities/env';
+import assert200HtmlResponse from '../../utilities/response';
+import { onDemandTVSuites } from './suites';
 
 type OnDemandTVPageData = {
   recentEpisodes?: unknown[];

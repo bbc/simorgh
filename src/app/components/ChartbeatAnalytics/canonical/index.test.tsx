@@ -1,8 +1,9 @@
 import { Helmet } from 'react-helmet';
+
 import { render } from '../../react-testing-library-with-providers';
+import { CanonicalChartbeatConfig } from '../types';
 import CanonicalChartbeatAnalytics from '.';
 import setChartbeatConfig from './setChartbeatConfig';
-import { CanonicalChartbeatConfig } from '../types';
 
 describe('CanonicalChartbeatAnalytics', () => {
   afterEach(jest.clearAllMocks);

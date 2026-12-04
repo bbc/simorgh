@@ -1,14 +1,15 @@
 import {
+  type TransitionEvent,
   use,
   useCallback,
   useEffect,
   useRef,
   useState,
-  type TransitionEvent,
 } from 'react';
+
 import { RequestContext } from '#app/contexts/RequestContext';
-import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import {
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_ARTICLE_START_SELECTOR,

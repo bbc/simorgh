@@ -1,4 +1,5 @@
 import moment from 'moment';
+
 import { render, screen } from '../react-testing-library-with-providers';
 import '#lib/locales/moment/ha';
 import Timestamp from '.';

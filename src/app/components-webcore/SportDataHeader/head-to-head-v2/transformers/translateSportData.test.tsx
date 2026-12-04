@@ -1,20 +1,20 @@
-import { Translations } from '#app/models/types/translations';
-import { service as afriqueServiceConfig } from '#app/lib/config/services/afrique';
-import { service as persianServiceConfig } from '#app/lib/config/services/persian';
-import fixtureData from '#data/afrique/live/c7gk1vjglxn1t.json';
-import preEvent from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/pre-event/pre-event.json';
 import beforeExtraTime from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/before-extra-time.json';
 import beforePens from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/before-pens.json';
-import firstHalf90 from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/first-half-90.json';
 import etFirstHalf from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/et-first-half.json';
-import halfTime from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/half-time.json';
+import firstHalf90 from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/first-half-90.json';
 import firstHalfAddedTime from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/first-half-added-time.json';
+import halfTime from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/half-time.json';
 import secondLegAetPens from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/second-leg-aet-pens.json';
 import secondLegEt from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/mid-event/second-leg-et.json';
+import preEvent from '#app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/pre-event/pre-event.json';
+import { service as afriqueServiceConfig } from '#app/lib/config/services/afrique';
+import { service as persianServiceConfig } from '#app/lib/config/services/persian';
+import { Translations } from '#app/models/types/translations';
+import fixtureData from '#data/afrique/live/c7gk1vjglxn1t.json';
 import aet from '#src/app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/post-event/aet.json';
 import postEvent from '#src/app/components-webcore/SportDataHeader/head-to-head-v2/static-data/event/transformed/post-event/post-event.json';
-import translateSportData from './translateSportData';
 import { HeadToHeadV2Data } from '../types';
+import translateSportData from './translateSportData';
 
 const fixtureDataDefault = fixtureData.data.sportDataEventContent
   .sportDataEvent as unknown as HeadToHeadV2Data;

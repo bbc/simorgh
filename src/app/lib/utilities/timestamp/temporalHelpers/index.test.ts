@@ -1,10 +1,10 @@
 import {
-  sanitiseDuration,
-  sanitiseLocale,
-  withArabicComma,
-  translateDigits,
   applyFormat,
   DurationFormat,
+  sanitiseDuration,
+  sanitiseLocale,
+  translateDigits,
+  withArabicComma,
 } from '.';
 
 describe('Temporal Helper functions', () => {
@@ -23,36 +23,37 @@ describe('Temporal Helper functions', () => {
     });
 
     describe('duration input with calendar units', () => {
-      it.each(['P1W', 'P1M', 'P1Y'])(
-        'falls back to 0 seconds for %p',
-        duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
-        },
-      );
+      it.each([
+        'P1W',
+        'P1M',
+        'P1Y',
+      ])('falls back to 0 seconds for %p', duration => {
+        expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
+          0,
+        );
+      });
     });
 
     describe('negative duration input', () => {
-      it.each(['-PT1S', '-PT1H30M45S'])(
-        'falls back to 0 seconds for %p',
-        duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
-        },
-      );
+      it.each([
+        '-PT1S',
+        '-PT1H30M45S',
+      ])('falls back to 0 seconds for %p', duration => {
+        expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
+          0,
+        );
+      });
     });
 
     describe('invalid duration input', () => {
-      it.each(['garbage', ''])(
-        'falls back to 0 seconds for invalid duration %p',
-        duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
-        },
-      );
+      it.each([
+        'garbage',
+        '',
+      ])('falls back to 0 seconds for invalid duration %p', duration => {
+        expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
+          0,
+        );
+      });
     });
 
     it('falls back to 0 seconds when Temporal is unavailable', () => {
@@ -80,12 +81,9 @@ describe('Temporal Helper functions', () => {
         ['fa_af', 'fa-AF'],
         ['fa-AF', 'fa-AF'],
         ['fa-af', 'fa-AF'],
-      ])(
-        'normalises %p to %p so the output is a valid BCP 47 language tag',
-        (locale, expected) => {
-          expect(sanitiseLocale(locale)).toEqual(expected);
-        },
-      );
+      ])('normalises %p to %p so the output is a valid BCP 47 language tag', (locale, expected) => {
+        expect(sanitiseLocale(locale)).toEqual(expected);
+      });
     });
 
     describe('invalid locale input', () => {
@@ -115,12 +113,9 @@ describe('Temporal Helper functions', () => {
       [5, 2, '05'],
       [5, 3, '005'],
       [12, 2, '12'],
-    ])(
-      'formats %i with minDigits %i as %p for en-GB',
-      (value, minDigits, expected) => {
-        expect(translateDigits(value, minDigits, 'en-GB')).toEqual(expected);
-      },
-    );
+    ])('formats %i with minDigits %i as %p for en-GB', (value, minDigits, expected) => {
+      expect(translateDigits(value, minDigits, 'en-GB')).toEqual(expected);
+    });
 
     it.each([
       ['my', '၀၅'],
@@ -171,42 +166,36 @@ describe('Temporal Helper functions', () => {
       ['my', 'my-u-nu-mymr', '၀၅'],
       ['ne', 'ne-u-nu-deva', '०५'],
       ['bn', 'bn-u-nu-beng', '০৫'],
-    ])(
-      'forces native numerals for the `%s` locale',
-      (locale, expectedLocale, expected) => {
-        const numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
+    ])('forces native numerals for the `%s` locale', (locale, expectedLocale, expected) => {
+      const numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
 
-        expect(translateDigits(5, 2, locale)).toEqual(expected);
-        expect(numberFormatSpy).toHaveBeenCalledWith(
-          expectedLocale,
-          expect.objectContaining({
-            minimumIntegerDigits: 2,
-            useGrouping: false,
-          }),
-        );
-      },
-    );
+      expect(translateDigits(5, 2, locale)).toEqual(expected);
+      expect(numberFormatSpy).toHaveBeenCalledWith(
+        expectedLocale,
+        expect.objectContaining({
+          minimumIntegerDigits: 2,
+          useGrouping: false,
+        }),
+      );
+    });
 
     it.each([
       ['my', '၀၅'],
       ['ne', '०५'],
       ['bn', '০৫'],
-    ])(
-      'falls back to native numerals for `%s` when the runtime ignores the numbering system',
-      (locale, expected) => {
-        const NativeNumberFormat = Intl.NumberFormat;
+    ])('falls back to native numerals for `%s` when the runtime ignores the numbering system', (locale, expected) => {
+      const NativeNumberFormat = Intl.NumberFormat;
 
-        jest.spyOn(Intl, 'NumberFormat').mockImplementation(
-          () =>
-            new NativeNumberFormat('en-GB', {
-              minimumIntegerDigits: 2,
-              useGrouping: false,
-            }),
-        );
+      jest.spyOn(Intl, 'NumberFormat').mockImplementation(
+        () =>
+          new NativeNumberFormat('en-GB', {
+            minimumIntegerDigits: 2,
+            useGrouping: false,
+          }),
+      );
 
-        expect(translateDigits(5, 2, locale)).toEqual(expected);
-      },
-    );
+      expect(translateDigits(5, 2, locale)).toEqual(expected);
+    });
 
     it.each([
       ['ar', 'ar-u-nu-latn'],
@@ -215,21 +204,18 @@ describe('Temporal Helper functions', () => {
       ['mr', 'mr-u-nu-latn'],
       ['pa-IN', 'pa-IN-u-nu-latn'],
       ['ta', 'ta-u-nu-latn'],
-    ])(
-      'forces Latin numerals for the `%s` locale',
-      (locale, expectedLocale) => {
-        const numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
+    ])('forces Latin numerals for the `%s` locale', (locale, expectedLocale) => {
+      const numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
 
-        expect(translateDigits(5, 2, locale)).toEqual('05');
-        expect(numberFormatSpy).toHaveBeenCalledWith(
-          expectedLocale,
-          expect.objectContaining({
-            minimumIntegerDigits: 2,
-            useGrouping: false,
-          }),
-        );
-      },
-    );
+      expect(translateDigits(5, 2, locale)).toEqual('05');
+      expect(numberFormatSpy).toHaveBeenCalledWith(
+        expectedLocale,
+        expect.objectContaining({
+          minimumIntegerDigits: 2,
+          useGrouping: false,
+        }),
+      );
+    });
 
     it('leaves locales without an explicit override unchanged', () => {
       const numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
@@ -292,20 +278,17 @@ describe('Temporal Helper functions', () => {
         ['mm,ss', '۰۵,۰۹'],
         ['h:mm:ss', '۱:۰۵:۰۹'],
         ['m', '۵'],
-      ])(
-        'replaces the %p format token for a non en-GB locale',
-        (format, expected) => {
-          expect(
-            applyFormat({
-              format,
-              hours: 1,
-              minutes: 5,
-              seconds: 9,
-              sanitisedLocale: 'fa',
-            }),
-          ).toEqual(expected);
-        },
-      );
+      ])('replaces the %p format token for a non en-GB locale', (format, expected) => {
+        expect(
+          applyFormat({
+            format,
+            hours: 1,
+            minutes: 5,
+            seconds: 9,
+            sanitisedLocale: 'fa',
+          }),
+        ).toEqual(expected);
+      });
     });
 
     describe('when format is not provided', () => {

@@ -1,12 +1,12 @@
 import { ATIData } from '#app/components/ATIAnalytics/types';
+import { PortraitClipMediaBlock } from '#app/components/MediaLoader/types';
 import { Tag } from '#app/components/Metadata/types';
 import { MostReadData } from '#app/components/MostRead/types';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { LatestMedia } from '#app/pages/MediaArticlePage/PagePromoSections/LatestMediaSection/types';
-import { PortraitClipMediaBlock } from '#app/components/MediaLoader/types';
+import { Curation, Summary } from './curationData';
 import { PageTypes } from './global';
 import { MetadataFormats, MetadataTaggings, TopicTag } from './metadata';
-import { Curation, Summary } from './curationData';
 
 export type OptimoBlock = {
   type: string;

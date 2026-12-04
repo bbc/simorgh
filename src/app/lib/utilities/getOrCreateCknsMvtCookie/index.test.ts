@@ -1,4 +1,5 @@
 import Cookie from 'js-cookie';
+
 import getOrCreateCknsMvtCookie, { CKNS_MVT_COOKIE_NAME } from '.';
 
 jest.mock('#app/lib/utilities/getUUID', () =>

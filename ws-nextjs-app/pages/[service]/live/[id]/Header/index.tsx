@@ -1,21 +1,22 @@
-import { use, useState, useEffect, useRef } from 'react';
-import { RequestContext } from '#app/contexts/RequestContext';
-import useToggle from '#app/hooks/useToggle';
+import { use, useEffect, useRef, useState } from 'react';
+
+import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
 import Heading from '#app/components/Heading';
-import Text from '#app/components/Text';
+import Image from '#app/components/Image';
 import LiveHeaderMedia from '#app/components/LiveHeaderMedia';
 import { MediaCollection } from '#app/components/MediaLoader/types';
+import Text from '#app/components/Text';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import Image from '#app/components/Image';
-import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
-import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
-import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
+import useToggle from '#app/hooks/useToggle';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
+import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import styles from './styles';
-import LiveLabelHeader from './LiveLabelHeader';
+import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import LiveElectionBanner from './LiveElectionBanner';
+import LiveLabelHeader from './LiveLabelHeader';
+import styles from './styles';
 
 const Header = ({
   showLiveLabel,

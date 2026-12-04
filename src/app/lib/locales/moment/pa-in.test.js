@@ -328,11 +328,7 @@ test('now from now', () => {
 });
 
 test('fromNow', () => {
-  assert.equal(
-    moment().add({ s: 30 }).fromNow(),
-    'ਕੁਝ ਸਕਿੰਟ ਵਿੱਚ',
-    'ਕੁਝ ਸਕਿੰਟ ਵਿੱਚ',
-  );
+  assert.equal(moment().add({ s: 30 }).fromNow(), 'ਕੁਝ ਸਕਿੰਟ ਵਿੱਚ', 'ਕੁਝ ਸਕਿੰਟ ਵਿੱਚ');
   assert.equal(moment().add({ d: 5 }).fromNow(), '5 ਦਿਨ ਵਿੱਚ', '5 ਦਿਨ ਵਿੱਚ');
 });
 

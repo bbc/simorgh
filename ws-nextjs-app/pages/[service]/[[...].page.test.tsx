@@ -1,16 +1,16 @@
-import { GetServerSidePropsContext } from 'next/types';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
+import { GetServerSidePropsContext } from 'next/types';
+
 import pidginArticle from '#data/pidgin/articles/cvpde7nqj92o.json';
 import getPageData from '#utilities/pageRequests/getPageData';
-
 import { getServerSideProps } from './[[...]].page';
-import handleAvRoute from './av-embeds/handleAvRoute';
 import handleArticleRoute from './articles/handleArticleRoute';
+import handleAvRoute from './av-embeds/handleAvRoute';
 import handleHomepageRoute from './homepage/handleHomepageRoute';
+import handleOfflineRoute from './offline/handleOfflineRoute';
 import handleOnDemandAudioRoute from './onDemandAudio/handleOnDemandAudioRoute';
 import handleOnDemandTvRoute from './onDemandTv/handleOnDemandTvRoute';
-import handleOfflineRoute from './offline/handleOfflineRoute';
 
 jest.mock('#utilities/pageRequests/getRequestProps', () => ({
   __esModule: true,

@@ -1,18 +1,19 @@
 import { NextPageContext } from 'next';
-import { Navigation, PageTypes } from '#app/models/types/global';
-import extractHeaders from '#utilities/extractHeaders';
-import { getServerExperiments } from '#utilities/experimentHeader';
-import fetchToggles from '#app/lib/utilities/fetchToggles';
-import fetchConfig from '#app/lib/utilities/fetchConfig';
-import getPathExtension from '#app/utilities/getPathExtension';
-import parseRoute from '#app/routes/utils/parseRoute';
-import addCspHeader from '#utilities/addCspHeader';
-import derivePageType from '#utilities/derivePageType';
-import addServiceChainHeader from '#utilities/addServiceChainHeader';
-import addOnionLocationHeader from '#utilities/addOnionLocationHeader';
-import addVaryHeader from '#utilities/addVaryHeader';
-import addLinkHeader from '#utilities/addLinkHeader';
+
 import getIdctaConfig from '#app/lib/idcta/getIdctaConfig';
+import fetchConfig from '#app/lib/utilities/fetchConfig';
+import fetchToggles from '#app/lib/utilities/fetchToggles';
+import { Navigation, PageTypes } from '#app/models/types/global';
+import parseRoute from '#app/routes/utils/parseRoute';
+import getPathExtension from '#app/utilities/getPathExtension';
+import addCspHeader from '#utilities/addCspHeader';
+import addLinkHeader from '#utilities/addLinkHeader';
+import addOnionLocationHeader from '#utilities/addOnionLocationHeader';
+import addServiceChainHeader from '#utilities/addServiceChainHeader';
+import addVaryHeader from '#utilities/addVaryHeader';
+import derivePageType from '#utilities/derivePageType';
+import { getServerExperiments } from '#utilities/experimentHeader';
+import extractHeaders from '#utilities/extractHeaders';
 
 const getRequestProps = async (
   ctx: Pick<NextPageContext, 'req' | 'res' | 'asPath' | 'pathname'>,

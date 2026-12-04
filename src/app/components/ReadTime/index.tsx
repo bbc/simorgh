@@ -1,12 +1,14 @@
 import { use } from 'react';
+
 import clsx from 'clsx';
 import moment from 'moment';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { Services } from '#app/models/types/global';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import useViewTracker from '#app/hooks/useViewTracker';
+
 import Text from '#app/components/Text';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { formatDuration } from '#app/lib/utilities/timestamp';
+import { Services } from '#app/models/types/global';
 import styles from './index.module.scss';
 
 type ReadTimeProps = {

@@ -1,9 +1,11 @@
-import { use } from 'react';
 import Script from 'next/script';
+import { use } from 'react';
+
 import clsx from 'clsx';
-import { RequestContext } from '#app/contexts/RequestContext';
+
 import AmpIframe from '#app/components/AmpIframe';
 import { Tag } from '#app/components/Metadata/types';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import styles from './index.module.scss';

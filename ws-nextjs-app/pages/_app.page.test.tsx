@@ -1,16 +1,18 @@
-import { lazy, Suspense, use, type PropsWithChildren } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { AppProps } from 'next/app';
+import { lazy, type PropsWithChildren, Suspense, use } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
+
+import EmbedHtml from '#app/components/Embeds/EmbedHtml';
 import {
   act,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
 import { AccountContext } from '#app/contexts/AccountContext';
-import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import EmbedHtml from '#app/components/Embeds/EmbedHtml';
 import CustomApp from './_app.page';
 
 jest.mock('#app/components/ThemeProvider', () =>

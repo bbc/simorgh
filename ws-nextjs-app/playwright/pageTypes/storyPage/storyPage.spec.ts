@@ -1,27 +1,28 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import type * as axeCore from 'axe-core';
-import defaultToggles from '#app/lib/config/toggles';
-import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
+
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
-import type { Services } from '#app/models/types/global';
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import defaultToggles from '#app/lib/config/toggles';
+import type { Services } from '#app/models/types/global';
+import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import appConfig from '../../../utilities/serviceConfigs';
+import {
+  assertDropdownNavigationComponentClick,
+  assertDropdownNavigationComponentView,
+  assertPageView,
+  assertResonancePageView,
+  assertScrollableNavigationComponentClick,
+  assertScrollableNavigationComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions';
+import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
 import assert200HtmlResponse from '../../utilities/response';
-import {
-  assertPageView,
-  assertResonancePageView,
-  assertDropdownNavigationComponentView,
-  assertDropdownNavigationComponentClick,
-  assertScrollableNavigationComponentView,
-  assertScrollableNavigationComponentClick,
-} from '../../specialFeatures/atiAnalytics/assertions';
-import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
-import { storyPageSuites, type AtiStoryPageTestSuite } from './suites';
+import { type AtiStoryPageTestSuite, storyPageSuites } from './suites';
 
 type ServiceParametersType = {
   service: string;
@@ -691,102 +692,105 @@ test.describe('storyPage', () => {
             });
           });
 
-          test.describe.skip('Social Embed', () => {
-            test.beforeEach(async ({ page }) => {
-              await gotoStoryPage(page, testSuite.path);
-            });
+          test.describe
+            .skip('Social Embed', () => {
+              test.beforeEach(async ({ page }) => {
+                await gotoStoryPage(page, testSuite.path);
+              });
 
-            test('Lazy loaded tweets enrich', async ({ page }) => {
-              const pageData = await getPageDataFromWindow(page);
-              const twitterEmbedBlocks = (
-                pageData?.content?.model?.blocks ?? []
-              ).filter(
-                block =>
-                  block.type === 'social_embed' &&
-                  block.model?.blocks?.[0]?.type === 'twitter',
-              );
-              test.skip(
-                twitterEmbedBlocks.length < 2,
-                'Requires multiple tweets',
-              );
-              const firstTwitterEmbedUrl =
-                twitterEmbedBlocks[0].model?.blocks?.[0]?.model?.href;
-              const secondTwitterEmbedUrl =
-                twitterEmbedBlocks[1].model?.blocks?.[0]?.model?.href;
-              await page
-                .locator(`[data-e2e="twitter-embed-${firstTwitterEmbedUrl}"]`)
-                .scrollIntoViewIfNeeded();
-              await expect(page.locator('.twitter-tweet-rendered')).toHaveCount(
-                1,
-              );
-              await page
-                .locator(`[data-e2e="twitter-embed-${secondTwitterEmbedUrl}"]`)
-                .scrollIntoViewIfNeeded();
-              await expect
-                .poll(() => page.locator('.twitter-tweet-rendered').count())
-                .toBeGreaterThanOrEqual(2);
-            });
+              test('Lazy loaded tweets enrich', async ({ page }) => {
+                const pageData = await getPageDataFromWindow(page);
+                const twitterEmbedBlocks = (
+                  pageData?.content?.model?.blocks ?? []
+                ).filter(
+                  block =>
+                    block.type === 'social_embed' &&
+                    block.model?.blocks?.[0]?.type === 'twitter',
+                );
+                test.skip(
+                  twitterEmbedBlocks.length < 2,
+                  'Requires multiple tweets',
+                );
+                const firstTwitterEmbedUrl =
+                  twitterEmbedBlocks[0].model?.blocks?.[0]?.model?.href;
+                const secondTwitterEmbedUrl =
+                  twitterEmbedBlocks[1].model?.blocks?.[0]?.model?.href;
+                await page
+                  .locator(`[data-e2e="twitter-embed-${firstTwitterEmbedUrl}"]`)
+                  .scrollIntoViewIfNeeded();
+                await expect(
+                  page.locator('.twitter-tweet-rendered'),
+                ).toHaveCount(1);
+                await page
+                  .locator(
+                    `[data-e2e="twitter-embed-${secondTwitterEmbedUrl}"]`,
+                  )
+                  .scrollIntoViewIfNeeded();
+                await expect
+                  .poll(() => page.locator('.twitter-tweet-rendered').count())
+                  .toBeGreaterThanOrEqual(2);
+              });
 
-            test('Lazy loaded instagram posts enrich', async ({ page }) => {
-              const pageData = await getPageDataFromWindow(page);
-              const instagramEmbedBlocks = (
-                pageData?.content?.model?.blocks ?? []
-              ).filter(
-                block =>
-                  block.type === 'social_embed' &&
-                  block.model?.blocks?.[0]?.type === 'instagram',
-              );
-              test.skip(
-                instagramEmbedBlocks.length < 3,
-                'Requires three Instagram posts',
-              );
-              const urls = instagramEmbedBlocks
-                .slice(0, 3)
-                .map(block => block.model?.blocks?.[0]?.model?.href);
-              await page
-                .locator(`[data-e2e="instagram-embed-${urls[0]}"]`)
-                .scrollIntoViewIfNeeded();
-              await expect(
-                page.locator('.instagram-media-rendered').first(),
-              ).toBeVisible();
-              await expect
-                .poll(() => page.locator('.instagram-media-rendered').count())
-                .toBeLessThanOrEqual(2);
-              await page
-                .locator(`[data-e2e="instagram-embed-${urls[1]}"]`)
-                .scrollIntoViewIfNeeded();
-              await page
-                .locator(`[data-e2e="instagram-embed-${urls[2]}"]`)
-                .scrollIntoViewIfNeeded();
-              await expect
-                .poll(() => page.locator('.instagram-media-rendered').count())
-                .toBeGreaterThanOrEqual(3);
-            });
+              test('Lazy loaded instagram posts enrich', async ({ page }) => {
+                const pageData = await getPageDataFromWindow(page);
+                const instagramEmbedBlocks = (
+                  pageData?.content?.model?.blocks ?? []
+                ).filter(
+                  block =>
+                    block.type === 'social_embed' &&
+                    block.model?.blocks?.[0]?.type === 'instagram',
+                );
+                test.skip(
+                  instagramEmbedBlocks.length < 3,
+                  'Requires three Instagram posts',
+                );
+                const urls = instagramEmbedBlocks
+                  .slice(0, 3)
+                  .map(block => block.model?.blocks?.[0]?.model?.href);
+                await page
+                  .locator(`[data-e2e="instagram-embed-${urls[0]}"]`)
+                  .scrollIntoViewIfNeeded();
+                await expect(
+                  page.locator('.instagram-media-rendered').first(),
+                ).toBeVisible();
+                await expect
+                  .poll(() => page.locator('.instagram-media-rendered').count())
+                  .toBeLessThanOrEqual(2);
+                await page
+                  .locator(`[data-e2e="instagram-embed-${urls[1]}"]`)
+                  .scrollIntoViewIfNeeded();
+                await page
+                  .locator(`[data-e2e="instagram-embed-${urls[2]}"]`)
+                  .scrollIntoViewIfNeeded();
+                await expect
+                  .poll(() => page.locator('.instagram-media-rendered').count())
+                  .toBeGreaterThanOrEqual(3);
+              });
 
-            test('link should render if exists on page', async ({ page }) => {
-              const pageData = await getPageDataFromWindow(page);
-              test.skip(
-                !pageData?.metadata?.blockTypes?.includes('social_embed'),
-                'No social embed exists',
-              );
-              const socialEmbed = pageData?.content?.model?.blocks?.find(
-                block => block.type === 'social_embed',
-              );
-              const socialEmbedData = socialEmbed?.model?.blocks?.[0];
-              const socialEmbedSource = socialEmbedData?.type;
-              const socialEmbedUrl = socialEmbedData?.model?.href;
-              await page
-                .locator(
-                  `[data-e2e="${socialEmbedSource}-embed-${socialEmbedUrl}"]`,
-                )
-                .scrollIntoViewIfNeeded();
-              await expect(
-                page
-                  .locator(`[href^="#end-of-${socialEmbedSource}-content"]`)
-                  .first(),
-              ).toBeAttached();
+              test('link should render if exists on page', async ({ page }) => {
+                const pageData = await getPageDataFromWindow(page);
+                test.skip(
+                  !pageData?.metadata?.blockTypes?.includes('social_embed'),
+                  'No social embed exists',
+                );
+                const socialEmbed = pageData?.content?.model?.blocks?.find(
+                  block => block.type === 'social_embed',
+                );
+                const socialEmbedData = socialEmbed?.model?.blocks?.[0];
+                const socialEmbedSource = socialEmbedData?.type;
+                const socialEmbedUrl = socialEmbedData?.model?.href;
+                await page
+                  .locator(
+                    `[data-e2e="${socialEmbedSource}-embed-${socialEmbedUrl}"]`,
+                  )
+                  .scrollIntoViewIfNeeded();
+                await expect(
+                  page
+                    .locator(`[href^="#end-of-${socialEmbedSource}-content"]`)
+                    .first(),
+                ).toBeAttached();
+              });
             });
-          });
         }
 
         const parameters = { ...testSuite, pageType: 'STY' };

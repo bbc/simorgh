@@ -1,14 +1,16 @@
 /* eslint-disable global-require */
-import { Resonance } from '@bbc/resonance';
+// biome-ignore assist/source/organizeImports: Initialize the logger mock before importing modules that create loggers.
 import loggerMock from '#testHelpers/loggerMock';
-import { ATI_LOGGING_ERROR } from '#app/lib/logger.const';
+import { Resonance } from '@bbc/resonance';
+
 import {
-  ReverbBeaconConfig,
   ResonanceBeaconConfig,
+  ReverbBeaconConfig,
 } from '#app/components/ATIAnalytics/types';
 import { waitFor } from '#app/components/react-testing-library-with-providers';
-import sendBeacon from './index';
+import { ATI_LOGGING_ERROR } from '#app/lib/logger.const';
 import * as onClient from '../../utilities/onClient';
+import sendBeacon from './index';
 
 jest.mock('../../utilities/onClient', () => ({
   __esModule: true,

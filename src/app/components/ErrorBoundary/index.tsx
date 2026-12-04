@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import nodeLogger from '#lib/logger.node';
+
 import { CLIENT_COMPONENT_RENDER_ERROR } from '#lib/logger.const';
+import nodeLogger from '#lib/logger.node';
 
 const logger = nodeLogger(__filename);
 

@@ -1,7 +1,7 @@
 import {
   getActivationTrackingData,
-  setActivationTrackingData,
   resetActivationTrackingData,
+  setActivationTrackingData,
 } from '.';
 
 describe('activationTrackingData', () => {

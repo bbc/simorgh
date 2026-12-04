@@ -1,7 +1,7 @@
 import {
+  ReverbBeaconConfig,
   ReverbPageVars,
   ReverbUserVars,
-  ReverbBeaconConfig,
 } from '#app/components/ATIAnalytics/types';
 
 type BBCPageParams = ReverbBeaconConfig['params'];

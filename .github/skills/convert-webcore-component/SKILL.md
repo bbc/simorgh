@@ -382,11 +382,8 @@ type LinkProps = BaseLinkProps & ConditionalLinkProps;
 After conversion, run linting and formatting to ensure code quality:
 
 ```bash
-# Run ESLint to fix issues
-yarn lint --fix
-
-# Run Prettier to format code
-yarn prettier --write "path/to/converted/files/**/*.{ts,tsx}"
+# Run Biome to lint and format the converted files
+yarn biome check --write path/to/converted/files
 ```
 
 ### Common Lint Issues After Conversion
@@ -451,14 +448,9 @@ export type EventStatusType = 'PreEvent' | 'MidEvent' | 'PostEvent' | /* ... */;
 
 ## Additional Conversion Tips
 
-### Handling ESLint Disable Comments
+### Handling Lint Suppressions
 
-Preserve or add eslint disable comments where the original code had them:
-
-```tsx
-/* eslint-disable jsx-a11y/aria-role */
-/* eslint-disable import/prefer-default-export */
-```
+Review existing ESLint suppressions and use targeted Biome suppressions with a reason where the corresponding Biome rule requires them.
 
 ### Prefer Conditional Checks Over Non-Null Assertions
 

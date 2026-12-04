@@ -1,8 +1,9 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
-import fetchToggles from '#app/lib/utilities/fetchToggles';
-import fetchConfig from '#app/lib/utilities/fetchConfig';
+
 import getIdctaConfig from '#app/lib/idcta/getIdctaConfig';
+import fetchConfig from '#app/lib/utilities/fetchConfig';
+import fetchToggles from '#app/lib/utilities/fetchToggles';
 import { Toggles } from '#app/models/types/global';
 import { getRequestNonce } from '#utilities/addCspHeader/requestNonce';
 import getRequestProps from './getRequestProps';
@@ -121,27 +122,24 @@ describe('getRequestProps', () => {
     ['.amp', true, false, false],
     ['.lite', false, true, false],
     ['.app', false, false, true],
-  ])(
-    'uses the resolved path for %s data requests',
-    async (extension, isAmp, isLite, isApp) => {
-      const path = `/pidgin/articles/c0000000000o${extension}`;
-      const ctx = createContext(path, `/_next/data/build${path}.json`);
-      const props = await getRequestProps(ctx);
+  ])('uses the resolved path for %s data requests', async (extension, isAmp, isLite, isApp) => {
+    const path = `/pidgin/articles/c0000000000o${extension}`;
+    const ctx = createContext(path, `/_next/data/build${path}.json`);
+    const props = await getRequestProps(ctx);
 
-      expect(props).toMatchObject({ isAmp, isLite, isApp });
-      expect(mockFetchToggles).toHaveBeenCalledWith({
-        service: 'pidgin',
-        isAmp,
-      });
-      expect(ctx.res.getHeader('onion-location')).toContain(path);
-      if (isAmp || isLite) {
-        expect(props.nonce).toBeNull();
-        expect(ctx.res.getHeader('Content-Security-Policy')).toBe(
-          props.cspHeader,
-        );
-      }
-    },
-  );
+    expect(props).toMatchObject({ isAmp, isLite, isApp });
+    expect(mockFetchToggles).toHaveBeenCalledWith({
+      service: 'pidgin',
+      isAmp,
+    });
+    expect(ctx.res.getHeader('onion-location')).toContain(path);
+    if (isAmp || isLite) {
+      expect(props.nonce).toBeNull();
+      expect(ctx.res.getHeader('Content-Security-Policy')).toBe(
+        props.cspHeader,
+      );
+    }
+  });
 
   it('keeps the CSP header for AV embed data requests', async () => {
     const path = '/pidgin/av-embeds/articles/c0000000000o';

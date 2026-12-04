@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useRef } from 'react';
+
 import { Close, InfoCircle, InfoTriangle } from '#app/components/icons';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import useDismissOnOutsideInteraction from '#app/hooks/useDismissOnOutsideInteraction';
-import styles from './index.module.scss';
 import Text from '../Text';
+import styles from './index.module.scss';
 
 export type ActionTooltipStatus = 'success' | 'error' | 'removed';
 

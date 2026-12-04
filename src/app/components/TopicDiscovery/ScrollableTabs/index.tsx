@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, use } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { Chevron, ChevronOrientation } from '#app/components/icons';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import { ComponentExperimentProps } from '#app/models/types/global';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 
+import { Chevron, ChevronOrientation } from '#app/components/icons';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { ComponentExperimentProps } from '#app/models/types/global';
 import styles from './index.styles';
 
 const SCROLL_TOLERANCE_PX = 1;

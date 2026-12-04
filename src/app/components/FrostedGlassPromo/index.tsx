@@ -1,21 +1,19 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 import type { ReactNode } from 'react';
-
 import { PropsWithChildren, use } from 'react';
-import Lazyload from 'react-lazyload';
+
 import clsx from 'clsx';
+import Lazyload from 'react-lazyload';
 
-import IMAGE from '../Image';
-import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
-import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
 import { RequestContext } from '../../contexts/RequestContext';
-
-import FrostedGlassPanel from './FrostedGlassPanel';
-import withData from './withData';
-
-import styles from './index.module.scss';
+import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
+import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import { EventTrackingBlock } from '../../models/types/eventTracking';
+import IMAGE from '../Image';
+import FrostedGlassPanel from './FrostedGlassPanel';
+import styles from './index.module.scss';
 import { PromoProps } from './types';
+import withData from './withData';
 
 const PANEL_OFFSET = 250;
 
@@ -105,6 +103,7 @@ const FrostedGlassPromo = ({
       className={styles.componentWrapper}
       data-testid={`frosted-promo-${index}`}
     >
+      {/* biome-ignore lint/a11y/useAnchorContent: The visible link provides the accessible name. */}
       <a
         className={styles.clickableArea}
         href={relativeUrl}

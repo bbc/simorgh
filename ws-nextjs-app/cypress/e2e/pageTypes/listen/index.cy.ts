@@ -1,12 +1,12 @@
 /* eslint-disable import/no-relative-packages */
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import e2eTests from './tests';
-import testsForAllPages from '../../testsForAllPages';
+import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllPages from '../../testsForAllPages';
+import e2eTests from './tests';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 

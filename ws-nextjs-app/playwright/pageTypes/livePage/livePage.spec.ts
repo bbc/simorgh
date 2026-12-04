@@ -1,19 +1,20 @@
-import { test, expect } from '@playwright/test';
-import { livePageSuites } from './suites';
+import { expect, test } from '@playwright/test';
+
+import {
+  assertDropdownNavigationComponentClick,
+  assertDropdownNavigationComponentView,
+  assertPageView,
+  assertResonancePageView,
+  assertScrollableNavigationComponentClick,
+  assertScrollableNavigationComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
-import {
-  assertPageView,
-  assertResonancePageView,
-  assertScrollableNavigationComponentView,
-  assertScrollableNavigationComponentClick,
-  assertDropdownNavigationComponentView,
-  assertDropdownNavigationComponentClick,
-} from '../../specialFeatures/atiAnalytics/assertions';
 import assert200HtmlResponse from '../../utilities/response';
+import { livePageSuites } from './suites';
 
 test.describe('livePage', () => {
   const allSuites = [...livePageSuites.canonical];

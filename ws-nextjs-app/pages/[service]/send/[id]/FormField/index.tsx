@@ -1,15 +1,16 @@
 import { ComponentType } from 'react';
-import { HtmlType, InputProps } from '../types';
-import styles from './styles';
+
 import { useFormContext } from '../FormContext';
-import TextInput from './TextInput';
-import EmailInput from './EmailInput';
+import { HtmlType, InputProps } from '../types';
 import Checkbox from './Checkbox';
-import Telephone from './Telephone';
-import TextArea from './TextArea';
+import CheckboxGroup from './CheckboxGroup';
+import EmailInput from './EmailInput';
 import File from './File';
 import RadioButton from './RadioButton';
-import CheckboxGroup from './CheckboxGroup';
+import styles from './styles';
+import Telephone from './Telephone';
+import TextArea from './TextArea';
+import TextInput from './TextInput';
 
 const FormComponents: Record<string, ComponentType<InputProps>> = {
   text: TextInput,

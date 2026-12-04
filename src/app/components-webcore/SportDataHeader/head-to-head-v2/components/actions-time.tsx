@@ -1,9 +1,10 @@
 import { use } from 'react';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import styles from '../index.styles';
-import Card from './card';
 import type { PlayerActions } from '../types';
+import Card from './card';
 
 const getDisplayGoalType = ({
   penaltiesTranslation,
@@ -48,7 +49,7 @@ const ActionsTime = ({ player }: ActionsTimeProps) => {
   return (
     <>
       {times.map((time, index) => (
-        // eslint-disable-next-line react/no-array-index-key
+        // biome-ignore lint/suspicious/noArrayIndexKey: The display strings can repeat.
         <span aria-hidden key={index}>
           <span css={styles.textBlock}>
             {index === 0 && '('}

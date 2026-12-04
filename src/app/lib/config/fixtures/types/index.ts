@@ -1,6 +1,6 @@
+import { ATIData } from '#app/components/ATIAnalytics/types';
 import { Summary } from '#app/models/types/curationData';
 import { Services } from '#app/models/types/global';
-import { ATIData } from '#app/components/ATIAnalytics/types';
 
 export type Topic = {
   topicName: string;

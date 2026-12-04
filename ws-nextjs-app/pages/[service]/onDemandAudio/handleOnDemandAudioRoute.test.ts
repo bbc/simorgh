@@ -1,9 +1,8 @@
 import { GetServerSidePropsContext } from 'next';
 
+import * as fetchTogglesModule from '#app/lib/utilities/fetchToggles';
 import gahuzaOnDemandAudio from '#data/gahuza/bbc_gahuza_radio/p02pcb5c.json';
 import gahuzaPodcastPage from '#data/gahuza/podcasts/p07yh8hb.json';
-import * as fetchTogglesModule from '#app/lib/utilities/fetchToggles';
-
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleOnDemandAudioRoute from './handleOnDemandAudioRoute';
 

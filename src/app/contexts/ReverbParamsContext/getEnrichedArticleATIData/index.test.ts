@@ -3,8 +3,8 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import getEnrichedArticleATIData from '.';
 import useOptimizelyVariation from '../../../hooks/useOptimizelyVariation';
+import getEnrichedArticleATIData from '.';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,

@@ -1,12 +1,13 @@
 import { use } from 'react';
-import useToggle from '#app/hooks/useToggle';
-import { Tag } from '#app/components/Metadata/types';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { MetadataTaggings } from '#app/models/types/metadata';
-import { ArticleMessageBannerConfig } from '#app/models/types/serviceConfig';
+
 import MessageBanner from '#app/components/MessageBanner';
+import { Tag } from '#app/components/Metadata/types';
 import Text from '#app/components/Text';
 import { RequestContext } from '#app/contexts/RequestContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useToggle from '#app/hooks/useToggle';
+import { MetadataTaggings } from '#app/models/types/metadata';
+import { ArticleMessageBannerConfig } from '#app/models/types/serviceConfig';
 import styles from './index.styles';
 
 type Props = {

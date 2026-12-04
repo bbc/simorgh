@@ -1,5 +1,5 @@
-import * as viewTracking from '#hooks/useViewTracker';
 import * as clickTracking from '#hooks/useCombinedClickTrackerHandler';
+import * as viewTracking from '#hooks/useViewTracker';
 import { render } from '../react-testing-library-with-providers';
 import {
   topStoriesBlocks,

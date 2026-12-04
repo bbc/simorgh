@@ -1,10 +1,11 @@
 import { NextPageContext } from 'next/types';
-import { cspDirectives } from '#utilities/cspHeader/directives';
+
+import { Services, Toggles } from '#app/models/types/global';
 import getPathExtension from '#app/utilities/getPathExtension';
 import isLiveEnv from '#lib/utilities/isLive';
-import { Services, Toggles } from '#app/models/types/global';
-import getCspTier from './getCspTier';
+import { cspDirectives } from '#utilities/cspHeader/directives';
 import createNonce from './createNonce';
+import getCspTier from './getCspTier';
 import { setRequestNonce } from './requestNonce';
 
 const LOCALHOST_DOMAINS = ['localhost', '127.0.0.1'];

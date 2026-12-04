@@ -1,15 +1,16 @@
 import { createContext, PropsWithChildren, ReactNode } from 'react';
+
+import { ATIData } from '#app/components/ATIAnalytics/types';
 import {
   AllTheProviders,
-  renderHook,
   act,
+  renderHook,
 } from '#app/components/react-testing-library-with-providers';
-import { STORY_PAGE } from '#app/routes/utils/pageTypes';
-import { ATIData } from '#app/components/ATIAnalytics/types';
 import { Toggles } from '#app/models/types/global';
-import useScrollDepthTracker, { getHomePageBounds } from '.';
-import fixtureData from '../useViewTracker/fixtureData.json';
+import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import fixtureData from '../useViewTracker/fixtureData.json';
+import useScrollDepthTracker, { getHomePageBounds } from '.';
 
 let mockServiceContextValue: {
   atiAnalyticsProducerId: string;

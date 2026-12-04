@@ -1,6 +1,7 @@
 import clsx from 'clsx';
-import { withEpisodeContext } from './helpers';
+
 import styles from './DateTimeDuration.module.scss';
+import { withEpisodeContext } from './helpers';
 
 const DateTimeDuration = ({
   as: Component = 'span',

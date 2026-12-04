@@ -1,4 +1,5 @@
 import { ParsedUrlQuery } from 'querystring';
+
 import { PageTypes, Services } from './global';
 
 export default interface PageDataParams extends ParsedUrlQuery {

@@ -1,7 +1,7 @@
-import Promo from '#components/OptimoPromos';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingMetadata } from '#app/models/types/eventTracking';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import Promo from '#components/OptimoPromos';
 import styles from './index.module.scss';
 
 interface LivePagePromoExperimentProps {

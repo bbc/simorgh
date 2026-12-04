@@ -1,13 +1,15 @@
 import { use } from 'react';
+
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import moment from 'moment';
-import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import detokenise from '#app/lib/utilities/detokenise';
+import pathOr from 'ramda/src/pathOr';
+
 import LiveLabel from '#app/components/LiveLabel';
-import { Link } from '#psammead/psammead-story-promo/src';
-import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import detokenise from '#app/lib/utilities/detokenise';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
+import { Link } from '#psammead/psammead-story-promo/src';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 import durationDictionary, { programStateConfig } from '../utilities';

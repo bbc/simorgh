@@ -1,5 +1,5 @@
-import russianArticle from '#data/russian/articles/c6wyzl2xdyz2o.json';
 import pidginArticle from '#data/pidgin/articles/cvpde7nqj92o.json';
+import russianArticle from '#data/russian/articles/c6wyzl2xdyz2o.json';
 import articleToMarkdown from '.';
 
 const canonicalUrl = 'https://www.bbc.com/russian/articles/c6wyzl2xdyz2o';

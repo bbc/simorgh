@@ -1,13 +1,13 @@
 import { createRef } from 'react';
+
 import {
   render,
   screen,
   waitFor,
 } from '../react-testing-library-with-providers';
+import { SHADOW } from '../ThemeProvider/palette';
 import Image from '.';
 import BASE64_PLACEHOLDER_IMAGE from './base64Placeholder';
-
-import { SHADOW } from '../ThemeProvider/palette';
 
 const removeStyles = (el: HTMLElement) => {
   const clone = el.cloneNode(true) as HTMLElement;

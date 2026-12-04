@@ -1,4 +1,5 @@
 import moment from 'moment-timezone';
+
 import {
   formatDuration,
   formatUnixTimestamp,
@@ -329,51 +330,54 @@ describe('Timestamp utility functions', () => {
       const duration = 'PT30M'; // 30:00
       expect(formatDuration({ duration, format: 'mm,ss' })).toEqual('30,00');
     });
-    it.each(['AR', 'fa_AF', 'fa-af'])(
-      'should use the Arabic comma for normalized locale %s',
-      testLocale => {
-        const output = formatDuration({
-          duration: 'PT30M',
-          format: 'mm,ss',
-          locale: testLocale,
-        });
+    it.each([
+      'AR',
+      'fa_AF',
+      'fa-af',
+    ])('should use the Arabic comma for normalized locale %s', testLocale => {
+      const output = formatDuration({
+        duration: 'PT30M',
+        format: 'mm,ss',
+        locale: testLocale,
+      });
 
-        expect(output).toContain('،');
-        expect(output).not.toContain(',');
-      },
-    );
+      expect(output).toContain('،');
+      expect(output).not.toContain(',');
+    });
     it.each([
       ['my', '၃၀:၀၀'],
       ['ne', '३०:००'],
       ['bn', '৩০:০০'],
-    ])(
-      'should return duration with native digits for locale %s',
-      (testLocale, expected) => {
-        expect(
-          formatDuration({ duration: 'PT30M', locale: testLocale }),
-        ).toEqual(expected);
-      },
-    );
-    it.each(['ar', 'gu', 'hi', 'mr', 'pa-in', 'ta'])(
-      'should return duration with Latin digits for locale %s',
-      testLocale => {
-        expect(
-          formatDuration({ duration: 'PT30M', locale: testLocale }),
-        ).toEqual('30:00');
-      },
-    );
-    it.each(['P1W', 'P1M', 'P1Y'])(
-      'should return zero instead of throwing for calendar duration %s',
-      duration => {
-        expect(formatDuration({ duration })).toEqual('00:00');
-      },
-    );
-    it.each(['-PT1S', '-PT1H30M45S'])(
-      'should return zero instead of formatting negative duration %s',
-      duration => {
-        expect(formatDuration({ duration })).toEqual('00:00');
-      },
-    );
+    ])('should return duration with native digits for locale %s', (testLocale, expected) => {
+      expect(formatDuration({ duration: 'PT30M', locale: testLocale })).toEqual(
+        expected,
+      );
+    });
+    it.each([
+      'ar',
+      'gu',
+      'hi',
+      'mr',
+      'pa-in',
+      'ta',
+    ])('should return duration with Latin digits for locale %s', testLocale => {
+      expect(formatDuration({ duration: 'PT30M', locale: testLocale })).toEqual(
+        '30:00',
+      );
+    });
+    it.each([
+      'P1W',
+      'P1M',
+      'P1Y',
+    ])('should return zero instead of throwing for calendar duration %s', duration => {
+      expect(formatDuration({ duration })).toEqual('00:00');
+    });
+    it.each([
+      '-PT1S',
+      '-PT1H30M45S',
+    ])('should return zero instead of formatting negative duration %s', duration => {
+      expect(formatDuration({ duration })).toEqual('00:00');
+    });
   });
 });
 

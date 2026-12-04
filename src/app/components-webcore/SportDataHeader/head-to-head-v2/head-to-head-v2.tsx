@@ -1,14 +1,15 @@
 import { use } from 'react';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import usePolling from '#app/hooks/usePolling';
 import useToggle from '#app/hooks/useToggle';
-import HeadToHeadHeader from './components/head-to-head-header';
-import { HeadToHeadBanner } from './components/head-to-head-banner';
-import ConditionalOnwardJourneyLink from './components/conditional-onward-journey-link';
 import { Actions } from './components/actions';
-import { HeadToHeadV2Data } from './types';
+import ConditionalOnwardJourneyLink from './components/conditional-onward-journey-link';
+import { HeadToHeadBanner } from './components/head-to-head-banner';
+import HeadToHeadHeader from './components/head-to-head-header';
 import styles from './index.styles';
 import translateSportData from './transformers/translateSportData';
+import { HeadToHeadV2Data } from './types';
 
 export const HeadToHeadV2 = ({
   initialSportData,

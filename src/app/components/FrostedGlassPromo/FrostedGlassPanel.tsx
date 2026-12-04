@@ -1,9 +1,9 @@
-import { useTheme } from '@emotion/react';
-import { PropsWithChildren } from 'react';
 import type { CSSProperties } from 'react';
+import { PropsWithChildren } from 'react';
+
+import { useTheme } from '@emotion/react';
 
 import useImageColour from '../../hooks/useImageColour';
-
 import styles from './index.module.scss';
 
 type FrostedGlassPanelProps = {

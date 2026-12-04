@@ -1,10 +1,11 @@
 import dynamic from 'next/dynamic';
-import { MY_NEWS_PAGE } from '#app/routes/utils/pageTypes';
+
+import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
 import PageDataParams from '#app/models/types/pageDataParams';
+import { MY_NEWS_PAGE } from '#app/routes/utils/pageTypes';
 import deriveVariant from '#utilities/deriveVariant';
 import logResponseTime from '#utilities/logResponseTime';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
-import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
 
 const MyNewsPage = dynamic(() => import('./MyNewsPage'));
 

@@ -27,8 +27,9 @@ describe('dispatchResonanceEvent', () => {
   beforeEach(async () => {
     // The queue and ready state are held at module level, so load a fresh copy for each test
     jest.resetModules();
-    ({ default: dispatchResonanceEvent, markResonanceReady } =
-      await import('.'));
+    ({ default: dispatchResonanceEvent, markResonanceReady } = await import(
+      '.'
+    ));
 
     mockOnClient.mockReturnValue(true);
     dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');

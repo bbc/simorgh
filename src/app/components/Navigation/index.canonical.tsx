@@ -1,35 +1,36 @@
 import React, {
-  useState,
   use,
-  useEffect,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
+
+import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
+import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
+import { GROUP_2_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import TopBarOJs from '#app/components/TopBarOJs';
+import { RequestContext } from '#app/contexts/RequestContext';
+import useToggle from '#app/hooks/useToggle';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { Direction } from '#app/models/types/global';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import useMediaQuery from '#hooks/useMediaQuery';
 import Navigation from '#psammead/psammead-navigation/src';
-import { ScrollableNavigation } from '#psammead/psammead-navigation/src/ScrollableNavigation';
 import {
   CanonicalDropdown,
   CanonicalMenuButton,
 } from '#psammead/psammead-navigation/src/DropdownNavigation';
-import { GROUP_2_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
-import useMediaQuery from '#hooks/useMediaQuery';
-import { RequestContext } from '#app/contexts/RequestContext';
-import TopBarOJs from '#app/components/TopBarOJs';
-import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
-import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
-import useToggle from '#app/hooks/useToggle';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import { Direction } from '#app/models/types/global';
-import useViewTracker from '#app/hooks/useViewTracker';
+import { ScrollableNavigation } from '#psammead/psammead-navigation/src/ScrollableNavigation';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAVIGATION_EXPERIMENT,
   STICKY_NAVIGATION_TREATMENT,
 } from './config';
-import useStickyNavigation from './useStickyNavigation';
 import styles from './index.styles';
+import useStickyNavigation from './useStickyNavigation';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
 

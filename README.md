@@ -204,11 +204,7 @@ Every run of `yarn build` will update the bundle analysis files in the repo. To 
 
 ### Linting and unit tests
 
-We have linting with the [Airbnb styleguide](https://github.com/airbnb/javascript/tree/master/react) and we use [Prettier](https://github.com/prettier/prettier) as a code formatter. They can be run with `yarn test:lint`.
-
-ESLint parses JavaScript and JSX with its built-in parser and TypeScript and TSX with `@typescript-eslint/parser`.
-
-Both `yarn test:lint` and `yarn test:lint:fix` use a content-based cache in `.eslintcache` to skip unchanged files on subsequent runs. The existing lint scope and rules are unchanged. Use `yarn test:lint --no-cache` for a full uncached run, for example after updating dependencies or Prettier configuration. ESLint's per-file cache does not track changes to imported files, so use an uncached run when checking cross-file changes.
+We use [Biome](https://biomejs.dev/) to lint and format JavaScript and TypeScript. Run `yarn test:lint` to check the configured files or `yarn test:lint:fix` to apply safe fixes. See `biome.json` for the scope and rules, and the [coding standards](docs/Coding-Standards/General.mdx) for differences from the previous ESLint configuration.
 
 We have [Jest](https://facebook.github.io/jest) unit tests that can be ran with `yarn test:unit` for the root projects and `yarn test` from the `ws-nextjs-app` directory for the Next.js project.
 

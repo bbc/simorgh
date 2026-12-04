@@ -1,22 +1,23 @@
 import { test } from '@playwright/test';
-import { mostReadPageSuites } from './suites';
+
+import {
+  assertDropdownNavigationComponentClick,
+  assertDropdownNavigationComponentView,
+  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertMostReadComponentClick,
+  assertMostReadComponentView,
+  assertPageView,
+  assertResonancePageView,
+  assertScrollableNavigationComponentClick,
+  assertScrollableNavigationComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
 import assert200HtmlResponse from '../../utilities/response';
-import {
-  assertPageView,
-  assertResonancePageView,
-  assertScrollableNavigationComponentView,
-  assertScrollableNavigationComponentClick,
-  assertDropdownNavigationComponentView,
-  assertDropdownNavigationComponentClick,
-  assertMostReadComponentView,
-  assertMostReadComponentClick,
-  assertLiteSiteSummaryComponentToMainSiteClick,
-} from '../../specialFeatures/atiAnalytics/assertions';
+import { mostReadPageSuites } from './suites';
 
 test.describe('mostReadPage', () => {
   const allSuites = [

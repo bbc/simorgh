@@ -5,15 +5,18 @@ import {
   useEffect,
   useMemo,
 } from 'react';
-import { RequestContext } from '#app/contexts/RequestContext';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { AccountContext } from '#app/contexts/AccountContext';
-import { buildAnalyticsParams } from '#app/lib/analyticsUtils/params/buildParams';
+
 import {
   ATIData,
-  ReverbBeaconConfig,
   ResonanceBeaconConfig,
+  ReverbBeaconConfig,
 } from '#app/components/ATIAnalytics/types';
+import { AccountContext } from '#app/contexts/AccountContext';
+import { RequestContext } from '#app/contexts/RequestContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import { buildAnalyticsParams } from '#app/lib/analyticsUtils/params/buildParams';
+import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
+import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   CORRESPONDENT_STORY_PAGE,
@@ -24,12 +27,10 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
-import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
-import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
-import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
 import getEnrichedHomePageATIData from './getEnrichedHomePageATIData';
+import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
+import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 
 type ReverbParamsContextProps = {
   reverbParams: ReverbBeaconConfig;

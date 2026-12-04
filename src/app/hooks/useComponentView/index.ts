@@ -31,7 +31,7 @@ const useComponentView = ({
         setIsInView(
           Boolean(
             latestEntry?.isIntersecting &&
-            latestEntry.intersectionRatio >= threshold,
+              latestEntry.intersectionRatio >= threshold,
           ),
         );
       },

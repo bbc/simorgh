@@ -1,12 +1,13 @@
+import isEmpty from 'ramda/src/isEmpty';
 import path from 'ramda/src/path';
 import pathOr from 'ramda/src/pathOr';
+
+import { ViewTracker } from '#app/lib/analyticsUtils/types';
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import Promo from '#components/OptimoPromos';
-import isEmpty from 'ramda/src/isEmpty';
-import { ViewTracker } from '#app/lib/analyticsUtils/types';
-import styles from './index.styles';
-import timestampStyles from './index.module.scss';
 import { EventTrackingBlock } from '../../../models/types/eventTracking';
+import timestampStyles from './index.module.scss';
+import styles from './index.styles';
 
 type RelatedContentItemProps = {
   item: object;

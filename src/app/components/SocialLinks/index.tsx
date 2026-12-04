@@ -1,12 +1,12 @@
 import { use, useId } from 'react';
-import { Summary } from '#app/models/types/curationData';
-import { RequestContext } from '#app/contexts/RequestContext';
-import { prepareIchefImage } from '#app/utilities/imageSrcSets';
-import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 
+import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { RequestContext } from '#app/contexts/RequestContext';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { Summary } from '#app/models/types/curationData';
+import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import Image from '../Image';
 import styles from './index.styles';

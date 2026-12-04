@@ -1,4 +1,5 @@
-import { renderHook, act } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+
 import { EffectiveNetworkType } from '#app/models/types/global';
 import useNetworkStatus from './index';
 

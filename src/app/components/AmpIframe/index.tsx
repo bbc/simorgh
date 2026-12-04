@@ -1,7 +1,9 @@
 import { PropsWithChildren, use } from 'react';
+
 import { Helmet } from 'react-helmet';
-import { GridItemMedium } from '#components/Grid';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import { GridItemMedium } from '#components/Grid';
 import styles from './index.styles';
 
 type Props = {

@@ -1,22 +1,22 @@
 import { GetServerSidePropsContext } from 'next';
-import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import parseRoute from '#app/routes/utils/parseRoute';
-import nodeLogger from '#lib/logger.node';
-import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
+
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
-import getPathExtension from '#app/utilities/getPathExtension';
+import { MARKDOWN_REGEX } from '#app/lib/regex.const';
+import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { PageTypes, ToggleDefinition } from '#app/models/types/global';
+import { ArticleMetadata } from '#app/models/types/optimo';
 import PageDataParams from '#app/models/types/pageDataParams';
 import handleError from '#app/routes/utils/handleError';
-import { PageTypes, ToggleDefinition } from '#app/models/types/global';
-import { MARKDOWN_REGEX } from '#app/lib/regex.const';
+import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import parseRoute from '#app/routes/utils/parseRoute';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
-
-import { ArticleMetadata } from '#app/models/types/optimo';
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import getPathExtension from '#app/utilities/getPathExtension';
+import nodeLogger from '#lib/logger.node';
 import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
-import augmentWithDisclaimer from './augmentWithDisclaimer';
-import shouldRender from '../../../utilities/shouldRender';
 import getPageData from '../../../utilities/pageRequests/getPageData';
+import shouldRender from '../../../utilities/shouldRender';
+import augmentWithDisclaimer from './augmentWithDisclaimer';
 
 const logger = nodeLogger(__filename);
 

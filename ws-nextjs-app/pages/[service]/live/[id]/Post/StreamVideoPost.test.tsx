@@ -1,10 +1,10 @@
-import {
-  render,
-  act,
-} from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import useViewTracker from '#app/hooks/useViewTracker';
 import { MediaBlock } from '#app/components/MediaLoader/types';
+import {
+  act,
+  render,
+} from '#app/components/react-testing-library-with-providers';
+import useViewTracker from '#app/hooks/useViewTracker';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import StreamVideoPost from './StreamVideoPost';
 
 jest.mock('#app/components/MediaLoader', () => {

@@ -1,18 +1,18 @@
 import type { ElementType } from 'react';
 import { PropsWithChildren, use } from 'react';
+
 import path from 'ramda/src/path';
 import pathOr from 'ramda/src/pathOr';
 import pick from 'ramda/src/pick';
 
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
-import PromoTimestamp from '../../legacy/components/Promo/timestamp';
-import getOriginCode from '../../lib/utilities/imageSrcHelpers/originCode';
-import getLocator from '../../lib/utilities/imageSrcHelpers/locator';
 import { RequestContext } from '../../contexts/RequestContext';
-
+import PromoTimestamp from '../../legacy/components/Promo/timestamp';
+import getLocator from '../../lib/utilities/imageSrcHelpers/locator';
+import getOriginCode from '../../lib/utilities/imageSrcHelpers/originCode';
+import { OptimoBlock } from '../../models/types/optimo';
 import styles from './index.module.scss';
 import { FormattedPromo, ImageProps, PromoProps } from './types';
-import { OptimoBlock } from '../../models/types/optimo';
 
 const defaultImageProps = {
   height: null,
@@ -158,7 +158,7 @@ const normalise = (props: PromoProps): FormattedPromo => {
 const validate = (props: FormattedPromo) => {
   try {
     return [props.children, props.image, props.url].every(Boolean);
-  } catch (e) {
+  } catch {
     return false;
   }
 };

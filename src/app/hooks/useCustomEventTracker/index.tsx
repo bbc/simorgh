@@ -1,11 +1,12 @@
 import { use, useCallback } from 'react';
+
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
-import useTrackingToggle from '../useTrackingToggle';
-import { ServiceContext } from '../../contexts/ServiceContext';
 import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import { ServiceContext } from '../../contexts/ServiceContext';
+import useTrackingToggle from '../useTrackingToggle';
 
 interface CustomEventData {
   eventName: string;

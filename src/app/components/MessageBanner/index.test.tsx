@@ -1,13 +1,13 @@
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import * as viewTracking from '../../hooks/useViewTracker';
+import Heading from '../Heading';
 import {
   fireEvent,
   render,
   screen,
 } from '../react-testing-library-with-providers';
 import MessageBanner from '.';
-import Heading from '../Heading';
 import { kyrgyzMessageBannerOnePromo } from './fixtures';
-import * as viewTracking from '../../hooks/useViewTracker';
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
 
 jest.mock('../../hooks/useViewTracker', () => ({
   __esModule: true,

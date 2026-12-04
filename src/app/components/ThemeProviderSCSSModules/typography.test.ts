@@ -1,5 +1,7 @@
 import path from 'path';
+
 import * as sass from 'sass';
+
 import { getTypographyCustomProperties } from './typography';
 
 const themeProviderPath = path.join(

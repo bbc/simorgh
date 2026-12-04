@@ -28,11 +28,11 @@ describe('DevCssExtractLoader', () => {
     // Re-require fs afterwards so writeFileSyncMock and mkdirSyncMock reference the
     // same mock instances that the freshly loaded loader module will use.
     jest.resetModules();
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires, global-require
+    // biome-ignore lint/style/noCommonJs: Reload the fs mock after resetting the module registry.
     const fs = require('fs');
     writeFileSyncMock = fs.writeFileSync;
     mkdirSyncMock = fs.mkdirSync;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires, global-require
+    // biome-ignore lint/style/noCommonJs: Reload the loader to reset its module state.
     loader = require('./DevCssExtractLoader.cjs');
     jest.clearAllMocks();
   });

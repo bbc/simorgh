@@ -1,19 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { use } from 'react';
+
 import Cookie from 'js-cookie';
-import { IdctaConfig } from '#app/models/types/account';
+
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useToggle from '#app/hooks/useToggle';
 import {
   getDecodedToken,
   TOKEN_COOKIE_NAME,
 } from '#app/lib/uasApi/tokenRefresh/tokenManager';
-import { AccountContext } from '.';
+import { IdctaConfig } from '#app/models/types/account';
 import {
   render,
   screen,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
+import { AccountContext } from '.';
 
 jest.mock('#app/hooks/useHydrationDetection');
 jest.mock('#app/hooks/useToggle');

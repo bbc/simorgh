@@ -1,28 +1,30 @@
 import { Fragment, use } from 'react';
+
 import path from 'ramda/src/path';
+
 import Curation from '#app/components/Curation';
 import FollowTopicButton from '#app/components/FollowTopicButton';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
-import parseRoute from '#app/routes/utils/parseRoute';
 import getTopicPageUrl from '#app/lib/utilities/getTopicPageUrl';
+import parseRoute from '#app/routes/utils/parseRoute';
 import AdContainer from '../../components/Ad';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
-import styles from './index.module.scss';
 import MetadataContainer from '../../components/Metadata';
-import { ServiceContext } from '../../contexts/ServiceContext';
-import { RequestContext } from '../../contexts/RequestContext';
-import TopicImage from './TopicImage';
-import TopicTitle from './TopicTitle';
-import TopicDescription from './TopicDescription';
 import Pagination from '../../components/Pagination';
+import { RequestContext } from '../../contexts/RequestContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import getItemList from '../../lib/seoUtils/getItemList';
 import getNthCurationByStyleAndProminence from '../utils/getNthCurationByStyleAndProminence';
-import TopicPageElectionBanner from './TopicPageElectionBanner';
 import EditorialPicksPromoExperiment, {
   EDITORIAL_PICKS_TOPIC_ID,
 } from './EditorialPicksPromoExperiment';
+import styles from './index.module.scss';
+import TopicDescription from './TopicDescription';
+import TopicImage from './TopicImage';
+import TopicPageElectionBanner from './TopicPageElectionBanner';
+import TopicTitle from './TopicTitle';
 
 const TopicPage = ({ pageData }) => {
   const { lang, translations, brandName, service } = use(ServiceContext);

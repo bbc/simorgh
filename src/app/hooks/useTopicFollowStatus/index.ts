@@ -1,6 +1,6 @@
-import { FOLLOWS_CONFIG } from '#app/lib/uasApi/uasUtility';
-import uasKeys from '#app/lib/uasApi/queryKeys';
 import useUASStatusHook, { UASStatusField } from '#app/hooks/useUASStatusHook';
+import uasKeys from '#app/lib/uasApi/queryKeys';
+import { FOLLOWS_CONFIG } from '#app/lib/uasApi/uasUtility';
 
 /**
  * Fetches whether the signed-in user follows a topic.

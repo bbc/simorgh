@@ -3,7 +3,6 @@ import {
   render,
 } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-
 import SubmitButton from '.';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

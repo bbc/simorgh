@@ -3,6 +3,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+
 import {
   fireEvent,
   render,
@@ -10,8 +11,8 @@ import {
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
-import loggerMock from '#testHelpers/loggerMock';
 import { CLIENT_COMPONENT_RENDER_ERROR } from '#lib/logger.const';
+import loggerMock from '#testHelpers/loggerMock';
 import loadQueryConsumer from './loadQueryConsumer';
 
 const renderOptions = {

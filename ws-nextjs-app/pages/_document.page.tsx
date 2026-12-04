@@ -7,40 +7,38 @@ import Document, {
   NextScript,
 } from 'next/document';
 import Script from 'next/script';
-
 import { HTMLAttributes, ReactElement } from 'react';
-import { Helmet, HelmetData } from 'react-helmet';
+
+import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import createEmotionServer from '@emotion/server/create-instance';
-import createCache from '@emotion/cache';
+import { Helmet, HelmetData } from 'react-helmet';
 
+import NO_JS_CLASSNAME from '#app/lib/noJs.const';
+import addOperaMiniClassScript from '#app/lib/utilities/addOperaMiniClassScript';
+import removeNoJsClass from '#app/lib/utilities/removeNoJsClass';
+import setSimorghEnvVars from '#app/lib/utilities/setSimorghEnvVars';
+import getPathExtension from '#app/utilities/getPathExtension';
 import {
   EnvConfig,
   getProcessEnvAppVariables,
 } from '#lib/utilities/getEnvConfig';
-
-import NO_JS_CLASSNAME from '#app/lib/noJs.const';
-
-import getPathExtension from '#app/utilities/getPathExtension';
 import CanonicalToLiteRedirect from '#utilities/CanonicalToLiteRedirect';
-import addOperaMiniClassScript from '#app/lib/utilities/addOperaMiniClassScript';
-import handleServerLogging from '#utilities/handleServerLogging';
 import getAmpLiteCss from '#utilities/getAmpLiteCss';
+import handleServerLogging from '#utilities/handleServerLogging';
 import optimiseCssPrefixes from '#utilities/optimiseCssPrefixes';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
 import treeshakeCssModuleRules from '#utilities/treeshakeCssModuleRules';
 import trimFontFaceSourcesToWoff2 from '#utilities/trimFontFaceSourcesToWoff2';
-import setSimorghEnvVars from '#app/lib/utilities/setSimorghEnvVars';
-import removeNoJsClass from '#app/lib/utilities/removeNoJsClass';
-import ComponentTracking from '../renderers/ComponentTracking';
-import ReverbTemplate from '../renderers/ReverbTemplate';
-import appPageTransforms from '../renderers/appPageTransforms';
-import litePageTransforms from '../renderers/litePageTransforms';
-import LiteRenderer from '../renderers/LiteRenderer';
 import AmpRenderer from '../renderers/AmpRenderer';
-import derivePageType from '../utilities/derivePageType';
+import appPageTransforms from '../renderers/appPageTransforms';
+import ComponentTracking from '../renderers/ComponentTracking';
+import LiteRenderer from '../renderers/LiteRenderer';
+import litePageTransforms from '../renderers/litePageTransforms';
+import ReverbTemplate from '../renderers/ReverbTemplate';
 import { getRequestNonce } from '../utilities/addCspHeader/requestNonce';
 import addNonceToReactFizzScripts from '../utilities/addNonceToReactFizzScripts';
+import derivePageType from '../utilities/derivePageType';
 
 type DocProps = {
   clientSideEnvVariables: EnvConfig;

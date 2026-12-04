@@ -1,6 +1,7 @@
 /* eslint-disable import/no-unresolved */
-import appConfig from '#utilities/serviceConfigs';
+
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
+import appConfig from '#utilities/serviceConfigs';
 
 const MOST_READ_EXCLUDED_SERVICES = ['ukchina'];
 

@@ -1,4 +1,4 @@
-import { AUDIO_PAGE, ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { ARTICLE_PAGE, AUDIO_PAGE } from '#app/routes/utils/pageTypes';
 import derivePageType from '#utilities/derivePageType';
 import transformAnchorTags from '#utilities/transformAnchorTags';
 

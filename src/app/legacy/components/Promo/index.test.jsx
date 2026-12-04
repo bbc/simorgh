@@ -1,9 +1,9 @@
 import moment from 'moment';
+
 import {
   render,
   screen,
 } from '../../../components/react-testing-library-with-providers';
-
 import Promo from '.';
 
 const Fixture = ({ useLargeImages = false, timestamp = Date.now() }) => (
@@ -68,27 +68,28 @@ const FixtureProgrammesWithWebp = ({ useLargeImages = false }) => (
 );
 
 describe('Promo component - Image', () => {
-  it.each([undefined, null, ''])(
-    'renders a placeholder without requesting an image when src is %s',
-    src => {
-      const { container } = render(
-        <Promo.Image src={src} alt="" isPortraitImage>
-          <span>Media overlay</span>
-        </Promo.Image>,
-      );
+  it.each([
+    undefined,
+    null,
+    '',
+  ])('renders a placeholder without requesting an image when src is %s', src => {
+    const { container } = render(
+      <Promo.Image src={src} alt="" isPortraitImage>
+        <span>Media overlay</span>
+      </Promo.Image>,
+    );
 
-      expect(container.querySelector('img')).not.toBeInTheDocument();
-      expect(container.querySelector('picture')).not.toBeInTheDocument();
-      expect(container.querySelector('[srcset]')).not.toBeInTheDocument();
-      expect(screen.getByText('Media overlay')).toBeInTheDocument();
-      expect(
-        container.querySelector('span[aria-hidden="true"]'),
-      ).not.toBeInTheDocument();
-      expect(container.firstChild.firstChild).toHaveStyle({
-        backgroundRepeat: 'no-repeat',
-      });
-    },
-  );
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('picture')).not.toBeInTheDocument();
+    expect(container.querySelector('[srcset]')).not.toBeInTheDocument();
+    expect(screen.getByText('Media overlay')).toBeInTheDocument();
+    expect(
+      container.querySelector('span[aria-hidden="true"]'),
+    ).not.toBeInTheDocument();
+    expect(container.firstChild.firstChild).toHaveStyle({
+      backgroundRepeat: 'no-repeat',
+    });
+  });
 
   it('should render image using correct resolution and no large image on desktop', () => {
     render(<Fixture />);
@@ -332,41 +333,38 @@ describe('Promo component - Next.js Image adapter', () => {
     ['eager', { lazyLoad: false }],
     ['high priority', { lazyLoad: false, fetchPriority: 'high' }],
     ['large images', { lazyLoad: true, useLargeImages: true }],
-  ])(
-    'renders the same image attributes as the existing renderer (%s)',
-    (_, props) => {
-      const attributes = ['alt', 'src', 'sizes', 'loading', 'fetchpriority'];
-      const getRendered = enabled => {
-        const { container, unmount } = render(<AdapterFixture {...props} />, {
-          toggles: { nextJsImageAdapter: { enabled } },
-        });
-        const img = getImage();
-        const wrapper = img.closest('div');
-        const result = {
-          ...Object.fromEntries(
-            attributes.map(name => [name, img.getAttribute(name)]),
-          ),
-          webpSizes: container
-            .querySelector('source[type="image/webp"]')
-            ?.getAttribute('sizes'),
-          paddingBottom: wrapper.style.paddingBottom,
-        };
-        unmount();
-        return result;
-      };
-
-      const existing = getRendered(false);
-      const adapter = getRendered(true);
-
-      expect(adapter).toEqual({
-        ...existing,
-        // The fallback <img> uses the original format, so browsers without WebP can show it.
-        src: existing.src.replace(/\.webp$/, ''),
-        // The existing renderer only adds a <picture> on Home pages.
-        webpSizes: existing.webpSizes ?? existing.sizes,
+  ])('renders the same image attributes as the existing renderer (%s)', (_, props) => {
+    const attributes = ['alt', 'src', 'sizes', 'loading', 'fetchpriority'];
+    const getRendered = enabled => {
+      const { container, unmount } = render(<AdapterFixture {...props} />, {
+        toggles: { nextJsImageAdapter: { enabled } },
       });
-    },
-  );
+      const img = getImage();
+      const wrapper = img.closest('div');
+      const result = {
+        ...Object.fromEntries(
+          attributes.map(name => [name, img.getAttribute(name)]),
+        ),
+        webpSizes: container
+          .querySelector('source[type="image/webp"]')
+          ?.getAttribute('sizes'),
+        paddingBottom: wrapper.style.paddingBottom,
+      };
+      unmount();
+      return result;
+    };
+
+    const existing = getRendered(false);
+    const adapter = getRendered(true);
+
+    expect(adapter).toEqual({
+      ...existing,
+      // The fallback <img> uses the original format, so browsers without WebP can show it.
+      src: existing.src.replace(/\.webp$/, ''),
+      // The existing renderer only adds a <picture> on Home pages.
+      webpSizes: existing.webpSizes ?? existing.sizes,
+    });
+  });
 
   it('maps fetchPriority="high" to eager, high-priority loading', () => {
     render(<AdapterFixture lazyLoad={false} fetchPriority="high" />, {

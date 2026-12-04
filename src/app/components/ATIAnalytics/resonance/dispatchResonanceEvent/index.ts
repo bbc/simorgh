@@ -1,6 +1,6 @@
 import onClient from '#app/lib/utilities/onClient';
-import nodeLogger from '../../../../lib/logger.node';
 import { ATI_LOGGING_ERROR } from '../../../../lib/logger.const';
+import nodeLogger from '../../../../lib/logger.node';
 import { ResonanceEventModel } from '../types';
 
 const logger = nodeLogger(__filename);

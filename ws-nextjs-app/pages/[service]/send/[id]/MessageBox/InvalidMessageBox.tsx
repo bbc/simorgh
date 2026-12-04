@@ -1,16 +1,17 @@
-import { use, ForwardedRef, forwardRef, PropsWithChildren } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import Text from '#app/components/Text';
+import { ForwardedRef, forwardRef, PropsWithChildren, use } from 'react';
+
 import { ExternalSvg } from '#app/components/icons';
+import Text from '#app/components/Text';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import fallbackTranslations from '../fallbackTranslations';
 import {
-  InvalidMessageCodes,
   InvalidMessageBoxProps,
+  InvalidMessageCodes,
   ValidationConditions,
 } from '../types';
-import styles from './styles';
-import fallbackTranslations from '../fallbackTranslations';
 import iconStyles from './index.module.scss';
+import styles from './styles';
 
 const ErrorSymbol = () => (
   <span css={styles.errorSvg}>

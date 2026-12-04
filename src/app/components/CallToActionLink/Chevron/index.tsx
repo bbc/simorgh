@@ -1,5 +1,7 @@
-import clsx from 'clsx';
 import { use } from 'react';
+
+import clsx from 'clsx';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { LeftChevron, RightChevron } from '../../icons';
 import CallToActionLinkContext from '../CallToActionLinkContext';

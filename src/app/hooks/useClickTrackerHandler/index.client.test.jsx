@@ -2,24 +2,25 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { createContext } from 'react';
+
 import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
-import { STORY_PAGE } from '#app/routes/utils/pageTypes';
-import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import useTrackingToggle from '#hooks/useTrackingToggle';
-import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
-import useOptimizelyVariation from '../useOptimizelyVariation';
+import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
+import { STORY_PAGE } from '#app/routes/utils/pageTypes';
+import useTrackingToggle from '#hooks/useTrackingToggle';
 import {
   AllTheProviders,
-  render,
-  renderHook,
   act,
   fireEvent,
+  render,
+  renderHook,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
-import pidginData from './fixtureData/tori-51745682.json';
+import useOptimizelyVariation from '../useOptimizelyVariation';
 import useClickTrackerHandler from '.';
+import pidginData from './fixtureData/tori-51745682.json';
 
 let mockServiceContextValue = {
   atiAnalyticsProducerId: '70',

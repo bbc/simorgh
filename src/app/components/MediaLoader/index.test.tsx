@@ -1,10 +1,12 @@
 import { useState } from 'react';
+
+import { Helmet } from 'react-helmet';
+
 import {
   act,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
-import { Helmet } from 'react-helmet';
 import useLocation from '#app/hooks/useLocation';
 import {
   HOME_PAGE,
@@ -19,8 +21,8 @@ import {
   onDemandTvBlocks,
   onDemandTvBlocksWithOverrides,
 } from './fixture';
-import { MediaBlock } from './types';
 import { fakeFullscreenStyles } from './index.styles';
+import { MediaBlock } from './types';
 import * as buildConfig from './utils/buildSettings';
 
 jest.mock('./utils/buildSettings', () => ({
@@ -493,35 +495,37 @@ describe('MediaLoader', () => {
         pageIdentifier: 'arabic.topics.cz9mm6r1q5et.page',
         contentType: 'index-category',
       },
-    ])(
-      'should use the containing $pageName page identifier for in-situ media blocks',
-      async ({ pageType, pageTitle, pageIdentifier, contentType }) => {
-        const buildConfigSpy = jest.spyOn(buildConfig, 'default');
+    ])('should use the containing $pageName page identifier for in-situ media blocks', async ({
+      pageType,
+      pageTitle,
+      pageIdentifier,
+      contentType,
+    }) => {
+      const buildConfigSpy = jest.spyOn(buildConfig, 'default');
 
-        await act(async () => {
-          render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
-            service: 'arabic',
-            pageMetadata: {
-              atiAnalytics: {
-                language: 'ar',
-                pageTitle,
-                pageIdentifier,
-                contentType,
-              },
-              type: pageType,
+      await act(async () => {
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          service: 'arabic',
+          pageMetadata: {
+            atiAnalytics: {
+              language: 'ar',
+              pageTitle,
+              pageIdentifier,
+              contentType,
             },
-            pageType,
-            toggles: { eventTracking: { enabled: true } },
-          });
+            type: pageType,
+          },
+          pageType,
+          toggles: { eventTracking: { enabled: true } },
         });
+      });
 
-        expect(buildConfigSpy).toHaveBeenCalledWith(
-          expect.objectContaining({
-            counterName: pageIdentifier,
-          }),
-        );
-      },
-    );
+      expect(buildConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          counterName: pageIdentifier,
+        }),
+      );
+    });
 
     it('passes a supplied holding image to the player configuration', async () => {
       const buildConfigSpy = jest.spyOn(buildConfig, 'default');

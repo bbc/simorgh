@@ -1,9 +1,10 @@
-import nodeLogger from '#app/lib/logger.node';
-import isLocal from '#app/lib/utilities/isLocal';
-import getToggle from '#app/lib/utilities/getToggle';
-import { IdctaConfig } from '#app/models/types/account';
-import { Toggles, Services } from '#app/models/types/global';
 import { IncomingHttpHeaders } from 'http';
+
+import nodeLogger from '#app/lib/logger.node';
+import getToggle from '#app/lib/utilities/getToggle';
+import isLocal from '#app/lib/utilities/isLocal';
+import { IdctaConfig } from '#app/models/types/account';
+import { Services, Toggles } from '#app/models/types/global';
 import fetchIdctaConfig from '../fetchIdctaConfig';
 
 const logger = nodeLogger(__filename);

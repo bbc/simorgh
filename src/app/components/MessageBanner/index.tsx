@@ -1,20 +1,22 @@
 import { use } from 'react';
+
 import { useTheme } from '@emotion/react';
 import clsx from 'clsx';
+
+import { RequestContext } from '#app/contexts/RequestContext';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { HOME_PAGE } from '#app/routes/utils/pageTypes';
 import {
   createResponsiveSrcSet,
   MULTILINE_SRCSET_SEPARATOR,
 } from '#app/utilities/imageSrcSets';
-import { RequestContext } from '#app/contexts/RequestContext';
-import { HOME_PAGE } from '#app/routes/utils/pageTypes';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
 import CallToActionLink from '../CallToActionLink';
-import Paragraph from '../Paragraph';
 import Image from '../Image';
+import Paragraph from '../Paragraph';
 import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 
@@ -43,7 +45,7 @@ const MessageBanner = ({
   if (pageType === HOME_PAGE) {
     const experimentName = 'newswb_ws_message_banner_cta_glow';
     // pageType is a constant throughout this component's lifecycle, so this condition is guaranteed to be a constant.
-    // eslint-disable-next-line react-hooks/rules-of-hooks
+    // biome-ignore lint/correctness/useHookAtTopLevel: The page type does not change during this component's lifecycle.
     const variant = useOptimizelyVariation({
       experimentName,
       experimentType: ExperimentType.CLIENT_SIDE,

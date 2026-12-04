@@ -1,5 +1,5 @@
-import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import Image from '#app/components/Image';
+import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import { Recommendation } from '#models/types/onwardJourney';
 
 const RecommendationsImage = ({

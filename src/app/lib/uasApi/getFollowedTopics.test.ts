@@ -1,6 +1,6 @@
+import { UAS_API_ERROR } from '../logger.const';
 import getFollowedTopics, { UasFollowItem } from './getFollowedTopics';
 import uasApiRequest from './index';
-import { UAS_API_ERROR } from '../logger.const';
 
 const mockLoggerError = jest.fn();
 jest.mock('./index');

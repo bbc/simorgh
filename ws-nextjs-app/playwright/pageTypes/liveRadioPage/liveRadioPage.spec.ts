@@ -1,15 +1,10 @@
 /* eslint-disable no-underscore-dangle, camelcase */
-import defaultToggles from '#app/lib/config/toggles';
-import { test, expect, type Page } from '@playwright/test';
+
+import { expect, type Page, test } from '@playwright/test';
+
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import defaultToggles from '#app/lib/config/toggles';
 import appConfig from '../../../utilities/serviceConfigs';
-import { liveRadioPageSuites } from './suites';
-import {
-  appEnvFromProcess,
-  baseURL,
-  shouldRunForEnv,
-} from '../../utilities/env';
-import assert200HtmlResponse from '../../utilities/response';
 import {
   assertPageView,
   assertRadioScheduleComponentClick,
@@ -17,6 +12,13 @@ import {
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import {
+  appEnvFromProcess,
+  baseURL,
+  shouldRunForEnv,
+} from '../../utilities/env';
+import assert200HtmlResponse from '../../utilities/response';
+import { liveRadioPageSuites } from './suites';
 
 type LiveRadioPageData = {
   radioScheduleData?: unknown;

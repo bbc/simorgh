@@ -1,9 +1,9 @@
 import dynamic from 'next/dynamic';
-import { DOWNLOADS_PAGE } from '#app/routes/utils/pageTypes';
-import logResponseTime from '#utilities/logResponseTime';
 
-import deriveVariant from '#utilities/deriveVariant';
 import PageDataParams from '#app/models/types/pageDataParams';
+import { DOWNLOADS_PAGE } from '#app/routes/utils/pageTypes';
+import deriveVariant from '#utilities/deriveVariant';
+import logResponseTime from '#utilities/logResponseTime';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import dataFetch from './dataFetch';
 

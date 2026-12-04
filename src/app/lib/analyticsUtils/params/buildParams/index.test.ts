@@ -1,8 +1,8 @@
 import { TOPIC_PAGE } from '#app/routes/utils/pageTypes';
 import { RequestContextProps } from '../../../../contexts/RequestContext';
-import { ServiceConfig } from '../../../../models/types/serviceConfig';
 import { Platforms } from '../../../../models/types/global';
-import { buildPageATIParams, buildAnalyticsParams } from '.';
+import { ServiceConfig } from '../../../../models/types/serviceConfig';
+import { buildAnalyticsParams, buildPageATIParams } from '.';
 
 jest
   .spyOn(document, 'referrer', 'get')
@@ -98,8 +98,7 @@ describe('implementation of buildPageATIParams', () => {
       ldpThingLabels: 'Refugees%20and%20asylum%20seekers~Myanmar~Military',
       nationsProducer: null,
       pageIdentifier: 'burmese.articles.c9wxnzvwp3mo.page',
-      pageTitle:
-        'ဇူလိုင်လ ၁၃ ရက်ထိပ်တန်းသတင်းများ- ဒုက္ခသည်စခန်းဗုံးကြဲခံရလို့ ထိုင်းကိုထွက်ပြေးသူတွေဆက်ရှိ ',
+      pageTitle: 'ဇူလိုင်လ ၁၃ ရက်ထိပ်တန်းသတင်းများ- ဒုက္ခသည်စခန်းဗုံးကြဲခံရလို့ ထိုင်းကိုထွက်ပြေးသူတွေဆက်ရှိ ',
       timePublished: '2023-07-13T05:03:56.214Z',
       timeUpdated: '2023-07-13T08:35:47.388Z',
     };
@@ -121,8 +120,7 @@ describe('implementation of buildPageATIParams', () => {
       libraryVersion: 'simorgh',
       nationsProducer: null,
       pageIdentifier: 'burmese.articles.c9wxnzvwp3mo.page',
-      pageTitle:
-        'ဇူလိုင်လ ၁၃ ရက်ထိပ်တန်းသတင်းများ- ဒုက္ခသည်စခန်းဗုံးကြဲခံရလို့ ထိုင်းကိုထွက်ပြေးသူတွေဆက်ရှိ ',
+      pageTitle: 'ဇူလိုင်လ ၁၃ ရက်ထိပ်တန်းသတင်းများ- ဒုက္ခသည်စခန်းဗုံးကြဲခံရလို့ ထိုင်းကိုထွက်ပြေးသူတွေဆက်ရှိ ',
       platform: 'canonical',
       producerId: 'atiAnalyticsProducerId',
       producerName: 'atiAnalyticsProducerName',
@@ -745,22 +743,22 @@ describe('buildAnalyticsParams', () => {
     { platform: 'canonical', shouldReturnResonanceParams: true },
     { platform: 'amp', shouldReturnResonanceParams: false },
     { platform: 'lite', shouldReturnResonanceParams: false },
-  ])(
-    'should return resonanceParams: $shouldReturnResonanceParams when resonanceEnabled is true and platform is $platform',
-    ({ platform, shouldReturnResonanceParams }) => {
-      const { resonanceParams } = buildAnalyticsParams({
-        atiData,
-        requestContext: { ...requestContext, platform: platform as Platforms },
-        serviceContext: { ...serviceContext, resonanceEnabled: true },
-      });
+  ])('should return resonanceParams: $shouldReturnResonanceParams when resonanceEnabled is true and platform is $platform', ({
+    platform,
+    shouldReturnResonanceParams,
+  }) => {
+    const { resonanceParams } = buildAnalyticsParams({
+      atiData,
+      requestContext: { ...requestContext, platform: platform as Platforms },
+      serviceContext: { ...serviceContext, resonanceEnabled: true },
+    });
 
-      if (shouldReturnResonanceParams) {
-        expect(resonanceParams).not.toBeNull();
-      } else {
-        expect(resonanceParams).toBeNull();
-      }
-    },
-  );
+    if (shouldReturnResonanceParams) {
+      expect(resonanceParams).not.toBeNull();
+    } else {
+      expect(resonanceParams).toBeNull();
+    }
+  });
 
   it('should always return reverbParams regardless of resonanceEnabled', () => {
     const withResonance = buildAnalyticsParams({

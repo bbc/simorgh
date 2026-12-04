@@ -89,21 +89,22 @@ describe('blocksToMarkdown', () => {
       expectedUrl:
         'https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/image.png.webp',
     },
-  ])(
-    'builds image URLs for $originCode and $locator',
-    ({ originCode, locator, expectedUrl }) => {
-      expect(
-        blocksToMarkdown([
-          {
-            type: 'image',
-            model: {
-              blocks: [{ type: 'rawImage', model: { originCode, locator } }],
-            },
+  ])('builds image URLs for $originCode and $locator', ({
+    originCode,
+    locator,
+    expectedUrl,
+  }) => {
+    expect(
+      blocksToMarkdown([
+        {
+          type: 'image',
+          model: {
+            blocks: [{ type: 'rawImage', model: { originCode, locator } }],
           },
-        ]),
-      ).toBe(`![](${expectedUrl})`);
-    },
-  );
+        },
+      ]),
+    ).toBe(`![](${expectedUrl})`);
+  });
 
   it('uses the configured iChef host for body images', () => {
     const originalHost = process.env.SIMORGH_ICHEF_BASE_URL;

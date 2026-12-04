@@ -1,19 +1,19 @@
 import dynamic, { type DynamicOptionsLoadingProps } from 'next/dynamic';
-import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
 import { use } from 'react';
-import { AccountContext } from '#app/contexts/AccountContext';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import MetadataContainer from '#app/components/Metadata';
-import styles from './styles';
+import { AccountContext } from '#app/contexts/AccountContext';
+import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import fallbackTranslations from '../../send/[id]/fallbackTranslations';
+import GenericMessage from '../../send/[id]/GenericMessage';
 import { MyNewsPageProps } from '../types';
 import MyNewsPageGuest from './MyNewsPageGuest';
 import MyNewsPageLoading from './MyNewsPageLoading';
-import GenericMessage from '../../send/[id]/GenericMessage';
-import fallbackTranslations from '../../send/[id]/fallbackTranslations';
+import styles from './styles';
 
 export const MyNewsPageLoadingFallback = ({
   error,

@@ -1,10 +1,11 @@
 import { use } from 'react';
+
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 
 export const EXPERIMENT_NAME = 'newswb_ws_hindi_editorial_picks_follow_promo';
 export const EDITORIAL_PICKS_TOPIC_ID = 'crvgyj0g9d5lt';

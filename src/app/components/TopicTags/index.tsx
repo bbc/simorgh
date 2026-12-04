@@ -1,12 +1,13 @@
 import { use } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import { RequestContext } from '#app/contexts/RequestContext';
-import { ComponentExperimentProps } from '#app/models/types/global';
-import { TopicTag } from '#app/models/types/metadata';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import getTopicPageUrl from '#app/lib/utilities/getTopicPageUrl';
+import { ComponentExperimentProps } from '#app/models/types/global';
+import { TopicTag } from '#app/models/types/metadata';
 import styles from './index.module.scss';
 
 interface TopicTagsProps {

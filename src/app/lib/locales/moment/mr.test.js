@@ -407,22 +407,14 @@ test('calendar all else', () => {
 });
 
 test('meridiem', () => {
-  assert.equal(
-    moment([2011, 2, 23, 2, 30]).format('a'),
-    'पहाटे',
-    'before dawn',
-  );
+  assert.equal(moment([2011, 2, 23, 2, 30]).format('a'), 'पहाटे', 'before dawn');
   assert.equal(moment([2011, 2, 23, 9, 30]).format('a'), 'सकाळी', 'morning');
   assert.equal(
     moment([2011, 2, 23, 14, 30]).format('a'),
     'दुपारी',
     'during day',
   );
-  assert.equal(
-    moment([2011, 2, 23, 17, 30]).format('a'),
-    'सायंकाळी',
-    'evening',
-  );
+  assert.equal(moment([2011, 2, 23, 17, 30]).format('a'), 'सायंकाळी', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('a'),
     'सायंकाळी',
@@ -430,22 +422,14 @@ test('meridiem', () => {
   );
   assert.equal(moment([2011, 2, 23, 21, 20]).format('a'), 'रात्री', 'night');
 
-  assert.equal(
-    moment([2011, 2, 23, 2, 30]).format('A'),
-    'पहाटे',
-    'before dawn',
-  );
+  assert.equal(moment([2011, 2, 23, 2, 30]).format('A'), 'पहाटे', 'before dawn');
   assert.equal(moment([2011, 2, 23, 9, 30]).format('A'), 'सकाळी', 'morning');
   assert.equal(
     moment([2011, 2, 23, 14, 30]).format('A'),
     'दुपारी',
     ' during day',
   );
-  assert.equal(
-    moment([2011, 2, 23, 17, 30]).format('A'),
-    'सायंकाळी',
-    'evening',
-  );
+  assert.equal(moment([2011, 2, 23, 17, 30]).format('A'), 'सायंकाळी', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('A'),
     'सायंकाळी',

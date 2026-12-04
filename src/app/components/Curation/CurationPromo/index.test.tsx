@@ -1,9 +1,10 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import userEvent from '@testing-library/user-event';
+
 import { LIVE_DARK, LIVE_LIGHT } from '#app/components/ThemeProvider/palette';
+import * as clickTracking from '#app/hooks/useClickTrackerHandler';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
 import { render, screen } from '../../react-testing-library-with-providers';
 import CurationPromo from '.';
 

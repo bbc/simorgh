@@ -1,20 +1,14 @@
-import SERVICES from '#app/lib/config/services';
-import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import {
-  test,
+  type APIRequestContext,
   expect,
   type Page,
-  type APIRequestContext,
+  test,
 } from '@playwright/test';
-import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config'
+
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import SERVICES from '#app/lib/config/services';
+import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import appConfig from '../../../utilities/serviceConfigs';
-import { topicPageSuites, type TopicPageTestSuite } from './suites';
-import {
-  appEnvFromProcess,
-  baseURL,
-  shouldRunForEnv,
-} from '../../utilities/env';
-import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -27,6 +21,13 @@ import {
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import {
+  appEnvFromProcess,
+  baseURL,
+  shouldRunForEnv,
+} from '../../utilities/env';
+import assert200HtmlResponse from '../../utilities/response';
+import { type TopicPageTestSuite, topicPageSuites } from './suites';
 
 type TopicSummary = {
   title?: string;

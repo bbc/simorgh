@@ -1,7 +1,8 @@
 import { GetServerSidePropsContext } from 'next';
-import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
-import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
+
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
+import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
+import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleLiveRadioRoute from './handleLiveRadioRoute';
 

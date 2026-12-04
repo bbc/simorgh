@@ -1,7 +1,8 @@
 import postcss, { AtRule } from 'postcss';
 import selectorParser from 'postcss-selector-parser';
-import nodeLogger from '#lib/logger.node';
+
 import logCodes from '#app/lib/logger.const';
+import nodeLogger from '#lib/logger.node';
 
 const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
 const logger = nodeLogger(__filename);

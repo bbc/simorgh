@@ -1,10 +1,10 @@
-import { RequestContextProvider } from '#contexts/RequestContext';
 import {
-  render,
   act,
   fireEvent,
+  render,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
+import { RequestContextProvider } from '#contexts/RequestContext';
 import UserZoomIntercept, { UserZoomTrigger } from '.';
 
 const USERZOOM_SRC =
@@ -120,20 +120,21 @@ describe('UserZoomIntercept', () => {
     });
   });
 
-  it.each(['isAmp', 'isApp', 'isLite'])(
-    'does not render when %s is true',
-    async flag => {
-      const { container } = await act(async () =>
-        render(
-          <ContextWrap {...{ [flag]: true }}>
-            <UserZoomIntercept />
-          </ContextWrap>,
-        ),
-      );
+  it.each([
+    'isAmp',
+    'isApp',
+    'isLite',
+  ])('does not render when %s is true', async flag => {
+    const { container } = await act(async () =>
+      render(
+        <ContextWrap {...{ [flag]: true }}>
+          <UserZoomIntercept />
+        </ContextWrap>,
+      ),
+    );
 
-      expect(container.querySelector('script')).toBeNull();
-    },
-  );
+    expect(container.querySelector('script')).toBeNull();
+  });
 
   it('does not render the script before the view trigger marker intersects', async () => {
     const { container } = await act(async () =>

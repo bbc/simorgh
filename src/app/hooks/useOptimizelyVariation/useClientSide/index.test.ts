@@ -1,7 +1,8 @@
 import optimizelyReactSdk, { OptimizelyDecision } from '@optimizely/react-sdk';
+
 import {
-  renderHook,
   AllTheProviders,
+  renderHook,
 } from '#app/components/react-testing-library-with-providers';
 import useClientSide from '.';
 

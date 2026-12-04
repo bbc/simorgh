@@ -1,4 +1,4 @@
-import { Toggles, ToggleDefinition } from '#app/models/types/global';
+import { ToggleDefinition, Toggles } from '#app/models/types/global';
 
 export default function getToggle(
   toggles: Toggles,

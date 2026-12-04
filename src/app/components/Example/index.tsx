@@ -1,8 +1,9 @@
 import { use, useEffect, useState } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import Text from '#app/components/Text';
-import styles from './index.module.scss';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import Heading from '../Heading';
+import styles from './index.module.scss';
 
 export type ExampleProps = {
   textToRender: string;

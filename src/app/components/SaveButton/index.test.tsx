@@ -1,7 +1,9 @@
 import { ReactElement } from 'react';
+
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { PlusIcon, TickIcon, Close } from '#app/components/icons';
+
+import { Close, PlusIcon, TickIcon } from '#app/components/icons';
 import Spinner from '#app/components/Spinner';
 import { render } from '../react-testing-library-with-providers';
 import SaveButton, { SAVE_BUTTON_VARIANTS } from '.';

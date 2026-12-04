@@ -1,27 +1,28 @@
 import 'temporal-polyfill/global';
 import { AppProps } from 'next/app';
+
+import ErrorPage from '#app//pages/ErrorPage/ErrorPage';
 import { ATIData } from '#app/components/ATIAnalytics/types';
+import PageWrapper from '#app/components/PageLayoutWrapper';
 import ThemeProvider from '#app/components/ThemeProvider';
 import ThemeProviderSCSSModules from '#app/components/ThemeProviderSCSSModules';
+import { AccountProvider } from '#app/contexts/AccountContext';
+import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
+import { EventTrackingContextProvider } from '#app/contexts/EventTrackingContext';
+import { RequestContextProvider } from '#app/contexts/RequestContext';
+import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
+import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import { ToggleContextProvider } from '#app/contexts/ToggleContext';
+import { UserContextProvider } from '#app/contexts/UserContext';
+import { IdctaConfig } from '#app/models/types/account';
 import {
+  Navigation,
   PageTypes,
+  ServerSideExperiment,
   Services,
   Toggles,
   Variants,
-  ServerSideExperiment,
-  Navigation,
 } from '#app/models/types/global';
-import ErrorPage from '#app//pages/ErrorPage/ErrorPage';
-import PageWrapper from '#app/components/PageLayoutWrapper';
-import { ServiceContextProvider } from '#app/contexts/ServiceContext';
-import { RequestContextProvider } from '#app/contexts/RequestContext';
-import { EventTrackingContextProvider } from '#app/contexts/EventTrackingContext';
-import { UserContextProvider } from '#app/contexts/UserContext';
-import { AccountProvider } from '#app/contexts/AccountContext';
-import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
-import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
-import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
   pageProps: {

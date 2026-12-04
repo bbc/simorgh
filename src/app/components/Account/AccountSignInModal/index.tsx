@@ -1,14 +1,16 @@
-import { Global } from '@emotion/react';
 import { use, useCallback } from 'react';
-import { Close } from '#app/components/icons';
-import useTrappedFocus from '#app/hooks/useTrappedFocus';
-import useDismissOnOutsideInteraction from '#app/hooks/useDismissOnOutsideInteraction';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import Heading from '#app/components/Heading';
-import Paragraph from '#app/components/Paragraph';
+
+import { Global } from '@emotion/react';
+
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
-import useViewTracker from '#app/hooks/useViewTracker';
+import Heading from '#app/components/Heading';
+import { Close } from '#app/components/icons';
+import Paragraph from '#app/components/Paragraph';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useDismissOnOutsideInteraction from '#app/hooks/useDismissOnOutsideInteraction';
+import useTrappedFocus from '#app/hooks/useTrappedFocus';
+import useViewTracker from '#app/hooks/useViewTracker';
 import styles from './index.styles';
 
 type AccountSignInModalProps = {

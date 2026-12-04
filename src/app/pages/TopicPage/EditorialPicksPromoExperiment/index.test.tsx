@@ -2,9 +2,9 @@ import {
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
-import type { IdctaConfig } from '#app/models/types/account';
-import useToggle from '#app/hooks/useToggle';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import useToggle from '#app/hooks/useToggle';
+import type { IdctaConfig } from '#app/models/types/account';
 import EditorialPicksPromoExperiment, {
   EDITORIAL_PICKS_TOPIC_ID,
   EXPERIMENT_NAME,
@@ -29,7 +29,11 @@ const renderExperiment = ({
   service = 'hindi',
   topicId = EDITORIAL_PICKS_TOPIC_ID,
   signedIn = false,
-}: { service?: string; topicId?: string; signedIn?: boolean } = {}) =>
+}: {
+  service?: string;
+  topicId?: string;
+  signedIn?: boolean;
+} = {}) =>
   render(<EditorialPicksPromoExperiment topicId={topicId} />, {
     service: service as never,
     idctaConfig: { ...idctaConfig, initialIsSignedIn: signedIn },
@@ -55,9 +59,7 @@ describe('EditorialPicksPromoExperiment', () => {
         name: 'एडिटोरियल पिक्स को फ़ॉलो करें',
       }),
     ).toBeVisible();
-    expect(
-      screen.getByText("इसे 'मेरी ख़बरें' में फिर से पाएँ"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("इसे 'मेरी ख़बरें' में फिर से पाएँ")).toBeInTheDocument();
     expect(
       screen
         .getByTestId('account-promotional-banner-register')

@@ -1,10 +1,10 @@
 import { PageTypes, Services } from '#app/models/types/global';
 import {
+  LiveRadioBlock,
+  MediaOverrides,
   MediaType,
   OnDemandAudioBlock,
   OnDemandTVBlock,
-  LiveRadioBlock,
-  MediaOverrides,
 } from '#app/models/types/media';
 import { OptimoImageBlock } from '#app/models/types/optimo';
 import { Translations } from '#app/models/types/translations';
