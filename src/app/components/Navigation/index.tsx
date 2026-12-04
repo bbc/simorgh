@@ -35,7 +35,6 @@ import {
   STICKY_NAV_ARTICLE_IMAGE_SELECTOR,
   STICKY_NAV_ARTICLE_START_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
-  STICKY_NAVIGATION_EXPERIMENT,
   StickyNavigationVariant,
 } from './config';
 import styles from './index.styles';
@@ -379,25 +378,13 @@ const NavigationContent = ({
   const stickyNavExperimentTrackingMetadata = {
     optimizelyComponentName: NAVIGATION_TRACKING_COMPONENT,
   };
-  const isStickyNavExperimentActive = stickyNavExperimentVariant !== null;
   const topNavClickTrackerHandler = useClickTrackerHandler({
     ...navEventTrackingMetadata,
     ...stickyNavExperimentTrackingMetadata,
   });
-  // My BBC is the nearest experiment for the My News link, so sticky
-  // navigation's click metric and attribution are added alongside it.
   const myNewsTrackingMetadata = {
     optimizelyComponentName: 'brasil-my-news-masthead',
     trackRepeatClicks: true,
-    ...(isStickyNavExperimentActive && {
-      additionalOptimizelyEvents: [`${NAVIGATION_TRACKING_COMPONENT}-clicks`],
-      additionalExperimentAttributions: [
-        {
-          experimentName: STICKY_NAVIGATION_EXPERIMENT,
-          experimentVariant: stickyNavExperimentVariant,
-        },
-      ],
-    }),
   };
   const myNewsEventTrackingData = isMyNewsExperimentEnabled
     ? { ...navEventTrackingMetadata, ...myNewsTrackingMetadata }

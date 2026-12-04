@@ -8,7 +8,6 @@ import {
   LIVE_RADIO_PAGE,
   MEDIA_ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { use, useRef } from 'react';
@@ -361,85 +360,6 @@ describe('Navigation', () => {
           experimentName: STICKY_NAVIGATION_EXPERIMENT,
           experimentVariant: STICKY_NAVIGATION_TREATMENT,
         });
-      });
-    });
-
-    it('sends one Piano click with both experiment attributions', () => {
-      const rect = jest
-        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockReturnValue({
-          x: 0,
-          y: 0,
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          width: 0,
-          height: 0,
-          toJSON: () => ({}),
-        });
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
-        if (experimentName === MY_BBC_LABEL_EXPERIMENT_NAME)
-          return MY_BBC_LABEL_EXPERIMENT_VARIANT;
-        if (experimentName === STICKY_NAVIGATION_EXPERIMENT)
-          return CONTROL_VARIANT;
-        return null;
-      });
-      const optimizely = {
-        track: jest.fn(),
-        close: jest.fn(),
-        user: { attributes: {}, id: 'test-user' },
-      } as unknown as ReactSDKClient;
-      const {
-        metadata: { atiAnalytics, type },
-      } = articleDataNews;
-      const { getByRole } = render(
-        <OptimizelyProvider optimizely={optimizely} isServerSide>
-          <Navigation navItems={brasilItems} />
-          <main>
-            <p data-sticky-nav-anchor>Article body</p>
-          </main>
-        </OptimizelyProvider>,
-        {
-          pageMetadata: { atiAnalytics, type },
-          pageType: ARTICLE_PAGE,
-          service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
-          toggles: { eventTracking: { enabled: true } },
-        },
-      );
-      fireEvent.scroll(window);
-      fireEvent.click(getByRole('link', { name: MY_BBC_LABEL }));
-
-      expect(optimizely.track).toHaveBeenCalledWith(
-        NAVIGATION_CLICK_EVENT,
-        optimizely.user.id,
-        optimizely.user.attributes,
-      );
-      expect(optimizely.track).toHaveBeenCalledWith(
-        BRASIL_MASTHEAD_CLICK_EVENT,
-        optimizely.user.id,
-        optimizely.user.attributes,
-      );
-      rect.mockRestore();
-
-      return waitFor(() => {
-        const clickBeacons = mockSendEventBeacon.mock.calls
-          .map(([trackingData]) => trackingData)
-          .filter(({ type: trackingType }) => trackingType === CLICK_EVENT);
-
-        expect(clickBeacons).toHaveLength(1);
-        expect(clickBeacons[0]).toEqual(
-          expect.objectContaining({
-            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-            experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
-            additionalExperimentAttributions: [
-              {
-                experimentName: STICKY_NAVIGATION_EXPERIMENT,
-                experimentVariant: CONTROL_VARIANT,
-              },
-            ],
-          }),
-        );
       });
     });
   });
