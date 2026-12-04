@@ -169,8 +169,14 @@ photoGallerySuites.forEach(suite => {
       test('should have webp images on pages', async ({ page }) => {
         await gotoGalleryPage(page, suite.path);
         const images = page.locator(
-          'amp-img[src*="ichef."], img[src*="ichef."]',
+          'main figure amp-img[src*="ichef."], main figure img[src*="ichef."]',
         );
+
+        if (suite.format === 'lite') {
+          await expect(images).toHaveCount(0);
+          return;
+        }
+        await expect(images.first()).toBeVisible();
         await Promise.all(
           (await images.all()).map(async image => {
             if (await image.isVisible())

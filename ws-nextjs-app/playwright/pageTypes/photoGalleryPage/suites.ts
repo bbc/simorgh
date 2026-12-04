@@ -65,7 +65,7 @@ const canonicalNonSmokeTestSuites: Omit<PhotoGalleryTestSuite, 'format'>[] = [
 ];
 
 export const isSmokeRun = !['false', '0'].includes(
-  process.env.SMOKE ?? 'true',
+  process.env.SMOKE ?? 'false',
 );
 const canonicalTestSuites = (
   isSmokeRun ? canonicalSmokeTestSuites : canonicalNonSmokeTestSuites
