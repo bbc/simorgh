@@ -7,11 +7,6 @@ import {
 } from '../react-testing-library-with-providers';
 import Weather from '.';
 
-jest.mock('./DayForecast', () => ({
-  __esModule: true,
-  default: () => <div>Day forecast</div>,
-}));
-
 jest.mock('./GeoLocationButton', () => ({
   __esModule: true,
   default: ({
@@ -29,8 +24,50 @@ const response = (name: string) => ({
   location: { name },
   forecasts: [
     {
-      summary: { report: { localDate: '2026-12-03' } },
-      detailed: { reports: [] },
+      summary: {
+        report: {
+          localDate: '2026-12-03',
+          weatherType: 1,
+          weatherTypeText: 'Sunny',
+          maxTempC: 22,
+          minTempC: 16,
+          sunrise: '06:17',
+          sunset: '18:29',
+        },
+      },
+      detailed: {
+        reports: [
+          {
+            localDate: '2026-12-03',
+            timeslot: '12:00',
+            weatherType: 1,
+            weatherTypeText: 'Sunny',
+            temperatureC: 22,
+          },
+        ],
+      },
+    },
+    {
+      summary: {
+        report: {
+          localDate: '2026-12-04',
+          weatherType: 1,
+          weatherTypeText: 'Sunny',
+          maxTempC: 23,
+          minTempC: 17,
+        },
+      },
+      detailed: {
+        reports: [
+          {
+            localDate: '2026-12-04',
+            timeslot: '09:00',
+            weatherType: 1,
+            weatherTypeText: 'Sunny',
+            temperatureC: 20,
+          },
+        ],
+      },
     },
   ],
 });
@@ -61,6 +98,44 @@ describe('Weather', () => {
       expect.stringContaining('/3530597'),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it('shows the first day immediately and selects another day without refetching', async () => {
+    render(<Weather locationId="3530597" />, { service: 'mundo' });
+    const firstDay = await screen.findByRole('button', {
+      name: /Thursday 3 December/,
+    });
+    const nextDay = screen.getByRole('button', { name: /Friday 4 December/ });
+    expect(firstDay).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('12:00')).toBeVisible();
+    expect(screen.getByText('06:17')).toBeVisible();
+    const panel = screen.getByRole('region', {
+      name: 'Hour by hour forecast',
+    });
+    expect(firstDay).toHaveAttribute('aria-controls', panel.id);
+
+    fireEvent.click(nextDay);
+    expect(firstDay).toHaveAttribute('aria-pressed', 'false');
+    expect(nextDay).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('09:00')).toBeVisible();
+    expect(screen.queryByText('12:00')).not.toBeInTheDocument();
+    expect(screen.queryByText('06:17')).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets the selected day after changing location', async () => {
+    const { rerender } = render(<Weather locationId="3530597" />);
+    const nextDay = await screen.findByRole('button', {
+      name: /Friday 4 December/,
+    });
+    fireEvent.click(nextDay);
+    global.fetch = jest.fn().mockResolvedValue(resolveForecast('Paris'));
+    rerender(<Weather locationId="2988507" />);
+    await screen.findByRole('heading', { name: 'Paris' });
+    expect(
+      screen.getByRole('button', { name: /Thursday 3 December/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('12:00')).toBeVisible();
   });
 
   it('restores a saved location using replace navigation', async () => {

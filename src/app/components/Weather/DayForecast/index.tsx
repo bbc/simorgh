@@ -1,103 +1,99 @@
 import { FC } from 'react';
-import clsx from 'clsx';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import Text from '../../Text';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
-import HourlyReport from '../HourlyReport';
 import styles from '../index.module.scss';
 import { DayForecast as DayForecastType } from '../types';
 import getWeatherIcon from '../getWeatherIcon';
+import formatForecastDate from '../formatForecastDate';
 
 interface DayForecastProps {
   forecast: DayForecastType;
-  expanded?: boolean;
+  selected?: boolean;
+  detailsId?: string;
   datetimeLocale?: string;
-  onToggle: () => void;
+  onSelect: () => void;
 }
 
 const STATIC_ROOT = getEnvConfig().SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN;
 
-const formatLocalDate = (localDate: string, datetimeLocale = 'en-GB') => {
-  if (!localDate) return '';
-
-  return new Date(`${localDate.slice(0, 10)}T00:00:00Z`).toLocaleDateString(
-    datetimeLocale,
-    { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' },
-  );
-};
-
 const DayForecast: FC<DayForecastProps> = ({
   forecast,
-  expanded = false,
-  onToggle,
+  selected = false,
+  detailsId,
+  onSelect,
   datetimeLocale,
 }) => {
-  const summary = forecast.summary?.report;
-  const reports = forecast.detailed?.reports || [];
-  const contentId = `day-content-${summary?.localDate}`;
-  const iconSrc = summary ? getWeatherIcon(summary.weatherType, true) : null;
+  const { report: summary } = forecast.summary;
+  const iconSrc = getWeatherIcon(summary.weatherType, true);
+  const date = formatForecastDate({
+    localDate: summary.localDate,
+    datetimeLocale,
+  });
 
   return (
-    <div className={styles.dayContainer}>
-      <button
-        type="button"
-        className={styles.dayHeader}
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-controls={expanded ? contentId : undefined}
+    <button
+      type="button"
+      className={styles.dayHeader}
+      onClick={onSelect}
+      aria-pressed={selected}
+      aria-controls={detailsId}
+    >
+      <Text
+        as="time"
+        dateTime={summary.localDate}
+        aria-label={date}
+        fontVariant="sansBold"
+        className={styles.headerDate}
       >
-        <span className={styles.headerGroup}>
-          {iconSrc ? (
-            <span className={styles.weatherIcon}>
-              <img src={iconSrc} alt="" width={32} height={32} />
-              <VisuallyHiddenText>
-                {summary?.weatherTypeText}
-              </VisuallyHiddenText>
-            </span>
-          ) : (
-            <Text>{summary?.weatherTypeText}</Text>
+        {formatForecastDate({
+          localDate: summary.localDate,
+          datetimeLocale,
+          short: true,
+        })}
+      </Text>
+      <span className={styles.daySummary}>
+        {iconSrc && (
+          <span className={styles.weatherIcon}>
+            <img src={iconSrc} alt="" width={48} height={48} />
+          </span>
+        )}
+        <span className={styles.highLow}>
+          {typeof summary.maxTempC === 'number' && (
+            <Text
+              size="greatPrimer"
+              fontVariant="sansBold"
+              className={styles.headerTemp}
+            >
+              <VisuallyHiddenText>High </VisuallyHiddenText>
+              <bdi>{summary.maxTempC}°C</bdi>
+            </Text>
           )}
-          <Text fontVariant="sansBold" className={styles.headerTemp}>
-            {typeof summary?.maxTempC === 'number'
-              ? `${summary.maxTempC}°C`
-              : ''}
-          </Text>
-          <Text className={styles.headerDate}>
-            {formatLocalDate(summary?.localDate || '', datetimeLocale)}
-          </Text>
-          {typeof summary?.precipitationProbabilityInPercent === 'number' && (
-            <Text size="minion" className={styles.precipitationDay}>
-              <img
-                src={`${STATIC_ROOT}/images/weather/rain-chance.svg`}
-                alt="Chance of rain"
-                width={15}
-                height={15}
-              />
-              <span>{summary.precipitationProbabilityInPercent}%</span>
+          {typeof summary.minTempC === 'number' && (
+            <Text className={styles.headerLow}>
+              <VisuallyHiddenText>Low </VisuallyHiddenText>
+              <bdi>{summary.minTempC}°C</bdi>
             </Text>
           )}
         </span>
-        <span
-          className={clsx(styles.expandIcon, expanded && styles.expanded)}
-          aria-hidden="true"
-        >
-          ▼
-        </span>
-      </button>
-
-      {expanded && (
-        <div className={styles.dayContent} id={contentId}>
-          <div className={styles.hourlyReports}>
-            {reports.map(report => (
-              <HourlyReport
-                key={`${report.localDate}-${report.timeslot}`}
-                report={report}
-              />
-            ))}
-          </div>
-        </div>
+        {selected || !iconSrc ? (
+          <Text className={styles.condition}>{summary.weatherTypeText}</Text>
+        ) : (
+          <VisuallyHiddenText>{summary.weatherTypeText}</VisuallyHiddenText>
+        )}
+      </span>
+      {typeof summary.precipitationProbabilityInPercent === 'number' && (
+        <Text size="brevier" className={styles.precipitationDay}>
+          <img
+            src={`${STATIC_ROOT}/images/weather/rain-chance.svg`}
+            alt="Chance of rain"
+            width={15}
+            height={15}
+          />
+          <span>{summary.precipitationProbabilityInPercent}%</span>
+        </Text>
       )}
-    </div>
+    </button>
   );
 };
 

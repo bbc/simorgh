@@ -120,7 +120,7 @@ const WeatherPage = ({ serverLocationId, initialWeatherData }: Props) => {
           href={`https://www.bbc.com/${service}/weather/forecast/${locationId}`}
         />
       </Head>
-      <Heading level={1} className={styles.title}>
+      <Heading level={1} size="greatPrimer" className={styles.title}>
         {weather?.title}
       </Heading>
       <Weather

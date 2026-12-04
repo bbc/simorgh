@@ -1,138 +1,268 @@
 @use '@scss/themeTokens' as theme;
 
 .container {
-  background-color: theme.$palette-white;
-  border: 1px solid theme.$palette-grey-3;
-  border-radius: 0.5rem;
-  padding: theme.$spacings-double;
+  --weather-surface: #{theme.$palette-white};
+  --weather-muted: #{theme.$palette-grey-2};
+  --weather-text: #{theme.$palette-grey-10};
+  --weather-secondary: #{theme.$palette-grey-6};
+  --weather-border: #{theme.$palette-grey-3};
+  --weather-tint: #{theme.$palette-bluejay-lht};
+
+  min-width: 0;
   max-width: 100%;
+  background-color: var(--weather-surface);
+  color: var(--weather-text);
+
+  :global([data-is-dark-ui='true']) & {
+    --weather-surface: #{theme.$palette-grey-8};
+    --weather-muted: #{theme.$palette-grey-10};
+    --weather-text: #{theme.$palette-white};
+    --weather-secondary: #{theme.$palette-grey-3};
+    --weather-border: #{theme.$palette-grey-6};
+    --weather-tint: #{theme.$palette-bluejay};
+  }
+}
+
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: theme.$gridWidths-grid-width-1280;
   margin: 0 auto;
+  padding: theme.$spacings-double theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-triple theme.$spacings-double;
+  }
+}
+
+h1.title {
+  margin-block-end: theme.$spacings-double;
+}
+
+.locationHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: theme.$spacings-double;
+  padding: theme.$spacings-triple theme.$spacings-double;
+  background-color: theme.$palette-weather-blue;
+  color: theme.$palette-white;
+
+  > div {
+    min-width: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-quadruple theme.$spacings-triple;
+  }
+}
+
+h2.header {
+  margin: 0 0 theme.$spacings-full;
+  color: theme.$palette-white;
+  overflow-wrap: anywhere;
+}
+
+span.forecastLabel {
+  color: theme.$palette-white;
+}
+
+.locationControls {
+  max-width: 100%;
+}
+
+.locationButton {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+  appearance: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid theme.$palette-grey-10;
+  border-radius: 0;
+  background-color: theme.$palette-white;
+  color: theme.$palette-grey-10;
+  padding: theme.$spacings-full theme.$spacings-double;
+  min-height: theme.$spacings-quintuple;
+  cursor: pointer;
+
+  &:hover {
+    background-color: theme.$palette-grey-3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid theme.$palette-grey-10;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: theme.$palette-grey-6;
+  }
+}
+
+.dailyForecast {
+  padding: 0 theme.$spacings-double theme.$spacings-double;
+  background-color: theme.$palette-weather-blue;
+
+  .sectionHeading {
+    margin-block-end: theme.$spacings-double;
+    color: theme.$palette-white;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: 0 theme.$spacings-triple theme.$spacings-triple;
+  }
+}
+
+.dayScroller,
+.hourlyScroller {
+  // Keep absolutely positioned accessibility labels inside the scroller.
+  position: relative;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid theme.$palette-weather-blue;
+    outline-offset: 2px;
+  }
+}
+
+.dayScroller:focus-visible {
+  outline-color: theme.$palette-white;
+}
+
+.dayList,
+.hourlyReports {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  min-width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dayContainer {
+  flex: 0 0 8.5rem;
+  border-inline-end: 1px solid var(--weather-border);
+
+  &[data-selected='true'] {
+    flex-basis: 11.5rem;
+
+    @media #{theme.$mediaQueries-group-2-min-width} {
+      flex-basis: 20rem;
+    }
+  }
+}
+
+.dayHeader {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 11rem;
+  padding: theme.$spacings-double theme.$spacings-full;
+  margin: 0;
+  border: 0;
+  border-block-start: theme.$spacings-half solid transparent;
+  border-block-end: theme.$spacings-half solid theme.$palette-weather-blue;
+  border-radius: 0;
+  background-color: var(--weather-muted);
+  color: var(--weather-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: theme.$spacings-full;
+  text-align: start;
+
+  &[aria-pressed='true'] {
+    border-block-start-color: theme.$palette-weather-blue;
+    border-block-end-color: var(--weather-surface);
+    background-color: var(--weather-surface);
+  }
+
+  &:hover {
+    background-color: var(--weather-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--weather-text);
+    outline-offset: -4px;
+  }
+
+  .headerDate,
+  .headerTemp,
+  .condition {
+    color: inherit;
+  }
+
+  .headerLow {
+    color: var(--weather-secondary);
+  }
+
+  .condition {
+    flex: 1 0 6rem;
+  }
+}
+
+.daySummary {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  align-items: center;
+  align-content: center;
+  gap: theme.$spacings-full;
+}
+
+.highLow {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-half;
+}
+
+.dayContent {
+  padding: theme.$spacings-triple theme.$spacings-double;
 
   @media #{theme.$mediaQueries-group-2-min-width} {
     padding: theme.$spacings-triple;
   }
 }
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: theme.$spacings-double;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: theme.$spacings-double;
-}
-
-h1.title,
-h2.header {
-  color: theme.$palette-grey-10;
-  margin: 0 0 theme.$spacings-double;
-}
-
-.locationControls {
+.hourlyHeading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
   gap: theme.$spacings-full;
   margin-block-end: theme.$spacings-double;
 }
 
-.locationButton {
-  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
-  appearance: none;
-  border: 1px solid theme.$palette-grey-10;
-  border-radius: 0.25rem;
-  background-color: theme.$palette-white;
-  color: theme.$palette-grey-10;
-  padding: theme.$spacings-full theme.$spacings-double;
-  cursor: pointer;
-
-  &:hover {
-    background-color: theme.$palette-grey-2;
-  }
-
-  &:focus {
-    outline: 0.125rem solid theme.$palette-postbox;
-    outline-offset: 0.125rem;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    color: theme.$palette-grey-6;
-    border-color: theme.$palette-grey-6;
-  }
+h3.sectionHeading {
+  color: var(--weather-text);
 }
 
-.dayContainer {
-  border: 1px solid theme.$palette-grey-2;
-  border-radius: 0.375rem;
-  background-color: theme.$palette-grey-1;
-  overflow: hidden;
-  margin-block-end: theme.$spacings-triple;
-
-  &:last-child {
-    margin-block-end: 0;
-  }
-}
-
-.dayHeader {
-  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
-  appearance: none;
-  box-sizing: border-box;
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-  background-color: theme.$palette-grey-2;
-  color: theme.$palette-grey-10;
-  padding: theme.$spacings-double;
-  margin: 0;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: theme.$spacings-full;
-  text-align: start;
-
-  &:hover {
-    background-color: theme.$palette-grey-3;
-  }
-
-  &:focus {
-    outline: 0.125rem solid theme.$palette-postbox;
-    outline-offset: 0.125rem;
-  }
-}
-
-.headerGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: theme.$spacings-full;
-}
-
-.dayContent {
-  padding: theme.$spacings-double;
-}
-
-.hourlyReports {
-  display: flex;
-  flex-direction: column;
-  gap: theme.$spacings-full;
+time.forecastDate {
+  color: var(--weather-secondary);
 }
 
 .hourlyReport {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 0 6rem;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: theme.$spacings-full;
-  padding: theme.$spacings-full;
-  background-color: theme.$palette-white;
-  border: 1px solid theme.$palette-grey-2;
-  border-radius: 0.25rem;
-}
+  gap: theme.$spacings-double;
+  padding: theme.$spacings-double 0;
+  border-inline-end: 1px solid var(--weather-border);
 
-.timeSlot {
-  min-width: 4rem;
+  &:first-child {
+    border-inline-start: 1px solid var(--weather-border);
+  }
+
+  .timeSlot,
+  .temperature,
+  .hourlyCondition {
+    color: var(--weather-text);
+  }
 }
 
 .weatherIcon {
@@ -145,54 +275,93 @@ h2.header {
   }
 }
 
-.temperature {
-  min-width: 3.5rem;
+span.hourlyCondition {
+  min-height: theme.$spacings-quintuple;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.precipitation,
-.precipitationDay {
-  display: inline-flex;
-  align-items: center;
-  gap: theme.$spacings-half;
+span.temperature {
+  box-sizing: border-box;
+  width: 100%;
+  padding: theme.$spacings-full theme.$spacings-half;
+  background-color: var(--weather-tint);
+  text-align: center;
 }
 
 span.precipitation,
 span.precipitationDay {
-  color: theme.$palette-grey-8;
-}
-
-.precipitation {
-  min-width: 3.5rem;
-}
-
-.windInfoContainer {
   display: inline-flex;
   align-items: center;
   gap: theme.$spacings-half;
-  color: theme.$palette-grey-8;
+  color: var(--weather-secondary);
+}
+
+.windInfoContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: theme.$spacings-half;
+  margin-block-start: auto;
 
   img {
     display: block;
+
+    :global([data-is-dark-ui='true']) & {
+      filter: invert(1);
+    }
   }
 }
 
 span.windInfo {
-  color: theme.$palette-grey-8;
+  color: var(--weather-secondary);
 }
 
-.expandIcon {
-  color: theme.$palette-grey-8;
-  transition: transform 0.2s;
-  margin-inline-start: auto;
+.forecastFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: theme.$spacings-double;
+  margin-block-start: theme.$spacings-double;
+  padding-block-start: theme.$spacings-double;
+  border-block-start: 1px solid var(--weather-border);
 }
 
-.expanded {
-  transform: rotate(180deg);
+.sunTimes {
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+  display: flex;
+  flex-wrap: wrap;
+  gap: theme.$spacings-triple;
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: theme.$spacings-full;
+  }
+
+  dt {
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+span.units {
+  color: var(--weather-secondary);
 }
 
 .loading {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
   padding: theme.$spacings-quadruple;
   text-align: center;
+}
+
+p.feedback {
+  color: var(--weather-text);
+  padding: theme.$spacings-double;
 }
 
 p.error,
@@ -201,5 +370,4 @@ span.error {
   padding: theme.$spacings-double;
   background-color: theme.$palette-postbox;
   color: theme.$palette-white;
-  border-radius: 0.25rem;
 }

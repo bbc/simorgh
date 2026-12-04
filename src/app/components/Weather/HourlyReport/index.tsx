@@ -19,11 +19,16 @@ const HourlyReport: FC<HourlyReportProps> = ({ report }) => {
   const { windDirectionAbbreviation, windSpeedKph } = report;
   const hasWindDirection = Boolean(windDirectionAbbreviation);
   const hasWindSpeed = typeof windSpeedKph === 'number';
-  const iconSrc = getWeatherIcon(report.weatherType);
+  const iconSrc = getWeatherIcon(report.weatherType, true);
 
   return (
-    <div className={styles.hourlyReport}>
-      <Text fontVariant="sansBold" className={styles.timeSlot}>
+    <li className={styles.hourlyReport}>
+      <Text
+        as="time"
+        dateTime={`${report.localDate}T${formatTime(report.timeslot)}`}
+        fontVariant="sansBold"
+        className={styles.timeSlot}
+      >
         {formatTime(report.timeslot)}
       </Text>
 
@@ -33,11 +38,15 @@ const HourlyReport: FC<HourlyReportProps> = ({ report }) => {
           <VisuallyHiddenText>{report.weatherTypeText}</VisuallyHiddenText>
         </span>
       ) : (
-        <Text>{report.weatherTypeText}</Text>
+        <Text className={styles.hourlyCondition}>{report.weatherTypeText}</Text>
       )}
 
-      <Text fontVariant="sansBold" className={styles.temperature}>
-        {report.temperatureC}°C
+      <Text
+        size="doublePica"
+        fontVariant="sansBold"
+        className={styles.temperature}
+      >
+        <bdi>{report.temperatureC}°C</bdi>
       </Text>
 
       {typeof report.precipitationProbabilityInPercent === 'number' && (
@@ -58,8 +67,8 @@ const HourlyReport: FC<HourlyReportProps> = ({ report }) => {
             <img
               src={`${STATIC_ROOT}/images/weather/wind-${windDirectionAbbreviation?.toLowerCase()}.svg`}
               alt={windDirectionAbbreviation || ''}
-              width={40}
-              height={40}
+              width={24}
+              height={24}
             />
           )}
           {hasWindSpeed && (
@@ -69,7 +78,7 @@ const HourlyReport: FC<HourlyReportProps> = ({ report }) => {
           )}
         </span>
       )}
-    </div>
+    </li>
   );
 };
 

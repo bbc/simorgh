@@ -3,6 +3,20 @@
 A lightweight World Service forecast spike using SCSS Modules and small SVG
 weather icons, with no background photography or location search.
 
+## Forecast layout
+
+The PS Weather-inspired layout uses a flat blue location header, a horizontally
+scrollable day selector, high/low temperatures and a single hourly forecast
+panel. The first day is selected immediately. Selecting another day updates the
+hourly panel without fetching again, and changing location resets the selection.
+Day buttons support native keyboard activation and expose their selected state.
+Both forecast strips can be scrolled with touch, keyboard or a pointer.
+
+Hourly columns show conditions, temperature, rain probability and available wind
+information. Sunrise and sunset are displayed when supplied by the broker. Times
+are local to the forecast location. The layout supports RTL services and dark UI
+without additional image assets, animation libraries or background photography.
+
 ## Routes
 
 - `/{service}/weather/forecast/` uses `weather.defaultLocation` in that service's
@@ -60,7 +74,7 @@ non-local builds continue to use CDN-hosted static assets.
 `locationId` is required. Optional props are `datetimeLocale`, `className`,
 `initialWeatherData`, `useSavedLocation`, and
 `onLocationChange(locationId, replace)`. The page owns history changes; the
-component owns fetching, cancellation, expansion and location preferences.
+component owns fetching, cancellation, day selection and location preferences.
 The server provides initial forecast data, avoiding a duplicate hydration fetch.
 
 ## Remaining spike limitations

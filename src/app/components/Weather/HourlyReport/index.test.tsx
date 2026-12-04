@@ -36,12 +36,27 @@ const mockReport: WeatherReport = {
 describe('HourlyReport', () => {
   it('renders the time slot formatted as HH:00', () => {
     render(<HourlyReport report={mockReport} />);
-    expect(screen.getByText('12:00')).toBeInTheDocument();
+    expect(screen.getByText('12:00')).toHaveAttribute(
+      'datetime',
+      '2025-07-15T12:00',
+    );
   });
 
   it('renders the weather type text', () => {
     render(<HourlyReport report={mockReport} />);
     expect(screen.getByText('Sunny')).toBeInTheDocument();
+  });
+
+  it('uses the icon variant intended for light forecast backgrounds', () => {
+    const { container } = render(
+      <HourlyReport
+        report={{ ...mockReport, weatherType: 7, weatherTypeText: 'Cloudy' }}
+      />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/7-light.svg'),
+    );
   });
 
   it('renders the temperature in Celsius', () => {

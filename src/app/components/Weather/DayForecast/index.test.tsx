@@ -108,7 +108,7 @@ describe('DayForecast', () => {
       },
     };
     const { container } = render(
-      <DayForecast forecast={forecast} onToggle={jest.fn()} />,
+      <DayForecast forecast={forecast} onSelect={jest.fn()} />,
     );
     expect(container.querySelector('img')).toHaveAttribute(
       'src',
@@ -130,16 +130,18 @@ describe('DayForecast', () => {
       },
     };
     const { container } = render(
-      <DayForecast forecast={forecast} onToggle={jest.fn()} />,
+      <DayForecast forecast={forecast} onSelect={jest.fn()} />,
     );
     expect(screen.getByText('New condition')).toBeVisible();
     expect(container.querySelector('img[src*="/99"]')).not.toBeInTheDocument();
   });
 
-  it('renders the day header', () => {
-    render(<DayForecast forecast={mockDayForecast} onToggle={jest.fn()} />);
-    expect(screen.getByRole('button')).toHaveTextContent(
-      'Sunny intervals22°CTuesday 15 July10%▼',
+  it('renders high and low temperatures and the weather description', () => {
+    render(<DayForecast forecast={mockDayForecast} onSelect={jest.fn()} />);
+    expect(screen.getByText('22°C')).toBeVisible();
+    expect(screen.getByText('16°C')).toBeVisible();
+    expect(screen.getByRole('button')).toHaveAccessibleName(
+      expect.stringContaining('Sunny intervals'),
     );
   });
 
@@ -155,34 +157,44 @@ describe('DayForecast', () => {
       <DayForecast
         forecast={forecast}
         datetimeLocale="en-GB"
-        onToggle={jest.fn()}
+        onSelect={jest.fn()}
       />,
     );
-    expect(screen.getByText('Tuesday 15 July')).toBeInTheDocument();
+    expect(screen.getByLabelText('Tuesday 15 July')).toHaveAttribute(
+      'datetime',
+      '2025-07-15',
+    );
   });
 
-  it('exposes collapsed state and hides the hourly reports', () => {
-    render(<DayForecast forecast={mockDayForecast} onToggle={jest.fn()} />);
+  it('exposes an unselected day as a native button', () => {
+    render(<DayForecast forecast={mockDayForecast} onSelect={jest.fn()} />);
     const button = screen.getByRole('button');
-    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button).toHaveAttribute('type', 'button');
     expect(screen.queryByText('12:00')).not.toBeInTheDocument();
   });
 
-  it('links the expanded button to the hourly reports', () => {
+  it('links the selected button to the shared hourly panel', () => {
     render(
-      <DayForecast forecast={mockDayForecast} expanded onToggle={jest.fn()} />,
+      <DayForecast
+        forecast={mockDayForecast}
+        selected
+        detailsId="forecast-details"
+        onSelect={jest.fn()}
+      />,
     );
     const button = screen.getByRole('button');
-    expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(button).toHaveAttribute('aria-controls', 'day-content-2025-07-15');
-    expect(screen.getByText('12:00')).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveAttribute('aria-controls', 'forecast-details');
+    expect(screen.getByText('Sunny intervals')).toBeVisible();
   });
 
-  it('calls onToggle when the button is clicked', async () => {
-    const onToggle = jest.fn();
-    render(<DayForecast forecast={mockDayForecast} onToggle={onToggle} />);
-    await userEvent.click(screen.getByRole('button'));
-    expect(onToggle).toHaveBeenCalledTimes(1);
+  it('selects a day using the keyboard', async () => {
+    const onSelect = jest.fn();
+    render(<DayForecast forecast={mockDayForecast} onSelect={onSelect} />);
+    screen.getByRole('button').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
   it('renders a valid 0% chance of rain without a stray 0', () => {
@@ -196,9 +208,7 @@ describe('DayForecast', () => {
         },
       },
     };
-    render(<DayForecast forecast={forecast} onToggle={jest.fn()} />);
-    expect(screen.getByRole('button')).toHaveTextContent(
-      'Sunny intervals22°CTuesday 15 July0%▼',
-    );
+    render(<DayForecast forecast={forecast} onSelect={jest.fn()} />);
+    expect(screen.getByText('0%')).toBeVisible();
   });
 });

@@ -23,3 +23,7 @@ export const LondonWeather = () => (
 export const ParisWeather = () => (
   <Weather locationId="2988507" datetimeLocale="fr-FR" />
 );
+
+export const NairobiWeather = () => (
+  <Weather locationId="184745" datetimeLocale="en-GB" />
+);
