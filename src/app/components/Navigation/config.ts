@@ -1,8 +1,13 @@
+import { PageTypes } from '#app/models/types/global';
+import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import SERVICES from '#app/lib/config/services';
 
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
+
+// Each supported page type must also provide a sticky navigation anchor.
+export const STICKY_NAV_PAGE_TYPES: readonly PageTypes[] = [ARTICLE_PAGE];
 
 // The two-tier bar is roughly 88px tall. Requiring at least this much
 // viewport height keeps it under about a fifth of the screen, and has the
@@ -27,16 +32,20 @@ export const STICKY_TRANSITION_DURATION_MS = 400;
 
 export const FOCUSABLE_ITEMS_SELECTOR = 'a[href], button:not([disabled])';
 
-// Everything inside the bar that can take focus. As well as the links and
-// buttons above, this covers the scrollable rows themselves: they are
-// overflow containers, which browsers make keyboard-focusable in their own
-// right so they can be scrolled with the arrow keys, so they take focus even
-// though they are neither a link nor a button.
+// Everything in the bar that can take focus: links and buttons, plus the
+// scrollable rows, which browsers make keyboard-focusable themselves so they
+// can be scrolled with the arrow keys.
 export const STICKY_NAV_TAB_STOP_SELECTOR = `${FOCUSABLE_ITEMS_SELECTOR}, [data-e2e^="scrollable-nav"]`;
 
+// Where the bar may start appearing: the first `data-sticky-nav-anchor`
+// element inside `main`. Without one it never pins. Only article body
+// paragraphs set it today.
 export const STICKY_NAV_ARTICLE_START_SELECTOR =
   'main [data-sticky-nav-anchor]';
 
+// Decides when to activate the experiment, once the reader scrolls past the
+// first figure image. Not scoped to articles, so another supported page type
+// with a figure in `main` would activate there rather than at the anchor.
 export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
 
 export const SERVICES_WITH_NEW_NAV = SERVICES.filter(
