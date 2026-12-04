@@ -236,43 +236,70 @@ describe('setPageWrapperInlineJs', () => {
       expect(typeof wrapped[year].duration).toBe('number');
     });
 
-    it('merges new stats with existing wrapped stats for the same year', () => {
-      const year = new Date().getFullYear();
-      const month = new Date().getMonth() + 1;
+    it.each([
+      { secondTabWordCount: 10, totalWordCount: 85 },
+      { secondTabWordCount: undefined, totalWordCount: 75 },
+    ])(
+      'merges overlapping visits once (second tab word count: $secondTabWordCount)',
+      ({ secondTabWordCount, totalWordCount }) => {
+        const start = new Date(2026, 5, 1, 10).getTime();
+        jest.useFakeTimers().setSystemTime(start);
+        localStorage.setItem(
+          'ws_bbc_wrapped',
+          JSON.stringify({
+            2026: {
+              byMonth: { 5: 2, 6: 10 },
+              pageTypeCounts: { article: 10 },
+              serviceCounts: { arabic: 10 },
+              topicCounts: { Climate: 3 },
+              duration: 1000,
+              wordCount: 50,
+            },
+          }),
+        );
 
-      localStorage.setItem(
-        'ws_bbc_wrapped',
-        JSON.stringify({
-          [year]: {
-            byMonth: { [month]: 5 },
-            pageTypeCounts: { article: 2 },
-            serviceCounts: { arabic: 3 },
-            topicCounts: {},
-            duration: 1000,
-            wordCount: 50,
+        const visit = {
+          serviceFonts: [],
+          wrappedTopics: [{ topicName: 'Climate', topicId: 'c000000001' }],
+          reportingPageType: 'article',
+        };
+        setPageWrapperInlineJs({ ...visit, service: 'arabic', wordCount: 25 });
+        const firstTabVisibilityHandler = document.onvisibilitychange;
+        const event = new Event('visibilitychange');
+
+        setPageWrapperInlineJs({
+          ...visit,
+          service: 'hindi',
+          wordCount: secondTabWordCount,
+        });
+
+        setVisibilityState('hidden');
+        jest.setSystemTime(start + 2000);
+        firstTabVisibilityHandler?.call(document, event);
+        jest.setSystemTime(start + 4000);
+        document.onvisibilitychange?.(event);
+
+        setVisibilityState('visible');
+        jest.setSystemTime(start + 5000);
+        firstTabVisibilityHandler?.call(document, event);
+        setVisibilityState('hidden');
+        jest.setSystemTime(start + 8000);
+        firstTabVisibilityHandler?.call(document, event);
+
+        expect(
+          JSON.parse(localStorage.getItem('ws_bbc_wrapped') as string),
+        ).toEqual({
+          2026: {
+            byMonth: { 5: 2, 6: 12 },
+            pageTypeCounts: { article: 12 },
+            serviceCounts: { arabic: 11, hindi: 1 },
+            topicCounts: { Climate: 5 },
+            duration: 10000,
+            wordCount: totalWordCount,
           },
-        }),
-      );
-
-      setPageWrapperInlineJs({
-        serviceFonts: [],
-        service: 'arabic',
-        wordCount: 25,
-        reportingPageType: 'article',
-      });
-
-      setVisibilityState('hidden');
-      document.onvisibilitychange?.(new Event('visibilitychange'));
-
-      const wrapped = JSON.parse(
-        localStorage.getItem('ws_bbc_wrapped') as string,
-      );
-
-      expect(wrapped[year].wordCount).toBe(75);
-      expect(wrapped[year].serviceCounts.arabic).toBe(4);
-      expect(wrapped[year].pageTypeCounts.article).toBe(3);
-      expect(wrapped[year].byMonth[month]).toBe(6);
-    });
+        });
+      },
+    );
 
     it('retains previous years when recording the first visit of a new year', () => {
       jest.useFakeTimers().setSystemTime(new Date(2026, 0, 1, 10));
@@ -476,7 +503,7 @@ describe('setPageWrapperInlineJs', () => {
       expect(wrapped[year].pageTypeCounts.undefined).toBe(1);
     });
 
-    it('produces a null wordCount when wordCount is not provided (existing behaviour, NaN is serialised as null)', () => {
+    it('stores null when the first visit does not provide a word count', () => {
       setPageWrapperInlineJs({
         serviceFonts: [],
         service: 'arabic',
