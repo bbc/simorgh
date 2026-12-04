@@ -8,10 +8,14 @@ import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
 import hindiSignInRequiredFixture from '#data/hindi/send/u50853345.json';
+import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
+import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
+import { service as wsServiceConfig } from '#app/lib/config/services/ws';
 import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
 import { matchers } from '@emotion/jest';
 import UGCPageLayout from './UGCPageLayout';
 import { PageProps } from './types';
+import fallbackTranslations from './fallbackTranslations';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({
@@ -32,8 +36,31 @@ const renderOptions = {
   idctaConfig: mockIdctaConfig,
 };
 
+const hindiTranslations = hindiServiceConfig.default.translations;
+const mundoTranslations = mundoServiceConfig.default.translations;
+const wsTranslations = wsServiceConfig.default.translations;
+
 describe('UGC Page Layout', () => {
   let container: HTMLElement;
+  const signInRequiredHeading = hindiTranslations.ugc?.signInRequiredHeading;
+
+  beforeAll(() => {
+    const translations = [
+      signInRequiredHeading,
+      hindiTranslations.ugc?.signInRequiredDescription,
+      hindiTranslations.account?.signIn,
+      hindiTranslations.account?.register,
+      hindiTranslations.accountPromoBanner?.buttonSeparatorText,
+      mundoTranslations.ugc?.signInRequiredHeading,
+      mundoTranslations.ugc?.signInRequiredDescription,
+      mundoTranslations.account?.signIn,
+      mundoTranslations.account?.register,
+      wsTranslations.account?.signIn,
+      wsTranslations.account?.register,
+    ];
+    expect(translations).not.toContain(undefined);
+    expect(translations).not.toContain('');
+  });
 
   beforeEach(async () => {
     jest.restoreAllMocks();
@@ -43,25 +70,126 @@ describe('UGC Page Layout', () => {
 
   describe('Sign-in gate', () => {
     const pageData = hindiSignInRequiredFixture.data as PageProps['pageData'];
-    const signInRequiredHeading = 'प्रश्न भेजने के लिए साइन इन करें';
 
-    it('Does not render the form when the visitor is signed out', async () => {
+    it('Shows the translated sign-in gate when the visitor is signed out', async () => {
       const { container: signInPageContainer } = await act(() =>
         render(<UGCPageLayout pageData={pageData} />, renderOptions),
       );
 
       expect(signInPageContainer.querySelector('form')).not.toBeInTheDocument();
+
       expect(
-        signInPageContainer.querySelector(
-          `a[href^="${mockIdctaConfig.signin_url}"]`,
+        within(signInPageContainer).getByRole('heading', {
+          level: 1,
+          name: signInRequiredHeading,
+        }),
+      ).toBeInTheDocument();
+
+      expect(
+        within(signInPageContainer).getByText(
+          text => text === hindiTranslations.ugc?.signInRequiredDescription,
         ),
       ).toBeInTheDocument();
+
+      const signInLink = within(signInPageContainer).getByRole('link', {
+        name: hindiTranslations.account?.signIn,
+      });
+      const registerLink = within(signInPageContainer).getByRole('link', {
+        name: hindiTranslations.account?.register,
+      });
+
+      expect(signInLink).toHaveAttribute(
+        'href',
+        expect.stringContaining(mockIdctaConfig.signin_url),
+      );
+      expect(registerLink).toHaveAttribute(
+        'href',
+        expect.stringContaining(mockIdctaConfig.register_url),
+      );
       expect(
-        signInPageContainer.querySelector(
-          `a[href^="${mockIdctaConfig.register_url}"]`,
+        within(signInPageContainer).getByText(
+          text =>
+            text === hindiTranslations.accountPromoBanner?.buttonSeparatorText,
+          { selector: 'p' },
         ),
       ).toBeInTheDocument();
-      expect(signInPageContainer).toHaveTextContent(signInRequiredHeading);
+    });
+
+    it('Uses the translations for another service', async () => {
+      const { getByRole, getByText } = await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, {
+          service: 'mundo',
+          idctaConfig: mockIdctaConfig,
+        }),
+      );
+
+      expect(
+        getByRole('heading', {
+          level: 1,
+          name: mundoTranslations.ugc?.signInRequiredHeading,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        getByText(
+          text => text === mundoTranslations.ugc?.signInRequiredDescription,
+        ),
+      ).toBeInTheDocument();
+
+      expect(
+        getByRole('link', {
+          name: mundoTranslations.account?.signIn,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        getByRole('link', {
+          name: mundoTranslations.account?.register,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('Provides a focusable skip-to-content target', async () => {
+      const { getByRole, container: signInPageContainer } = await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, renderOptions),
+      );
+      const target = getByRole('heading', {
+        level: 1,
+        name: signInRequiredHeading,
+      });
+
+      expect(target).toHaveAttribute('id', 'content');
+      expect(target).toHaveAttribute('tabindex', '-1');
+      expect(signInPageContainer.querySelectorAll('#content')).toHaveLength(1);
+      target.focus();
+      expect(target).toHaveFocus();
+    });
+
+    it('Uses fallback gate copy when the service has no UGC translations', async () => {
+      const { getByRole, getByText } = await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, {
+          service: 'ws',
+          idctaConfig: mockIdctaConfig,
+        }),
+      );
+
+      expect(
+        getByRole('heading', {
+          level: 1,
+          name: fallbackTranslations.signInRequiredHeading,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        getByText(fallbackTranslations.signInRequiredDescription),
+      ).toBeInTheDocument();
+      expect(
+        getByRole('link', {
+          name: wsTranslations.account?.signIn,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        getByRole('link', {
+          name: wsTranslations.account?.register,
+        }),
+      ).toBeInTheDocument();
     });
 
     it('Renders the form when the visitor is signed in', async () => {
@@ -73,6 +201,11 @@ describe('UGC Page Layout', () => {
       );
 
       expect(formContainer.querySelector('form')).toBeInTheDocument();
+      expect(
+        within(formContainer).queryByRole('heading', {
+          name: signInRequiredHeading,
+        }),
+      ).not.toBeInTheDocument();
     });
 
     it('Does not show the registration link when no registration URL is available', async () => {
@@ -113,8 +246,9 @@ describe('UGC Page Layout', () => {
 
       expect(signInPageContainer.querySelector('form')).not.toBeInTheDocument();
       expect(
-        within(signInPageContainer).getByRole('heading', { level: 1 }),
-      ).toHaveTextContent(signInRequiredHeading);
+        within(signInPageContainer).getByRole('heading', { level: 1 })
+          .textContent,
+      ).toEqual(signInRequiredHeading);
       expect(
         signInPageContainer.querySelector('a[href=""]'),
       ).not.toBeInTheDocument();
@@ -183,7 +317,9 @@ describe('UGC Page Layout', () => {
 
         expect(formContainer.querySelector('form')).toBeInTheDocument();
         expect(
-          formContainer.querySelector('#sign-in-required-heading'),
+          within(formContainer).queryByRole('heading', {
+            name: signInRequiredHeading,
+          }),
         ).not.toBeInTheDocument();
       });
     },
