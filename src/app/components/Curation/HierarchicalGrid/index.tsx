@@ -2,7 +2,6 @@
 import { use } from 'react';
 import { css, Theme } from '@emotion/react';
 import moment from 'moment';
-import path from 'ramda/src/path';
 import isMediaType from '#app/lib/utilities/isMedia';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
@@ -52,10 +51,10 @@ const HiearchicalGrid = ({
 }: CurationGridProps) => {
   const { isAmp } = use(RequestContext);
   const { translations } = use(ServiceContext);
-  const audioTranslation = path(['media', 'audio'], translations);
-  const videoTranslation = path(['media', 'video'], translations);
-  const photoGalleryTranslation = path(['media', 'photogallery'], translations);
-  const durationTranslation = path(['media', 'duration'], translations);
+  const audioTranslation = translations?.media?.audio;
+  const videoTranslation = translations?.media?.video;
+  const photoGalleryTranslation = translations?.media?.photogallery;
+  const durationTranslation = translations?.media?.duration;
   if (!summaries || summaries.length < 3) return null;
 
   const promoItems = summaries.slice(0, 12);

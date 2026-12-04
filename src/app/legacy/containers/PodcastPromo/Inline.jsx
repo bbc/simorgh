@@ -1,6 +1,5 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import {
   GEL_SPACING_HLF,
   GEL_SPACING,
@@ -210,14 +209,10 @@ const Promo = () => {
   if (isLite) return null;
   if (!showPromo) return null;
 
-  const { text, endTextVisuallyHidden } = pathOr(
-    {
-      text: 'Skip podcast promotion and continue reading',
-      endTextVisuallyHidden: 'End of podcast promotion',
-    },
-    ['skipLink'],
-    podcastPromo,
-  );
+  const { text, endTextVisuallyHidden } = podcastPromo?.skipLink ?? {
+    text: 'Skip podcast promotion and continue reading',
+    endTextVisuallyHidden: 'End of podcast promotion',
+  };
 
   // Skip podcast promotion
   const terms = {
