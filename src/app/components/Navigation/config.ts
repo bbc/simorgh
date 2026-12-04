@@ -1,10 +1,7 @@
 import SERVICES from '#app/lib/config/services';
-import type { VariationOf } from '#app/components/Experiment';
 
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';
-export type StickyNavigationVariant =
-  VariationOf<'newswb_ws_sticky_navigation'>;
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
 
 // The two-tier bar is roughly 88px tall. Requiring at least this much
