@@ -696,7 +696,9 @@ const addPageTests = (
           const placeholder = page
             .locator('[data-e2e="media-loader__container"]')
             .first()
-            .locator('[data-e2e="media-loader__placeholder"] img');
+            .locator(
+              '[data-e2e="media-loader__placeholder"] > button + div img',
+            );
           await expect(placeholder).toBeVisible();
           await expect(placeholder).toHaveAttribute('src', /\S/);
         });
@@ -731,8 +733,9 @@ const addPageTests = (
           const player = page
             .locator('[data-e2e="media-loader__container"]')
             .first();
-          await expect(player.locator('button')).toBeVisible();
-          await expect(player.locator('button svg')).toBeVisible();
+          const playButton = player.locator('button');
+          await expect(playButton).toBeVisible();
+          await expect(playButton).toHaveAccessibleName(/\S/);
           await expect(player.locator('button time')).toHaveAttribute(
             'datetime',
             /\S/,
