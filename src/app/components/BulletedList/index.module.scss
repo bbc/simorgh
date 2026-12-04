@@ -4,10 +4,9 @@
   margin-bottom: theme.$spacings-double;
 }
 
-// Consumers such as the legacy Gist container override the item and bullet
-// colours with `.wrapper ul > li` selectors. The dark UI colours are set as
-// custom properties on the list, rather than with a `[data-is-dark-ui] ... > li`
-// rule, so those consumer overrides keep winning on specificity.
+// Consumers such as legacy Gist can override item colour with `.wrapper ul >
+// li`. Keep the dark UI text colour on the list so items inherit it and direct
+// consumer overrides still win. The bullet colour remains a list custom property.
 .bulletedList {
   --bulleted-list-bullet-colour: var(
     --bullet-point-colour,
@@ -19,12 +18,12 @@
 
   :global([data-is-dark-ui='true']) & {
     --bulleted-list-bullet-colour: #{theme.$palette-grey-4};
-    --bulleted-list-item-colour: #{theme.$palette-grey-2};
+    color: theme.$palette-grey-2;
   }
 
   > li {
     position: relative;
-    color: var(--bulleted-list-item-colour, inherit);
+    color: inherit;
   }
 
   > li::before {
