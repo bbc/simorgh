@@ -34,20 +34,6 @@ const byName = (list: Forwarded[]) =>
 // enabledExperimentsList before the registry replaced it.
 const FORWARDED_EXPERIMENTS: Forwarded[] = [
   {
-    name: 'test_server_side_experiment_visits_aa',
-    services: [
-      'afaanoromoo',
-      'afrique',
-      'amharic',
-      'igbo',
-      'somali',
-      'swahili',
-      'tigrinya',
-      'yoruba',
-    ],
-    pageTypes: ['home'],
-  },
-  {
     name: 'newswb_ws_homepage_account_promo_banner_copy_rerun',
     services: ['hindi'],
     pageTypes: ['home'],
@@ -153,7 +139,6 @@ describe('experiment selectors', () => {
       [
         HOME_PAGE,
         [
-          'test_server_side_experiment_visits_aa',
           'newswb_ws_homepage_account_promo_banner_copy_rerun',
           'newswb_ws_message_banner_cta_glow',
         ],

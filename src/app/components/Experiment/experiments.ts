@@ -114,23 +114,6 @@ export const EXPERIMENTS = {
     type: 'client',
     pageTypesForMetrics: [ARTICLE_PAGE],
   },
-  // A/A test: variation keys not confirmed against Optimizely.
-  test_server_side_experiment_visits_aa: {
-    variations: ['control'],
-    type: 'server',
-    services: [
-      'afaanoromoo',
-      'afrique',
-      'amharic',
-      'igbo',
-      'somali',
-      'swahili',
-      'tigrinya',
-      'yoruba',
-    ],
-    pageTypes: [HOME_PAGE],
-    pageTypesForMetrics: [HOME_PAGE],
-  },
 } as const satisfies Record<string, ExperimentConfig>;
 
 type Registry = typeof EXPERIMENTS;
