@@ -64,8 +64,8 @@ describe('Captions', () => {
 
     expect(caption.className).toContain('text');
     expect(caption.className).toContain('caption');
-    expect(caption.style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      'var(--font-size-long-primer-group-a, inherit)',
+    expect(caption.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-long-primer, inherit)',
     );
   });
 

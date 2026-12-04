@@ -1,4 +1,3 @@
-@use './fontMediaQueries.scss' as fontMediaQueries;
 @use './fontSizes.scss' as fontSizes;
 @use './fontVariants.scss' as fontVariants;
 
@@ -12,26 +11,12 @@
   --gel-font-family: initial;
   --gel-font-style: initial;
   --gel-font-weight: initial;
-  --gel-font-size-group-a: initial;
-  --gel-line-height-group-a: initial;
-  --gel-font-size-group-b: initial;
-  --gel-line-height-group-b: initial;
-  --gel-font-size-group-d: initial;
-  --gel-line-height-group-d: initial;
+  --gel-font-size: initial;
+  --gel-line-height: initial;
 
   font-family: var(--gel-font-family, inherit);
   font-style: var(--gel-font-style, inherit);
   font-weight: var(--gel-font-weight, inherit);
-  font-size: var(--gel-font-size-group-a, inherit);
-  line-height: var(--gel-line-height-group-a, inherit);
-
-  @media #{fontMediaQueries.$group-b-only} {
-    font-size: var(--gel-font-size-group-b, inherit);
-    line-height: var(--gel-line-height-group-b, inherit);
-  }
-
-  @media #{fontMediaQueries.$group-d-min-width} {
-    font-size: var(--gel-font-size-group-d, inherit);
-    line-height: var(--gel-line-height-group-d, inherit);
-  }
+  font-size: var(--gel-font-size, inherit);
+  line-height: var(--gel-line-height, inherit);
 }

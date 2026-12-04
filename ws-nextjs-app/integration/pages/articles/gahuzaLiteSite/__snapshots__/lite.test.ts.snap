@@ -11,7 +11,7 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
     class="Text_text__ONxJc"
     hidden=""
     id="LiteSiteSummary"
-    style="--gel-font-size-group-a:var(--font-size-pica-group-a, inherit);--gel-line-height-group-a:var(--line-height-pica-group-a, inherit);--gel-font-size-group-b:var(--font-size-pica-group-b, inherit);--gel-line-height-group-b:var(--line-height-pica-group-b, inherit);--gel-font-size-group-d:var(--font-size-pica-group-d, inherit);--gel-line-height-group-d:var(--line-height-pica-group-d, inherit)"
+    style="--gel-font-size:var(--font-size-pica, inherit);--gel-line-height:var(--line-height-pica, inherit)"
   >
     Ahagusaba uburyo (ama mega) buke
   </strong>
@@ -20,14 +20,14 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
   >
     <p
       class="Text_text__ONxJc css-w16ybe"
-      style="--gel-font-size-group-a:var(--font-size-brevier-group-a, inherit);--gel-line-height-group-a:var(--line-height-brevier-group-a, inherit);--gel-font-size-group-b:var(--font-size-brevier-group-b, inherit);--gel-line-height-group-b:var(--line-height-brevier-group-b, inherit);--gel-font-size-group-d:var(--font-size-brevier-group-d, inherit);--gel-line-height-group-d:var(--line-height-brevier-group-d, inherit)"
+      style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit)"
     >
       Uriko ubona ku rubuga aherekana amakuru mu nyandiko gusa, hakoresha uburyo buke. Ja ku rubuga nyamukuru ubone amakuru mu nyandiko iherekejwe n'amasanamu.
     </p>
     <p
       class="Text_text__ONxJc css-1uk1gs8"
       data-e2e="to-main-site"
-      style="--gel-font-size-group-a:var(--font-size-body-copy-group-a, inherit);--gel-line-height-group-a:var(--line-height-body-copy-group-a, inherit);--gel-font-size-group-b:var(--font-size-body-copy-group-b, inherit);--gel-line-height-group-b:var(--line-height-body-copy-group-b, inherit);--gel-font-size-group-d:var(--font-size-body-copy-group-d, inherit);--gel-line-height-group-d:var(--line-height-body-copy-group-d, inherit)"
+      style="--gel-font-size:var(--font-size-body-copy, inherit);--gel-line-height:var(--line-height-body-copy, inherit)"
     >
       <a
         class="CallToActionLink_link__pdQzF CallToActionLink_alignWithMargin__QP6Ok LiteSiteSummary_topLinkSpacing__evWvM"
@@ -38,7 +38,7 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
       >
         <span
           class="Text_text__ONxJc Text_text__s3LR8 Text_defaultTextStyles__OPJcB"
-          style="--gel-font-size-group-a:var(--font-size-brevier-group-a, inherit);--gel-line-height-group-a:var(--line-height-brevier-group-a, inherit);--gel-font-size-group-b:var(--font-size-brevier-group-b, inherit);--gel-line-height-group-b:var(--line-height-brevier-group-b, inherit);--gel-font-size-group-d:var(--font-size-brevier-group-d, inherit);--gel-line-height-group-d:var(--line-height-brevier-group-d, inherit);--gel-font-family:var(--gel-font-variant-sans-bold-font-family, inherit);--gel-font-style:var(--gel-font-variant-sans-bold-font-style, inherit);--gel-font-weight:var(--gel-font-variant-sans-bold-font-weight, inherit)"
+          style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit);--gel-font-family:var(--gel-font-variant-sans-bold-font-family, inherit);--gel-font-style:var(--gel-font-variant-sans-bold-font-style, inherit);--gel-font-weight:var(--gel-font-variant-sans-bold-font-weight, inherit)"
         >
           Njana ku rubuga nyamukuru canke aho gusoma gusa
         </span>
@@ -64,7 +64,7 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
     <p
       class="Text_text__ONxJc css-1uk1gs8"
       data-e2e="information-page"
-      style="--gel-font-size-group-a:var(--font-size-body-copy-group-a, inherit);--gel-line-height-group-a:var(--line-height-body-copy-group-a, inherit);--gel-font-size-group-b:var(--font-size-body-copy-group-b, inherit);--gel-line-height-group-b:var(--line-height-body-copy-group-b, inherit);--gel-font-size-group-d:var(--font-size-body-copy-group-d, inherit);--gel-line-height-group-d:var(--line-height-body-copy-group-d, inherit)"
+      style="--gel-font-size:var(--font-size-body-copy, inherit);--gel-line-height:var(--line-height-body-copy, inherit)"
     >
       <a
         class="CallToActionLink_link__pdQzF CallToActionLink_alignWithMargin__QP6Ok LiteSiteSummary_bottomLinkSpacing__NRqvt"
@@ -72,7 +72,7 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
       >
         <span
           class="Text_text__ONxJc Text_text__s3LR8 Text_defaultTextStyles__OPJcB"
-          style="--gel-font-size-group-a:var(--font-size-brevier-group-a, inherit);--gel-line-height-group-a:var(--line-height-brevier-group-a, inherit);--gel-font-size-group-b:var(--font-size-brevier-group-b, inherit);--gel-line-height-group-b:var(--line-height-brevier-group-b, inherit);--gel-font-size-group-d:var(--font-size-brevier-group-d, inherit);--gel-line-height-group-d:var(--line-height-brevier-group-d, inherit)"
+          style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit)"
         >
           Ibindi vyerekeye ingene urwo rubuga rugutwara uburyo (ama mega) buke
         </span>

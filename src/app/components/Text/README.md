@@ -26,7 +26,7 @@ The `Text` component is used to render the correct typography for the service. F
 
 ## Styling
 
-`Text` is styled with SCSS Modules. `size` and non-default `fontVariant` values are written as inline `--gel-*` custom properties by `getTypographyCustomProperties`, and `index.module.scss` reads them with `theme.typography-from-custom-properties`, so service fonts and sizes still come from the theme. The default `sansRegular` variant is set once in the stylesheet rather than repeated in every element's inline styles, keeping AMP pages within their CSS budget. The default colour is `grey-10`.
+`Text` is styled with SCSS Modules. `size` is represented by two inline custom properties referring to responsive theme aliases; non-default `fontVariant` values use three more. `index.module.scss` reads them with `theme.typography-from-custom-properties`, so service fonts and sizes still come from the theme. The default `sansRegular` variant is set once in the stylesheet rather than repeated in every element's inline styles, keeping AMP pages within their CSS budget. The default colour is `grey-10`.
 
 A `style` prop is merged after those generated properties, and `className` is added alongside the component's own class.
 

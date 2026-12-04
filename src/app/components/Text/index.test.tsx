@@ -43,41 +43,47 @@ describe('Text', () => {
     );
   });
 
+  it('should use two inline properties for the default size', () => {
+    render(<Text>Hello World!</Text>);
+
+    const { style } = screen.getByText('Hello World!');
+    expect(style.length).toBe(2);
+    expect(style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-pica, inherit)',
+    );
+    expect(style.getPropertyValue('--gel-line-height')).toBe(
+      'var(--line-height-pica, inherit)',
+    );
+  });
+
   it.each([
     {
       size: 'pica',
       fontVariant: undefined,
-      fontSizeGroupA: 'var(--font-size-pica-group-a, inherit)',
-      lineHeightGroupD: 'var(--line-height-pica-group-d, inherit)',
+      fontSize: 'var(--font-size-pica, inherit)',
+      lineHeight: 'var(--line-height-pica, inherit)',
       fontFamily: '',
       fontWeight: '',
     },
     {
       size: 'atlas',
       fontVariant: undefined,
-      fontSizeGroupA: 'var(--font-size-atlas-group-a, inherit)',
-      lineHeightGroupD: 'var(--line-height-atlas-group-d, inherit)',
+      fontSize: 'var(--font-size-atlas, inherit)',
+      lineHeight: 'var(--line-height-atlas, inherit)',
       fontFamily: '',
       fontWeight: '',
     },
     {
       size: 'doublePica',
       fontVariant: 'serifBold',
-      fontSizeGroupA: 'var(--font-size-double-pica-group-a, inherit)',
-      lineHeightGroupD: 'var(--line-height-double-pica-group-d, inherit)',
+      fontSize: 'var(--font-size-double-pica, inherit)',
+      lineHeight: 'var(--line-height-double-pica, inherit)',
       fontFamily: 'var(--gel-font-variant-serif-bold-font-family, inherit)',
       fontWeight: 'var(--gel-font-variant-serif-bold-font-weight, inherit)',
     },
   ] as const)(
     'should set the typography custom properties for size $size and font variant $fontVariant',
-    ({
-      size,
-      fontVariant,
-      fontSizeGroupA,
-      lineHeightGroupD,
-      fontFamily,
-      fontWeight,
-    }) => {
+    ({ size, fontVariant, fontSize, lineHeight, fontFamily, fontWeight }) => {
       render(
         <Text size={size} fontVariant={fontVariant}>
           Hello World!
@@ -86,12 +92,8 @@ describe('Text', () => {
 
       const { style } = screen.getByText('Hello World!');
 
-      expect(style.getPropertyValue('--gel-font-size-group-a')).toBe(
-        fontSizeGroupA,
-      );
-      expect(style.getPropertyValue('--gel-line-height-group-d')).toBe(
-        lineHeightGroupD,
-      );
+      expect(style.getPropertyValue('--gel-font-size')).toBe(fontSize);
+      expect(style.getPropertyValue('--gel-line-height')).toBe(lineHeight);
       expect(style.getPropertyValue('--gel-font-family')).toBe(fontFamily);
       expect(style.getPropertyValue('--gel-font-weight')).toBe(fontWeight);
     },
@@ -103,14 +105,14 @@ describe('Text', () => {
     const { style } = screen.getByText('Hello World!');
 
     expect(style.textDecoration).toBe('underline');
-    expect(style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      'var(--font-size-pica-group-a, inherit)',
+    expect(style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-pica, inherit)',
     );
   });
 
   it('should let the style prop override the generated typography properties', () => {
     render(
-      <Text style={{ '--gel-font-size-group-a': '2rem' } as CSSProperties}>
+      <Text style={{ '--gel-font-size': '2rem' } as CSSProperties}>
         Hello World!
       </Text>,
     );
@@ -118,7 +120,7 @@ describe('Text', () => {
     expect(
       screen
         .getByText('Hello World!')
-        .style.getPropertyValue('--gel-font-size-group-a'),
+        .style.getPropertyValue('--gel-font-size'),
     ).toBe('2rem');
   });
 });

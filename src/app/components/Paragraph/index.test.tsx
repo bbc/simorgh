@@ -14,8 +14,8 @@ describe('Paragraph', () => {
     const paragraph = screen.getByText('Hello World!');
 
     expect(paragraph).toHaveStyle({ margin: 0 });
-    expect(paragraph.style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      'var(--font-size-body-copy-group-a, inherit)',
+    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-body-copy, inherit)',
     );
   });
 
@@ -28,8 +28,8 @@ describe('Paragraph', () => {
 
     const paragraph = screen.getByText('Hello World!');
 
-    expect(paragraph.style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      'var(--font-size-brevier-group-a, inherit)',
+    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-brevier, inherit)',
     );
     expect(paragraph.style.getPropertyValue('--gel-font-weight')).toBe(
       'var(--gel-font-variant-sans-bold-font-weight, inherit)',

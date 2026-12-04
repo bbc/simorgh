@@ -20,8 +20,8 @@ describe('Heading', () => {
     const heading = screen.getByText('Hello World!');
 
     expect(heading).toHaveStyle({ margin: 0 });
-    expect(heading.style.getPropertyValue('--gel-font-size-group-a')).toBe(
-      'var(--font-size-canon-group-a, inherit)',
+    expect(heading.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-canon, inherit)',
     );
     expect(heading.style.getPropertyValue('--gel-font-weight')).toBe(
       'var(--gel-font-variant-sans-bold-font-weight, inherit)',
@@ -38,7 +38,7 @@ describe('Heading', () => {
     expect(
       screen
         .getByText('Hello World!')
-        .style.getPropertyValue('--gel-font-size-group-a'),
-    ).toBe('var(--font-size-double-pica-group-a, inherit)');
+        .style.getPropertyValue('--gel-font-size'),
+    ).toBe('var(--font-size-double-pica, inherit)');
   });
 });
