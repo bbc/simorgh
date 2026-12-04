@@ -3,6 +3,7 @@ import { use, useRef, useState } from 'react';
 import AccountHeader from '#app/components/Account/AccountHeader';
 import ScriptLink from '#app/components/Header/ScriptLink';
 import LiteSiteSummary from '#app/components/LiteSiteSummary';
+import LiteSwitch from '#app/components/LiteSwitch';
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import {
   ARTICLE_PAGE,
@@ -22,7 +23,14 @@ import ConsentBanner from '../ConsentBanner';
 import styles from './index.styles';
 import NewLogoBanner, { isGlobalLanguageHomepage } from './NewLogoBanner';
 
-const Header = ({ brandRef, skipLink, scriptLink, linkId, className }) => {
+const Header = ({
+  brandRef,
+  skipLink,
+  scriptLink,
+  linkId,
+  children,
+  className,
+}) => {
   const [showConsentBanner, setShowConsentBanner] = useState(true);
 
   const handleBannerBlur = event => {
@@ -50,7 +58,9 @@ const Header = ({ brandRef, skipLink, scriptLink, linkId, className }) => {
         brandRef={brandRef}
         linkId={linkId || 'topPage'}
         className={className}
-      />
+      >
+        {children}
+      </BrandContainer>
     </div>
   );
 };
@@ -115,6 +125,11 @@ const HeaderContainer = ({
     <AccountHeader />
   );
 
+  const liteSiteSwitchAllowList = ['afrique', 'urdu'];
+  const liteSiteSwitchHeader = liteSiteSwitchAllowList.includes(service) ? (
+    <LiteSwitch />
+  ) : null;
+
   const headerbrandIdentifier = isAmp ? { linkId: 'brandLink' } : { brandRef };
 
   return (
@@ -123,10 +138,13 @@ const HeaderContainer = ({
       <Header
         {...headerbrandIdentifier}
         skipLink={skipLink}
-        scriptLink={shouldRenderScriptSwitch && <ScriptLink />}
         css={headerBrandCss}
       >
-        {brandBarAccountHeader}
+        <div css={styles.switchContainer}>
+          {liteSiteSwitchHeader}
+          {brandBarAccountHeader}
+          {shouldRenderScriptSwitch && <ScriptLink />}
+        </div>
       </Header>
       {isLite && <LiteSiteSummary />}
       <NavigationComponent
