@@ -46,14 +46,13 @@ const CurationPromo = ({
   const videoTranslation = path(['media', 'video'], translations);
   const photoGalleryTranslation = path(['media', 'photogallery'], translations);
   const durationTranslation = path(['media', 'duration'], translations);
-  const duration = moment.duration(mediaDuration, 'seconds');
-
-  const separator = ',';
-
-  const formattedDuration = formatDuration({ duration, separator });
-  const durationString = `, ${durationTranslation} ${formattedDuration}`;
-
   const showDuration = mediaDuration && ['video', 'audio'].includes(type);
+  const durationString = showDuration
+    ? `, ${durationTranslation} ${formatDuration({
+        duration: moment.duration(mediaDuration, 'seconds'),
+        separator: ',',
+      })}`
+    : '';
   const isMedia = isMediaType(type);
   const typeTranslated =
     (type === 'audio' && `${audioTranslation}, `) ||
