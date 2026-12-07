@@ -71,7 +71,7 @@ const RelatedContentSection = ({ content, experimentProps }: Props) => {
     (items?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text ?? []);
 
   const title =
-    customTitle || translations?.relatedContent || 'Related Content';
+    customTitle || (translations?.relatedContent ?? 'Related Content');
 
   if (customTitle) tail(items);
 
