@@ -820,6 +820,59 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
       });
 
+      describe('when the bar finishes sliding away', () => {
+        const renderBarSlidingAway = () => {
+          enableMotion();
+          const { container } = render(articleNavigation, stickyOptions);
+          const stickyNav = container.querySelector(
+            '[data-e2e="sticky-nav"]',
+          ) as HTMLElement;
+          scrollTo(500);
+          scrollTo(450);
+          const firstParagraph = screen.getByText(
+            'First line of article body text',
+          );
+          jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+            ...firstParagraph.getBoundingClientRect(),
+            top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+          });
+          fireEvent.wheel(window, { deltaY: -100 });
+          scrollTo(400);
+          expect(stickyNav).toHaveStyle({ position: 'fixed' });
+          return stickyNav;
+        };
+
+        // Testing Library's `transitionEnd` helper doesn't set `propertyName`.
+        const endTransition = (element: Element, propertyName: string) =>
+          fireEvent(
+            element,
+            Object.assign(new Event('transitionend', { bubbles: true }), {
+              propertyName,
+            }),
+          );
+
+        it('returns to the normal page layout as soon as its slide ends, without waiting for the fallback timeout', () => {
+          const stickyNav = renderBarSlidingAway();
+
+          endTransition(stickyNav, 'transform');
+
+          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
+          expect(stickyNav.parentElement).not.toHaveStyle({ height: '88px' });
+        });
+
+        it('ignores transitions of other properties and of elements inside the bar', () => {
+          const stickyNav = renderBarSlidingAway();
+
+          endTransition(stickyNav, 'opacity');
+          endTransition(
+            screen.getByRole('button', { name: 'menu', hidden: true }),
+            'transform',
+          );
+
+          expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        });
+      });
+
       it('does not flicker the navigation bar out of sight when it is about to reappear a second time', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
@@ -1240,6 +1293,59 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
         expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      // The scroll handler can unpin the bar just before the browser reports
+      // focus arriving on one of its controls. Sliding away would make the
+      // bar inert and drop that focus, so it must stay in place, and the next
+      // focus-driven check must be able to pin it again.
+      it('keeps a bar in place, then pins it again, when focus arrives just after it is told to unpin', () => {
+        const { container } = render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+        const stickyNav = container.querySelector(
+          '[data-e2e="sticky-nav"]',
+        ) as HTMLElement;
+        const menuButton = screen.getByRole('button', { name: 'menu' });
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
+        // A deliberate scroll means the unpin is applied straight away
+        // instead of being deferred to wait for focus.
+        fireEvent.wheel(window, { deltaY: -100 });
+
+        // Focus lands before React has committed the unpin.
+        act(() => {
+          Object.defineProperty(window, 'scrollY', {
+            configurable: true,
+            value: 0,
+          });
+          fireEvent.scroll(window);
+          jest.advanceTimersByTime(20);
+          menuButton.focus();
+        });
+
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).not.toHaveAttribute('inert');
+        expect(stickyNav).not.toHaveAttribute('aria-hidden');
+        expect(menuButton).toHaveFocus();
+
+        act(() => {
+          jest.advanceTimersByTime(20);
+        });
+        act(() => {
+          jest.advanceTimersByTime(3000);
+        });
+
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).not.toHaveAttribute('inert');
+        expect(stickyNav).not.toHaveAttribute('aria-hidden');
+        expect(menuButton).toHaveFocus();
       });
 
       describe('interacting with focused navigation at the page top', () => {
@@ -1797,7 +1903,7 @@ describe('Navigation - Canonical', () => {
           container.querySelectorAll(`[data-testid="${dropdownTestId}"] a`);
 
         it.each(['closed', 'open'])(
-          'keeps pinned navigation links and the menu button out of the tab order while the dropdown is %s',
+          'keeps the menu button and navigation links out of the Tab order while the dropdown is %s',
           dropdownState => {
             render(
               <>
@@ -1901,15 +2007,14 @@ describe('Navigation - Canonical', () => {
           expect(document.activeElement).toBe(menuButton);
         });
 
-        it('only makes dropdown links reachable with the Tab key once the pinned menu is opened', () => {
+        it('makes the dropdown menu links the only part of the bar reachable with the Tab key once the menu is opened', () => {
           render(articleNavigation, stickyOptions);
           scrollTo(500);
           scrollTo(450);
           fireEvent.click(screen.getByRole('button', { name: 'menu' }));
 
-          // Set outright rather than left absent, so the items are tab stops
-          // even where links are not tabbable by default (macOS keyboard
-          // navigation). See useStickyNavigation.
+          // Explicit tabindex="0" ensures dropdown links remain tabbable
+          // regardless of Safari's keyboard navigation settings.
           expect(screen.getByRole('link', { name: 'Item 1' })).toHaveAttribute(
             'tabindex',
             '0',
@@ -2015,6 +2120,73 @@ describe('Navigation - Canonical', () => {
         fireEvent.focusIn(screen.getByRole('button', { name: 'menu' }));
 
         expect(scrollBy).not.toHaveBeenCalled();
+      });
+
+      it('does not scroll the page when a newly focused item is already clear of the sticky navigation bar', () => {
+        const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation();
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+
+        const headline = screen.getByText('Article headline');
+        jest.spyOn(headline, 'getBoundingClientRect').mockReturnValue({
+          ...headline.getBoundingClientRect(),
+          top: 120,
+        });
+        fireEvent.focusIn(headline);
+
+        expect(scrollBy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('keeping up with the height of the sticky navigation bar', () => {
+      const setBarHeight = (height: number) => {
+        jest
+          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+          .mockReturnValue({
+            x: 0,
+            y: -288,
+            top: -288,
+            bottom: -200,
+            left: 0,
+            right: 320,
+            width: 320,
+            height,
+            toJSON: () => ({}),
+          });
+      };
+
+      it('re-measures the bar once the window has stopped resizing', () => {
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
+
+        setBarHeight(120);
+        fireEvent.resize(window);
+        act(() => {
+          jest.advanceTimersByTime(149);
+        });
+        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
+
+        act(() => {
+          jest.advanceTimersByTime(21);
+        });
+        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
+      });
+
+      it('re-measures the bar straight away when its own size changes', () => {
+        render(articleNavigation, stickyOptions);
+        scrollTo(500);
+        scrollTo(450);
+
+        setBarHeight(120);
+        act(() => {
+          document.dispatchEvent(new Event('triggerMockResizeObserver'));
+          jest.advanceTimersByTime(20);
+        });
+
+        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
       });
     });
 
