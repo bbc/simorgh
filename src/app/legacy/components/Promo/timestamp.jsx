@@ -22,7 +22,7 @@ const PromoTimestamp = ({
       dateTimeFormat="YYYY-MM-DD"
       format="LL"
       monthDayFormat={datetimeMonthDayFormat}
-      omitCurrentYear
+      omitCurrentYear={!altCalendar}
       padding={false}
       timezone={timezone}
       isRelative={isRelative}

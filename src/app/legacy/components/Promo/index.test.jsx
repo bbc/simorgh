@@ -300,17 +300,14 @@ describe('Promo component - Timestamp', () => {
       expect(screen.getByText('2025년 11월 3일')).toBeInTheDocument();
     });
 
-    // Persian/Pashto also render an alternative Jalaali calendar date
-    // alongside the Gregorian one. The year should be omitted from both
-    // calendars together for same-year dates, so they stay consistent.
-    it('renders the Persian date format for dates published this year', () => {
+    it('retains both years for Persian promos with an alternative calendar', () => {
       const { container } = render(
         <Fixture timestamp="2026-11-03T05:17:09.393Z" />,
         { service: 'persian' },
       );
 
       expect(container.querySelector('time')).toHaveTextContent(
-        /^۱۲ آبان - ۳ نوامبر$/,
+        /^۱۲ آبان ۱۴۰۵ - ۳ نوامبر ۲۰۲۶$/,
       );
     });
 
@@ -331,7 +328,7 @@ describe('Promo component - Timestamp', () => {
       );
 
       expect(container.querySelector('time')).toHaveTextContent(
-        /^۱۲ لړم - ۳ نومبر$/,
+        /^۱۲ لړم ۱۴۰۵ - ۳ نومبر ۲۰۲۶$/,
       );
     });
 
@@ -344,6 +341,18 @@ describe('Promo component - Timestamp', () => {
         screen.getByText('۱۲ لړم ۱۴۰۴ - ۳ نومبر ۲۰۲۵'),
       ).toBeInTheDocument();
     });
+
+    it.each([
+      ['persian', '۲۱ بهمن ۱۴۰۴ - ۱۰ فوریه ۲۰۲۶'],
+      ['pashto', '۲۱ سلواغه ۱۴۰۴ - ۱۰ فبروري ۲۰۲۶'],
+    ])(
+      'retains both publication years for %s service with an alternative calendar',
+      (service, expected) => {
+        render(<Fixture timestamp="2026-02-10T12:00:00Z" />, { service });
+
+        expect(screen.getByRole('time')).toHaveTextContent(expected);
+      },
+    );
 
     it('renders the native Hungarian date format for dates published this year', () => {
       const { container } = render(
