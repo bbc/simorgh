@@ -7,12 +7,22 @@ import runTestsForPage, {
 import e2eTests from './tests';
 import testsForAllPages from '../../testsForAllPages';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllAMPPages from '../../testsForAllAMPPages';
+import ampArticleTests from './testsForAMPOnly';
+import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 
+const ampTests = [
+  e2eTests,
+  testsForAllPages,
+  testsForAllAMPPages,
+  ampArticleTests,
+];
+
 const testSuites = [
   {
-    path: '/portuguese/listen/cqx36ey0kld4o.app',
+    path: '/portuguese/listen/cqx36ey0kld4o',
     runforEnv: ['local'],
     service: 'portuguese',
     tests: [...canonicalTests],
@@ -36,7 +46,7 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/portuguese/listen/cj62yn475xrwo.app',
+    path: '/portuguese/listen/cj62yn475xrwo',
     // Re-enable on live once this .app route is available in Belfrage.
     runforEnv: [],
     service: 'portuguese',
@@ -58,12 +68,12 @@ const testSuites = [
 
 const atiAnalyticsTestSuites = [
   {
-    path: '/portuguese/listen/cqx36ey0kld4o.app',
+    path: '/portuguese/listen/cqx36ey0kld4o',
     runforEnv: ['local'],
     service: 'portuguese',
     pageIdentifier: 'portuguese.listen.cqx36ey0kld4o.page',
     siteId: 33,
-    applicationType: 'mobile-app',
+    applicationType: 'responsive',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -99,13 +109,13 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/portuguese/listen/cj62yn475xrwo.app',
+    path: '/portuguese/listen/cj62yn475xrwo',
     // Re-enable on live once this .app route is available in Belfrage
     runforEnv: [],
     service: 'portuguese',
     pageIdentifier: 'portuguese.articles.cj62yn475xrwo.page',
     siteId: 33,
-    applicationType: 'mobile-app',
+    applicationType: 'responsive',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -133,15 +143,55 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-runTestsForPage({
-  pageType: ARTICLE_PAGE,
-  beforeEachFns: [],
-  testSuites: [...atiAnalyticsTestSuites] as unknown as TestDataType[],
+const ampTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.amp`,
+    tests: [...ampTests],
+  };
+});
+
+const appTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.app`,
+    tests: [...canonicalTests],
+  };
+});
+
+const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
+    applicationType: 'amp',
+  };
+});
+
+const atiAppTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.app' }),
+    applicationType: 'mobile-app',
+  };
 });
 
 runTestsForPage({
   pageType: ARTICLE_PAGE,
   beforeEachFns: [],
-  testSuites: [...canonicalTestSuites],
+  testSuites: [
+    ...atiAnalyticsTestSuites,
+    ...atiAmpTestSuites,
+    ...atiAppTestSuites,
+  ] as unknown as TestDataType[],
+});
+
+runTestsForPage({
+  pageType: ARTICLE_PAGE,
+  beforeEachFns: [],
+  testSuites: [
+    ...canonicalTestSuites,
+    ...ampTestSuites,
+    ...appTestSuites,
+  ] as unknown as TestDataType[],
   deleteServiceWorker: true,
 });
