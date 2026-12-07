@@ -127,7 +127,7 @@ const HeaderContainer = ({
   const liteSiteSwitchHeader = liteSiteSwitchAllowList.includes(service) ? (
     <LiteSwitch />
   ) : null;
-  const shouldShowLiteSiteBanner =
+  const shouldRenderLiteSiteBanner =
     isLite && !liteSiteSwitchAllowList.includes(service);
 
   const headerbrandIdentifier = isAmp ? { linkId: 'brandLink' } : { brandRef };
@@ -146,7 +146,7 @@ const HeaderContainer = ({
           {shouldRenderScriptSwitch && <ScriptLink />}
         </div>
       </Header>
-      {shouldShowLiteSiteBanner && <LiteSiteSummary />}
+      {shouldRenderLiteSiteBanner && <LiteSiteSummary />}
       <NavigationComponent
         navItems={navItems}
         propsForTopBarOJComponent={propsForTopBarOJComponent}
