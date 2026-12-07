@@ -5,7 +5,12 @@ import {
   screen,
 } from '../../components/react-testing-library-with-providers';
 
-import { STORY_PAGE, HOME_PAGE, LIVE_PAGE } from '../../routes/utils/pageTypes';
+import {
+  STORY_PAGE,
+  HOME_PAGE,
+  LIVE_PAGE,
+  UGC_PAGE,
+} from '../../routes/utils/pageTypes';
 import { EventTrackingContext } from '.';
 import fixtureData from './fixtureData.json';
 
@@ -91,6 +96,22 @@ describe('Expected use', () => {
       producerName: 'KYRGYZ',
       statsDestination: 'WS_NEWS_LANGUAGES_TEST',
     });
+  });
+
+  it('should provide the UGC campaign ID for component tracking', () => {
+    render(<TestComponent />, {
+      pageMetadata: { atiAnalytics: defaultATIData, type: UGC_PAGE },
+      pageType: UGC_PAGE,
+      pathname: '/hindi/send/u50853345',
+      service: 'hindi',
+      toggles: defaultToggles,
+    });
+
+    const trackingData = JSON.parse(
+      screen.getByTestId('test-component').textContent as string,
+    );
+
+    expect(trackingData.campaignID).toBe('ugc');
   });
 
   it('should provide an empty object if the eventTracking toggle is disabled', () => {

@@ -1,5 +1,7 @@
-import { useEffect, use, useRef } from 'react';
+import { useEffect, use, useMemo, useRef } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import { UGC_ERROR_TRACKING } from '../analytics.const';
 import GenericMessage from '../GenericMessage';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -16,6 +18,16 @@ export default function ErrorScreen({ title }: Props) {
       } = {},
     },
   } = use(ServiceContext);
+
+  const error = useMemo(
+    () => Object.assign(new Error(), { code: UGC_ERROR_TRACKING.CODE }),
+    [],
+  );
+  useTrackErrorEffect({
+    error,
+    feature: UGC_ERROR_TRACKING.FEATURE,
+    action: UGC_ERROR_TRACKING.ACTION,
+  });
 
   const ref = useRef<HTMLHeadingElement>(null);
 
