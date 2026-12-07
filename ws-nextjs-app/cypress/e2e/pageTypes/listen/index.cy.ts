@@ -20,6 +20,10 @@ const ampTests = [
   ampArticleTests,
 ];
 
+if (Cypress.env('APP_ENV') === 'local') {
+  Cypress.config('baseUrl', 'http://localhost.bbc.com:7081');
+}
+
 const testSuites = [
   {
     path: '/portuguese/listen/cqx36ey0kld4o',
