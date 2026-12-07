@@ -541,9 +541,9 @@ export const service: UzbekConfig = {
       seeAll: 'Hammasini köring',
       home: 'Boş sahifa',
       topicDiscovery: {
-        heading: "Köproq kaşf qiling",
-        moreAboutTopic: "{topic} haqida köproq",
-        fetchErrorMessage: "Yuklab bölmadi. Iltimos, yana urinib köring",
+        heading: 'Köproq kaşf qiling',
+        moreAboutTopic: '{topic} haqida köproq',
+        fetchErrorMessage: 'Yuklab bölmadi. Iltimos, yana urinib köring',
       },
       googlePreferredSource: {
         linkText: 'Google’da afzal manba sifatida qöşiş',
