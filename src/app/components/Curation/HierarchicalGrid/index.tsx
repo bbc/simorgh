@@ -86,10 +86,6 @@ const HiearchicalGrid = ({
         data-testid="topic-promos"
       >
         {promoItems.map((promo, i) => {
-          const duration = moment.duration(promo.duration, 'seconds');
-          const separator = ',';
-          const formattedDuration = formatDuration({ duration, separator });
-          const durationString = `, ${durationTranslation} ${formattedDuration}`;
           const useLargeImages = i === 0 && promoItems.length >= 3;
           const isFirstPromo = i === 0;
           const lazyLoadImages = !(isFirstPromo && isFirstCuration);
@@ -137,6 +133,12 @@ const HiearchicalGrid = ({
             !showLiveLabel &&
             promo.duration &&
             ['video', 'audio'].includes(promo.type);
+          const durationString = showDuration
+            ? `, ${durationTranslation} ${formatDuration({
+                duration: moment.duration(promo.duration, 'seconds'),
+                separator: ',',
+              })}`
+            : '';
           const linkCss = inSituMediaBlocks ? styles.headlineLink : undefined;
           const mediaHeadline = (
             <>

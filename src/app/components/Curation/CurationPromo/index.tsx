@@ -45,14 +45,13 @@ const CurationPromo = ({
   const videoTranslation = translations?.media?.video;
   const photoGalleryTranslation = translations?.media?.photogallery;
   const durationTranslation = translations?.media?.duration;
-  const duration = moment.duration(mediaDuration, 'seconds');
-
-  const separator = ',';
-
-  const formattedDuration = formatDuration({ duration, separator });
-  const durationString = `, ${durationTranslation} ${formattedDuration}`;
-
   const showDuration = mediaDuration && ['video', 'audio'].includes(type);
+  const durationString = showDuration
+    ? `, ${durationTranslation} ${formatDuration({
+        duration: moment.duration(mediaDuration, 'seconds'),
+        separator: ',',
+      })}`
+    : '';
   const isMedia = isMediaType(type);
   const typeTranslated =
     (type === 'audio' && `${audioTranslation}, `) ||
