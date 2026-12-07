@@ -1,4 +1,5 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
@@ -50,7 +51,7 @@ export default ({
       />
       {hasWordLimit && (
         <Paragraph
-          className={useErrorTheme ? textStyles.erroredMaxWordLabel : undefined}
+          className={clsx(useErrorTheme && textStyles.erroredMaxWordLabel)}
           css={styles.maxWordLabel}
           fontVariant="sansRegular"
           size="brevier"
