@@ -13,6 +13,7 @@ import Text from '../Text';
 import LivePulse from '../LivePulse';
 import LiveText from '../LiveText';
 import { ServiceContext } from '../../contexts/ServiceContext';
+import { RequestContext } from '../../contexts/RequestContext';
 import BillboardCurationGrid from './BillboardCurationGrid';
 
 type BillboardProminence =
@@ -49,6 +50,7 @@ export default ({
   summaries = [],
 }: BillboardProps) => {
   const { translations } = use(ServiceContext);
+  const { isLite } = use(RequestContext);
   const showMoreOnThisTitle = translations.moreOnThis;
   const hasPromoItems = summaries.length > 1;
   const isSingleImageLayout = !hasPromoItems;
@@ -128,10 +130,13 @@ export default ({
           ]}
         >
           <div css={[isHighProminence && styles.highProminenceRow]}>
-            {renderImage()}
+            {(!isLite || isHighProminence) && renderImage()}
             <div
               css={[
                 styles.textContainer,
+                isLite && !isHighProminence
+                  ? styles.textContainerLite
+                  : styles.textContainerWithImage,
                 isHighProminence && styles.textContainerHighProminence,
               ]}
             >

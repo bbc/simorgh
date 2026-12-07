@@ -73,8 +73,9 @@ const Header = ({
     }) &&
     !hasLiveMediaStream;
 
-  const isHeaderImage = hasHeaderImage && !shouldShowElectionBanner;
-  const isWithImageLayout = isHeaderImage || hasLiveMediaStream;
+  const isHeaderImage = !isLite && hasHeaderImage && !shouldShowElectionBanner;
+  const shouldShowLiveMedia = !isLite && hasLiveMediaStream;
+  const isWithImageLayout = isHeaderImage || shouldShowLiveMedia;
 
   const {
     src: srcWebp,
@@ -186,7 +187,7 @@ const Header = ({
 
         <div
           css={[
-            hasLiveMediaStream && styles.liveMediaAndTextContainer,
+            shouldShowLiveMedia && styles.liveMediaAndTextContainer,
             isWithImageLayout && !isMediaOpen && styles.textWrapper,
           ]}
         >
@@ -195,7 +196,7 @@ const Header = ({
               isWithImageLayout
                 ? styles.textContainerWithImage
                 : styles.textContainerWithoutImage,
-              hasLiveMediaStream && [styles.fixedHeight, { width: '100%' }],
+              shouldShowLiveMedia && [styles.fixedHeight, { width: '100%' }],
             ]}
           >
             <Heading
@@ -231,7 +232,7 @@ const Header = ({
               </Text>
             )}
           </div>
-          {hasLiveMediaStream && (
+          {shouldShowLiveMedia && (
             <div css={[styles.liveMedia, isMediaOpen && styles.liveMediaOpen]}>
               <LiveHeaderMedia
                 mediaCollection={mediaCollections ?? null}

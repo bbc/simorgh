@@ -1,10 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import type * as axeCore from 'axe-core';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
 import type { Services } from '#app/models/types/global';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import {
   appEnvFromProcess,
@@ -302,9 +302,7 @@ const shouldTestTwoTierNav = (service: string) => {
   if (appEnvFromProcess === 'local') return false;
   if (appEnvFromProcess === 'test')
     return ['arabic', 'tamil'].includes(service);
-  return SERVICES_WITH_NEW_NAV.filter(
-    serviceName => !['magyarul', 'romania'].includes(serviceName),
-  ).includes(service as Services);
+  return SERVICES_WITH_NEW_NAV.includes(service as Services);
 };
 
 const gotoStoryPage = async (page: Page, path: string) => {
