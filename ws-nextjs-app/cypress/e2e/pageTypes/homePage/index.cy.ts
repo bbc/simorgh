@@ -13,7 +13,7 @@ import {
   assertBillboardComponentView,
   assertBillboardComponentClick,
 } from '../../specialFeatures/atiAnalytics/assertions/billboard';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import { assertLiteSiteToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
@@ -280,7 +280,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+  liteSiteTests.push(assertLiteSiteToMainSiteClick);
 
   return {
     ...testSuite,

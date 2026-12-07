@@ -44,7 +44,7 @@ import {
   assertFeaturesAnalysisComponentView,
   assertLatestMediaComponentClick,
   assertLatestMediaComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMostReadComponentClick,
   assertMostReadComponentView,
   assertPageView,
@@ -402,7 +402,7 @@ const atiAssertionByName = {
   assertSocialEmbedComponentView,
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteSummaryComponentToMainSiteClick: assertLiteSiteToMainSiteClick,
 } satisfies Record<
   ArticlePageAtiTestSuite['tests'][number],
   (_props: AtiAssertionFnProps) => Promise<void>
@@ -733,7 +733,7 @@ const addPageTests = (
             .first();
           const playButton = player.locator('button');
           await expect(playButton).toBeVisible();
-          await expect(playButton).toHaveAccessibleName(/\S/);  
+          await expect(playButton).toHaveAccessibleName(/\S/);
           await expect(player.locator('button time')).toHaveAttribute(
             'datetime',
             /\S/,

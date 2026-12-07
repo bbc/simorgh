@@ -13,7 +13,7 @@ import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
@@ -562,7 +562,7 @@ test.describe('onDemandTV ATI Analytics Lite', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
-            await assertLiteSiteSummaryComponentToMainSiteClick({
+            await assertLiteSiteToMainSiteClick({
               page,
               ...atiProps,
             });

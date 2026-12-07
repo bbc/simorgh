@@ -15,7 +15,7 @@ import {
   assertBillboardComponentView,
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertMostReadComponentClick,
@@ -442,7 +442,7 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });
@@ -748,16 +748,24 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
             await expect(
               dialog.locator('[data-e2e="media-loader__container"]'),
             ).toBeVisible();
-            await expect(dialog.locator('[data-e2e="media-player"]')).toBeVisible();
+            await expect(
+              dialog.locator('[data-e2e="media-player"]'),
+            ).toBeVisible();
 
-            await dialog.locator('button[data-testid="close-modal-button"]').click();
+            await dialog
+              .locator('button[data-testid="close-modal-button"]')
+              .click();
             await expect(dialog).toHaveCount(0);
           });
 
@@ -772,7 +780,11 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
@@ -791,7 +803,11 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
@@ -840,7 +856,6 @@ test.describe('homePage', () => {
                     expectedNumberOfAdditionalItems,
                   );
                 } else {
- 
                   await expect(grid.locator('div.promo-image')).toHaveCount(1);
                   await expect(grid.locator('div.promo-image')).toBeVisible();
 

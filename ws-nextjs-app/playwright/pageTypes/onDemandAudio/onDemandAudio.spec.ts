@@ -11,7 +11,7 @@ import {
 } from '../../utilities/env';
 import assert200HtmlResponse from '../../utilities/response';
 import {
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertPageView,
   assertPodcastLinksComponentClick,
   assertPodcastLinksComponentView,
@@ -757,7 +757,7 @@ test.describe('onDemandAudio ATI Analytics Lite', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
-            await assertLiteSiteSummaryComponentToMainSiteClick({
+            await assertLiteSiteToMainSiteClick({
               page,
               ...atiProps,
             });

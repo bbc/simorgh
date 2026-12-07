@@ -65,6 +65,7 @@ export default () => {
       href={isLite ? canonicalLink : liteLink}
       {...(isLite && { 'data-ignore-lite': true })}
       {...(isLite && { 'data-opt-out-lite': true })}
+      {...(isLite && { 'data-e2e': 'to-main-site' })}
       {...clickTrackerHandler}
     >
       <span className={styles.navContainer}>{text}</span>

@@ -13,7 +13,7 @@ import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
 } from './assertions/navigation';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from './assertions/liteSiteSummary';
+import { assertLiteSiteToMainSiteClick } from './assertions/liteSiteSummary';
 import {
   assertArticleLiteSiteLinkComponentClick,
   assertArticleLiteSiteLinkComponentView,
@@ -133,7 +133,7 @@ const liteTestSuites = canonicalTestSuites
       );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+    liteSiteTests.push(assertLiteSiteToMainSiteClick);
 
     return {
       ...testSuite,
