@@ -57,9 +57,7 @@ type DocProps = {
 };
 
 const optimiseInlineCss = (css: string, renderedHtml: string): string =>
-  optimiseCssPrefixes(
-    trimFontFaceSourcesToWoff2(treeshakeCssCustomProperties(css, renderedHtml)),
-  );
+  trimFontFaceSourcesToWoff2(treeshakeCssCustomProperties(css, renderedHtml));
 
 export default class AppDocument extends Document<DocProps> {
   static async getInitialProps(ctx: DocumentContext) {
@@ -94,7 +92,17 @@ export default class AppDocument extends Document<DocProps> {
       initialProps.html = appPageTransforms(initialProps.html);
     }
 
-    const { css, ids } = extractCritical(initialProps.html);
+    const { css: criticalCss, ids } = extractCritical(initialProps.html);
+
+    // CSS Modules are already prefixed by the Next.js build, so only Emotion CSS
+    // needs Autoprefixer. Prefixing each Emotion rule separately lets
+    // optimiseCssPrefixes reuse its cached results across requests.
+    const css =
+      isAmp || isLite
+        ? ids
+            .map(id => optimiseCssPrefixes(cache.inserted[id] as string))
+            .join('')
+        : criticalCss;
 
     // Read env variables from the server and expose them to the client
     const clientSideEnvVariables = getProcessEnvAppVariables();
