@@ -53,7 +53,7 @@ const getCampaignID = (pageType: CampaignPageTypes) => {
     [HOME_PAGE]: 'index-home',
     [CPS_ASSET]: '',
     [STATIC_PAGE]: 'static-page',
-    [UGC_PAGE]: 'ugc',
+    [UGC_PAGE]: 'ugc-page',
     [AV_EMBEDS]: 'av-embeds',
     [DOWNLOADS_PAGE]: 'downloads',
     [LIVE_RADIO_PAGE]: 'player-live',

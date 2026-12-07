@@ -288,7 +288,7 @@ describe('UGC Page Layout', () => {
       await waitFor(() =>
         expect(sendEventBeacon).toHaveBeenCalledWith(
           expect.objectContaining({
-            campaignID: 'ugc',
+            campaignID: 'ugc-page',
             componentName: name,
           }),
         ),
