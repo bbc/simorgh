@@ -560,12 +560,10 @@ describe('UGC Page Layout', () => {
       );
       expect(sendEventBeacon).toHaveBeenCalledTimes(1);
       expect(handleSubmit).toHaveBeenCalledTimes(1);
-      expect(sendEventBeacon.mock.calls[0][0]).not.toHaveProperty(
-        'itemTracker',
-      );
-      expect(sendEventBeacon.mock.calls[0][0]).not.toHaveProperty(
-        'groupTracker',
-      );
+
+      const trackingData = jest.mocked(sendEventBeacon).mock.calls[0][0];
+      expect(trackingData).not.toHaveProperty('itemTracker');
+      expect(trackingData).not.toHaveProperty('groupTracker');
     });
   });
 });
