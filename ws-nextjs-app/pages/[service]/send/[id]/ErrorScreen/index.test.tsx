@@ -21,10 +21,10 @@ jest.mock('#app/hooks/useOptimizelyVariation', () => ({
 }));
 
 const MOCK_TITLE = 'Submit your suggestions';
+const service = 'hindi';
 
 describe('ErrorScreen', () => {
   beforeEach(() => {
-    jest.restoreAllMocks();
     jest.clearAllMocks();
     mockMatchMedia();
   });
@@ -52,11 +52,11 @@ describe('ErrorScreen', () => {
   it('tracks the form error stage', async () => {
     await act(() =>
       render(<ErrorScreen title={MOCK_TITLE} />, {
-        service: 'hindi',
+        service,
         pageType: UGC_PAGE,
         pageMetadata: {
           type: UGC_PAGE,
-          atiAnalytics: { pageIdentifier: 'hindi.send.page' },
+          atiAnalytics: { pageIdentifier: `${service}.send.page` },
         },
         idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: true },
         toggles: { eventTracking: { enabled: true } },
@@ -81,11 +81,11 @@ describe('ErrorScreen', () => {
   it('does not send an error when event tracking is disabled', async () => {
     await act(() =>
       render(<ErrorScreen title={MOCK_TITLE} />, {
-        service: 'hindi',
+        service,
         pageType: UGC_PAGE,
         pageMetadata: {
           type: UGC_PAGE,
-          atiAnalytics: { pageIdentifier: 'hindi.send.page' },
+          atiAnalytics: { pageIdentifier: `${service}.send.page` },
         },
         toggles: { eventTracking: { enabled: false } },
       }),

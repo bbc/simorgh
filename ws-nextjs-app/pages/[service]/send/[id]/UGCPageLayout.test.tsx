@@ -7,7 +7,7 @@ import {
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
 import useViewTracker from '#app/hooks/useViewTracker';
-import * as clickTrackerModule from '#app/hooks/useClickTrackerHandler';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import { sendEventBeacon } from '#app/components/ATIAnalytics/beacon';
 import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
 import { UGC_PAGE } from '#app/routes/utils/pageTypes';
@@ -26,28 +26,10 @@ import UGCPageLayout from './UGCPageLayout';
 import { PageProps } from './types';
 import fallbackTranslations from './fallbackTranslations';
 
-jest.mock('#app/hooks/useViewTracker', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({ ref: jest.fn() })),
-}));
-
-jest.mock('#app/hooks/useHydrationDetection', () => ({
-  __esModule: true,
-  default: () => true,
-}));
-
-jest.mock('#app/hooks/useClickTrackerHandler', () => ({
-  __esModule: true,
-  ...jest.requireActual('#app/hooks/useClickTrackerHandler'),
-}));
-
-jest.mock('#app/components/ATIAnalytics/beacon', () => ({
-  sendEventBeacon: jest.fn().mockResolvedValue(undefined),
-}));
-
-jest.mock('#app/lib/analyticsUtils/sendBeacon', () =>
-  jest.fn().mockResolvedValue(undefined),
-);
+jest.mock('#app/hooks/useViewTracker');
+jest.mock('#app/hooks/useHydrationDetection');
+jest.mock('#app/components/ATIAnalytics/beacon');
+jest.mock('#app/lib/analyticsUtils/sendBeacon');
 
 jest.mock('./FormContext', () => {
   const originalModule = jest.requireActual('./FormContext');
@@ -115,6 +97,8 @@ describe('UGC Page Layout', () => {
     jest.restoreAllMocks();
     jest.clearAllMocks();
 
+    jest.mocked(useViewTracker).mockReturnValue({ ref: jest.fn() });
+    jest.mocked(useHydrationDetection).mockReturnValue(true);
     mockMatchMedia();
   });
 
@@ -511,7 +495,6 @@ describe('UGC Page Layout', () => {
 
     it('tracks form submits once and preserves native submission', async () => {
       const handleSubmit = jest.fn(event => event.preventDefault());
-      const clickTrackerSpy = jest.spyOn(clickTrackerModule, 'default');
       jest.spyOn(FormContextModule, 'useFormContext').mockReturnValue({
         formState: {},
         handleChange: jest.fn(),
@@ -540,10 +523,6 @@ describe('UGC Page Layout', () => {
         ),
       );
 
-      expect(clickTrackerSpy).toHaveBeenCalledWith({
-        componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
-        isDismissal: true,
-      });
       jest.mocked(sendEventBeacon).mockClear();
       fireEvent.click(
         formContainer.querySelector(

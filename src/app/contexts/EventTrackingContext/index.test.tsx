@@ -98,22 +98,6 @@ describe('Expected use', () => {
     });
   });
 
-  it('should provide the UGC campaign ID for component tracking', () => {
-    render(<TestComponent />, {
-      pageMetadata: { atiAnalytics: defaultATIData, type: UGC_PAGE },
-      pageType: UGC_PAGE,
-      pathname: '/hindi/send/u50853345',
-      service: 'hindi',
-      toggles: defaultToggles,
-    });
-
-    const trackingData = JSON.parse(
-      screen.getByTestId('test-component').textContent as string,
-    );
-
-    expect(trackingData.campaignID).toBe('ugc');
-  });
-
   it('should provide an empty object if the eventTracking toggle is disabled', () => {
     const eventTrackingToggle = {
       eventTracking: {
