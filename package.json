@@ -57,10 +57,7 @@
   "resolutions": {
     "glob": "14.0.6",
     "@types/react": "19.3.0",
-    "js-yaml": "3.15.2",
-    "on-headers": "1.1.0",
     "react-is": "19",
-    "moment": "2.31.0",
     "webpack": "5.112.2",
     "tar": "8.0.2",
     "@storybook/builder-webpack5/webpack-dev-middleware": "7.4.6",
