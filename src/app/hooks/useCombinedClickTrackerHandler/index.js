@@ -1,6 +1,7 @@
 import path from 'ramda/src/path';
 
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
+import { isNotModifiedLeftClick } from '#hooks/useClickTrackerHandler/clickTypes';
 import { STATIC_ATI_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
 
 const useCombinedClickTrackerHandler = eventTrackingData => {
@@ -18,6 +19,7 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
   });
 
   const combinedClickTacker = async event => {
+    const shouldNavigate = isNotModifiedLeftClick(event);
     const nextPageUrl =
       path(['currentTarget', 'href'], event) ||
       path(['target', 'href'], event) ||
@@ -27,7 +29,7 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
     if (blockData && handleBlockLevelClick) {
       trackedOptimizely = await handleBlockLevelClick(event);
     }
-    if (nextPageUrl) {
+    if (nextPageUrl && shouldNavigate) {
       try {
         if (trackedOptimizely) await trackedOptimizely.close();
         else if (optimizely) optimizely.close();

@@ -21,6 +21,7 @@ import {
   render,
   renderHook,
   act,
+  createEvent,
   fireEvent,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
@@ -642,6 +643,51 @@ describe('useClickTrackerHandler', () => {
             expect.anything(),
             expect.anything(),
           );
+        },
+      );
+
+      it.each([false, true])(
+        'preserves native modified clicks while tracking the conversion (combined: %s)',
+        async combined => {
+          const { getByText } = renderArticleLink({ combined });
+          const target = getByText(combined ? 'Live link' : 'Link');
+          const clickEvent = createEvent.click(target, { shiftKey: true });
+
+          await act(async () => fireEvent(target, clickEvent));
+
+          expect(clickEvent.defaultPrevented).toBe(false);
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'live-link-click',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
+          expect(defaultOptimizely.close).not.toHaveBeenCalled();
+          expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each([
+        { ctrlKey: true },
+        { metaKey: true },
+        { shiftKey: true },
+        { altKey: true },
+        { button: 1 },
+      ])(
+        'preserves native nested promo clicks with tracking disabled: %j',
+        async clickOptions => {
+          const { getByText } = renderArticleLink({
+            combined: true,
+            toggles: { eventTracking: { enabled: false } },
+          });
+          const target = getByText('Live link');
+          const clickEvent = createEvent.click(target, clickOptions);
+
+          await act(async () => fireEvent(target, clickEvent));
+
+          expect(clickEvent.defaultPrevented).toBe(false);
+          expect(defaultOptimizely.track).not.toHaveBeenCalled();
+          expect(defaultOptimizely.close).not.toHaveBeenCalled();
+          expect(windowLocationAssignSpy).not.toHaveBeenCalled();
         },
       );
 
