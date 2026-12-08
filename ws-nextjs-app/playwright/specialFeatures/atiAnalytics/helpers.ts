@@ -171,6 +171,7 @@ export const COMPONENTS = {
   RECENT_AUDIO_EPISODES: 'episodes-audio',
   RADIO_SCHEDULE: 'radio-schedule',
   LITE_SITE_SUMMARY: 'lite-site-summary',
+  LITE_SITE_SWITCH_TO_CANONICAL: 'switch-to-canonical',
   MESSAGE_BANNER: 'message-banner',
   BILLBOARD: 'billboard',
   PORTRAIT_VIDEO_CAROUSEL: 'portrait-video-carousel',

@@ -959,7 +959,7 @@ export const assertLiteSiteSwitchClick = async ({
     waitForComponentClickRequest({
       page,
       appEnv,
-      component: COMPONENTS.LITE_SITE_SUMMARY,
+      component: COMPONENTS.LITE_SITE_SWITCH_TO_CANONICAL,
     }),
     page.locator('a[data-e2e="to-main-site"]').first().click(),
   ]);
