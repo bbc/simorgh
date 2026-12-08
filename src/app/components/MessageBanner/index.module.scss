@@ -36,9 +36,8 @@ a.callToActionLink {
 a.callToActionLinkDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     max-width: calc(
-      100% - #{theme.pixelsToRem-px-to-rem(
-          $image-reserved-width-group-4-min-width
-        )}
+      100% -
+        #{theme.pixelsToRem-px-to-rem($image-reserved-width-group-4-min-width)}
     );
   }
 }
@@ -56,9 +55,8 @@ a.callToActionLinkDesktop {
 div.textWrapDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     width: calc(
-      100% - #{theme.pixelsToRem-px-to-rem(
-          $image-reserved-width-group-4-min-width
-        )}
+      100% -
+        #{theme.pixelsToRem-px-to-rem($image-reserved-width-group-4-min-width)}
     );
   }
 }
@@ -68,18 +66,11 @@ div.textWrapDesktop {
 // `.cardDesktop`'s own (unchanged, text-driven) height
 div.imageDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
-    max-width: #{theme.pixelsToRem-px-to-rem(
-        $image-width-group-4-min-width
-      )};
+    max-width: #{theme.pixelsToRem-px-to-rem($image-width-group-4-min-width)};
     inset-block: 0;
 
-    > div {
-      height: 100% !important;
-      padding-bottom: 0 !important;
-    }
-
     img {
-      height: 100% !important;
+      height: 100%;
       object-fit: contain;
       object-position: bottom;
     }

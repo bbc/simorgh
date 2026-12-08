@@ -173,6 +173,7 @@ const MessageBanner = ({
               sizes={responsiveImage?.sizes}
               placeholder={false}
               aspectRatio={[16, 9]}
+              fillParentAtDesktop={hasDesktopImageLayout}
             />
           </div>
         )}

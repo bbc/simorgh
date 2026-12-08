@@ -268,6 +268,28 @@ describe('MessageBanner', () => {
       const [callToActionLink] = container.getElementsByTagName('a');
       expect(callToActionLink.className).toMatch(/callToActionLinkDesktop/);
     });
+
+    it('should keep the larger image layout AMP-safe', () => {
+      const { container } = render(
+        <MessageBanner
+          description={summary.description}
+          link={summary.link}
+          linkText={summary.title}
+          image={summary.imageUrl}
+        >
+          <Heading level={2} id="banner-heading">
+            {kyrgyzMessageBannerOnePromo.title}
+          </Heading>
+        </MessageBanner>,
+        { isAmp: true },
+      );
+
+      const ampImage = container.querySelector('amp-img');
+      expect(ampImage).toHaveAttribute('layout', 'fill');
+      expect(ampImage?.parentElement?.getAttribute('style')).not.toContain(
+        'padding-bottom',
+      );
+    });
   });
 
   describe('view tracking', () => {
