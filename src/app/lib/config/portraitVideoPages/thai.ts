@@ -1,5 +1,4 @@
-import scrapedPortraitVideos from './thai.json';
-import { PortraitVideoArticle, PortraitVideoPageData } from './types';
+import { PortraitVideoPageConfig } from './types';
 
 const topicTitles = {
   cjgn73g98rqt: 'ประเทศไทย',
@@ -8,24 +7,11 @@ const topicTitles = {
   cxnykv3y1y6t: 'ประเทศจีน',
 } as const;
 
-const topicIds = Object.keys(topicTitles) as (keyof typeof topicTitles)[];
-
-const toPortraitVideoArticle = (
-  article: PortraitVideoArticle,
-): PortraitVideoArticle => ({
-  ...article,
-  title: article.title
-    .replace(/^วิดีโอ,\s*/, '')
-    .replace(/,\s*ความยาว \d+,\d+$/, ''),
-});
-
-const thaiPortraitVideoPageData: PortraitVideoPageData = {
+const thaiPortraitVideoPageConfig: PortraitVideoPageConfig = {
   pageTitle: 'วิดีโอรูปแบบสั้น',
-  slices: topicIds.map(topicId => ({
-    topicId,
-    title: topicTitles[topicId],
-    articles: scrapedPortraitVideos[topicId].map(toPortraitVideoArticle),
-  })),
+  topicTitles,
+  formatTitle: title =>
+    title.replace(/^วิดีโอ,\s*/, '').replace(/,\s*ความยาว \d+,\d+$/, ''),
 };
 
-export default thaiPortraitVideoPageData;
+export default thaiPortraitVideoPageConfig;

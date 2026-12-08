@@ -7,7 +7,6 @@ import {
   PortraitVideoPageData,
   PortraitVideoArticle,
 } from '#app/lib/config/portraitVideoPages';
-import hausaPageData from '#app/lib/config/portraitVideoPages/hausa';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import PortraitVideosPage, {
   getUniqueArticles,
@@ -53,6 +52,32 @@ const playableArticle: PortraitVideoArticle = {
   versionId: 'p0654321',
 };
 
+const hausaPageData: PortraitVideoPageData = {
+  pageTitle: 'Bidiyoyin tsaye',
+  slices: [
+    {
+      topicId: 'cxnyk32yqn4t',
+      title: 'Siyasa',
+      articles: [playableArticle],
+    },
+    {
+      topicId: 'cqywjk67g1kt',
+      title: 'Siyasar Najeriya',
+      articles: [{ ...playableArticle, videoId: 'p0123457' }],
+    },
+    {
+      topicId: 'cnq68kdjkxdt',
+      title: 'Mata',
+      articles: [{ ...playableArticle, videoId: 'p0123458' }],
+    },
+    {
+      topicId: 'c2dwqj031y7t',
+      title: 'Kano',
+      articles: [{ ...playableArticle, videoId: 'p0123459' }],
+    },
+  ],
+};
+
 describe('getUniqueArticles', () => {
   it('removes repeated media from a slice while keeping its first article', () => {
     const duplicateArticle = {
@@ -90,30 +115,6 @@ describe('toCarouselBlock', () => {
         });
       },
     );
-  });
-});
-
-describe('Hausa portrait video data', () => {
-  it('provides complete playable data for every configured slice', () => {
-    expect(hausaPageData.slices.map(({ title }) => title)).toEqual([
-      'Siyasa',
-      'Siyasar Najeriya',
-      'Mata',
-      'Kano',
-    ]);
-
-    hausaPageData.slices.forEach(({ articles }) => {
-      articles.forEach(article => {
-        expect(article).toEqual(
-          expect.objectContaining({
-            videoId: expect.any(String),
-            versionId: expect.any(String),
-          }),
-        );
-        expect(article.title).not.toMatch(/^Bidiyo,/);
-        expect(article.title).not.toMatch(/,\s*Tsawon lokaci \d+,\d+$/);
-      });
-    });
   });
 });
 

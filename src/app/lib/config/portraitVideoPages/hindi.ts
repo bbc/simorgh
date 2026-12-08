@@ -1,5 +1,4 @@
-import scrapedPortraitVideos from './hindi.json';
-import { PortraitVideoArticle, PortraitVideoPageData } from './types';
+import { PortraitVideoPageConfig } from './types';
 
 const topicTitles = {
   cwr9j8g1kj9t: 'खेल',
@@ -7,24 +6,11 @@ const topicTitles = {
   c5qvpx55rykt: 'ऑस्ट्रेलिया',
 } as const;
 
-const topicIds = Object.keys(topicTitles) as (keyof typeof topicTitles)[];
-
-const toPortraitVideoArticle = (
-  article: PortraitVideoArticle,
-): PortraitVideoArticle => ({
-  ...article,
-  title: article.title
-    .replace(/^वीडियो,\s*/, '')
-    .replace(/,\s*अवधि \d+,\d+$/, ''),
-});
-
-const hindiPortraitVideoPageData: PortraitVideoPageData = {
+const hindiPortraitVideoPageConfig: PortraitVideoPageConfig = {
   pageTitle: 'शॉर्ट-फॉर्म वीडियो',
-  slices: topicIds.map(topicId => ({
-    topicId,
-    title: topicTitles[topicId],
-    articles: scrapedPortraitVideos[topicId].map(toPortraitVideoArticle),
-  })),
+  topicTitles,
+  formatTitle: title =>
+    title.replace(/^वीडियो,\s*/, '').replace(/,\s*अवधि \d+,\d+$/, ''),
 };
 
-export default hindiPortraitVideoPageData;
+export default hindiPortraitVideoPageConfig;

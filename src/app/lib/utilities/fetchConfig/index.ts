@@ -23,7 +23,7 @@ const cache = new LRUCache({
 type FetchConfigParams = {
   service: Services;
   pagePath: string;
-  configType: 'navigation';
+  configType: 'navigation' | 'portraitVideoTopics';
   variant?: Variants;
 };
 
@@ -41,13 +41,15 @@ const fetchConfig = async <T>({
     fetchUrl.searchParams.set('variant', variant);
   }
 
-  if (SERVICES_WITH_NEW_NAV.includes(service)) {
+  if (configType === 'navigation' && SERVICES_WITH_NEW_NAV.includes(service)) {
     fetchUrl.searchParams.set('useNewNav', 'true');
   }
 
   const bffReqPath = fetchUrl.toString();
+  const environment = getEnvironment(pagePath);
+  const cacheKey = `${environment ?? 'local'}:${bffReqPath}`;
 
-  const cachedResponse = cache.get(bffReqPath);
+  const cachedResponse = cache.get(cacheKey);
 
   logger.debug(CONFIG_REQUEST_RECEIVED, {
     service,
@@ -59,7 +61,6 @@ const fetchConfig = async <T>({
     return cachedResponse as T;
   }
 
-  const environment = getEnvironment(pagePath);
   const isLocal = !environment || environment === 'local';
 
   const agent = certsRequired(pagePath) ? await getAgent() : null;
@@ -75,7 +76,7 @@ const fetchConfig = async <T>({
 
     if (response.ok) {
       const res = await response.json();
-      cache.set(bffReqPath, res);
+      cache.set(cacheKey, res);
       return res as T;
     }
     const error = new Error() as FetchError;

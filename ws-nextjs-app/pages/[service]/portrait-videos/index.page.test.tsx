@@ -1,7 +1,14 @@
 import { GetServerSidePropsContext } from 'next';
-import { PortraitVideoPageData } from '#app/lib/config/portraitVideoPages';
+import {
+  MAX_ARTICLES_PER_SLICE,
+  PortraitVideoArticle,
+  PortraitVideoPageData,
+} from '#app/lib/config/portraitVideoPages';
+import fetchConfig from '#app/lib/utilities/fetchConfig';
 import { STATIC_PAGE } from '#app/routes/utils/pageTypes';
 import { getServerSideProps } from './index.page';
+
+jest.mock('#app/lib/utilities/fetchConfig');
 
 type MockContext = GetServerSidePropsContext & {
   res: { statusCode: number; setHeader: jest.Mock };
@@ -14,8 +21,39 @@ const createMockContext = (service: string): MockContext =>
     resolvedUrl: `/${service}/portrait-videos`,
   }) as unknown as MockContext;
 
+const createArticle = (
+  index: number,
+  published = `2026-01-${String(index + 1).padStart(2, '0')}`,
+): PortraitVideoArticle => ({
+  url: `https://www.bbc.com/hausa/articles/article-${index}`,
+  title: `Bidiyo, Article ${index}, Tsawon lokaci 1,00`,
+  duration: 'PT1M',
+  published,
+  imgSrc: `https://ichef.bbci.co.uk/ace/ws/240/image-${index}.jpg.webp`,
+  imgAlt: `Image ${index}`,
+  videoId: `p${String(index).padStart(7, '0')}`,
+  versionId: `p${String(index + 1).padStart(7, '0')}`,
+});
+
+const mockFetchConfig = fetchConfig as jest.MockedFunction<typeof fetchConfig>;
+
 describe('Portrait videos - getServerSideProps', () => {
-  it('returns the static Hausa dataset', async () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('returns the BFF-backed Hausa dataset newest first and capped', async () => {
+    const articles = Array.from(
+      { length: MAX_ARTICLES_PER_SLICE + 2 },
+      (_, index) => createArticle(index),
+    ).reverse();
+
+    mockFetchConfig.mockResolvedValue({
+      data: {
+        cxnyk32yqn4t: articles,
+      },
+    });
+
     const context = createMockContext('hausa');
     const result = await getServerSideProps(context);
     const props = (result as Record<string, unknown>).props as Record<
@@ -37,45 +75,25 @@ describe('Portrait videos - getServerSideProps', () => {
       'Cache-Control',
       expect.any(String),
     );
-  });
-
-  it('returns the static Hindi dataset by file convention', async () => {
-    const context = createMockContext('hindi');
-    const result = await getServerSideProps(context);
-    const props = (result as Record<string, unknown>).props as Record<
-      string,
-      unknown
-    >;
-
-    expect(props).toMatchObject({
-      service: 'hindi',
-      status: 200,
-      pageType: STATIC_PAGE,
-      pathname: '/hindi/portrait-videos',
-    });
-    expect(props.pageData).toMatchObject({
-      pageTitle: 'शॉर्ट-फॉर्म वीडियो',
-      metadata: { type: STATIC_PAGE },
-    });
 
     const pageData = props.pageData as PortraitVideoPageData;
+    const [slice] = pageData.slices;
 
-    expect(pageData.slices.map(({ title }) => title)).toEqual([
-      'खेल',
-      'क्रिकेट',
-      'ऑस्ट्रेलिया',
-    ]);
-    pageData.slices.forEach(({ articles }) => {
-      articles.forEach(article => {
-        expect(article.title).not.toMatch(/^वीडियो,/);
-        expect(article.title).not.toMatch(/,\s*अवधि \d+,\d+$/);
-        expect(article.videoId).toEqual(expect.any(String));
-        expect(article.versionId).toEqual(expect.any(String));
-      });
+    expect(slice.articles).toHaveLength(MAX_ARTICLES_PER_SLICE);
+    expect(slice.articles[0]).toMatchObject({
+      published: `2026-01-${MAX_ARTICLES_PER_SLICE + 2}`,
+      title: `Article ${MAX_ARTICLES_PER_SLICE + 1}`,
+    });
+    expect(mockFetchConfig).toHaveBeenCalledWith({
+      service: 'hausa',
+      pagePath: '/hausa/portrait-videos',
+      configType: 'portraitVideoTopics',
     });
   });
 
   it('returns 404 for services without a portrait video dataset', async () => {
+    mockFetchConfig.mockResolvedValue({ data: {} });
+
     const context = createMockContext('zhongwen');
     const result = await getServerSideProps(context);
 
@@ -85,5 +103,35 @@ describe('Portrait videos - getServerSideProps', () => {
       pathname: '/zhongwen/portrait-videos',
     });
     expect(context.res.statusCode).toBe(404);
+  });
+
+  it('returns 404 when a supported service has no configured topics', async () => {
+    mockFetchConfig.mockResolvedValue({ data: {} });
+
+    const context = createMockContext('hausa');
+    const result = await getServerSideProps(context);
+
+    expect((result as Record<string, unknown>).props).toMatchObject({
+      service: 'hausa',
+      status: 404,
+      pathname: '/hausa/portrait-videos',
+    });
+    expect(context.res.statusCode).toBe(404);
+  });
+
+  it('returns the upstream error status when the BFF request fails', async () => {
+    mockFetchConfig.mockRejectedValue(
+      Object.assign(new Error('Upstream failure'), { status: 502 }),
+    );
+
+    const context = createMockContext('hausa');
+    const result = await getServerSideProps(context);
+
+    expect((result as Record<string, unknown>).props).toMatchObject({
+      service: 'hausa',
+      status: 502,
+      pathname: '/hausa/portrait-videos',
+    });
+    expect(context.res.statusCode).toBe(502);
   });
 });

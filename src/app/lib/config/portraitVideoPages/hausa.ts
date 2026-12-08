@@ -1,5 +1,4 @@
-import scrapedPortraitVideos from './hausa.json';
-import { PortraitVideoArticle, PortraitVideoPageData } from './types';
+import { PortraitVideoPageConfig } from './types';
 
 const topicTitles = {
   cxnyk32yqn4t: 'Siyasa',
@@ -8,24 +7,11 @@ const topicTitles = {
   c2dwqj031y7t: 'Kano',
 } as const;
 
-const topicIds = Object.keys(topicTitles) as (keyof typeof topicTitles)[];
-
-const toPortraitVideoArticle = (
-  article: PortraitVideoArticle,
-): PortraitVideoArticle => ({
-  ...article,
-  title: article.title
-    .replace(/^Bidiyo,\s*/, '')
-    .replace(/,\s*Tsawon lokaci \d+,\d+$/, ''),
-});
-
-const hausaPortraitVideoPageData: PortraitVideoPageData = {
+const hausaPortraitVideoPageConfig: PortraitVideoPageConfig = {
   pageTitle: 'Bidiyoyin tsaye',
-  slices: topicIds.map(topicId => ({
-    topicId,
-    title: topicTitles[topicId],
-    articles: scrapedPortraitVideos[topicId].map(toPortraitVideoArticle),
-  })),
+  topicTitles,
+  formatTitle: title =>
+    title.replace(/^Bidiyo,\s*/, '').replace(/,\s*Tsawon lokaci \d+,\d+$/, ''),
 };
 
-export default hausaPortraitVideoPageData;
+export default hausaPortraitVideoPageConfig;
