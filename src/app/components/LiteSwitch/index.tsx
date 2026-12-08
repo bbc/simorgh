@@ -33,7 +33,6 @@ const ignoreList = [
   OFFLINE_PAGE,
   UNKNOWN_PAGE,
   MY_NEWS_PAGE,
-  AUDIO_PAGE,
 ] as PageTypes[];
 
 export default () => {

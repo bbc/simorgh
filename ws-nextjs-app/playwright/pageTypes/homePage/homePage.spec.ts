@@ -9,12 +9,15 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertBillboardComponentClick,
   assertBillboardComponentView,
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
+  assertDropdownNavigationResonanceComponentClick,
+  assertDropdownNavigationResonanceComponentView,
   assertLiteSiteToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
@@ -28,6 +31,8 @@ import {
   assertResonancePageView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
+  assertScrollableNavigationResonanceComponentClick,
+  assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
 import type { AtiHomePageTestSuite } from './suites';
@@ -200,6 +205,10 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
         appEnv: appEnvFromProcess,
       };
 
+      test.beforeEach(async ({ page }) => {
+        await addConsentBannerHandlers(page);
+      });
+
       if (testSuite.tests.includes('assertPageView')) {
         test('should send a page view event', async ({ page }) => {
           test.skip(
@@ -219,6 +228,86 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
           );
 
           await assertResonancePageView({ page, ...atiProps });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertScrollableNavigationResonanceComponentView',
+        )
+      ) {
+        test('should send a Resonance view event for the Scrollable Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertScrollableNavigationResonanceComponentView({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertScrollableNavigationResonanceComponentClick',
+        )
+      ) {
+        test('should send a Resonance click event for the Scrollable Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertScrollableNavigationResonanceComponentClick({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertDropdownNavigationResonanceComponentView',
+        )
+      ) {
+        test('should send a Resonance view event for the Dropdown Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertDropdownNavigationResonanceComponentView({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertDropdownNavigationResonanceComponentClick',
+        )
+      ) {
+        test('should send a Resonance click event for the Dropdown Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertDropdownNavigationResonanceComponentClick({
+            page,
+            ...atiProps,
+          });
         });
       }
 

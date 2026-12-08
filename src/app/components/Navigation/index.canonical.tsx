@@ -28,7 +28,7 @@ import {
   STICKY_NAVIGATION_EXPERIMENT,
   STICKY_NAVIGATION_TREATMENT,
 } from './config';
-import useStickyNavigation from './useStickyNavigation';
+import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
@@ -375,7 +375,6 @@ const CanonicalNavigationContainer = ({
             sticky.isPinned && styles.stickyContainer,
             sticky.isVisible && styles.stickyVisible,
           ]}
-          onTransitionEnd={sticky.onTransitionEnd}
           aria-hidden={sticky.isOffScreen || undefined}
           inert={sticky.isOffScreen || undefined}
         >
