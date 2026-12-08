@@ -77,7 +77,7 @@ const SiteWideLinks = () => {
           <span lang="en-GB">{`\u00A9`} </span>
           {`${new Date().getFullYear()} ${copyrightText}`}{' '}
           {externalLink && (
-            <Link text={externalLink?.text} href={externalLink?.href} inline />
+            <Link text={externalLink.text} href={externalLink.href} inline />
           )}
         </p>
       </div>
