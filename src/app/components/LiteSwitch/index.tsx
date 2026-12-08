@@ -5,7 +5,6 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import { PageTypes } from '#app/models/types/global';
 import {
   AV_EMBEDS,
-  AUDIO_PAGE,
   DOWNLOADS_PAGE,
   ERROR_PAGE,
   LIVE_TV_PAGE,
