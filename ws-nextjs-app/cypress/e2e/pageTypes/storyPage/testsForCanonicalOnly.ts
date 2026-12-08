@@ -1,5 +1,4 @@
 /* eslint-disable cypress/no-unnecessary-waiting */
-import path from 'ramda/src/path';
 import { OptimoBlock } from '#app/models/types/optimo';
 import { ServiceParametersType } from '../../../types';
 import runCanonicalAdsTests from '../../../support/helpers/adsTests/testsForCanonicalOnly';
@@ -81,27 +80,20 @@ export default ({ service, pageType, variant }: ServiceParametersType) => {
         cy.window()
           .getPageDataFromWindow()
           .then(pageData => {
-            const blocks = path(
-              ['content', 'model', 'blocks'],
-              pageData,
-            ) as OptimoBlock[];
+            const blocks = pageData?.content?.model?.blocks as OptimoBlock[];
 
             const twitterEmbedBlocks = blocks.filter(block => {
               return (
                 block.type === 'social_embed' &&
-                path(['model', 'blocks', 0, 'type'], block) === 'twitter'
+                block?.model?.blocks?.[0]?.type === 'twitter'
               );
             });
 
             if (twitterEmbedBlocks.length > 1) {
-              const firstTwitterEmbedUrl = path(
-                [0, 'model', 'blocks', 0, 'model', 'href'],
-                twitterEmbedBlocks,
-              );
-              const secondTwitterEmbedUrl = path(
-                [1, 'model', 'blocks', 0, 'model', 'href'],
-                twitterEmbedBlocks,
-              );
+              const firstTwitterEmbedUrl =
+                twitterEmbedBlocks?.[0]?.model?.blocks?.[0]?.model?.href;
+              const secondTwitterEmbedUrl =
+                twitterEmbedBlocks?.[1]?.model?.blocks?.[0]?.model?.href;
 
               cy.get(
                 `[data-e2e="twitter-embed-${firstTwitterEmbedUrl}"]`,
@@ -133,31 +125,22 @@ export default ({ service, pageType, variant }: ServiceParametersType) => {
         cy.window()
           .getPageDataFromWindow()
           .then(pageData => {
-            const blocks = path(
-              ['content', 'model', 'blocks'],
-              pageData,
-            ) as OptimoBlock[];
+            const blocks = pageData?.content?.model?.blocks as OptimoBlock[];
 
             const instagramEmbedBlocks = blocks.filter(block => {
               return (
                 block.type === 'social_embed' &&
-                path(['model', 'blocks', 0, 'type'], block) === 'instagram'
+                block?.model?.blocks?.[0]?.type === 'instagram'
               );
             });
 
             if (instagramEmbedBlocks.length > 1) {
-              const firstInstagramEmbedUrl = path(
-                [0, 'model', 'blocks', 0, 'model', 'href'],
-                instagramEmbedBlocks,
-              );
-              const secondInstagramEmbedUrl = path(
-                [1, 'model', 'blocks', 0, 'model', 'href'],
-                instagramEmbedBlocks,
-              );
-              const thirdInstagramEmbedUrl = path(
-                [2, 'model', 'blocks', 0, 'model', 'href'],
-                instagramEmbedBlocks,
-              );
+              const firstInstagramEmbedUrl =
+                instagramEmbedBlocks?.[0]?.model?.blocks?.[0]?.model?.href;
+              const secondInstagramEmbedUrl =
+                instagramEmbedBlocks?.[1]?.model?.blocks?.[0]?.model?.href;
+              const thirdInstagramEmbedUrl =
+                instagramEmbedBlocks?.[2]?.model?.blocks?.[0]?.model?.href;
 
               cy.get(
                 `[data-e2e="instagram-embed-${firstInstagramEmbedUrl}"]`,
@@ -190,27 +173,23 @@ export default ({ service, pageType, variant }: ServiceParametersType) => {
         cy.window()
           .getPageDataFromWindow()
           .then(pageData => {
-            const hasSocialEmbed = path(
-              ['metadata', 'blockTypes'],
-              pageData,
-            ).includes('social_embed');
+            const hasSocialEmbed =
+              pageData?.metadata?.blockTypes?.includes('social_embed');
 
             if (hasSocialEmbed) {
-              const blocks = path(
-                ['content', 'model', 'blocks'],
-                pageData,
-              ) as OptimoBlock[];
+              const blocks = pageData?.content?.model?.blocks as OptimoBlock[];
               const socialEmbed = blocks.filter(
                 block => block.type === 'social_embed',
               )[0];
 
-              const socialEmbedData = path(
-                ['model', 'blocks', 0],
-                socialEmbed,
-              ) as OptimoBlock;
+              const socialEmbedData = (
+                socialEmbed?.model as {
+                  blocks?: { type: string; model?: { href?: string } }[];
+                }
+              )?.blocks?.[0];
 
-              const socialEmbedSource = socialEmbedData.type;
-              const socialEmbedUrl = path(['model', 'href'], socialEmbedData);
+              const socialEmbedSource = socialEmbedData?.type;
+              const socialEmbedUrl = socialEmbedData?.model?.href;
 
               cy.get(
                 `[data-e2e="${socialEmbedSource}-embed-${socialEmbedUrl}"]`,

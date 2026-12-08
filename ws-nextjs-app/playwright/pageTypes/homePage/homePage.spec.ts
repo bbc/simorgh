@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import defaultToggles from '#app/lib/config/toggles';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { homePageSuites } from './suites';
 import {
@@ -87,14 +87,10 @@ const VALID_HREF_REGEX = new RegExp(
   `^https://www\\.bbc\\.com/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
 );
 
-const excludedNavServices = ['magyarul', 'romania'];
-
 const twoTierNavServices: Record<typeof appEnvFromProcess, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV.filter(
-    service => !excludedNavServices.includes(service),
-  ),
+  live: SERVICES_WITH_NEW_NAV,
 };
 
 const shouldTestTwoTierNav = (service: string) => {

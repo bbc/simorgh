@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle, camelcase */
 import { test, expect, type Page } from '@playwright/test';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { onDemandAudioSuites } from './suites';
 import {
@@ -67,14 +67,10 @@ const togglesBaseUrlByEnv: Record<typeof appEnvFromProcess, string> = {
 const getServiceConfig = (service: string) =>
   appConfig[service as keyof typeof appConfig]?.default;
 
-const excludedNavServices = ['magyarul', 'romania'];
-
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV.filter(
-    service => !excludedNavServices.includes(service),
-  ),
+  live: SERVICES_WITH_NEW_NAV,
 };
 
 const shouldTestTwoTierNav = (service: string) => {

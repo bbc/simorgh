@@ -1,5 +1,4 @@
 import { use, useState } from 'react';
-import path from 'ramda/src/path';
 import is from 'ramda/src/is';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
@@ -21,6 +20,7 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import ContinueReadingButton from '#app/components/ContinueReadingButton';
 import styles from './index.styles';
+import layoutStyles from './OnDemandAudioLayout.module.scss';
 import { OnDemandAudioProps } from './types';
 
 const SKIP_LINK_ANCHOR_ID = 'content';
@@ -59,7 +59,7 @@ const OnDemandAudioPage = ({
 
   const PLAYER_ID = 'on-demand-audio-player';
 
-  const pageType = path(['metadata', 'type'], pageData);
+  const pageType = pageData?.metadata?.type;
 
   const { serviceName } = use(ServiceContext);
   const { isLite, pathname, canonicalNonUkLink } = use(RequestContext);
@@ -194,7 +194,7 @@ const OnDemandAudioPage = ({
             </div>
             {shouldShowContinueReadingButton && (
               <ContinueReadingButton
-                css={styles.continueReadingButton}
+                className={layoutStyles.podcastContinueReadingButton}
                 showAllContent={showAllContent}
                 setShowAllContent={setShowAllContent}
               />

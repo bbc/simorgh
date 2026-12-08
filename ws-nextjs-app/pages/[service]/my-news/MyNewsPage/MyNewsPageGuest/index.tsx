@@ -1,12 +1,11 @@
-import { use } from 'react';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import styles from './styles';
 
 const MyNewsPageGuest = () => {
-  const { translations } = use(ServiceContext);
+  const translations = useMyNewsLabelTranslations();
 
   return (
     <>

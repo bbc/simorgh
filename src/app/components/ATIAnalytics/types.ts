@@ -93,18 +93,6 @@ export interface ATIDataWithContexts {
   atiData: ATIData;
 }
 
-export interface ATIConfigurationDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
-export interface ReverbDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
 export type ReverbPageVars = {
   name?: string | null;
   additionalProperties?: {
@@ -197,6 +185,10 @@ export interface ATIEventTrackingProps {
   detailedPlacement?: string;
   experimentName?: string;
   experimentVariant?: string | null;
+  additionalExperimentAttributions?: {
+    experimentName: string;
+    experimentVariant: string | null;
+  }[];
   ampExperimentName?: string;
   preventNavigation?: boolean;
   itemTracker?: ItemTracker;
@@ -253,8 +245,4 @@ export interface ATIPageTrackingProps {
   isSignedIn?: boolean;
   hashedId?: string | null;
   isPersonalisationOn?: boolean;
-}
-
-export interface ATIProps {
-  atiData?: ATIData;
 }
