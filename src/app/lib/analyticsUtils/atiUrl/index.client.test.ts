@@ -396,7 +396,7 @@ describe('atiUrl', () => {
             type: 'portrait-video',
             text: 'Example title',
             watchedDuration: 9000,
-            totalDuration: 12000,
+            duration: 12000,
             completionRate: 0.75,
             skipRate: 0.25,
             playbackTrigger: 'navigation',
@@ -413,7 +413,7 @@ describe('atiUrl', () => {
           resource_id: 'urn:bbc:pips:pid:p1234567',
           skip_rate: 0.25,
           text: 'Example title',
-          total_duration: 12000,
+          duration: 12000,
           type: 'portrait-video',
           watched_duration: 9000,
           completion_rate: 0.75,
@@ -431,7 +431,7 @@ describe('atiUrl', () => {
             ...input,
             itemTracker: {
               watchedDuration,
-              totalDuration: 12000,
+              duration: 12000,
               completionRate,
               skipRate,
             },
@@ -440,7 +440,7 @@ describe('atiUrl', () => {
           expect(result.eventDetails.item).toEqual(
             expect.objectContaining({
               watched_duration: watchedDuration,
-              total_duration: 12000,
+              duration: 12000,
               completion_rate: completionRate,
               skip_rate: skipRate,
             }),

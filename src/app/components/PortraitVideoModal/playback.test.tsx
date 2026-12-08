@@ -187,7 +187,7 @@ describe('PortraitVideoModal playback summaries', () => {
         mediaType: 'video',
         position: 1,
         watchedDuration: 25000,
-        totalDuration: 100000,
+        duration: 100000,
         completionRate: 0.25,
         skipRate: 0.75,
         playbackTrigger: 'close',
@@ -195,6 +195,18 @@ describe('PortraitVideoModal playback summaries', () => {
         resourceId: blocks[0].model.video.id,
       },
     });
+  });
+
+  it('reports the standard video duration in whole milliseconds', async () => {
+    renderModal();
+    playerState.duration = 70.0804;
+    await play();
+    await progressTo(10);
+    close();
+
+    expect(summaryItems()).toEqual([
+      expect.objectContaining({ duration: 70080, watchedDuration: 10000 }),
+    ]);
   });
 
   it.each(['ended', 'pause'] as const)(
@@ -375,7 +387,7 @@ describe('PortraitVideoModal playback summaries', () => {
         expect.objectContaining({
           position: 2,
           watchedDuration: 20000,
-          totalDuration: 200000,
+          duration: 200000,
           completionRate: 0.1,
           playbackTrigger: 'close',
         }),
@@ -480,7 +492,7 @@ describe('PortraitVideoModal playback summaries', () => {
       expect(summaryItems()).toEqual([
         expect.objectContaining({
           watchedDuration: 20000,
-          totalDuration: 100000,
+          duration: 100000,
           completionRate: 0.2,
           skipRate: 0.8,
           playbackTrigger: 'ended',
@@ -728,7 +740,7 @@ describe('PortraitVideoModal playback summaries', () => {
     close();
 
     expect(summaryItems()).toEqual([
-      expect.objectContaining({ totalDuration: 100000, completionRate: 0.1 }),
+      expect.objectContaining({ duration: 100000, completionRate: 0.1 }),
     ]);
   });
 

@@ -420,7 +420,7 @@ const PortraitVideoModal = ({
             mediaType: 'video',
             position: session.index + 1,
             watchedDuration,
-            totalDuration: session.duration,
+            duration: Math.round(session.duration),
             completionRate,
             skipRate: Number((1 - completionRate).toFixed(4)),
             playbackTrigger: trigger,

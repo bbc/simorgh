@@ -213,9 +213,8 @@ export interface ItemTracker {
   text?: string;
   position?: number;
   duration?: number;
-  // supports portrait video playback summary events in reverb/piano
+  // Custom portrait video playback fields sent through Reverb.
   watchedDuration?: number;
-  totalDuration?: number;
   completionRate?: number;
   skipRate?: number;
   playbackTrigger?: string;

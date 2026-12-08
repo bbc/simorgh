@@ -110,7 +110,7 @@ describe('useSwipeTracker', () => {
               itemTracker: {
                 type: 'portrait-video',
                 watchedDuration: 0,
-                totalDuration: 22000,
+                duration: 22000,
                 completionRate: 0,
                 skipRate: 1,
                 playbackTrigger: 'close',
@@ -133,7 +133,7 @@ describe('useSwipeTracker', () => {
                   name: 'portrait-video-playback',
                   type: 'portrait-video',
                   watched_duration: 0,
-                  total_duration: 22000,
+                  duration: 22000,
                   completion_rate: 0,
                   skip_rate: 1,
                   playback_trigger: 'close',
@@ -220,6 +220,47 @@ describe('useSwipeTracker', () => {
           position: 2,
         },
       };
+
+      it('should retain the video identity and duration on a playback summary', async () => {
+        const {
+          result: { current: swipeTracker },
+        } = renderHook(() => useSwipeTracker(eventTrackingData), {
+          wrapper: props =>
+            wrapper({
+              ...props,
+              service: 'arabic',
+              pageMetadata: fixturePageMetadata,
+            }),
+        });
+
+        await swipeTracker({
+          ...swipeData,
+          componentName: 'portrait-video-playback',
+          eventGroupingName: 'portrait-video-playback',
+          itemTracker: {
+            type: 'portrait-video',
+            resourceId: 'urn:bbc:pips:pid:p0m6zysd',
+            duration: 22000,
+            watchedDuration: 5500,
+            completionRate: 0.25,
+            skipRate: 0.75,
+          },
+        });
+
+        expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+        expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            event: expect.objectContaining({
+              action: 'view',
+              subcategory: 'portrait-video-playback',
+            }),
+            item: expect.objectContaining({
+              resourceId: 'urn:bbc:pips:pid:p0m6zysd',
+              duration: 22000,
+            }),
+          }),
+        );
+      });
 
       it('should dispatch a resonance event when resonanceEnabled is true', async () => {
         const {
