@@ -8,7 +8,9 @@ export type LivePagePromo = {
 };
 
 export const isSameServiceLiveUrl = (url: string, service: string) => {
-  const relativeUrl = makeRelativeUrlPath(url);
+  const relativeUrl = makeRelativeUrlPath(
+    url.replace(/^https?:\/\/www\.test\.bbc\.com(?=\/)/i, ''),
+  );
   if (!relativeUrl?.startsWith('/') || relativeUrl.startsWith('//')) {
     return false;
   }

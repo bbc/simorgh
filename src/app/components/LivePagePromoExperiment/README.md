@@ -8,6 +8,8 @@ The experiment activates on mobile articles only when the homepage lead curation
 
 Existing Top Bar onward journeys remain unchanged in both groups, even when they link to the same live page as the experimental promo.
 
+Enrolled live pages only activate tracking for a successful HTTP 200 response; missing or failed live pages do not count as content-page engagement. Live destination validation accepts the supported BBC test host (`www.test.bbc.com`) as well as existing BBC hosts, while still requiring a same-service live route. Keyboard focus uses inverted colours on dark UI and the default treatment on light UI.
+
 The promo sends `live-promo-view` and `live-promo-click` to Optimizely. Eligible onward journey clicks also send `oj_clicks` after enrollment. Each valid click counts, including consecutive clicks to the same destination; configure this metric as total conversions per visitor, not unique conversions.
 
 The primary conversion, `live-link-click`, is sent in both Control and Variant when an enrolled visitor clicks a same-service live-page link from a canonical article during their activation visit. It covers shared click-tracked placements, including the promo and existing onward journeys, and article-body inline links. It is separate from the total `oj_clicks` metric and should be configured as unique conversions per visitor in Optimizely. Same-tab navigation waits for the conversion to flush. Production remains disabled by the experiment's existing guards.

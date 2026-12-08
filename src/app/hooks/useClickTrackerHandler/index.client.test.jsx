@@ -588,6 +588,7 @@ describe('useClickTrackerHandler', () => {
       it.each([
         { href: '/hausa/live/example?foo=bar#updates' },
         { href: 'https://www.bbc.co.uk/hausa/live/example' },
+        { href: 'https://www.test.bbc.com/hausa/live/example' },
       ])('recognises live links at $href', async ({ href }) => {
         const { getByRole } = renderArticleLink({ href });
         await act(async () => fireEvent.click(getByRole('link')));

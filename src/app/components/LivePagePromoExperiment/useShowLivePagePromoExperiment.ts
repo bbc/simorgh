@@ -17,7 +17,7 @@ import {
 const MOBILE_QUERY = `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`;
 
 const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
-  const { pageType, pathname } = use(RequestContext);
+  const { pageType, pathname, statusCode } = use(RequestContext);
   const [isMobile, setIsMobile] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
   const handleViewport = useCallback(
@@ -39,7 +39,9 @@ const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
     // Temporary: an empty name disables the experiment on Live
     experimentName: isLive() ? '' : LIVE_PAGE_PROMO_EXPERIMENT_NAME,
     experimentType: ExperimentType.SERVER_SIDE,
-    shouldActivate: eligibleArticle || (pageType === LIVE_PAGE && enrolled),
+    shouldActivate:
+      eligibleArticle ||
+      (pageType === LIVE_PAGE && statusCode === 200 && enrolled),
     activationKey: pathname,
   });
 

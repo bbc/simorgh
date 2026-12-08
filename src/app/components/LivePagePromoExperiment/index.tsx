@@ -44,7 +44,7 @@ const LivePagePromoExperiment = ({
         ariaLabelledBy={ariaLabelledBy}
         eventTrackingData={{ block: eventTrackingData }}
       >
-        <Promo.Link>
+        <Promo.Link className={styles.link}>
           <Promo.LiveLabel id={ariaLabelledBy}>
             <Promo.Content headline={livePage.headline} isLive />
           </Promo.LiveLabel>

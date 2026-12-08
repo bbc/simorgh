@@ -27,9 +27,14 @@ const liveBlock = {
 const renderExperiment = (
   pageType: typeof ARTICLE_PAGE | typeof LIVE_PAGE,
   livePage: LivePagePromo | null = liveBlock,
+  statusCode: number | null = 200,
 ) => {
   const wrapper = ({ children }: PropsWithChildren) => (
-    <AllTheProviders service="hindi" pageType={pageType}>
+    <AllTheProviders
+      service="hindi"
+      pageType={pageType}
+      statusCode={statusCode}
+    >
       {children}
     </AllTheProviders>
   );
@@ -116,6 +121,19 @@ describe('live promo activation eligibility', () => {
       expect.objectContaining({ shouldActivate: false }),
     );
   });
+
+  it.each([404, 500, null])(
+    'does not activate an enrolled live page with status %s',
+    statusCode => {
+      recordEnrollment();
+      const { result } = renderExperiment(LIVE_PAGE, null, statusCode);
+
+      expect(mockVariation).toHaveBeenLastCalledWith(
+        expect.objectContaining({ shouldActivate: false }),
+      );
+      expect(result.current).toBe(false);
+    },
+  );
 
   it('does not reuse enrollment from the old Top Stories experiment', () => {
     localStorage.setItem('contextual_live_promo_enrolled_user', 'visitor');
