@@ -7,7 +7,7 @@ import OnDemandImage from '.';
 const imageUrl = 'ichef.bbci.co.uk/images/ic/$recipe/p063j1dv.jpg';
 
 describe('OnDemandImage', () => {
-  it.each([undefined, null, 123])(
+  it.each([undefined, null])(
     'uses the service alt text when alt is %s',
     alt => {
       render(<OnDemandImage imageUrl={imageUrl} alt={alt} />, {
@@ -18,15 +18,22 @@ describe('OnDemandImage', () => {
     },
   );
 
-  it.each(['Episode artwork', Object('Episode artwork'), ''])(
-    'preserves an explicit string alt including empty and boxed strings: %s',
+  it('uses the service alt text for malformed non-string data', () => {
+    render(
+      // @ts-expect-error BFF data can be malformed at runtime
+      <OnDemandImage imageUrl={imageUrl} alt={123} />,
+      { service: 'pashto' },
+    );
+
+    expect(screen.getByRole('img')).toHaveAttribute('alt', 'BBC News پښتو');
+  });
+
+  it.each(['Episode artwork', ''])(
+    'preserves an explicit string alt, including empty: %s',
     alt => {
       render(<OnDemandImage imageUrl={imageUrl} alt={alt} />);
 
-      expect(screen.getByAltText(String(alt))).toHaveAttribute(
-        'alt',
-        String(alt),
-      );
+      expect(screen.getByAltText(alt)).toHaveAttribute('alt', alt);
     },
   );
 

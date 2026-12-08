@@ -1,10 +1,12 @@
 @use '@scss/themeTokens' as theme;
 
+// The element-qualified override wins over the child at the shared 359px boundary.
 div.image {
   display: none;
 
   @media (min-width: #{theme.pixelsToRem-px-to-rem(359)}) {
     display: unset;
+    // Keep longhands: minifying the shorthand changes a 0px basis to 0%.
     flex-grow: 3;
     flex-shrink: 1;
     flex-basis: 0px;

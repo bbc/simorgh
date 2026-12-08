@@ -8,7 +8,7 @@ import styles from './index.module.scss';
 
 interface Props {
   imageUrl: string;
-  alt?: unknown;
+  alt?: string | null;
   className?: string;
   isPodcastEpisodePage?: boolean;
 }
@@ -30,9 +30,7 @@ const OnDemandImage = ({
   if (isLite) return null;
 
   const alt =
-    typeof altFromProps === 'string' || altFromProps instanceof String
-      ? String(altFromProps)
-      : defaultImageAltText;
+    typeof altFromProps === 'string' ? altFromProps : defaultImageAltText;
   const src = getSrc({ imageUrl, size: 256 });
   const srcSet = [128, 256, 480, ...(isPodcastEpisodePage ? [1200] : [])]
     .map(size => `${getSrc({ imageUrl, size })} ${size}w`)
