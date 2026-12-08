@@ -1,5 +1,6 @@
 import * as fetchPageData from '#app/routes/utils/fetchPageData';
 import * as fetchDataFromBFF from '#app/routes/utils/fetchDataFromBFF';
+import { SECONDARY_DATA_TIMEOUT } from '#app/lib/utilities/getFetchTimeouts';
 import getPageData from './getPageData';
 
 const agent = { cert: 'cert', ca: 'ca', key: 'key' };
@@ -20,6 +21,24 @@ jest.mock('#app/routes/utils/fetchDataFromBFF', () => {
 describe('getPageData', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it('passes an explicit secondary-data timeout to the BFF fetch', async () => {
+    const fetchDataFromBFFSpy = jest
+      .spyOn(fetchDataFromBFF, 'default')
+      .mockResolvedValue({ status: 200, json: { data: { curations: [] } } });
+
+    await getPageData({
+      id: '/hausa',
+      service: 'hausa',
+      resolvedUrl: '/hausa',
+      pageType: 'home',
+      timeout: SECONDARY_DATA_TIMEOUT,
+    });
+
+    expect(fetchDataFromBFFSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ timeout: SECONDARY_DATA_TIMEOUT }),
+    );
   });
 
   describe('UGC Page Data', () => {

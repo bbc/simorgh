@@ -20,6 +20,7 @@ interface FetchDataFromBffParams {
   page?: string;
   getAgent?: GetAgent;
   country?: string | null;
+  timeout?: number;
 }
 
 export default async ({
@@ -32,6 +33,7 @@ export default async ({
   page,
   getAgent,
   country,
+  timeout: requestTimeout,
 }: FetchDataFromBffParams) => {
   const environment = getEnvironment(pathname);
 
@@ -52,7 +54,7 @@ export default async ({
   const useCerts = certsRequired(pathname);
 
   const agent = useCerts && getAgent ? await getAgent() : undefined;
-  const timeout = useCerts ? undefined : 60000;
+  const timeout = requestTimeout ?? (useCerts ? undefined : 60000);
 
   try {
     const fetchPageDataArgs = {

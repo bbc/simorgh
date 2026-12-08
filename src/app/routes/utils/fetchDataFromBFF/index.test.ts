@@ -7,6 +7,7 @@ import {
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
 import * as fetchPageData from '#app/routes/utils/fetchPageData';
+import { SECONDARY_DATA_TIMEOUT } from '#app/lib/utilities/getFetchTimeouts';
 import fetchDataFromBFF from '.';
 
 jest.mock('../fetchPageData', () => ({
@@ -36,6 +37,25 @@ describe('Fetch Data from BFF', () => {
     delete process.env.SIMORGH_APP_ENV;
     delete process.env.BFF_PATH;
   });
+
+  it.each(['local', 'test'])(
+    'uses an explicit secondary-data timeout in %s',
+    async environment => {
+      process.env.SIMORGH_APP_ENV = environment;
+
+      await fetchDataFromBFF({
+        pathname: '/hausa',
+        pageType: HOME_PAGE,
+        service: 'hausa',
+        getAgent: mockGetAgent,
+        timeout: SECONDARY_DATA_TIMEOUT,
+      });
+
+      expect(fetchPageData.default).toHaveBeenCalledWith(
+        expect.objectContaining({ timeout: SECONDARY_DATA_TIMEOUT }),
+      );
+    },
+  );
 
   describe('for an article', () => {
     const url = '/pidgin/articles/cwl08rd38p6o';

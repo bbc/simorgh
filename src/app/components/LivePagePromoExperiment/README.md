@@ -4,7 +4,7 @@ Experimental component for the Live page promo experiment on article pages. The 
 
 It is the last item in the canonical navigation landmark, without an additional landmark, when the server-side Optimizely experiment `newswb_ws_contextual_live_promo` returns the `variant` variation (the baseline is `control`). `useShowLivePagePromoExperiment` decides this, and the services and page types are set in `ws-nextjs-app/utilities/experimentHeader/enabledExperimentsList.ts`.
 
-The experiment activates on mobile articles only when the homepage lead curation contains a currently live page for the same service. A live page can activate tracking only after the visitor has been enrolled on an eligible article; the enrollment is stored locally against the Optimizely visitor ID. Homepage data is fetched on eligible experiment-header requests; failure to fetch it leaves the article available without activating the experiment.
+The experiment activates on mobile articles only when the homepage lead curation contains a currently live page for the same service. A live page can activate tracking only after the visitor has been enrolled on an eligible article; the enrollment is stored locally against the Optimizely visitor ID. Homepage data is fetched concurrently with article data on eligible experiment-header requests, using the shared 2-second secondary-data timeout. Failure or timeout leaves the article available with `livePagePromo: null`, without activating the experiment. Media articles do not render a promo.
 
 Existing Top Bar onward journeys remain unchanged in both groups, even when they link to the same live page as the experimental promo.
 

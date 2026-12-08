@@ -7,6 +7,7 @@ import { Socket } from 'node:net';
 import { ToggleDefinition } from '#app/models/types/global';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
 import localToggles from '#app/lib/config/toggles/localConfig';
+import { SECONDARY_DATA_TIMEOUT } from '#app/lib/utilities/getFetchTimeouts';
 import * as shouldRender from '../../../utilities/shouldRender';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleArticleRoute from './handleArticleRoute';
@@ -91,18 +92,23 @@ describe('handleArticleRoute', () => {
         jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
           data: { pageData: homepageWithLivePage, status: 200 },
         });
-        const result = await handleArticleRoute({
+        const resultPromise = handleArticleRoute({
           ...context,
           req: {
             headers: { [headerName]: `experiment;${variation}` },
           } as unknown as GetServerSidePropsContext['req'],
         });
+        const requestsStartedTogether = jest.mocked(getPageDataModule.default)
+          .mock.calls.length;
+        const result = await resultPromise;
 
+        expect(requestsStartedTogether).toBe(2);
         expect(getPageDataModule.default).toHaveBeenLastCalledWith(
           expect.objectContaining({
             id: '/hausa',
             service: 'hausa',
             pageType: 'home',
+            timeout: SECONDARY_DATA_TIMEOUT,
           }),
         );
         expect(result.props.pageData?.livePagePromo).toEqual({
@@ -155,6 +161,72 @@ describe('handleArticleRoute', () => {
 
       const result = await handleArticleRoute(context);
       expect(result.props.status).toBe(200);
+      expect(result.props.pageData?.livePagePromo).toBeNull();
+    });
+
+    it('serves the article without a promo when the homepage fetch times out', async () => {
+      const actualGetPageData = jest.requireActual<
+        typeof import('../../../utilities/pageRequests/getPageData')
+      >('../../../utilities/pageRequests/getPageData').default;
+      jest
+        .spyOn(getPageDataModule, 'default')
+        .mockImplementationOnce(actualGetPageData);
+      const timeoutSpy = jest.spyOn(AbortSignal, 'timeout');
+      const originalFetch = global.fetch;
+      global.fetch = jest.fn<
+        ReturnType<typeof fetch>,
+        Parameters<typeof fetch>
+      >(
+        (_input, options) =>
+          new Promise<Response>((_resolve, reject) => {
+            options?.signal?.addEventListener('abort', () =>
+              reject(options.signal?.reason),
+            );
+          }),
+      );
+
+      try {
+        const result = await handleArticleRoute(context);
+
+        expect(timeoutSpy).toHaveBeenCalledWith(SECONDARY_DATA_TIMEOUT);
+        expect(result.props.status).toBe(200);
+        expect(context.res.statusCode).toBe(200);
+        expect(result.props.pageData?.livePagePromo).toBeNull();
+        expect(mockSetHeader).toHaveBeenCalledWith(
+          'Cache-Control',
+          expect.stringContaining('public'),
+        );
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
+    it('does not render a promo for a media article after the concurrent fetch', async () => {
+      jest
+        .spyOn(getPageDataModule, 'default')
+        .mockReset()
+        .mockResolvedValueOnce({
+          data: {
+            pageData: {
+              ...hausaArticle.data,
+              article: {
+                ...hausaArticle.data.article,
+                metadata: {
+                  ...hausaArticle.data.article.metadata,
+                  consumableAsSFV: true,
+                },
+              },
+            },
+            status: 200,
+          },
+        })
+        .mockResolvedValueOnce({
+          data: { pageData: homepageWithLivePage, status: 200 },
+        });
+
+      const result = await handleArticleRoute(context);
+
+      expect(result.props.pageType).toBe('mediaArticle');
       expect(result.props.pageData?.livePagePromo).toBeNull();
     });
   });

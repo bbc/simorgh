@@ -17,6 +17,7 @@ import articleToMarkdown from '#app/utilities/articleToMarkdown';
 
 import { ArticleMetadata } from '#app/models/types/optimo';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { SECONDARY_DATA_TIMEOUT } from '#app/lib/utilities/getFetchTimeouts';
 import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
@@ -93,7 +94,7 @@ export default async (
 
   const shouldFetchCountryCuration = getEnvConfig().SIMORGH_APP_ENV !== 'live';
 
-  const { data } = await getPageData({
+  const articleDataPromise = getPageData({
     id: articlePath,
     service,
     variant: variant || undefined,
@@ -104,6 +105,37 @@ export default async (
     ...(shouldFetchCountryCuration && country && { country }),
   });
 
+  const livePromoExperiment = getServerSideExperiments({
+    headers: reqHeaders,
+    service,
+    pageType: ARTICLE_PAGE,
+  }).find(
+    ({ experimentName }) => experimentName === LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  );
+  const shouldFetchLeadCuration =
+    getEnvConfig().SIMORGH_APP_ENV !== 'live' &&
+    !isAmp &&
+    !isLite &&
+    !isApp &&
+    !isMarkdown &&
+    livePromoExperiment?.enabled &&
+    livePromoExperiment.variation &&
+    !['false', 'off'].includes(livePromoExperiment.variation);
+
+  const homepagePath = `/${service}${variant ? `/${variant}` : ''}`;
+  const homepageDataPromise = shouldFetchLeadCuration
+    ? getPageData({
+        id: homepagePath,
+        service,
+        variant: variant || undefined,
+        rendererEnv,
+        resolvedUrl: homepagePath,
+        pageType: HOME_PAGE,
+        timeout: SECONDARY_DATA_TIMEOUT,
+      })
+    : null;
+
+  const { data } = await articleDataPromise;
   const { pageData, status } = data;
 
   context.res.statusCode = status;
@@ -196,34 +228,8 @@ export default async (
   });
 
   const derivedPageType = getDerivedArticleType(article.metadata);
-  const livePromoExperiment = getServerSideExperiments({
-    headers: reqHeaders,
-    service,
-    pageType: derivedPageType,
-  }).find(
-    ({ experimentName }) => experimentName === LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-  );
-  const shouldFetchLeadCuration =
-    getEnvConfig().SIMORGH_APP_ENV !== 'live' &&
-    derivedPageType === ARTICLE_PAGE &&
-    !isAmp &&
-    !isLite &&
-    !isApp &&
-    livePromoExperiment?.enabled &&
-    livePromoExperiment.variation &&
-    !['false', 'off'].includes(livePromoExperiment.variation);
-
-  const homepagePath = `/${service}${variant ? `/${variant}` : ''}`;
-  const homepageData = shouldFetchLeadCuration
-    ? await getPageData({
-        id: homepagePath,
-        service,
-        variant: variant || undefined,
-        rendererEnv,
-        resolvedUrl: homepagePath,
-        pageType: HOME_PAGE,
-      })
-    : null;
+  const homepageData =
+    derivedPageType === ARTICLE_PAGE ? await homepageDataPromise : null;
   const curations = homepageData?.data.pageData?.curations;
   if (homepageData && !Array.isArray(curations)) {
     logger.error('live_promo_homepage_curation_error', {
