@@ -11,8 +11,10 @@ const Submit = () => {
       ugc: { submitButton = fallbackTranslations.submitButton } = {},
     },
   } = use(ServiceContext);
+
   const clickTracker = useClickTrackerHandler({
     componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
+    // Let the form submit without the tracker preventing the default click.
     isDismissal: true,
   });
 

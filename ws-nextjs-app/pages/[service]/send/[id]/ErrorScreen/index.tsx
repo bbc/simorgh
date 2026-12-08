@@ -1,17 +1,14 @@
-import { useEffect, use, useRef } from 'react';
+import { useEffect, use, useRef, useMemo } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
 import { UGC_ERROR_TRACKING } from '../analytics.const';
+import { useFormContext } from '../FormContext';
 import GenericMessage from '../GenericMessage';
 import fallbackTranslations from '../fallbackTranslations';
 
 type Props = {
   title: string;
 };
-
-const formError = Object.assign(new Error(), {
-  code: UGC_ERROR_TRACKING.CODE,
-});
 
 export default function ErrorScreen({ title }: Props) {
   const {
@@ -22,6 +19,16 @@ export default function ErrorScreen({ title }: Props) {
       } = {},
     },
   } = use(ServiceContext);
+
+  const { submissionError } = useFormContext();
+  const formError = useMemo(
+    () =>
+      Object.assign(new Error(submissionError?.message), {
+        code: submissionError?.code ?? UGC_ERROR_TRACKING.CODE,
+        status: submissionError?.status,
+      }),
+    [submissionError],
+  );
 
   useTrackErrorEffect({
     error: formError,

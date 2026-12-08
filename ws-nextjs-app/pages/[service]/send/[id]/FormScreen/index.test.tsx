@@ -146,8 +146,8 @@ describe('Form', () => {
         </FormContext.Provider>,
       );
     });
-    const form = container.querySelector('form');
-    fireEvent.submit(form as HTMLFormElement);
+    const submitButton = container.querySelector('button');
+    fireEvent.click(submitButton as HTMLButtonElement);
     expect(handleSubmit).toHaveBeenCalled();
   });
   it('should render an error summary box on an invalid form', async () => {

@@ -3,6 +3,8 @@ import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import styles from './index.styles';
 import TickSvg from './svgs';
 import { useFormContext } from '../FormContext';
@@ -37,6 +39,9 @@ const SuccessScreen = ({
   } = use(ServiceContext);
 
   const { submissionID } = useFormContext();
+  const successViewTracker = useViewTracker({
+    componentName: UGC_COMPONENT_NAMES.FORM_SUCCESS,
+  });
 
   const ref = useRef<HTMLHeadingElement>(null);
 
@@ -61,7 +66,7 @@ const SuccessScreen = ({
       <div css={styles.messageContainer}>
         <TickSvg css={styles.tickIcon} />
         <div css={styles.messageTextContainer}>
-          <div>
+          <div {...successViewTracker}>
             <Heading
               level={1}
               id="content"

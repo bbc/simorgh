@@ -44,7 +44,9 @@ export const getServerSideProps = withRequestProps(async context => {
               ...pageData.metadata,
               type: UGC_PAGE,
               atiAnalytics: {
-                pageIdentifier: `${service}.send.page`,
+                pageIdentifier: `${service}.send.${id}.page`,
+                pageTitle: pageData.title,
+                contentId: id,
               },
             },
           }

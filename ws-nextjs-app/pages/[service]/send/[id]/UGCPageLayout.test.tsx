@@ -275,7 +275,6 @@ describe('UGC Page Layout', () => {
       ['signIn', UGC_COMPONENT_NAMES.SIGN_IN],
       ['register', UGC_COMPONENT_NAMES.REGISTER],
     ] as const)('tracks the %s authentication CTA', async (action, name) => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
       const { getByRole } = await act(() =>
         render(<UGCPageLayout pageData={pageData} />, trackingRenderOptions),
       );
