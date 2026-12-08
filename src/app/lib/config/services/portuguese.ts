@@ -476,15 +476,13 @@ export const service: DefaultServiceConfig = {
           'Envie email para {{emailLink}} caso você mude de ideia. Mencione o número de referência e diga apenas que você não quer que o material seja utilizado.',
         removalGuidelineText: undefined,
 
+        // Sign in required gate
+        signInRequiredHeading: 'Faça login ou crie uma conta para continuar',
+        signInRequiredDescription:
+          'É rápido e fácil fazer login com sua conta gratuita da BBC.',
+
         // Form Screen
         dataPolicyHeading: 'Nossa política de dados',
-        // Draft translations; official translations for Mundo, Portuguese and Hindi
-        // will be provided as part of WS-3535.
-        signInRequiredHeading: 'Entre para enviar uma pergunta',
-        signInRequiredDescription:
-          'Entre na sua conta BBC antes de enviar uma pergunta ou crie uma nova conta.',
-        signInRequiredSignIn: 'Entrar',
-        signInRequiredRegister: 'Criar conta',
 
         // Uploading Screen
         uploadingHeading: 'Uploading seus arquivos...',
