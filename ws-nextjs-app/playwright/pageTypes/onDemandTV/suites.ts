@@ -249,6 +249,10 @@ const atiLiteTestSuites: AtiOnDemandTVTestSuite[] = atiTestSuites.map(
       assertion => !excludedLiteTests.includes(assertion),
     );
 
+    if (!['afrique', 'urdu'].includes(testSuite.service)) {
+      liteSiteTests.push('assertLiteSiteSummaryComponentToMainSiteClick');
+    }
+
     return {
       ...testSuite,
       path: getPathWithSuffix({ path: testSuite.path, suffix: '.lite' }),
