@@ -1,16 +1,8 @@
-import {
-  use,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type TransitionEvent,
-} from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_PAGE_TYPES,
-  STICKY_TRANSITION_DURATION_MS,
 } from '../config';
 import useLatestRef from './useLatestRef';
 import useStickyAccessibility from './useStickyAccessibility';
@@ -42,7 +34,9 @@ const RESIZE_DEBOUNCE_MS = 150;
 /**
  * How far the bar has got through showing or hiding itself.
  *
- * - `idle` — not pinned; sitting in the normal page flow.
+ * - `idle` — not pinned; sitting in the normal page flow. The bar returns here
+ *   directly from any other phase when it reconnects with the standard
+ *   navigation, without sliding away.
  * - `painting` — pinned just above the viewport, waiting for its first paint.
  *   The browser needs to have drawn the bar in its starting position before
  *   the transform changes, otherwise it jumps to the end with no slide.
@@ -69,9 +63,8 @@ type UseStickyNavigationProps = {
  * Drives the navigation bar that re-appears, pinned to the top of the
  * viewport, when the reader scrolls back up through an article.
  *
- * Returns the refs to attach to the markup, the flags describing how the bar
- * should currently be rendered, and the transition handler that retires it
- * once it has slid away.
+ * Returns the refs to attach to the markup and the flags describing how the
+ * bar should currently be rendered.
  */
 const useStickyNavigation = ({
   isOpen,
@@ -175,6 +168,7 @@ const useStickyNavigation = ({
           previousScrollY,
           hasScrolled,
           anchorTop: resolveArticleStart()?.getBoundingClientRect().top ?? null,
+          navSlotTop: navSlotRef.current.getBoundingClientRect().top,
           causes: observed.frame,
           isFocusInNav: navRef.current.contains(document.activeElement),
           isMenuOpen: isOpenRef.current,
@@ -253,7 +247,11 @@ const useStickyNavigation = ({
     // settle window forced.
     const latchFocusNavigation = () => {
       scrollCausesRef.current = focusMoved(scrollCausesRef.current, Date.now());
-      tracking.bar = { ...tracking.bar, downwardScrollStartY: null };
+      tracking.bar = {
+        ...tracking.bar,
+        downwardScrollStartY: null,
+        upwardScrollStartY: null,
+      };
       window.clearTimeout(pending.focusSettleRecheckTimeout);
       pending.focusSettleRecheckTimeout = window.setTimeout(
         scheduleUpdate,
@@ -394,36 +392,28 @@ const useStickyNavigation = ({
     }
 
     if (!shouldBePinned) {
-      // Sliding away would make the bar inert and drop focus from it, so a
-      // bar holding focus is retired in place instead.
-      if (navRef.current?.contains(document.activeElement)) {
-        // The unpin can land just before the browser reports focus arriving
-        // (the Safari defer in stickyScrollDecision.ts). Wait while focus
-        // settles: the focus event rechecks, and pinning again cancels this
-        // timer.
-        if (
-          isOnScreenRef.current &&
-          isFocusSettling(scrollCausesRef.current, Date.now())
-        ) {
-          const timeout = window.setTimeout(
-            () => setPhase('idle'),
-            FOCUS_SETTLE_MS,
-          );
-          return () => window.clearTimeout(timeout);
-        }
-        setPhase('idle');
-        return undefined;
+      // The bar only unpins when it reconnects with the standard navigation,
+      // which sits in the same place. Retire it in place: sliding away first
+      // would leave a gap before the navigation reappeared, and would make a
+      // bar holding focus inert.
+      //
+      // The unpin can land just before the browser reports focus arriving
+      // (the Safari defer in stickyScrollDecision.ts). Wait while focus
+      // settles: the focus event rechecks, and pinning again cancels this
+      // timer.
+      if (
+        navRef.current?.contains(document.activeElement) &&
+        isOnScreenRef.current &&
+        isFocusSettling(scrollCausesRef.current, Date.now())
+      ) {
+        const timeout = window.setTimeout(
+          () => setPhase('idle'),
+          FOCUS_SETTLE_MS,
+        );
+        return () => window.clearTimeout(timeout);
       }
-      // Slide away, then drop out of fixed positioning. Whichever comes first
-      // retires the bar: `onTransitionEnd` (the normal case), or this timeout
-      // for when no transition event ever arrives, such as a bar that was
-      // never painted or a tab in the background. Both settle on `idle`.
-      setPhase(previous => (previous === 'onScreen' ? 'offScreen' : previous));
-      const timeout = window.setTimeout(
-        () => setPhase('idle'),
-        STICKY_TRANSITION_DURATION_MS,
-      );
-      return () => window.clearTimeout(timeout);
+      setPhase('idle');
+      return undefined;
     }
 
     if (!shouldBeVisible) {
@@ -449,19 +439,6 @@ const useStickyNavigation = ({
   const isVisible = phase === 'onScreen';
   const isPinned = phase !== 'idle';
 
-  // Retires the bar from fixed positioning the moment it has finished
-  // sliding away, instead of waiting out the fallback timeout above.
-  const onTransitionEnd = useCallback(
-    (event: TransitionEvent<HTMLDivElement>) => {
-      const hasFinishedSlidingAway =
-        event.target === event.currentTarget &&
-        event.propertyName === 'transform' &&
-        !shouldBePinned;
-      if (hasFinishedSlidingAway) setPhase('idle');
-    },
-    [shouldBePinned],
-  );
-
   useStickyAccessibility({
     isVisible,
     isOpen,
@@ -484,7 +461,6 @@ const useStickyNavigation = ({
     navSlotRef,
     dropDownNavRef,
     secondaryScrollRef,
-    onTransitionEnd,
   };
 };
 

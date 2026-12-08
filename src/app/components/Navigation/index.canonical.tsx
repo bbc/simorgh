@@ -375,7 +375,6 @@ const CanonicalNavigationContainer = ({
             sticky.isPinned && styles.stickyContainer,
             sticky.isVisible && styles.stickyVisible,
           ]}
-          onTransitionEnd={sticky.onTransitionEnd}
           aria-hidden={sticky.isOffScreen || undefined}
           inert={sticky.isOffScreen || undefined}
         >
