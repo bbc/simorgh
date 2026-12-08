@@ -48,7 +48,6 @@ type DocProps = {
   helmet: HelmetData;
   htmlAttrs: HTMLAttributes<HTMLHtmlElement>;
   ids: string[];
-  inlinesCss: boolean;
   pageType: string;
   isAmp: boolean;
   isApp: boolean;
@@ -66,7 +65,6 @@ export default class AppDocument extends Document<DocProps> {
     const pageType = derivePageType(url);
 
     const { isApp, isAmp, isLite } = getPathExtension(url);
-    const inlinesCss = isLite || (isAmp && pageType === 'article');
 
     const cache = createCache({ key: 'css' });
     const { extractCritical } = createEmotionServer(cache);
@@ -96,17 +94,15 @@ export default class AppDocument extends Document<DocProps> {
 
     const { css: criticalCss, ids } = extractCritical(initialProps.html);
 
-    // CSS Modules are prefixed at build time by Next's built-in PostCSS config
-    // (Autoprefixer + `browserslist` in package.json, the same targets as
-    // optimiseCssPrefixes), so only Emotion CSS needs Autoprefixer here. Keep
-    // Autoprefixer if a custom postcss.config is ever added.
-    // Prefixing each Emotion rule separately lets optimiseCssPrefixes reuse its
-    // cached results across requests.
-    const css = inlinesCss
-      ? ids
-          .map(id => optimiseCssPrefixes(cache.inserted[id] as string))
-          .join('')
-      : criticalCss;
+    // CSS Modules are already prefixed by the Next.js build, so only Emotion CSS
+    // needs Autoprefixer. Prefixing each Emotion rule separately lets
+    // optimiseCssPrefixes reuse its cached results across requests.
+    const css =
+      isAmp || isLite
+        ? ids
+            .map(id => optimiseCssPrefixes(cache.inserted[id] as string))
+            .join('')
+        : criticalCss;
 
     // Read env variables from the server and expose them to the client
     const clientSideEnvVariables = getProcessEnvAppVariables();
@@ -119,7 +115,6 @@ export default class AppDocument extends Document<DocProps> {
       css,
       helmet: Helmet.renderStatic(),
       ids,
-      inlinesCss,
       pageType,
       isAmp,
       isApp,
@@ -134,7 +129,6 @@ export default class AppDocument extends Document<DocProps> {
       css,
       helmet,
       ids,
-      inlinesCss,
       pageType,
       isAmp,
       isApp,
@@ -176,7 +170,7 @@ export default class AppDocument extends Document<DocProps> {
       );
 
     switch (true) {
-      case inlinesCss && isAmp: {
+      case isAmp && pageType === 'article': {
         return (
           <AmpRenderer
             bodyContent={<Main />}
@@ -190,7 +184,7 @@ export default class AppDocument extends Document<DocProps> {
           />
         );
       }
-      case inlinesCss && isLite: {
+      case isLite: {
         return (
           <LiteRenderer
             bodyContent={<Main />}
