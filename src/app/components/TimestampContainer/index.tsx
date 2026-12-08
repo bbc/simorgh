@@ -21,10 +21,7 @@ interface TimestampContainerProps {
   timezone?: string;
   locale?: string;
   altCalendar?: {
-    formatDate: (
-      date: Moment,
-      options?: { omitYear?: boolean },
-    ) => string | null;
+    formatDate: (date: Moment) => string | null;
   } | null;
   className?: string;
 }
@@ -52,9 +49,10 @@ const TimestampContainer = ({
     return null;
   }
 
-  const isPublishedThisYear = omitCurrentYear
-    ? isTimestampInCurrentYear({ timestamp, timezone })
-    : false;
+  const isPublishedThisYear =
+    omitCurrentYear && !altCalendar
+      ? isTimestampInCurrentYear({ timestamp, timezone })
+      : false;
 
   if (isPublishedThisYear === undefined) return null;
 
@@ -71,9 +69,7 @@ const TimestampContainer = ({
 
   const altDateTime =
     altCalendar && !isRelative
-      ? `${altCalendar.formatDate(localisedMoment({ locale, timestamp }), {
-          omitYear: isPublishedThisYear,
-        })} -`
+      ? `${altCalendar.formatDate(localisedMoment({ locale, timestamp }))} -`
       : undefined;
 
   const timestampText = [prefix, altDateTime, mainDateTime, suffix]

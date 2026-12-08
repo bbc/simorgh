@@ -15,8 +15,9 @@ When `omitCurrentYear` is enabled, dates in the current Gregorian year use
 `monthDayFormat`, or a locale-derived day and month format if none is supplied.
 Other dates retain `format`. The year comparison uses the supplied timezone;
 if the timezone or Temporal is unavailable, the full date is retained.
-`altCalendar.formatDate` receives the same decision as its `omitYear` option.
-Relative dates are unchanged.
+When an `altCalendar` is supplied, year omission is disabled so both the
+alternative-calendar and Gregorian dates retain their years. Relative dates are
+unchanged.
 
 `className` is forwarded to the `time` element. Semantic markup, accessible text
 and hydration-warning suppression are shared across canonical, AMP and Lite.

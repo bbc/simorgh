@@ -9,12 +9,9 @@ const elevenMonthsFromNow = moment(Date.now()).subtract(11, 'months').valueOf();
 const noLeadingZeroTimestamp = 1530947227000; // 07 July 2018
 const invalidData = '8640000000000001'; // A day holds 86,400,000 milliseconds - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#Description
 const mockCalendar = {
-  formatDate: (
-    momentLocale: moment.Moment,
-    { omitYear = false }: { omitYear?: boolean } = {},
-  ) => {
+  formatDate: (momentLocale: moment.Moment) => {
     if (momentLocale) {
-      return omitYear ? '27 مهر' : '27 مهر 1397';
+      return '27 مهر 1397';
     }
     return null;
   },
@@ -175,7 +172,7 @@ describe('Timestamp', () => {
           {
             timestamp: '2018-10-19T17:10:06.000Z',
             omitCurrentYear: true,
-            expected: '27 مهر - ۱۹ اکتبر',
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
           },
           {
             timestamp: '2017-10-19T17:10:06.000Z',
@@ -188,7 +185,7 @@ describe('Timestamp', () => {
             expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
           },
         ])(
-          'keeps both calendars consistent for $timestamp (opt-in: $omitCurrentYear)',
+          'keeps the year in both calendars for $timestamp (opt-in: $omitCurrentYear)',
           ({ timestamp, omitCurrentYear, expected }) => {
             render(
               <Timestamp
