@@ -10,7 +10,7 @@ import { OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import WebVitals from '../../legacy/containers/WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
-import FooterContainer from '../../legacy/containers/Footer';
+import Footer from '#app/components/Footer';
 import ManifestContainer from '../../legacy/containers/Manifest';
 import ServiceWorker from '../ServiceWorker';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -142,7 +142,7 @@ const PageLayoutWrapper = ({
           }}
         />
         <div css={styles.content}>{children}</div>
-        <FooterContainer />
+        <Footer />
       </div>
     </>
   );

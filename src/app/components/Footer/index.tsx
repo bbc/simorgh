@@ -1,9 +1,11 @@
 import { MouseEvent, use } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import BrandContainer from '#app/legacy/containers/Brand';
 import Link from './Link';
 import List from './List';
 import styles from './index.styles';
+import footerStyles from './index.module.scss';
 
 const openPrivacyManagerModal = (e: MouseEvent<HTMLAnchorElement>) => {
   e.preventDefault();
@@ -14,7 +16,7 @@ const openPrivacyManagerModal = (e: MouseEvent<HTMLAnchorElement>) => {
   }
 };
 
-export default () => {
+const SiteWideLinks = () => {
   const { showAdsBasedOnLocation } = use(RequestContext);
   const { footer } = use(ServiceContext);
 
@@ -82,3 +84,20 @@ export default () => {
     </div>
   );
 };
+
+const Footer = () => {
+  const { isApp } = use(RequestContext);
+  const { footer, serviceLang } = use(ServiceContext);
+
+  if (isApp || !footer) return null;
+
+  // linkId="footer" is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
+  return (
+    <footer role="contentinfo" lang={serviceLang} className={footerStyles.footer}>
+      <BrandContainer linkId="footer" />
+      <SiteWideLinks />
+    </footer>
+  );
+};
+
+export default Footer;
