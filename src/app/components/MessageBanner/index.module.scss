@@ -47,24 +47,12 @@ a.callToActionLinkDesktop {
   color: theme.$palette-black;
 }
 
-// Gives the desktop image below (`div.imageDesktop`) a positioned ancestor
-// to anchor against, in the same bottom-right location as before. No
-// min-height is reserved here: the banner's height stays exactly as tall as
-// its text content makes it (never taller than before), and the
-// absolutely positioned image simply anchors to whatever height that is.
 .cardDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     position: relative;
   }
 }
 
-// Reserves the image's fixed width plus a gap (the same amount the CTA
-// rule above reserves), rather than a plain 60% of the card's width, so
-// longer heading/description copy can't grow the text column far enough to
-// be covered by the enlarged image. The `div` element type raises
-// specificity above `.textWrap`'s own GROUP_4_MIN_WIDTH `width` rule, since
-// Emotion and SCSS Modules load in an unpredictable order and both rules
-// otherwise have equal specificity.
 div.textWrapDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     width: calc(
@@ -77,21 +65,7 @@ div.textWrapDesktop {
 
 // Larger desktop image, aligned with the News banner presentation.
 // `inset-block: 0` stretches the image's box to exactly fill
-// `.cardDesktop`'s own (unchanged, text-driven) height, rather than
-// anchoring only its bottom edge - which previously let the image's
-// fixed-aspect-ratio height exceed the card's actual height and overflow
-// above the top of the banner. The `div` element type raises specificity
-// above `.image`'s own `max-width`/`img` rules (see `div.textWrapDesktop`
-// above for why that's needed).
-//
-// The nested `> div` and `img` overrides below replace the `Image`
-// component's own width-driven aspect-ratio box (a fixed-height box
-// computed from its width, via an inline `padding-bottom` percentage and
-// the `imageFixedAspectRatio`/`wrapperFixedAspectRatio` classes) with a
-// height that simply fills the space `inset-block: 0` has given it.
-// `object-fit: contain` then scales the picture itself to fit that
-// height/width box without stretching or cropping it, so nothing else in
-// the banner's layout changes.
+// `.cardDesktop`'s own (unchanged, text-driven) height
 div.imageDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     max-width: #{theme.pixelsToRem-px-to-rem(
@@ -112,10 +86,6 @@ div.imageDesktop {
   }
 }
 
-// Cancels `.flex`'s `position: relative` at desktop so it's no longer the
-// image's positioned ancestor - `.cardDesktop` (above) takes over that role
-// instead. The `div` element type raises specificity above `.flex`'s own
-// `position` rule (see `div.textWrapDesktop` above for why that's needed).
 div.flexDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     position: static;
