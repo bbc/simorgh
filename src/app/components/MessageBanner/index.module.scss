@@ -1,5 +1,13 @@
 @use '@scss/themeTokens' as theme;
 
+// Desktop (1008px+) sizing for the enlarged image layout (WS-3540), shared
+// between the CTA's reserved gutter below and the text column and image
+// rules further down, so all three stay in sync with each other.
+$image-width-group-4-min-width: 420;
+$image-gap-group-4-min-width: 20;
+$image-reserved-width-group-4-min-width: $image-width-group-4-min-width +
+  $image-gap-group-4-min-width;
+
 a.callToActionLink {
   padding: theme.$spacings-double;
   background-color: theme.$palette-white;
@@ -27,18 +35,17 @@ a.callToActionLink {
 
 a.callToActionLinkDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
-    max-width: calc(100% - #{theme.pixelsToRem-px-to-rem(440)});
+    max-width: calc(
+      100% - #{theme.pixelsToRem-px-to-rem(
+          $image-reserved-width-group-4-min-width
+        )}
+    );
   }
 }
 
 .callToActionLink .callToActionLinkText {
   color: theme.$palette-black;
 }
-
-// Desktop (1008px+) overrides for the enlarged image layout (WS-3540),
-// applied conditionally alongside the pre-existing Emotion styles in
-// index.styles.tsx (card, textWrap, image, flex), which are unchanged.
-$image-width-group-4-min-width: 420;
 
 // Gives the desktop image below (`div.imageDesktop`) a positioned ancestor
 // to anchor against, in the same bottom-right location as before. No
@@ -51,14 +58,20 @@ $image-width-group-4-min-width: 420;
   }
 }
 
-// Narrower than the default GROUP_4_MIN_WIDTH width in index.styles.tsx, to
-// leave room for the larger desktop image and prevent text/CTA overlap.
-// The `div` element type raises specificity above `.textWrap`'s own
-// GROUP_4_MIN_WIDTH `width` rule, since Emotion and SCSS Modules load in an
-// unpredictable order and both rules otherwise have equal specificity.
+// Reserves the image's fixed width plus a gap (the same amount the CTA
+// rule above reserves), rather than a plain 60% of the card's width, so
+// longer heading/description copy can't grow the text column far enough to
+// be covered by the enlarged image. The `div` element type raises
+// specificity above `.textWrap`'s own GROUP_4_MIN_WIDTH `width` rule, since
+// Emotion and SCSS Modules load in an unpredictable order and both rules
+// otherwise have equal specificity.
 div.textWrapDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
-    width: 60%;
+    width: calc(
+      100% - #{theme.pixelsToRem-px-to-rem(
+          $image-reserved-width-group-4-min-width
+        )}
+    );
   }
 }
 
