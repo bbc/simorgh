@@ -7,6 +7,7 @@ import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeade
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
+import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import WebVitals from '../../legacy/containers/WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
@@ -43,6 +44,7 @@ type Props = {
     blockTypes?: string[];
     content?: { model?: ModelType };
     secondaryColumn?: { topStories: TopStoryItem[] };
+    livePagePromo?: LivePagePromo | null;
     mostRead?: { items: (OptimoMostReadRecord | CPSMostReadRecord)[] };
   };
   status: number;
@@ -139,6 +141,7 @@ const PageLayoutWrapper = ({
           primaryMediaType={primaryMediaType}
           propsForTopBarOJComponent={{
             blocks: pageData?.secondaryColumn?.topStories || [],
+            livePage: pageData?.livePagePromo,
           }}
         />
         <div css={styles.content}>{children}</div>

@@ -1,14 +1,36 @@
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import { Curation } from '#app/models/types/curationData';
+import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
+import getIndexOfFirstNonBanner from '#app/pages/utils/getIndexOfFirstNonBanner';
+
+export type LivePagePromo = {
+  headline: string;
+  destinationUrl: string;
+};
+
+export const isSameServiceLiveUrl = (url: string, service: string) => {
+  const relativeUrl = makeRelativeUrlPath(url);
+  if (!relativeUrl?.startsWith('/') || relativeUrl.startsWith('//')) {
+    return false;
+  }
+  const { pathname } = new URL(relativeUrl, 'https://www.bbc.com');
+  const [pageService, pageType, id] = pathname.split('/').filter(Boolean);
+  return pageService === service && pageType === 'live' && Boolean(id);
+};
 
 const getLivePageBlock = (
-  blocks: TopStoryItem[] | undefined,
+  curations: Curation[],
   service: string,
-) =>
-  (blocks ?? []).find(
-    block =>
-      block?.type === 'tipo-live' &&
-      block?.isLive === true &&
-      block.serviceIdentifier?.toLowerCase() === service.toLowerCase(),
+): LivePagePromo | null => {
+  const index = getIndexOfFirstNonBanner(curations);
+  const summaries = curations[index]?.summaries ?? [];
+  const livePage = summaries.find(
+    ({ isLive, link, title }) =>
+      isLive && link && title && isSameServiceLiveUrl(link, service),
   );
+
+  return livePage
+    ? { headline: livePage.title, destinationUrl: livePage.link }
+    : null;
+};
 
 export default getLivePageBlock;

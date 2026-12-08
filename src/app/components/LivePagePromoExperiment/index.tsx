@@ -1,18 +1,15 @@
-import { use } from 'react';
 import Promo from '#components/OptimoPromos';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
 } from './config';
-import getLivePageBlock from './getLivePageBlock';
+import { LivePagePromo } from './getLivePageBlock';
 import styles from './index.module.scss';
 
 interface LivePagePromoExperimentProps {
-  blocks: TopStoryItem[];
+  livePage: LivePagePromo | null;
 }
 
 const eventTrackingData: EventTrackingData = {
@@ -26,13 +23,12 @@ const eventTrackingData: EventTrackingData = {
 
 const ariaLabelledBy = 'live-page-promo-experiment';
 
-const LivePagePromoExperiment = ({ blocks }: LivePagePromoExperimentProps) => {
-  const { service } = use(ServiceContext);
+const LivePagePromoExperiment = ({
+  livePage,
+}: LivePagePromoExperimentProps) => {
   const viewTracker = useViewTracker(eventTrackingData);
 
-  const livePageBlock = getLivePageBlock(blocks, service);
-
-  if (!livePageBlock) {
+  if (!livePage) {
     return null;
   }
 
@@ -44,13 +40,13 @@ const LivePagePromoExperiment = ({ blocks }: LivePagePromoExperimentProps) => {
     >
       <Promo
         className={styles.promo}
-        to={livePageBlock.destinationUrl}
+        to={livePage.destinationUrl}
         ariaLabelledBy={ariaLabelledBy}
         eventTrackingData={{ block: eventTrackingData }}
       >
         <Promo.Link>
           <Promo.LiveLabel id={ariaLabelledBy}>
-            <Promo.Content headline={livePageBlock.headline} isLive />
+            <Promo.Content headline={livePage.headline} isLive />
           </Promo.LiveLabel>
         </Promo.Link>
       </Promo>

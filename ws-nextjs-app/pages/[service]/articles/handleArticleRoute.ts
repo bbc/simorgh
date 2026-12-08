@@ -1,5 +1,9 @@
 import { GetServerSidePropsContext } from 'next';
-import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import {
+  ARTICLE_PAGE,
+  HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
+} from '#app/routes/utils/pageTypes';
 import parseRoute from '#app/routes/utils/parseRoute';
 import nodeLogger from '#lib/logger.node';
 import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
@@ -13,7 +17,10 @@ import articleToMarkdown from '#app/utilities/articleToMarkdown';
 
 import { ArticleMetadata } from '#app/models/types/optimo';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
+import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
+import getServerSideExperiments from '#utilities/experimentHeader/getServerSideExperiments';
 import augmentWithDisclaimer from './augmentWithDisclaimer';
 import shouldRender from '../../../utilities/shouldRender';
 import getPageData from '../../../utilities/pageRequests/getPageData';
@@ -48,7 +55,9 @@ export default async (
   const resolvedUrlWithoutQuery = resolvedUrl.split('?')?.[0];
   const canonicalPathname = getRequestUrl(context).split('?')[0];
 
-  const { isAmp, isMarkdown } = getPathExtension(resolvedUrlWithoutQuery);
+  const { isAmp, isLite, isApp, isMarkdown } = getPathExtension(
+    resolvedUrlWithoutQuery,
+  );
   const { variant } = parseRoute(resolvedUrl);
   const canRenderMarkdown = toggles.renderMarkDown?.enabled === true;
 
@@ -187,6 +196,44 @@ export default async (
   });
 
   const derivedPageType = getDerivedArticleType(article.metadata);
+  const livePromoExperiment = getServerSideExperiments({
+    headers: reqHeaders,
+    service,
+    pageType: derivedPageType,
+  }).find(
+    ({ experimentName }) => experimentName === LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  );
+  const shouldFetchLeadCuration =
+    getEnvConfig().SIMORGH_APP_ENV !== 'live' &&
+    derivedPageType === ARTICLE_PAGE &&
+    !isAmp &&
+    !isLite &&
+    !isApp &&
+    livePromoExperiment?.enabled &&
+    livePromoExperiment.variation &&
+    !['false', 'off'].includes(livePromoExperiment.variation);
+
+  const homepagePath = `/${service}${variant ? `/${variant}` : ''}`;
+  const homepageData = shouldFetchLeadCuration
+    ? await getPageData({
+        id: homepagePath,
+        service,
+        variant: variant || undefined,
+        rendererEnv,
+        resolvedUrl: homepagePath,
+        pageType: HOME_PAGE,
+      })
+    : null;
+  const curations = homepageData?.data.pageData?.curations;
+  if (homepageData && !Array.isArray(curations)) {
+    logger.error('live_promo_homepage_curation_error', {
+      service,
+      status: homepageData.data.status,
+    });
+  }
+  const livePagePromo = Array.isArray(curations)
+    ? getLivePageBlock(curations, service)
+    : null;
 
   return {
     props: {
@@ -194,6 +241,7 @@ export default async (
       id: resolvedUrlWithoutQuery,
       pageData: {
         ...transformedArticleData,
+        livePagePromo,
         secondaryColumn: {
           topStories,
           features,

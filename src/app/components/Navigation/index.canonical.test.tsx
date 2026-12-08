@@ -22,11 +22,17 @@ import {
   screen,
 } from '../react-testing-library-with-providers';
 import dispatchTrackingRequests from '../../lib/analyticsUtils/dispatchTrackingRequests';
+import useShowLivePagePromoExperiment from '../LivePagePromoExperiment/useShowLivePagePromoExperiment';
 
 jest.mock('../../lib/analyticsUtils/dispatchTrackingRequests', () => ({
   __esModule: true,
   ...jest.requireActual('../../lib/analyticsUtils/dispatchTrackingRequests'),
   default: jest.fn(),
+}));
+
+jest.mock('../LivePagePromoExperiment/useShowLivePagePromoExperiment', () => ({
+  __esModule: true,
+  default: jest.fn(() => false),
 }));
 
 const dispatchTrackingRequestsMock = jest.mocked(dispatchTrackingRequests);
@@ -288,6 +294,7 @@ describe('Navigation - Canonical', () => {
     afterEach(() => {
       jest.restoreAllMocks();
       jest.useRealTimers();
+      jest.mocked(useShowLivePagePromoExperiment).mockReturnValue(false);
       Object.defineProperty(window, 'scrollY', {
         configurable: true,
         value: 0,
@@ -464,6 +471,43 @@ describe('Navigation - Canonical', () => {
     });
 
     describe('showing and hiding the bar as the reader scrolls past the start of the article', () => {
+      it('keeps the promo in the navigation landmark when the sticky bar is hidden', () => {
+        jest.mocked(useShowLivePagePromoExperiment).mockReturnValue(true);
+        enableMotion();
+        const { container } = render(
+          <>
+            <CanonicalNavigation
+              {...navigationProps}
+              livePage={{
+                headline: 'Live updates',
+                destinationUrl: '/mundo/live/example',
+              }}
+            />
+            <main>
+              <p data-sticky-nav-anchor>Article body</p>
+            </main>
+          </>,
+          stickyOptions,
+        );
+
+        scrollTo(500);
+        scrollTo(450);
+        expect(
+          container.querySelector('[data-e2e="sticky-nav"]'),
+        ).toHaveAttribute('data-sticky-visible', 'true');
+        expect(screen.getByRole('navigation')).toContainElement(
+          screen.getByRole('link', { name: /Live updates/ }),
+        );
+
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
+        expect(
+          container.querySelector('[data-e2e="sticky-nav"]'),
+        ).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByRole('navigation')).toContainElement(
+          screen.getByRole('link', { name: /Live updates/ }),
+        );
+      });
+
       it('does not track the navigation while it is in ordinary page flow', async () => {
         render(articleNavigation, stickyOptions);
         await act(() => Promise.resolve());

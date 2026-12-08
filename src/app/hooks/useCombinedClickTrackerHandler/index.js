@@ -19,14 +19,21 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
 
   const combinedClickTacker = async event => {
     const nextPageUrl =
-      path(['target', 'href'], event) || path(['url'], eventTrackingData);
+      path(['currentTarget', 'href'], event) ||
+      path(['target', 'href'], event) ||
+      path(['url'], eventTrackingData);
 
+    let trackedOptimizely;
     if (blockData && handleBlockLevelClick) {
-      await handleBlockLevelClick(event);
+      trackedOptimizely = await handleBlockLevelClick(event);
     }
     if (nextPageUrl) {
-      if (optimizely) optimizely.close();
-      window.location.assign(nextPageUrl);
+      try {
+        if (trackedOptimizely) await trackedOptimizely.close();
+        else if (optimizely) optimizely.close();
+      } finally {
+        window.location.assign(nextPageUrl);
+      }
     }
   };
 

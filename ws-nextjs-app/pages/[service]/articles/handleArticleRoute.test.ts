@@ -1,4 +1,6 @@
 import pidginMediaArticleFixtureData from '#data/pidgin/articles/cvpde7nqj92o.json';
+import hausaArticle from '#data/hausa/articles/c2nr6xqmnewo.json';
+import hausaHomepage from '#data/hausa/homePage/index.json';
 import { GetServerSidePropsContext } from 'next';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
@@ -39,6 +41,121 @@ describe('handleArticleRoute', () => {
         pageData: pidginMediaArticleFixtureData.data,
         status: 200,
       },
+    });
+  });
+
+  describe('live promo homepage curation', () => {
+    const headerName = 'mvt-newswb_ws_contextual_live_promo';
+    const liveDestination = 'https://www.bbc.com/hausa/live/example';
+    const leadSummary = hausaHomepage.data.curations[0].summaries?.[0];
+    if (!leadSummary) throw new Error('Hausa homepage has no lead summary');
+    const homepageWithLivePage = {
+      ...hausaHomepage.data,
+      curations: hausaHomepage.data.curations.map((curation, index) =>
+        index === 0
+          ? {
+              ...curation,
+              summaries: [
+                {
+                  ...leadSummary,
+                  isLive: true,
+                  link: liveDestination,
+                },
+              ],
+            }
+          : curation,
+      ),
+    };
+    const context = {
+      ...mockGetServerSidePropsContext,
+      resolvedUrl: '/hausa/articles/c2nr6xqmnewo',
+      query: { service: 'hausa' },
+      req: {
+        headers: { [headerName]: 'experiment;variant' },
+      } as unknown as GetServerSidePropsContext['req'],
+    } satisfies GetServerSidePropsContext;
+
+    beforeEach(() => {
+      jest.spyOn(shouldRender, 'default').mockReturnValue({
+        hasRequestSucceeded: true,
+        status: 200,
+      });
+      jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
+        data: { pageData: hausaArticle.data, status: 200 },
+      });
+    });
+
+    it.each(['control', 'variant'])(
+      'fetches homepage curation for the %s variation',
+      async variation => {
+        jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
+          data: { pageData: homepageWithLivePage, status: 200 },
+        });
+        const result = await handleArticleRoute({
+          ...context,
+          req: {
+            headers: { [headerName]: `experiment;${variation}` },
+          } as unknown as GetServerSidePropsContext['req'],
+        });
+
+        expect(getPageDataModule.default).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            id: '/hausa',
+            service: 'hausa',
+            pageType: 'home',
+          }),
+        );
+        expect(result.props.pageData?.livePagePromo).toEqual({
+          headline: leadSummary.title,
+          destinationUrl: liveDestination,
+        });
+      },
+    );
+
+    it('does not fetch homepage data without an eligible experiment header', async () => {
+      const result = await handleArticleRoute({
+        ...context,
+        req: { headers: {} } as unknown as GetServerSidePropsContext['req'],
+      });
+      expect(getPageDataModule.default).toHaveBeenCalledTimes(1);
+      expect(result.props.pageData?.livePagePromo).toBeNull();
+    });
+
+    it.each(['hindi', 'mundo'])(
+      'does not fetch homepage data for %s',
+      async service => {
+        const result = await handleArticleRoute({
+          ...context,
+          query: { service },
+        });
+        expect(getPageDataModule.default).toHaveBeenCalledTimes(1);
+        expect(result.props.pageData?.livePagePromo).toBeNull();
+      },
+    );
+
+    it('supports a variation header without an experiment type', async () => {
+      jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
+        data: { pageData: homepageWithLivePage, status: 200 },
+      });
+      const result = await handleArticleRoute({
+        ...context,
+        req: {
+          headers: { [headerName]: 'variant' },
+        } as unknown as GetServerSidePropsContext['req'],
+      });
+      expect(result.props.pageData?.livePagePromo?.destinationUrl).toBe(
+        liveDestination,
+      );
+    });
+
+    it('keeps the article available if homepage data is unavailable', async () => {
+      jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
+        data: { status: 500, error: 'unavailable' },
+      });
+
+      const result = await handleArticleRoute(context);
+      expect(result.props.status).toBe(200);
+      expect(result.props.pageData?.livePagePromo).toBeNull();
     });
   });
 

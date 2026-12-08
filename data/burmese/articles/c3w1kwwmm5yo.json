@@ -115,6 +115,9 @@
         }
       },
       "metadata": {
+        "atiAnalytics": {
+          "pageIdentifier": "burmese.articles.c3w1kwwmm5yo.page"
+        },
         "id": "urn:bbc:ares::article:c3w1kwwmm5yo",
         "locators": {
           "optimoUrn": "urn:bbc:optimo:asset:c3w1kwwmm5yo",

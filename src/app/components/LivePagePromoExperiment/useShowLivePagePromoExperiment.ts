@@ -5,11 +5,9 @@ import useOptimizelyVariation, {
 import useMediaQuery from '#app/hooks/useMediaQuery';
 import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import { RequestContext } from '#app/contexts/RequestContext';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { ARTICLE_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import isLive from '#lib/utilities/isLive';
-import getLivePageBlock from './getLivePageBlock';
+import { LivePagePromo } from './getLivePageBlock';
 import { hasEnrolled } from './enrollment';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
@@ -18,9 +16,8 @@ import {
 
 const MOBILE_QUERY = `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`;
 
-const useShowLivePagePromoExperiment = (blocks: TopStoryItem[] = []) => {
+const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
   const { pageType, pathname } = use(RequestContext);
-  const { service } = use(ServiceContext);
   const [isMobile, setIsMobile] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
   const handleViewport = useCallback(
@@ -37,9 +34,7 @@ const useShowLivePagePromoExperiment = (blocks: TopStoryItem[] = []) => {
   }, [pageType]);
 
   const eligibleArticle =
-    pageType === ARTICLE_PAGE &&
-    isMobile &&
-    Boolean(getLivePageBlock(blocks, service));
+    pageType === ARTICLE_PAGE && isMobile && Boolean(livePage);
   const experimentVariant = useOptimizelyVariation({
     // Temporary: an empty name disables the experiment on Live
     experimentName: isLive() ? '' : LIVE_PAGE_PROMO_EXPERIMENT_NAME,

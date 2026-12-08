@@ -9,6 +9,7 @@ import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import { recordEnrollment } from './enrollment';
 import useShowLivePagePromoExperiment from './useShowLivePagePromoExperiment';
+import { LivePagePromo } from './getLivePageBlock';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
@@ -19,23 +20,22 @@ jest.mock('#app/hooks/useOptimizelyVariation', () => ({
 const mockVariation = jest.mocked(useOptimizelyVariation);
 const originalMatchMedia = window.matchMedia;
 const liveBlock = {
-  type: 'tipo-live',
-  isLive: true,
-  serviceIdentifier: 'mundo',
-  destinationUrl: '/mundo/live/cemn2qq3x8vt',
+  headline: 'Live coverage',
+  destinationUrl: '/hindi/live/c1memd40vk5t',
 };
 
 const renderExperiment = (
   pageType: typeof ARTICLE_PAGE | typeof LIVE_PAGE,
-  blocks: object[] = [liveBlock],
+  livePage: LivePagePromo | null = liveBlock,
 ) => {
   const wrapper = ({ children }: PropsWithChildren) => (
-    <AllTheProviders service="mundo" pageType={pageType}>
+    <AllTheProviders service="hindi" pageType={pageType}>
       {children}
     </AllTheProviders>
   );
-  // @ts-expect-error partial Top Stories data is sufficient for the eligibility check
-  return renderHook(() => useShowLivePagePromoExperiment(blocks), { wrapper });
+  return renderHook(() => useShowLivePagePromoExperiment(livePage), {
+    wrapper,
+  });
 };
 
 describe('live promo activation eligibility', () => {
@@ -70,13 +70,8 @@ describe('live promo activation eligibility', () => {
     },
   );
 
-  it.each([
-    ['not live', [{ ...liveBlock, isLive: false }]],
-    ['different service', [{ ...liveBlock, serviceIdentifier: 'hindi' }]],
-    ['not a live page', [{ ...liveBlock, type: 'optimo' }]],
-    ['no top stories', []],
-  ])('does not activate for %s', (_, blocks) => {
-    renderExperiment(ARTICLE_PAGE, blocks);
+  it('does not activate without an eligible live page', () => {
+    renderExperiment(ARTICLE_PAGE, null);
 
     expect(mockVariation).toHaveBeenLastCalledWith(
       expect.objectContaining({ shouldActivate: false }),
@@ -117,6 +112,14 @@ describe('live promo activation eligibility', () => {
     Cookie.set('ckns_mvt', 'another-visitor');
     renderExperiment(LIVE_PAGE);
 
+    expect(mockVariation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ shouldActivate: false }),
+    );
+  });
+
+  it('does not reuse enrollment from the old Top Stories experiment', () => {
+    localStorage.setItem('contextual_live_promo_enrolled_user', 'visitor');
+    renderExperiment(LIVE_PAGE);
     expect(mockVariation).toHaveBeenLastCalledWith(
       expect.objectContaining({ shouldActivate: false }),
     );

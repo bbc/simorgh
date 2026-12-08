@@ -6,7 +6,10 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
 import { MAP_REGISTRATION_EXPERIMENT_NAME } from '#app/components/Account/MapRegistrationBannerExperiment/config';
-import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
+import {
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
+} from '#app/components/LivePagePromoExperiment/config';
 
 /* 
 This is a maintained list of serverside experiments that we are running.
@@ -54,7 +57,7 @@ const enabledExperimentList: ServerSideExperimentConfig[] = [
   },
   {
     name: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-    services: ['mundo'],
+    services: LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
     pageTypes: [ARTICLE_PAGE, LIVE_PAGE],
   },
   // EXPERIMENT: Hindi Editorial Picks follow promo

@@ -4,13 +4,18 @@
 import { createContext } from 'react';
 import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
-import { STORY_PAGE } from '#app/routes/utils/pageTypes';
+import {
+  ARTICLE_PAGE,
+  LIVE_PAGE,
+  STORY_PAGE,
+} from '#app/routes/utils/pageTypes';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import useTrackingToggle from '#hooks/useTrackingToggle';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
+import getEngagementEvents from '#app/contexts/AppOptimizelyProvider/engagementTracking';
 
 import useOptimizelyVariation from '../useOptimizelyVariation';
+import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';
 import {
   AllTheProviders,
   render,
@@ -27,16 +32,6 @@ let mockServiceContextValue = {
   atiAnalyticsProducerName: 'PIDGIN',
   service: 'pidgin',
 };
-
-jest.mock('#hooks/useTrackingToggle', () => {
-  const actual = jest.requireActual('#hooks/useTrackingToggle');
-
-  return {
-    __esModule: true,
-    ...actual,
-    default: jest.fn(actual.default),
-  };
-});
 
 jest.mock('../useOptimizelyVariation', () => {
   const actual = jest.requireActual('../useOptimizelyVariation');
@@ -73,8 +68,6 @@ jest.mock('#app/components/ATIAnalytics/resonance/dispatchResonanceEvent', () =>
 jest.mock('#app/components/LivePagePromoExperiment/enrollment', () => ({
   hasEnrolled: jest.fn(),
 }));
-
-const trackingToggleSpy = useTrackingToggle;
 
 const windowLocationAssignSpy = jest.spyOn(window.location, 'assign');
 
@@ -148,15 +141,31 @@ const TestComponent = ({ hookProps }) => {
   );
 };
 
-const TestComponentSingleLink = ({ hookProps }) => {
+const TestComponentSingleLink = ({
+  hookProps,
+  href = 'https://bbc.com/pidgin',
+}) => {
   const handleClick = useClickTrackerHandler(hookProps);
 
   return (
     <div data-testid="test-component">
-      <a href="https://bbc.com/pidgin" {...handleClick}>
+      <a href={href} {...handleClick}>
         Link
       </a>
     </div>
+  );
+};
+
+const TestCombinedLink = ({
+  hookProps,
+  href = 'https://bbc.com/mundo/live/test',
+}) => {
+  const handleClick = useCombinedClickTrackerHandler({ block: hookProps });
+
+  return (
+    <a href={href} {...handleClick}>
+      <span>Live link</span>
+    </a>
   );
 };
 
@@ -293,7 +302,7 @@ describe('useClickTrackerHandler', () => {
     it('sends one onward journey event for an enrolled live promo click', () => {
       mockServiceContextValue = {
         ...mockServiceContextValue,
-        service: 'mundo',
+        service: 'hausa',
       };
       hasEnrolled.mockReturnValue(true);
       const {
@@ -315,8 +324,8 @@ describe('useClickTrackerHandler', () => {
           pageMetadata: { atiAnalytics, type },
           pageData: pidginData,
           pageType: STORY_PAGE,
-          pathname: '/mundo',
-          service: 'mundo',
+          pathname: '/hausa',
+          service: 'hausa',
           toggles: defaultToggles,
         },
       );
@@ -333,6 +342,337 @@ describe('useClickTrackerHandler', () => {
         'oj_clicks',
         defaultOptimizely.user.id,
         defaultOptimizely.user.attributes,
+      );
+    });
+
+    it('flushes an enrolled Top Stories click before navigating from nested link content', async () => {
+      mockServiceContextValue = {
+        ...mockServiceContextValue,
+        service: 'hausa',
+      };
+      hasEnrolled.mockReturnValue(true);
+      let finishFlush;
+      defaultOptimizely.close.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishFlush = resolve;
+          }),
+      );
+      const {
+        metadata: { atiAnalytics, type },
+      } = pidginData;
+      const { getByText } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <TestCombinedLink hookProps={{ componentName: 'top-stories' }} />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/hausa',
+          service: 'hausa',
+          toggles: defaultToggles,
+        },
+      );
+
+      fireEvent.click(getByText('Live link'));
+
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'oj_clicks',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+      await waitFor(() =>
+        expect(defaultOptimizely.close).toHaveBeenCalledTimes(1),
+      );
+      expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      await act(async () => finishFlush());
+      expect(windowLocationAssignSpy).toHaveBeenCalledWith(
+        'https://bbc.com/mundo/live/test',
+      );
+    });
+
+    it.each([
+      ['control', 'top-stories'],
+      ['variant', 'top-stories'],
+      ['variant', 'top-bar-live-promo'],
+    ])(
+      'counts consecutive OJ clicks to the same destination for %s / %s',
+      async (experimentVariant, componentName) => {
+        mockServiceContextValue = {
+          ...mockServiceContextValue,
+          service: 'hausa',
+        };
+        hasEnrolled.mockReturnValue(true);
+        const { getByRole } = render(
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            <TestComponentSingleLink
+              hookProps={{
+                componentName,
+                experimentName: 'newswb_ws_contextual_live_promo',
+                experimentVariant,
+                sendOptimizelyEvents: true,
+                preventNavigation: true,
+              }}
+            />
+          </OptimizelyProvider>,
+          {
+            pageMetadata: {
+              atiAnalytics: pidginData.metadata.atiAnalytics,
+              type: STORY_PAGE,
+            },
+            pageData: pidginData,
+            pageType: STORY_PAGE,
+            service: 'hausa',
+            toggles: defaultToggles,
+          },
+        );
+
+        await act(() => userEvent.click(getByRole('link')));
+        await act(() => userEvent.click(getByRole('link')));
+
+        expect(
+          defaultOptimizely.track.mock.calls.filter(
+            ([name]) => name === 'oj_clicks',
+          ),
+        ).toEqual([
+          [
+            'oj_clicks',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          ],
+          [
+            'oj_clicks',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          ],
+        ]);
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it('does not double-count repeated OJ clicks bubbling through a tracked parent', async () => {
+      mockServiceContextValue = {
+        ...mockServiceContextValue,
+        service: 'hausa',
+      };
+      hasEnrolled.mockReturnValue(true);
+      const NestedOj = () => {
+        const parentTracker = useClickTrackerHandler({
+          componentName: 'related-content',
+          preventNavigation: true,
+        });
+        return (
+          <div {...parentTracker}>
+            <TestComponentSingleLink
+              hookProps={{
+                componentName: 'top-stories',
+                preventNavigation: true,
+              }}
+            />
+          </div>
+        );
+      };
+      const { getByRole } = render(
+        <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+          <NestedOj />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: {
+            atiAnalytics: pidginData.metadata.atiAnalytics,
+            type: STORY_PAGE,
+          },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          service: 'hausa',
+          toggles: defaultToggles,
+        },
+      );
+
+      await act(() => userEvent.click(getByRole('link')));
+      await act(() => userEvent.click(getByRole('link')));
+
+      expect(defaultOptimizely.track).toHaveBeenCalledTimes(2);
+      expect(defaultOptimizely.track).toHaveBeenNthCalledWith(
+        1,
+        'oj_clicks',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+      expect(defaultOptimizely.track).toHaveBeenNthCalledWith(
+        2,
+        'oj_clicks',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+    });
+
+    describe('primary live-link conversion', () => {
+      const articleUrl = '/hausa/articles/example';
+      const liveUrl = 'https://www.bbc.com/hausa/live/example';
+
+      const renderArticleLink = ({
+        href = liveUrl,
+        pageType = ARTICLE_PAGE,
+        service = 'hausa',
+        componentName = 'top-stories',
+        experimentVariant = 'control',
+        combined = false,
+        toggles = defaultToggles,
+      } = {}) => {
+        mockServiceContextValue = { ...mockServiceContextValue, service };
+        const Component = combined ? TestCombinedLink : TestComponentSingleLink;
+        return render(
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            <Component
+              href={href}
+              hookProps={{ componentName, experimentVariant }}
+            />
+          </OptimizelyProvider>,
+          {
+            pageMetadata: {
+              atiAnalytics: pidginData.metadata.atiAnalytics,
+              type: pageType,
+            },
+            pageData: pidginData,
+            pageType,
+            pathname: articleUrl,
+            service,
+            toggles,
+          },
+        );
+      };
+
+      beforeEach(() => {
+        localStorage.clear();
+        hasEnrolled.mockReturnValue(true);
+        getEngagementEvents({
+          userId: defaultOptimizely.user.id,
+          pageType: ARTICLE_PAGE,
+          url: articleUrl,
+          now: Date.now(),
+        });
+      });
+
+      afterEach(() => localStorage.clear());
+
+      it.each([
+        ['control', 'top-stories'],
+        ['variant', 'top-stories'],
+        ['variant', 'top-bar-live-promo'],
+        ['control', 'related-content'],
+        ['control', 'brand'],
+      ])(
+        'tracks live links for %s visitors from %s',
+        async (experimentVariant, componentName) => {
+          const { getByRole } = renderArticleLink({
+            experimentVariant,
+            componentName,
+          });
+          await act(async () => fireEvent.click(getByRole('link')));
+
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'live-link-click',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
+          expect(
+            defaultOptimizely.track.mock.calls.filter(
+              ([name]) => name === 'live-link-click',
+            ),
+          ).toHaveLength(1);
+        },
+      );
+
+      it.each([
+        { href: '/hausa/live/example?foo=bar#updates' },
+        { href: 'https://www.bbc.co.uk/hausa/live/example' },
+      ])('recognises live links at $href', async ({ href }) => {
+        const { getByRole } = renderArticleLink({ href });
+        await act(async () => fireEvent.click(getByRole('link')));
+        expect(defaultOptimizely.track).toHaveBeenCalledWith(
+          'live-link-click',
+          defaultOptimizely.user.id,
+          defaultOptimizely.user.attributes,
+        );
+      });
+
+      it.each([
+        { href: 'https://www.bbc.com/hausa/articles/example' },
+        { href: 'https://www.bbc.com/hausa/live/' },
+        { href: 'https://www.bbc.com/somali/live/example' },
+        { href: 'https://example.com/hausa/live/example' },
+        { pageType: LIVE_PAGE },
+        { service: 'hindi' },
+        { toggles: { eventTracking: { enabled: false } } },
+      ])('does not convert an out-of-scope click: %j', async options => {
+        const { getByRole } = renderArticleLink(options);
+        await act(async () => fireEvent.click(getByRole('link')));
+        expect(defaultOptimizely.track).not.toHaveBeenCalledWith(
+          'live-link-click',
+          expect.anything(),
+          expect.anything(),
+        );
+      });
+
+      it.each(['unenrolled', 'expired', 'subsequent visit', 'other visitor'])(
+        'does not convert for an %s visitor',
+        async state => {
+          localStorage.clear();
+          hasEnrolled.mockReturnValue(state !== 'unenrolled');
+          getEngagementEvents({
+            userId:
+              state === 'other visitor' ? 'other' : defaultOptimizely.user.id,
+            pageType: ARTICLE_PAGE,
+            url: articleUrl,
+            now: Date.now() - 31 * 60 * 1000,
+          });
+          if (state === 'subsequent visit') {
+            getEngagementEvents({
+              userId: defaultOptimizely.user.id,
+              pageType: ARTICLE_PAGE,
+              url: articleUrl,
+              now: Date.now(),
+            });
+          }
+          const { getByRole } = renderArticleLink();
+          await act(async () => fireEvent.click(getByRole('link')));
+          expect(defaultOptimizely.track).not.toHaveBeenCalledWith(
+            'live-link-click',
+            expect.anything(),
+            expect.anything(),
+          );
+        },
+      );
+
+      it.each([false, true])(
+        'flushes the primary conversion before navigation (combined: %s)',
+        async combined => {
+          let finishFlush;
+          defaultOptimizely.close.mockImplementationOnce(
+            () =>
+              new Promise(resolve => {
+                finishFlush = resolve;
+              }),
+          );
+          const { getByRole } = renderArticleLink({
+            combined,
+            componentName: 'brand',
+          });
+          fireEvent.click(getByRole('link'));
+
+          await waitFor(() =>
+            expect(defaultOptimizely.close).toHaveBeenCalledTimes(1),
+          );
+          expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'live-link-click',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
+          await act(async () => finishFlush());
+          expect(windowLocationAssignSpy).toHaveBeenCalledWith(liveUrl);
+        },
       );
     });
 
@@ -409,10 +749,6 @@ describe('useClickTrackerHandler', () => {
     });
 
     it('should not send a tracking request if the toggle is disabled', async () => {
-      trackingToggleSpy
-        .mockImplementationOnce(() => false)
-        .mockImplementationOnce(() => false);
-
       const {
         metadata: { atiAnalytics, type },
       } = pidginData;
@@ -425,7 +761,7 @@ describe('useClickTrackerHandler', () => {
           pageType: STORY_PAGE,
           pathname: '/pidgin',
           service: 'pidgin',
-          toggles: defaultToggles,
+          toggles: { eventTracking: { enabled: false } },
         },
       );
 
@@ -833,11 +1169,20 @@ describe('useClickTrackerHandler', () => {
     });
 
     it.each([
-      { service: 'mundo', enrolled: true, expected: true },
-      { service: 'mundo', enrolled: false, expected: false },
-      { service: 'pidgin', enrolled: true, expected: false },
+      ...[
+        'hausa',
+        'persian',
+        'russian',
+        'swahili',
+        'burmese',
+        'gahuza',
+        'somali',
+      ].map(service => ({ service, enrolled: true, expected: true })),
+      { service: 'hausa', enrolled: false, expected: false },
+      { service: 'hindi', enrolled: true, expected: false },
+      { service: 'mundo', enrolled: true, expected: false },
     ])(
-      'tracks existing onward journey clicks for enrolled Mundo visitors: $service, $enrolled',
+      'tracks existing onward journey clicks for enrolled visitors: $service, $enrolled',
       ({ service, enrolled, expected }) => {
         mockServiceContextValue = {
           ...mockServiceContextValue,

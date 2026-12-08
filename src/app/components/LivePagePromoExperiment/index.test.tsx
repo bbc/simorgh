@@ -1,11 +1,8 @@
 import * as viewTracking from '#hooks/useViewTracker';
 import * as clickTracking from '#hooks/useCombinedClickTrackerHandler';
 import { render } from '../react-testing-library-with-providers';
-import {
-  topStoriesBlocks,
-  topStoriesBlocksWithLiveItem,
-} from '../TopBarOJs/helpers/fixtureData';
 import LivePagePromoExperiment from '.';
+import livePage from './fixtureData';
 
 jest.mock('#hooks/useViewTracker', () => ({
   __esModule: true,
@@ -18,34 +15,22 @@ jest.mock('#hooks/useCombinedClickTrackerHandler', () => ({
 }));
 
 describe('LivePagePromoExperiment', () => {
-  const livePageBlock = topStoriesBlocksWithLiveItem[1];
-  const notLivePageBlock = { ...livePageBlock, isLive: false };
-
   it('should render a promo for the live page', () => {
     const { getByRole } = render(
-      // @ts-expect-error require partial data for testing purposes
-      <LivePagePromoExperiment blocks={topStoriesBlocksWithLiveItem} />,
-      { service: 'hindi' },
+      <LivePagePromoExperiment livePage={livePage} />,
+      { service: 'pidgin' },
     );
 
     const link = getByRole('link');
 
-    expect(link).toHaveTextContent(livePageBlock.headline ?? '');
-    expect(link).toHaveAttribute('href', livePageBlock.destinationUrl);
+    expect(link).toHaveTextContent(livePage.headline);
+    expect(link).toHaveAttribute('href', livePage.destinationUrl);
   });
 
-  it.each([
-    { scenario: 'Top Stories has no live page', blocks: topStoriesBlocks },
-    {
-      scenario: 'the live page is no longer live',
-      blocks: [topStoriesBlocks[0], notLivePageBlock],
-    },
-  ])('should render nothing when $scenario', ({ blocks }) => {
-    const { container } = render(
-      // @ts-expect-error require partial data for testing purposes
-      <LivePagePromoExperiment blocks={blocks} />,
-      { service: 'hindi' },
-    );
+  it('renders nothing without a live page', () => {
+    const { container } = render(<LivePagePromoExperiment livePage={null} />, {
+      service: 'hindi',
+    });
 
     expect(container).toBeEmptyDOMElement();
   });
@@ -62,11 +47,9 @@ describe('LivePagePromoExperiment', () => {
       optimizelyClickEventName: 'live-promo-click',
     };
 
-    render(
-      // @ts-expect-error require partial data for testing purposes
-      <LivePagePromoExperiment blocks={topStoriesBlocksWithLiveItem} />,
-      { service: 'hindi' },
-    );
+    render(<LivePagePromoExperiment livePage={livePage} />, {
+      service: 'pidgin',
+    });
 
     expect(viewTrackerSpy).toHaveBeenCalledWith(eventTrackingData);
     expect(clickTrackerSpy).toHaveBeenCalledWith({

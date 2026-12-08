@@ -25,6 +25,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import { service as newsConfig } from '../../lib/config/services/news';
 import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
 import Navigation from './index';
+import { STICKY_NAVIGATION_TREATMENT } from './config';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 
@@ -152,17 +153,40 @@ describe('Navigation', () => {
       variation: string | null,
       pageType: typeof ARTICLE_PAGE | typeof LIVE_PAGE = ARTICLE_PAGE,
       topBarOJsEnabled = true,
+      stickyNavigation = false,
     ) => {
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-        experimentName === 'newswb_ws_contextual_live_promo' ? variation : null,
-      );
+      useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
+        if (experimentName === 'newswb_ws_contextual_live_promo')
+          return variation;
+        if (experimentName === 'newswb_ws_sticky_navigation')
+          return stickyNavigation ? STICKY_NAVIGATION_TREATMENT : null;
+        return null;
+      });
+
+      if (stickyNavigation) {
+        window.matchMedia = jest.fn().mockImplementation(query => ({
+          matches: ![
+            `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`,
+            '(prefers-reduced-motion: reduce)',
+            '(orientation: landscape) and (max-height: 500px)',
+          ].includes(query),
+          media: query,
+          addListener: jest.fn(),
+          removeListener: jest.fn(),
+        }));
+      }
 
       return render(
-        <Navigation
-          navItems={navItems}
-          // @ts-expect-error require partial data for testing purposes
-          propsForTopBarOJComponent={{ blocks }}
-        />,
+        <>
+          <Navigation
+            navItems={navItems}
+            // @ts-expect-error require partial data for testing purposes
+            propsForTopBarOJComponent={{ blocks, livePage: livePageBlock }}
+          />
+          <main>
+            <p data-sticky-nav-anchor>Article body</p>
+          </main>
+        </>,
         {
           pageType,
           service: 'mundo',
@@ -178,6 +202,47 @@ describe('Navigation', () => {
         within(getByTestId('top-bar-live-promo')).getByRole('link'),
       ).toHaveAttribute('href', livePageBlock.destinationUrl);
     });
+
+    it.each([false, true])(
+      'places the promo last in the navigation landmark (sticky: %s)',
+      stickyNavigation => {
+        const { getByRole, getByTestId, container } =
+          renderWithLivePageExperiment(
+            'variant',
+            ARTICLE_PAGE,
+            true,
+            stickyNavigation,
+          );
+        const landmark = getByRole('navigation');
+        const promo = getByTestId('top-bar-live-promo');
+        const onwardJourneys = getByTestId('top-bar-onward-journeys');
+
+        expect(landmark).toContainElement(promo);
+        expect(landmark).not.toContainElement(onwardJourneys);
+        expect(Array.from(landmark.querySelectorAll('a')).at(-1)).toBe(
+          within(promo).getByRole('link'),
+        );
+        expect(
+          Array.from(
+            container.querySelectorAll(
+              '[data-testid="top-bar-live-promo"], [data-testid="top-bar-onward-journeys"]',
+            ),
+          ),
+        ).toEqual([promo, onwardJourneys]);
+        expect(
+          Boolean(container.querySelector('[data-e2e="sticky-nav"]')),
+        ).toBe(stickyNavigation);
+
+        fireEvent.click(within(landmark).getByRole('button'));
+        const dropdown = landmark.querySelector('[data-e2e="dropdown-nav"]');
+        expect(dropdown).not.toBeNull();
+        const dropdownLinks = dropdown?.querySelectorAll('a') ?? [];
+        const lastDropdownLink = dropdownLinks[dropdownLinks.length - 1];
+        lastDropdownLink.focus();
+        fireEvent.keyDown(lastDropdownLink, { key: 'Tab' });
+        expect(document.activeElement).toBe(within(promo).getByRole('link'));
+      },
+    );
 
     it.each(['variant', 'control'])(
       'preserves existing onward journeys for %s, including the live destination',

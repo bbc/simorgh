@@ -6,17 +6,14 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { getStorage } from './visitTracking';
+import nodeLogger from '#lib/logger.node';
 
 export const CONTENT_PAGES_EVENT_NAME = 'content-pages-2-plus';
 export const RETURN_VISIT_EVENT_NAME = 'return-visit-within-7-days';
 
-const ACTIVATION_TIMESTAMP_KEY = 'optimizely_activation_ts';
-const RETURN_SENT_KEY = 'optimizely_return_event_sent';
-const PAGE_COUNT_KEY = 'per_visit_page_count';
-const LAST_COUNTED_URL_KEY = 'per_visit_last_counted_url';
-
-// 7 day return visit window
+const logger = nodeLogger(__filename);
+const STORAGE_KEY = 'contextual_live_promo_homepage_engagement';
+const VISIT_TIMEOUT_MS = 30 * 60 * 1000;
 const RETURN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const CONTENT_PAGE_THRESHOLD = 2;
 
@@ -29,73 +26,121 @@ const CONTENT_PAGE_TYPES: string[] = [
   LIVE_PAGE,
 ];
 
-const readFromStorage = (key: string) => {
-  try {
-    return getStorage()?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
+type EngagementState = {
+  userId: string;
+  activationTime: number;
+  lastActivity: number;
+  lastUrl: string;
+  contentPageCount: number;
+  activationVisit: boolean;
+  returnSent: boolean;
 };
 
-const writeToStorage = (key: string, value: string) => {
-  try {
-    getStorage()?.setItem(key, value);
-  } catch {
-    // swallow storage errors to avoid breaking tracking
-  }
+const isEngagementState = (value: unknown): value is EngagementState => {
+  if (!value || typeof value !== 'object') return false;
+  const state = value as Partial<EngagementState>;
+  return (
+    typeof state.userId === 'string' &&
+    typeof state.activationTime === 'number' &&
+    Number.isFinite(state.activationTime) &&
+    typeof state.lastActivity === 'number' &&
+    Number.isFinite(state.lastActivity) &&
+    typeof state.lastUrl === 'string' &&
+    typeof state.contentPageCount === 'number' &&
+    Number.isInteger(state.contentPageCount) &&
+    state.contentPageCount >= 0 &&
+    typeof state.activationVisit === 'boolean' &&
+    typeof state.returnSent === 'boolean'
+  );
 };
-
-const readNumber = (key: string) => {
-  const value = Number(readFromStorage(key));
-  return Number.isFinite(value) && value > 0 ? value : null;
-};
-
-const isReturnWithinWindow = (activation: number | null, now: number) =>
-  Boolean(activation) &&
-  now - (activation as number) <= RETURN_WINDOW_MS &&
-  !readFromStorage(RETURN_SENT_KEY);
 
 type Props = {
-  newVisit: boolean;
+  userId: string;
   pageType?: string;
   url: string;
   now: number;
 };
 
-const getEngagementEvents = ({ newVisit, pageType, url, now }: Props) => {
-  const events: string[] = [];
-  const activation = readNumber(ACTIVATION_TIMESTAMP_KEY);
-
-  if (!activation) {
-    writeToStorage(ACTIVATION_TIMESTAMP_KEY, String(now));
+const readEngagementState = () => {
+  const storedValue = window.localStorage.getItem(STORAGE_KEY);
+  const state: unknown = storedValue ? JSON.parse(storedValue) : null;
+  if (state !== null && !isEngagementState(state)) {
+    throw new Error('Invalid live promo engagement state');
   }
+  return state;
+};
 
-  if (newVisit) {
-    writeToStorage(PAGE_COUNT_KEY, '0');
-    writeToStorage(LAST_COUNTED_URL_KEY, '');
+export const isWithinActivationVisit = ({
+  userId,
+  now,
+}: Pick<Props, 'userId' | 'now'>) => {
+  try {
+    const state = readEngagementState();
+    return Boolean(
+      state &&
+      state.userId === userId &&
+      state.activationVisit &&
+      now >= state.lastActivity &&
+      now - state.lastActivity <= VISIT_TIMEOUT_MS,
+    );
+  } catch (error) {
+    logger.error('live_promo_engagement_storage_error', { error });
+    return false;
+  }
+};
 
-    if (isReturnWithinWindow(activation, now)) {
-      writeToStorage(RETURN_SENT_KEY, 'true');
-      events.push(RETURN_VISIT_EVENT_NAME);
+const getEngagementEvents = ({ userId, pageType, url, now }: Props) => {
+  try {
+    const storedState = readEngagementState();
+    const existingState =
+      storedState && storedState.userId === userId ? storedState : null;
+    if (!existingState && pageType !== ARTICLE_PAGE) return [];
+    if (existingState && now < existingState.lastActivity) {
+      throw new Error('Live promo engagement clock moved backwards');
     }
+
+    const newVisit = existingState
+      ? now - existingState.lastActivity > VISIT_TIMEOUT_MS
+      : false;
+    const activationTime = existingState?.activationTime ?? now;
+    const activationVisit = existingState
+      ? existingState.activationVisit && !newVisit
+      : true;
+    const isNewContentPage =
+      activationVisit &&
+      CONTENT_PAGE_TYPES.includes(pageType ?? '') &&
+      existingState?.lastUrl !== url;
+    const previousCount = existingState?.contentPageCount ?? 0;
+    const contentPageCount = isNewContentPage
+      ? Math.min(previousCount + 1, CONTENT_PAGE_THRESHOLD)
+      : previousCount;
+    const returnEvent =
+      newVisit &&
+      !existingState?.returnSent &&
+      now - activationTime <= RETURN_WINDOW_MS;
+
+    const state: EngagementState = {
+      userId,
+      activationTime,
+      lastActivity: now,
+      lastUrl: url,
+      contentPageCount,
+      activationVisit,
+      returnSent: Boolean(existingState?.returnSent || returnEvent),
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    return [
+      ...(returnEvent ? [RETURN_VISIT_EVENT_NAME] : []),
+      ...(previousCount < CONTENT_PAGE_THRESHOLD &&
+      contentPageCount === CONTENT_PAGE_THRESHOLD
+        ? [CONTENT_PAGES_EVENT_NAME]
+        : []),
+    ];
+  } catch (error) {
+    logger.error('live_promo_engagement_storage_error', { error });
+    return [];
   }
-
-  const isNewContentPageView =
-    CONTENT_PAGE_TYPES.includes(pageType ?? '') &&
-    readFromStorage(LAST_COUNTED_URL_KEY) !== url;
-
-  if (isNewContentPageView) {
-    const count = (readNumber(PAGE_COUNT_KEY) ?? 0) + 1;
-    writeToStorage(PAGE_COUNT_KEY, String(count));
-    writeToStorage(LAST_COUNTED_URL_KEY, url);
-
-    // Only send event once when the content page threshold is reached
-    if (count === CONTENT_PAGE_THRESHOLD) {
-      events.push(CONTENT_PAGES_EVENT_NAME);
-    }
-  }
-
-  return events;
 };
 
 export default getEngagementEvents;

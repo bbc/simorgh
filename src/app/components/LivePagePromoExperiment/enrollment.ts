@@ -4,7 +4,7 @@ import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCooki
 import onClient from '#lib/utilities/onClient';
 
 const logger = nodeLogger(__filename);
-const STORAGE_KEY = 'contextual_live_promo_enrolled_user';
+const STORAGE_KEY = 'contextual_live_promo_homepage_enrolled_user';
 
 export const hasEnrolled = () => {
   if (!onClient()) return false;

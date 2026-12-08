@@ -10,7 +10,9 @@ import isLive from '#lib/utilities/isLive';
 import onClient from '#lib/utilities/onClient';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import isOperaProxy from '#app/lib/utilities/isOperaProxy';
-import getOrCreateCknsMvtCookie from '#app/lib/utilities/getOrCreateCknsMvtCookie';
+import getOrCreateCknsMvtCookie, {
+  CKNS_MVT_COOKIE_NAME,
+} from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import { notifyDecision } from '#app/lib/optimizelyDecisionStore';
 import sendOptimizelyActivationEvent from '#app/lib/analyticsUtils/sendOptimizelyActivationEvent';
 import { getActivationTrackingData } from '#app/lib/analyticsUtils/activationTrackingData';
@@ -130,18 +132,21 @@ optimizely?.notificationCenter?.addNotificationListener(
 
           optimizely.track(PAGE_VIEW_EVENT_NAME);
 
-          getEngagementEvents({
-            newVisit,
-            pageType: currentPageType,
-            url: currentUrl,
-            now,
-          }).forEach(eventName => optimizely.track(eventName));
-
           // proxy metric for sign-in experiments: additional to page-views,
           // fired only when the user is in a signed-in state
           if (isSignedIn()) {
             optimizely.track(SIGNED_IN_PAGE_VIEW_EVENT_NAME);
           }
+        }
+
+        const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
+        if (decisionKey === LIVE_PAGE_PROMO_EXPERIMENT_NAME && userId) {
+          getEngagementEvents({
+            userId,
+            pageType: currentPageType,
+            url: currentUrl,
+            now: Date.now(),
+          }).forEach(eventName => optimizely.track(eventName));
         }
       }
     }

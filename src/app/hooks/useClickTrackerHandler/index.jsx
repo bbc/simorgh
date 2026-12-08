@@ -12,7 +12,11 @@ import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constr
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
 import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
-import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
+import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
+import {
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
+} from '#app/components/LivePagePromoExperiment/config';
 import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
@@ -81,17 +85,31 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
   const { service, resonanceEnabled } = use(ServiceContext);
   const { optimizely } = use(OptimizelyContext);
+  const trackLiveLink = useLiveLinkTracker();
 
   return useCallback(
     async event => {
       const nextPageUrl = event?.currentTarget?.href;
       const trackingIdentifier = nextPageUrl || componentName;
       const wasClicked = clickedIdentifier === trackingIdentifier;
+      const trackExistingOjExperiment =
+        optimizely &&
+        experimentVariant &&
+        sendOptimizelyEvents &&
+        experimentName !== LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
+        shouldTrackOjClick(componentName, experimentName);
+      const trackLivePromoExperiment =
+        optimizely &&
+        LIVE_PAGE_PROMO_EXPERIMENT_SERVICES.includes(service) &&
+        !isLive() &&
+        shouldTrackOjClick(componentName, LIVE_PAGE_PROMO_EXPERIMENT_NAME) &&
+        hasEnrolled();
+      const trackOjClick =
+        trackExistingOjExperiment || trackLivePromoExperiment;
 
       const shouldRegisterClick = [
         trackingIsEnabled,
-        // count legitimate repeat clicks; optimizely calculates unique users
-        !wasClicked,
+        !wasClicked || (!isDismissal && trackOjClick),
         isDismissal || isValidClick(event),
       ].every(Boolean);
 
@@ -128,23 +146,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             }
           }
 
-          const trackExistingOjExperiment =
-            optimizely &&
-            experimentVariant &&
-            sendOptimizelyEvents &&
-            experimentName !== LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
-            shouldTrackOjClick(componentName, experimentName);
-          const trackLivePromoExperiment =
-            optimizely &&
-            service === 'mundo' &&
-            !isLive() &&
-            shouldTrackOjClick(
-              componentName,
-              LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-            ) &&
-            hasEnrolled();
-
-          if (trackExistingOjExperiment || trackLivePromoExperiment) {
+          if (trackOjClick) {
             OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
               optimizely.track(
                 eventName,
@@ -153,6 +155,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
               );
             });
           }
+
+          const liveLinkOptimizely = !isDismissal && trackLiveLink(nextPageUrl);
 
           try {
             await sendEventBeacon({
@@ -210,14 +214,24 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             }
           } finally {
             if (nextPageUrl && !preventNavigation) {
-              if (optimizely) {
-                optimizely.close();
+              try {
+                if (optimizely) {
+                  if (liveLinkOptimizely || trackLivePromoExperiment) {
+                    await optimizely.close();
+                  } else {
+                    optimizely.close();
+                  }
+                }
+              } finally {
+                window.location.assign(nextPageUrl);
               }
-              window.location.assign(nextPageUrl);
             }
           }
+
+          if (trackLivePromoExperiment || liveLinkOptimizely) return optimizely;
         }
       }
+      return null;
     },
     [
       componentName,
@@ -248,6 +262,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isPersonalisationOn,
       resonanceEnabled,
       preventNavigation,
+      trackLiveLink,
     ],
   );
 };
