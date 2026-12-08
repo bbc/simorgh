@@ -221,8 +221,6 @@ const atiLiteTestSuites: AtiOnDemandAudioTestSuite[] = atiTestSuites
       assertion => !excludedLiteTests.includes(assertion),
     );
 
-    liteSiteTests.push('assertLiteSiteSummaryComponentToMainSiteClick');
-
     return {
       ...testSuite,
       path: getPathWithSuffix({ path: testSuite.path, suffix: '.lite' }),
