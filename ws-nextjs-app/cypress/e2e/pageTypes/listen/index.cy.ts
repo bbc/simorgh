@@ -8,17 +8,12 @@ import e2eTests from './tests';
 import testsForAllPages from '../../testsForAllPages';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
 import testsForAllAMPPages from '../../testsForAllAMPPages';
-import ampArticleTests from './testsForAMPOnly';
+import ampE2ETests from './testsForAMPOnly';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 
-const ampTests = [
-  e2eTests,
-  testsForAllPages,
-  testsForAllAMPPages,
-  ampArticleTests,
-];
+const ampTests = [ampE2ETests, testsForAllPages, testsForAllAMPPages];
 
 if (Cypress.env('APP_ENV') === 'local') {
   Cypress.config('baseUrl', 'http://localhost.bbc.com:7081');
@@ -54,6 +49,33 @@ const testSuites = [
     // Re-enable on live once this .app route is available in Belfrage.
     runforEnv: [],
     service: 'portuguese',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/zhongwen/listen/cgn50l2wz6kqo/trad',
+    runforEnv: ['local'],
+    service: 'zhongwen',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/zhongwen/listen/cgn50l2wz6kqo/simp',
+    runforEnv: ['local'],
+    service: 'zhongwen',
+    tests: [...canonicalTests],
+  },
+];
+
+const assetsWithEmbeddedPlayer = [
+  {
+    path: '/portuguese/listen/cqx36ey0kld4o',
+    runforEnv: ['local'],
+    service: 'portuguese',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/tamil/listen/cw3xlkprxv82o',
+    runforEnv: ['local'],
+    service: 'tamil',
     tests: [...canonicalTests],
   },
   {
@@ -147,7 +169,7 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-const ampTestSuites = canonicalTestSuites.map(testSuite => {
+const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.amp`,

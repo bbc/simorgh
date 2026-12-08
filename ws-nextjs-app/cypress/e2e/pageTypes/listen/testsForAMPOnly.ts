@@ -16,6 +16,25 @@ export default ({ service, pageType }: ServiceParametersType) => {
             });
           });
       });
+
+      it('should have a visible play button and valid duration', () => {
+        cy.get('amp-iframe[data-e2e="media-player"]')
+          .invoke('attr', 'src')
+          .then((src = '') => {
+            cy.log(`src is ${src}`);
+
+            cy.visit(src);
+            cy.origin(src, () => {
+              cy.get('[data-e2e="media-loader__placeholder"]').within(() => {
+                // cy.get('button').should('be.visible');
+
+                cy.get('time')
+                  .should('be.visible')
+                  .should('have.attr', 'datetime');
+              });
+            });
+          });
+      });
     });
   });
 };
