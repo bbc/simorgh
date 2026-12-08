@@ -61,27 +61,6 @@ export default function FormScreen({
     validationRequired,
   ]);
 
-  useEffect(() => {
-    if (process.env.NODE_ENV === 'production') return undefined;
-
-    const handleFocusChange = (event: FocusEvent) => {
-      // eslint-disable-next-line no-console
-      console.log(`[${event.type}]`, {
-        activeElement: document.activeElement,
-        target: event.target,
-        relatedTarget: event.relatedTarget,
-      });
-    };
-
-    document.addEventListener('focusin', handleFocusChange);
-    document.addEventListener('focusout', handleFocusChange);
-
-    return () => {
-      document.removeEventListener('focusin', handleFocusChange);
-      document.removeEventListener('focusout', handleFocusChange);
-    };
-  }, []);
-
   const fields = sections?.flatMap(section => section.fields ?? []) ?? [];
 
   const labelMap: Record<string, string> = {};
