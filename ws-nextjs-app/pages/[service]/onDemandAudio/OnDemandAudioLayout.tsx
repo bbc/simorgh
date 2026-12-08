@@ -1,9 +1,10 @@
 import { use, useState } from 'react';
 import is from 'ramda/src/is';
+import clsx from 'clsx';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
 import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
-import EpisodeImage from '#containers/OnDemandImage';
+import EpisodeImage from '#app/components/OnDemandImage';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
 import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
@@ -173,8 +174,7 @@ const OnDemandAudioPage = ({
               <EpisodeImage
                 imageUrl={imageUrl}
                 alt={imageAltText}
-                css={styles.image}
-                className="imageStyles"
+                className={clsx('imageStyles', layoutStyles.image)}
                 isPodcastEpisodePage
               />
             </div>
