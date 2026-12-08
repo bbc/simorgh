@@ -13,13 +13,30 @@ const useOptimizelyScrollDepth = () => {
   const { optimizely } = use(OptimizelyContext);
   const [scrollDepth, setScrollDepth] = useState(0);
   const trackedThresholds = useRef(new Set<number>());
+  const animationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrollDepth(getScrollDepth);
+    const checkScrollDepth = () => {
+      animationFrameRef.current = null;
+      const depth = getScrollDepth();
+      setScrollDepth(previousScrollDepth =>
+        depth === previousScrollDepth ? previousScrollDepth : depth,
+      );
+    };
+
+    const handleScroll = () => {
+      if (animationFrameRef.current !== null) return;
+      animationFrameRef.current = requestAnimationFrame(checkScrollDepth);
+    };
 
     document.addEventListener('scroll', handleScroll, { passive: true });
 
-    return () => document.removeEventListener('scroll', handleScroll);
+    return () => {
+      document.removeEventListener('scroll', handleScroll);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {

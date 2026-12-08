@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
-import pathOr from 'ramda/src/pathOr';
 import styled from '@emotion/styled';
 import {
   GEL_GROUP_2_SCREEN_WIDTH_MIN,
@@ -110,16 +109,8 @@ const PodcastExternalLinks = ({ brandTitle, links }) => {
   if (!links?.length) return null;
 
   const defaultTranslation = 'This podcast is also available on';
-  const title = pathOr(
-    defaultTranslation,
-    ['media', 'podcastExternalLinks'],
-    translations,
-  );
-  const downloadLinkTranslation = pathOr(
-    'Download',
-    ['media', 'download'],
-    translations,
-  );
+  const title = translations?.media?.podcastExternalLinks ?? defaultTranslation;
+  const downloadLinkTranslation = translations?.media?.download ?? 'Download';
   const hasMultipleLinks = links.length > 1;
   const translatedLinks = links.map((link, index) =>
     index === links.length - 1 && link.linkType === 'download'

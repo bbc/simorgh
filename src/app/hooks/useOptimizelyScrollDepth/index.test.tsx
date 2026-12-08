@@ -81,6 +81,153 @@ describe('useOptimizelyScrollDepth', () => {
     );
   });
 
+  describe('animation frame throttling', () => {
+    let rafCallbacks: FrameRequestCallback[];
+    let requestAnimationFrameSpy: jest.SpyInstance;
+    let cancelAnimationFrameSpy: jest.SpyInstance;
+    const scrollGeometryProperties = [
+      'scrollTop',
+      'scrollHeight',
+      'clientHeight',
+    ] as const;
+    let originalScrollGeometryDescriptors: Partial<
+      Record<(typeof scrollGeometryProperties)[number], PropertyDescriptor>
+    >;
+
+    const flushAnimationFrame = () => {
+      const callback = rafCallbacks.shift();
+      act(() => {
+        callback?.(0);
+      });
+    };
+
+    beforeEach(() => {
+      rafCallbacks = [];
+      originalScrollGeometryDescriptors = Object.fromEntries(
+        scrollGeometryProperties.map(property => [
+          property,
+          Object.getOwnPropertyDescriptor(document.documentElement, property),
+        ]),
+      );
+      requestAnimationFrameSpy = jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback: FrameRequestCallback) => {
+          rafCallbacks.push(callback);
+          return rafCallbacks.length;
+        });
+      cancelAnimationFrameSpy = jest
+        .spyOn(window, 'cancelAnimationFrame')
+        .mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      scrollGeometryProperties.forEach(property => {
+        const descriptor = originalScrollGeometryDescriptors[property];
+        if (descriptor) {
+          Object.defineProperty(document.documentElement, property, descriptor);
+        } else {
+          Reflect.deleteProperty(document.documentElement, property);
+        }
+      });
+    });
+
+    it('calculates and updates scroll depth once per animation frame regardless of how many scroll events fire first', () => {
+      renderHook(() => useOptimizelyScrollDepth(), { wrapper });
+      const scrollListener = addEventListenerSpy.mock.calls.find(
+        ([event]) => event === 'scroll',
+      )?.[1] as EventListener;
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+        scrollListener(new Event('scroll'));
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
+
+      const scrollTop = jest.fn(() => 25);
+      const scrollHeight = jest.fn(() => 200);
+      const clientHeight = jest.fn(() => 100);
+      Object.defineProperties(document.documentElement, {
+        scrollTop: { configurable: true, get: scrollTop },
+        scrollHeight: { configurable: true, get: scrollHeight },
+        clientHeight: { configurable: true, get: clientHeight },
+      });
+
+      flushAnimationFrame();
+
+      expect(optimizelyMock.track).toHaveBeenCalledWith('scroll25');
+      expect(scrollTop).toHaveBeenCalledTimes(1);
+      expect(scrollHeight).toHaveBeenCalledTimes(1);
+      expect(clientHeight).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('cancels a pending animation frame on unmount', () => {
+      const { unmount } = renderHook(() => useOptimizelyScrollDepth(), {
+        wrapper,
+      });
+      const scrollListener = addEventListenerSpy.mock.calls.find(
+        ([event]) => event === 'scroll',
+      )?.[1] as EventListener;
+
+      act(() => {
+        scrollListener(new Event('scroll'));
+      });
+
+      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
+
+      unmount();
+
+      expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not cancel an animation frame on unmount when none is pending', () => {
+      const { unmount } = renderHook(() => useOptimizelyScrollDepth(), {
+        wrapper,
+      });
+
+      unmount();
+
+      expect(cancelAnimationFrameSpy).not.toHaveBeenCalled();
+    });
+
+    it('tracks actual scroll events only once across StrictMode effect replay', () => {
+      jest
+        .spyOn(document.documentElement, 'scrollHeight', 'get')
+        .mockReturnValue(1000);
+      jest
+        .spyOn(document.documentElement, 'clientHeight', 'get')
+        .mockReturnValue(500);
+      jest
+        .spyOn(document.documentElement, 'scrollTop', 'get')
+        .mockReturnValue(500);
+
+      renderHook(() => useOptimizelyScrollDepth(), {
+        wrapper: ({ children }) => (
+          <StrictMode>{wrapper({ children })}</StrictMode>
+        ),
+      });
+
+      fireEvent.scroll(document);
+      flushAnimationFrame();
+      fireEvent.scroll(document);
+      flushAnimationFrame();
+
+      expect(optimizelyMock.track.mock.calls).toEqual([
+        ['scroll25'],
+        ['scroll50'],
+        ['scroll75'],
+        ['scroll100'],
+      ]);
+    });
+  });
+
   it('keeps one scroll listener across depth updates and removes it on unmount', () => {
     const { result, rerender, unmount } = renderHook(
       () => useOptimizelyScrollDepth(),
@@ -113,34 +260,6 @@ describe('useOptimizelyScrollDepth', () => {
       'scroll',
       scrollListener,
     );
-  });
-
-  it('tracks actual scroll events only once across StrictMode effect replay', () => {
-    jest
-      .spyOn(document.documentElement, 'scrollHeight', 'get')
-      .mockReturnValue(1000);
-    jest
-      .spyOn(document.documentElement, 'clientHeight', 'get')
-      .mockReturnValue(500);
-    jest
-      .spyOn(document.documentElement, 'scrollTop', 'get')
-      .mockReturnValue(500);
-
-    renderHook(() => useOptimizelyScrollDepth(), {
-      wrapper: ({ children }) => (
-        <StrictMode>{wrapper({ children })}</StrictMode>
-      ),
-    });
-
-    fireEvent.scroll(document);
-    fireEvent.scroll(document);
-
-    expect(optimizelyMock.track.mock.calls).toEqual([
-      ['scroll25'],
-      ['scroll50'],
-      ['scroll75'],
-      ['scroll100'],
-    ]);
   });
 
   it('does not retrack previously reported thresholds when the client changes', () => {

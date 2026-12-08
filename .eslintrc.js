@@ -170,8 +170,8 @@ module.exports = {
     },
     {
       files: [
-        'src/app/components/Navigation/index.canonical.tsx',
-        'src/app/components/Navigation/useStickyNavigation.ts',
+        'src/app/components/Navigation/stickyNavigation/useStickyEligibility.ts',
+        'src/app/components/Navigation/stickyNavigation/useStickyNavigation.ts',
       ],
       rules: {
         'react-hooks/set-state-in-effect': 'warn',
