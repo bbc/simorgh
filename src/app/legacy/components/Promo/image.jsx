@@ -1,3 +1,4 @@
+import { use } from 'react';
 import styled from '@emotion/styled';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 import {
@@ -6,10 +7,18 @@ import {
 } from '#psammead/gel-foundations/src/breakpoints';
 import IMAGE from '#app/components/Image';
 import BlurredBackground from '#app/components/Image/BlurredBackground';
+import ImageAdapter from '#app/components/ImageAdapter';
+import { isImageAdapterSource } from '#app/components/ImageAdapter/ichefLoader';
+import { RequestContext } from '#app/contexts/RequestContext';
+import useToggle from '#app/hooks/useToggle';
 import { createResponsiveSrcSet } from '#app/utilities/imageSrcSets';
 
-const IMAGE_RESOLUTIONS = [85, 120, 170, 232, 325, 450, 660, 800];
+export const IMAGE_RESOLUTIONS = [85, 120, 170, 232, 325, 450, 660, 800];
 const PROGRAMME_IMAGE_RESOLUTIONS = [96, 128, 176, 240, 352, 464, 672, 800];
+
+// 16:9 at the largest promo resolution; the adapter derives the aspect ratio from these.
+const ADAPTER_WIDTH = 800;
+const ADAPTER_HEIGHT = 450;
 
 const Wrapper = styled.div`
   margin-bottom: ${GEL_SPACING};
@@ -31,7 +40,12 @@ const ChildWrapper = styled.div`
 
 // promos with images via Programmes (which can be of type audio and possibly others) use a different iChef recipe requiring a second set of resolutions
 // https://github.com/bbc/programme-images/tree/master/webapp/ichef/recipes
-const buildSizes = (useLargeImages, isProgrammeImage, mobileSize = '33vw') => {
+const buildSizes = (
+  useLargeImages,
+  isProgrammeImage,
+  tabletSize,
+  mobileSize = '33vw',
+) => {
   // 4 columns of fixed width
   const DESKTOP_SIZE = useLargeImages
     ? `(min-width: ${GEL_GROUP_4_SCREEN_WIDTH_MIN}) 800px`
@@ -46,12 +60,17 @@ const buildSizes = (useLargeImages, isProgrammeImage, mobileSize = '33vw') => {
     ? `(min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) 66vw`
     : `(min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) 50vw`;
 
+  // Allow full-width images for video collections.
+  const TABLET_SIZE_OVERRIDE = tabletSize
+    ? `(min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) ${tabletSize}`
+    : TABLET_SIZE;
+
   // 1 column of 100% screen width - images are 33% of the column
   const MOBILE_SIZE = useLargeImages ? `100vw` : mobileSize;
 
   return [
     isProgrammeImage ? DESKTOP_SIZE_PROGRAMMES : DESKTOP_SIZE,
-    TABLET_SIZE,
+    TABLET_SIZE_OVERRIDE,
     MOBILE_SIZE,
   ].join(', ');
 };
@@ -64,9 +83,12 @@ const Image = props => {
     className,
     isPortraitImage,
     isLite,
+    tabletSize,
     mobileSize,
     ...rest
   } = props;
+  const { isAmp: isAmpRequest, isLite: isLiteRequest } = use(RequestContext);
+  const { enabled: imageAdapterEnabled } = useToggle('nextJsImageAdapter');
   const isProgrammeImage = src?.startsWith(
     'https://ichef.bbci.co.uk/images/ic/',
   );
@@ -74,7 +96,12 @@ const Image = props => {
   const resolutions = isProgrammeImage
     ? PROGRAMME_IMAGE_RESOLUTIONS
     : IMAGE_RESOLUTIONS;
-  const sizes = buildSizes(useLargeImages, isProgrammeImage, mobileSize);
+  const sizes = buildSizes(
+    useLargeImages,
+    isProgrammeImage,
+    tabletSize,
+    mobileSize,
+  );
   const primarySrcSet = createResponsiveSrcSet({
     imageUrlTemplate: src ? `${src}${suffix}` : undefined,
     widths: resolutions,
@@ -88,23 +115,44 @@ const Image = props => {
     sizesBuilder: () => sizes,
   })?.srcSet;
   const srcWith240Width = src?.replace('{width}', 240);
+  // Canonical iChef promos only. AMP, Lite, portrait and programme images use the existing renderer.
+  const shouldUseImageAdapter =
+    Boolean(imageAdapterEnabled) &&
+    !isAmpRequest &&
+    !isLiteRequest &&
+    !isPortraitImage &&
+    isImageAdapterSource(src);
+  const adapterLoading =
+    (rest.fetchPriority === 'high' && 'priority') ||
+    (rest.lazyLoad ? 'lazy' : 'eager');
 
   return (
     <Wrapper isPortraitImage={isPortraitImage}>
       {isPortraitImage && srcWith240Width && (
         <BlurredBackground src={srcWith240Width} />
       )}
-      <IMAGE
-        {...rest}
-        src={srcWith240Width}
-        srcSet={primarySrcSet}
-        mediaType="image/webp"
-        fallbackSrcSet={fallbackSrcSet}
-        fallbackMediaType="image/jpeg"
-        sizes={sizes}
-        aspectRatio={[16, 9]}
-        {...(isPortraitImage && { placeholder: false })}
-      />
+      {shouldUseImageAdapter ? (
+        <ImageAdapter
+          src={src}
+          alt={rest.alt}
+          width={ADAPTER_WIDTH}
+          height={ADAPTER_HEIGHT}
+          sizes={sizes}
+          loading={adapterLoading}
+        />
+      ) : (
+        <IMAGE
+          {...rest}
+          src={srcWith240Width}
+          srcSet={primarySrcSet}
+          mediaType="image/webp"
+          fallbackSrcSet={fallbackSrcSet}
+          fallbackMediaType="image/jpeg"
+          sizes={sizes}
+          aspectRatio={[16, 9]}
+          {...(isPortraitImage && { placeholder: false })}
+        />
+      )}
       {children && (
         <ChildWrapper className={className}>{children}</ChildWrapper>
       )}

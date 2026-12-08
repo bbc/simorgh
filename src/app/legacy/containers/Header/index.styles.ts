@@ -33,11 +33,9 @@ export default {
   headerBrand: ({ mq, spacings }: Theme) =>
     css({
       minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
-
       [mq.GROUP_1_MIN_WIDTH]: {
         minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
       },
-
       [mq.GROUP_2_MIN_WIDTH]: {
         padding: `0 ${spacings.FULL}rem`,
         minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
@@ -46,19 +44,15 @@ export default {
         padding: `0 ${spacings.DOUBLE}rem`,
         minHeight: `${pixelsToRem(MAX_NAV_ITEM_HEIGHT)}rem`,
       },
-
       '.brand-link': {
         paddingTop: `${pixelsToRem(2)}rem`,
-
-        svg: {
-          height: '1.5rem',
-
+        '[data-brand-logo]': {
+          '--brand-height': '1.5rem',
           [mq.GROUP_3_MIN_WIDTH]: {
-            height: '1.875rem',
+            '--brand-height': '1.875rem',
           },
         },
         [mq.GROUP_1_MIN_WIDTH]: {
-          flex: '0 1 auto',
           minWidth: 0,
         },
       },
@@ -69,15 +63,10 @@ export default {
       },
       '.script-link-wrapper': {
         [mq.GROUP_0_MAX_WIDTH]: {
-          flexBasis: '100%',
           margin: `0 0 ${spacings.FULL}rem 0`,
         },
         [mq.GROUP_1_MIN_WIDTH]: {
-          display: 'flex',
           alignItems: 'center',
-          flex: '0 0 auto',
-          marginInlineStart: 'auto',
-          marginInlineEnd: `${pixelsToRem(-4)}rem`,
         },
       },
     }),
@@ -88,5 +77,11 @@ export default {
       fill: 'currentColor',
       height: `${SVG_HEIGHT}px`,
       maxWidth: `${LOGO_ASPECT_RATIO * SVG_HEIGHT}px`,
+    }),
+  switchContainer: ({ spacings }: Theme) =>
+    css({
+      display: 'flex',
+      alignItems: 'center',
+      gap: spacings.QUINTUPLE,
     }),
 };

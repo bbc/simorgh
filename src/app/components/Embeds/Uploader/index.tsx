@@ -1,8 +1,7 @@
-import path from 'ramda/src/path';
-import pathOr from 'ramda/src/pathOr';
 import CallToActionLink from '#app/components/CallToActionLink';
 import Paragraph from '../../Paragraph';
 import Text from '../../Text';
+import ctaStyles from './index.module.scss';
 import styles from './index.styles';
 import idSanitiser from '../../../lib/utilities/idSanitiser';
 
@@ -11,75 +10,40 @@ interface UploaderProps {
 }
 
 type UploaderBlock = {
-  type: 'title' | 'text' | 'link';
-  model: {
-    blocks: object[];
+  type?: string;
+  model?: {
+    blocks?: UploaderBlock[];
+    text?: string;
+    locator?: string;
   };
 };
 
 const Uploader = ({ blocks }: UploaderProps) => {
   if (!blocks?.length) return null;
 
-  const type = path([0, 'type'], blocks); // aresUploader
+  const uploaderData = blocks as UploaderBlock[];
+  const type = uploaderData?.[0]?.type; // aresUploader
   if (type !== 'aresUploader') return null;
 
-  const uploaderBlocks = pathOr<UploaderBlock[]>(
-    [],
-    [0, 'model', 'blocks'],
-    blocks,
-  );
+  const uploaderBlocks = uploaderData?.[0]?.model?.blocks ?? [];
 
   const titleBlock = uploaderBlocks.find(block => block.type === 'title');
   const textBlock = uploaderBlocks.find(block => block.type === 'text');
   const linkBlock = uploaderBlocks.find(block => block.type === 'link');
 
-  const title = pathOr<string>(
-    '',
-    ['model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
-    titleBlock,
-  );
+  const title =
+    titleBlock?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text ?? '';
 
-  const text = pathOr<string>(
-    '',
-    ['model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
-    textBlock,
-  );
+  const text =
+    textBlock?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text ?? '';
 
-  const linkText = pathOr<string>(
-    '',
-    [
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'text',
-    ],
-    linkBlock,
-  );
+  const linkText =
+    linkBlock?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model
+      ?.text ?? '';
 
-  const linkAddress = pathOr<string>(
-    '',
-    [
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'locator',
-    ],
-    linkBlock,
-  );
+  const linkAddress =
+    linkBlock?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model
+      ?.locator ?? '';
 
   const id = idSanitiser(title);
 
@@ -91,11 +55,16 @@ const Uploader = ({ blocks }: UploaderProps) => {
         </Text>
         <Paragraph css={styles.text}>{text}</Paragraph>
         <div css={styles.linkContainer}>
-          <CallToActionLink url={linkAddress} css={styles.callToActionLink}>
+          <CallToActionLink
+            url={linkAddress}
+            className={ctaStyles.callToActionLink}
+          >
             <CallToActionLink.ButtonLikeWrapper>
               <CallToActionLink.Text shouldUnderlineOnHoverFocus>
                 {linkText}
-                <CallToActionLink.Chevron css={styles.chevronSpacing} />
+                <CallToActionLink.Chevron
+                  className={ctaStyles.chevronSpacing}
+                />
               </CallToActionLink.Text>
             </CallToActionLink.ButtonLikeWrapper>
           </CallToActionLink>

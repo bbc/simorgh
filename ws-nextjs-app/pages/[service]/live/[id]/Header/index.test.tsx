@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import {
   render,
   screen,
@@ -38,7 +39,10 @@ describe('Live Page Header', () => {
     mockMatchMedia();
   });
 
-  const renderElectionHeader = async (props = {}) => {
+  const renderElectionHeader = async (
+    props?: Partial<ComponentProps<typeof Header>>,
+    options?: Parameters<typeof render>[1],
+  ) => {
     const results: ReturnType<typeof render>[] = [];
 
     await act(async () => {
@@ -57,6 +61,7 @@ describe('Live Page Header', () => {
               electionBanner: { enabled: true },
               livePageElectionBanner: { enabled: true },
             },
+            ...options,
           },
         ),
       );
@@ -107,7 +112,58 @@ describe('Live Page Header', () => {
     });
   });
 
-  describe('election banner', () => {
+  describe.each(['test', 'live'])('election banner in %s', appEnv => {
+    const originalEnv = process.env;
+
+    beforeEach(() => {
+      process.env = { ...originalEnv, SIMORGH_APP_ENV: appEnv };
+    });
+
+    afterEach(() => {
+      process.env = originalEnv;
+    });
+
+    it('should not render on Lite', async () => {
+      const { queryByTestId } = await renderElectionHeader(
+        {},
+        { isLite: true },
+      );
+
+      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should not render when the toggle is disabled', async () => {
+      const { queryByTestId } = await renderElectionHeader(
+        {},
+        { toggles: { livePageElectionBanner: { enabled: false } } },
+      );
+
+      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should not render when election taggings do not match', async () => {
+      const { queryByTestId } = await renderElectionHeader({
+        taggings: [],
+      });
+
+      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should not render for editorially sensitive content', async () => {
+      const { queryByTestId } = await renderElectionHeader({
+        taggings: [
+          ...electionTaggings,
+          {
+            predicate: 'http://www.bbc.co.uk/ontologies/creativework/about',
+            value:
+              'http://www.bbc.co.uk/things/f2b5dd0e-dda0-454c-893d-792d46ff48c3#id',
+          },
+        ],
+      });
+
+      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
     it('should not render when a live media stream is present', async () => {
       const { queryByTestId } = await renderElectionHeader({
         mediaCollections: liveMediaCollections,
@@ -145,6 +201,56 @@ describe('Live Page Header', () => {
   });
 
   describe('image', () => {
+    it.each([
+      ['image', true, null],
+      ['live media', false, liveMediaCollections],
+      ['image and live media', true, liveMediaCollections],
+    ])(
+      'uses the text-only layout on Lite with %s',
+      async (_, hasImage, mediaCollections) => {
+        const { container, rerender } = render(
+          <Header
+            title="I am a title"
+            description="I am a description"
+            showLiveLabel
+          />,
+          { isLite: true, service: 'hindi', pageType: LIVE_PAGE },
+        );
+        await screen.findByRole('heading', { level: 1 });
+        const textOnlyMarkup = container.innerHTML;
+
+        await act(async () => {
+          rerender(
+            <Header
+              title="I am a title"
+              description="I am a description"
+              showLiveLabel
+              imageUrl={
+                hasImage
+                  ? 'https://ichef.bbci.co.uk/ace/standard/480/cpsdevpb/1d5b/test/image.jpg'
+                  : undefined
+              }
+              imageUrlTemplate={
+                hasImage
+                  ? 'https://ichef.bbci.co.uk/ace/standard/{width}/cpsdevpb/1d5b/test/image.jpg'
+                  : undefined
+              }
+              imageWidth={hasImage ? 660 : undefined}
+              mediaCollections={mediaCollections}
+            />,
+          );
+        });
+
+        expect(container.innerHTML).toBe(textOnlyMarkup);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+          'I am a title',
+        );
+        expect(screen.getByText('I am a description')).toBeInTheDocument();
+        expect(screen.getByTestId('live-label')).toBeInTheDocument();
+        expect(screen.queryByTestId('watch-now-close-button')).toBeNull();
+      },
+    );
+
     describe('cached-load recovery', () => {
       const HeaderWithImage = () => (
         <Header

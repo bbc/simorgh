@@ -2,7 +2,10 @@ import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
-import { MEDIA_ASSET_PAGE } from '#app/routes/utils/pageTypes';
+import {
+  MEDIA_ARTICLE_PAGE,
+  MEDIA_ASSET_PAGE,
+} from '#app/routes/utils/pageTypes';
 import { BylineLinkedData, Tag } from '#app/components/LinkedData/types';
 import {
   Article,
@@ -12,6 +15,7 @@ import {
 import { MediaOverrides } from '#app/models/types/media';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
+import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import useToggle from '../../hooks/useToggle';
 import {
@@ -129,7 +133,10 @@ const getBylineComponent =
         </Byline>
         {showSaveArticleButton && (
           <SaveArticleButton
-            saveArticlePageData={extractSaveArticleProps(pageData)}
+            saveArticlePageData={extractSaveArticleProps(
+              pageData,
+              MEDIA_ARTICLE_PAGE,
+            )}
           />
         )}
       </>
@@ -156,7 +163,10 @@ const getTimestampComponent =
         <Timestamp {...props} popOut={false} />
         {showSaveArticleButton && (
           <SaveArticleButton
-            saveArticlePageData={extractSaveArticleProps(pageData)}
+            saveArticlePageData={extractSaveArticleProps(
+              pageData,
+              MEDIA_ARTICLE_PAGE,
+            )}
           />
         )}
       </>
@@ -269,6 +279,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
   // flags mirror article page for page views per visit tracking
   return (
     <div css={styles.pageWrapper}>
+      <MapRegistrationBannerExperiment taggings={taggings} />
       <ATIAnalytics />
       <ChartbeatAnalytics
         categoryName={pageData?.metadata?.passport?.category?.categoryName}

@@ -18,7 +18,6 @@ import {
 import { PageTypes } from '#app/models/types/global';
 import PageDataParams from '#app/models/types/pageDataParams';
 import deriveVariant from '#utilities/deriveVariant';
-import withOptimizelyProvider from '#app/legacy/containers/PageHandlers/withOptimizelyProvider';
 import { HomePageProps } from '#app/pages/HomePage/HomePage';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import derivePageType from '#utilities/derivePageType';
@@ -108,39 +107,40 @@ const ROUTE_HANDLERS = {
   [OFFLINE_PAGE]: handleOfflineRoute,
 };
 
-export const getServerSideProps = withRequestProps(async context => {
-  const {
-    resolvedUrl,
-    req: { headers: reqHeaders },
-  } = context;
+export const getServerSideProps = withRequestProps(
+  async (context, requestProps) => {
+    const {
+      resolvedUrl,
+      req: { headers: reqHeaders },
+    } = context;
 
-  const { service: serviceFromUrl, variant: variantFromUrl } =
-    context.query as PageDataParams;
+    const { service: serviceFromUrl, variant: variantFromUrl } =
+      context.query as PageDataParams;
 
-  const service = SERVICES.find(s => serviceFromUrl === s);
-  const variant = deriveVariant(variantFromUrl);
+    const service = SERVICES.find(s => serviceFromUrl === s);
+    const variant = deriveVariant(variantFromUrl);
 
-  const pageType = getPageType({ resolvedUrl, reqHeaders });
+    const pageType = getPageType({ resolvedUrl, reqHeaders });
 
-  // If a route handler exists for the derived page type, render that page
-  if (ROUTE_HANDLERS?.[pageType]) {
-    return ROUTE_HANDLERS[pageType](context);
-  }
+    // If a route handler exists for the derived page type, render that page
+    if (ROUTE_HANDLERS?.[pageType]) {
+      return ROUTE_HANDLERS[pageType](context, requestProps);
+    }
 
-  logResponseTime({ path: context.resolvedUrl }, context.res, () => null);
+    logResponseTime({ path: context.resolvedUrl }, context.res, () => null);
 
-  context.res.statusCode = NOT_FOUND;
+    context.res.statusCode = NOT_FOUND;
 
-  return {
-    props: {
-      pathname: resolvedUrl?.split('?')?.[0],
-      service: service || 'news', // Fallback to 'news' to display error page if service cannot be determined from URL
-      status: NOT_FOUND,
-      timeOnServer: Date.now(), // TODO: check if needed? See https://github.com/bbc/simorgh/pull/10857/files#r1200274478
-      variant,
-    },
-  };
-});
+    return {
+      props: {
+        pathname: resolvedUrl?.split('?')?.[0],
+        service: service || 'news', // Fallback to 'news' to display error page if service cannot be determined from URL
+        status: NOT_FOUND,
+        variant,
+      },
+    };
+  },
+);
 
 type PageProps = {
   pageType?: PageTypes;
@@ -161,7 +161,7 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
     case STORY_PAGE:
     case CORRESPONDENT_STORY_PAGE:
     case PHOTO_GALLERY_PAGE:
-      return withOptimizelyProvider(ArticlePage)({ ...props });
+      return <ArticlePage {...props} />;
     // Media Article Pages (CPS + Legacy TC2 assets)
     case MEDIA_ASSET_PAGE:
       return <MediaArticlePage {...props} />;
@@ -173,7 +173,7 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
       return withMediaError(LiveRadioPage)({ ...props });
     // Home Page
     case HOME_PAGE:
-      return withOptimizelyProvider(HomePage)({ ...props });
+      return <HomePage {...props} />;
     // Offline Page
     case OFFLINE_PAGE:
       return <OfflinePage />;

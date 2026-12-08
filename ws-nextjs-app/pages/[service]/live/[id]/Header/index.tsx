@@ -13,7 +13,6 @@ import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import isLive from '#app/lib/utilities/isLive';
 import styles from './styles';
 import LiveLabelHeader from './LiveLabelHeader';
 import LiveElectionBanner from './LiveElectionBanner';
@@ -65,7 +64,6 @@ const Header = ({
   // isLite is checked here (rather than inside isElectionBannerVisible) because this
   // page also needs it to decide its own layout, not just whether to render the banner.
   const shouldShowElectionBanner =
-    !isLive() &&
     !isLite &&
     isElectionBannerVisible({
       electionBannerEnabled,
@@ -74,8 +72,9 @@ const Header = ({
     }) &&
     !hasLiveMediaStream;
 
-  const isHeaderImage = hasHeaderImage && !shouldShowElectionBanner;
-  const isWithImageLayout = isHeaderImage || hasLiveMediaStream;
+  const isHeaderImage = !isLite && hasHeaderImage && !shouldShowElectionBanner;
+  const shouldShowLiveMedia = !isLite && hasLiveMediaStream;
+  const isWithImageLayout = isHeaderImage || shouldShowLiveMedia;
 
   const {
     src: srcWebp,
@@ -187,7 +186,7 @@ const Header = ({
 
         <div
           css={[
-            hasLiveMediaStream && styles.liveMediaAndTextContainer,
+            shouldShowLiveMedia && styles.liveMediaAndTextContainer,
             isWithImageLayout && !isMediaOpen && styles.textWrapper,
           ]}
         >
@@ -196,7 +195,7 @@ const Header = ({
               isWithImageLayout
                 ? styles.textContainerWithImage
                 : styles.textContainerWithoutImage,
-              hasLiveMediaStream && [styles.fixedHeight, { width: '100%' }],
+              shouldShowLiveMedia && [styles.fixedHeight, { width: '100%' }],
             ]}
           >
             <Heading
@@ -231,7 +230,7 @@ const Header = ({
               </Text>
             )}
           </div>
-          {hasLiveMediaStream && (
+          {shouldShowLiveMedia && (
             <div css={[styles.liveMedia, isMediaOpen && styles.liveMediaOpen]}>
               <LiveHeaderMedia
                 mediaCollection={mediaCollections ?? null}

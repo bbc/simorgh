@@ -43,6 +43,12 @@ const shouldTrackOjClick = (componentName, experimentName) =>
 
 const useClickTrackerHandler = (eventTrackingData = {}) => {
   const {
+    isDismissal,
+    additionalOptimizelyEvents = [],
+    additionalExperimentAttributions = [],
+    trackRepeatClicks = false,
+  } = eventTrackingData;
+  const {
     pageIdentifier,
     producerId,
     platform,
@@ -56,6 +62,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
     producerName,
     preventNavigation,
     sendOptimizelyEvents,
+    optimizelyComponentName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -80,8 +87,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       const shouldRegisterClick = [
         trackingIsEnabled,
         // count legitimate repeat clicks; optimizely calculates unique users
-        !wasClicked,
-        isValidClick(event),
+        trackRepeatClicks || !wasClicked,
+        isDismissal || isValidClick(event),
       ].every(Boolean);
 
       if (shouldRegisterClick) {
@@ -99,18 +106,27 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         ].every(Boolean);
 
         if (shouldSendEvent) {
-          event.stopPropagation();
-          event.preventDefault();
+          if (!isDismissal) {
+            event.stopPropagation();
+            event.preventDefault();
+          }
 
           if (optimizely && experimentVariant && sendOptimizelyEvents) {
             const overrideAttributes = optimizely?.user.attributes;
 
             if (experimentVariant !== 'off') {
               optimizely.track(
-                `${componentName}-clicks`,
+                `${optimizelyComponentName || componentName}-clicks`,
                 optimizely.user.id,
                 overrideAttributes,
               );
+              additionalOptimizelyEvents.forEach(eventName => {
+                optimizely.track(
+                  eventName,
+                  optimizely.user.id,
+                  overrideAttributes,
+                );
+              });
             }
 
             // send the extra optimizely event for the total oj clicks metric
@@ -126,7 +142,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
           }
 
           try {
-            await sendEventBeacon({
+            const pianoClickTrackingData = {
               type: CLICK_EVENT,
               campaignID,
               componentName,
@@ -150,7 +166,11 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                   experimentName,
                   experimentVariant,
                 }),
-            });
+              ...(additionalExperimentAttributions.length > 0 && {
+                additionalExperimentAttributions,
+              }),
+            };
+            await sendEventBeacon(pianoClickTrackingData);
             if (resonanceEnabled) {
               dispatchViewabilityEvent(
                 buildResonanceEventConfig({
@@ -194,6 +214,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       componentName,
       clickedIdentifier,
       trackingIsEnabled,
+      isDismissal,
       campaignID,
       pageIdentifier,
       platform,
@@ -205,6 +226,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       experimentVariant,
       sendOptimizelyEvents,
       experimentName,
+      optimizelyComponentName,
       format,
       advertiserID,
       url,
@@ -216,6 +238,9 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isPersonalisationOn,
       resonanceEnabled,
       preventNavigation,
+      additionalOptimizelyEvents,
+      additionalExperimentAttributions,
+      trackRepeatClicks,
     ],
   );
 };

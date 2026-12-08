@@ -1,4 +1,3 @@
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import {
@@ -7,6 +6,7 @@ import {
   type Page,
   type APIRequestContext,
 } from '@playwright/test';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config'
 import appConfig from '../../../utilities/serviceConfigs';
 import { topicPageSuites, type TopicPageTestSuite } from './suites';
 import {
@@ -22,6 +22,7 @@ import {
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertPageView,
+  assertResonancePageView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
@@ -891,6 +892,17 @@ test.describe('topicPage ATI Analytics', () => {
 
           await assertPageView({ page, ...atiProps });
         });
+
+        if (testSuite.service === 'marathi') {
+          test('should send a resonance page view event', async ({ page }) => {
+            test.skip(
+              !shouldRunForEnv(testSuite.runForEnv),
+              `Skipped for APP_ENV=${appEnvFromProcess}`,
+            );
+
+            await assertResonancePageView({ page, ...atiProps });
+          });
+        }
 
         if (testSuite.service === 'portuguese') {
           test('should send a view event for the Scrollable Navigation component', async ({

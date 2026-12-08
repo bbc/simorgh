@@ -1,3 +1,4 @@
+import 'temporal-polyfill/global';
 import { AppProps } from 'next/app';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import ThemeProvider from '#app/components/ThemeProvider';
@@ -19,7 +20,7 @@ import { EventTrackingContextProvider } from '#app/contexts/EventTrackingContext
 import { UserContextProvider } from '#app/contexts/UserContext';
 import { AccountProvider } from '#app/contexts/AccountContext';
 import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
-import QueryProvider from '#app/contexts/QueryContext';
+import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
 import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
@@ -48,7 +49,6 @@ interface Props {
     showAdsBasedOnLocation: boolean;
     showCookieBannerBasedOnCountry?: boolean;
     status: number;
-    timeOnServer?: number;
     toggles: Toggles;
     navItems: Navigation[] | null;
     variant?: Variants;
@@ -85,7 +85,6 @@ export default function CustomApp({
     showAdsBasedOnLocation,
     showCookieBannerBasedOnCountry = true,
     status,
-    timeOnServer,
     toggles,
     variant,
     isUK,
@@ -126,7 +125,6 @@ export default function CustomApp({
           statusCode={status}
           pathname={pathname}
           variant={variant}
-          timeOnServer={timeOnServer}
           showAdsBasedOnLocation={showAdsBasedOnLocation}
           showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
           serverSideExperiments={serverSideExperiments}
@@ -135,15 +133,15 @@ export default function CustomApp({
           isUK={isUK ?? false}
           primaryMediaType={primaryMediaType}
         >
-          <AccountProvider initialConfig={idctaConfig}>
-            <ReverbParamsContextProvider metadata={pageData?.metadata}>
-              <EventTrackingContextProvider atiData={atiAnalytics}>
-                {isAvEmbeds ? (
-                  <ThemeProvider service={service} variant={variant}>
-                    {RenderChildrenOrError}
-                  </ThemeProvider>
-                ) : (
-                  <QueryProvider>
+          <AppOptimizelyProvider>
+            <AccountProvider initialConfig={idctaConfig}>
+              <ReverbParamsContextProvider metadata={pageData?.metadata}>
+                <EventTrackingContextProvider atiData={atiAnalytics}>
+                  {isAvEmbeds ? (
+                    <ThemeProvider service={service} variant={variant}>
+                      {RenderChildrenOrError}
+                    </ThemeProvider>
+                  ) : (
                     <UserContextProvider>
                       <ThemeProviderSCSSModules
                         service={service}
@@ -160,11 +158,11 @@ export default function CustomApp({
                         </ThemeProvider>
                       </ThemeProviderSCSSModules>
                     </UserContextProvider>
-                  </QueryProvider>
-                )}
-              </EventTrackingContextProvider>
-            </ReverbParamsContextProvider>
-          </AccountProvider>
+                  )}
+                </EventTrackingContextProvider>
+              </ReverbParamsContextProvider>
+            </AccountProvider>
+          </AppOptimizelyProvider>
         </RequestContextProvider>
       </ServiceContextProvider>
     </ToggleContextProvider>
