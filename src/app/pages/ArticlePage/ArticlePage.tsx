@@ -528,16 +528,16 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
       {allowAdvertising && (
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
-      {pageData?.electionBanner ? (
+      {pageData?.electionBanner && (
         <ArticleElectionResults
           results={pageData.electionBanner}
           aboutTags={aboutTags}
           taggings={taggings}
         />
-      ) : (
-        <ElectionBanner aboutTags={aboutTags} taggings={taggings} />
       )}
-      {shouldShowElectionBanner && <ElectionBanner aboutTags={aboutTags} />}
+      {!pageData?.electionBanner && shouldShowElectionBanner && (
+        <ElectionBanner aboutTags={aboutTags} />
+      )}
       <ArticleMessageBanner aboutTags={aboutTags} taggings={taggings} />
       <div css={styles.grid}>
         <div

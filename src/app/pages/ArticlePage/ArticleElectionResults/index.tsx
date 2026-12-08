@@ -10,7 +10,7 @@ import {
 import styles from './index.module.scss';
 
 type Props = {
-  results: ElectionResultsData;
+  results: ElectionResultsData | null;
   aboutTags?: Tag[];
   taggings?: MetadataTaggings;
 };
@@ -35,32 +35,14 @@ const formatTime = (epochSeconds?: number | null) =>
 
 const OTHERS_COLOUR = '#bbbbbb';
 
-const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
+const ArticleElectionResults = ({ results }: Props) => {
   // `use` must be called before any early return
   const { translations } = use(ServiceContext);
   const t = translations?.electionResultsBanner;
 
   if (!results) return null;
 
-  // TEMP: local testing only. Revert before committing.
-  const hasMatchingTag = Boolean(aboutTags?.length);
-  const isEditoriallySensitive = Boolean(taggings?.length && false);
-  void hasMatchingTag;
-  if (isEditoriallySensitive) return null;
-
-  const {
-    title,
-    status: statusFromData,
-    lastUpdated,
-    reporting,
-    CTA,
-    candidates,
-  } = results;
-
-  // TEMP: local testing only. Revert before committing.
-  // Options: ElectionStatus.NOT_YET_STARTED | COUNTING | FINISHED | null (use real data)
-  const FORCE_STATUS: ElectionStatus | null = ElectionStatus.COUNTING;
-  const status = FORCE_STATUS ?? statusFromData;
+  const { title, status, lastUpdated, reporting, CTA, candidates } = results;
 
   const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
   const isCounting = status === ElectionStatus.COUNTING;
@@ -101,11 +83,8 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
     1,
   );
 
-  // `outcome` is boolean | null. TEMP: falls back to the first candidate so
-  // the winner banner can be tested. Remove the `?? rows[0]` before committing.
   const winner = isFinal
-    ? (rows.find(({ candidate }) => Boolean(candidate.result?.outcome)) ??
-      rows[0])
+    ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome))
     : undefined;
 
   const barStyle = (colour: string | undefined, percent: number) =>
@@ -121,8 +100,6 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
   const lastUpdatedText = `${t?.lastUpdated ?? 'Last updated:'} ${show(
     formatTime(lastUpdated),
   )}`;
-
-  console.log('RESULT CONDITIONS!!!!!', candidates?.[0]?.result?.conditions);
 
   return (
     <section
@@ -174,7 +151,8 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
               {!isFinal && (
                 <span className={styles.spread}>
                   {t?.spread ?? 'Spread'}{' '}
-                  {show(spread?.achievedAreas ?? reporting?.returned)}/{show(reporting?.total)}
+                  {show(spread?.achievedAreas ?? reporting?.returned)}/
+                  {show(reporting?.total)}
                 </span>
               )}
             </div>
@@ -195,13 +173,10 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
       </ul>
 
       <p className={styles.statesCounted}>
-        {fill(
-          t?.statesCounted ?? '{returned} of {total} states counted',
-          {
-            returned: reporting?.returned,
-            total: reporting?.total,
-          },
-        )}
+        {fill(t?.statesCounted ?? '{returned} of {total} states counted', {
+          returned: reporting?.returned,
+          total: reporting?.total,
+        })}
       </p>
 
       {/* The new frames don't show these buttons, so they only appear during
@@ -209,14 +184,18 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
       {isCounting && (
         <div className={styles.actions}>
           {/* TODO: LIVE updates needs its own link field in the data */}
-          <a className={`${styles.button} ${styles.live}`} href={CTA?.link}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            <strong>{t?.live ?? 'LIVE'}</strong>&nbsp;
-            {t?.liveUpdates ?? 'updates'}
-          </a>
-          <a className={styles.button} href={CTA?.link}>
-            {show(CTA?.text)}
-          </a>
+          {CTA?.link && (
+            <>
+              <a className={`${styles.button} ${styles.live}`} href={CTA.link}>
+                <span className={styles.liveDot} aria-hidden="true" />
+                <strong>{t?.live ?? 'LIVE'}</strong>&nbsp;
+                {t?.liveUpdates ?? 'updates'}
+              </a>
+              <a className={styles.button} href={CTA.link}>
+                {show(CTA.text)}
+              </a>
+            </>
+          )}
           {/* TODO: needs real content/link */}
           <button type="button" className={styles.howItWorks}>
             {t?.howItWorks ?? 'How this election works'}{' '}

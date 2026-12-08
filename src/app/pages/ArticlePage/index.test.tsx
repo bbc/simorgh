@@ -32,8 +32,8 @@ import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import * as viewTracking from '#app/hooks/useViewTracker';
 import useScrollDepthTracker from '#app/hooks/useScrollDepthTracker';
 import useMediaQuery from '#hooks/useMediaQuery';
-import electionResultsFixture from './ArticleElectionResults/fixtures';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import electionResultsFixture from './ArticleElectionResults/fixtures';
 import {
   render,
   screen,
@@ -1409,7 +1409,7 @@ describe('Article Page', () => {
     });
   });
   describe('Election results', () => {
-    const MUNDO_ELECTION_THING_ID = '647d5613-e0e2-4ef5-b0ce-b491de38bdbd';
+    const MUNDO_ELECTION_THING_ID = '19994837-27b8-463f-965d-fbb0ac1622a3';
     const electionTaggedData = {
       ...articleDataPidgin,
       metadata: {
@@ -1424,15 +1424,12 @@ describe('Article Page', () => {
     } as Article;
 
     it('should render the iframe ElectionBanner when the BFF sends no election results', () => {
-      const { queryByTestId } = render(
-        <ArticlePage pageData={electionTaggedData} />,
-        {
-          service: 'mundo',
-          toggles: { electionBanner: { enabled: true } },
-        },
-      );
+      render(<ArticlePage pageData={electionTaggedData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: true } },
+      });
 
-      expect(queryByTestId('election-banner')).toBeInTheDocument();
+      expect(screen.getAllByTestId('election-banner')).toHaveLength(1);
     });
 
     it('should not render the iframe ElectionBanner when the BFF sends election results', () => {
@@ -1450,6 +1447,16 @@ describe('Article Page', () => {
       );
 
       expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+      expect(queryByTestId('election-results-wireframe')).toBeInTheDocument();
+    });
+
+    it('does not render the iframe when its toggle is off', () => {
+      render(<ArticlePage pageData={electionTaggedData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: false } },
+      });
+
+      expect(screen.queryByTestId('election-banner')).not.toBeInTheDocument();
     });
   });
 
