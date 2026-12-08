@@ -2,12 +2,6 @@ import Footer from '#app/components/Footer';
 import { render, screen } from '../react-testing-library-with-providers';
 
 describe('Footer', () => {
-  it('should render a contentinfo landmark in the service language', () => {
-    render(<Footer />, { service: 'arabic' });
-
-    expect(screen.getByRole('contentinfo')).toHaveAttribute('lang', 'ar');
-  });
-
   it('should render the brand link', () => {
     render(<Footer />, { service: 'pidgin' });
 

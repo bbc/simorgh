@@ -93,7 +93,11 @@ const Footer = () => {
 
   // linkId="footer" is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
   return (
-    <footer role="contentinfo" lang={serviceLang} className={footerStyles.footer}>
+    <footer
+      role="contentinfo"
+      lang={serviceLang}
+      className={footerStyles.footer}
+    >
       <BrandContainer linkId="footer" />
       <SiteWideLinks />
     </footer>
