@@ -158,12 +158,12 @@ describe('MessageBanner', () => {
           `https://ichef.test.bbci.co.uk/ace/ws/368/${imagePath} 368w`,
           `https://ichef.test.bbci.co.uk/ace/ws/224/${imagePath} 224w`,
           `https://ichef.test.bbci.co.uk/ace/ws/448/${imagePath} 448w`,
-          `https://ichef.test.bbci.co.uk/ace/ws/360/${imagePath} 360w`,
-          `https://ichef.test.bbci.co.uk/ace/ws/720/${imagePath} 720w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/420/${imagePath} 420w`,
+          `https://ichef.test.bbci.co.uk/ace/ws/840/${imagePath} 840w`,
         ].join(separator),
       );
       expect(image.getAttribute('sizes')).toEqual(
-        '(max-width: 37.4375rem) 184px, (max-width: 62.9375rem) 224px, 360px',
+        '(max-width: 37.4375rem) 184px, (max-width: 62.9375rem) 224px, 420px',
       );
     });
 
