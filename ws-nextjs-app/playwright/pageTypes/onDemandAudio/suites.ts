@@ -18,7 +18,7 @@ export type OnDemandAudioAtiTest =
   | 'assertPodcastPromoComponentClick'
   | 'assertRadioScheduleComponentView'
   | 'assertRadioScheduleComponentClick'
-  | 'assertLiteSiteSummaryComponentToMainSiteClick';
+  | 'assertLiteSiteToMainSiteClick';
 
 export type AtiOnDemandAudioTestSuite = {
   path: string;
@@ -221,9 +221,7 @@ const atiLiteTestSuites: AtiOnDemandAudioTestSuite[] = atiTestSuites
       assertion => !excludedLiteTests.includes(assertion),
     );
 
-    if (!['afrique', 'urdu'].includes(testSuite.service)) {
-      liteSiteTests.push('assertLiteSiteSummaryComponentToMainSiteClick');
-    }
+    liteSiteTests.push('assertLiteSiteToMainSiteClick');
 
     return {
       ...testSuite,

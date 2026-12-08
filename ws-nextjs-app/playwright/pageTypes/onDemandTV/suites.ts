@@ -11,7 +11,7 @@ export type OnDemandTVAtiTest =
   | 'assertResonancePageView'
   | 'assertDropdownNavigationComponentView'
   | 'assertDropdownNavigationComponentClick'
-  | 'assertLiteSiteSummaryComponentToMainSiteClick';
+  | 'assertLiteSiteToMainSiteClick';
 
 export type AtiOnDemandTVTestSuite = {
   path: string;
@@ -249,9 +249,7 @@ const atiLiteTestSuites: AtiOnDemandTVTestSuite[] = atiTestSuites.map(
       assertion => !excludedLiteTests.includes(assertion),
     );
 
-    if (!['afrique', 'urdu'].includes(testSuite.service)) {
-      liteSiteTests.push('assertLiteSiteSummaryComponentToMainSiteClick');
-    }
+    liteSiteTests.push('assertLiteSiteToMainSiteClick');
 
     return {
       ...testSuite,

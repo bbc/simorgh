@@ -744,11 +744,7 @@ test.describe('onDemandAudio ATI Analytics Lite', () => {
           });
         }
 
-        if (
-          testSuite.tests.includes(
-            'assertLiteSiteSummaryComponentToMainSiteClick',
-          )
-        ) {
+        if (testSuite.tests.includes('assertLiteSiteToMainSiteClick')) {
           test('should send a click event for the Lite Site Summary component to main site link', async ({
             page,
           }) => {
