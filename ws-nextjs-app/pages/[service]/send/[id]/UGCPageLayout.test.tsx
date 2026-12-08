@@ -21,7 +21,6 @@ import { service as wsServiceConfig } from '#app/lib/config/services/ws';
 import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
 import { matchers } from '@emotion/jest';
 import { UGC_COMPONENT_NAMES } from './analytics.const';
-import * as FormContextModule from './FormContext';
 import UGCPageLayout from './UGCPageLayout';
 import { PageProps } from './types';
 import fallbackTranslations from './fallbackTranslations';
@@ -30,14 +29,6 @@ jest.mock('#app/hooks/useViewTracker');
 jest.mock('#app/hooks/useHydrationDetection');
 jest.mock('#app/components/ATIAnalytics/beacon');
 jest.mock('#app/lib/analyticsUtils/sendBeacon');
-
-jest.mock('./FormContext', () => {
-  const originalModule = jest.requireActual('./FormContext');
-  return {
-    __esModule: true,
-    ...originalModule,
-  };
-});
 
 jest.mock('next/router', () => ({
   useRouter: () => ({
@@ -492,20 +483,16 @@ describe('UGC Page Layout', () => {
       expect(submitButton).toBeInTheDocument();
     });
 
-    it('tracks form submits once and preserves native submission', async () => {
-      const handleSubmit = jest.fn(event => event.preventDefault());
-      jest.spyOn(FormContextModule, 'useFormContext').mockReturnValue({
-        formState: {},
-        handleChange: jest.fn(),
-        handleFocusOut: jest.fn(),
-        handleSubmit,
-        submitted: false,
-        attemptedSubmitCount: 0,
-        validationErrors: [],
-        progress: '0',
-        screen: 'form',
-        submissionID: null,
-      });
+    it('tracks the submit only once front-end validation passes', async () => {
+      const xhrSend = jest.fn();
+      jest.spyOn(window, 'XMLHttpRequest').mockImplementation(
+        () =>
+          ({
+            open: jest.fn(),
+            send: xhrSend,
+            upload: {},
+          }) as unknown as XMLHttpRequest,
+      );
 
       const { container: formContainer } = await act(() =>
         render(
@@ -521,27 +508,37 @@ describe('UGC Page Layout', () => {
           },
         ),
       );
+      const submitButton = formContainer.querySelector(
+        'button[type="submit"]',
+      ) as HTMLButtonElement;
+      const fillField = (id: string, value: string) =>
+        fireEvent.change(
+          formContainer.querySelector(`#${id}`) as HTMLInputElement,
+          { target: { value } },
+        );
 
       jest.mocked(sendEventBeacon).mockClear();
-      fireEvent.click(
-        formContainer.querySelector(
-          'button[type="submit"]',
-        ) as HTMLButtonElement,
-      );
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
 
-      await waitFor(() =>
-        expect(sendEventBeacon).toHaveBeenCalledWith(
-          expect.objectContaining({
-            componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
-          }),
-        ),
-      );
+      expect(sendEventBeacon).not.toHaveBeenCalled();
+      expect(xhrSend).not.toHaveBeenCalled();
+
+      fillField('txt49018765', 'Name');
+      fillField('txt49018835', 'name@example.com');
+      fillField('txt49019016', 'Question');
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
       expect(sendEventBeacon).toHaveBeenCalledTimes(1);
-      expect(handleSubmit).toHaveBeenCalledTimes(1);
-
-      const trackingData = jest.mocked(sendEventBeacon).mock.calls[0][0];
-      expect(trackingData).not.toHaveProperty('itemTracker');
-      expect(trackingData).not.toHaveProperty('groupTracker');
+      expect(sendEventBeacon).toHaveBeenCalledWith(
+        expect.objectContaining({
+          componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
+        }),
+      );
+      expect(xhrSend).toHaveBeenCalledTimes(1);
     });
   });
 });
