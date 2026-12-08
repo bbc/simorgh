@@ -3,6 +3,7 @@ import { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { ServiceParametersType } from '../../../../types';
 import interceptGetRequests from '../helpers/interceptGetRequests';
+import formatTableData from '../helpers/formatTableData';
 import getTotalPageSize from '../helpers/getTotalPageSize';
 import roundTo2Decimals from '../helpers/roundTo2Decimals';
 
@@ -15,13 +16,6 @@ const PAGE_TYPE_PAGE_WEIGHT_MAPPING = {
 const getMaxPageWeight = (pageType: PageTypes) =>
   PAGE_TYPE_PAGE_WEIGHT_MAPPING[pageType] || MAX_PAGE_WEIGHT_KB;
 
-const formatTableData = (sizes: { url: string; size: number }[]) => {
-  return sizes.map(({ url, size }) => ({
-    Request: url,
-    'Request Size (KB)': roundTo2Decimals(size),
-  }));
-};
-
 export default ({ path, pageType, headers }: ServiceParametersType) => {
   describe('', () => {
     let allRequests = [] as Request[];
@@ -33,7 +27,6 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
       });
       cy.clearCookies();
       cy.clearLocalStorage();
-      interceptGetRequests(allRequests);
     });
 
     afterEach(() => {
@@ -44,14 +37,19 @@ export default ({ path, pageType, headers }: ServiceParametersType) => {
     const maxPageWeight = getMaxPageWeight(pageType ?? ARTICLE_PAGE);
 
     it(`${pageType} page weight should be less than ${maxPageWeight}Kb`, () => {
-      getTotalPageSize(allRequests).then(
+      interceptGetRequests(allRequests);
+      cy.visit(path, {
+        ...(headers && { headers }),
+      });
+
+      getTotalPageSize(allRequests, headers).then(
         ({ totalSize: localPageWeight, requestSizes: localRequestSizes }) => {
           interceptGetRequests(liveRequests);
           cy.visit(`https://www.bbc.com${path}`, {
             ...(headers && { headers }),
           });
 
-          getTotalPageSize(liveRequests).then(
+          getTotalPageSize(liveRequests, headers).then(
             ({ totalSize: livePageWeight, requestSizes: liveRequestSizes }) => {
               const percentageDifference =
                 (100 * (localPageWeight - livePageWeight)) /
