@@ -5,6 +5,8 @@
 
 // Responsive aliases such as --font-size-long-primer. Declared on :root so the value a
 // descendant inherits already reflects the active breakpoint group.
+// Service group tokens must also be on :root: var() resolves there, so subtree
+// overrides of those tokens cannot change the inherited aliases.
 
 @function kebab-case($name) {
   $result: '';

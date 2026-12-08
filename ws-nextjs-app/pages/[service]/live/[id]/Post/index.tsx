@@ -17,7 +17,7 @@ import SocialEmbedContainer from '#app/legacy/containers/SocialEmbed';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import dynamic from 'next/dynamic';
 import clsx from 'clsx';
-import timestampStyles from './index.module.scss';
+import moduleStyles from './index.module.scss';
 import StreamVideoPost from './StreamVideoPost';
 import styles from './styles';
 import {
@@ -67,7 +67,7 @@ const PostBreakingNewsLabel = ({
     <>
       <Text
         css={styles.breakingNewsLabel}
-        className={timestampStyles.breakingNewsLabel}
+        className={moduleStyles.breakingNewsLabel}
         size="brevier"
         fontVariant="sansBold"
         data-testid="breaking-news-label"
@@ -104,11 +104,11 @@ const PostHeaderBanner = ({
   const isRelative = isTenHoursAgo(new Date(curated).getTime());
   return (
     <span
-      className={timestampStyles.postHeaderBanner}
+      className={moduleStyles.postHeaderBanner}
       css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}
     >
       <TimeStampContainer
-        className={timestampStyles.timeStamp}
+        className={moduleStyles.timeStamp}
         timestamp={curated}
         dateTimeFormat={postDateTimeFormat || 'DD MMMM YYYY'}
         format={postDateFormat || 'D MMMM YYYY'}
@@ -136,7 +136,7 @@ const postHeadingComponentsToRender = {
       <Text
         fontVariant="sansBold"
         size="greatPrimer"
-        className={clsx('headingStyling', timestampStyles.postHeadings)}
+        className={clsx('headingStyling', moduleStyles.postHeadings)}
         css={[styles.postHeadings, styles.postHeadline]}
       >
         {headingText}
@@ -156,8 +156,8 @@ const postHeadingComponentsToRender = {
           size="brevier"
           className={clsx(
             'headingStyling',
-            timestampStyles.postHeadings,
-            timestampStyles.postSubHeadline,
+            moduleStyles.postHeadings,
+            moduleStyles.postSubHeadline,
           )}
           css={[styles.postHeadings, styles.postSubHeadline]}
         >
@@ -276,7 +276,7 @@ const Post = ({
         id={urn}
         tabIndex={-1}
         level={3}
-        className={timestampStyles.heading}
+        className={moduleStyles.heading}
       >
         {/* eslint-disable-next-line jsx-a11y/aria-role */}
         <span role="text">
