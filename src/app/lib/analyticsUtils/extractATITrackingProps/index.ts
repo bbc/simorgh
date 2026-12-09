@@ -23,6 +23,7 @@ export default ({
     optimizelyClickEventName,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     itemTracker,
     groupTracker,
     viewThreshold,
@@ -63,6 +64,9 @@ export default ({
     optimizelyClickEventName,
     experimentName,
     experimentVariant,
+    ...(additionalExperimentAttributions && {
+      additionalExperimentAttributions,
+    }),
     itemTracker,
     groupTracker,
     viewThreshold,

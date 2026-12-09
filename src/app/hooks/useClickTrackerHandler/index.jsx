@@ -54,7 +54,12 @@ const shouldTrackOjClick = (componentName, experimentName) =>
   OJ_OPTIMIZELY_EXPERIMENTS.includes(experimentName);
 
 const useClickTrackerHandler = (eventTrackingData = {}) => {
-  const { isDismissal } = eventTrackingData;
+  const {
+    isDismissal,
+    additionalOptimizelyEvents = [],
+    additionalExperimentAttributions = [],
+    trackRepeatClicks = false,
+  } = eventTrackingData;
   const {
     pageIdentifier,
     producerId,
@@ -110,7 +115,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
       const shouldRegisterClick = [
         trackingIsEnabled,
-        !wasClicked || (!isDismissal && trackOjClick),
+        trackRepeatClicks || !wasClicked || (!isDismissal && trackOjClick),
         isDismissal || isValidClick(event),
       ].every(Boolean);
 
@@ -144,6 +149,13 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                 optimizely.user.id,
                 overrideAttributes,
               );
+              additionalOptimizelyEvents.forEach(eventName => {
+                optimizely.track(
+                  eventName,
+                  optimizely.user.id,
+                  overrideAttributes,
+                );
+              });
             }
           }
 
@@ -160,7 +172,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
           const liveLinkOptimizely = !isDismissal && trackLiveLink(nextPageUrl);
 
           try {
-            await sendEventBeacon({
+            const pianoClickTrackingData = {
               type: CLICK_EVENT,
               campaignID,
               componentName,
@@ -184,7 +196,11 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                   experimentName,
                   experimentVariant,
                 }),
-            });
+              ...(additionalExperimentAttributions.length > 0 && {
+                additionalExperimentAttributions,
+              }),
+            };
+            await sendEventBeacon(pianoClickTrackingData);
             if (resonanceEnabled) {
               dispatchViewabilityEvent(
                 buildResonanceEventConfig({
@@ -264,6 +280,9 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       resonanceEnabled,
       preventNavigation,
       trackLiveLink,
+      additionalOptimizelyEvents,
+      additionalExperimentAttributions,
+      trackRepeatClicks,
     ],
   );
 };

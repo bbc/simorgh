@@ -30,7 +30,7 @@ import {
   STICKY_NAVIGATION_EXPERIMENT,
   STICKY_NAVIGATION_TREATMENT,
 } from './config';
-import useStickyNavigation from './useStickyNavigation';
+import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
@@ -68,6 +68,7 @@ type CanonicalNavigationContainerProps = {
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
   stickyNavExperimentVariant: string | null;
+  myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
   blocks?: TopStoryItem[];
   livePage?: LivePagePromo | null;
 };
@@ -82,6 +83,7 @@ const CanonicalNavigationContainer = ({
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
   stickyNavExperimentVariant,
+  myNewsMastheadViewTracker,
   blocks,
   livePage,
 }: CanonicalNavigationContainerProps) => {
@@ -243,7 +245,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper}>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -300,6 +302,7 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
+      myNewsMastheadViewTracker,
     ],
   );
 
@@ -313,7 +316,7 @@ const CanonicalNavigationContainer = ({
         {...(livePagePromo && { role: 'presentation' })}
       >
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper}>
+          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -367,6 +370,7 @@ const CanonicalNavigationContainer = ({
       secondaryScrollRef,
       menuButtonRef,
       livePagePromo,
+      myNewsMastheadViewTracker,
     ],
   );
 
@@ -398,7 +402,6 @@ const CanonicalNavigationContainer = ({
             sticky.isPinned && styles.stickyContainer,
             sticky.isVisible && styles.stickyVisible,
           ]}
-          onTransitionEnd={sticky.onTransitionEnd}
           aria-hidden={sticky.isOffScreen || undefined}
           inert={sticky.isOffScreen || undefined}
         >

@@ -8,10 +8,10 @@ const PromoTimestamp = ({
   serviceDatetimeLocale = '',
   className = '',
 }) => {
-  const { altCalendar, datetimeLocale, timezone } = use(ServiceContext);
+  const { altCalendar, datetimeLocale, datetimeMonthDayFormat, timezone } =
+    use(ServiceContext);
 
   const locale = serviceDatetimeLocale || datetimeLocale;
-
   const isRelative = isTenHoursAgo(new Date(children).getTime());
 
   return (
@@ -21,6 +21,8 @@ const PromoTimestamp = ({
       locale={locale}
       dateTimeFormat="YYYY-MM-DD"
       format="LL"
+      monthDayFormat={datetimeMonthDayFormat}
+      omitCurrentYear
       padding={false}
       timezone={timezone}
       isRelative={isRelative}

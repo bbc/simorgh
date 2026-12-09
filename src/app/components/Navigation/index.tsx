@@ -22,11 +22,17 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
+import {
+  MY_BBC_LABEL,
+  MY_BBC_LABEL_EXPERIMENT_NAME,
+  MY_BBC_LABEL_EXPERIMENT_VARIANT,
+} from '#app/hooks/useMyNewsLabelTranslations/config';
 import Canonical from './index.canonical';
 import Amp from './index.amp';
 import {
   STICKY_NAV_ARTICLE_IMAGE_SELECTOR,
   STICKY_NAV_ARTICLE_START_SELECTOR,
+  STICKY_NAV_PAGE_TYPES,
   NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAVIGATION_EXPERIMENT,
 } from './config';
@@ -51,6 +57,8 @@ type RenderListItemsArgs = {
   activeIndex: number;
   clickTracker: ReturnType<typeof useClickTrackerHandler>;
   viewTracker?: ReturnType<typeof useViewTracker>;
+  myNewsClickTracker?: ReturnType<typeof useClickTrackerHandler>;
+  myNewsVariant?: string | null;
   // For the top nav: controls whether "current page" is announced to screen
   // readers. True when activeIndex reflects a genuine URL match or a real
   // Watch/Listen category attribution. False when Home is highlighted only as
@@ -61,6 +69,22 @@ type RenderListItemsArgs = {
   shouldAnnounce?: boolean;
 };
 
+const isBrasilMyNewsUrl = (url: string) => {
+  try {
+    const { hostname, pathname } = new URL(url, 'https://www.bbc.com');
+    const isBbcHost = [
+      'www.bbc.com',
+      'bbc.com',
+      'www.bbc.co.uk',
+      'bbc.co.uk',
+    ].includes(hostname);
+
+    return isBbcHost && pathname.replace(/\/$/, '') === '/portuguese/my-news';
+  } catch {
+    return false;
+  }
+};
+
 const renderListItems = ({
   Li,
   navigation,
@@ -69,10 +93,17 @@ const renderListItems = ({
   activeIndex,
   clickTracker,
   viewTracker,
+  myNewsClickTracker,
+  myNewsVariant,
   shouldAnnounce = true,
 }: RenderListItemsArgs) =>
   navigation.map((item, index) => {
     const { title, url } = item;
+    const isMyNews = Boolean(myNewsClickTracker) && isBrasilMyNewsUrl(url);
+    const label =
+      isMyNews && myNewsVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT
+        ? MY_BBC_LABEL
+        : title;
     const active = index === activeIndex;
     // Only announce "current page" to screen readers when the highlight
     // genuinely reflects the user's location, not when Home is highlighted
@@ -87,10 +118,10 @@ const renderListItems = ({
         currentPageText={currentPage}
         announceCurrentPage={announceCurrentPage}
         dir={dir}
-        clickTracker={clickTracker}
+        clickTracker={isMyNews ? myNewsClickTracker : clickTracker}
         {...(viewTracker && { viewTracker })}
       >
-        {title}
+        {label}
       </Li>
     );
   });
@@ -228,6 +259,10 @@ type NavigationContainerProps = {
   primaryMediaType?: 'audio' | 'video';
 };
 
+type NavigationContentProps = NavigationContainerProps & {
+  myNewsVariant?: string | null;
+};
+
 const navEventTrackingMetadata = { componentName: 'scrollable-navigation' };
 const dropdownNavEventTrackingData = { componentName: 'dropdown-navigation' };
 
@@ -248,10 +283,11 @@ const StickyNavigationExperiment = ({
   return null;
 };
 
-const NavigationContainer: React.FC<NavigationContainerProps> = ({
+const NavigationContent: React.FC<NavigationContentProps> = ({
   navItems,
   propsForTopBarOJComponent,
   primaryMediaType,
+  myNewsVariant,
 }) => {
   const { isAmp, isLite, pageType, canonicalLink, origin } =
     use(RequestContext);
@@ -273,7 +309,7 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
     if (
       isAmp ||
       isLite ||
-      pageType !== ARTICLE_PAGE ||
+      !STICKY_NAV_PAGE_TYPES.includes(pageType) ||
       shouldActivateStickyNavExperiment
     ) {
       return undefined;
@@ -313,10 +349,53 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
     experimentName: STICKY_NAVIGATION_EXPERIMENT,
     experimentVariant: stickyNavExperimentVariant,
   };
+  const isStickyNavExperimentActive =
+    stickyNavExperimentVariant && stickyNavExperimentVariant !== 'off';
+  const isMyBBCExperimentActive =
+    myNewsVariant === 'control' ||
+    myNewsVariant === MY_BBC_LABEL_EXPERIMENT_VARIANT;
 
   const topNavClickTrackerHandler = useClickTrackerHandler({
     ...navEventTrackingMetadata,
     ...stickyNavExperimentTrackingMetadata,
+  });
+  const myNewsTrackingMetadata = {
+    sendOptimizelyEvents: true,
+    trackRepeatClicks: true,
+    optimizelyComponentName: isStickyNavExperimentActive
+      ? NAVIGATION_TRACKING_COMPONENT
+      : 'brasil-my-news-masthead',
+    experimentName: isStickyNavExperimentActive
+      ? STICKY_NAVIGATION_EXPERIMENT
+      : MY_BBC_LABEL_EXPERIMENT_NAME,
+    experimentVariant: isStickyNavExperimentActive
+      ? stickyNavExperimentVariant
+      : myNewsVariant,
+    ...(isStickyNavExperimentActive && {
+      additionalOptimizelyEvents: ['brasil-my-news-masthead-clicks'],
+      ...(isMyBBCExperimentActive && {
+        additionalExperimentAttributions: [
+          {
+            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+            experimentVariant: myNewsVariant,
+          },
+        ],
+      }),
+    }),
+  };
+  const myNewsClickTracker = useClickTrackerHandler({
+    ...navEventTrackingMetadata,
+    ...myNewsTrackingMetadata,
+  });
+  const myNewsStickyClickTracker = useClickTrackerHandler({
+    componentName: NAVIGATION_TRACKING_COMPONENT,
+    ...myNewsTrackingMetadata,
+  });
+  const myNewsMastheadViewTracker = useViewTracker({
+    componentName: 'brasil-my-news-masthead',
+    sendOptimizelyEvents: true,
+    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+    experimentVariant: myNewsVariant,
   });
   const bottomNavClickTrackerHandler = useClickTrackerHandler({
     ...navEventTrackingMetadata,
@@ -377,6 +456,10 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
         dir,
         activeIndex: topActiveIndex,
         clickTracker: topNavClickTrackerHandler,
+        myNewsClickTracker: isMyBBCExperimentActive
+          ? myNewsClickTracker
+          : undefined,
+        myNewsVariant,
         viewTracker: topNavViewTracker,
         shouldAnnounce: topShouldAnnounce,
       })}
@@ -442,6 +525,10 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
         dir,
         activeIndex: topActiveIndex,
         clickTracker: stickyNavClickTrackerHandler,
+        myNewsClickTracker: isMyBBCExperimentActive
+          ? myNewsStickyClickTracker
+          : undefined,
+        myNewsVariant,
         shouldAnnounce: topShouldAnnounce,
       })}
     </NavigationUl>
@@ -491,6 +578,9 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
         stickyBottomScrollableListItems={stickyBottomScrollableListItems}
         stickyDropdownListItems={stickyDropdownListItems}
         stickyNavExperimentVariant={stickyNavExperimentVariant}
+        myNewsMastheadViewTracker={
+          isMyBBCExperimentActive ? myNewsMastheadViewTracker : undefined
+        }
         menuAnnouncedText={navMenuText}
         dir={dir}
         blocks={blocks}
@@ -498,6 +588,31 @@ const NavigationContainer: React.FC<NavigationContainerProps> = ({
       />
     </>
   );
+};
+
+const ExperimentNavigation = (props: NavigationContainerProps) => {
+  const myNewsVariant = useOptimizelyVariation({
+    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+    experimentType: ExperimentType.SERVER_SIDE,
+  });
+  return <NavigationContent {...props} myNewsVariant={myNewsVariant} />;
+};
+
+const NavigationContainer = (props: NavigationContainerProps) => {
+  const { service, navigation } = use(ServiceContext);
+  const { isAmp, isLite } = use(RequestContext);
+  const { navItems } = props;
+  const items = navItems || navigation;
+
+  if (
+    service === 'portuguese' &&
+    !isAmp &&
+    !isLite &&
+    items?.some(item => isBrasilMyNewsUrl(item.url))
+  ) {
+    return <ExperimentNavigation {...props} />;
+  }
+  return <NavigationContent {...props} />;
 };
 
 export default NavigationContainer;
