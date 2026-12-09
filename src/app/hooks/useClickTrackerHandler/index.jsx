@@ -21,7 +21,7 @@ import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
-import { isNotModifiedLeftClick, isValidClick } from './clickTypes';
+import { isValidClick } from './clickTypes';
 
 // allowlist of onward journey components that should feed the total oj clicks event
 const OJ_COMPONENT_NAMES = [
@@ -93,7 +93,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
   return useCallback(
     async event => {
-      const shouldNavigate = isNotModifiedLeftClick(event);
       const nextPageUrl = event?.currentTarget?.href;
       const trackingIdentifier = nextPageUrl || componentName;
       const wasClicked = clickedIdentifier === trackingIdentifier;
@@ -135,7 +134,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         if (shouldSendEvent) {
           if (!isDismissal) {
             event.stopPropagation();
-            if (shouldNavigate) event.preventDefault();
+            event.preventDefault();
           }
 
           if (optimizely && experimentVariant && sendOptimizelyEvents) {
@@ -228,7 +227,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
               );
             }
           } finally {
-            if (nextPageUrl && shouldNavigate && !preventNavigation) {
+            if (nextPageUrl && !preventNavigation) {
               try {
                 if (optimizely) {
                   if (liveLinkOptimizely || trackLivePromoExperiment) {
