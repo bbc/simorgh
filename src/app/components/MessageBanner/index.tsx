@@ -46,7 +46,7 @@ const MessageBanner = ({
 }: MessageBannerProps) => {
   const { pageType, service, isLite } = use(RequestContext);
 
-  const { mq } = useTheme();
+  const { mq: themeMq } = useTheme();
 
   const hasDesktopImageLayout =
     Boolean(image) &&
@@ -93,7 +93,7 @@ const MessageBanner = ({
 
   const baseResponsiveImageConfig = {
     imageUrlTemplate: image,
-    mq,
+    mq: themeMq,
     srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
   };
 
@@ -109,7 +109,7 @@ const MessageBanner = ({
           styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH,
           styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 2,
         ],
-        sizesBuilder: ({ widths }) =>
+        sizesBuilder: ({ widths, mq }) =>
           `${removeMediaQueryPrefix(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${removeMediaQueryPrefix(mq.GROUP_3_MAX_WIDTH)} ${widths[2]}px, ${widths[4]}px`,
       })
     : createResponsiveSrcSet({
