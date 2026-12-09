@@ -150,48 +150,24 @@
     "secondaryData": {
       "topStories": [
         {
-          "headlines": {
-            "headline": "ဗြိတိသျှ ဘုရင်မ ပါလီမန် ဖွင့်လှစ်"
-          },
-          "locators": {
-            "assetUri": "/burmese/live/burma-23285674",
-            "cpsUrn": "urn:bbc:content:assetUri:burmese/live/burma-23285674",
-            "assetId": "23285674"
-          },
-          "summary": "သက်တော် ၉ဝ ပြည့်သွားတဲ့ ဗြိတိသျှ ဘုရင်မ ဒုတိယ အဲလဇ္ဇဘက်က လန်ဒန်က ပါလီမန်ကို မေလ ၁၈ ရက်နေ့မှာ ဖွင့်လှစ်ပေးခဲ့ပါတယ်။",
-          "timestamp": 1586255436000,
-          "language": "my",
-          "cpsType": "LIV",
-          "indexImage": {
-            "id": "63501500",
-            "subType": "index",
-            "href": "http://b.files.bbci.co.uk/01FE/test/_63501500_160803145225_turkey_eu_640x360_afp_nocredit.jpg",
-            "path": "/cpsdevpb/01FE/test/_63501500_160803145225_turkey_eu_640x360_afp_nocredit.jpg",
-            "height": 371,
-            "width": 660,
-            "altText": "ဥရောပ",
-            "caption": "ဥရောပ",
-            "copyrightHolder": "AFP",
+          "headline": "ဘန်ကောက် BIMSTEC အစည်းအဝေးရောက် မြန်မာစစ်ခေါင်းဆောင်က ရွေးကောက်ပွဲအကြောင်းထပ်ပြော",
+          "destinationUrl": "/burmese/live/ckg19998pldt",
+          "isLive": true,
+          "summary": "မြန်မာမှာအင်အားပြင်းငလျင်ဒဏ်သင့်ခဲ့ပြီးရက်ပိုင်းအတွင်းမှာပဲ ထိုင်းနိုင်ငံမှာပြုလုပ်တဲ့ BIMSTEC အစည်းအဝေးကို စစ်ခေါင်းဆောင် ဗိုလ်ချုပ်မှူးကြီးမင်းအောင်လှိုင်တက်ရောက်ခဲ့ပြီး ရွေးကောက်ပွဲ ကျင်းပမယ့်အကြောင်းပြောတဲ့သတင်းအပါအဝင် ဧပြီ ၄ ရက် နိုင်ငံတဝန်းနဲ့ ကမ္ဘာတဝန်းကထူးခြားသတင်းတွေကို တိုက်ရိုက်တင်ဆက်သွားမှာဖြစ်ပါတယ်။",
+          "image": {
+            "id": "1ced8610-1111-11f0-b234-07dc7691c360",
+            "subType": "promo",
+            "href": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/5d61/live/1ced8610-1111-11f0-b234-07dc7691c360.jpg",
+            "path": "/cpsprodpb/5d61/live/1ced8610-1111-11f0-b234-07dc7691c360.jpg",
+            "height": 1363,
+            "width": 2048,
+            "altText": "ဒီကနေ့ပြုလုပ်တဲ့ ဘင်းမ်စတက်အစည်းအဝေး",
+            "copyrightHolder": "Thai Government",
             "type": "image"
           },
-          "commentary": {
-            "order": "descending",
-            "assetUUID": "CA253B6EBBF0644F8D46535BD0A6AC99",
-            "channels": {
-              "enhancedmobile": "bbc.cps.asset.23285675_EnhancedMobile",
-              "desktop": "bbc.cps.asset.23285675_HighWeb",
-              "highweb": "bbc.cps.asset.23285675_HighWeb",
-              "mobile": "bbc.cps.asset.23285675_EnhancedMobile"
-            }
-          },
-          "isLive": true,
-          "options": {
-            "isBreakingNews": false,
-            "isFactCheck": false
-          },
-          "prominence": "standard",
-          "id": "urn:bbc:ares::asset:burmese/live/burma-23285674",
-          "type": "cps"
+          "serviceIdentifier": "burmese",
+          "id": "urn:bbc:tipo:topic:ckg19998pldt",
+          "type": "tipo-live"
         },
         {
           "headlines": {

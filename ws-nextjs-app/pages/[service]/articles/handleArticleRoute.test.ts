@@ -6,7 +6,7 @@ import { Socket } from 'node:net';
 import { ToggleDefinition } from '#app/models/types/global';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
 import localToggles from '#app/lib/config/toggles/localConfig';
-import { topStoriesLiveLabelItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/fixture';
+import { tipoLivePageTopStoriesItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/fixture';
 import * as shouldRender from '../../../utilities/shouldRender';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleArticleRoute from './handleArticleRoute';
@@ -48,12 +48,9 @@ describe('handleArticleRoute', () => {
     const headerName = 'mvt-newswb_ws_contextual_live_promo';
     const liveDestination = 'https://www.bbc.com/hausa/live/example';
     const liveTopStory = {
-      ...topStoriesLiveLabelItem,
-      headlines: { headline: 'Live coverage' },
-      locators: {
-        ...topStoriesLiveLabelItem.locators,
-        assetUri: liveDestination,
-      },
+      ...tipoLivePageTopStoriesItem,
+      headline: 'Live coverage',
+      destinationUrl: liveDestination,
     };
     const articleWithLiveTopStory = {
       ...hausaArticle.data,

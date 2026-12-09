@@ -588,6 +588,7 @@ describe('useClickTrackerHandler', () => {
         { href: '/hausa/live/example?foo=bar#updates' },
         { href: 'https://www.bbc.co.uk/hausa/live/example' },
         { href: 'https://www.test.bbc.com/hausa/live/example' },
+        { href: 'https://www.bbc.com/somali/live/example' },
       ])('recognises live links at $href', async ({ href }) => {
         const { getByRole } = renderArticleLink({ href });
         await act(async () => fireEvent.click(getByRole('link')));
@@ -601,7 +602,6 @@ describe('useClickTrackerHandler', () => {
       it.each([
         { href: 'https://www.bbc.com/hausa/articles/example' },
         { href: 'https://www.bbc.com/hausa/live/' },
-        { href: 'https://www.bbc.com/somali/live/example' },
         { href: 'https://example.com/hausa/live/example' },
         { pageType: LIVE_PAGE },
         { service: 'hindi' },

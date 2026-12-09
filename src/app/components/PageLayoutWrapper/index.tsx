@@ -65,7 +65,7 @@ const PageLayoutWrapper = ({
   const pageType = pageData?.metadata?.type;
   const topStories = pageData?.secondaryColumn?.topStories;
   const livePage =
-    pageType === ARTICLE_PAGE ? getLivePageBlock(topStories, service) : null;
+    pageType === ARTICLE_PAGE ? getLivePageBlock(topStories) : null;
 
   const primaryMediaType = getPrimaryMediaType(
     pageData?.metadata?.passport?.taggings,
