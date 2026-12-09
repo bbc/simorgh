@@ -116,13 +116,19 @@ const Image = ({
           hasFixedAspectRatio
             ? styles.wrapperFixedAspectRatio
             : styles.wrapperResponsiveRatio,
-          fillParentAtDesktop && {
-            paddingBottom: hasFixedAspectRatio ? legacyBrowserAspectRatio : 0,
-            [theme.mq.GROUP_4_MIN_WIDTH]: {
-              height: '100%',
-              paddingBottom: 0,
-            },
-          },
+          ...(fillParentAtDesktop
+            ? [
+                {
+                  paddingBottom: hasFixedAspectRatio
+                    ? legacyBrowserAspectRatio
+                    : 0,
+                  [theme.mq.GROUP_4_MIN_WIDTH]: {
+                    height: '100%',
+                    paddingBottom: 0,
+                  },
+                },
+              ]
+            : []),
           isPortraitOrientation && styles.portraitOrientation,
           showPlaceholder && [
             styles.placeholder,
