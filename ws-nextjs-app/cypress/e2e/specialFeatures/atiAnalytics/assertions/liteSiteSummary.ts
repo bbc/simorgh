@@ -1,4 +1,4 @@
-import { SERVICES_WITH_LITE_SWITCH } from '#app/components/LiteSwitch/config';
+import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
 import { COMPONENTS, interceptATIAnalyticsBeacons } from '../helpers';
 import { assertATIComponentClickEvent } from '.';
 import type { AtiAssertionFnProps } from './type';

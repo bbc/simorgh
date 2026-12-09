@@ -1,5 +1,5 @@
 import { expect, type Page, type Request } from '@playwright/test';
-import { SERVICES_WITH_LITE_SWITCH } from '#app/components/LiteSwitch/config';
+import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
 import {
   getATIParamsFromURL,
   getATIUrls,
