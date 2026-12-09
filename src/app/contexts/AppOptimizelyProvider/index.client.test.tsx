@@ -345,7 +345,6 @@ describe('AppOptimizelyProvider', () => {
     });
 
     afterEach(() => {
-      jest.dontMock('react');
       jest.resetModules();
     });
 

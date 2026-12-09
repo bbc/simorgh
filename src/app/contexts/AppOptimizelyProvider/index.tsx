@@ -108,12 +108,9 @@ optimizely?.notificationCenter?.addNotificationListener(
         if (currentUrl !== lastTrackedUrl) {
           lastTrackedUrl = currentUrl;
 
-          const now = Date.now();
-          const newVisit = registerVisitActivity(now);
-
           // the visit (denominator) must be sent before the page view (numerator)
           // so the page view falls inside Optimizely's ratio metric attribution window
-          if (newVisit) {
+          if (registerVisitActivity(Date.now())) {
             optimizely.track(VISIT_EVENT_NAME);
           }
 
