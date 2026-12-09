@@ -18,6 +18,10 @@ enabled for the service; otherwise the request returns 404. Local stub toggles
 enable all services by default. Only the toggle's `enabled` flag is used;
 service-specific configuration is handled by the remote toggles API.
 
+When enabled, canonical HTML articles advertise their Markdown URL using a
+`rel="alternate"` link with `type="text/markdown"`. AMP, Lite and app pages do
+not emit this link.
+
 Successful responses use `Content-Type: text/markdown; charset=utf-8` and retain
 the article's cache headers and existing Link resource hints. The Link header
 also includes `rel="canonical"` pointing to the public BBC URL without `.md` or

@@ -1,5 +1,7 @@
 import { use } from 'react';
 import getBrandedImage from '#lib/utilities/getBrandedImage';
+import useToggle from '#hooks/useToggle';
+import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Metadata from '../../../components/Metadata';
 
@@ -20,6 +22,8 @@ const ArticleMetadata = ({
   hasAmpPage = true,
 }) => {
   const { service } = use(ServiceContext);
+  const { canonicalLink, isAmp, isApp, isLite, isNextJs } = use(RequestContext);
+  const { enabled: renderMarkdown } = useToggle('renderMarkDown');
   const brandedImage = imageLocator
     ? getBrandedImage({ locator: imageLocator, service, width: 1200 })
     : null;
@@ -38,6 +42,13 @@ const ArticleMetadata = ({
         imageAltText={imageAltText}
         hasAmpPage={hasAmpPage}
       >
+        {renderMarkdown === true && isNextJs && !isAmp && !isApp && !isLite && (
+          <link
+            rel="alternate"
+            type="text/markdown"
+            href={`${canonicalLink}.md`}
+          />
+        )}
         <meta name="article:author" content={author} />
         {lastPublished && (
           <meta name="article:modified_time" content={lastPublished} />
