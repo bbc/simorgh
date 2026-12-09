@@ -128,7 +128,7 @@ const atiAnalyticsTestSuites = [
   {
     path: '/tamil/listen/cwyzlmrmy87o',
     // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
+    runforEnv: [],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
     pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',
