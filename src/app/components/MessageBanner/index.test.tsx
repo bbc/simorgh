@@ -226,22 +226,34 @@ describe('MessageBanner', () => {
       'gahuza',
     ] as const;
 
+    type DesktopBannerRenderOptions = NonNullable<
+      Parameters<typeof render>[1]
+    > & {
+      withoutImage?: boolean;
+    };
+
+    const renderDesktopBanner = ({
+      withoutImage = false,
+      ...options
+    }: DesktopBannerRenderOptions = {}) =>
+      render(
+        <MessageBanner
+          description={summary.description}
+          link={summary.link}
+          linkText={summary.title}
+          image={withoutImage ? undefined : summary.imageUrl}
+        >
+          <Heading level={2} id="banner-heading">
+            {kyrgyzMessageBannerOnePromo.title}
+          </Heading>
+        </MessageBanner>,
+        options,
+      );
+
     it.each(excludedServices)(
       'should not apply the desktop CTA link width class for %s',
       service => {
-        const { container } = render(
-          <MessageBanner
-            description={summary.description}
-            link={summary.link}
-            linkText={summary.title}
-            image={summary.imageUrl}
-          >
-            <Heading level={2} id="banner-heading">
-              {kyrgyzMessageBannerOnePromo.title}
-            </Heading>
-          </MessageBanner>,
-          { service },
-        );
+        const { container } = renderDesktopBanner({ service });
 
         const [callToActionLink] = container.getElementsByTagName('a');
         expect(callToActionLink.className).not.toMatch(
@@ -251,38 +263,25 @@ describe('MessageBanner', () => {
     );
 
     it('should apply the desktop CTA link width class for services not in the exclusion list', () => {
-      const { container } = render(
-        <MessageBanner
-          description={summary.description}
-          link={summary.link}
-          linkText={summary.title}
-          image={summary.imageUrl}
-        >
-          <Heading level={2} id="banner-heading">
-            {kyrgyzMessageBannerOnePromo.title}
-          </Heading>
-        </MessageBanner>,
-        { service: 'mundo' },
-      );
+      const { container } = renderDesktopBanner({ service: 'mundo' });
 
       const [callToActionLink] = container.getElementsByTagName('a');
       expect(callToActionLink.className).toMatch(/callToActionLinkDesktop/);
     });
 
-    it('should keep the larger image layout AMP-safe', () => {
-      const { container } = render(
-        <MessageBanner
-          description={summary.description}
-          link={summary.link}
-          linkText={summary.title}
-          image={summary.imageUrl}
-        >
-          <Heading level={2} id="banner-heading">
-            {kyrgyzMessageBannerOnePromo.title}
-          </Heading>
-        </MessageBanner>,
-        { isAmp: true },
+    it.each([
+      { context: 'Lite pages', options: { isLite: true } },
+      { context: 'banners without an image', options: { withoutImage: true } },
+    ])('should not apply desktop image classes to $context', ({ options }) => {
+      const { container } = renderDesktopBanner(options);
+
+      expect(container.innerHTML).not.toMatch(
+        /(?:card|textWrap|flex|image|callToActionLink)Desktop/,
       );
+    });
+
+    it('should keep the larger image layout AMP-safe', () => {
+      const { container } = renderDesktopBanner({ isAmp: true });
 
       const ampImage = container.querySelector('amp-img');
       expect(ampImage).toHaveAttribute('layout', 'fill');
