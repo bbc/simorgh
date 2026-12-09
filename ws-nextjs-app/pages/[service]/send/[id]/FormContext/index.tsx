@@ -12,6 +12,8 @@ import { OK } from '#app/lib/statusCodes.const';
 import getEnvironment from '#app/routes/utils/getEnvironment';
 import getUUID from '#app/lib/utilities/getUUID';
 import { refreshTokensIfExpired } from '#app/lib/uasApi/tokenRefresh/tokenManager';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import {
   Field,
   FieldData,
@@ -100,6 +102,11 @@ export const FormContextProvider = ({
     asPath,
   } = useRouter();
   const { isRefreshAvailable } = use(AccountContext);
+  const { onClick: trackSubmit } = useClickTrackerHandler({
+    componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
+    // Submit events aren't mouse clicks, so skip the click-type check.
+    isDismissal: true,
+  });
 
   const [formState, setFormState] = useState(getInitialFormState(fields));
   const [submitted, setSubmitted] = useState(false);
@@ -166,6 +173,7 @@ export const FormContextProvider = ({
       return;
     }
 
+    trackSubmit?.(event);
     setSubmitted(true);
 
     const formData = new FormData();

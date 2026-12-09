@@ -1,4 +1,5 @@
 import { use } from 'react';
+import ATIAnalytics from '#app/components/ATIAnalytics';
 import Metadata from '#app/components/Metadata';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
@@ -60,6 +61,7 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
         openGraphType="website"
         hasAmpPage={false}
       />
+      <ATIAnalytics />
       <div
         data-testid="ugc-page-background"
         css={[

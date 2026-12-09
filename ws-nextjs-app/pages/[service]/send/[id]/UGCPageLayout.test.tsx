@@ -1,9 +1,16 @@
 import {
   AllTheProviders,
   act,
+  fireEvent,
   render,
   within,
+  waitFor,
 } from '#app/components/react-testing-library-with-providers';
+import useViewTracker from '#app/hooks/useViewTracker';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import { sendEventBeacon } from '#app/components/ATIAnalytics/beacon';
+import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
+import { UGC_PAGE } from '#app/routes/utils/pageTypes';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
@@ -13,9 +20,15 @@ import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
 import { service as wsServiceConfig } from '#app/lib/config/services/ws';
 import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
 import { matchers } from '@emotion/jest';
+import { UGC_COMPONENT_NAMES } from './analytics.const';
 import UGCPageLayout from './UGCPageLayout';
 import { PageProps } from './types';
 import fallbackTranslations from './fallbackTranslations';
+
+jest.mock('#app/hooks/useViewTracker');
+jest.mock('#app/hooks/useHydrationDetection');
+jest.mock('#app/components/ATIAnalytics/beacon');
+jest.mock('#app/lib/analyticsUtils/sendBeacon');
 
 jest.mock('next/router', () => ({
   useRouter: () => ({
@@ -39,6 +52,15 @@ const renderOptions = {
 const hindiTranslations = hindiServiceConfig.default.translations;
 const mundoTranslations = mundoServiceConfig.default.translations;
 const wsTranslations = wsServiceConfig.default.translations;
+const trackingRenderOptions = {
+  ...renderOptions,
+  pageType: UGC_PAGE,
+  pageMetadata: {
+    type: UGC_PAGE,
+    atiAnalytics: { pageIdentifier: 'hindi.send.page' },
+  },
+  toggles: { eventTracking: { enabled: true } },
+};
 
 describe('UGC Page Layout', () => {
   let container: HTMLElement;
@@ -64,7 +86,10 @@ describe('UGC Page Layout', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
+    jest.clearAllMocks();
 
+    jest.mocked(useViewTracker).mockReturnValue({ ref: jest.fn() });
+    jest.mocked(useHydrationDetection).mockReturnValue(true);
     mockMatchMedia();
   });
 
@@ -72,6 +97,8 @@ describe('UGC Page Layout', () => {
     const pageData = hindiSignInRequiredFixture.data as PageProps['pageData'];
 
     it('Shows the translated sign-in gate when the visitor is signed out', async () => {
+      const viewRef = jest.fn();
+      jest.mocked(useViewTracker).mockReturnValueOnce({ ref: viewRef });
       const { container: signInPageContainer } = await act(() =>
         render(<UGCPageLayout pageData={pageData} />, renderOptions),
       );
@@ -90,6 +117,15 @@ describe('UGC Page Layout', () => {
           text => text === hindiTranslations.ugc?.signInRequiredDescription,
         ),
       ).toBeInTheDocument();
+      expect(useViewTracker).toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+      });
+      expect(useViewTracker).not.toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+      });
+      expect(viewRef).toHaveBeenCalledWith(
+        signInPageContainer.querySelector('h1'),
+      );
 
       const signInLink = within(signInPageContainer).getByRole('link', {
         name: hindiTranslations.account?.signIn,
@@ -227,6 +263,74 @@ describe('UGC Page Layout', () => {
     });
 
     it.each([
+      ['signIn', UGC_COMPONENT_NAMES.SIGN_IN],
+      ['register', UGC_COMPONENT_NAMES.REGISTER],
+    ] as const)('tracks the %s authentication CTA', async (action, name) => {
+      const { getByRole } = await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, trackingRenderOptions),
+      );
+
+      jest.mocked(sendEventBeacon).mockClear();
+      fireEvent.click(
+        getByRole('link', { name: hindiTranslations.account?.[action] }),
+      );
+
+      await waitFor(() =>
+        expect(sendEventBeacon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            campaignID: 'ugc-page',
+            componentName: name,
+          }),
+        ),
+      );
+      expect(sendEventBeacon).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not track authentication CTAs when event tracking is disabled', async () => {
+      const { getByRole } = await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, {
+          ...trackingRenderOptions,
+          toggles: { eventTracking: { enabled: false } },
+        }),
+      );
+      const signInLink = getByRole('link', {
+        name: hindiTranslations.account?.signIn,
+      });
+      signInLink.addEventListener('click', event => event.preventDefault());
+
+      fireEvent.click(signInLink);
+
+      expect(sendEventBeacon).not.toHaveBeenCalled();
+    });
+
+    it('initialises page tracking for a signed-in visitor', async () => {
+      await act(() =>
+        render(<UGCPageLayout pageData={pageData} />, {
+          ...trackingRenderOptions,
+          idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: true },
+        }),
+      );
+
+      expect(useViewTracker).toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+      });
+      expect(useViewTracker).not.toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+      });
+      await waitFor(() =>
+        expect(sendBeacon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            eventDetails: { eventName: 'pageView' },
+            params: expect.objectContaining({
+              page: expect.objectContaining({ name: 'hindi.send.page' }),
+            }),
+          }),
+          null,
+        ),
+      );
+    });
+
+    it.each([
       ['missing Account configuration', null],
       [
         'unavailable Account despite an initial signed-in state',
@@ -279,11 +383,25 @@ describe('UGC Page Layout', () => {
 
       expect(formContainer.querySelector('form')).not.toBeInTheDocument();
 
+      jest.mocked(useViewTracker).mockClear();
       act(() => rerender(renderPage(true)));
       expect(formContainer.querySelector('form')).toBeInTheDocument();
+      expect(useViewTracker).toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+      });
+      expect(useViewTracker).not.toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+      });
 
+      jest.mocked(useViewTracker).mockClear();
       act(() => rerender(renderPage(false)));
       expect(formContainer.querySelector('form')).not.toBeInTheDocument();
+      expect(useViewTracker).toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+      });
+      expect(useViewTracker).not.toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+      });
       expect(
         formContainer.querySelector(`a[href^="${mockIdctaConfig.signin_url}"]`),
       ).toBeInTheDocument();
@@ -316,6 +434,12 @@ describe('UGC Page Layout', () => {
         );
 
         expect(formContainer.querySelector('form')).toBeInTheDocument();
+        expect(useViewTracker).toHaveBeenCalledWith({
+          componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+        });
+        expect(useViewTracker).not.toHaveBeenCalledWith({
+          componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+        });
         expect(
           within(formContainer).queryByRole('heading', {
             name: signInRequiredHeading,
@@ -357,6 +481,64 @@ describe('UGC Page Layout', () => {
     it('Renders a submit button within the form', () => {
       const submitButton = container.querySelector('button[type=submit]');
       expect(submitButton).toBeInTheDocument();
+    });
+
+    it('tracks the submit only once front-end validation passes', async () => {
+      const xhrSend = jest.fn();
+      jest.spyOn(window, 'XMLHttpRequest').mockImplementation(
+        () =>
+          ({
+            open: jest.fn(),
+            send: xhrSend,
+            upload: {},
+          }) as unknown as XMLHttpRequest,
+      );
+
+      const { container: formContainer } = await act(() =>
+        render(
+          <UGCPageLayout
+            pageData={mundoFixture.data as PageProps['pageData']}
+          />,
+          {
+            ...trackingRenderOptions,
+            idctaConfig: {
+              ...mockIdctaConfig,
+              initialIsSignedIn: true,
+            },
+          },
+        ),
+      );
+      const submitButton = formContainer.querySelector(
+        'button[type="submit"]',
+      ) as HTMLButtonElement;
+      const fillField = (id: string, value: string) =>
+        fireEvent.change(
+          formContainer.querySelector(`#${id}`) as HTMLInputElement,
+          { target: { value } },
+        );
+
+      jest.mocked(sendEventBeacon).mockClear();
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
+      expect(sendEventBeacon).not.toHaveBeenCalled();
+      expect(xhrSend).not.toHaveBeenCalled();
+
+      fillField('txt49018765', 'Name');
+      fillField('txt49018835', 'name@example.com');
+      fillField('txt49019016', 'Question');
+      await act(async () => {
+        fireEvent.click(submitButton);
+      });
+
+      expect(sendEventBeacon).toHaveBeenCalledTimes(1);
+      expect(sendEventBeacon).toHaveBeenCalledWith(
+        expect.objectContaining({
+          componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
+        }),
+      );
+      expect(xhrSend).toHaveBeenCalledTimes(1);
     });
   });
 });
