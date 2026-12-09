@@ -29,7 +29,7 @@ const RecommendationsItem = ({
           <RecommendationsImage image={image} lazyLoad />
         </div>
       )}
-      <div css={[styles.textWrapper, !isLite && styles.textWrapperWithImage]}>
+      <div css={styles.textWrapper}>
         <div css={styles.headline}>
           <a css={styles.link} href={href} {...clickTrackerHandler}>
             {title}
