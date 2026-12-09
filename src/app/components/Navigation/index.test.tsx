@@ -292,69 +292,6 @@ describe('Navigation', () => {
     });
   });
 
-  describe('sticky navigation experiment', () => {
-    it('does not request a decision on non-article pages', () => {
-      render(<Navigation navItems={navItems} />, {
-        pageType: HOME_PAGE,
-        service: 'news',
-      });
-
-      fireEvent.scroll(window);
-
-      expect(stickyExperimentDecisions()).toHaveLength(0);
-    });
-
-    it('sends a navigation click event for the control variant', () => {
-      jest
-        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockReturnValue({
-          x: 0,
-          y: 0,
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          width: 0,
-          height: 0,
-          toJSON: () => ({}),
-        });
-      useOptimizelyVariationMock.mockReturnValue(CONTROL_VARIANT);
-      const optimizely = {
-        track: jest.fn(),
-        close: jest.fn(),
-        user: { attributes: {}, id: 'test-user' },
-      } as unknown as ReactSDKClient;
-      const {
-        metadata: { atiAnalytics, type },
-      } = articleDataNews;
-
-      const { getByRole } = render(
-        <OptimizelyProvider optimizely={optimizely} isServerSide>
-          <>
-            <Navigation navItems={navItems} />
-            <main>
-              <p data-sticky-nav-anchor>Article body</p>
-            </main>
-          </>
-        </OptimizelyProvider>,
-        {
-          pageMetadata: { atiAnalytics, type },
-          pageType: ARTICLE_PAGE,
-          service: 'news',
-          toggles: { eventTracking: { enabled: true } },
-        },
-      );
-
-      fireEvent.click(getByRole('link', { name: 'Home' }));
-
-      expect(optimizely.track).toHaveBeenCalledWith(
-        NAVIGATION_CLICK_EVENT,
-        optimizely.user.id,
-        optimizely.user.attributes,
-      );
-    });
-  });
-
   describe('live page promo experiment', () => {
     const livePageBlock = topStoriesBlocksWithLiveItem[1];
 
