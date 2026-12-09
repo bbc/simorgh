@@ -3,6 +3,7 @@
 // Desktop (1008px+) sizing for the enlarged image layout (WS-3540), shared
 // between the CTA's reserved gutter below and the text column and image
 // rules further down, so all three stay in sync with each other.
+// Keep in sync with IMAGE_WIDTH_GROUP_4_MIN_WIDTH in index.styles.tsx.
 $image-width-group-4-min-width: 420;
 $image-gap-group-4-min-width: 20;
 $image-reserved-width-group-4-min-width: $image-width-group-4-min-width +

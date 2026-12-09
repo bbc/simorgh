@@ -2,6 +2,7 @@ import { css, Theme } from '@emotion/react';
 
 const IMAGE_WIDTH = 184;
 const IMAGE_WIDTH_GROUP_3_MIN_WIDTH = 224;
+// Keep in sync with $image-width-group-4-min-width in index.module.scss.
 const IMAGE_WIDTH_GROUP_4_MIN_WIDTH = 420;
 
 const styles = {
