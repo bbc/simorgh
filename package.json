@@ -56,7 +56,7 @@
   "homepage": "https://github.com/bbc/simorgh#readme",
   "resolutions": {
     "glob": "14.0.6",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "react-is": "19",
     "webpack": "5.112.2",
     "tar": "8.0.2",
@@ -114,7 +114,7 @@
     "@types/jest": "30.0.0",
     "@types/js-cookie": "^3.0.3",
     "@types/ramda": "0.31.1",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-helmet": "6.1.11",
     "@types/react-lazyload": "^3.2.0",
