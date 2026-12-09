@@ -1,6 +1,6 @@
 import sinhalese from '../../../components/ThemeProvider/fontScripts/sinhalese';
 import '#psammead/moment-timezone-include/tz/GMT';
-import '#psammead/psammead-locales/moment/si';
+import '#lib/locales/moment/si';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
@@ -31,6 +31,7 @@ export const service: DefaultServiceConfig = {
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405
     isoLang: 'si',
     datetimeLocale: `si`,
+    datetimeMonthDayFormat: 'MMMM D',
     service: 'sinhala',
     serviceName: 'Sinhala',
     languageName: 'Sinhala',
@@ -93,6 +94,7 @@ export const service: DefaultServiceConfig = {
       },
       relatedContent: 'මේ පුවතට සම්බන්ධ තවත් විස්තර',
       relatedTopics: 'සබැඳි විෂයයන්',
+      showMore: 'තවත් පෙන්වන්න',
       moreOnThis: '',
       navMenuText: 'අංශ',
       liteSite: {

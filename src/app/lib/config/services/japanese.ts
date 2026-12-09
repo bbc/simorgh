@@ -31,6 +31,7 @@ export const service: DefaultServiceConfig = {
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405
     isoLang: 'ja',
     datetimeLocale: `ja`,
+    datetimeMonthDayFormat: 'M月D日',
     service: 'japanese',
     serviceName: 'Japan',
     languageName: 'Japanese',
@@ -79,6 +80,7 @@ export const service: DefaultServiceConfig = {
       },
       relatedContent: '関連コンテンツ',
       relatedTopics: '関連トピックス',
+      showMore: 'もっと見る',
       moreOnThis: '',
       navMenuText: 'ジャンル',
       mediaAssetPage: {

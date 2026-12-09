@@ -10,6 +10,15 @@ export type PageWrapperInlineJsTopic = {
   topicId: string;
 };
 
+type WrappedYearStats = {
+  byMonth: Record<number, number>;
+  pageTypeCounts: Record<string, number>;
+  serviceCounts: Record<string, number>;
+  topicCounts: Record<string, number>;
+  duration: number;
+  wordCount: number | null;
+};
+
 export type PageWrapperInlineJsParams = {
   serviceFonts: FontInfo[];
   wrappedTopics?: PageWrapperInlineJsTopic[];
@@ -115,56 +124,57 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
   }
 
   if ('localStorage' in window) {
-    var wrappedPageTimeStart = new Date();
+    var wrappedPageTimeStart: Date | null = new Date();
     var wrappedYear = wrappedPageTimeStart.getFullYear();
     var wrappedMonth = wrappedPageTimeStart.getMonth() + 1;
     var wrappedStorageKey = 'ws_bbc_wrapped';
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    var wrappedContents: Record<string, any> = {};
+    var hasSavedVisit = false;
     var topicsStorageKey = 'ws_bbc_topics';
     var topicsContents = JSON.parse(
       localStorage.getItem(topicsStorageKey) || '{}',
     );
 
-    wrappedContents[wrappedYear] = {
-      byMonth: {},
-      pageTypeCounts: {},
-      serviceCounts: {},
-      topicCounts: {},
-      duration: 0,
-      wordCount: 0,
-    };
-    wrappedContents[wrappedYear].byMonth[wrappedMonth] = 0;
-
     // eslint-disable-next-line no-inner-declarations
-    function saveWrapped() {
-      localStorage.setItem(wrappedStorageKey, JSON.stringify(wrappedContents));
-    }
-
-    var wrappedLocalStorageContents = localStorage.getItem(wrappedStorageKey);
-
-    if (wrappedLocalStorageContents) {
-      var wrappedLocalStorageContentsParsed = JSON.parse(
-        wrappedLocalStorageContents,
+    function saveWrapped(duration: number) {
+      var storedWrappedContents: Record<number, WrappedYearStats> = JSON.parse(
+        localStorage.getItem(wrappedStorageKey) || '{}',
       );
+      var yearStats: WrappedYearStats = storedWrappedContents[wrappedYear] || {
+        byMonth: {},
+        pageTypeCounts: {},
+        serviceCounts: {},
+        topicCounts: {},
+        duration: 0,
+        wordCount: null,
+      };
 
-      if (
-        Object.prototype.hasOwnProperty.call(
-          wrappedLocalStorageContentsParsed,
-          wrappedYear,
-        )
-      ) {
-        wrappedContents[wrappedYear] =
-          wrappedLocalStorageContentsParsed[wrappedYear] ||
-          wrappedContents[wrappedYear];
-        wrappedContents[wrappedYear].byMonth[wrappedMonth] =
-          wrappedLocalStorageContentsParsed[wrappedYear].byMonth[
-            wrappedMonth
-          ] || 0;
+      if (!hasSavedVisit) {
+        yearStats.byMonth[wrappedMonth] =
+          (yearStats.byMonth[wrappedMonth] || 0) + 1;
+        yearStats.serviceCounts[service] =
+          (yearStats.serviceCounts[service] || 0) + 1;
+        yearStats.pageTypeCounts[reportingPageType] =
+          (yearStats.pageTypeCounts[reportingPageType] || 0) + 1;
+        if (wrappedTopics) {
+          wrappedTopics.forEach(function addTopicCount(topic) {
+            var topicName = topic.topicName;
+            yearStats.topicCounts[topicName] =
+              (yearStats.topicCounts[topicName] || 0) + 1;
+          });
+        }
+        if (typeof wordCount === 'number') {
+          yearStats.wordCount = (yearStats.wordCount || 0) + wordCount;
+        }
       }
-    }
 
-    var wrappedContentsShortcut = wrappedContents[wrappedYear];
+      yearStats.duration = (yearStats.duration || 0) + duration;
+      storedWrappedContents[wrappedYear] = yearStats;
+      localStorage.setItem(
+        wrappedStorageKey,
+        JSON.stringify(storedWrappedContents),
+      );
+      hasSavedVisit = true;
+    }
 
     if (wrappedTopics) {
       wrappedTopics.forEach(function setTopicCount(topic) {
@@ -184,42 +194,20 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
             path: '/' + service + '/topics/' + topicId,
           };
         }
-
-        wrappedContentsShortcut.topicCounts[topicName] = wrappedContentsShortcut
-          .topicCounts[topicName]
-          ? wrappedContentsShortcut.topicCounts[topicName] + 1
-          : 1;
       });
     }
 
     document.onvisibilitychange = function onVisibilityChange() {
       if (document.visibilityState === 'hidden') {
-        var wrappedTimeNow = new Date();
-        var wrappedDifference =
-          wrappedTimeNow.getTime() - wrappedPageTimeStart.getTime();
-        wrappedContentsShortcut.duration = wrappedContentsShortcut.duration
-          ? wrappedContentsShortcut.duration + wrappedDifference
-          : wrappedDifference;
-        saveWrapped();
+        if (wrappedPageTimeStart) {
+          saveWrapped(Date.now() - wrappedPageTimeStart.getTime());
+          wrappedPageTimeStart = null;
+        }
       } else {
         wrappedPageTimeStart = new Date();
       }
     };
 
-    wrappedContentsShortcut.wordCount += wordCount;
-    wrappedContentsShortcut.serviceCounts[service] = wrappedContentsShortcut
-      .serviceCounts[service]
-      ? wrappedContentsShortcut.serviceCounts[service] + 1
-      : 1;
-    wrappedContentsShortcut.pageTypeCounts[reportingPageType] =
-      wrappedContentsShortcut.pageTypeCounts[reportingPageType]
-        ? wrappedContentsShortcut.pageTypeCounts[reportingPageType] + 1
-        : 1;
-    wrappedContentsShortcut.byMonth[wrappedMonth] = wrappedContentsShortcut
-      .byMonth[wrappedMonth]
-      ? wrappedContentsShortcut.byMonth[wrappedMonth] + 1
-      : 1;
-    wrappedContents[wrappedYear] = wrappedContentsShortcut;
     localStorage.setItem(topicsStorageKey, JSON.stringify(topicsContents));
   }
 };

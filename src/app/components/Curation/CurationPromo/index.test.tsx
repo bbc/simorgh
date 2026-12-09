@@ -25,7 +25,7 @@ interface FixtureProps {
   eventTrackingData?: EventTrackingData;
   imageUrl?: string;
   imageAlt?: string;
-  showRelatedTopicExperiment?: boolean;
+  showRelatedTopic?: boolean;
   relatedTopic?: {
     title: string;
     link: { url: string };
@@ -43,8 +43,8 @@ const Fixture = ({
   eventTrackingData,
   imageUrl = 'https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/17CDB/production/_123699479_indigena.jpg',
   imageAlt = 'Campesino indígena peruano.',
+  showRelatedTopic,
   relatedTopic,
-  showRelatedTopicExperiment,
 }: FixtureProps) => (
   <CurationPromo
     lazy={lazy}
@@ -62,7 +62,7 @@ const Fixture = ({
     id={resourceId}
     eventTrackingData={eventTrackingData}
     relatedTopic={relatedTopic}
-    showRelatedTopicExperiment={showRelatedTopicExperiment}
+    showRelatedTopic={showRelatedTopic}
   />
 );
 
@@ -82,6 +82,65 @@ describe('Curation Promo', () => {
     const { getByText } = render(<Fixture />, { service: 'mundo' });
 
     expect(getByText('17 abril 2023')).toBeInTheDocument();
+  });
+
+  describe('Next.js Image adapter', () => {
+    // Production BFF shape: content summaries return WebP iChef templates.
+    const TEMPLATE =
+      'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/17CDB/production/_123699479_indigena.jpg.webp';
+    const toggleOn = { nextJsImageAdapter: { enabled: true } };
+
+    const getImage = () => screen.getByAltText('Campesino indígena peruano.');
+
+    it('should keep the existing renderer when the toggle is off', () => {
+      render(<Fixture imageUrl={TEMPLATE} lazy />, {
+        toggles: { nextJsImageAdapter: { enabled: false } },
+      });
+
+      expect(getImage()).toHaveAttribute(
+        'src',
+        TEMPLATE.replace('{width}', '240'),
+      );
+      expect(getImage()).not.toHaveAttribute('data-nimg');
+    });
+
+    it('should render through the adapter when the toggle is on', () => {
+      const { container } = render(<Fixture imageUrl={TEMPLATE} lazy />, {
+        toggles: toggleOn,
+      });
+
+      expect(getImage()).toHaveAttribute('data-nimg', '1');
+      expect(getImage()).toHaveAttribute('loading', 'lazy');
+      expect(getImage().closest('picture')).not.toBeNull();
+      expect(
+        container.querySelector('source[type="image/webp"]'),
+      ).toHaveAttribute('sizes', getImage().getAttribute('sizes'));
+    });
+
+    it('should map lazy={false} to eager loading', () => {
+      render(<Fixture imageUrl={TEMPLATE} lazy={false} />, {
+        toggles: toggleOn,
+      });
+
+      expect(getImage()).toHaveAttribute('loading', 'eager');
+    });
+
+    it('should keep the existing renderer on AMP', () => {
+      const { container } = render(<Fixture imageUrl={TEMPLATE} />, {
+        toggles: toggleOn,
+        isAmp: true,
+      });
+
+      expect(container.querySelector('amp-img')).toBeInTheDocument();
+    });
+
+    it('should keep the existing renderer for unsupported sources', () => {
+      const programmeImage =
+        'https://ichef.bbci.co.uk/images/ic/{width}xn/p01k6mtv.jpg';
+      render(<Fixture imageUrl={programmeImage} />, { toggles: toggleOn });
+
+      expect(getImage()).not.toHaveAttribute('data-nimg');
+    });
   });
 
   describe('Lazy loading', () => {
@@ -188,6 +247,9 @@ describe('Curation Promo', () => {
       });
       expect(container.querySelector('.promo-image')).not.toBeEmptyDOMElement();
       expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(
+        container.querySelector('picture, [srcset]'),
+      ).not.toBeInTheDocument();
     });
 
     it('should not render a placeholder when imageUrl is missing on non-My News page', () => {
@@ -211,9 +273,7 @@ describe('Curation Promo', () => {
       link: { url: 'https://www.bbc.com/pidgin/topics/cwr9jrd4wnnt' },
     };
     it('should render a related topic link when relatedTopic is provided', () => {
-      render(
-        <Fixture relatedTopic={relatedTopic} showRelatedTopicExperiment />,
-      );
+      render(<Fixture relatedTopic={relatedTopic} showRelatedTopic />);
 
       const relatedTopicLink = screen.getByRole('link', {
         name: 'South Africa',
@@ -231,9 +291,7 @@ describe('Curation Promo', () => {
         title: 'A related topic title that is too long to fit on one line',
       };
 
-      render(
-        <Fixture relatedTopic={longRelatedTopic} showRelatedTopicExperiment />,
-      );
+      render(<Fixture relatedTopic={longRelatedTopic} showRelatedTopic />);
 
       expect(
         screen.getByRole('link', { name: longRelatedTopic.title }),
@@ -244,7 +302,7 @@ describe('Curation Promo', () => {
     });
 
     it('should not render a related topic link when relatedTopic is not provided', () => {
-      render(<Fixture showRelatedTopicExperiment />);
+      render(<Fixture showRelatedTopic />);
 
       expect(
         screen.queryByRole('link', { name: 'South Africa' }),
@@ -257,9 +315,7 @@ describe('Curation Promo', () => {
         .spyOn(clickTracking, 'default')
         .mockImplementation(() => ({ onClick: onClickSpy }));
 
-      render(
-        <Fixture relatedTopic={relatedTopic} showRelatedTopicExperiment />,
-      );
+      render(<Fixture relatedTopic={relatedTopic} showRelatedTopic />);
 
       expect(clickTrackerSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -279,14 +335,6 @@ describe('Curation Promo', () => {
       expect(onClickSpy).toHaveBeenCalled();
 
       clickTrackerSpy.mockRestore();
-    });
-
-    it('should not render related topic links when the display flag is omitted', () => {
-      const { queryByText } = render(<Fixture relatedTopic={relatedTopic} />, {
-        service: 'pidgin',
-      });
-
-      expect(queryByText('South Africa')).not.toBeInTheDocument();
     });
   });
 });

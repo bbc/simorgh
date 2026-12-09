@@ -1,7 +1,7 @@
 import noAscendersOrDescenders from '../../../components/ThemeProvider/fontScripts/noAscOrDesc';
 import '#psammead/moment-timezone-include/tz/GMT';
 import 'moment/locale/zh-cn';
-import '#psammead/psammead-locales/moment/zh-tw';
+import '#lib/locales/moment/zh-tw';
 import withContext from '../../../contexts/utils/withContext';
 import { ZhongwenConfig } from '../../../models/types/serviceConfig';
 import { Direction, Services } from '../../../models/types/global';
@@ -53,6 +53,9 @@ const baseServiceConfig = {
   electionBanner: {
     title: '2026年美國中期選舉',
     electionThingIds: ['19994837-27b8-463f-965d-fbb0ac1622a3'],
+    electionCurationIds: [
+      'urn:bbc:vivo:curation:8ba8969d-1960-4456-a923-b8be920e687e',
+    ],
     assocPressIframeSrc:
       'https://interactives.apelections.org/election-results/customers/layouts/organization-layouts/published/108620/33245.html',
   },
@@ -68,6 +71,7 @@ export const service: ZhongwenConfig = {
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405
     isoLang: 'zh-Hans',
     datetimeLocale: 'zh-cn',
+    datetimeMonthDayFormat: 'M月D日',
     defaultCaptionOffscreenText: '说明文字，',
     audioCaptionOffscreenText: '音频加注文字，',
     videoCaptionOffscreenText: '视频加注文字，',
@@ -171,6 +175,7 @@ export const service: ZhongwenConfig = {
       },
       relatedContent: '更多相关内容',
       relatedTopics: '相关主题内容',
+      showMore: '显示更多',
       moreOnThis: '',
       navMenuText: '分类',
       liteSite: {
@@ -468,6 +473,7 @@ export const service: ZhongwenConfig = {
     // valid ISO 639-1 code - this is not the same as lang! see explanation in #3405
     isoLang: 'zh-Hant',
     datetimeLocale: 'zh-tw',
+    datetimeMonthDayFormat: 'M月D日',
     externalLinkText: ', 外部',
     homePageTitle: '主頁',
     defaultCaptionOffscreenText: '說明文字，',
@@ -573,6 +579,7 @@ export const service: ZhongwenConfig = {
       },
       relatedContent: '更多相關內容',
       relatedTopics: '相關主題內容',
+      showMore: '顯示更多',
       navMenuText: '分類',
       liteSite: {
         onboardingMessage:

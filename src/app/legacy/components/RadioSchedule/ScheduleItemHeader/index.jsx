@@ -1,9 +1,8 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import moment from 'moment';
-import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
-import detokenise from '#psammead/psammead-detokeniser/src';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import detokenise from '#app/lib/utilities/detokenise';
 import LiveLabel from '#app/components/LiveLabel';
 import { Link } from '#psammead/psammead-story-promo/src';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
@@ -57,24 +56,18 @@ const ScheduleItemHeader = ({
   } = props;
 
   const { locale, timezone, dir, translations } = use(ServiceContext);
-  const nextLabel = pathOr('NEXT', ['media', 'nextLabel'], translations);
+  const nextLabel = translations?.media?.nextLabel ?? 'NEXT';
   const isLive = state === 'live';
   const isNext = state === 'next';
 
-  const listenLive = pathOr(
-    'Listen Live',
-    ['media', 'listenLive'],
-    translations,
-  );
-  const listen = pathOr('Listen', ['media', 'listen'], translations);
-  const listenNext = pathOr(
-    'Listen Next',
-    ['media', 'listenNext'],
-    translations,
-  );
+  const listenLive = translations?.media?.listenLive ?? 'Listen Live';
+  const listen = translations?.media?.listen ?? 'Listen';
+  const listenNext = translations?.media?.listenNext ?? 'Listen Next';
 
-  // If state is live, we want the screenreader text to be dealt with by the LiveLabel
+  // The visible live label is read out after "Listen Live" rather than being
+  // replaced by it, so it stays in the accessible name (WCAG 2.5.3)
   const listenLabelTranslations = {
+    live: listenLive,
     next: listenNext,
     onDemand: listen,
   };
@@ -116,22 +109,23 @@ const ScheduleItemHeader = ({
     // This is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
     // eslint-disable-next-line jsx-a11y/aria-role
     <span role="text" id={`scheduleItem-${id}`}>
-      {/* VisuallyHiddenText outside of the Live Label is only present if the state is not live */}
       {listenLabel && (
         <VisuallyHiddenText>{`${listenLabel}, `}</VisuallyHiddenText>
       )}
-      {isLive && <LiveLabel offScreenText={`${listenLive}, `} />}
+      {isLive && <LiveLabel />}
       {isNext && (
         <NextLabel aria-hidden="true" dir={dir}>
           {`${nextLabel} `}
         </NextLabel>
       )}
-      {brandTitle}
-      <VisuallyHiddenText>{`, ${formattedStartTime}, `}</VisuallyHiddenText>
+      {brandTitle}{' '}
+      {/* Start time comes after the visible text so the accessible name contains the visible label (WCAG 2.5.3) */}
       <TitleWrapper suppressHydrationWarning {...programStateConfig[state]}>
         {episodeTitle}
       </TitleWrapper>
-      <VisuallyHiddenText>{`, ${formattedDuration} `}</VisuallyHiddenText>
+      <VisuallyHiddenText>
+        {`, ${formattedStartTime}, ${formattedDuration} `}
+      </VisuallyHiddenText>
     </span>
   );
   const linkProps = { [linkComponentAttr]: link };

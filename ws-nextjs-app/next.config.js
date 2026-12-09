@@ -59,28 +59,40 @@ module.exports = {
   async rewrites() {
     return [
       {
-        source: '/:service/og/:id',
-        destination: '/api/:service/og/:id',
-      },
-      {
         source: '/:service/sw.js',
         destination: '/sw.js',
       },
       {
-        source: `/:service/watch/:id(${optimoIdPattern})`,
+        source: `/:service/watch/:id(${optimoIdPattern})(\\.app)?`,
         destination: '/:service/articles/:id',
       },
       {
-        source: `/:service/watch/:id(${optimoIdPattern})/:variant`,
+        source: `/:service/watch/:id(${optimoIdPattern})/:variant([^\\.]+)(\\.app)?`,
         destination: '/:service/articles/:id/:variant',
       },
       {
-        source: `/:service/listen/:id(${optimoIdPattern})`,
+        source: `/:service/watch/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/watch/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern})(\\.app)?`,
         destination: '/:service/articles/:id',
       },
       {
-        source: `/:service/listen/:id(${optimoIdPattern})/:variant`,
+        source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+)(\\.app)?`,
         destination: '/:service/articles/:id/:variant',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
       },
     ];
   },
@@ -93,7 +105,33 @@ module.exports = {
     NEXTJS: 'true',
   },
   generateEtags: false,
+  // Widths for ImageAdapter (Next.js Image). They match the promo image iChef widths
+  // (src/app/legacy/components/Promo/image.jsx) so URLs and cache entries stay the same.
+  images: {
+    deviceSizes: [85, 120, 170, 232, 325, 450, 660, 800],
+    imageSizes: [],
+  },
   output: 'standalone',
+  /*
+    Build-time tooling (webpack, its optional minifiers and sass) gets traced into
+    the standalone output because the monorepo hoists these packages to the root
+    node_modules. None of them are used at runtime, so exclude them to keep the
+    Lambda bundle small.
+  */
+  outputFileTracingExcludes: {
+    '*': [
+      '**/node_modules/webpack/**',
+      '**/node_modules/minimizer-webpack-plugin/**',
+      '**/node_modules/@swc/core/**',
+      '**/node_modules/@swc/core-*/**',
+      '**/node_modules/esbuild/**',
+      '**/node_modules/@esbuild/**',
+      '**/node_modules/sass/**',
+      '**/node_modules/terser/**',
+      '**/node_modules/uglify-js/**',
+      '**/node_modules/clean-css/**',
+    ],
+  },
   /*
    Requires pages that are routed to have the .page extension, e.g. [variant].page.tsx,
    which allows for co-locating components within the pages directory, e.g. styles.ts
@@ -155,6 +193,13 @@ module.exports = {
       Taken from https://github.com/bbc/simorgh/blob/861c2b50df3d41cdc9e854752a898ed4b1b89727/webpack.config.client.js#L213-L228
     */
     if (!isServer) {
+      // `crypto` is server-only (AMP CSP hash); exclude crypto-browserify from the client bundle.
+      // Alias, not fallback: Next's rule-level fallback would override ours.
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        crypto: false,
+      };
+
       config.plugins.push(
         new webpack.NormalModuleReplacementPlugin(
           /(.*)logger.node(\.*)/,

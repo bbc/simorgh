@@ -21,15 +21,13 @@ import articleDataWithPortraitVideo from '#data/mundo/articles/c1xv2q1gewvo.json
 import articleDataWithPortraitVideoRTL from '#data/persian/articles/c149pnldynxo.json';
 import articleDataPidginWithMediaCuration from '#data/pidgin/articles/cnd6yxmxvp2o.json';
 import articleWithTopicDiscovery from '#data/portuguese/articles/cgmpgpllnp7o.json';
-import withOptimizelyProvider from '#containers/PageHandlers/withOptimizelyProvider';
 import { service as newsConfig } from '#app/lib/config/services/news';
 import { Services } from '#app/models/types/global';
 import { StoryArgs, StoryProps } from '#app/models/types/storybook';
 import articleDataMultipleContributors from '#data/news/articles/cgrj2g29kzxo.json';
-import ArticlePageComponent from './ArticlePage';
+import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import PageLayoutWrapper from '#app/components/PageLayoutWrapper';
-
-const Page = withOptimizelyProvider(ArticlePageComponent);
+import ArticlePageComponent from './ArticlePage';
 
 const withGoogleReferral = Story => {
   Object.defineProperty(document, 'referrer', {
@@ -76,6 +74,7 @@ type Props = {
   electionBanner?: boolean;
   articleLiteSiteLinkEnabled?: boolean;
   googlePreferredSourceEnabled?: boolean;
+  pathname?: string;
 };
 
 const ComponentWithContext = ({
@@ -85,6 +84,7 @@ const ComponentWithContext = ({
   electionBanner = false,
   articleLiteSiteLinkEnabled = false,
   googlePreferredSourceEnabled = false,
+  pathname = '/news/articles/c000000000o',
 }: Props) => {
   return (
     <ToggleContextProvider
@@ -106,13 +106,13 @@ const ComponentWithContext = ({
           isApp={false}
           pageType={ARTICLE_PAGE}
           service={service}
-          pathname="/news/articles/c000000000o"
+          pathname={pathname}
           id="c000000000o"
           isUK
         >
           <ThemeProvider service={service}>
             <PageLayoutWrapper pageData={data.article} status={200}>
-              <Page
+              <ArticlePageComponent
                 pageData={{
                   ...data.article,
                   secondaryColumn: data.secondaryData,
@@ -159,7 +159,7 @@ const ComponentWithServiceContext = ({
       >
         <ThemeProvider service={service}>
           <PageLayoutWrapper pageData={data.article} status={200}>
-            <Page
+            <ArticlePageComponent
               pageData={{
                 ...data.article,
                 secondaryColumn: data.secondaryData,
@@ -344,6 +344,21 @@ export const ArticlePageWithTopicDiscovery = {
   ),
   globals: {
     service: { service: 'portuguese', variant: 'default' },
+  },
+};
+
+export const ArticlePageWithSaveArticleButton = () => (
+  <ComponentWithContext
+    data={articleWithTopicDiscovery}
+    service="portuguese"
+    pathname="/portuguese/articles/cgmpgpllnp7o"
+  />
+);
+ArticlePageWithSaveArticleButton.globals = {
+  service: { service: 'portuguese', variant: 'default' },
+  idctaConfig: mockIdctaConfig,
+  toggles: {
+    uasPersonalization: { enabled: true, value: 'portuguese' },
   },
 };
 

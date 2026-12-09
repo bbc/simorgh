@@ -52,6 +52,9 @@ exports[`Toggles Config when application environment is live should contain corr
   "mostRead": {
     "enabled": false,
   },
+  "nextJsImageAdapter": {
+    "enabled": false,
+  },
   "nielsenAnalytics": {
     "enabled": true,
   },
@@ -79,6 +82,9 @@ exports[`Toggles Config when application environment is live should contain corr
     "enabled": true,
     "value": 4,
   },
+  "relaxedCsp": {
+    "enabled": false,
+  },
   "scriptLink": {
     "enabled": true,
   },
@@ -86,9 +92,6 @@ exports[`Toggles Config when application environment is live should contain corr
     "enabled": false,
   },
   "sportDataPolling": {
-    "enabled": false,
-  },
-  "stickyNavigation": {
     "enabled": false,
   },
   "topBarOJs": {
@@ -120,7 +123,8 @@ exports[`Toggles Config when application environment is local should contain cor
     "enabled": true,
   },
   "adsNonce": {
-    "enabled": false,
+    "enabled": true,
+    "value": "ng,ke,es",
   },
   "articleLiteSiteLink": {
     "enabled": true,
@@ -153,6 +157,9 @@ exports[`Toggles Config when application environment is local should contain cor
   "include": {
     "enabled": true,
   },
+  "livePageElectionBanner": {
+    "enabled": true,
+  },
   "livePagePolling": {
     "enabled": true,
   },
@@ -167,6 +174,9 @@ exports[`Toggles Config when application environment is local should contain cor
   },
   "mostRead": {
     "enabled": true,
+  },
+  "nextJsImageAdapter": {
+    "enabled": false,
   },
   "nielsenAnalytics": {
     "enabled": true,
@@ -195,6 +205,13 @@ exports[`Toggles Config when application environment is local should contain cor
     "enabled": true,
     "value": 4,
   },
+  "relaxedCsp": {
+    "enabled": true,
+    "value": "in",
+  },
+  "renderMarkDown": {
+    "enabled": true,
+  },
   "scriptLink": {
     "enabled": true,
   },
@@ -202,9 +219,6 @@ exports[`Toggles Config when application environment is local should contain cor
     "enabled": true,
   },
   "sportDataPolling": {
-    "enabled": true,
-  },
-  "stickyNavigation": {
     "enabled": true,
   },
   "topBarOJs": {
@@ -279,6 +293,9 @@ exports[`Toggles Config when application environment is test should contain corr
   "mostRead": {
     "enabled": true,
   },
+  "nextJsImageAdapter": {
+    "enabled": false,
+  },
   "nielsenAnalytics": {
     "enabled": true,
   },
@@ -306,6 +323,9 @@ exports[`Toggles Config when application environment is test should contain corr
     "enabled": true,
     "value": 4,
   },
+  "relaxedCsp": {
+    "enabled": false,
+  },
   "scriptLink": {
     "enabled": true,
   },
@@ -314,9 +334,6 @@ exports[`Toggles Config when application environment is test should contain corr
   },
   "sportDataPolling": {
     "enabled": false,
-  },
-  "stickyNavigation": {
-    "enabled": true,
   },
   "topBarOJs": {
     "enabled": true,

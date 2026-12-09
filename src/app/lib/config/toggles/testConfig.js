@@ -49,6 +49,9 @@ export default {
   mostRead: {
     enabled: true,
   },
+  nextJsImageAdapter: {
+    enabled: false,
+  },
   nielsenAnalytics: {
     enabled: true,
   },
@@ -76,6 +79,9 @@ export default {
     enabled: true,
     value: 4,
   },
+  relaxedCsp: {
+    enabled: false,
+  },
   scriptLink: {
     enabled: true,
   },
@@ -84,9 +90,6 @@ export default {
   },
   showSportDataHeader: {
     enabled: false,
-  },
-  stickyNavigation: {
-    enabled: true,
   },
   topBarOJs: {
     enabled: true,

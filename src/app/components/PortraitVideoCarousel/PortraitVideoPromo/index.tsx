@@ -134,7 +134,7 @@ export default ({
       <div className={styles.textWrapper}>
         {mediaISO8601Duration && (
           <div className={styles.durationContainer} aria-hidden="true">
-            <Play className={styles.playIcon} />
+            <Play className={styles.playIcon} isInverted />
             <time dateTime={mediaISO8601Duration}>
               <Text size="brevier" className={styles.duration}>
                 {durationString}

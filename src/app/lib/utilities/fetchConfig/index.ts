@@ -6,8 +6,8 @@ import getAgent from '#utilities/getAgent';
 import certsRequired from '#app/routes/utils/certsRequired';
 import { FetchError } from '#app/models/types/fetch';
 import getEnvironment from '#app/routes/utils/getEnvironment';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import { PRIMARY_DATA_TIMEOUT } from '../getFetchTimeouts';
+import deduplicateRequests from '../deduplicateRequests';
 
 const logger = nodeLogger(__filename);
 
@@ -19,6 +19,7 @@ const cache = new LRUCache({
   max: CACHE_MAX_ITEMS,
   ttl: CACHE_TTL_SECONDS * 1000,
 });
+const deduplicateRequest = deduplicateRequests<unknown>();
 
 type FetchConfigParams = {
   service: Services;
@@ -41,13 +42,10 @@ const fetchConfig = async <T>({
     fetchUrl.searchParams.set('variant', variant);
   }
 
-  if (configType === 'navigation' && SERVICES_WITH_NEW_NAV.includes(service)) {
-    fetchUrl.searchParams.set('useNewNav', 'true');
-  }
-
   const bffReqPath = fetchUrl.toString();
   const environment = getEnvironment(pagePath);
-  const cacheKey = `${environment ?? 'local'}:${bffReqPath}`;
+  const isLocal = !environment || environment === 'local';
+  const cacheKey = `${bffReqPath}:${isLocal ? 'local' : environment}`;
 
   const cachedResponse = cache.get(cacheKey);
 
@@ -61,40 +59,42 @@ const fetchConfig = async <T>({
     return cachedResponse as T;
   }
 
-  const isLocal = !environment || environment === 'local';
+  const config = await deduplicateRequest(cacheKey, async () => {
+    const agent = certsRequired(pagePath) ? await getAgent() : null;
 
-  const agent = certsRequired(pagePath) ? await getAgent() : null;
+    const fetchOptions = {
+      ...(agent && { agent }),
+      ...(!isLocal && { headers: { 'ctx-service-env': environment } }),
+      signal: AbortSignal.timeout(PRIMARY_DATA_TIMEOUT),
+    };
 
-  const fetchOptions = {
-    ...(agent && { agent }),
-    ...(!isLocal && { headers: { 'ctx-service-env': environment } }),
-    signal: AbortSignal.timeout(PRIMARY_DATA_TIMEOUT),
-  };
+    try {
+      const response = await fetch(bffReqPath, fetchOptions);
 
-  try {
-    const response = await fetch(bffReqPath, fetchOptions);
+      if (response.ok) {
+        const res = await response.json();
+        cache.set(cacheKey, res);
+        return res;
+      }
+      const error = new Error() as FetchError;
 
-    if (response.ok) {
-      const res = await response.json();
-      cache.set(cacheKey, res);
-      return res as T;
+      error.status = response.status;
+      error.message = `Failed to fetch config for service: ${service}`;
+
+      throw error;
+    } catch (error) {
+      const { message } = error as FetchError;
+
+      logger.error(CONFIG_FETCH_ERROR, {
+        error: message,
+        service,
+      });
+
+      throw error;
     }
-    const error = new Error() as FetchError;
+  });
 
-    error.status = response.status;
-    error.message = `Failed to fetch config for service: ${service}`;
-
-    throw error;
-  } catch (error) {
-    const { message } = error as FetchError;
-
-    logger.error(CONFIG_FETCH_ERROR, {
-      error: message,
-      service,
-    });
-
-    throw error;
-  }
+  return config as T;
 };
 
 export default fetchConfig;

@@ -1,6 +1,5 @@
 /* eslint-disable camelcase */
 import { memo, use } from 'react';
-import pathOr from 'ramda/src/pathOr';
 import { RequestContext } from '../../../contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import EmbedHtml from '../EmbedHtml';
@@ -23,17 +22,13 @@ const OEmbedLoader = ({ oembed }: OEmbedProps) => {
     if (isVDJEmbed && parameters && url) {
       return <AmpIframeEmbed parameters={parameters} url={url} />;
     }
-    const errorMessage = pathOr(
-      'Sorry, we can’t display this part of the story on this lightweight mobile page.',
-      ['include', 'errorMessage'],
-      translations,
-    );
+    const errorMessage =
+      translations?.include?.errorMessage ??
+      'Sorry, we can’t display this part of the story on this lightweight mobile page.';
 
-    const linkText = pathOr(
-      'View the full version of the page to see all the content.',
-      ['include', 'linkText'],
-      translations,
-    );
+    const linkText =
+      translations?.include?.linkText ??
+      'View the full version of the page to see all the content.';
 
     return (
       <EmbedError

@@ -1,23 +1,22 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
 import moment from 'moment';
-import path from 'ramda/src/path';
 import formatDuration from '#app/lib/utilities/formatDuration';
 import Promo from '#components/Promo';
 import { Summary } from '#app/models/types/curationData';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import isMediaType from '#app/lib/utilities/isMedia';
 import { MY_NEWS_PAGE } from '#app/routes/utils/pageTypes';
-import { getRelatedTopicForPromo } from '#app/lib/experiments/homepageRelatedTopicPromos';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { RequestContext } from '../../../contexts/RequestContext';
 import LiveLabel from '../../LiveLabel';
 import styles from './index.styles';
 
-interface CurationPromoProps extends Summary {
-  showRelatedTopicExperiment?: boolean;
-}
+type CurationPromoProps = Summary & {
+  showRelatedTopic?: boolean;
+  isVideoCollection?: boolean;
+};
 
 const CurationPromo = ({
   id,
@@ -34,25 +33,25 @@ const CurationPromo = ({
   eventTrackingData,
   isPortraitImage,
   relatedTopic,
-  showRelatedTopicExperiment = false,
+  isVideoCollection = false,
+  showRelatedTopic,
 }: CurationPromoProps) => {
   const { isAmp, isLite, pageType } = use(RequestContext);
   const { translations } = use(ServiceContext);
 
   const shouldShowFallbackPlaceholder = !imageUrl && pageType === MY_NEWS_PAGE;
 
-  const audioTranslation = path(['media', 'audio'], translations);
-  const videoTranslation = path(['media', 'video'], translations);
-  const photoGalleryTranslation = path(['media', 'photogallery'], translations);
-  const durationTranslation = path(['media', 'duration'], translations);
-  const duration = moment.duration(mediaDuration, 'seconds');
-
-  const separator = ',';
-
-  const formattedDuration = formatDuration({ duration, separator });
-  const durationString = `, ${durationTranslation} ${formattedDuration}`;
-
+  const audioTranslation = translations?.media?.audio;
+  const videoTranslation = translations?.media?.video;
+  const photoGalleryTranslation = translations?.media?.photogallery;
+  const durationTranslation = translations?.media?.duration;
   const showDuration = mediaDuration && ['video', 'audio'].includes(type);
+  const durationString = showDuration
+    ? `, ${durationTranslation} ${formatDuration({
+        duration: moment.duration(mediaDuration, 'seconds'),
+        separator: ',',
+      })}`
+    : '';
   const isMedia = isMediaType(type);
   const typeTranslated =
     (type === 'audio' && `${audioTranslation}, `) ||
@@ -61,11 +60,13 @@ const CurationPromo = ({
 
   const clickTrackerHandler = useClickTrackerHandler(eventTrackingData);
 
-  const relatedTopicToShow = getRelatedTopicForPromo(
-    relatedTopic,
-    type,
-    showRelatedTopicExperiment,
-  );
+  const relatedTopicToShow =
+    showRelatedTopic &&
+    type === 'article' &&
+    relatedTopic?.title?.trim() &&
+    relatedTopic.link?.url
+      ? relatedTopic
+      : null;
 
   const relatedTopicEventTrackingData = {
     ...eventTrackingData,
@@ -90,6 +91,7 @@ const CurationPromo = ({
           isAmp={isAmp}
           isPortraitImage={isPortraitImage}
           {...(isLite && { css: styles.image })}
+          {...(isVideoCollection && { mobileSize: '100vw' })}
         >
           {isMedia && (
             <Promo.MediaIcon css={styles.icon} type={type}>

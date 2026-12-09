@@ -29,6 +29,7 @@ export const service: DefaultServiceConfig = {
     locale: 'hu-HU',
     isoLang: 'hu',
     datetimeLocale: 'hu',
+    datetimeMonthDayFormat: 'MMMM D.',
     service: 'magyarul',
     serviceName: 'Magyarul',
     serviceLocalizedName: 'Magyarul',
@@ -81,6 +82,7 @@ export const service: DefaultServiceConfig = {
       },
       relatedContent: 'Kapcsolódó tartalom',
       relatedTopics: 'Kapcsolódó téma',
+      showMore: 'Továbbiak megjelenítése',
       navMenuText: 'Menü',
       liteSite: {
         onboardingMessage:

@@ -5,7 +5,7 @@
 
 import { runMediaPlayerTests } from '../../../common';
 import runGistTests from '../gistTests';
-import runImageCopyrightBBC from '../imageCopyrightBBC';
+import runImageCopyrightBBC from '../../../common/imageCopyrightBBC';
 
 describe('Canonical', () => {
   describe(pageType, () => {
