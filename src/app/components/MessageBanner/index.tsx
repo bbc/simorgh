@@ -6,6 +6,7 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import {
   createResponsiveSrcSet,
   MULTILINE_SRCSET_SEPARATOR,
+  removeMediaQueryPrefix,
 } from '#app/utilities/imageSrcSets';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
@@ -26,11 +27,6 @@ const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
   'russian',
   'gahuza',
 ];
-
-// Strips the `@media ` prefix from a Theme mq value so it can be used as a
-// condition inside an `Image` `sizes` attribute, e.g. `(max-width: 37px)`.
-const asSizesCondition = (mediaQuery: string) =>
-  mediaQuery.replace('@media ', '');
 
 interface MessageBannerProps {
   description?: string;
@@ -114,7 +110,7 @@ const MessageBanner = ({
           styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 2,
         ],
         sizesBuilder: ({ widths }) =>
-          `${asSizesCondition(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${asSizesCondition(mq.GROUP_3_MAX_WIDTH)} ${widths[2]}px, ${widths[4]}px`,
+          `${removeMediaQueryPrefix(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${removeMediaQueryPrefix(mq.GROUP_3_MAX_WIDTH)} ${widths[2]}px, ${widths[4]}px`,
       })
     : createResponsiveSrcSet({
         ...baseResponsiveImageConfig,
