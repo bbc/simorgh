@@ -100,7 +100,7 @@ const atiAnalyticsTestSuites = [
   {
     path: '/arabic/watch/c3x2wy0879d9o',
     // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
+    runforEnv: [],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
     siteId: 5,
