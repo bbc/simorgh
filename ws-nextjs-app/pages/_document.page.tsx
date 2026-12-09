@@ -94,9 +94,12 @@ export default class AppDocument extends Document<DocProps> {
 
     const { css: criticalCss, ids } = extractCritical(initialProps.html);
 
-    // CSS Modules are already prefixed by the Next.js build, so only Emotion CSS
-    // needs Autoprefixer. Prefixing each Emotion rule separately lets
-    // optimiseCssPrefixes reuse its cached results across requests.
+    // CSS Modules are prefixed at build time by Next's built-in PostCSS config
+    // (Autoprefixer + `browserslist` in package.json, the same targets as
+    // optimiseCssPrefixes), so only Emotion CSS needs Autoprefixer here. Keep
+    // Autoprefixer if a custom postcss.config is ever added.
+    // Prefixing each Emotion rule separately lets optimiseCssPrefixes reuse its
+    // cached results across requests.
     const css =
       isAmp || isLite
         ? ids
