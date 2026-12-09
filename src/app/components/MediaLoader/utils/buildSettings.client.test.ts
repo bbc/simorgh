@@ -1157,7 +1157,7 @@ describe('buildSettings', () => {
       describe('should be set', () => {
         it.each`
           hostname                           | rendererEnv | reason
-          ${'http://localhost.bbc.com:7080'} | ${'test'}   | ${'host is local and renderer_env is test'}
+          ${'http://localhost.bbc.com:7081'} | ${'test'}   | ${'host is local and renderer_env is test'}
           ${'http://www.test.bbc.com'}       | ${'test'}   | ${'host is test and renderer_env is test'}
           ${'http://test.bbc.com'}           | ${'test'}   | ${'host is test and renderer_env is test'}
         `(
@@ -1189,8 +1189,8 @@ describe('buildSettings', () => {
       describe('should not be set', () => {
         it.each`
           hostname                           | rendererEnv | reason
-          ${'http://localhost.bbc.com:7080'} | ${'live'}   | ${'host is local and renderer_env is live'}
-          ${'http://localhost.bbc.com:7080'} | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
+          ${'http://localhost.bbc.com:7081'} | ${'live'}   | ${'host is local and renderer_env is live'}
+          ${'http://localhost.bbc.com:7081'} | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
           ${'https://test.bbc.com'}          | ${'live'}   | ${'host is test and renderer_env is live'}
           ${'https://test.bbc.com'}          | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
           ${'https://www.test.bbc.com'}      | ${'live'}   | ${'host is test and renderer_env is live'}

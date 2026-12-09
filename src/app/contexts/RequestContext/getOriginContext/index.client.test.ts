@@ -43,7 +43,7 @@ describe('getOriginContext - localhost', () => {
 
   beforeEach(() => {
     process.env.SIMORGH_APP_ENV = 'local';
-    process.env.SIMORGH_BASE_URL = 'http://localhost:7080';
+    process.env.SIMORGH_BASE_URL = 'http://localhost:7081';
   });
 
   const localScenarios = [
@@ -51,7 +51,7 @@ describe('getOriginContext - localhost', () => {
       description: 'should return test if local & undefined bbcOrigin',
       bbcOrigin: undefined,
       expected: {
-        origin: 'http://localhost:7080',
+        origin: 'http://localhost:7081',
       },
     },
     {
