@@ -19,8 +19,6 @@ export default ({
     preventNavigation,
     sendOptimizelyEvents,
     optimizelyComponentName,
-    optimizelyViewEventName,
-    optimizelyClickEventName,
     experimentName,
     experimentVariant,
     additionalExperimentAttributions,
@@ -60,8 +58,6 @@ export default ({
     preventNavigation,
     sendOptimizelyEvents,
     optimizelyComponentName,
-    optimizelyViewEventName,
-    optimizelyClickEventName,
     experimentName,
     experimentVariant,
     ...(additionalExperimentAttributions && {

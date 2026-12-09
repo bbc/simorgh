@@ -75,7 +75,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
     preventNavigation,
     sendOptimizelyEvents,
     optimizelyComponentName,
-    optimizelyClickEventName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -144,8 +143,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
             if (experimentVariant !== 'off') {
               optimizely.track(
-                optimizelyClickEventName ||
-                  `${optimizelyComponentName || componentName}-clicks`,
+                `${optimizelyComponentName || componentName}-clicks`,
                 optimizely.user.id,
                 overrideAttributes,
               );
@@ -267,7 +265,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       sendOptimizelyEvents,
       experimentName,
       optimizelyComponentName,
-      optimizelyClickEventName,
       format,
       advertiserID,
       url,

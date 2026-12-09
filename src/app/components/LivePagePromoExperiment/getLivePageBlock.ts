@@ -1,6 +1,10 @@
-import { Curation } from '#app/models/types/curationData';
+import {
+  getHeadline,
+  getIsLive,
+  getUrl,
+} from '#app/lib/utilities/getStoryPromoInfo';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
-import getIndexOfFirstNonBanner from '#app/pages/utils/getIndexOfFirstNonBanner';
 
 export type LivePagePromo = {
   headline: string;
@@ -20,19 +24,30 @@ export const isSameServiceLiveUrl = (url: string, service: string) => {
 };
 
 const getLivePageBlock = (
-  curations: Curation[],
+  topStories: TopStoryItem[] | null | undefined,
   service: string,
 ): LivePagePromo | null => {
-  const index = getIndexOfFirstNonBanner(curations);
-  const summaries = curations[index]?.summaries ?? [];
-  const livePage = summaries.find(
-    ({ isLive, link, title }) =>
-      isLive && link && title && isSameServiceLiveUrl(link, service),
-  );
+  const livePage = topStories?.find(item => {
+    const isTipoLive = item.type === 'tipo-live';
+    const headline = isTipoLive ? item.headline : getHeadline(item);
+    const destinationUrl = isTipoLive ? item.destinationUrl : getUrl(item);
+    const isLive = isTipoLive ? item.isLive : getIsLive(item);
 
-  return livePage
-    ? { headline: livePage.title, destinationUrl: livePage.link }
-    : null;
+    return (
+      isLive &&
+      Boolean(headline) &&
+      Boolean(destinationUrl) &&
+      isSameServiceLiveUrl(destinationUrl, service)
+    );
+  });
+
+  if (!livePage) return null;
+
+  const isTipoLive = livePage.type === 'tipo-live';
+  return {
+    headline: isTipoLive ? livePage.headline : getHeadline(livePage),
+    destinationUrl: isTipoLive ? livePage.destinationUrl : getUrl(livePage),
+  };
 };
 
 export default getLivePageBlock;

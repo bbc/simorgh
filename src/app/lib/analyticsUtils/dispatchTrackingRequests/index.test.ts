@@ -98,19 +98,19 @@ describe('dispatchTrackingRequests', () => {
       );
     });
 
-    it('uses the explicit Optimizely view event name when supplied', async () => {
+    it('uses the Optimizely component name with the shared view suffix', async () => {
       await dispatchTrackingRequests({
         ...viewTrackerRequestsParameters,
         optimizelyParameters: {
           ...viewTrackerRequestsParameters.optimizelyParameters,
           sendOptimizelyEvents: true,
           experimentVariant: 'variant',
-          optimizelyViewEventName: 'live-promo-view',
+          optimizelyComponentName: 'live-promo',
         },
       });
 
       expect(defaultOptimizely.track).toHaveBeenCalledWith(
-        'live-promo-view',
+        'live-promo-views',
         defaultOptimizely.user.id,
         defaultOptimizely.user.attributes,
       );

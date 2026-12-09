@@ -43,8 +43,7 @@ describe('LivePagePromoExperiment', () => {
       experimentName: 'newswb_ws_contextual_live_promo',
       experimentVariant: 'variant',
       sendOptimizelyEvents: true,
-      optimizelyViewEventName: 'live-promo-view',
-      optimizelyClickEventName: 'live-promo-click',
+      optimizelyComponentName: 'live-promo',
     };
 
     render(<LivePagePromoExperiment livePage={livePage} />, {

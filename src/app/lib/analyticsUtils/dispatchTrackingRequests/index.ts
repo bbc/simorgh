@@ -11,7 +11,6 @@ type OptimizelyParameters =
         | 'experimentVariant'
         | 'componentName'
         | 'optimizelyComponentName'
-        | 'optimizelyViewEventName'
       >)
   | undefined;
 
@@ -79,7 +78,6 @@ const trackComponentInOptimizely = (
     experimentVariant,
     componentName,
     optimizelyComponentName,
-    optimizelyViewEventName,
   } = optimizelyParameters;
 
   if (
@@ -91,8 +89,7 @@ const trackComponentInOptimizely = (
     const overrideAttributes = optimizely.user.attributes;
 
     optimizely.track(
-      optimizelyViewEventName ||
-        `${optimizelyComponentName || componentName}-views`,
+      `${optimizelyComponentName || componentName}-views`,
       optimizely.user.id as string,
       overrideAttributes,
     );

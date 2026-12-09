@@ -17,8 +17,7 @@ const eventTrackingData: EventTrackingData = {
   experimentName: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   experimentVariant: LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
   sendOptimizelyEvents: true,
-  optimizelyViewEventName: 'live-promo-view',
-  optimizelyClickEventName: 'live-promo-click',
+  optimizelyComponentName: 'live-promo',
 };
 
 const ariaLabelledBy = 'live-page-promo-experiment';

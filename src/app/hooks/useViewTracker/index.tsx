@@ -44,7 +44,6 @@ const getComponentViewTracker = (
     detailedPlacement,
     sendOptimizelyEvents,
     optimizelyComponentName,
-    optimizelyViewEventName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -85,7 +84,6 @@ const getComponentViewTracker = (
             experimentVariant,
             componentName,
             optimizelyComponentName,
-            optimizelyViewEventName,
           },
           reverbParameters: {
             campaignID,
@@ -204,7 +202,6 @@ const getComponentViewTracker = (
     isPersonalisationOn,
     viewThreshold,
     optimizelyComponentName,
-    optimizelyViewEventName,
   ]);
   const viewTracker = useCallback(
     async (element: HTMLElement | null) => {

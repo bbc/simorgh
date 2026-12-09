@@ -15,8 +15,6 @@ export type EventTrackingMetadata = {
   advertiserID?: string;
   sendOptimizelyEvents?: boolean;
   optimizelyComponentName?: string;
-  optimizelyViewEventName?: string;
-  optimizelyClickEventName?: string;
   alwaysInView?: boolean;
   preventNavigation?: boolean;
 };

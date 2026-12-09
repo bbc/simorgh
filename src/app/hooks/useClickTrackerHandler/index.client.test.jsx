@@ -317,7 +317,7 @@ describe('useClickTrackerHandler', () => {
               experimentName: 'newswb_ws_contextual_live_promo',
               experimentVariant: 'variant',
               sendOptimizelyEvents: true,
-              optimizelyClickEventName: 'live-promo-click',
+              optimizelyComponentName: 'live-promo',
             }}
           />
         </OptimizelyProvider>,
@@ -335,7 +335,7 @@ describe('useClickTrackerHandler', () => {
 
       expect(defaultOptimizely.track).toHaveBeenCalledTimes(2);
       expect(defaultOptimizely.track).toHaveBeenCalledWith(
-        'live-promo-click',
+        'live-promo-clicks',
         defaultOptimizely.user.id,
         defaultOptimizely.user.attributes,
       );
@@ -1181,7 +1181,7 @@ describe('useClickTrackerHandler', () => {
       );
     });
 
-    it('uses an explicit Optimizely click event name', () => {
+    it('uses the Optimizely component name with the shared click suffix', () => {
       const {
         metadata: { atiAnalytics, type },
       } = pidginData;
@@ -1190,7 +1190,7 @@ describe('useClickTrackerHandler', () => {
           <TestComponent
             hookProps={{
               ...eventTrackingData,
-              optimizelyClickEventName: 'live-promo-click',
+              optimizelyComponentName: 'live-promo',
               experimentVariant: 'variant',
               sendOptimizelyEvents: true,
             }}
@@ -1209,7 +1209,7 @@ describe('useClickTrackerHandler', () => {
       fireEvent.click(getByTestId('test-component'));
 
       expect(defaultOptimizely.track).toHaveBeenCalledWith(
-        'live-promo-click',
+        'live-promo-clicks',
         defaultOptimizely.user.id,
         defaultOptimizely.user.attributes,
       );
