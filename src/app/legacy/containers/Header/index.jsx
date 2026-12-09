@@ -16,6 +16,7 @@ import LegacyNavigationContainer from '#src/app/legacy/containers/Navigation';
 import AccountHeader from '#app/components/Account/AccountHeader';
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import LiteSwitch from '#app/components/LiteSwitch';
+import { SERVICES_WITH_LITE_SWITCH } from '#app/components/LiteSwitch/config';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import ConsentBanner from '../ConsentBanner';
 import BrandContainer from '../Brand';
@@ -123,12 +124,9 @@ const HeaderContainer = ({
     <AccountHeader />
   );
 
-  const liteSiteSwitchAllowList = ['afrique', 'urdu'];
-  const liteSiteSwitchHeader = liteSiteSwitchAllowList.includes(service) ? (
-    <LiteSwitch />
-  ) : null;
-  const shouldRenderLiteSiteBanner =
-    isLite && !liteSiteSwitchAllowList.includes(service);
+  const hasLiteSiteSwitch = SERVICES_WITH_LITE_SWITCH.includes(service);
+  const liteSiteSwitchHeader = hasLiteSiteSwitch ? <LiteSwitch /> : null;
+  const shouldRenderLiteSiteBanner = isLite && !hasLiteSiteSwitch;
 
   const headerbrandIdentifier = isAmp ? { linkId: 'brandLink' } : { brandRef };
 

@@ -3,7 +3,7 @@ import crossPlatformTests from './tests';
 import urlValidationTest from '../../../support/helpers/urlValidationTest';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import { assertLiteSiteToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertPageView,
   assertResonancePageView,
@@ -124,7 +124,9 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(assertLiteSiteToMainSiteClick);
+  liteSiteTests.push(
+    assertLiteSiteToMainSiteClick as unknown as TestDataType['tests'][number],
+  );
 
   return {
     ...testSuite,

@@ -87,6 +87,39 @@ describe(`Header`, () => {
   });
 
   describe('Assertions', () => {
+    it.each(['afrique', 'urdu'])(
+      'renders the Lite Switch instead of the summary on lite pages for %s',
+      service => {
+        const { container } = HeaderContainerWithContext({
+          renderOptions: { pageType: ARTICLE_PAGE, service, isLite: true },
+        });
+
+        expect(
+          container.querySelector('a[data-e2e="to-main-site"]'),
+        ).toBeInTheDocument();
+        expect(
+          container.querySelector('[data-e2e="lite-summary"]'),
+        ).not.toBeInTheDocument();
+      },
+    );
+
+    it('renders the summary instead of the Lite Switch for other services on lite pages', () => {
+      const { container } = HeaderContainerWithContext({
+        renderOptions: {
+          pageType: ARTICLE_PAGE,
+          service: 'pidgin',
+          isLite: true,
+        },
+      });
+
+      expect(
+        container.querySelector('[data-e2e="lite-summary"]'),
+      ).toBeInTheDocument();
+      expect(
+        container.querySelector('a[data-e2e="to-main-site"]'),
+      ).not.toBeInTheDocument();
+    });
+
     it('should output a nav bar for media asset pages', () => {
       HeaderContainerWithContext({
         renderOptions: {

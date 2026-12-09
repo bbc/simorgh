@@ -402,7 +402,7 @@ const atiAssertionByName = {
   assertSocialEmbedComponentView,
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick: assertLiteSiteToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
 } satisfies Record<
   ArticlePageAtiTestSuite['tests'][number],
   (_props: AtiAssertionFnProps) => Promise<void>

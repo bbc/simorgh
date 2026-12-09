@@ -1,4 +1,5 @@
 import { expect, type Page, type Request } from '@playwright/test';
+import { SERVICES_WITH_LITE_SWITCH } from '#app/components/LiteSwitch/config';
 import {
   getATIParamsFromURL,
   getATIUrls,
@@ -1174,7 +1175,7 @@ export const assertMostReadResonanceComponentClick = async ({
   });
 };
 
-export const assertLiteSiteSummaryClick = async ({
+export const assertLiteSiteToMainSiteClick = async ({
   page,
   path,
   baseURL,
@@ -1182,7 +1183,19 @@ export const assertLiteSiteSummaryClick = async ({
   siteId,
   applicationType,
   appEnv,
+  service,
 }: AtiAssertionFnProps) => {
+  const isSwitchToCanonical = SERVICES_WITH_LITE_SWITCH.includes(service);
+  const component = isSwitchToCanonical
+    ? COMPONENTS.LITE_SITE_SWITCH_TO_CANONICAL
+    : COMPONENTS.LITE_SITE_SUMMARY;
+  const containerSelector = isSwitchToCanonical
+    ? 'a[data-e2e="to-main-site"]'
+    : '[data-e2e="to-main-site"]';
+  const linkSelector = isSwitchToCanonical
+    ? containerSelector
+    : `${containerSelector} a`;
+
   const pageViewPromise = waitForPageViewRequest({
     page,
     appEnv,
@@ -1191,16 +1204,17 @@ export const assertLiteSiteSummaryClick = async ({
 
   await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
   await pageViewPromise;
-  await page.locator('[data-e2e="to-main-site"]').scrollIntoViewIfNeeded();
-  await page.locator('[data-e2e="to-main-site"] a').first().waitFor();
+  await page.locator(containerSelector).scrollIntoViewIfNeeded();
+  const mainSiteLink = page.locator(linkSelector).first();
+  await mainSiteLink.waitFor();
 
   const [request] = await Promise.all([
     waitForComponentClickRequest({
       page,
       appEnv,
-      component: COMPONENTS.LITE_SITE_SUMMARY,
+      component,
     }),
-    page.locator('[data-e2e="to-main-site"]').locator('a').first().click(),
+    mainSiteLink.click(),
   ]);
 
   const params = getATIParamsFromURL(request.url());
@@ -1212,56 +1226,6 @@ export const assertLiteSiteSummaryClick = async ({
     applicationType,
     'select',
   );
-};
-
-export const assertLiteSiteSwitchClick = async ({
-  page,
-  path,
-  baseURL,
-  pageIdentifier,
-  siteId,
-  applicationType,
-  appEnv,
-}: AtiAssertionFnProps) => {
-  const pageViewPromise = waitForPageViewRequest({
-    page,
-    appEnv,
-    applicationType,
-  });
-
-  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
-  await pageViewPromise;
-  await page.locator('a[data-e2e="to-main-site"]').scrollIntoViewIfNeeded();
-  await page.locator('a[data-e2e="to-main-site"]').first().waitFor();
-
-  const [request] = await Promise.all([
-    waitForComponentClickRequest({
-      page,
-      appEnv,
-      component: COMPONENTS.LITE_SITE_SWITCH_TO_CANONICAL,
-    }),
-    page.locator('a[data-e2e="to-main-site"]').first().click(),
-  ]);
-
-  const params = getATIParamsFromURL(request.url());
-
-  assertViewabilityEventParams(
-    params,
-    pageIdentifier,
-    siteId,
-    applicationType,
-    'select',
-  );
-};
-
-export const assertLiteSiteToMainSiteClick = async (
-  props: AtiAssertionFnProps,
-) => {
-  if (['urdu', 'afrique'].includes(props.service)) {
-    await assertLiteSiteSwitchClick(props);
-  } else {
-    await assertLiteSiteSummaryClick(props);
-  }
 };
 
 export const assertRadioScheduleComponentView = async ({
