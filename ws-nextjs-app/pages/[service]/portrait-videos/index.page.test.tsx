@@ -1,6 +1,7 @@
 import { GetServerSidePropsContext } from 'next';
 import {
   MAX_ARTICLES_PER_SLICE,
+  MIN_ARTICLES_PER_SLICE,
   PortraitVideoArticle,
   PortraitVideoPageData,
 } from '#app/lib/config/portraitVideoPages';
@@ -89,6 +90,80 @@ describe('Portrait videos - getServerSideProps', () => {
       pagePath: '/hausa/portrait-videos',
       configType: 'portraitVideoTopics',
     });
+  });
+
+  it('uses supplied v2 topic titles and includes new upstream topics', async () => {
+    mockFetchConfig.mockResolvedValue({
+      data: {
+        newTopicId: {
+          title: 'Sabon batu',
+          items: Array.from({ length: MIN_ARTICLES_PER_SLICE }, (_, index) =>
+            createArticle(index),
+          ),
+        },
+        tooSmallTopic: {
+          title: 'Not enough videos',
+          items: Array.from(
+            { length: MIN_ARTICLES_PER_SLICE - 1 },
+            (_, index) => createArticle(index),
+          ),
+        },
+      },
+    });
+
+    const context = createMockContext('hausa');
+    const result = await getServerSideProps(context);
+    const props = (result as Record<string, unknown>).props as Record<
+      string,
+      unknown
+    >;
+    const pageData = props.pageData as PortraitVideoPageData;
+
+    expect(pageData.slices).toEqual([
+      expect.objectContaining({
+        topicId: 'newTopicId',
+        title: 'Sabon batu',
+        articles: expect.arrayContaining([
+          expect.objectContaining({ title: 'Article 0' }),
+        ]),
+      }),
+    ]);
+  });
+
+  it('uses static titles only for legacy entries in a mixed response', async () => {
+    mockFetchConfig.mockResolvedValue({
+      data: {
+        newTopicId: {
+          title: 'Sabon batu',
+          items: Array.from({ length: MIN_ARTICLES_PER_SLICE }, (_, index) =>
+            createArticle(index),
+          ),
+        },
+        c2dwqj031y7t: Array.from(
+          { length: MIN_ARTICLES_PER_SLICE },
+          (_, index) => createArticle(index),
+        ),
+        unknownLegacyTopic: Array.from(
+          { length: MIN_ARTICLES_PER_SLICE },
+          (_, index) => createArticle(index),
+        ),
+      },
+    });
+
+    const context = createMockContext('hausa');
+    const result = await getServerSideProps(context);
+    const props = (result as Record<string, unknown>).props as Record<
+      string,
+      unknown
+    >;
+    const pageData = props.pageData as PortraitVideoPageData;
+
+    expect(
+      pageData.slices.map(({ topicId, title }) => ({ topicId, title })),
+    ).toEqual([
+      { topicId: 'newTopicId', title: 'Sabon batu' },
+      { topicId: 'c2dwqj031y7t', title: 'Kano' },
+    ]);
   });
 
   it('returns 404 for services without a portrait video dataset', async () => {

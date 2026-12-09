@@ -9,7 +9,15 @@ export type PortraitVideoArticle = {
   versionId?: string;
 };
 
-export type PortraitVideoTopics = Record<string, PortraitVideoArticle[]>;
+export type PortraitVideoTopic = {
+  title: string;
+  items: PortraitVideoArticle[];
+};
+
+export type PortraitVideoTopics = Record<
+  string,
+  PortraitVideoArticle[] | PortraitVideoTopic
+>;
 
 export type PortraitVideoSlice = {
   topicId: string;
