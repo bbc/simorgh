@@ -18,7 +18,7 @@ import Image from '../Image';
 import layoutStyles from './index.module.scss';
 import styles from './index.styles';
 
-// Services excluded from the larger desktop image layout until optimizely experiment on the message banner is over
+// TODO(WS-3530): Remove the service exclusions after the message banner experiment ends on 23 December 2026.
 const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
   'hausa',
   'urdu',
