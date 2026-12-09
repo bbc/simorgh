@@ -1,12 +1,10 @@
 import pidginMediaArticleFixtureData from '#data/pidgin/articles/cvpde7nqj92o.json';
-import hausaArticle from '#data/hausa/articles/c2nr6xqmnewo.json';
 import { GetServerSidePropsContext } from 'next';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
 import { ToggleDefinition } from '#app/models/types/global';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
 import localToggles from '#app/lib/config/toggles/localConfig';
-import { tipoLivePageTopStoriesItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/fixture';
 import * as shouldRender from '../../../utilities/shouldRender';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleArticleRoute from './handleArticleRoute';
@@ -41,107 +39,6 @@ describe('handleArticleRoute', () => {
         pageData: pidginMediaArticleFixtureData.data,
         status: 200,
       },
-    });
-  });
-
-  describe('live promo article Top Stories', () => {
-    const headerName = 'mvt-newswb_ws_contextual_live_promo';
-    const liveDestination = 'https://www.bbc.com/hausa/live/example';
-    const liveTopStory = {
-      ...tipoLivePageTopStoriesItem,
-      headline: 'Live coverage',
-      destinationUrl: liveDestination,
-    };
-    const articleWithLiveTopStory = {
-      ...hausaArticle.data,
-      secondaryData: {
-        ...hausaArticle.data.secondaryData,
-        topStories: [liveTopStory],
-      },
-    };
-    const context = {
-      ...mockGetServerSidePropsContext,
-      resolvedUrl: '/hausa/articles/c2nr6xqmnewo',
-      query: { service: 'hausa' },
-      req: {
-        headers: { [headerName]: 'experiment;variant' },
-      } as unknown as GetServerSidePropsContext['req'],
-    } satisfies GetServerSidePropsContext;
-
-    beforeEach(() => {
-      jest.spyOn(shouldRender, 'default').mockReturnValue({
-        hasRequestSucceeded: true,
-        status: 200,
-      });
-      jest.spyOn(getPageDataModule, 'default').mockResolvedValue({
-        data: { pageData: hausaArticle.data, status: 200 },
-      });
-    });
-
-    it.each(['control', 'variant'])(
-      'uses article Top Stories without an additional request for the %s variation',
-      async variation => {
-        jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({
-          data: { pageData: articleWithLiveTopStory, status: 200 },
-        });
-        const result = await handleArticleRoute({
-          ...context,
-          req: {
-            headers: { [headerName]: `experiment;${variation}` },
-          } as unknown as GetServerSidePropsContext['req'],
-        });
-
-        expect(getPageDataModule.default).toHaveBeenCalledTimes(1);
-        expect(getPageDataModule.default).toHaveBeenCalledWith(
-          expect.objectContaining({
-            id: '/hausa/articles/c2nr6xqmnewo',
-            service: 'hausa',
-            pageType: 'article',
-          }),
-        );
-        expect(result.props.pageData?.secondaryColumn?.topStories).toEqual([
-          liveTopStory,
-        ]);
-        expect(result.props.pageData).not.toHaveProperty('livePagePromo');
-      },
-    );
-
-    it('makes only the article request without an experiment header', async () => {
-      const result = await handleArticleRoute({
-        ...context,
-        req: { headers: {} } as unknown as GetServerSidePropsContext['req'],
-      });
-      expect(getPageDataModule.default).toHaveBeenCalledTimes(1);
-      expect(result.props.status).toBe(200);
-      expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
-        hausaArticle.data.secondaryData?.topStories,
-      );
-    });
-
-    it('does not make an additional request for media articles', async () => {
-      jest
-        .spyOn(getPageDataModule, 'default')
-        .mockReset()
-        .mockResolvedValueOnce({
-          data: {
-            pageData: {
-              ...hausaArticle.data,
-              article: {
-                ...hausaArticle.data.article,
-                metadata: {
-                  ...hausaArticle.data.article.metadata,
-                  consumableAsSFV: true,
-                },
-              },
-            },
-            status: 200,
-          },
-        });
-
-      const result = await handleArticleRoute(context);
-
-      expect(getPageDataModule.default).toHaveBeenCalledTimes(1);
-      expect(result.props.pageType).toBe('mediaArticle');
     });
   });
 

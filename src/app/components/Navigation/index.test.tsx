@@ -6,7 +6,6 @@ import {
   LIVE_TV_PAGE,
   AUDIO_PAGE,
   LIVE_RADIO_PAGE,
-  LIVE_PAGE,
   MEDIA_ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
@@ -19,24 +18,18 @@ import {
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
 } from '#app/hooks/useMyNewsLabelTranslations/config';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
-import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
-import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import { waitFor } from '@testing-library/react';
 import {
   render,
   act,
   fireEvent,
-  within,
 } from '../react-testing-library-with-providers';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { service as newsConfig } from '../../lib/config/services/news';
 import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
 import Navigation from './index';
-import {
-  STICKY_NAVIGATION_EXPERIMENT,
-  STICKY_NAVIGATION_TREATMENT,
-} from './config';
+import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { sendEventBeacon } from '../ATIAnalytics/beacon';
@@ -371,190 +364,6 @@ describe('Navigation', () => {
         optimizely.user.id,
         optimizely.user.attributes,
       );
-    });
-  });
-
-  describe('live page promo experiment', () => {
-    const originalMatchMedia = window.matchMedia;
-    const livePageBlock = {
-      ...topStoriesBlocksWithLiveItem[1],
-      serviceIdentifier: 'mundo',
-      destinationUrl: '/mundo/live/cemn2qq3x8vt',
-    };
-    const blocks = [topStoriesBlocksWithLiveItem[0], livePageBlock];
-
-    beforeEach(() => {
-      window.matchMedia = jest.fn().mockImplementation(query => ({
-        matches: query !== `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`,
-        media: query,
-        addListener: jest.fn(),
-        removeListener: jest.fn(),
-      }));
-    });
-
-    afterEach(() => {
-      window.matchMedia = originalMatchMedia;
-    });
-
-    const renderWithLivePageExperiment = (
-      variation: string | null,
-      pageType: typeof ARTICLE_PAGE | typeof LIVE_PAGE = ARTICLE_PAGE,
-      topBarOJsEnabled = true,
-      stickyNavigation = false,
-    ) => {
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
-        if (experimentName === 'newswb_ws_contextual_live_promo')
-          return variation;
-        if (experimentName === 'newswb_ws_sticky_navigation')
-          return stickyNavigation ? STICKY_NAVIGATION_TREATMENT : null;
-        return null;
-      });
-
-      if (stickyNavigation) {
-        window.matchMedia = jest.fn().mockImplementation(query => ({
-          matches: ![
-            `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`,
-            '(prefers-reduced-motion: reduce)',
-            '(orientation: landscape) and (max-height: 500px)',
-          ].includes(query),
-          media: query,
-          addListener: jest.fn(),
-          removeListener: jest.fn(),
-        }));
-      }
-
-      return render(
-        <>
-          <Navigation
-            navItems={navItems}
-            // @ts-expect-error require partial data for testing purposes
-            propsForTopBarOJComponent={{ blocks, livePage: livePageBlock }}
-          />
-          <main>
-            <p data-sticky-nav-anchor>Article body</p>
-          </main>
-        </>,
-        {
-          pageType,
-          service: 'mundo',
-          toggles: { topBarOJs: { enabled: topBarOJsEnabled } },
-        },
-      );
-    };
-
-    it('should render the live page promo for the "variant" variation', () => {
-      const { getByTestId } = renderWithLivePageExperiment('variant');
-
-      expect(
-        within(getByTestId('top-bar-live-promo')).getByRole('link'),
-      ).toHaveAttribute('href', livePageBlock.destinationUrl);
-    });
-
-    it.each([false, true])(
-      'places the promo last in the navigation landmark (sticky: %s)',
-      stickyNavigation => {
-        const { getByRole, getByTestId, container } =
-          renderWithLivePageExperiment(
-            'variant',
-            ARTICLE_PAGE,
-            true,
-            stickyNavigation,
-          );
-        const landmark = getByRole('navigation');
-        const promo = getByTestId('top-bar-live-promo');
-        const onwardJourneys = getByTestId('top-bar-onward-journeys');
-
-        expect(landmark).toContainElement(promo);
-        expect(landmark).not.toContainElement(onwardJourneys);
-        expect(Array.from(landmark.querySelectorAll('a')).at(-1)).toBe(
-          within(promo).getByRole('link'),
-        );
-        expect(
-          Array.from(
-            container.querySelectorAll(
-              '[data-testid="top-bar-live-promo"], [data-testid="top-bar-onward-journeys"]',
-            ),
-          ),
-        ).toEqual([promo, onwardJourneys]);
-        expect(
-          Boolean(container.querySelector('[data-e2e="sticky-nav"]')),
-        ).toBe(stickyNavigation);
-
-        fireEvent.click(within(landmark).getByRole('button'));
-        const dropdown = landmark.querySelector('[data-e2e="dropdown-nav"]');
-        expect(dropdown).not.toBeNull();
-        const dropdownLinks = dropdown?.querySelectorAll('a') ?? [];
-        const lastDropdownLink = dropdownLinks[dropdownLinks.length - 1];
-        lastDropdownLink.focus();
-        fireEvent.keyDown(lastDropdownLink, { key: 'Tab' });
-        expect(document.activeElement).toBe(within(promo).getByRole('link'));
-      },
-    );
-
-    it.each(['variant', 'control'])(
-      'preserves existing onward journeys for %s, including the live destination',
-      variation => {
-        const { getByTestId, queryByTestId } =
-          renderWithLivePageExperiment(variation);
-
-        expect(
-          within(getByTestId('top-bar-onward-journeys')).getByRole('link', {
-            name: /en vivo/i,
-          }),
-        ).toHaveAttribute(
-          'href',
-          `https://www.bbc.com${livePageBlock.destinationUrl}`,
-        );
-        if (variation === 'variant') {
-          expect(getByTestId('top-bar-live-promo')).toBeInTheDocument();
-        } else {
-          expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-        }
-      },
-    );
-
-    it('respects the onward journeys toggle when showing the experimental promo', () => {
-      const { getByTestId, queryByTestId } = renderWithLivePageExperiment(
-        'variant',
-        ARTICLE_PAGE,
-        false,
-      );
-
-      expect(getByTestId('top-bar-live-promo')).toBeInTheDocument();
-      expect(queryByTestId('top-bar-onward-journeys')).not.toBeInTheDocument();
-    });
-
-    it('requests the experiment but does not render its promo on live pages', () => {
-      const { queryByTestId } = renderWithLivePageExperiment(
-        'variant',
-        LIVE_PAGE,
-      );
-
-      expect(useOptimizelyVariationMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          experimentName: 'newswb_ws_contextual_live_promo',
-        }),
-      );
-      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-      expect(queryByTestId('top-bar-onward-journeys')).toBeInTheDocument();
-    });
-
-    it.each([null, 'control', 'off'])(
-      'should not render the live page promo for the %s variation',
-      variation => {
-        const { queryByTestId } = renderWithLivePageExperiment(variation);
-
-        expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-      },
-    );
-
-    it('should not render the live page promo on the live environment', () => {
-      process.env.SIMORGH_APP_ENV = 'live';
-
-      const { queryByTestId } = renderWithLivePageExperiment('variant');
-      delete process.env.SIMORGH_APP_ENV;
-
-      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
     });
   });
 

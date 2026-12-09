@@ -105,12 +105,12 @@ describe('dispatchTrackingRequests', () => {
           ...viewTrackerRequestsParameters.optimizelyParameters,
           sendOptimizelyEvents: true,
           experimentVariant: 'variant',
-          optimizelyComponentName: 'live-promo',
+          optimizelyComponentName: 'example-component',
         },
       });
 
       expect(defaultOptimizely.track).toHaveBeenCalledWith(
-        'live-promo-views',
+        'example-component-views',
         defaultOptimizely.user.id,
         defaultOptimizely.user.attributes,
       );

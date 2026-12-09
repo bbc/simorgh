@@ -1,14 +1,9 @@
-/** @jest-environment @happy-dom/jest-environment */
 import { screen } from '@testing-library/react';
-import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
 import {
   render,
   fireEvent,
-  act,
 } from '../../../components/react-testing-library-with-providers';
 import InlineLinkContainer from './index';
-
-jest.mock('#app/components/LivePagePromoExperiment/useLiveLinkTracker');
 
 const fragmentBlock = (text, attributes = []) => ({
   id: '91238901',
@@ -29,13 +24,6 @@ const InlineLinkContext = ({ locator, isExternal, blocks, onClick }) => (
 );
 
 describe('InlineLinkContainer', () => {
-  const trackLiveLink = jest.fn();
-
-  beforeEach(() => {
-    trackLiveLink.mockReset();
-    useLiveLinkTracker.mockReturnValue(trackLiveLink);
-  });
-
   describe('internal link route', () => {
     it('should render correctly', () => {
       render(
@@ -87,52 +75,6 @@ describe('InlineLinkContainer', () => {
         jest.clearAllMocks();
       });
       describe('onClick event on links', () => {
-        it('tracks a live inline link and flushes before same-tab navigation', async () => {
-          let finishFlush;
-          const close = jest.fn(
-            () =>
-              new Promise(resolve => {
-                finishFlush = resolve;
-              }),
-          );
-          trackLiveLink.mockReturnValue({ close });
-          const assign = jest.spyOn(window.location, 'assign');
-          render(
-            <InlineLinkContainer
-              locator="/hausa/live/example"
-              blocks={[fragmentBlock('Live updates')]}
-            />,
-            { service: 'hausa' },
-          );
-
-          fireEvent.click(screen.getByRole('link'));
-          expect(trackLiveLink).toHaveBeenCalledWith(
-            `${window.location.origin}/hausa/live/example`,
-          );
-          expect(close).toHaveBeenCalledTimes(1);
-          expect(assign).not.toHaveBeenCalled();
-
-          await act(async () => finishFlush());
-          expect(assign).toHaveBeenCalledWith(
-            `${window.location.origin}/hausa/live/example`,
-          );
-          assign.mockRestore();
-        });
-
-        it('preserves modified clicks without closing the SDK or navigating the current tab', () => {
-          const close = jest.fn();
-          trackLiveLink.mockReturnValue({ close });
-          render(
-            <InlineLinkContainer
-              locator="/hausa/live/example"
-              blocks={[fragmentBlock('Live updates')]}
-            />,
-          );
-          fireEvent.click(screen.getByRole('link'), { ctrlKey: true });
-          expect(trackLiveLink).toHaveBeenCalledTimes(1);
-          expect(close).not.toHaveBeenCalled();
-        });
-
         it('should send event when onClick is not undefined', () => {
           const { getByText } = render(
             <InlineLinkContext
