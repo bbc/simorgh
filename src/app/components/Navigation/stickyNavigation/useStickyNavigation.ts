@@ -56,7 +56,6 @@ const INITIAL_SCROLL_STATE = {
 type UseStickyNavigationProps = {
   isOpen: boolean;
   closeMenu: () => void;
-  isExperimentEnabled: boolean;
 };
 
 /**
@@ -69,14 +68,12 @@ type UseStickyNavigationProps = {
 const useStickyNavigation = ({
   isOpen,
   closeMenu,
-  isExperimentEnabled,
 }: UseStickyNavigationProps) => {
   const { isLite, pageType } = use(RequestContext);
 
   // None of these can change without a new page load, so the viewport
   // listeners are only ever attached on pages that could use them.
-  const isSupported =
-    isExperimentEnabled && STICKY_NAV_PAGE_TYPES.includes(pageType) && !isLite;
+  const isSupported = STICKY_NAV_PAGE_TYPES.includes(pageType) && !isLite;
 
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);

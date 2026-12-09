@@ -25,8 +25,6 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
-  STICKY_NAVIGATION_EXPERIMENT,
-  STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
@@ -65,7 +63,6 @@ type CanonicalNavigationContainerProps = {
   stickyTopScrollableListItems: React.ReactNode;
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
-  stickyNavExperimentVariant: string | null;
   myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
   blocks?: TopStoryItem[];
 };
@@ -79,7 +76,6 @@ const CanonicalNavigationContainer = ({
   stickyTopScrollableListItems,
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
-  stickyNavExperimentVariant,
   myNewsMastheadViewTracker,
   blocks,
 }: CanonicalNavigationContainerProps) => {
@@ -94,14 +90,9 @@ const CanonicalNavigationContainer = ({
   const sticky = useStickyNavigation({
     isOpen,
     closeMenu,
-    isExperimentEnabled:
-      stickyNavExperimentVariant === STICKY_NAVIGATION_TREATMENT,
   });
   const stickyNavViewTracker = useViewTracker({
     componentName: NAVIGATION_TRACKING_COMPONENT,
-    sendOptimizelyEvents: true,
-    experimentName: STICKY_NAVIGATION_EXPERIMENT,
-    experimentVariant: stickyNavExperimentVariant,
   });
   const { navRef, navSlotRef, secondaryScrollRef, dropDownNavRef } = sticky;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
