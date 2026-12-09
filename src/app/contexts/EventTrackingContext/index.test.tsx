@@ -129,9 +129,7 @@ describe('Expected use', () => {
   });
 
   it('should provide an empty object for NextJS pages if atiData is missing', () => {
-    render(<TestComponent />, {
-      isNextJs: true,
-    });
+    render(<TestComponent />);
 
     const testEl = screen.getByTestId('test-component');
     const trackingData = JSON.parse(testEl.textContent as string);
@@ -141,7 +139,6 @@ describe('Expected use', () => {
 
   it('should provide an empty object for NextJS pages if atiData is provided', () => {
     render(<TestComponent />, {
-      isNextJs: true,
       pageMetadata: { atiAnalytics: defaultATIData, type: LIVE_PAGE },
       pageType: LIVE_PAGE,
       pathname: '/kyrgyz/live/c000000000o',
