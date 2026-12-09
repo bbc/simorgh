@@ -280,7 +280,7 @@ describe('MessageBanner', () => {
       );
     });
 
-    it('should keep the larger image layout AMP-safe', () => {
+    it('should not set inline padding-bottom on the AMP image wrapper', () => {
       const { container } = renderDesktopBanner({ isAmp: true });
 
       const ampImage = container.querySelector('amp-img');
