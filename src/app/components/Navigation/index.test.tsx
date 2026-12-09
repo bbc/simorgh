@@ -21,7 +21,6 @@ import { articleDataNews } from '#pages/ArticlePage/fixtureData';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
 import { waitFor } from '@testing-library/react';
-import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import {
   render,
   act,
@@ -226,7 +225,7 @@ describe('Navigation', () => {
       },
     );
 
-    it('sends one Piano click with both experiment attributions', () => {
+    it('sends one Piano click with the my BBC label experiment attribution', () => {
       const rect = jest
         .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
         .mockReturnValue({
@@ -243,8 +242,6 @@ describe('Navigation', () => {
       useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
         if (experimentName === MY_BBC_LABEL_EXPERIMENT_NAME)
           return MY_BBC_LABEL_EXPERIMENT_VARIANT;
-        if (experimentName === STICKY_NAVIGATION_EXPERIMENT)
-          return CONTROL_VARIANT;
         return null;
       });
       const optimizely = {
@@ -273,11 +270,6 @@ describe('Navigation', () => {
       fireEvent.click(getByRole('link', { name: MY_BBC_LABEL }));
 
       expect(optimizely.track).toHaveBeenCalledWith(
-        NAVIGATION_CLICK_EVENT,
-        optimizely.user.id,
-        optimizely.user.attributes,
-      );
-      expect(optimizely.track).toHaveBeenCalledWith(
         BRASIL_MASTHEAD_CLICK_EVENT,
         optimizely.user.id,
         optimizely.user.attributes,
@@ -292,14 +284,8 @@ describe('Navigation', () => {
         expect(clickBeacons).toHaveLength(1);
         expect(clickBeacons[0]).toEqual(
           expect.objectContaining({
-            experimentName: STICKY_NAVIGATION_EXPERIMENT,
-            experimentVariant: CONTROL_VARIANT,
-            additionalExperimentAttributions: [
-              {
-                experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-                experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
-              },
-            ],
+            experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+            experimentVariant: MY_BBC_LABEL_EXPERIMENT_VARIANT,
           }),
         );
       });
