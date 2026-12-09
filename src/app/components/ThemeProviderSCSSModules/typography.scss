@@ -7,7 +7,9 @@
 }
 
 @mixin from-custom-properties {
-  // Runtime inputs belong to this element, not an ancestor using this mixin.
+  // Custom properties inherit, so reset them here. An element without its own
+  // size/fontVariant then inherits its parent's computed font, rather than
+  // re-applying the parent's --gel-* inputs.
   --gel-font-family: initial;
   --gel-font-style: initial;
   --gel-font-weight: initial;

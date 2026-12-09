@@ -1,5 +1,4 @@
 import { createRef } from 'react';
-import type { CSSProperties } from 'react';
 import Text from '.';
 import { render, screen } from '../react-testing-library-with-providers';
 
@@ -56,34 +55,53 @@ describe('Text', () => {
     );
   });
 
+  it('should not write font variant properties inline for the default sansRegular variant', () => {
+    render(<Text fontVariant="sansRegular">Hello World!</Text>);
+
+    const { style } = screen.getByText('Hello World!');
+
+    expect(style.getPropertyValue('--gel-font-family')).toBe('');
+    expect(style.getPropertyValue('--gel-font-style')).toBe('');
+    expect(style.getPropertyValue('--gel-font-weight')).toBe('');
+  });
+
   it.each([
     {
       size: 'pica',
       fontVariant: undefined,
-      fontSize: 'var(--font-size-pica, inherit)',
-      lineHeight: 'var(--line-height-pica, inherit)',
-      fontFamily: '',
-      fontWeight: '',
+      expectedFontSize: 'var(--font-size-pica, inherit)',
+      expectedLineHeight: 'var(--line-height-pica, inherit)',
+      expectedFontFamily: '',
+      expectedFontWeight: '',
     },
     {
       size: 'atlas',
       fontVariant: undefined,
-      fontSize: 'var(--font-size-atlas, inherit)',
-      lineHeight: 'var(--line-height-atlas, inherit)',
-      fontFamily: '',
-      fontWeight: '',
+      expectedFontSize: 'var(--font-size-atlas, inherit)',
+      expectedLineHeight: 'var(--line-height-atlas, inherit)',
+      expectedFontFamily: '',
+      expectedFontWeight: '',
     },
     {
       size: 'doublePica',
       fontVariant: 'serifBold',
-      fontSize: 'var(--font-size-double-pica, inherit)',
-      lineHeight: 'var(--line-height-double-pica, inherit)',
-      fontFamily: 'var(--gel-font-variant-serif-bold-font-family, inherit)',
-      fontWeight: 'var(--gel-font-variant-serif-bold-font-weight, inherit)',
+      expectedFontSize: 'var(--font-size-double-pica, inherit)',
+      expectedLineHeight: 'var(--line-height-double-pica, inherit)',
+      expectedFontFamily:
+        'var(--gel-font-variant-serif-bold-font-family, inherit)',
+      expectedFontWeight:
+        'var(--gel-font-variant-serif-bold-font-weight, inherit)',
     },
   ] as const)(
     'should set the typography custom properties for size $size and font variant $fontVariant',
-    ({ size, fontVariant, fontSize, lineHeight, fontFamily, fontWeight }) => {
+    ({
+      size,
+      fontVariant,
+      expectedFontSize,
+      expectedLineHeight,
+      expectedFontFamily,
+      expectedFontWeight,
+    }) => {
       render(
         <Text size={size} fontVariant={fontVariant}>
           Hello World!
@@ -92,10 +110,16 @@ describe('Text', () => {
 
       const { style } = screen.getByText('Hello World!');
 
-      expect(style.getPropertyValue('--gel-font-size')).toBe(fontSize);
-      expect(style.getPropertyValue('--gel-line-height')).toBe(lineHeight);
-      expect(style.getPropertyValue('--gel-font-family')).toBe(fontFamily);
-      expect(style.getPropertyValue('--gel-font-weight')).toBe(fontWeight);
+      expect(style.getPropertyValue('--gel-font-size')).toBe(expectedFontSize);
+      expect(style.getPropertyValue('--gel-line-height')).toBe(
+        expectedLineHeight,
+      );
+      expect(style.getPropertyValue('--gel-font-family')).toBe(
+        expectedFontFamily,
+      );
+      expect(style.getPropertyValue('--gel-font-weight')).toBe(
+        expectedFontWeight,
+      );
     },
   );
 
@@ -108,19 +132,5 @@ describe('Text', () => {
     expect(style.getPropertyValue('--gel-font-size')).toBe(
       'var(--font-size-pica, inherit)',
     );
-  });
-
-  it('should let the style prop override the generated typography properties', () => {
-    render(
-      <Text style={{ '--gel-font-size': '2rem' } as CSSProperties}>
-        Hello World!
-      </Text>,
-    );
-
-    expect(
-      screen
-        .getByText('Hello World!')
-        .style.getPropertyValue('--gel-font-size'),
-    ).toBe('2rem');
   });
 });

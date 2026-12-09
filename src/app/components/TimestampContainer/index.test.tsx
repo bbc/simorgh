@@ -157,6 +157,53 @@ describe('Timestamp', () => {
         const time = screen.getByRole('time');
         expect(time.textContent).toEqual('۱۱ ماه پیش');
       });
+
+      describe('omitting the current year', () => {
+        beforeEach(() => {
+          jest.useFakeTimers();
+          jest.setSystemTime(new Date('2018-11-12T12:00:00Z'));
+        });
+
+        afterEach(() => {
+          jest.useRealTimers();
+        });
+
+        it.each([
+          {
+            timestamp: '2018-10-19T17:10:06.000Z',
+            omitCurrentYear: true,
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
+          },
+          {
+            timestamp: '2017-10-19T17:10:06.000Z',
+            omitCurrentYear: true,
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۷',
+          },
+          {
+            timestamp: '2018-10-19T17:10:06.000Z',
+            omitCurrentYear: false,
+            expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
+          },
+        ])(
+          'keeps the year in both calendars for $timestamp (opt-in: $omitCurrentYear)',
+          ({ timestamp, omitCurrentYear, expected }) => {
+            render(
+              <Timestamp
+                timestamp={timestamp}
+                dateTimeFormat="YYYY-MM-DD"
+                format="LL"
+                omitCurrentYear={omitCurrentYear}
+                timezone="GMT"
+                locale="fa"
+                altCalendar={mockCalendar}
+              />,
+              { service: 'persian' },
+            );
+
+            expect(screen.getByRole('time')).toHaveTextContent(expected);
+          },
+        );
+      });
     });
 
     it('should render a hausa timestamp', () => {

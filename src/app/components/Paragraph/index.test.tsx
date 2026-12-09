@@ -8,7 +8,7 @@ describe('Paragraph', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('P');
   });
 
-  it('should render the paragraph typography and reset the margin', async () => {
+  it('should render the paragraph typography and remove the default paragraph margin', async () => {
     render(<Paragraph>Hello World!</Paragraph>);
 
     const paragraph = screen.getByText('Hello World!');

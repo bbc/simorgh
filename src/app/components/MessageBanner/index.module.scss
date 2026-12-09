@@ -1,5 +1,14 @@
 @use '@scss/themeTokens' as theme;
 
+// Desktop (1008px+) sizing for the enlarged image layout (WS-3540), shared
+// between the CTA's reserved gutter below and the text column and image
+// rules further down, so all three stay in sync with each other.
+// Keep in sync with IMAGE_WIDTH_GROUP_4_MIN_WIDTH in index.styles.tsx.
+$image-width-group-4-min-width: 420;
+$image-gap-group-4-min-width: 20;
+$image-reserved-width-group-4-min-width: $image-width-group-4-min-width +
+  $image-gap-group-4-min-width;
+
 a.callToActionLink {
   padding: theme.$spacings-double;
   background-color: theme.$palette-white;
@@ -25,10 +34,56 @@ a.callToActionLink {
   }
 }
 
+a.callToActionLinkDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: calc(
+      100% -
+        #{theme.pixelsToRem-px-to-rem($image-reserved-width-group-4-min-width)}
+    );
+  }
+}
+
 .callToActionLink .callToActionLinkText {
   color: theme.$palette-black;
 }
 
 p.paragraph {
   color: theme.$palette-white;
+}
+
+.cardDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    position: relative;
+  }
+}
+
+div.textWrapDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: calc(
+      100% -
+        #{theme.pixelsToRem-px-to-rem($image-reserved-width-group-4-min-width)}
+    );
+  }
+}
+
+// Larger desktop image, aligned with the News banner presentation.
+// `inset-block: 0` stretches the image's box to exactly fill
+// `.cardDesktop`'s own (unchanged, text-driven) height
+div.imageDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: #{theme.pixelsToRem-px-to-rem($image-width-group-4-min-width)};
+    inset-block: 0;
+
+    img {
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom;
+    }
+  }
+}
+
+div.flexDesktop {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    position: static;
+  }
 }

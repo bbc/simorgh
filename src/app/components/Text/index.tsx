@@ -10,6 +10,9 @@ import { GelFontSize, FontVariant } from '../../models/types/theming';
 import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
 import styles from './index.module.scss';
 
+// Must match the default variant in index.module.scss.
+const DEFAULT_FONT_VARIANT: FontVariant = 'sansRegular';
+
 interface Props<T extends React.ElementType> {
   as?: T;
   className?: string;
@@ -24,13 +27,15 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
     children,
     className,
     size = 'pica',
-    fontVariant = 'sansRegular',
+    fontVariant = DEFAULT_FONT_VARIANT,
     style,
     ...htmlAttributes
   }: Props<T> & Omit<ComponentPropsWithoutRef<T>, keyof Props<T>>,
   ref: ForwardedRef<HTMLElement>,
 ) {
   const Component: React.ElementType = as || 'span';
+  const inlineFontVariant =
+    fontVariant === DEFAULT_FONT_VARIANT ? undefined : fontVariant;
   return (
     <Component
       {...(ref && { ref })}
@@ -38,7 +43,7 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
       style={{
         ...getTypographyCustomProperties({
           size,
-          fontVariant: fontVariant === 'sansRegular' ? undefined : fontVariant,
+          fontVariant: inlineFontVariant,
         }),
         ...style,
       }}
