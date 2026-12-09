@@ -420,6 +420,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'আবহাওয়া',
+      defaultLocation: '1185241',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/bengali/institutional-50409861',

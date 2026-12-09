@@ -220,6 +220,10 @@ export const service: DefaultServiceConfig = {
     radioSchedule: {
       hasRadioSchedule: false,
     },
+    weather: {
+      title: 'Weather',
+      defaultLocation: '2648579',
+    },
     footer: {
       externalLink: {
         href: 'https://www.bbc.co.uk/editorialguidelines/guidance/feeds-and-links',

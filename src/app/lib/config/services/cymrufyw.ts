@@ -325,6 +325,10 @@ export const service: DefaultServiceConfig = {
     radioSchedule: {
       hasRadioSchedule: false,
     },
+    weather: {
+      title: 'Tywydd',
+      defaultLocation: '2653822',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/news/help-41670342',

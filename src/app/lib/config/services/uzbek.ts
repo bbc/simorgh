@@ -34,6 +34,10 @@ const baseServiceConfig = {
 
 const defaultCyrillicConfig = {
   ...baseServiceConfig,
+  weather: {
+    title: 'Об-ҳаво',
+    defaultLocation: '1512569',
+  },
 
   script: cyrillic,
   articleTimestampPrefix: 'Янгиланди',
@@ -487,6 +491,10 @@ export const service: UzbekConfig = {
   },
   lat: {
     ...baseServiceConfig,
+    weather: {
+      title: 'Ob-havo',
+      defaultLocation: '1512569',
+    },
     script: latinWithDiacritics,
     articleTimestampPrefix: 'Yangilandi',
     articleTimestampSuffix: '',

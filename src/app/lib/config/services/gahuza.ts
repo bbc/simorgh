@@ -422,6 +422,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'Ikirere',
+      defaultLocation: '202061',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/gahuza/institutional-49283343',

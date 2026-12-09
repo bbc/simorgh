@@ -426,6 +426,10 @@ export const service: DefaultServiceConfig = {
         url: '/igbo',
       },
     ],
+    weather: {
+      title: 'Ihu igwe',
+      defaultLocation: '2326016',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/igbo/institutional-48529074',

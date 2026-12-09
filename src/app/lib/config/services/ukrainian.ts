@@ -464,6 +464,10 @@ const baseServiceConfig = {
 export const service: UkrainianConfig = {
   default: {
     ...baseServiceConfig,
+    weather: {
+      title: 'Погода',
+      defaultLocation: '703448',
+    },
     datetimeLocale: 'uk',
     locale: 'uk_UA',
     languageName: 'Ukrainian',
@@ -473,6 +477,10 @@ export const service: UkrainianConfig = {
   },
   'ru-UA': {
     ...baseServiceConfig,
+    weather: {
+      title: 'Погода',
+      defaultLocation: '703448',
+    },
     languageName: 'Russian',
     translations: {
       ...baseServiceConfig.translations,

@@ -519,6 +519,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'آب و هوا',
+      defaultLocation: '112931',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/persian/institutional-49283091',

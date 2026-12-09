@@ -400,6 +400,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'End of %title%',
       },
     },
+    weather: {
+      title: 'Ojú ọjọ́',
+      defaultLocation: '2332459',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/yoruba/institutional-48528718',

@@ -316,6 +316,10 @@ export const service: DefaultServiceConfig = {
     radioSchedule: {
       hasRadioSchedule: false,
     },
+    weather: {
+      title: 'Погода',
+      defaultLocation: '524901',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/russian/institutional-50098149',

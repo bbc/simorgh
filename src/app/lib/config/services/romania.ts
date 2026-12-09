@@ -441,6 +441,10 @@ export const service: DefaultServiceConfig = {
         endTextVisuallyHidden: 'Sfârșitul %title%',
       },
     },
+    weather: {
+      title: 'Vremea',
+      defaultLocation: '683506',
+    },
     footer: {
       trustProjectLink: {
         href: 'https://www.bbc.com/romania/articles/cn97vddlxe2o',
