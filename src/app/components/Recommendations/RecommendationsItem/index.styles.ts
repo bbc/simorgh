@@ -27,17 +27,21 @@ export default {
         width: '7.5rem',
       },
     }),
-  textWrapper: ({ spacings, mq, isLite }: Theme) =>
+  textWrapper: ({ spacings, mq }: Theme) =>
     css({
-      width: isLite ? '100%' : 'calc(100% - 7.5rem)',
+      width: '100%',
       padding: `0 ${spacings.FULL}rem`,
-
-      [mq.GROUP_1_MAX_WIDTH]: {
-        width: 'calc(100% - 5rem)',
-      },
 
       [mq.GROUP_3_MIN_WIDTH]: {
         padding: `0 ${spacings.DOUBLE}rem`,
+      },
+    }),
+  textWrapperWithImage: ({ mq }: Theme) =>
+    css({
+      width: 'calc(100% - 7.5rem)',
+
+      [mq.GROUP_1_MAX_WIDTH]: {
+        width: 'calc(100% - 5rem)',
       },
     }),
   link: ({ palette }: Theme) =>
