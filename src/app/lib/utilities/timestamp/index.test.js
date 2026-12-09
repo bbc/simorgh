@@ -2,6 +2,7 @@ import moment from 'moment-timezone';
 import {
   formatDuration,
   formatUnixTimestamp,
+  isTimestampInCurrentYear,
   isValidDateTime,
   localisedMoment,
 } from '.';
@@ -30,6 +31,85 @@ describe('Timestamp utility functions', () => {
   describe('localisedMoment', () => {
     it('should be a valid moment when timestamp and locale are passed in', () => {
       expect(localisedMoment({ timestamp, locale })).toHaveProperty('isValid');
+    });
+  });
+
+  describe('isTimestampInCurrentYear', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('compares years in the service timezone', () => {
+      const publicationTime = new Date('2025-12-31T16:00:00Z').getTime();
+
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: publicationTime,
+          timezone: 'Asia/Tokyo',
+        }),
+      ).toBe(true);
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: publicationTime,
+          timezone: 'GMT',
+        }),
+      ).toBe(false);
+    });
+
+    it('uses the Gregorian year across the Jalaali new year', () => {
+      jest.setSystemTime(new Date('2026-03-21T12:00:00Z'));
+
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: new Date('2026-03-19T12:00:00Z').getTime(),
+          timezone: 'GMT',
+        }),
+      ).toBe(true);
+    });
+
+    it('accepts ISO strings and rejects invalid timestamps', () => {
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: '2026-01-01T00:00:00Z',
+          timezone: 'GMT',
+        }),
+      ).toBe(true);
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: 'invalid',
+          timezone: 'GMT',
+        }),
+      ).toBeUndefined();
+    });
+
+    it('returns false when the timezone is missing', () => {
+      expect(
+        isTimestampInCurrentYear({ timestamp: '2026-01-01T00:00:00Z' }),
+      ).toBe(false);
+    });
+
+    it('returns false when Temporal is unavailable', () => {
+      const originalTemporal = globalThis.Temporal;
+
+      try {
+        delete globalThis.Temporal;
+        expect(
+          isTimestampInCurrentYear({
+            timestamp: '2026-01-01T00:00:00Z',
+            timezone: 'GMT',
+          }),
+        ).toBe(false);
+        expect(
+          isTimestampInCurrentYear({ timestamp: 'invalid', timezone: 'GMT' }),
+        ).toBeUndefined();
+      } finally {
+        globalThis.Temporal = originalTemporal;
+      }
     });
   });
 

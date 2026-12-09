@@ -1,11 +1,9 @@
-import path from 'ramda/src/path';
-
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import { STATIC_ATI_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
 
 const useCombinedClickTrackerHandler = eventTrackingData => {
-  const blockData = path(['block'], eventTrackingData);
-  const optimizely = path(['block', 'optimizely'], eventTrackingData);
+  const blockData = eventTrackingData?.block;
+  const optimizely = eventTrackingData?.block?.optimizely;
 
   const {
     onClick: handleBlockLevelClick,
@@ -18,8 +16,7 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
   });
 
   const combinedClickTacker = async event => {
-    const nextPageUrl =
-      path(['target', 'href'], event) || path(['url'], eventTrackingData);
+    const nextPageUrl = event?.target?.href || eventTrackingData?.url;
 
     if (blockData && handleBlockLevelClick) {
       await handleBlockLevelClick(event);

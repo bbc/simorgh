@@ -13,6 +13,7 @@ import {
   MOST_READ_PAGE,
   LIVE_RADIO_PAGE,
   OFFLINE_PAGE,
+  MY_NEWS_PAGE,
 } from '#app/routes/utils/pageTypes';
 import {
   isOptimoIdCheck,
@@ -62,6 +63,7 @@ export default function derivePageType(pathname: string): PageTypes {
   if (sanitisedPathname.includes('downloads')) return DOWNLOADS_PAGE;
   if (sanitisedPathname.includes('popular/read')) return MOST_READ_PAGE;
   if (sanitisedPathname.endsWith('/offline')) return OFFLINE_PAGE;
+  if (/\/my-news\/?$/.test(sanitisedPathname)) return MY_NEWS_PAGE;
 
   if (isUgcIdCheck(sanitisedPathname)) return UGC_PAGE;
   if (isLiveRadioPath(sanitisedPathname)) return LIVE_RADIO_PAGE;

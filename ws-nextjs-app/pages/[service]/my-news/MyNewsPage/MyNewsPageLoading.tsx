@@ -1,11 +1,10 @@
-import { use } from 'react';
 import Heading from '#app/components/Heading';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import MyNewsSpinner from '#app/components/MyNewsSpinner';
 import styles from './styles';
 
 const MyNewsPageLoading = () => {
-  const { translations } = use(ServiceContext);
+  const translations = useMyNewsLabelTranslations();
   const loadingText = translations?.myNews?.loading;
 
   return (

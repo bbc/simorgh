@@ -2,7 +2,11 @@ import { render, screen } from '@testing-library/react';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import * as clickTracking from '#hooks/useClickTrackerHandler';
 import * as viewTracking from '#hooks/useViewTracker';
-import { ServiceContextProvider } from '../../contexts/ServiceContext';
+import {
+  ServiceContext,
+  ServiceContextProvider,
+} from '#contexts/ServiceContext';
+import services from '#utilities/serviceConfigs';
 import ThemeProvider from '../ThemeProvider';
 import RelatedContentSection from '.';
 import {
@@ -88,6 +92,31 @@ describe('Optimo Related Content Promo', () => {
 
     const label = screen.getByText(`Related content`);
     expect(label).toBeInTheDocument();
+  });
+
+  it('should preserve an empty translated title', () => {
+    const serviceConfig = services.mundo.default;
+    render(
+      <ThemeProvider service="mundo" variant="default">
+        <ServiceContext.Provider
+          value={{
+            ...serviceConfig,
+            translations: {
+              ...serviceConfig.translations,
+              relatedContent: '',
+            },
+          }}
+        >
+          <ToggleContextProvider>
+            <RelatedContentSection content={RelatedContentList} />
+          </ToggleContextProvider>
+        </ServiceContext.Provider>
+      </ThemeProvider>,
+    );
+
+    expect(
+      document.getElementById('related-content-heading'),
+    ).toHaveTextContent('');
   });
 
   it('should have a "region" role', () => {
