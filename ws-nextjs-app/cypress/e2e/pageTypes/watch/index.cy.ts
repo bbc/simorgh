@@ -13,6 +13,8 @@ import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 
+const appTests = [e2eTests, testsForAllPages];
+
 const ampTests = [ampE2ETests, testsForAllPages, testsForAllAMPPages];
 
 if (Cypress.env('APP_ENV') === 'local') {
@@ -97,7 +99,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
     siteId: 5,
@@ -118,7 +121,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/tamil/watch/c36l16ny6klo',
-    runforEnv: ['local', 'live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
     service: 'tamil',
     pageIdentifier: 'tamil.watch.c36l16ny6klo.page',
     siteId: 87,
@@ -128,7 +132,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/gujarati/watch/cx2zevlw204o',
-    runforEnv: ['local', 'live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
     service: 'gujarati',
     // This pageIdentifier assertion covers assets published before the /watch route was launched
     pageIdentifier: 'gujarati.articles.cx2zevlw204o.page',
@@ -139,7 +144,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/zhongwen/watch/cr93zl51k0z9o/trad',
-    runforEnv: ['local', 'live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
     service: 'zhongwen',
     pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.trad.page',
     siteId: 38,
@@ -149,7 +155,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/zhongwen/watch/cr93zl51k0z9o/simp',
-    runforEnv: ['local', 'live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
     service: 'zhongwen',
     pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.simp.page',
     siteId: 38,
@@ -173,7 +180,7 @@ const appTestSuites = canonicalTestSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.app`,
-    tests: [...canonicalTests],
+    tests: [...appTests],
   };
 });
 
