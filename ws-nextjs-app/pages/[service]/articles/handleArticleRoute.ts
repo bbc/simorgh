@@ -84,7 +84,7 @@ export default async (
 
   const shouldFetchCountryCuration = getEnvConfig().SIMORGH_APP_ENV !== 'live';
 
-  const articleDataPromise = getPageData({
+  const { data } = await getPageData({
     id: articlePath,
     service,
     variant: variant || undefined,
@@ -95,7 +95,6 @@ export default async (
     ...(shouldFetchCountryCuration && country && { country }),
   });
 
-  const { data } = await articleDataPromise;
   const { pageData, status } = data;
 
   context.res.statusCode = status;

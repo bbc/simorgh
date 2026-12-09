@@ -9,6 +9,7 @@ import { ARTICLE_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import isLive from '#lib/utilities/isLive';
 import { LivePagePromo } from './getLivePageBlock';
 import { hasEnrolled } from './enrollment';
+import useLivePromoDecisionTracking from './useLivePromoDecisionTracking';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
@@ -35,6 +36,7 @@ const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
 
   const eligibleArticle =
     pageType === ARTICLE_PAGE && isMobile && Boolean(livePage);
+  useLivePromoDecisionTracking();
   const experimentVariant = useOptimizelyVariation({
     // Temporary: an empty name disables the experiment on Live
     experimentName: isLive() ? '' : LIVE_PAGE_PROMO_EXPERIMENT_NAME,

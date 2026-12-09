@@ -10,22 +10,16 @@ import isLive from '#lib/utilities/isLive';
 import onClient from '#lib/utilities/onClient';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import isOperaProxy from '#app/lib/utilities/isOperaProxy';
-import getOrCreateCknsMvtCookie, {
-  CKNS_MVT_COOKIE_NAME,
-} from '#app/lib/utilities/getOrCreateCknsMvtCookie';
+import getOrCreateCknsMvtCookie from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import { notifyDecision } from '#app/lib/optimizelyDecisionStore';
 import sendOptimizelyActivationEvent from '#app/lib/analyticsUtils/sendOptimizelyActivationEvent';
 import { getActivationTrackingData } from '#app/lib/analyticsUtils/activationTrackingData';
 import { TOKEN_COOKIE_NAME } from '#app/lib/uasApi/tokenRefresh/tokenManager';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
-import { recordEnrollment } from '#app/components/LivePagePromoExperiment/enrollment';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
 import isCypress from './isCypress';
 import registerVisitActivity from './visitTracking';
 import { getClientTimeOfDay, getReferrer, isMobile } from './userAttributes';
-import getEngagementEvents from './engagementTracking';
 
 const PAGE_VIEW_EVENT_NAME = 'page-views';
 const SIGNED_IN_PAGE_VIEW_EVENT_NAME = 'signed-in-page-views';
@@ -34,7 +28,6 @@ let lastTrackedUrl: string | null = null;
 const isInCypress = isCypress();
 const isStoryBook = process.env.STORYBOOK;
 const disableOptimizely = isStoryBook || isInCypress;
-let currentPageType: string | undefined;
 
 if (isLive() || isInCypress) {
   setLogger(null);
@@ -102,12 +95,6 @@ optimizely?.notificationCenter?.addNotificationListener(
       const isNewDecision = notifyDecision(decisionKey);
 
       if (impressionDispatched) {
-        if (
-          decisionKey === LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
-          currentPageType === ARTICLE_PAGE
-        ) {
-          recordEnrollment();
-        }
         if (isNewDecision) {
           const activationTrackingData = getActivationTrackingData();
           sendOptimizelyActivationEvent({
@@ -138,16 +125,6 @@ optimizely?.notificationCenter?.addNotificationListener(
             optimizely.track(SIGNED_IN_PAGE_VIEW_EVENT_NAME);
           }
         }
-
-        const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
-        if (decisionKey === LIVE_PAGE_PROMO_EXPERIMENT_NAME && userId) {
-          getEngagementEvents({
-            userId,
-            pageType: currentPageType,
-            url: currentUrl,
-            now: Date.now(),
-          }).forEach(eventName => optimizely.track(eventName));
-        }
       }
     }
   },
@@ -157,8 +134,7 @@ const AppOptimizelyProvider = ({ children }: PropsWithChildren) => {
   if (disableOptimizely) return children;
 
   const { service } = use(ServiceContext);
-  const { country, pageType } = use(RequestContext);
-  currentPageType = pageType;
+  const { country } = use(RequestContext);
 
   return (
     <OptimizelyProvider

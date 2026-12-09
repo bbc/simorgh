@@ -20,7 +20,6 @@ type Props = {
   isAmp?: boolean;
   disableRadioSchedule?: boolean;
   country?: string | null;
-  timeout?: number;
 };
 
 const getPageData = async ({
@@ -34,7 +33,6 @@ const getPageData = async ({
   isAmp,
   disableRadioSchedule,
   country,
-  timeout,
 }: Props) => {
   const path = `${id}${rendererEnv ? `?renderer_env=${rendererEnv}` : ''}`;
   const url = new URL(path, 'https://www.bbc.com');
@@ -56,7 +54,6 @@ const getPageData = async ({
       isAmp,
       disableRadioSchedule,
       country,
-      timeout,
     }));
   } catch (error: unknown) {
     ({ message, status } = error as FetchError);

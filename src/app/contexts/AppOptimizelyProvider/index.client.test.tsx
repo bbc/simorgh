@@ -1,5 +1,5 @@
 /* eslint-disable import/no-unresolved */
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import * as optimizelyReactSdk from '@optimizely/react-sdk';
 import { UserInfo } from '@optimizely/react-sdk/dist/utils';
 import { render } from '@testing-library/react';
@@ -349,48 +349,6 @@ describe('AppOptimizelyProvider', () => {
       jest.resetModules();
     });
 
-    it('records enrollment only after a dispatched live promo article decision', () => {
-      jest.resetModules();
-      jest.doMock('react', () => React);
-      const Provider = jest.requireActual('./index').default;
-      const { ServiceContext: FreshServiceContext } = jest.requireMock(
-        '#contexts/ServiceContext',
-      );
-      const { RequestContext: FreshRequestContext } = jest.requireActual(
-        '#contexts/RequestContext',
-      );
-      const { hasEnrolled } = jest.requireActual(
-        '#app/components/LivePagePromoExperiment/enrollment',
-      );
-
-      Cookie.set('ckns_mvt', 'visitor');
-      render(
-        <FreshServiceContext.Provider value={{ service: 'mundo' }}>
-          <FreshRequestContext.Provider value={{ pageType: 'article' }}>
-            <Provider>{null}</Provider>
-          </FreshRequestContext.Provider>
-        </FreshServiceContext.Provider>,
-      );
-
-      capturedDecisionListener?.({
-        decisionInfo: {
-          flagKey: 'newswb_ws_contextual_live_promo',
-          variationKey: 'control',
-          decisionEventDispatched: false,
-        },
-      });
-      expect(hasEnrolled()).toBe(false);
-
-      capturedDecisionListener?.({
-        decisionInfo: {
-          flagKey: 'newswb_ws_contextual_live_promo',
-          variationKey: 'control',
-          decisionEventDispatched: true,
-        },
-      });
-      expect(hasEnrolled()).toBe(true);
-    });
-
     it('should call optimizely.track with page-views when decisionEventDispatched is true and the flag is active', () => {
       capturedDecisionListener?.({
         decisionInfo: {
@@ -487,118 +445,6 @@ describe('AppOptimizelyProvider', () => {
         'visit',
         'page-views',
       ]);
-    });
-
-    it('tracks live promo engagement even when another experiment is decided first', () => {
-      jest.resetModules();
-      jest.doMock('react', () => React);
-      const Provider = jest.requireActual('./index').default;
-      const { ServiceContext: FreshServiceContext } = jest.requireMock(
-        '#contexts/ServiceContext',
-      );
-      const { RequestContext: FreshRequestContext } = jest.requireActual(
-        '#contexts/RequestContext',
-      );
-      Cookie.set('ckns_mvt', 'visitor');
-
-      const page = (pageType: string) => (
-        <FreshServiceContext.Provider value={{ service: 'mundo' }}>
-          <FreshRequestContext.Provider value={{ pageType }}>
-            <Provider>{null}</Provider>
-          </FreshRequestContext.Provider>
-        </FreshServiceContext.Provider>
-      );
-      const { rerender } = render(page('article'));
-      const otherDecision = {
-        decisionInfo: {
-          flagKey: 'other_experiment',
-          variationKey: 'control',
-          decisionEventDispatched: true,
-        },
-      };
-      const livePromoDecision = {
-        decisionInfo: {
-          flagKey: 'newswb_ws_contextual_live_promo',
-          variationKey: 'control',
-          decisionEventDispatched: true,
-        },
-      };
-
-      capturedDecisionListener?.(otherDecision);
-      expect(
-        localStorage.getItem('contextual_live_promo_homepage_engagement'),
-      ).toBeNull();
-      capturedDecisionListener?.(livePromoDecision);
-      capturedDecisionListener?.(livePromoDecision);
-      expect(mockTrack).not.toHaveBeenCalledWith('content-pages-2-plus');
-
-      window.history.replaceState(null, '', '/live-page');
-      rerender(page('live'));
-      capturedDecisionListener?.(otherDecision);
-      capturedDecisionListener?.(livePromoDecision);
-
-      expect(
-        mockTrack.mock.calls.filter(call => call[0] === 'content-pages-2-plus'),
-      ).toHaveLength(1);
-    });
-
-    it('does not keep a live promo visit active on pages without an active experiment decision', () => {
-      jest.resetModules();
-      jest.doMock('react', () => React);
-      const Provider = jest.requireActual('./index').default;
-      const { ServiceContext: FreshServiceContext } = jest.requireMock(
-        '#contexts/ServiceContext',
-      );
-      const { RequestContext: FreshRequestContext } = jest.requireActual(
-        '#contexts/RequestContext',
-      );
-      const now = Date.UTC(2026, 0, 1);
-      const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
-      Cookie.set('ckns_mvt', 'visitor');
-
-      const page = (pageType: string) => (
-        <FreshServiceContext.Provider value={{ service: 'hausa' }}>
-          <FreshRequestContext.Provider value={{ pageType }}>
-            <Provider>{null}</Provider>
-          </FreshRequestContext.Provider>
-        </FreshServiceContext.Provider>
-      );
-      const { rerender } = render(page('article'));
-      const livePromoDecision = {
-        decisionInfo: {
-          flagKey: 'newswb_ws_contextual_live_promo',
-          variationKey: 'control',
-          decisionEventDispatched: true,
-        },
-      };
-
-      capturedDecisionListener?.(livePromoDecision);
-      const engagementState = localStorage.getItem(
-        'contextual_live_promo_homepage_engagement',
-      );
-      expect(engagementState).not.toBeNull();
-
-      clock.mockReturnValue(now + 20 * 60 * 1000);
-      window.history.replaceState(null, '', '/homepage');
-      rerender(page('home'));
-      capturedDecisionListener?.({
-        decisionInfo: {
-          flagKey: 'other_experiment',
-          variationKey: 'on',
-          decisionEventDispatched: true,
-        },
-      });
-      expect(
-        localStorage.getItem('contextual_live_promo_homepage_engagement'),
-      ).toBe(engagementState);
-
-      clock.mockReturnValue(now + 31 * 60 * 1000);
-      window.history.replaceState(null, '', '/another-article');
-      rerender(page('article'));
-      capturedDecisionListener?.(livePromoDecision);
-      expect(mockTrack).toHaveBeenCalledWith('return-visit-within-7-days');
-      expect(mockTrack).not.toHaveBeenCalledWith('content-pages-2-plus');
-      clock.mockRestore();
     });
 
     it('should not send a visit event within the visit timeout window', () => {

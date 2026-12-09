@@ -12,7 +12,7 @@ import {
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
-import getEngagementEvents from '#app/contexts/AppOptimizelyProvider/engagementTracking';
+import getEngagementEvents from '#app/components/LivePagePromoExperiment/engagementTracking';
 
 import useOptimizelyVariation from '../useOptimizelyVariation';
 import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';

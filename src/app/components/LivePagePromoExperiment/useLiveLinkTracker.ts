@@ -3,11 +3,11 @@ import { OptimizelyContext } from '@optimizely/react-sdk';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { isWithinActivationVisit } from '#app/contexts/AppOptimizelyProvider/engagementTracking';
 import useTrackingToggle from '#app/hooks/useTrackingToggle';
 import isLive from '#app/lib/utilities/isLive';
 import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from './config';
 import { hasEnrolled } from './enrollment';
+import { isWithinActivationVisit } from './engagementTracking';
 import { isSameServiceLiveUrl } from './getLivePageBlock';
 
 const useLiveLinkTracker = () => {
