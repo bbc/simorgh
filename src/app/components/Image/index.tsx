@@ -75,6 +75,7 @@ const Image = ({
     aspectRatioX as number,
     aspectRatioY as number,
   );
+  const paddingBottom = hasFixedAspectRatio ? legacyBrowserAspectRatio : 0;
 
   const hasFallback = srcSet && fallbackSrcSet && pageType === HOME_PAGE;
   const ImageWrapper = hasFallback ? 'picture' : Fragment;
@@ -119,9 +120,7 @@ const Image = ({
           ...(fillParentAtDesktop
             ? [
                 {
-                  paddingBottom: hasFixedAspectRatio
-                    ? legacyBrowserAspectRatio
-                    : 0,
+                  paddingBottom,
                   [theme.mq.GROUP_4_MIN_WIDTH]: {
                     height: '100%',
                     paddingBottom: 0,
@@ -141,7 +140,7 @@ const Image = ({
         ]}
         style={{
           ...(!fillParentAtDesktop && {
-            paddingBottom: hasFixedAspectRatio ? legacyBrowserAspectRatio : 0,
+            paddingBottom,
           }),
           ...(!hasCaption && { overflow: 'hidden' }),
         }}
