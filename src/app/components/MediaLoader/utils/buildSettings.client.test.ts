@@ -334,7 +334,7 @@ describe('buildSettings', () => {
           plugins: {
             toLoad: [
               {
-                html: 'http://localhost:7080/smpPlugins/fullscreen.js',
+                html: 'http://localhost:7081/smpPlugins/fullscreen.js',
                 playerOnly: true,
               },
             ],
