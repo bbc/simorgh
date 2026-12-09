@@ -197,6 +197,7 @@ const atiAnalyticsTestSuites = [
 ] as unknown as TestDataType[];
 
 const liteTestPaths = [
+  '/afrique/bbc_afrique_radio/programmes/p030s6dq',
   '/portuguese/podcasts/p07r3r3t',
   '/portuguese/podcasts/p07r3r3t/p0ldy4p8',
 ];
