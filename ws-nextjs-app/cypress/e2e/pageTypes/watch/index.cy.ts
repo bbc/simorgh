@@ -7,8 +7,13 @@ import runTestsForPage, {
 import e2eTests from './tests';
 import testsForAllPages from '../../testsForAllPages';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllAMPPages from '../../testsForAllAMPPages';
+import ampE2ETests from './testsForAMPOnly';
+import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
+
+const ampTests = [ampE2ETests, testsForAllPages, testsForAllAMPPages];
 
 if (Cypress.env('APP_ENV') === 'local') {
   Cypress.config('baseUrl', 'http://localhost.bbc.com:7081');
@@ -22,19 +27,13 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/arabic/watch/c7vxryk46w0qo.app',
-    runforEnv: ['local'],
-    service: 'arabic',
-    tests: [...canonicalTests],
-  },
-  {
     path: '/arabic/watch/c3x2wy0879d9o',
     runforEnv: ['live'],
     service: 'arabic',
     tests: [...canonicalTests],
   },
   {
-    path: '/arabic/watch/cr78p48yy7qeo.app',
+    path: '/arabic/watch/cr78p48yy7qeo',
     // Re-enable on live once this .app route is available in Belfrage.
     runforEnv: [],
     service: 'arabic',
@@ -66,6 +65,15 @@ const testSuites = [
   },
 ];
 
+const assetsWithEmbeddedPlayer = [
+  {
+    path: '/arabic/watch/c7vxryk46w0qo',
+    runforEnv: ['local'],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+];
+
 const atiAnalyticsTestSuites = [
   {
     path: '/arabic/watch/c7vxryk46w0qo',
@@ -78,12 +86,12 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/arabic/watch/c7vxryk46w0qo.app',
+    path: '/arabic/watch/c7vxryk46w0qo',
     runforEnv: ['local'],
     service: 'arabic',
     pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
     siteId: 5,
-    applicationType: 'mobile-app',
+    applicationType: 'responsive',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -98,13 +106,13 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/arabic/watch/cr78p48yy7qeo.app',
+    path: '/arabic/watch/cr78p48yy7qeo',
     // Re-enable on live once this .app route is available in Belfrage.
     runforEnv: [],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.cr78p48yy7qeo.page',
     siteId: 5,
-    applicationType: 'mobile-app',
+    applicationType: 'responsive',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -153,15 +161,55 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-runTestsForPage({
-  pageType: ARTICLE_PAGE,
-  beforeEachFns: [],
-  testSuites: [...atiAnalyticsTestSuites] as unknown as TestDataType[],
+const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.amp`,
+    tests: [...ampTests],
+  };
+});
+
+const appTestSuites = canonicalTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: `${testSuite.path}.app`,
+    tests: [...canonicalTests],
+  };
+});
+
+const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
+    applicationType: 'amp',
+  };
+});
+
+const atiAppTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+  return {
+    ...testSuite,
+    path: getPathWithSuffix({ path: testSuite.path, suffix: '.app' }),
+    applicationType: 'mobile-app',
+  };
 });
 
 runTestsForPage({
   pageType: ARTICLE_PAGE,
   beforeEachFns: [],
-  testSuites: [...canonicalTestSuites],
+  testSuites: [
+    ...atiAnalyticsTestSuites,
+    ...atiAmpTestSuites,
+    ...atiAppTestSuites,
+  ] as unknown as TestDataType[],
+});
+
+runTestsForPage({
+  pageType: ARTICLE_PAGE,
+  beforeEachFns: [],
+  testSuites: [
+    ...canonicalTestSuites,
+    ...ampTestSuites,
+    ...appTestSuites,
+  ] as unknown as TestDataType[],
   deleteServiceWorker: true,
 });
