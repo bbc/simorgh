@@ -78,11 +78,6 @@ describe('Navigation', () => {
     mockSendEventBeacon.mockClear();
   });
 
-  const stickyExperimentDecisions = () =>
-    useOptimizelyVariationMock.mock.calls.filter(
-      ([{ experimentName }]) => experimentName === STICKY_NAVIGATION_EXPERIMENT,
-    );
-
   describe('Brasil My BBC experiment', () => {
     const brasilItems = [
       { title: 'Notícias', url: '/portuguese' },
@@ -692,20 +687,6 @@ describe('Navigation', () => {
       });
     });
 
-    it('configures click tracking for the sticky navigation experiment', () => {
-      const clickTrackerSpy = jest.spyOn(clickTracking, 'default');
-
-      render(<Navigation navItems={mockNavigation} />);
-
-      expect(clickTrackerSpy).toHaveBeenCalledWith({
-        componentName: 'navigation',
-        experimentName: STICKY_NAVIGATION_EXPERIMENT,
-        experimentVariant: null,
-        optimizelyComponentName: 'navigation',
-        sendOptimizelyEvents: true,
-      });
-    });
-
     it('should call the click tracking hook when scrollable navigation is clicked', () => {
       const clickTrackerSpy = jest.spyOn(clickTracking, 'default');
       const { getByRole } = render(<Navigation navItems={mockNavigation} />);
@@ -714,10 +695,6 @@ describe('Navigation', () => {
 
       expect(clickTrackerSpy).toHaveBeenCalledWith({
         componentName: 'scrollable-navigation',
-        experimentName: STICKY_NAVIGATION_EXPERIMENT,
-        experimentVariant: null,
-        optimizelyComponentName: 'navigation',
-        sendOptimizelyEvents: true,
       });
     });
   });
