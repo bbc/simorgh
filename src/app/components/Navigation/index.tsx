@@ -290,15 +290,6 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
     optimizelyComponentName: 'brasil-my-news-masthead',
     experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
     experimentVariant: myNewsVariant,
-    additionalOptimizelyEvents: ['brasil-my-news-masthead-clicks'],
-    ...(isMyBBCExperimentActive && {
-      additionalExperimentAttributions: [
-        {
-          experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
-          experimentVariant: myNewsVariant,
-        },
-      ],
-    }),
   };
   const myNewsClickTracker = useClickTrackerHandler({
     ...navEventTrackingMetadata,
