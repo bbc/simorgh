@@ -276,7 +276,11 @@ const MediaContainer = ({
       mediaPlayer?.pause?.();
       playerElement?.replaceChildren();
 
-      if (uniqueId != null && window.mediaPlayers?.[uniqueId] === mediaPlayer) {
+      if (
+        uniqueId != null &&
+        mediaPlayer != null &&
+        window.mediaPlayers?.[uniqueId] === mediaPlayer
+      ) {
         delete window.mediaPlayers[uniqueId];
       }
     };
