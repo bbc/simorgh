@@ -170,7 +170,7 @@ export type ReverbBeaconConfig = {
 };
 
 export interface ATIAnalyticsProps {
-  reverbParams: ReverbBeaconConfig;
+  reverbParams?: ReverbBeaconConfig;
   resonanceParams?: ResonanceBeaconConfig | null;
 }
 

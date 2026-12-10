@@ -6,7 +6,7 @@ const getNoScriptTrackingPixelUrl = ({ reverbParams }: ATIAnalyticsProps) =>
   addArticleFreshnessToUrl({
     url: reverbUrlHelper.getTrackingPixelSrc(reverbParams),
     freshness:
-      reverbParams.params.page.additionalProperties?.experience_presentation,
+      reverbParams?.params.page.additionalProperties?.experience_presentation,
   });
 
 export default getNoScriptTrackingPixelUrl;

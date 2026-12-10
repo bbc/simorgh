@@ -60,14 +60,15 @@ const CanonicalATIAnalytics = ({
   const hasSentBeacon = useRef(false);
 
   useEffect(() => {
-    if (hasSentBeacon.current || !isHydrated || isOperaProxy()) return;
+    if (hasSentBeacon.current || !isHydrated || !reverbParams || isOperaProxy())
+      return;
 
     hasSentBeacon.current = true;
     sendBeacon(reverbParams, resonanceParams);
   }, [isHydrated, reverbParams, resonanceParams]);
 
   const freshness =
-    reverbParams.params.page.additionalProperties?.experience_presentation;
+    reverbParams?.params.page.additionalProperties?.experience_presentation;
   const liteSiteReverbURL = addArticleFreshnessToUrl({
     url: reverbUrlHelper.getLitePageViewUrl(reverbParams),
     freshness,

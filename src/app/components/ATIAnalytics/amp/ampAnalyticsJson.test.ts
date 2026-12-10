@@ -4,6 +4,10 @@ import { ReverbBeaconConfig } from '../types';
 import ampAnalyticsJson from './ampAnalyticsJson';
 
 describe('AMP ATI Analytics', () => {
+  it('omits AMP requests when no analytics parameters are available', () => {
+    expect(ampAnalyticsJson({}).requests).toEqual({});
+  });
+
   describe('Reverb URL Helper - getAmpAnalyticsPageViewUrl', () => {
     const mockReverbParams = {
       params: {

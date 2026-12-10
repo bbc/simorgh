@@ -85,6 +85,13 @@ describe('Canonical ATI Analytics', () => {
   // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
   beacon.default = mockSendBeacon;
 
+  it('renders without analytics parameters when no Reverb provider is present', () => {
+    const { container } = render(<CanonicalATIAnalytics />);
+
+    expect(container.querySelector('noscript')).toBeInTheDocument();
+    expect(mockSendBeacon).not.toHaveBeenCalled();
+  });
+
   it('should add scripts to helmet', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);
 

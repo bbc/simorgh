@@ -17,11 +17,13 @@ const ampAnalyticsJson = ({ reverbParams }: ATIAnalyticsProps) => {
     },
     requests: {
       ...ampAnalyticsRequestConfiguration,
-      pageview: addArticleFreshnessToUrl({
-        url: ampAnalyticsRequestConfiguration.pageview,
-        freshness:
-          reverbParams.params.page.additionalProperties
-            ?.experience_presentation,
+      ...(ampAnalyticsRequestConfiguration && {
+        pageview: addArticleFreshnessToUrl({
+          url: ampAnalyticsRequestConfiguration.pageview,
+          freshness:
+            reverbParams?.params.page.additionalProperties
+              ?.experience_presentation,
+        }),
       }),
     },
     triggers: { trackPageview: { on: 'visible', request: 'pageview' } },
