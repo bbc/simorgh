@@ -41,6 +41,11 @@ const fallbackTranslations: UgcTranslations = {
   emailToHtml: `If you change your mind and don't want us to use it, just email us at {{emailLink}}. Don't forget the reference number.`,
   removalGuidelineText: `If you submitted something for a programme or online, we won't be able to remove it once we use it.`,
 
+  // Sign in required gate
+  signInRequiredHeading: 'Sign in or register to continue',
+  signInRequiredDescription:
+    'It’s quick and easy to sign in with your free BBC account.',
+
   // Form Screen
   dataPolicyHeading: 'Our data policy',
 

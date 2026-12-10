@@ -500,6 +500,11 @@ export const service: DefaultServiceConfig = {
         emailToHtml:
           'Si tienes alguna duda o cambias de opinión, escríbenos a {{emailLink}} incluyendo el número de referencia.',
 
+        // Sign in required gate
+        signInRequiredHeading: 'Inicia sesión o regístrate para continuar',
+        signInRequiredDescription:
+          'Es rápido y fácil iniciar sesión con tu cuenta gratuita de la BBC.',
+
         // Form Screen
         dataPolicyHeading: 'Nuestra política de manejo de datos',
 
