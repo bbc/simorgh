@@ -68,7 +68,6 @@ describe('CustomApp', () => {
     const pageProps: Parameters<typeof CustomApp>[0]['pageProps'] = {
       service: 'portuguese',
       isAmp: false,
-      isNextJs: true,
       serverSideExperiments: null,
       pageData: { metadata: { type: 'article' } },
       pageType: 'article',
