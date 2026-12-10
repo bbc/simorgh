@@ -33,7 +33,7 @@ If you never created a pull request before, [here is a great tutorial on how to 
 
 If committing with Copilot-authored changes, append `[copilot]` to commit messages.
 
-If any AI model helped with a commit, add an `AI-Model` trailer for each model used, e.g. `AI-Model: Claude Opus 5.5`. These are collected into the **AI assistance** line at the bottom of the PR description automatically.
+If any AI model helped with a commit, add an `AI-Model` trailer for each model used, e.g. `AI-Model: Claude Opus 5.5`.
 
 ### Project setup
 
