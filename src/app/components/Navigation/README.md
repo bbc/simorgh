@@ -35,15 +35,15 @@ When the `stickyNavigation` feature toggle is enabled, the navigation is re-pinn
 
 ### How it is organised
 
-| File                        | Responsibility                                                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`                 | Activates the experiment once the reader scrolls past the first figure image (or the anchor).                                                |
-| `index.canonical.tsx`       | Renders the standard and sticky navigation and wires up `useStickyNavigation`.                                                               |
-| `useStickyNavigation.ts`    | Scroll listeners, measurements and the animation phase (`idle`, `painting`, `offScreen`, `onScreen`). Composes the hooks below.              |
-| `stickyScrollDecision.ts`   | Pure rules for whether the bar is pinned and visible, plus the scroll-cause state that separates focus-driven scrolls from the reader's own. |
-| `stickyScrollInput.ts`      | Pure predicates that decide whether a key, wheel or touch gesture counts as the reader deliberately scrolling.                               |
-| `useStickyEligibility.ts`   | Whether the viewport qualifies (media queries); closes the dropdown if it stops qualifying.                                                  |
-| `useStickyAccessibility.ts` | Scroll padding, keeping focused content clear of the bar, and the bar's tab stops.                                                           |
+| File                        | Responsibility                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.tsx`                 | Renders the appropriate navigation implementation and configures navigation tracking.                                                                  |
+| `index.canonical.tsx`       | Renders the standard and sticky navigation and wires up `useStickyNavigation`.                                                                         |
+| `useStickyNavigation.ts`    | Feature toggle gating, scroll listeners, measurements and the animation phase (`idle`, `painting`, `offScreen`, `onScreen`). Composes the hooks below. |
+| `stickyScrollDecision.ts`   | Pure rules for whether the bar is pinned and visible, plus the scroll-cause state that separates focus-driven scrolls from the reader's own.           |
+| `stickyScrollInput.ts`      | Pure predicates that decide whether a key, wheel or touch gesture counts as the reader deliberately scrolling.                                         |
+| `useStickyEligibility.ts`   | Whether the viewport qualifies (media queries); closes the dropdown if it stops qualifying.                                                            |
+| `useStickyAccessibility.ts` | Scroll padding, keeping focused content clear of the bar, and the bar's tab stops.                                                                     |
 
 ### The anchor
 
@@ -64,4 +64,4 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 1. Mark the start of the page's body with `data-sticky-nav-anchor`, inside `main`.
 2. Add the page type to `STICKY_NAV_PAGE_TYPES` to make it eligible for sticky navigation.
 3. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
-4. Add the page type to the tests. `index.test.tsx` covers experiment activation and `index.canonical.test.tsx` covers the bar itself. Both currently use article pages and assert that unsupported pages stay inactive.
+4. Add the page type to the tests in `index.canonical.test.tsx`. Verify that sticky navigation works on the newly supported page type and remains disabled on unsupported pages.
