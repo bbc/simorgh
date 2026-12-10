@@ -92,7 +92,7 @@ export default {
     enabled: false,
   },
   stickyNavigation: {
-    enabled: true,
+    enabled: false,
   },
   topBarOJs: {
     enabled: true,
