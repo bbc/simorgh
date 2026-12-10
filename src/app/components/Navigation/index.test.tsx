@@ -39,7 +39,6 @@ const CONTROL_VARIANT = 'control';
 const BRASIL_MY_NEWS_LABEL = 'Notícias para você';
 const BRASIL_MASTHEAD_COMPONENT = 'brasil-my-news-masthead';
 const BRASIL_MASTHEAD_CLICK_EVENT = 'brasil-my-news-masthead-clicks';
-const NAVIGATION_CLICK_EVENT = 'navigation-clicks';
 
 jest.mock('../ATIAnalytics/beacon', () => ({
   __esModule: true,
