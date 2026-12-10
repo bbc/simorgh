@@ -68,6 +68,34 @@ describe('AppOptimizelyProvider', () => {
     expect(optimizelyProviderRenderSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should preserve the provider instance when context changes and isolate separate mounts', () => {
+    const optimizelyProviderRenderSpy = jest.spyOn(
+      optimizelyReactSdk.OptimizelyProvider.prototype,
+      'render',
+    );
+    const { rerender, unmount } = render(<TestComponent country="gb" />);
+    const providerInstance = optimizelyProviderRenderSpy.mock.instances[0];
+
+    rerender(<TestComponent country="br" />);
+
+    expect(optimizelyProviderSpy).toHaveBeenCalledTimes(1);
+    expect(optimizelyProviderRenderSpy).toHaveBeenCalledTimes(2);
+    expect(optimizelyProviderRenderSpy.mock.instances[1]).toBe(
+      providerInstance,
+    );
+    expect((providerInstance.props.user as UserInfo)?.attributes?.country).toBe(
+      'br',
+    );
+
+    unmount();
+    render(<TestComponent country="gb" />);
+
+    expect(optimizelyProviderSpy).toHaveBeenCalledTimes(2);
+    expect(optimizelyProviderRenderSpy.mock.instances[2]).not.toBe(
+      providerInstance,
+    );
+  });
+
   describe('user id', () => {
     const getUserId = () =>
       (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.id;

@@ -86,7 +86,7 @@ const RelatedContentSection = ({ content, experimentProps }: Props) => {
     (reducedStoryPromoItems[0] as PromoData)?.model?.blocks?.[1]?.model
       ?.blocks?.[0]?.model?.blocks?.[0]?.model?.locator ?? '';
 
-  let ariaLabelledBy = generatePromoId({
+  const singleItemAriaLabelledBy = generatePromoId({
     sectionType: 'promo-rel-content',
     assetUri,
   });
@@ -111,7 +111,7 @@ const RelatedContentSection = ({ content, experimentProps }: Props) => {
         >
           <RelatedContentItem
             item={reducedStoryPromoItems[0]}
-            ariaLabelledBy={ariaLabelledBy}
+            ariaLabelledBy={singleItemAriaLabelledBy}
             viewTracker={viewTracker}
             eventTrackingData={eventTrackingData}
           />
@@ -123,7 +123,7 @@ const RelatedContentSection = ({ content, experimentProps }: Props) => {
               (item as PromoData)?.model?.blocks?.[1]?.model?.blocks?.[0]?.model
                 ?.blocks?.[0]?.model?.locator ?? '';
 
-            ariaLabelledBy = generatePromoId({
+            const ariaLabelledBy = generatePromoId({
               sectionType: 'promo-rel-content',
               assetUri: itemAssetUri,
               index,
