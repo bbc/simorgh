@@ -31,7 +31,6 @@ interface Props {
     isAmp: boolean;
     isApp?: boolean;
     isLite?: boolean;
-    isNextJs: boolean;
     isAvEmbeds?: boolean;
     nonce?: string | null;
     serverSideExperiments: ServerSideExperiment[] | null;
@@ -73,7 +72,6 @@ export default function CustomApp({
     isAmp,
     isApp = false,
     isLite = false,
-    isNextJs = true,
     isAvEmbeds = false,
     nonce = null,
     serverSideExperiments = null,
@@ -129,7 +127,6 @@ export default function CustomApp({
           showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
           serverSideExperiments={serverSideExperiments}
           country={country}
-          isNextJs={isNextJs}
           isUK={isUK ?? false}
           primaryMediaType={primaryMediaType}
         >

@@ -104,6 +104,10 @@ export const PidginWithThreeSummaries = () => {
   );
 };
 
+PidginWithThreeSummaries.globals = {
+  service: { service, variant },
+};
+
 export const PidginLiveWithFourSummaries = () => {
   const summary = pidginLiveBillboard.summaries[0];
   return (
@@ -227,4 +231,8 @@ export const HighProminenceWithSummaries = () => {
       </ServiceContextProvider>
     </ThemeProvider>
   );
+};
+
+HighProminenceWithSummaries.globals = {
+  service: { service, variant },
 };

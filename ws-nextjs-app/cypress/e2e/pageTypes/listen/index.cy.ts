@@ -13,6 +13,8 @@ import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 
+const appTests = [e2eTests, testsForAllPages];
+
 const ampTests = [ampE2ETests, testsForAllPages, testsForAllAMPPages];
 
 if (Cypress.env('APP_ENV') === 'local') {
@@ -125,7 +127,8 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/tamil/listen/cwyzlmrmy87o',
-    runforEnv: ['live'],
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: [],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
     pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',
@@ -181,7 +184,7 @@ const appTestSuites = canonicalTestSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.app`,
-    tests: [...canonicalTests],
+    tests: [...appTests],
   };
 });
 
