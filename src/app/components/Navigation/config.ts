@@ -35,11 +35,6 @@ export const STICKY_NAV_TAB_STOP_SELECTOR = `${FOCUSABLE_ITEMS_SELECTOR}, [data-
 export const STICKY_NAV_ARTICLE_START_SELECTOR =
   'main [data-sticky-nav-anchor]';
 
-// Decides when to activate the experiment, once the reader scrolls past the
-// first figure image. Not scoped to articles, so another supported page type
-// with a figure in `main` would activate there rather than at the anchor.
-export const STICKY_NAV_ARTICLE_IMAGE_SELECTOR = 'main figure img';
-
 export const SERVICES_WITH_NEW_NAV = SERVICES.filter(
   service =>
     ![

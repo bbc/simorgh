@@ -287,7 +287,6 @@ const CanonicalNavigationContainer = ({
     ],
   );
 
-  // Experiment Sticky Nav
   const stickyNavigation = useMemo(
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
