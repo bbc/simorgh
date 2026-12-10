@@ -9,12 +9,14 @@ import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constr
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
 import useOptimizelyVariation from '../useOptimizelyVariation';
+import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';
 import {
   AllTheProviders,
   render,
   renderHook,
   act,
   fireEvent,
+  createEvent,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
 import pidginData from './fixtureData/tori-51745682.json';
@@ -142,6 +144,18 @@ const TestComponentSingleLink = ({ hookProps }) => {
   );
 };
 
+const TestCombinedLink = () => {
+  const handleClick = useCombinedClickTrackerHandler({
+    block: eventTrackingData,
+  });
+
+  return (
+    <a href="https://bbc.com/pidgin" {...handleClick}>
+      <span>Link</span>
+    </a>
+  );
+};
+
 jest.mock('#app/lib/utilities/getUUID', () =>
   jest.fn().mockImplementation(() => '12345678-abcd-1fed-0123-a1b2c3d4e5f6'),
 );
@@ -160,6 +174,64 @@ beforeEach(() => {
 
 afterEach(() => {
   console.error = error;
+});
+
+describe('useCombinedClickTrackerHandler', () => {
+  beforeEach(() => {
+    // eslint-disable-next-line no-underscore-dangle
+    window.__reverb = {
+      __reverbLoadedPromise: Promise.resolve(reverbMock),
+    };
+  });
+
+  it.each([
+    { enabled: false, modifiers: { ctrlKey: true } },
+    { enabled: true, modifiers: { shiftKey: true } },
+  ])(
+    'preserves native modified clicks with tracking enabled: $enabled',
+    async ({ enabled, modifiers }) => {
+      const { getByText } = render(<TestCombinedLink />, {
+        pageMetadata: {
+          atiAnalytics: pidginData.metadata.atiAnalytics,
+          type: pidginData.metadata.type,
+        },
+        pageData: pidginData,
+        pageType: STORY_PAGE,
+        pathname: '/pidgin',
+        service: 'pidgin',
+        toggles: { eventTracking: { enabled } },
+      });
+      const linkContent = getByText('Link');
+      const click = createEvent.click(linkContent, {
+        button: 0,
+        ...modifiers,
+      });
+
+      await act(async () => {
+        fireEvent(linkContent, click);
+      });
+
+      expect(click.defaultPrevented).toBe(false);
+      expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      if (enabled) {
+        expect(reverbMock.userActionEvent).toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('navigates after an unmodified nested-link click', async () => {
+    const { getByText } = render(<TestCombinedLink />, {
+      toggles: { eventTracking: { enabled: false } },
+    });
+
+    await act(async () => {
+      fireEvent.click(getByText('Link'), { button: 0 });
+    });
+
+    expect(windowLocationAssignSpy).toHaveBeenCalledWith(
+      'https://bbc.com/pidgin',
+    );
+  });
 });
 
 describe('useClickTrackerHandler', () => {

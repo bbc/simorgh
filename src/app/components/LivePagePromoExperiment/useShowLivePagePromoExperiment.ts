@@ -3,39 +3,37 @@ import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
 import useMediaQuery from '#app/hooks/useMediaQuery';
-import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import {
+  isMobile,
+  MOBILE_MEDIA_QUERY,
+} from '#app/contexts/AppOptimizelyProvider/userAttributes';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ARTICLE_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import isLive from '#lib/utilities/isLive';
 import { LivePagePromo } from './getLivePageBlock';
-import { hasEnrolled } from './enrollment';
+import { hasEnrolled } from './engagementTracking';
 import useLivePromoDecisionTracking from './useLivePromoDecisionTracking';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
 } from './config';
 
-const MOBILE_QUERY = `(min-width: ${GROUP_4_MIN_WIDTH_BP}rem)`;
-
 const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
   const { pageType, pathname, statusCode } = use(RequestContext);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
-  const handleViewport = useCallback(
-    (media: MediaQueryList | MediaQueryListEvent) => {
-      setIsMobile(!media.matches);
-    },
-    [],
-  );
+  const handleViewport = useCallback(() => {
+    setIsMobileViewport(isMobile());
+  }, []);
 
-  useMediaQuery(MOBILE_QUERY, handleViewport);
+  useMediaQuery(MOBILE_MEDIA_QUERY, handleViewport);
 
   useEffect(() => {
     setEnrolled(pageType === LIVE_PAGE && hasEnrolled());
   }, [pageType]);
 
   const eligibleArticle =
-    pageType === ARTICLE_PAGE && isMobile && Boolean(livePage);
+    pageType === ARTICLE_PAGE && isMobileViewport && Boolean(livePage);
   useLivePromoDecisionTracking();
   const experimentVariant = useOptimizelyVariation({
     // Temporary: an empty name disables the experiment on Live

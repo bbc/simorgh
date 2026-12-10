@@ -11,7 +11,7 @@ import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
-import { hasEnrolled } from '#app/components/LivePagePromoExperiment/enrollment';
+import { hasEnrolled } from '#app/components/LivePagePromoExperiment/engagementTracking';
 import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
@@ -21,7 +21,7 @@ import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
-import { isValidClick } from './clickTypes';
+import { isNotModifiedLeftClick, isValidClick } from './clickTypes';
 
 // allowlist of onward journey components that should feed the total oj clicks event
 const OJ_COMPONENT_NAMES = [
@@ -134,7 +134,9 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         if (shouldSendEvent) {
           if (!isDismissal) {
             event.stopPropagation();
-            event.preventDefault();
+            if (!preventNavigation || isNotModifiedLeftClick(event)) {
+              event.preventDefault();
+            }
           }
 
           if (optimizely && experimentVariant && sendOptimizelyEvents) {

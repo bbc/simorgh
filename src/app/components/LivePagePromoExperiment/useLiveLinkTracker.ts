@@ -7,8 +7,7 @@ import useTrackingToggle from '#app/hooks/useTrackingToggle';
 import isLive from '#app/lib/utilities/isLive';
 import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
 import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from './config';
-import { hasEnrolled } from './enrollment';
-import { isWithinActivationVisit } from './engagementTracking';
+import { hasEnrolled, isWithinActivationVisit } from './engagementTracking';
 
 const isLivePageUrl = (href: string) => {
   const destination = new URL(href, window.location.origin);

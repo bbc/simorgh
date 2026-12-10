@@ -3,10 +3,8 @@ import { OptimizelyContext } from '@optimizely/react-sdk';
 import { enums, ListenerPayload } from '@optimizely/optimizely-sdk';
 import Cookie from 'js-cookie';
 import { RequestContext } from '#app/contexts/RequestContext';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from './config';
-import { recordEnrollment } from './enrollment';
 import getEngagementEvents from './engagementTracking';
 
 type DecisionInfo = {
@@ -40,8 +38,6 @@ const useLivePromoDecisionTracking = () => {
         ) {
           return;
         }
-
-        if (pageType === ARTICLE_PAGE) recordEnrollment();
 
         const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
         if (userId) {

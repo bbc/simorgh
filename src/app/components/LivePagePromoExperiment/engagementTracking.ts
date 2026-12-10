@@ -6,7 +6,10 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
+import Cookie from 'js-cookie';
+import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import nodeLogger from '#lib/logger.node';
+import onClient from '#lib/utilities/onClient';
 
 export const CONTENT_PAGES_EVENT_NAME = 'content-pages-2-plus';
 export const RETURN_VISIT_EVENT_NAME = 'return-visit-within-7-days';
@@ -68,6 +71,19 @@ const readEngagementState = () => {
     throw new Error('Invalid live promo engagement state');
   }
   return state;
+};
+
+export const hasEnrolled = () => {
+  if (!onClient()) return false;
+  const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
+  if (!userId) return false;
+
+  try {
+    return readEngagementState()?.userId === userId;
+  } catch (error) {
+    logger.error('live_promo_engagement_storage_error', { error });
+    return false;
+  }
 };
 
 export const isWithinActivationVisit = ({
