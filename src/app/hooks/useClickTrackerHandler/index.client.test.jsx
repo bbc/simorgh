@@ -263,6 +263,7 @@ describe('useClickTrackerHandler', () => {
         '',
         {
           event: { action: 'select', category: 'viewability' },
+          experience: { presentation: 'stale' },
           group: { name: 'article-sty', type: trackingData.componentName },
           item: expectedItemEvent,
         },
@@ -343,6 +344,7 @@ describe('useClickTrackerHandler', () => {
             category: 'viewability',
             action: 'select',
           },
+          experience: { presentation: 'stale' },
           group: {
             name: 'article-sty',
             type: 'brand',
@@ -412,6 +414,7 @@ describe('useClickTrackerHandler', () => {
             category: 'viewability',
             action: 'select',
           },
+          experience: { presentation: 'stale' },
           group: {
             name: 'article-sty',
             type: 'brand',
@@ -467,6 +470,7 @@ describe('useClickTrackerHandler', () => {
             category: 'viewability',
             action: 'select',
           },
+          experience: { presentation: 'stale' },
           group: {
             name: 'article-sty',
             type: 'brand',
@@ -522,6 +526,7 @@ describe('useClickTrackerHandler', () => {
             category: 'viewability',
             action: 'select',
           },
+          experience: { presentation: 'stale' },
           group: {
             name: 'article-sty',
             type: 'brand',
@@ -658,6 +663,7 @@ describe('useClickTrackerHandler', () => {
         '',
         {
           event: { action: 'select', category: 'viewability' },
+          experience: { presentation: 'stale' },
           group: {
             name: 'custom-campaign',
             type: 'brand',

@@ -93,6 +93,7 @@ export const buildResonancePageViewModel = ({
 };
 
 export const buildReverbAnalyticsModel = ({
+  articleFreshness,
   appName,
   campaigns,
   categoryName,
@@ -137,6 +138,9 @@ export const buildReverbAnalyticsModel = ({
         name: pageIdentifier,
         producer: producerName,
         additionalProperties: {
+          ...(articleFreshness && {
+            experience_presentation: articleFreshness,
+          }),
           app_name: platform === 'app' ? `${appName}-app` : appName,
           app_type: getAppType(platform),
           content_language: language,
