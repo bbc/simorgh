@@ -19,8 +19,10 @@ enable all services by default. Only the toggle's `enabled` flag is used;
 service-specific configuration is handled by the remote toggles API.
 
 When enabled, canonical HTML articles advertise their Markdown URL using a
-`rel="alternate"` link with `type="text/markdown"`. AMP, Lite and app pages do
-not emit this link.
+`rel="alternate"` link with `type="text/markdown"` in both the HTML head and
+the HTTP Link header. AMP, Lite and app pages do not emit this link.
+For watch and listen article pages, the alternate points to the corresponding
+`/articles/` URL.
 
 Successful responses use `Content-Type: text/markdown; charset=utf-8` and retain
 the article's cache headers and existing Link resource hints. The Link header

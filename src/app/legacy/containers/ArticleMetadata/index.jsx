@@ -2,6 +2,7 @@ import { use } from 'react';
 import getBrandedImage from '#lib/utilities/getBrandedImage';
 import useToggle from '#hooks/useToggle';
 import { RequestContext } from '#contexts/RequestContext';
+import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Metadata from '../../../components/Metadata';
 
@@ -48,7 +49,7 @@ const ArticleMetadata = ({
           <link
             rel="alternate"
             type="text/markdown"
-            href={`${canonicalLink}.md`}
+            href={getMarkdownAlternateUrl(canonicalLink)}
           />
         )}
         <meta name="article:author" content={author} />

@@ -56,9 +56,19 @@ describe('Markdown alternate link', () => {
   it.each([
     ['/russian/articles/c6wyzl2xdyz2o', 'russian'],
     ['/serbian/articles/c6294n8el2ro/lat', 'serbian'],
+    [
+      '/russian/watch/c6wyzl2xdyz2o',
+      'russian',
+      '/russian/articles/c6wyzl2xdyz2o',
+    ],
+    [
+      '/russian/listen/c6wyzl2xdyz2o',
+      'russian',
+      '/russian/articles/c6wyzl2xdyz2o',
+    ],
   ])(
     'advertises the Markdown version of %s in server-rendered metadata',
-    (pathname, service) => {
+    (pathname, service, markdownPath = pathname) => {
       const links = renderMetadata({
         pathname,
         service,
@@ -67,7 +77,7 @@ describe('Markdown alternate link', () => {
       });
 
       expect(links).toContain(
-        `rel="alternate" type="text/markdown" href="https://www.bbc.com${pathname}.md"`,
+        `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
       );
     },
   );
