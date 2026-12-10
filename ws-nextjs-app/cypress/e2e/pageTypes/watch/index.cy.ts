@@ -67,11 +67,51 @@ const testSuites = [
   },
 ];
 
-const assetsWithEmbeddedPlayer = [
+const ampSuites = [
   {
     path: '/arabic/watch/c7vxryk46w0qo',
     runforEnv: ['local'],
     service: 'arabic',
+    tests: [...canonicalTests],
+  },
+];
+
+const appSuites = [
+  {
+    path: '/arabic/watch/c7vxryk46w0qo',
+    runforEnv: ['local'],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/arabic/watch/c3x2wy0879d9o',
+    runforEnv: ['live'],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/arabic/watch/cr78p48yy7qeo',
+    // Re-enable on live once this .app route is available in Belfrage.
+    runforEnv: [],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/tamil/watch/c36l16ny6klo',
+    runforEnv: ['local', 'live'],
+    service: 'tamil',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/zhongwen/watch/cr93zl51k0z9o/trad',
+    runforEnv: ['local', 'live'],
+    service: 'zhongwen',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/zhongwen/watch/cr93zl51k0z9o/simp',
+    runforEnv: ['local', 'live'],
+    service: 'zhongwen',
     tests: [...canonicalTests],
   },
 ];
@@ -168,7 +208,7 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
+const ampTestSuites = ampSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.amp`,
@@ -176,7 +216,7 @@ const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
   };
 });
 
-const appTestSuites = canonicalTestSuites.map(testSuite => {
+const appTestSuites = appSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.app`,
