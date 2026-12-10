@@ -99,16 +99,22 @@ export const ReverbParamsContextProvider = ({
   });
 
   const { contentType, timeUpdated, pageIdentifier } = enrichedAtiData;
+  const isArticlePage =
+    requestContext?.pageType === ARTICLE_PAGE ||
+    requestContext?.pageType === STORY_PAGE ||
+    requestContext?.pageType === CORRESPONDENT_STORY_PAGE;
   const articleCohort = useMemo(
     () => ({
       pageIdentifier,
-      freshness: getArticleFreshness({
-        contentType,
-        timeUpdated,
-        referenceTime,
-      }),
+      freshness: isArticlePage
+        ? getArticleFreshness({
+            contentType,
+            timeUpdated,
+            referenceTime,
+          })
+        : undefined,
     }),
-    [contentType, timeUpdated, pageIdentifier, referenceTime],
+    [contentType, timeUpdated, pageIdentifier, referenceTime, isArticlePage],
   );
 
   const { reverbParams, resonanceParams } = buildAnalyticsParams({

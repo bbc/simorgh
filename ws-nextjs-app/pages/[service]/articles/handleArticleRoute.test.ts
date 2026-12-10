@@ -271,6 +271,95 @@ describe('handleArticleRoute', () => {
 
       expect(result.props.pageType).toBe('mediaArticle');
       expect(context.res.end).not.toHaveBeenCalled();
+      expect(context.res.getHeader('Link')).toContain(
+        'rel="alternate"; type="text/markdown"',
+      );
+    });
+
+    it.each([
+      [
+        '/pidgin/articles/cvpde7nqj92o?renderer_env=test',
+        '/pidgin/articles/cvpde7nqj92o.md',
+      ],
+      [
+        '/serbian/articles/cvpde7nqj92o/lat',
+        '/serbian/articles/cvpde7nqj92o/lat.md',
+      ],
+      ['/pidgin/watch/cvpde7nqj92o', '/pidgin/articles/cvpde7nqj92o.md'],
+      ['/pidgin/listen/cvpde7nqj92o', '/pidgin/articles/cvpde7nqj92o.md'],
+    ])(
+      'advertises Markdown for %s and preserves resource hints',
+      async (path, markdownPath) => {
+        const context = createContext(path);
+        context.req.headers['bbc-origin'] = 'https://www.bbc.com';
+        jest.spyOn(shouldRender, 'default').mockReturnValue({
+          hasRequestSucceeded: true,
+          status: 200,
+        });
+
+        await handleArticleRoute(context, {
+          toggles: { renderMarkDown: { enabled: true } },
+        });
+
+        expect(context.res.getHeader('Link')).toBe(
+          `<https://ichef.bbci.co.uk>; rel="preconnect", <https://www.bbc.com${markdownPath}>; rel="alternate"; type="text/markdown"`,
+        );
+      },
+    );
+
+    it('uses the local Next.js origin and preserves multiple existing links', async () => {
+      const context = createContext('/pidgin/articles/cvpde7nqj92o');
+      context.req.headers['bbc-origin'] = 'http://localhost:9000';
+      context.res.setHeader('Link', [
+        '<https://ichef.bbci.co.uk>; rel="preconnect"',
+        '<https://example.com>; rel="dns-prefetch"',
+      ]);
+
+      await handleArticleRoute(context, {
+        toggles: { renderMarkDown: { enabled: true } },
+      });
+
+      expect(context.res.getHeader('Link')).toBe(
+        '<https://ichef.bbci.co.uk>; rel="preconnect", <https://example.com>; rel="dns-prefetch", <http://localhost:7081/pidgin/articles/cvpde7nqj92o.md>; rel="alternate"; type="text/markdown"',
+      );
+    });
+
+    it.each([
+      ['/pidgin/articles/cvpde7nqj92o', {}],
+      ['/pidgin/articles/cvpde7nqj92o', { renderMarkDown: { enabled: false } }],
+      [
+        '/pidgin/articles/cvpde7nqj92o.amp',
+        { renderMarkDown: { enabled: true } },
+      ],
+      [
+        '/pidgin/articles/cvpde7nqj92o.lite',
+        { renderMarkDown: { enabled: true } },
+      ],
+      ['/pidgin/watch/cvpde7nqj92o.app', { renderMarkDown: { enabled: true } }],
+    ])(
+      'does not advertise Markdown for %s with these toggles',
+      async (path, toggles) => {
+        const context = createContext(path);
+
+        await handleArticleRoute(context, { toggles });
+
+        expect(context.res.getHeader('Link')).toBe(
+          '<https://ichef.bbci.co.uk>; rel="preconnect"',
+        );
+      },
+    );
+
+    it('does not advertise Markdown on error responses', async () => {
+      jest.spyOn(shouldRender, 'default').mockReturnValue({
+        hasRequestSucceeded: false,
+        status: 404,
+      });
+      const context = createContext('/pidgin/articles/cvpde7nqj92o');
+
+      await handleArticleRoute(context, {
+        toggles: { renderMarkDown: { enabled: true } },
+      });
+
       expect(context.res.getHeader('Link')).toBe(
         '<https://ichef.bbci.co.uk>; rel="preconnect"',
       );

@@ -10,7 +10,8 @@ This is not a layout value in Simorgh.
 
 The cohort uses `metadata.atiAnalytics.timeUpdated`: `superFresh` for articles
 under 24 hours old, `Fresh` from 24 to under 72 hours, and `stale` from 72 hours.
-Non-articles and missing, invalid or future update timestamps omit the field.
+Only article pages and legacy text stories are tracked. Homepages, topics and
+other page types omit the field, as do missing, invalid or future update timestamps.
 Article page props include a server-selected reference time, which is reused
 during hydration so cached HTML, pre-hydration tracking and the client page view
 share the same cohort even across an age boundary. The cohort is retained across

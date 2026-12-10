@@ -7,6 +7,7 @@ import {
 } from '../../models/types/global';
 import { LoadableTheme } from '../../models/types/theming';
 import themes from './themes/loadableConfig';
+import './typographyAliases.scss';
 
 // next/dynamic returns a React.forwardRef object ({ $$typeof, render }) rather than a plain function.
 // Checking for 'render' distinguishes a single loadable theme from a variant map e.g. { cyr: ..., lat: ... }.

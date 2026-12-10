@@ -7,8 +7,12 @@ import {
 } from '../../components/react-testing-library-with-providers';
 import {
   STORY_PAGE,
+  HOME_PAGE,
+  TOPIC_PAGE,
+  MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
+  PHOTO_GALLERY_PAGE,
 } from '../../routes/utils/pageTypes';
 import { ReverbParamsContext, PageMetadata } from '.';
 import useOptimizelyVariation from '../../hooks/useOptimizelyVariation';
@@ -217,7 +221,6 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
-              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -271,7 +274,6 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
-              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -301,6 +303,25 @@ describe('ReverbParamsContext', () => {
       },
       resonanceParams: null,
     });
+  });
+
+  it.each([
+    HOME_PAGE,
+    TOPIC_PAGE,
+    MOST_READ_PAGE,
+    MEDIA_ASSET_PAGE,
+    MEDIA_ARTICLE_PAGE,
+    PHOTO_GALLERY_PAGE,
+  ])('omits article freshness on %s pages', pageType => {
+    render(<TestComponent />, {
+      pageMetadata,
+      pageType,
+      service: 'pidgin',
+    });
+
+    expect(screen.getByTestId('test-component')).not.toHaveTextContent(
+      '"experience_presentation"',
+    );
   });
 
   it('should include experiment details when present', () => {

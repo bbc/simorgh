@@ -8,6 +8,7 @@ import MessageBanner from '#app/components/MessageBanner';
 import Text from '#app/components/Text';
 import { RequestContext } from '#app/contexts/RequestContext';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 
 type Props = {
   aboutTags: Tag[];
@@ -76,6 +77,7 @@ const ArticleMessageBanner = ({ aboutTags, taggings }: Props) => {
           as="strong"
           size="paragon"
           fontVariant="sansBold"
+          className={textStyles.mainText}
           css={styles.mainText}
         >
           {bannerDefinition.heading}
