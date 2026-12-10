@@ -76,7 +76,7 @@ const useStickyNavigation = ({
   // None of these can change without a new page load, so the viewport
   // listeners are only ever attached on pages that could use them.
   const isSupported =
-    stickyNavigationEnabled &&
+    stickyNavigationEnabled === true &&
     STICKY_NAV_PAGE_TYPES.includes(pageType) &&
     !isLite;
 
