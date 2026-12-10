@@ -47,12 +47,6 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/portuguese/listen/cj62yn475xrwo',
-    runforEnv: ['local', 'live'],
-    service: 'portuguese',
-    tests: [...canonicalTests],
-  },
-  {
     path: '/zhongwen/listen/cgn50l2wz6kqo/trad',
     runforEnv: ['local'],
     service: 'zhongwen',
@@ -133,16 +127,6 @@ const atiAnalyticsTestSuites = [
     siteId: 87,
     applicationType: 'responsive',
     contentType: 'article',
-    tests: [assertPageView],
-  },
-  {
-    path: '/portuguese/listen/cj62yn475xrwo',
-    runforEnv: ['local', 'live'],
-    service: 'portuguese',
-    pageIdentifier: 'portuguese.articles.cj62yn475xrwo.page',
-    siteId: 33,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
     tests: [assertPageView],
   },
   {

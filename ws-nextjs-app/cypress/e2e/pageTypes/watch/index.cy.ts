@@ -178,6 +178,71 @@ const atiAnalyticsTestSuites = [
   },
 ] as unknown as TestDataType[];
 
+const appATIAnalyticsTestSuites = [
+  {
+    path: '/arabic/watch/c7vxryk46w0qo',
+    runforEnv: ['local'],
+    service: 'arabic',
+    pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
+    siteId: 5,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/arabic/watch/c7vxryk46w0qo',
+    runforEnv: ['local'],
+    service: 'arabic',
+    pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
+    siteId: 5,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/arabic/watch/c3x2wy0879d9o',
+    runforEnv: ['local', 'live'],
+    service: 'arabic',
+    pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
+    siteId: 5,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/tamil/watch/c36l16ny6klo',
+    runforEnv: ['local', 'live'],
+    service: 'tamil',
+    pageIdentifier: 'tamil.watch.c36l16ny6klo.page',
+    siteId: 87,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/zhongwen/watch/cr93zl51k0z9o/trad',
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
+    service: 'zhongwen',
+    pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.trad.page',
+    siteId: 38,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/zhongwen/watch/cr93zl51k0z9o/simp',
+    // Re-enable on live once this .amp route is available in Belfrage
+    runforEnv: ['local'],
+    service: 'zhongwen',
+    pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.simp.page',
+    siteId: 38,
+    applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+] as unknown as TestDataType[];
+
 const canonicalTestSuites = testSuites;
 
 const ampTestSuites = ampSuites.map(testSuite => {
@@ -202,7 +267,7 @@ const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   };
 });
 
-const atiAppTestSuites = atiAnalyticsTestSuites.map(testSuite => {
+const atiAppTestSuites = appATIAnalyticsTestSuites.map(testSuite => {
   return {
     ...testSuite,
     path: getPathWithSuffix({ path: testSuite.path, suffix: '.app' }),
