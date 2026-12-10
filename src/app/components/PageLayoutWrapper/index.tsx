@@ -7,10 +7,10 @@ import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeade
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
+import Footer from '#app/components/Footer';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import WebVitals from '../../legacy/containers/WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
-import FooterContainer from '../../legacy/containers/Footer';
 import ManifestContainer from '../../legacy/containers/Manifest';
 import ServiceWorker from '../ServiceWorker';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -142,7 +142,7 @@ const PageLayoutWrapper = ({
           }}
         />
         <div css={styles.content}>{children}</div>
-        <FooterContainer />
+        <Footer />
       </div>
     </>
   );
