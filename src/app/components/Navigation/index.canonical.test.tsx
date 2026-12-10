@@ -7,7 +7,6 @@ import {
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
-  STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import {
   dropdownTestId,
@@ -41,7 +40,6 @@ const navigationProps: ComponentProps<typeof CanonicalNavigation> = {
   stickyTopScrollableListItems: scrollableListItems,
   stickyBottomScrollableListItems: scrollableListItems,
   stickyDropdownListItems: dropdownListItems,
-  stickyNavExperimentVariant: STICKY_NAVIGATION_TREATMENT,
   menuAnnouncedText: 'menu',
   dir: 'ltr',
 };
@@ -54,7 +52,6 @@ const navigation = (
     stickyTopScrollableListItems={scrollableListItems}
     stickyBottomScrollableListItems={scrollableListItems}
     stickyDropdownListItems={dropdownListItems}
-    stickyNavExperimentVariant={STICKY_NAVIGATION_TREATMENT}
     menuAnnouncedText="menu"
     dir="ltr"
   />
@@ -224,6 +221,7 @@ describe('Navigation - Canonical', () => {
       toggles: {
         eventTracking: { enabled: true },
         topBarOJs: { enabled: true },
+        stickyNavigation: { enabled: true },
       },
     };
 
