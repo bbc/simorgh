@@ -24,20 +24,10 @@ export default {
         backgroundClip: 'padding-box',
       },
     }),
-  list: ({ spacings }: Theme) =>
-    css({
-      marginBottom: 0,
-      paddingInlineStart: 0, // reset
-      marginTop: `${spacings.HALF}rem`,
-    }),
   singleItem: ({ spacings }: Theme) =>
     css({
       display: 'inline-block',
       marginTop: `${spacings.HALF}rem`,
-    }),
-  listItem: () =>
-    css({
-      marginBottom: 0, // reset
     }),
   errorSvg: ({ mq, palette }: Theme) =>
     css({
