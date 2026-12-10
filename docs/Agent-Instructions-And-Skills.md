@@ -22,7 +22,7 @@ repo/
 
 | File or folder                           | Copilot                                 | Codex                                | Claude Code                          |
 | ---------------------------------------- | --------------------------------------- | ------------------------------------ | ------------------------------------ |
-| `AGENTS.md`                              | Yes                                     | Yes                                  | Via `CLAUDE.md`                      |
+| `AGENTS.md`                              | Most surfaces (see below)               | Yes                                  | Via `CLAUDE.md`                      |
 | `.agents/skills/`                        | Yes                                     | Yes                                  | Via the `.claude/skills` symlink     |
 | `.github/instructions/*.instructions.md` | Yes, applied automatically by `applyTo` | Only when `AGENTS.md` points to them | Only when `AGENTS.md` points to them |
 
@@ -35,7 +35,12 @@ Use `AGENTS.md` for short guidance that applies to almost every task: architectu
 Don't add a `.github/copilot-instructions.md` as well. Copilot tools that support both would load the same instructions twice.
 
 > [!NOTE]
-> Copilot code review in Visual Studio Code and Visual Studio only reads `.github/copilot-instructions.md`, so it doesn't pick up `AGENTS.md`. Copilot code review on GitHub.com does.
+> Not every Copilot surface reads `AGENTS.md`. The Copilot cloud agent, Copilot CLI, Copilot Chat in Visual Studio Code and Copilot code review on GitHub.com do. These only read `.github/copilot-instructions.md`, so they don't get the repo-wide instructions:
+>
+> - Copilot Chat on GitHub.com and in Visual Studio, JetBrains IDEs, Eclipse and Xcode
+> - Copilot code review in Visual Studio Code, Visual Studio and JetBrains IDEs
+>
+> See [Support for different types of custom instructions](https://docs.github.com/en/copilot/reference/custom-instructions-support) for the latest list.
 
 `CLAUDE.md` contains only `@AGENTS.md`, which Claude Code expands into the full file. Newer versions of Claude Code can read `AGENTS.md` directly, but the import also covers older versions, and a personal `CLAUDE.local.md` won't stop `AGENTS.md` loading. Add instructions to `AGENTS.md`, not `CLAUDE.md`.
 
