@@ -1,0 +1,61 @@
+name: Simorgh - AI Assistance PR Description
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-assistance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  update-description:
+    if: github.event.pull_request.head.repo.full_name == github.repository # Fork PRs get a read-only token.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+
+            const MODEL_TRAILER = /^AI-Model:[ \t]*(.+)$/gim;
+            const SAFE_MODEL_NAME = /^[\w .()-]{1,50}$/;
+            const models = [
+              ...new Set(
+                commits
+                  .flatMap(({ commit }) =>
+                    [...commit.message.matchAll(MODEL_TRAILER)].map(([, model]) => model.trim()),
+                  )
+                  .filter(model => SAFE_MODEL_NAME.test(model)),
+              ),
+            ];
+
+            const { data: pull } = await github.rest.pulls.get({ owner, repo, pull_number });
+            const body = pull.body ?? '';
+
+            const SECTION = /<!-- ai-assistance:start[\s\S]*?-->[\s\S]*?<!-- ai-assistance:end -->/;
+            const hasSection = SECTION.test(body);
+
+            if (!hasSection && models.length === 0) return;
+
+            const line = models.length ? `**AI assistance:** ${models.join(', ')}\n` : '';
+            const section = `<!-- ai-assistance:start - filled in automatically from \`AI-Model\` commit trailers -->\n${line}<!-- ai-assistance:end -->`;
+
+            const updatedBody = hasSection
+              ? body.replace(SECTION, section)
+              : `${body.trimEnd()}\n\n${section}\n`;
+
+            if (updatedBody === body) return;
+
+            await github.rest.pulls.update({ owner, repo, pull_number, body: updatedBody });

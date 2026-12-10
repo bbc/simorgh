@@ -17,5 +17,5 @@ Testing
  - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)
 - _Add Links to useful resources related to this PR if applicable._
 
-**AI assistance:** _AI models used, e.g. Claude Opus 5.5, GPT-6 Luna. Remove this line if none were used._
-<!-- AI agents: fill this in automatically with every model used for this change. List model names only -->
+<!-- ai-assistance:start - filled in automatically from `AI-Model` commit trailers -->
+<!-- ai-assistance:end -->
