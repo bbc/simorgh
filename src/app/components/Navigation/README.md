@@ -31,7 +31,7 @@ import Navigation from './Navigation';
 
 ## Sticky navigation
 
-On supported pages, the sticky variant of the experiment re-pins the navigation to the top of the viewport when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the reader prefers reduced motion, and outside viewports 300–1007px wide and at least 450px tall (short landscape screens are also excluded). See `STICKY_MEDIA_QUERIES` in `useStickyEligibility.ts`.
+When the `stickyNavigation` feature toggle is enabled, the navigation is re-pinned to the top of the viewport on supported pages when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the reader prefers reduced motion, and outside viewports 300–1007px wide and at least 450px tall (short landscape screens are also excluded). See `STICKY_MEDIA_QUERIES` in `useStickyEligibility.ts`.
 
 ### How it is organised
 
@@ -62,7 +62,6 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 ### Supporting another page type
 
 1. Mark the start of the page's body with `data-sticky-nav-anchor`, inside `main`.
-2. Add the page type to `STICKY_NAV_PAGE_TYPES`. It gates both the experiment activation and the hook.
-3. Check when the experiment activates. `STICKY_NAV_ARTICLE_IMAGE_SELECTOR` isn't scoped to articles, so a page with a figure image in `main` activates there rather than at the anchor.
-4. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
-5. Add the page type to the tests. `index.test.tsx` covers experiment activation and `index.canonical.test.tsx` covers the bar itself. Both currently use article pages and assert that unsupported pages stay inactive.
+2. Add the page type to `STICKY_NAV_PAGE_TYPES` to make it eligible for sticky navigation.
+3. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
+4. Add the page type to the tests. `index.test.tsx` covers experiment activation and `index.canonical.test.tsx` covers the bar itself. Both currently use article pages and assert that unsupported pages stay inactive.
