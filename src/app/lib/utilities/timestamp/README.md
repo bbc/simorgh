@@ -31,15 +31,14 @@ formatDuration({ duration: 'PT30M', locale: 'my' });
 formatDuration({ duration: 'PT1H30M', format: 'h,mm,ss', locale: 'fa' });
 ```
 
-This formatter uses `Temporal.Duration` and `Intl.NumberFormat`, not Moment
-durations. It is distinct from the default-exported
+This formatter parses ISO duration day and time fields locally and uses
+`Intl.NumberFormat`, not Moment durations. It is distinct from the default-exported
 `#app/lib/utilities/formatDuration`, which accepts a Moment duration object.
 
-Invalid, negative or calendar-unit durations (years, months or weeks), and
-runtimes without Temporal, retain their zero-second fallback. Days and time
-units are supported. Formats recognise `h`, `mm`, `m` and `ss`, separated by
-`:` or `,`, including repeated tokens. Defaults are `mm:ss` or `h:mm:ss`
-when there are hours.
+Invalid, negative, non-finite or calendar-unit durations (years, months or
+weeks) retain their zero-second fallback. Days and time units are supported.
+Formats recognise `h`, `mm`, `m` and `ss`, separated by `:` or `,`, including
+repeated tokens. Defaults are `mm:ss` or `h:mm:ss` when there are hours.
 
 Locales are normalised with `Intl.Locale`, accepting underscore-separated
 forms. Missing or invalid locales fall back to `en-GB`. Arabic-script locales

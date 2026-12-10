@@ -33,8 +33,7 @@ const translateBurmeseNumerals = makeNumeralTranslator(Burmese);
 const translateNepaliNumerals = makeNumeralTranslator(Nepali);
 
 const ISO_DURATION_PATTERN =
-  /^\+?P(?:(\d+(?:[.,]\d{1,9})?)D)?(?:T(?:(\d+(?:[.,]\d{1,9})?)H)?(?:(\d+(?:[.,]\d{1,9})?)M)?(?:(\d+(?:[.,]\d{1,9})?)S)?)?$/i;
-const NANOSECONDS_PER_SECOND = 1_000_000_000;
+  /^\+?P(?:(\d+)D)?(?:T(?:(\d+(?:[.,]\d{1,9})?)H)?(?:(\d+(?:[.,]\d{1,9})?)M)?(?:(\d+(?:[.,]\d{1,9})?)S)?)?$/i;
 
 const durationPartToSeconds = (
   value: string | undefined,
@@ -42,8 +41,12 @@ const durationPartToSeconds = (
 ) => {
   if (!value) return 0;
 
-  const seconds = Number(value.replace(',', '.')) * secondsPerUnit;
-  return Math.round(seconds * NANOSECONDS_PER_SECOND) / NANOSECONDS_PER_SECOND;
+  const [integer, fraction = ''] = value.replace(',', '.').split('.');
+  const integerSeconds = Number(integer) * secondsPerUnit;
+  const fractionalSeconds =
+    (Number(fraction) * secondsPerUnit) / 10 ** fraction.length;
+
+  return integerSeconds + fractionalSeconds;
 };
 
 // Mirrors the digit conversion done by each Moment locale's postformat
@@ -79,12 +82,11 @@ const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
   ta: { locale: 'ta-u-nu-latn', numberingSystem: 'latn' },
 };
 
-export const sanitiseDuration = (duration: ISODuration) => {
+export const getDurationInSeconds = (duration: ISODuration) => {
   const match = ISO_DURATION_PATTERN.exec(duration);
   const [, days, hours, minutes, seconds] = match ?? [];
   const hasDuration = [days, hours, minutes, seconds].some(Boolean);
   const hasInvalidFraction =
-    Boolean(days?.match(/[.,]/)) ||
     (Boolean(hours?.match(/[.,]/)) && [minutes, seconds].some(Boolean)) ||
     (Boolean(minutes?.match(/[.,]/)) && Boolean(seconds));
 
@@ -96,10 +98,7 @@ export const sanitiseDuration = (duration: ISODuration) => {
         durationPartToSeconds(seconds, 1)
       : 0;
 
-  return {
-    total: (_options?: { unit: 'seconds' }) =>
-      Number.isFinite(totalSeconds) ? totalSeconds : 0,
-  };
+  return Number.isFinite(totalSeconds) ? totalSeconds : 0;
 };
 
 export const sanitiseLocale = (locale: Locale): string => {
