@@ -679,6 +679,73 @@ describe('Navigation', () => {
         componentName: 'scrollable-navigation',
       });
     });
+
+    describe('click tracking beacons', () => {
+      const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+      const LANDSCAPE_QUERY =
+        '(orientation: landscape) and (max-height: 500px)';
+      const defaultMediaQuery = window.matchMedia('');
+      const defaultMatchMedia = jest
+        .mocked(window.matchMedia)
+        .getMockImplementation();
+
+      beforeEach(() => {
+        // Makes the viewport eligible for sticky navigation: only the reduced
+        // motion and short landscape queries must not match.
+        jest.mocked(window.matchMedia).mockImplementation(query => ({
+          ...defaultMediaQuery,
+          media: query,
+          matches: ![REDUCED_MOTION_QUERY, LANDSCAPE_QUERY].includes(query),
+        }));
+      });
+
+      afterEach(() => {
+        if (defaultMatchMedia) {
+          jest.mocked(window.matchMedia).mockImplementation(defaultMatchMedia);
+        }
+      });
+
+      it.each([
+        ['enabled', true, 'navigation'],
+        ['disabled', false, 'scrollable-navigation'],
+      ])(
+        'sends a Piano click for a navigation link when sticky navigation is %s',
+        async (_, stickyNavigationEnabled, componentName) => {
+          const {
+            metadata: { atiAnalytics, type },
+          } = articleDataNews;
+          const { container, getByRole } = render(
+            <Navigation navItems={navItems} />,
+            {
+              pageMetadata: { atiAnalytics, type },
+              pageType: ARTICLE_PAGE,
+              service: 'mundo',
+              toggles: {
+                eventTracking: { enabled: true },
+                stickyNavigation: { enabled: stickyNavigationEnabled },
+              },
+            },
+          );
+
+          expect(
+            container.querySelector('[data-e2e="sticky-nav"]') !== null,
+          ).toBe(stickyNavigationEnabled);
+
+          fireEvent.click(getByRole('link', { name: 'About' }));
+
+          await waitFor(() => {
+            const clickBeacons = mockSendEventBeacon.mock.calls
+              .map(([trackingData]) => trackingData)
+              .filter(({ type: trackingType }) => trackingType === CLICK_EVENT);
+
+            expect(clickBeacons).toHaveLength(1);
+            expect(clickBeacons[0]).toEqual(
+              expect.objectContaining({ componentName }),
+            );
+          });
+        },
+      );
+    });
   });
 
   describe('Page-type navigation attribution', () => {
