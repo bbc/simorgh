@@ -21,13 +21,11 @@ import { OptimoMostReadRecord, CPSMostReadRecord } from '../MostRead/types';
 import setPageWrapperInlineJs from './setPageWrapperInlineJs';
 
 type ModelType = {
-  blocks?: [
-    {
-      type: string;
-      text?: string;
-      model?: ModelType;
-    },
-  ];
+  blocks?: {
+    type: string;
+    text?: string;
+    model?: ModelType;
+  }[];
   text?: string;
 };
 
