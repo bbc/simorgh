@@ -48,6 +48,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 * Don't have lots of logic in your tests, prefer to test the output of a function rather than the implementation.
 * Follow the KISS principle (Keep it Simple Stupid).
 * Always add "[copilot]" to the end of any commit messages when you use GitHub Copilot to generate code.
+* Add an `AI-Model: <model name>` trailer to every commit you make, e.g. `AI-Model: Claude Opus 5.5`. Don't edit the **AI assistance** section of PR descriptions; a workflow fills it in from these trailers.
 * See docs/Coding-Standards/README.md for our coding standards. These can be seen implemented in src/app/components/Paragraph/ along with linting rules in .eslintrc.js. Please also read and follow the guidelines in CONTRIBUTING.md and SECURITY.md.
 * Optimise all code for front end performance where possible, as 90% of our audience are on mobile devices and a large percentage of them have poor bandwidth due to their locations across the world.
 * Do not introduce accessibility regressions. Ensure you meet at least WCAG 2.1 (or 2.2/latest ver) AA for new/changed UI.
