@@ -123,7 +123,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </ul>
       </div>
       <p
-        class="visuallyHiddenText"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -182,7 +182,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </div>
       </div>
       <p
-        class="visuallyHiddenText"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -248,7 +248,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </div>
       </div>
       <p
-        class="visuallyHiddenText"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -307,7 +307,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match snapsh
         </div>
       </div>
       <p
-        class="visuallyHiddenText"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >

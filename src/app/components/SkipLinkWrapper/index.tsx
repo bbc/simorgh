@@ -1,5 +1,4 @@
 import type { PropsWithChildren } from 'react';
-import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import detokenise from '#app/lib/utilities/detokenise';
 import styles from './index.module.scss';
 
@@ -22,9 +21,9 @@ const SkipLinkWrapper = ({
       {detokenise(text, terms)}
     </a>
     {children}
-    <VisuallyHiddenText as="p" tabIndex={-1} id={endTextId}>
+    <p className={styles.endText} tabIndex={-1} id={endTextId}>
       {detokenise(endTextVisuallyHidden, terms)}
-    </VisuallyHiddenText>
+    </p>
   </div>
 );
 
