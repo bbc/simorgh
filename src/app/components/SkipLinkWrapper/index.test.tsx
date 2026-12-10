@@ -31,6 +31,27 @@ describe('SkipLinkWrapper', () => {
     );
   });
 
+  it('renders the link and destination text when terms are omitted', () => {
+    render(
+      <SkipLinkWrapper
+        endTextId="end-of-content"
+        text="Skip content"
+        endTextVisuallyHidden="End of content"
+      >
+        <span>Page content</span>
+      </SkipLinkWrapper>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Skip content' })).toHaveAttribute(
+      'href',
+      '#end-of-content',
+    );
+    expect(screen.getByText('End of content')).toHaveAttribute(
+      'id',
+      'end-of-content',
+    );
+  });
+
   it('can be reached with the keyboard', async () => {
     const user = userEvent.setup();
 

@@ -14,7 +14,7 @@ const SkipLinkWrapper = ({
   children,
   text,
   endTextVisuallyHidden,
-  terms,
+  terms = {},
 }: PropsWithChildren<SkipLinkWrapperProps>) => (
   <div className={styles.wrapper}>
     <a className={styles.skipLink} href={`#${endTextId}`}>
