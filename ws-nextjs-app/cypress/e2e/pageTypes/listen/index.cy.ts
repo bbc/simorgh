@@ -120,7 +120,7 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/tamil/listen/cwyzlmrmy87o',
-    runforEnv: ['local', 'live'],
+    runforEnv: ['live'],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
     pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',

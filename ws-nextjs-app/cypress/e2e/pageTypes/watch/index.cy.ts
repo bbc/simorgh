@@ -125,7 +125,7 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['local', 'live'],
+    runforEnv: ['live'],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
     siteId: 5,
@@ -201,7 +201,7 @@ const appATIAnalyticsTestSuites = [
   },
   {
     path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['local', 'live'],
+    runforEnv: ['live'],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
     siteId: 5,
