@@ -33,7 +33,7 @@ const translateBurmeseNumerals = makeNumeralTranslator(Burmese);
 const translateNepaliNumerals = makeNumeralTranslator(Nepali);
 
 const ISO_DURATION_PATTERN =
-  /^\+?P(?:(\d+)D)?(?:T(?:(\d+(?:[.,]\d{1,9})?)H)?(?:(\d+(?:[.,]\d{1,9})?)M)?(?:(\d+(?:[.,]\d{1,9})?)S)?)?$/i;
+  /^\+?P(?:(0+)Y)?(?:(0+)M)?(?:(0+)W)?(?:(\d+)D)?(?:T(?:(\d+(?:[.,]\d{1,9})?)H)?(?:(\d+(?:[.,]\d{1,9})?)M)?(?:(\d+(?:[.,]\d{1,9})?)S)?)?$/i;
 
 const durationPartToSeconds = (
   value: string | undefined,
@@ -84,8 +84,16 @@ const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
 
 export const getDurationInSeconds = (duration: ISODuration) => {
   const match = ISO_DURATION_PATTERN.exec(duration);
-  const [, days, hours, minutes, seconds] = match ?? [];
-  const hasDuration = [days, hours, minutes, seconds].some(Boolean);
+  const [, years, months, weeks, days, hours, minutes, seconds] = match ?? [];
+  const hasDuration = [
+    years,
+    months,
+    weeks,
+    days,
+    hours,
+    minutes,
+    seconds,
+  ].some(Boolean);
   const hasInvalidFraction =
     (Boolean(hours?.match(/[.,]/)) && [minutes, seconds].some(Boolean)) ||
     (Boolean(minutes?.match(/[.,]/)) && Boolean(seconds));

@@ -24,13 +24,16 @@ describe('Temporal Helper functions', () => {
         ['+PT30M', 1800],
         ['pt30m', 1800],
         ['P1DT', 86400],
+        ['P0Y0M1DT30M', 88200],
+        ['P0W1D', 86400],
+        ['P0Y0M0W', 0],
       ])('parses %s to %i total seconds', (duration, expectedSeconds) => {
         expect(getDurationInSeconds(duration)).toEqual(expectedSeconds);
       });
     });
 
     describe('duration input with calendar units', () => {
-      it.each(['P1W', 'P1M', 'P1Y'])(
+      it.each(['P1W', 'P1M', 'P1Y', 'P1Y0M1D', 'P0Y1M1D', 'P1W1D'])(
         'falls back to 0 seconds for %p',
         duration => {
           expect(getDurationInSeconds(duration)).toEqual(0);
