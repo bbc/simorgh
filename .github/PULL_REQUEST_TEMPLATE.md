@@ -12,6 +12,9 @@ Testing
 ======
 1. _List the steps required to test this PR._
 
+**AI assistance:** _AI models used, e.g. Claude Opus 5.5, GPT-6.2 Sol. Remove this line if none were used._
+<!-- AI agents: fill this in automatically with every model used for this change. List model names only -->
+
 ## Useful Links
  - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)
  - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)
