@@ -51,6 +51,8 @@ applyTo: 'src/app/components/**'
 Use React function components.
 ```
 
+`applyTo` is optional. Without it, Copilot doesn't apply the file automatically, but you can still attach it to a chat request manually.
+
 Other agents don't support `applyTo`, so list each file in the "When to reference instruction files" section of `AGENTS.md` with when to read it.
 
 ## Skills (`.agents/skills/`)
@@ -72,6 +74,17 @@ Step-by-step instructions.
 
 > [!NOTE]
 > On Windows, Git only creates the `.claude/skills` symlink when symlinks are enabled (`git config core.symlinks true`, with Developer Mode on). Without it, Claude Code won't find the skills.
+
+## How they combine
+
+When an agent works on a task, it may use:
+
+1. **Repo-wide instructions** (`AGENTS.md`) for broad repository guidance.
+2. **Path-specific instructions** whose `applyTo` matches the file being worked on. These are used alongside the repo-wide instructions, not instead of them.
+3. **Relevant skills**, chosen from the prompt and each skill's `description`.
+4. **Your prompt**, the immediate request.
+
+This is a mental model rather than a precedence order. The docs don't define a full precedence algorithm for every tool, so don't assume "more specific wins" beyond the documented `applyTo` matching. Avoid writing instructions that contradict each other across these layers.
 
 ## Official docs
 
