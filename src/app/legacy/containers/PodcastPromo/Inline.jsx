@@ -18,7 +18,7 @@ import useViewTracker from '#hooks/useViewTracker';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 
 import Image from '#app/components/Image';
-import SkipLinkWrapper from '#components/SkipLinkWrapper';
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 import { mediaIcons } from '#app/components/icons/shared';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { RequestContext } from '#app/contexts/RequestContext';

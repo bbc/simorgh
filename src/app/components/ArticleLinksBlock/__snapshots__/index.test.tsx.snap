@@ -1,66 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Article Links Block Mid Page Article Links Block it should match a11y snapshot for list 1`] = `
-.emotion-0 {
-  position: relative;
-}
-
-.emotion-2 {
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
-  background-color: #FFFFFF;
-  border: 0.125rem solid #222222;
-  color: #222222;
-  display: block;
-  left: 0;
-  line-height: 1;
-  padding: 0.75rem;
-  position: absolute;
-  -webkit-text-decoration: none;
-  text-decoration: none;
-  top: 0;
-  z-index: 10;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-2 {
-    font-size: 0.875rem;
-    line-height: 1.125rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-2 {
-    font-size: 0.8125rem;
-    line-height: 1rem;
-  }
-}
-
-.emotion-2:not(:focus):not(:active) {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
-.emotion-7 {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
 <div>
   <section
     aria-labelledby="Show-all-links-no-images"
@@ -68,10 +8,10 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
     role="region"
   >
     <div
-      class="emotion-0 emotion-1"
+      class="wrapper"
     >
       <a
-        class="emotion-2 emotion-3"
+        class="skipLink"
         href="#end-of-article-links-block"
       >
         Skip content and continue reading
@@ -100,7 +40,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Show headline
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask emotion-4"
+                  class="chevron external-svg mask css-1xdhyk6"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -131,7 +71,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Link with Headline
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask emotion-4"
+                  class="chevron external-svg mask css-1xdhyk6"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -162,7 +102,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Brasil homepage
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask emotion-4"
+                  class="chevron external-svg mask css-1xdhyk6"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -183,7 +123,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </ul>
       </div>
       <p
-        class="emotion-7 emotion-8"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -195,66 +135,6 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
 `;
 
 exports[`Article Links Block Mid Page Article Links Block it should match a11y snapshot for list with no title 1`] = `
-.emotion-0 {
-  position: relative;
-}
-
-.emotion-2 {
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
-  background-color: #FFFFFF;
-  border: 0.125rem solid #222222;
-  color: #222222;
-  display: block;
-  left: 0;
-  line-height: 1;
-  padding: 0.75rem;
-  position: absolute;
-  -webkit-text-decoration: none;
-  text-decoration: none;
-  top: 0;
-  z-index: 10;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-2 {
-    font-size: 0.875rem;
-    line-height: 1.125rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-2 {
-    font-size: 0.8125rem;
-    line-height: 1rem;
-  }
-}
-
-.emotion-2:not(:focus):not(:active) {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
-.emotion-5 {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
 <div>
   <section
     aria-label="Related content"
@@ -262,10 +142,10 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
     role="region"
   >
     <div
-      class="emotion-0 emotion-1"
+      class="wrapper"
     >
       <a
-        class="emotion-2 emotion-3"
+        class="skipLink"
         href="#end-of-article-links-block"
       >
         Skip content and continue reading
@@ -283,7 +163,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask emotion-4"
+              class="chevron external-svg mask css-1xdhyk6"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
@@ -302,7 +182,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </div>
       </div>
       <p
-        class="emotion-5 emotion-6"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -314,66 +194,6 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
 `;
 
 exports[`Article Links Block Mid Page Article Links Block it should match a11y snapshot for single card 1`] = `
-.emotion-0 {
-  position: relative;
-}
-
-.emotion-2 {
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
-  background-color: #FFFFFF;
-  border: 0.125rem solid #222222;
-  color: #222222;
-  display: block;
-  left: 0;
-  line-height: 1;
-  padding: 0.75rem;
-  position: absolute;
-  -webkit-text-decoration: none;
-  text-decoration: none;
-  top: 0;
-  z-index: 10;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-2 {
-    font-size: 0.875rem;
-    line-height: 1.125rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-2 {
-    font-size: 0.8125rem;
-    line-height: 1rem;
-  }
-}
-
-.emotion-2:not(:focus):not(:active) {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
-.emotion-5 {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
 <div>
   <section
     aria-labelledby="Single-link"
@@ -381,10 +201,10 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
     role="region"
   >
     <div
-      class="emotion-0 emotion-1"
+      class="wrapper"
     >
       <a
-        class="emotion-2 emotion-3"
+        class="skipLink"
         href="#end-of-article-links-block"
       >
         Skip content and continue reading
@@ -409,7 +229,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask emotion-4"
+              class="chevron external-svg mask css-1xdhyk6"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
@@ -428,7 +248,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
         </div>
       </div>
       <p
-        class="emotion-5 emotion-6"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
@@ -440,66 +260,6 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
 `;
 
 exports[`Article Links Block Mid Page Article Links Block it should match snapshot when in dark ui mode 1`] = `
-.emotion-0 {
-  position: relative;
-}
-
-.emotion-2 {
-  font-family: ReithSans,Helvetica,Arial,sans-serif;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
-  background-color: #FFFFFF;
-  border: 0.125rem solid #222222;
-  color: #222222;
-  display: block;
-  left: 0;
-  line-height: 1;
-  padding: 0.75rem;
-  position: absolute;
-  -webkit-text-decoration: none;
-  text-decoration: none;
-  top: 0;
-  z-index: 10;
-}
-
-@media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-2 {
-    font-size: 0.875rem;
-    line-height: 1.125rem;
-  }
-}
-
-@media (min-width: 37.5rem) {
-  .emotion-2 {
-    font-size: 0.8125rem;
-    line-height: 1rem;
-  }
-}
-
-.emotion-2:not(:focus):not(:active) {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
-.emotion-5 {
-  -webkit-clip-path: inset(100%);
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  margin: 0;
-}
-
 <div>
   <section
     aria-label="Related content"
@@ -507,10 +267,10 @@ exports[`Article Links Block Mid Page Article Links Block it should match snapsh
     role="region"
   >
     <div
-      class="emotion-0 emotion-1"
+      class="wrapper"
     >
       <a
-        class="emotion-2 emotion-3"
+        class="skipLink"
         href="#end-of-article-links-block"
       >
         Skip content and continue reading
@@ -528,7 +288,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match snapsh
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask emotion-4"
+              class="chevron external-svg mask css-1xdhyk6"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
@@ -547,7 +307,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match snapsh
         </div>
       </div>
       <p
-        class="emotion-5 emotion-6"
+        class="endText"
         id="end-of-article-links-block"
         tabindex="-1"
       >
