@@ -3,23 +3,16 @@ import {
   screen,
 } from '#app/components/react-testing-library-with-providers';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import type { Article } from '#app/models/types/optimo';
 import MediaArticlePage from '#app/pages/MediaArticlePage/MediaArticlePage';
 import { pidginPageData } from '#app/pages/MediaArticlePage/fixtureData';
 import { DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS } from '../AccountPromotionalBanner/utilities';
 import MapRegistrationBannerExperiment from '.';
-import {
-  MAP_REGISTRATION_EXPERIMENT_NAME,
-  MAP_REGISTRATION_EXPERIMENT_VARIANT,
-} from './config';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
   default: jest.fn(),
-  ExperimentType: { SERVER_SIDE: 'server side experiment' },
 }));
 
 const brand = {
@@ -42,7 +35,7 @@ describe('MapRegistrationBannerExperiment', () => {
       DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
     );
     (useOptimizelyVariation as jest.Mock).mockReturnValue(
-      MAP_REGISTRATION_EXPERIMENT_VARIANT,
+      'registration_banner',
     );
   });
 
@@ -50,8 +43,7 @@ describe('MapRegistrationBannerExperiment', () => {
     render(<MapRegistrationBannerExperiment taggings={[brand]} />, options);
 
     expect(useOptimizelyVariation).toHaveBeenCalledWith({
-      experimentName: MAP_REGISTRATION_EXPERIMENT_NAME,
-      experimentType: ExperimentType.SERVER_SIDE,
+      experimentName: 'newswb_ws_hindi_map_save_later_promo',
     });
     expect(
       screen.getByRole('heading', {
@@ -132,7 +124,7 @@ describe('MapRegistrationBannerExperiment', () => {
     );
     expect(useOptimizelyVariation).not.toHaveBeenCalledWith(
       expect.objectContaining({
-        experimentName: MAP_REGISTRATION_EXPERIMENT_NAME,
+        experimentName: 'newswb_ws_hindi_map_save_later_promo',
       }),
     );
   });

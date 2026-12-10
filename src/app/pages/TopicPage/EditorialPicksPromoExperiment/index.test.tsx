@@ -5,10 +5,7 @@ import {
 import type { IdctaConfig } from '#app/models/types/account';
 import useToggle from '#app/hooks/useToggle';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
-import EditorialPicksPromoExperiment, {
-  EDITORIAL_PICKS_TOPIC_ID,
-  EXPERIMENT_NAME,
-} from '.';
+import EditorialPicksPromoExperiment, { EDITORIAL_PICKS_TOPIC_ID } from '.';
 
 jest.mock('#app/hooks/useToggle');
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
@@ -64,7 +61,9 @@ describe('EditorialPicksPromoExperiment', () => {
         .getAttribute('href'),
     ).toMatch(/^https:\/\/example\.com\/register\?/);
     expect(useOptimizelyVariation).toHaveBeenCalledWith(
-      expect.objectContaining({ experimentName: EXPERIMENT_NAME }),
+      expect.objectContaining({
+        experimentName: 'newswb_ws_hindi_editorial_picks_follow_promo',
+      }),
     );
   });
 
@@ -90,7 +89,9 @@ describe('EditorialPicksPromoExperiment', () => {
     renderExperiment(options);
 
     expect(useOptimizelyVariation).not.toHaveBeenCalledWith(
-      expect.objectContaining({ experimentName: EXPERIMENT_NAME }),
+      expect.objectContaining({
+        experimentName: 'newswb_ws_hindi_editorial_picks_follow_promo',
+      }),
     );
     expect(getBanner()).not.toBeInTheDocument();
   });

@@ -1,34 +1,45 @@
-/* eslint-disable react-hooks/rules-of-hooks */
+import {
+  EXPERIMENTS,
+  ExperimentName,
+  VariationOf,
+} from '#app/components/Experiment/experiments';
 import useServerSide from './useServerSide';
 import useClientSide from './useClientSide';
 
-export enum ExperimentType {
-  CLIENT_SIDE = 'client side experiment',
-  SERVER_SIDE = 'server side experiment',
-}
-
-type Props = {
-  experimentName: string;
-  overrideAttributes?: Record<string, string>;
-  experimentType: ExperimentType;
+type Props<Name extends ExperimentName> = {
+  /** Registered in `Experiment/experiments`, which sets its type. */
+  experimentName: Name;
+  /**
+   * While false, returns null and records no impression, ignoring any
+   * variation already assigned server-side. Defaults to true.
+   */
+  enabled?: boolean;
 };
 
-export default ({
+/**
+ * Returns the user's variation. It doesn't tag trackers with the experiment:
+ * use <Experiment> for that.
+ */
+const useOptimizelyVariation = <Name extends ExperimentName>({
   experimentName,
-  overrideAttributes,
-  experimentType,
-}: Props) => {
-  if (!experimentName) return null;
+  enabled = true,
+}: Props<Name>) => {
+  const isServerSide = EXPERIMENTS[experimentName].type === 'server';
 
-  let variation: string | null;
-  if (experimentType === ExperimentType.SERVER_SIDE) {
-    variation = useServerSide(experimentName);
-  } else {
-    variation = useClientSide({
-      experimentName,
-      overrideAttributes,
-    });
-  }
+  // Call both, so the hook order never changes; only one is enabled.
+  const serverVariation = useServerSide(
+    experimentName,
+    enabled && isServerSide,
+  );
+  const clientVariation = useClientSide(
+    experimentName,
+    enabled && !isServerSide,
+  );
 
-  return variation;
+  // Optimizely returns a string; narrow it to the registered variations.
+  return (
+    isServerSide ? serverVariation : clientVariation
+  ) as VariationOf<Name> | null;
 };
+
+export default useOptimizelyVariation;

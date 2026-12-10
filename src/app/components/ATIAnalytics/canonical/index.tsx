@@ -10,6 +10,7 @@ import addInlineScript, {
   InlineScriptProps,
 } from '#app/lib/utilities/addInlineScript';
 import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
+import Experiment from '#app/components/Experiment';
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
@@ -40,14 +41,17 @@ const addScript = ({ script, parameters, nonce }: InlineScriptProps) => {
   return <Helmet>{addInlineScript({ script, parameters, nonce })}</Helmet>;
 };
 
+const PWAInstallTracker = () => {
+  usePWAInstallTracker();
+  return null;
+};
+
 const CanonicalATIAnalytics = ({
   reverbParams,
   resonanceParams,
 }: ATIAnalyticsProps) => {
   const { isLite, nonce } = use(RequestContext);
   const isHydrated = useHydrationDetection();
-
-  usePWAInstallTracker();
 
   useConnectionTypeTracker();
   useConnectionBackOnlineTracker();
@@ -94,6 +98,9 @@ const CanonicalATIAnalytics = ({
           nonce,
         })}
       {renderNoScriptTrackingPixel({ reverbParams })}
+      <Experiment name="newswb_ws_pwa_promo_prompt">
+        <PWAInstallTracker />
+      </Experiment>
     </>
   );
 };

@@ -1,0 +1,218 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Experiment" />
+
+# Experiment
+
+`<Experiment>` decides an Optimizely experiment and renders its children with the user's variation. Every tracker rendered inside it is attributed to the experiment automatically, so you don't need to pass experiment details to each one.
+
+- View, click, swipe and custom event trackers are tagged with `experimentName` and `experimentVariant` in Reverb/Resonance.
+- View and click trackers also send `<componentName>-views` / `<componentName>-clicks` events to Optimizely. Swipe trackers send `<componentName>-views` too, so a views metric for a swipeable component counts swipes as well as views. Custom event trackers send nothing to Optimizely, so they can't be used as Optimizely metrics.
+- Trackers outside an `<Experiment>` are never attributed. Tracking hooks don't accept experiment details directly.
+
+Mounting it activates the experiment for the user, so only render it once the user is eligible. If eligibility only becomes known after the component is on screen (for example, once the user scrolls), use [`activate`](#activate-later) instead: it defers activation without remounting the children. This is only available for client-side experiments.
+
+## Usage
+
+### Register the experiment
+
+Every Optimizely experiment is declared once, in [`experiments.ts`](https://github.com/bbc/simorgh/tree/latest/src/app/components/Experiment/experiments.ts), with:
+
+- `variations`: its variation keys from Optimizely
+- `type`: `'server'` if it's bucketed at the edge, or `'client'` if it's bucketed in the browser
+- `services` and `pageTypes` (server-side only): where to forward the experiment's `mvt-*` header. Elsewhere the header is ignored and users are never bucketed.
+- `pageTypesForMetrics` (optional): page types where [`OptimizelyPageMetrics`](https://github.com/bbc/simorgh/tree/latest/src/app/components/OptimizelyPageMetrics) tracks page completes and scroll depth for activated users
+
+```ts
+export const EXPERIMENTS = {
+  // ...
+  newswb_ws_promo_test: {
+    variations: ['control', 'variant_1', 'variant_2'],
+    type: 'server',
+    services: ['hindi'],
+    pageTypes: [ARTICLE_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE],
+  },
+} as const satisfies Record<string, ExperimentConfig>;
+```
+
+`name` then only accepts registered experiments, and `variation` is typed from that experiment's keys, so a misspelt name or variation won't compile. `<Experiment>` reads the type from the registry, so you don't pass it. To pass the variation down, type props with `VariationOf<'newswb_ws_promo_test'> | null`. When the experiment ends, delete its entry, and TypeScript flags any code still using it.
+
+The registry is imported by the Next.js server as well as the client bundle, so keep it free of React and Node imports.
+
+### Render a different component for a single variation
+
+```tsx
+import Experiment from '#app/components/Experiment';
+
+<Experiment name="newswb_ws_promo_test">
+  {variation => (variation === 'variant_1' ? <NewPromo /> : <CurrentPromo />)}
+</Experiment>;
+```
+
+### Render a different component for multiple variations
+
+```tsx
+<Experiment name="newswb_ws_promo_test">
+  {variation => {
+    if (variation === 'variant_1') return <PromoWithImage />;
+    if (variation === 'variant_2') return <PromoWithVideo />;
+    return <CurrentPromo />;
+  }}
+</Experiment>
+```
+
+`variation` is `null` until the user is bucketed (and always for users not in the experiment), so always fall back to your default UI, as `<CurrentPromo />` does above.
+
+### Tag components in different parts of the page
+
+If the components aren't next to each other, wrap each one in its own `<Experiment>` with the same name. When a component doesn't change between variations and only needs its events tagged, pass it as plain children instead of a function.
+
+```tsx
+// SecondaryColumn.tsx: the component being tested
+<Experiment name="newswb_ws_top_stories_test">
+  {variation => {
+    if (variation === 'variant_1') {
+      return <TopStoriesWithImages content={topStoriesContent} />;
+    }
+
+    return <TopStoriesSection content={topStoriesContent} />;
+  }}
+</Experiment>
+
+// ArticlePage.tsx: further down the page, not varied, but its events are tagged
+<Experiment name="newswb_ws_top_stories_test">
+  <MostRead data={mostReadInitialData} />
+</Experiment>
+```
+
+Both get the same variation for the user, and the experiment is only activated (and the Reverb activation beacon only sent) once per page. Keep any eligibility checks, and `activate` if you use it, the same around both, so `MostRead` isn't tagged for users who could never see the Top Stories change.
+
+### Activate later
+
+For client-side experiments, pass `activate` to defer the decision until it becomes `true`, for example once the user scrolls. Children render unbucketed (`variation` is `null`) until then, and aren't remounted on activation.
+
+```tsx
+<Experiment name="newswb_ws_scroll_test" activate={hasScrolled}>
+  {variation => <Nav sticky={variation === 'variant_1'} />}
+</Experiment>
+```
+
+`activate` only compiles for experiments registered with `type: 'client'`: server-side variations are chosen at the edge before the page is rendered.
+
+### Use the variation in a hook
+
+For logic that can't sit inside `<Experiment>`, such as a hook that changes copy, use `useOptimizelyVariation`. It's typed from the same registry, and it shares the decision with any `<Experiment>` for the same experiment, so Optimizely still records one impression per page.
+
+```ts
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+
+const usePromoTitle = () => {
+  const { translations } = use(ServiceContext);
+  const variation = useOptimizelyVariation({
+    experimentName: 'newswb_ws_promo_test',
+  });
+
+  return variation === 'variant_1' ? 'Read this next' : translations.promoTitle;
+};
+```
+
+Pass `enabled` to only activate the experiment once the user is eligible. While it's `false`, the hook returns `null` and Optimizely records no impression. For a server-side experiment, any variation the edge has already assigned is ignored until then:
+
+```ts
+const { service } = use(ServiceContext);
+const variation = useOptimizelyVariation({
+  experimentName: 'newswb_ws_promo_test',
+  enabled: service === 'portuguese',
+});
+```
+
+The hook doesn't tag trackers with the experiment. If the change also needs tracking, wrap the tracked component in `<Experiment>` too. Both get the same variation:
+
+```tsx
+// The copy changes wherever the hook is used...
+const title = usePromoTitle();
+
+// ...and the promo's views and clicks are tagged with the experiment.
+<Experiment name="newswb_ws_promo_test">
+  <Promo title={title} />
+</Experiment>;
+```
+
+## Tracking is automatic
+
+Components inside an `<Experiment>` need no experiment code at all. Use the same trackers you would outside an experiment:
+
+```tsx
+const NewPromo = () => {
+  const viewTracker = useViewTracker({ componentName: 'new-promo' });
+  const clickTracker = useClickTrackerHandler({ componentName: 'new-promo' });
+
+  return (
+    <a href="/somewhere" {...viewTracker} {...clickTracker}>
+      …
+    </a>
+  );
+};
+```
+
+This means you don't need to:
+
+- pass `experimentName`, `experimentVariant` or `sendOptimizelyEvents` into every `useViewTracker` / `useClickTrackerHandler`
+- thread experiment props down through child components (e.g. banner → buttons)
+- call `useOptimizelyVariation` conditionally, or add helper components just to activate an experiment later
+
+### Nested experiments
+
+Experiments often end up nested by accident, when one team tests a component and another tests something inside it. Trackers are attributed to the nearest `<Experiment>` the user is bucketed in:
+
+- In the inner experiment: tagged with the inner one only.
+- Only in the outer experiment: tagged with the outer one, as if the inner one weren't there.
+
+Reverb and Resonance carry a single experiment, so users in both never have the outer experiment in those tags. Optimizely isn't affected: an event counts for every experiment the user is in that uses it as a metric.
+
+Control counts as a variation, so two experiments on the same service usually include the same users. To keep both the tracking and the results clean:
+
+1. **Make overlapping experiments mutually exclusive.** If two experiments on the same service change the same part of the page, put them in a mutually exclusive group in Optimizely. Each user is then in at most one of them, so the nearest `<Experiment>` is always the right one to tag, and neither experiment's results include the other's change.
+2. **Keep `<Experiment>` as tight as the change it tests.** Wrap only the components the experiment changes or measures. A wide wrapper, such as one around the whole navigation, makes any later experiment inside it nested by default.
+
+### Before
+
+```tsx
+const Promo = () => {
+  const variation = useOptimizelyVariation({
+    experimentName: EXPERIMENT_NAME,
+  });
+
+  const viewTracker = useViewTracker({
+    componentName: 'promo',
+    experimentName: EXPERIMENT_NAME,
+    experimentVariant: variation,
+    sendOptimizelyEvents: true,
+  });
+
+  const clickTracker = useClickTrackerHandler({
+    componentName: 'promo',
+    experimentName: EXPERIMENT_NAME,
+    experimentVariant: variation,
+    sendOptimizelyEvents: true,
+  });
+
+  // ...
+};
+```
+
+### After
+
+```tsx
+<Experiment name="newswb_ws_promo_test">
+  <Promo />
+</Experiment>;
+
+const Promo = () => {
+  const viewTracker = useViewTracker({ componentName: 'promo' });
+  const clickTracker = useClickTrackerHandler({ componentName: 'promo' });
+
+  // ...
+};
+```

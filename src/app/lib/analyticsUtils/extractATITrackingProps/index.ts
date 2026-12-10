@@ -1,14 +1,25 @@
 import { use } from 'react';
 import { EventTrackingContext } from '#app/contexts/EventTrackingContext';
-import { EventTrackingData, EventTrackingProps } from '../types';
+import { ExperimentContext } from '#app/contexts/ExperimentContext';
+import { EventTrackingProps, ExtractedTrackingProps } from '../types';
 
 export default ({
   eventTrackingData,
   eventType,
   eventTrackingContextFromHook,
-}: EventTrackingProps): EventTrackingData => {
+  experimentContextFromHook,
+}: EventTrackingProps): ExtractedTrackingProps => {
   const eventTrackingContext =
     eventTrackingContextFromHook || use(EventTrackingContext);
+
+  // Callers outside render can't use(), so they pass both contexts in.
+  let experimentContext = experimentContextFromHook ?? null;
+  if (
+    experimentContextFromHook === undefined &&
+    !eventTrackingContextFromHook
+  ) {
+    experimentContext = use(ExperimentContext);
+  }
 
   const {
     componentName = '',
@@ -17,16 +28,16 @@ export default ({
     format,
     detailedPlacement,
     preventNavigation,
-    sendOptimizelyEvents,
     optimizelyComponentName,
-    experimentName,
-    experimentVariant,
     additionalExperimentAttributions,
     itemTracker,
     groupTracker,
     viewThreshold,
     alwaysInView,
   } = eventTrackingData || {};
+
+  // Experiment attribution only ever comes from the nearest <Experiment>.
+  const { experimentName, experimentVariant } = experimentContext ?? {};
 
   const {
     pageIdentifier,
@@ -56,7 +67,6 @@ export default ({
     detailedPlacement,
     producerName,
     preventNavigation,
-    sendOptimizelyEvents,
     optimizelyComponentName,
     experimentName,
     experimentVariant,

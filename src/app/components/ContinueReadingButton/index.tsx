@@ -5,20 +5,17 @@ import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { ComponentExperimentProps } from '#app/models/types/global';
 import clsx from 'clsx';
 import styles from './index.module.scss';
 
 export type ContinueReadingButtonProps = {
   showAllContent: boolean;
   setShowAllContent: Dispatch<SetStateAction<boolean>>;
-  experimentProps?: ComponentExperimentProps;
   className?: string;
 };
 const ContinueReadingButton = ({
   showAllContent,
   setShowAllContent,
-  experimentProps,
   className,
 }: ContinueReadingButtonProps) => {
   const {
@@ -27,7 +24,6 @@ const ContinueReadingButton = ({
 
   const eventTrackingData: EventTrackingData = {
     componentName: 'continue-reading-button',
-    ...(experimentProps && experimentProps),
   };
 
   const viewRef = useViewTracker(eventTrackingData);

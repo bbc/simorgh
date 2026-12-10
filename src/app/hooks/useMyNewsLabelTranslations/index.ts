@@ -1,9 +1,7 @@
 import { use, useMemo } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
 import {
   MY_BBC_GUEST_TITLE,
   MY_BBC_LABEL,
@@ -23,8 +21,8 @@ const useMyNewsLabelTranslations = () => {
     service === MY_BBC_LABEL_EXPERIMENT_SERVICE && !isAmp && !isApp && !isLite;
 
   const experimentVariant = useOptimizelyVariation({
-    experimentName: isEligibleRequest ? MY_BBC_LABEL_EXPERIMENT_NAME : '',
-    experimentType: ExperimentType.SERVER_SIDE,
+    experimentName: MY_BBC_LABEL_EXPERIMENT_NAME,
+    enabled: isEligibleRequest,
   });
 
   const isMyBBCLabelVariant =

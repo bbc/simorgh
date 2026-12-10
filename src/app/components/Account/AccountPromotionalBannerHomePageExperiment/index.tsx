@@ -1,49 +1,26 @@
 import { use } from 'react';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
+import Experiment, { VariationOf } from '#app/components/Experiment';
 import AccountPromotionalBanner from '#app/components/Account/AccountPromotionalBanner';
 import useAccountPromoBannerEligibility from '#app/components/Account/AccountPromotionalBanner/useAccountPromoBannerEligibility';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 
-export const HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME =
-  'newswb_ws_homepage_account_promo_banner_copy_rerun';
 const EXPERIMENT_SERVICE = 'hindi';
 
-const experimentVariantCopy = {
+type Variation =
+  VariationOf<'newswb_ws_homepage_account_promo_banner_copy_rerun'>;
+
+const experimentVariantCopy: Partial<
+  Record<Variation, { title: string; description: string }>
+> = {
   variant_3: {
     title: 'बीबीसी न्यूज़ हिन्दी के आर्टिकल्स को एक जगह सेव कीजिए',
     description:
       '‘माई न्यूज़’ को इस्तेमाल करने के लिए फ्री में साइन इन या रजिस्टर करें',
   },
-} as const;
-
-const EligibleAccountPromotionalBannerHomePageExperiment = () => {
-  const experimentVariant = useOptimizelyVariation({
-    experimentName: HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
-    experimentType: ExperimentType.SERVER_SIDE,
-  });
-
-  if (typeof experimentVariant !== 'string') {
-    return <AccountPromotionalBanner />;
-  }
-
-  const variantCopy =
-    experimentVariantCopy[
-      experimentVariant as keyof typeof experimentVariantCopy
-    ];
-
-  return (
-    <AccountPromotionalBanner
-      experimentName={HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME}
-      experimentVariant={experimentVariant}
-      {...(variantCopy && {
-        title: variantCopy.title,
-        description: variantCopy.description,
-      })}
-    />
-  );
 };
+
+const getVariantCopy = (variation: Variation | null) =>
+  variation ? experimentVariantCopy[variation] : undefined;
 
 const AccountPromotionalBannerHomePageExperiment = () => {
   const { service } = use(ServiceContext);
@@ -55,7 +32,11 @@ const AccountPromotionalBannerHomePageExperiment = () => {
     return <AccountPromotionalBanner />;
   }
 
-  return <EligibleAccountPromotionalBannerHomePageExperiment />;
+  return (
+    <Experiment name="newswb_ws_homepage_account_promo_banner_copy_rerun">
+      {variation => <AccountPromotionalBanner {...getVariantCopy(variation)} />}
+    </Experiment>
+  );
 };
 
 export default AccountPromotionalBannerHomePageExperiment;

@@ -59,13 +59,12 @@ const StoryPromoLiFeatures = styled(StoryPromoLi)`
   }
 `;
 
-const PromoListComponent = ({ promoItems, dir = 'ltr', experimentProps }) => {
+const PromoListComponent = ({ promoItems, dir = 'ltr' }) => {
   const { serviceDatetimeLocale } = use(ServiceContext);
 
   const eventTrackingDataWithOptimizely = {
     block: {
       ...eventTrackingData.block,
-      ...(experimentProps && experimentProps),
     },
   };
 
@@ -98,13 +97,12 @@ const PromoListComponent = ({ promoItems, dir = 'ltr', experimentProps }) => {
   );
 };
 
-const PromoComponent = ({ promo, dir = 'ltr', experimentProps }) => {
+const PromoComponent = ({ promo, dir = 'ltr' }) => {
   const { serviceDatetimeLocale } = use(ServiceContext);
 
   const eventTrackingDataWithOptimizely = {
     block: {
       ...eventTrackingData.block,
-      ...(experimentProps && experimentProps),
     },
   };
 
@@ -128,7 +126,6 @@ const FeaturesAnalysis = ({
   content,
   parentColumns,
   sectionLabelBackground,
-  experimentProps = {},
 }) => {
   const { translations } = use(ServiceContext);
 
@@ -144,7 +141,6 @@ const FeaturesAnalysis = ({
       promoListComponent={PromoListComponent}
       columnType="secondary"
       sectionLabelBackground={sectionLabelBackground}
-      experimentProps={experimentProps}
     />
   );
 };
