@@ -2,6 +2,7 @@ import {
   ElectionCandidate,
   ElectionMetric,
   ElectionResults,
+  ElectionStatus,
 } from '#app/models/types/elections';
 
 const candidate = ({
@@ -36,7 +37,7 @@ const candidate = ({
 const electionResultsFixture: ElectionResults = {
   title: 'Presidential election 2027',
   stage: { current: null, maximum: null, label: null },
-  status: null,
+  status: ElectionStatus.COUNTING,
   lastUpdated: 1800109800,
   source: { name: null },
   reporting: { returned: 18, total: 36, percentage: 50 },

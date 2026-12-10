@@ -1,7 +1,5 @@
 import { use, useState, CSSProperties } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { Tag } from '#app/components/Metadata/types';
-import { MetadataTaggings } from '#app/models/types/metadata';
 import {
   ElectionMetric,
   ElectionStatus,
@@ -10,9 +8,7 @@ import {
 import styles from './index.module.scss';
 
 type Props = {
-  results: ElectionResultsData;
-  aboutTags?: Tag[];
-  taggings?: MetadataTaggings;
+  results: ElectionResultsData | null;
 };
 
 const show = (value: unknown) =>
@@ -35,7 +31,7 @@ const formatTime = (epoch?: number | null) =>
       })
     : '';
 
-const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
+const ArticleElectionResults = ({ results }: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
   const t = translations?.electionResultsBanner;
@@ -43,17 +39,11 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
 
   if (!results) return null;
 
-  // TEMP: local testing only. Revert before committing.
-  const hasMatchingTag = Boolean(aboutTags?.length);
-  const isEditoriallySensitive = Boolean(taggings?.length && false);
-  void hasMatchingTag;
-  if (isEditoriallySensitive) return null;
+  const { title, status, lastUpdated, reporting, CTA, candidates } = results;
 
-  const { title, status: statusFromData, lastUpdated, reporting, CTA, candidates } =
-    results;
-
-  const returned = reporting?.returned;
-  const total = reporting?.total;
+  const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
+  const isCounting = status === ElectionStatus.COUNTING;
+  const isFinal = status === ElectionStatus.FINISHED;
 
   const rows = (candidates ?? []).map(candidate => {
     const vote = candidate.result?.conditions?.find(
@@ -66,46 +56,14 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
       candidate,
       spread,
       votesPercentage: vote?.votesPercentage,
-      isWinner: Boolean(candidate.result?.outcome),
+      percent: Number(vote?.votesPercentage) || 0,
     };
   });
 
-  // TODO: the BFF sends status: null. It should map to data.json's isFinal to
-  // status. Until then, derive it from what we have.
-  const derivedStatus = rows.some(row => row.isWinner)
-    ? ElectionStatus.FINISHED
-    : returned === 0
-      ? ElectionStatus.NOT_YET_STARTED
-      : ElectionStatus.COUNTING;
+  const maxPercent = Math.max(...rows.map(row => row.percent), 1);
 
-  // TEMP: local testing only. Use null for real data.
-  const FORCE_STATUS = null as ElectionStatus | null;
-  const status = (FORCE_STATUS ??
-    statusFromData ??
-    derivedStatus) as ElectionStatus | null;
-
-  const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
-  const isFinal = status === ElectionStatus.FINISHED;
-
-  const items = rows.map((row, index) => {
-    const percent = isPreResults ? 0 : Number(row.votesPercentage) || 0;
-    return {
-      ...row,
-      percent,
-      // schema map shows the label as shortName; fall back to the full name
-      label: row.candidate.shortName || row.candidate.name,
-      // TEMP: the design has no "Spread" on the last row (the Others candidate).
-      // Replace with a flag from the BFF.
-      showSpread: index < rows.length - 1,
-    };
-  });
-
-  const maxPercent = Math.max(...items.map(item => item.percent), 1);
-
-  // TEMP: falls back to the first candidate so the banner can be tested.
-  // Remove `?? items[0]` before committing.
   const winner = isFinal
-    ? (items.find(item => item.isWinner) ?? items[0])
+    ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome)) 
     : undefined;
 
   const percentClass = `${styles.percent} ${
@@ -130,7 +88,9 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
         <div
           className={styles.winner}
           style={
-            { '--party-colour': winner.candidate.party?.colour } as CSSProperties
+            {
+              '--party-colour': winner.candidate.party?.colour,
+            } as CSSProperties
           }
         >
           <div
@@ -148,46 +108,47 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
       {isFinal && <h3 className={styles.resultsHeading}>Results</h3>}
 
       <ul className={styles.candidates}>
-        {items.map(
-          ({ candidate, spread, votesPercentage, percent, label, showSpread }) => (
-            <li key={candidate.id} className={styles.candidate}>
-              <span className={styles.name}>{show(label)}</span>
-              <div
-                className={styles.barRow}
-                style={
-                  {
-                    '--party-colour': candidate.party?.colour,
-                    '--bar-width': (percent / maxPercent) * 100,
-                  } as CSSProperties
-                }
-              >
-                {!isPreResults && <div className={styles.bar} />}
-                <span className={percentClass}>
-                  {isPreResults ? 0 : Math.round(Number(votesPercentage))}%
+        {rows.map(({ candidate, spread, votesPercentage, percent }) => (
+          <li key={candidate.id} className={styles.candidate}>
+            <span className={styles.name}>
+              {show(candidate.name)} ({show(candidate.party?.shortName)})
+            </span>
+            <div
+              className={styles.barRow}
+              style={
+                {
+                  '--party-colour': candidate.party?.colour,
+                  '--bar-width': (percent / maxPercent) * 100,
+                } as CSSProperties
+              }
+            >
+              {!isPreResults && <div className={styles.bar} />}
+              <span className={percentClass}>{show(votesPercentage)}%</span>
+              {!isFinal && (
+                <span className={styles.spread}>
+                  {t?.spread ?? 'Spread'}{' '}
+                  {show(spread?.achievedAreas ?? reporting?.returned)}/
+                  {show(reporting?.total)}
                 </span>
-                {showSpread && (
-                  <span className={styles.spread}>
-                    {t?.spread ?? 'Spread'}{' '}
-                    {/* TEMP: achievedAreas is null in the BFF */}
-                    {show(isPreResults ? 0 : (spread?.achievedAreas ?? returned))}/
-                    {show(total)}
-                  </span>
-                )}
-              </div>
-            </li>
-          ),
-        )}
+              )}
+            </div>
+          </li>
+        ))}
       </ul>
 
       <p className={styles.statesCounted}>
         {fill(t?.statesCounted ?? '{returned} of {total} states counted', {
-          returned,
-          total,
+          returned: reporting?.returned,
+          total: reporting?.total,
         })}
       </p>
 
       <div className={styles.actions}>
-        <a className={`${styles.button} ${styles.live}`} href={CTA?.link || undefined}>
+        {/* TODO: separate "link to live page" field once the BFF sends one */}
+        <a
+          className={`${styles.button} ${styles.live}`}
+          href={CTA?.link}
+        >
           <svg
             className={styles.liveIcon}
             fill="currentColor"
@@ -200,9 +161,9 @@ const ArticleElectionResults = ({ results, aboutTags, taggings }: Props) => {
             <path d="M16 4c6.6 0 12 5.4 12 12s-5.4 12-12 12S4 22.6 4 16 9.4 4 16 4zm0-4C7.2 0 0 7.2 0 16s7.2 16 16 16 16-7.2 16-16S24.8 0 16 0z" />
             <circle cx="16" cy="16" r="8.5" />
           </svg>
-          <strong>{t?.live ?? 'LIVE'}</strong>&nbsp;
+          <strong>{t?.live ?? 'LIVE'}</strong>
         </a>
-        <a className={styles.button} href={CTA?.link || undefined}>
+        <a className={styles.button} href={CTA?.link}>
           {CTA?.text || 'Full results'}
         </a>
         <button

@@ -3,10 +3,11 @@ import {
   screen,
   within,
 } from '#app/components/react-testing-library-with-providers';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import { Tag } from '#app/components/Metadata/types';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
+import { ElectionStatus } from '#app/models/types/elections';
 import electionResultsFixture from './fixtures';
 import ArticleElectionResults from '.';
 
@@ -135,9 +136,10 @@ describe('ArticleElectionResults', () => {
     it('should render one row per candidate with their party', () => {
       renderWithConfig();
 
-      expect(screen.getAllByRole('listitem')).toHaveLength(4);
+      expect(screen.getAllByRole('listitem')).toHaveLength(5);
       expect(screen.getByText('Amina Example (APX)')).toBeInTheDocument();
       expect(screen.getByText('Dele Mock (PDX)')).toBeInTheDocument();
+      expect(screen.getByText('Others')).toBeInTheDocument();
     });
 
     it('should render each candidate percentage', () => {
@@ -219,7 +221,7 @@ describe('ArticleElectionResults', () => {
 
       const list = screen.getByRole('list');
 
-      expect(within(list).getAllByRole('listitem')).toHaveLength(4);
+      expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     });
 
     it('should give each link an accessible name', () => {
@@ -250,6 +252,54 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByRole('button', { name: /How this election works/ }),
       ).toHaveAttribute('type', 'button');
+    });
+
+    it('shows the awaiting state from the results', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          status: ElectionStatus.NOT_YET_STARTED,
+        },
+      });
+
+      expect(screen.getByText('Results awaiting')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: 'Full results' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows only a declared winner for final results', () => {
+      const results = {
+        ...electionResultsFixture,
+        status: ElectionStatus.FINISHED,
+      };
+      const { unmount } = renderWithConfig({ results });
+
+      expect(screen.queryByText(/wins majority/)).not.toBeInTheDocument();
+
+      unmount();
+      renderWithConfig({
+        results: {
+          ...results,
+          candidates: results.candidates.map((candidate, index) =>
+            index === 1
+              ? { ...candidate, result: { ...candidate.result, outcome: true } }
+              : candidate,
+          ),
+        },
+      });
+      expect(screen.getByText('Bayo Sample wins majority')).toBeInTheDocument();
+    });
+
+    it('does not render links without a destination', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          CTA: { text: 'Full results', link: null },
+        },
+      });
+
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
   });
 });

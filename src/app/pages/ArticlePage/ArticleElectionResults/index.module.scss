@@ -104,7 +104,7 @@ $bg-edge: #1e1e1e;
   overflow: hidden;
   color: #000;
   background: var(--party-colour, #bbb);
-  border-radius: rem(4);
+  // border-radius: rem(4);
 
   @include from($group-3) {
     min-height: rem(66);
