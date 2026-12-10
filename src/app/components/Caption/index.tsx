@@ -1,11 +1,13 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Blocks from '#app/legacy/containers/Blocks';
 import { OptimoBlock } from '#app/models/types/optimo';
 import DecoratedInline from '../DecoratedInline';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import styles from './index.style';
+import textStyles from './index.module.scss';
 import Fragment from '../Fragment';
 import Text from '../Text';
 import DecoratedInlineLink from '../DecoratedInlineLink';
@@ -56,7 +58,7 @@ const renderCaption = (
   className?: string,
 ) => (
   <Text
-    className={className}
+    className={clsx(textStyles.caption, className)}
     css={styles.captionStyles}
     size="longPrimer"
     fontVariant="sansRegular"

@@ -47,6 +47,10 @@ a.callToActionLinkDesktop {
   color: theme.$palette-black;
 }
 
+p.paragraph {
+  color: theme.$palette-white;
+}
+
 .cardDesktop {
   @media #{theme.$mediaQueries-group-4-min-width} {
     position: relative;

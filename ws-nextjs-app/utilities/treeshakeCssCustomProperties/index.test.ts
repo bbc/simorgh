@@ -32,6 +32,14 @@ describe('treeshakeCssCustomProperties', () => {
     );
   });
 
+  it('keeps properties referenced by non-custom declarations in :root', () => {
+    const css = ':root{--colour:#111;--unused:#222;color:var(--colour)}';
+
+    expect(treeshakeCssCustomProperties(css)).toBe(
+      ':root{--colour:#111;color:var(--colour)}',
+    );
+  });
+
   it('deduplicates usage across multiple :root blocks and rules', () => {
     const css =
       ':root{--a:1;--b:2}:root{--c:3}.x{width:var(--a)}.y{height:var(--c)}';
@@ -68,5 +76,35 @@ describe('treeshakeCssCustomProperties', () => {
     expect(
       treeshakeCssCustomProperties(css, '<a>No inline typography</a>'),
     ).not.toContain('--gel-font-variant-serif-light-font-family');
+  });
+
+  describe('responsive typography aliases redeclared across breakpoints', () => {
+    const css = [
+      ':root{--font-size-pica-group-a:1rem;--font-size-pica-group-b:1.25rem;--font-size-pica-group-d:1.5rem;--font-size-brevier-group-a:.75rem;--font-size-brevier-group-b:.875rem;--font-size-brevier-group-d:1rem}',
+      ':root{--font-size-pica:var(--font-size-pica-group-a);--font-size-brevier:var(--font-size-brevier-group-a)}',
+      '@media (min-width: 20rem) and (max-width: 37.4375rem){:root{--font-size-pica:var(--font-size-pica-group-b);--font-size-brevier:var(--font-size-brevier-group-b)}}',
+      '@media (min-width: 37.5rem){:root{--font-size-pica:var(--font-size-pica-group-d);--font-size-brevier:var(--font-size-brevier-group-d)}}',
+      '.InlineLink_self__abc{font-size:var(--gel-font-size, inherit)}',
+    ].join('');
+    const html =
+      '<a style="--gel-font-size:var(--font-size-pica, inherit)">Hello</a>';
+
+    it('keeps group a, b and d values behind a used alias', () => {
+      const result = treeshakeCssCustomProperties(css, html);
+
+      ['a', 'b', 'd'].forEach(group => {
+        expect(result).toContain(`--font-size-pica-group-${group}:`);
+        expect(result).toContain(
+          `--font-size-pica:var(--font-size-pica-group-${group})`,
+        );
+      });
+    });
+
+    it('prunes unused aliases and their group values in every definition', () => {
+      const result = treeshakeCssCustomProperties(css, html);
+
+      expect(result).not.toContain('--font-size-brevier');
+      expect(result).not.toContain('--font-size-brevier-group-');
+    });
   });
 });
