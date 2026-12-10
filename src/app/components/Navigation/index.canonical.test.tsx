@@ -1,5 +1,11 @@
-import { Services } from '#app/models/types/global';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { PageTypes, Services } from '#app/models/types/global';
+import {
+  ARTICLE_PAGE,
+  HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
+  STORY_PAGE,
+  TOPIC_PAGE,
+} from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
 import MockIntersectionObserver from '../intersection-observer-testing-library';
 import CanonicalNavigation from './index.canonical';
@@ -528,6 +534,29 @@ describe('Navigation - Canonical', () => {
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
           ).not.toBeInTheDocument();
+        },
+      );
+
+      it.each<PageTypes>([
+        HOME_PAGE,
+        TOPIC_PAGE,
+        MEDIA_ARTICLE_PAGE,
+        STORY_PAGE,
+      ])(
+        'does not enable sticky navigation on a %s page when the toggle is enabled',
+        pageType => {
+          const { container } = render(articleNavigation, {
+            ...stickyOptions,
+            pageType,
+          });
+          revealBar();
+
+          expect(
+            container.querySelector('[data-e2e="sticky-nav"]'),
+          ).not.toBeInTheDocument();
+          expect(
+            screen.getByRole('button', { name: 'menu' }),
+          ).toBeInTheDocument();
         },
       );
     });
