@@ -105,7 +105,10 @@ describe('useSwipeTracker', () => {
             result: { current: swipeTracker },
           } = renderHook(() => useSwipeTracker(eventTrackingData), {
             wrapper: props =>
-              wrapper({ ...props, pageMetadata: { atiAnalytics, type } }),
+              wrapper({
+                ...props,
+                pageMetadata: { atiAnalytics, type: type as PageTypes },
+              }),
           });
 
           await swipeTracker({

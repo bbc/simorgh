@@ -1,0 +1,5 @@
+@use '@scss/themeTokens' as theme;
+
+strong.mainText {
+  color: theme.$palette-white;
+}

@@ -1,7 +1,6 @@
 import { use } from 'react';
 import { useTheme } from '@emotion/react';
 import SectionLabel from '#psammead/psammead-section-label/src';
-import pathOr from 'ramda/src/pathOr';
 import pathEq from 'ramda/src/pathEq';
 import tail from 'ramda/src/tail';
 import slice from 'ramda/src/slice';
@@ -20,17 +19,23 @@ import { OptimoBlock } from '../../models/types/optimo';
 
 const BLOCKS_TO_IGNORE = ['wsoj', 'mpu'];
 
+type PromoData = {
+  type?: string;
+  model?: {
+    blocks?: PromoData[];
+    text?: string;
+    locator?: string;
+  };
+};
+
 const removeCustomBlocks = pipe(
   filter((block: OptimoBlock) => !BLOCKS_TO_IGNORE.includes(block.type)),
   last,
 );
 
 const isHeadlineFirst = (item: object) => {
-  return !!pathOr<string>(
-    '',
-    ['model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
-    item,
-  );
+  const promoData = item as PromoData;
+  return !!promoData?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text;
 };
 
 type Props = {
@@ -55,19 +60,15 @@ const RelatedContentSection = ({ content }: Props) => {
 
   if (!blocks) return null;
 
-  const items = pathOr([], ['model', 'blocks'], blocks);
+  const items = (blocks as PromoData | null)?.model?.blocks ?? [];
   const LABEL_ID = 'related-content-heading';
 
   const customTitle =
     pathEq('title', [0, 'type'], items) &&
-    pathOr(
-      [],
-      [0, 'model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
-      items,
-    );
+    (items?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text ?? []);
 
   const title =
-    customTitle || pathOr('Related Content', ['relatedContent'], translations);
+    customTitle || (translations?.relatedContent ?? 'Related Content');
 
   if (customTitle) tail(items);
 
@@ -78,23 +79,9 @@ const RelatedContentSection = ({ content }: Props) => {
   const hasSingleContent = reducedStoryPromoItems.length === 1;
   const headlineFirst = isHeadlineFirst(reducedStoryPromoItems[0]);
 
-  const assetUri = pathOr(
-    '',
-    [
-      'model',
-      'blocks',
-      1,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'locator',
-    ],
-    reducedStoryPromoItems[0],
-  );
+  const assetUri =
+    (reducedStoryPromoItems[0] as PromoData)?.model?.blocks?.[1]?.model
+      ?.blocks?.[0]?.model?.blocks?.[0]?.model?.locator ?? '';
 
   let ariaLabelledBy = generatePromoId({
     sectionType: 'promo-rel-content',
@@ -129,23 +116,9 @@ const RelatedContentSection = ({ content }: Props) => {
       ) : (
         <PromoList css={styles.relatedContentGrid}>
           {reducedStoryPromoItems.map((item, index) => {
-            const itemAssetUri = pathOr(
-              '',
-              [
-                'model',
-                'blocks',
-                1,
-                'model',
-                'blocks',
-                0,
-                'model',
-                'blocks',
-                0,
-                'model',
-                'locator',
-              ],
-              item,
-            );
+            const itemAssetUri =
+              (item as PromoData)?.model?.blocks?.[1]?.model?.blocks?.[0]?.model
+                ?.blocks?.[0]?.model?.locator ?? '';
 
             ariaLabelledBy = generatePromoId({
               sectionType: 'promo-rel-content',

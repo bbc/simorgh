@@ -7,7 +7,6 @@ import {
 export default {
   captionStyles: ({ mq, isDarkUi, palette, spacings }: Theme) =>
     css({
-      color: isDarkUi ? palette.GREY_3 : palette.GREY_6,
       marginTop: `${spacings.FULL}rem`,
       marginInline: `${MARGIN_BELOW_400PX} 0`,
       paddingInline: `${MARGIN_BELOW_400PX}`,

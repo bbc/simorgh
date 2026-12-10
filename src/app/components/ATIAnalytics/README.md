@@ -2,6 +2,29 @@
 
 This directory contains code for logging events to ATI (Piano) Analytics.
 
+## Temporary article freshness tracking
+
+Articles temporarily repurpose `experience_presentation` on Reverb page views
+and `experience.presentation` on events to measure behaviour by article freshness.
+This is not a layout value in Simorgh.
+
+The cohort uses `metadata.atiAnalytics.timeUpdated`: `superFresh` for articles
+under 24 hours old, `Fresh` from 24 to under 72 hours, and `stale` from 72 hours.
+Only article pages and legacy text stories are tracked. Homepages, topics and
+other page types omit the field, as do missing, invalid or future update timestamps.
+Article page props include a server-selected reference time, which is reused
+during hydration so cached HTML, pre-hydration tracking and the client page view
+share the same cohort even across an age boundary. The cohort is retained across
+re-renders for the same article, update timestamp and reference time.
+
+`ReverbParamsContext` supplies the page-view property and `sendBeacon` copies it
+from the current `bbcpage` into every Reverb user-action event, preserving other
+experience fields such as experiment attribution. No Reverb library change is
+required. The static URL helper drops custom properties, so Lite, AMP, Opera Mini
+and no-JavaScript page-view URLs, and Lite event URLs, append
+`experience_presentation` explicitly. Remove this temporary mapping when
+dedicated freshness reporting is available.
+
 ## Logging Click Events
 
 There is a custom hook within Simorgh that handles logging click events.

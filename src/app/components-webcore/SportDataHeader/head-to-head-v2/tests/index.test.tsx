@@ -44,7 +44,7 @@ jest.mock('#app/lib/utilities/fetchPolledData', () => ({
 
 jest.mock('../helpers/localise-datetime', () => ({
   getLocalisedDate: jest.fn(date => date),
-  getLocalisedTime: jest.fn((date, time) => time),
+  getLocalisedTime: jest.fn((_date, time) => time),
 }));
 
 interface RenderOptions {

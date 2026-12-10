@@ -9,12 +9,15 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertBillboardComponentClick,
   assertBillboardComponentView,
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
+  assertDropdownNavigationResonanceComponentClick,
+  assertDropdownNavigationResonanceComponentView,
   assertLiteSiteSummaryComponentToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
@@ -28,6 +31,8 @@ import {
   assertResonancePageView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
+  assertScrollableNavigationResonanceComponentClick,
+  assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
 import type { AtiHomePageTestSuite } from './suites';
@@ -200,6 +205,10 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
         appEnv: appEnvFromProcess,
       };
 
+      test.beforeEach(async ({ page }) => {
+        await addConsentBannerHandlers(page);
+      });
+
       if (testSuite.tests.includes('assertPageView')) {
         test('should send a page view event', async ({ page }) => {
           test.skip(
@@ -219,6 +228,86 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
           );
 
           await assertResonancePageView({ page, ...atiProps });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertScrollableNavigationResonanceComponentView',
+        )
+      ) {
+        test('should send a Resonance view event for the Scrollable Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertScrollableNavigationResonanceComponentView({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertScrollableNavigationResonanceComponentClick',
+        )
+      ) {
+        test('should send a Resonance click event for the Scrollable Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertScrollableNavigationResonanceComponentClick({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertDropdownNavigationResonanceComponentView',
+        )
+      ) {
+        test('should send a Resonance view event for the Dropdown Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertDropdownNavigationResonanceComponentView({
+            page,
+            ...atiProps,
+          });
+        });
+      }
+
+      if (
+        testSuite.tests.includes(
+          'assertDropdownNavigationResonanceComponentClick',
+        )
+      ) {
+        test('should send a Resonance click event for the Dropdown Navigation component', async ({
+          page,
+        }) => {
+          test.skip(
+            !shouldRunForEnv(testSuite.runForEnv),
+            `Skipped for APP_ENV=${appEnvFromProcess}`,
+          );
+
+          await assertDropdownNavigationResonanceComponentClick({
+            page,
+            ...atiProps,
+          });
         });
       }
 
@@ -748,16 +837,24 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
             await expect(
               dialog.locator('[data-e2e="media-loader__container"]'),
             ).toBeVisible();
-            await expect(dialog.locator('[data-e2e="media-player"]')).toBeVisible();
+            await expect(
+              dialog.locator('[data-e2e="media-player"]'),
+            ).toBeVisible();
 
-            await dialog.locator('button[data-testid="close-modal-button"]').click();
+            await dialog
+              .locator('button[data-testid="close-modal-button"]')
+              .click();
             await expect(dialog).toHaveCount(0);
           });
 
@@ -772,7 +869,11 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
@@ -791,7 +892,11 @@ test.describe('homePage', () => {
 
             if ((await carousel.count()) === 0) return;
 
-            await carousel.first().locator('[data-testid="promo-button"]').first().click();
+            await carousel
+              .first()
+              .locator('[data-testid="promo-button"]')
+              .first()
+              .click();
 
             const dialog = page.locator('div[role="dialog"]');
             await expect(dialog).toBeVisible();
@@ -840,7 +945,6 @@ test.describe('homePage', () => {
                     expectedNumberOfAdditionalItems,
                   );
                 } else {
- 
                   await expect(grid.locator('div.promo-image')).toHaveCount(1);
                   await expect(grid.locator('div.promo-image')).toBeVisible();
 
