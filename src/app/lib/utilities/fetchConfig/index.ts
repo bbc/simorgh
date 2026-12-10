@@ -24,7 +24,7 @@ const deduplicateRequest = deduplicateRequests<unknown>();
 type FetchConfigParams = {
   service: Services;
   pagePath: string;
-  configType: 'navigation';
+  configType: 'navigation' | 'portraitVideoTopics';
   variant?: Variants;
 };
 

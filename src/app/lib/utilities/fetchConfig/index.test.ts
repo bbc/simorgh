@@ -54,6 +54,36 @@ describe('fetchConfig', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('should fetch portrait video topics configuration data', async () => {
+    const portraitVideoTopicsResponse = {
+      data: {
+        c0000000000t: [{ title: 'Portrait video' }],
+      },
+    };
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => portraitVideoTopicsResponse,
+    });
+
+    const { default: fetchConfig } = await import('.');
+
+    const data = await fetchConfig({
+      service: 'urdu',
+      pagePath: '/urdu/portrait-videos?renderer_env=test',
+      configType: 'portraitVideoTopics',
+    });
+
+    expect(data).toEqual(portraitVideoTopicsResponse);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://mock-bff-path/?service=urdu&config=portraitVideoTopics',
+      {
+        headers: { 'ctx-service-env': 'test' },
+        signal: expect.any(AbortSignal),
+        agent: mockAgent,
+      },
+    );
+  });
+
   it('should fetch configuration data with variant when variant is provided', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
@@ -256,6 +286,36 @@ describe('fetchConfig', () => {
       });
     },
   );
+
+  it('should cache test and live configuration responses separately', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { environment: 'test' } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { environment: 'live' } }),
+      });
+
+    const { default: fetchConfig } = await import('.');
+
+    const testData = await fetchConfig({
+      service: 'urdu',
+      pagePath: '/urdu/portrait-videos?renderer_env=test',
+      configType: 'portraitVideoTopics',
+    });
+    const liveData = await fetchConfig({
+      service: 'urdu',
+      pagePath: '/urdu/portrait-videos?renderer_env=live',
+      configType: 'portraitVideoTopics',
+    });
+
+    expect(testData).toEqual({ data: { environment: 'test' } });
+    expect(liveData).toEqual({ data: { environment: 'live' } });
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
 
   it.each(['test', 'live'])(
     'should include ctx-service-env header when actual environment is %s without renderer_env param',

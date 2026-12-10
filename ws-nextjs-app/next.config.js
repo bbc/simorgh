@@ -96,7 +96,7 @@ module.exports = {
       },
     ];
   },
-  allowedDevOrigins: ['localhost.bbc.com'],
+  allowedDevOrigins: ['localhost.bbc.com', 'www.local.bbc.com'],
   assetPrefix,
   compiler: { emotion: true },
   distDir: 'build',
