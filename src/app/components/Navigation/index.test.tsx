@@ -220,19 +220,6 @@ describe('Navigation', () => {
     );
 
     it('sends one Piano click with the my BBC label experiment attribution', () => {
-      const rect = jest
-        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockReturnValue({
-          x: 0,
-          y: 0,
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          width: 0,
-          height: 0,
-          toJSON: () => ({}),
-        });
       useOptimizelyVariationMock.mockImplementation(({ experimentName }) => {
         if (experimentName === MY_BBC_LABEL_EXPERIMENT_NAME)
           return MY_BBC_LABEL_EXPERIMENT_VARIANT;
@@ -249,9 +236,6 @@ describe('Navigation', () => {
       const { getByRole } = render(
         <OptimizelyProvider optimizely={optimizely} isServerSide>
           <Navigation navItems={brasilItems} />
-          <main>
-            <p data-sticky-nav-anchor>Article body</p>
-          </main>
         </OptimizelyProvider>,
         {
           pageMetadata: { atiAnalytics, type },
@@ -260,7 +244,6 @@ describe('Navigation', () => {
           toggles: { eventTracking: { enabled: true } },
         },
       );
-      fireEvent.scroll(window);
       fireEvent.click(getByRole('link', { name: MY_BBC_LABEL }));
 
       expect(optimizely.track).toHaveBeenCalledWith(
@@ -268,7 +251,6 @@ describe('Navigation', () => {
         optimizely.user.id,
         optimizely.user.attributes,
       );
-      rect.mockRestore();
 
       return waitFor(() => {
         const clickBeacons = mockSendEventBeacon.mock.calls
