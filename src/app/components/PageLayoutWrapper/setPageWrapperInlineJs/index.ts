@@ -133,6 +133,12 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
     var topicsContents = JSON.parse(
       localStorage.getItem(topicsStorageKey) || '{}',
     );
+    // Separate queue consumed by UAS batch-reads sync; cleared independently
+    // of ws_bbc_topics once a service's topics have been synced.
+    var topicRecommndsStorageKey = 'topic_recommnds';
+    var topicRecommndsContents = JSON.parse(
+      localStorage.getItem(topicRecommndsStorageKey) || '{}',
+    );
 
     // eslint-disable-next-line no-inner-declarations
     function saveWrapped(duration: number) {
@@ -194,6 +200,20 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
             path: '/' + service + '/topics/' + topicId,
           };
         }
+
+        if (!topicRecommndsContents[service]) {
+          topicRecommndsContents[service] = {};
+        }
+
+        if (topicRecommndsContents[service][topicName]) {
+          topicRecommndsContents[service][topicName].count += 1;
+        } else {
+          topicRecommndsContents[service][topicName] = {
+            count: 1,
+            id: topicId,
+            path: '/' + service + '/topics/' + topicId,
+          };
+        }
       });
     }
 
@@ -209,6 +229,10 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
     };
 
     localStorage.setItem(topicsStorageKey, JSON.stringify(topicsContents));
+    localStorage.setItem(
+      topicRecommndsStorageKey,
+      JSON.stringify(topicRecommndsContents),
+    );
   }
 };
 

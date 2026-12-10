@@ -25,6 +25,15 @@ const uasKeys = {
     ] as const,
   followStatus: (userId: string, topicId: string) =>
     [...uasKeys.follows(userId), 'status', topicId] as const,
+  reads: (userId: string) => [...uasKeys.all(userId), 'reads'] as const,
+  readsList: (userId: string) => [...uasKeys.reads(userId), 'list'] as const,
+  readsPage: (
+    userId: string,
+    startIndex: number,
+    itemsPerPage: number,
+    service?: string,
+  ) =>
+    [...uasKeys.readsList(userId), service, startIndex, itemsPerPage] as const,
 };
 
 export default uasKeys;

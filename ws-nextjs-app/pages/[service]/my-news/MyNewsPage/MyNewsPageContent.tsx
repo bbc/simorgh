@@ -17,6 +17,9 @@ import {
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
 import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
+import useUASReadTopics from '#app/hooks/useUASReadTopics';
+import useTopicRecommendationsSync from '#app/hooks/useTopicRecommendationsSync';
+import getTopicPageUrl from '#app/lib/utilities/getTopicPageUrl';
 import Text from '#app/components/Text';
 import styles from './styles';
 
@@ -36,8 +39,9 @@ const MyNewsPageContent = ({
   showSavedArticles,
   showFollowedTopics,
 }: MyNewsPageContentProps) => {
-  const { lang } = use(ServiceContext);
+  const { lang, service } = use(ServiceContext);
   const translations = useMyNewsLabelTranslations();
+  useTopicRecommendationsSync();
   const [areAllTopicsVisible, setAreAllTopicsVisible] = useState(false);
   const wasTopicsExpandedRef = useRef(areAllTopicsVisible);
   const shouldFocusFirstNewTopicRef = useRef(false);
@@ -78,6 +82,15 @@ const MyNewsPageContent = ({
   } = useUASFollowedTopics({
     itemsPerPage: FOLLOWED_TOPICS_ITEMS_PER_PAGE,
   });
+
+  const { recommendedTopics, isLoading: recommendedTopicsLoading } =
+    useUASReadTopics({
+      itemsPerPage: FOLLOWED_TOPICS_ITEMS_PER_PAGE,
+    });
+
+  const unfollowedRecommendedTopics = recommendedTopics.filter(
+    topic => !followedTopics.some(followed => followed.id === topic.id),
+  );
 
   const pageCount = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
 
@@ -165,6 +178,29 @@ const MyNewsPageContent = ({
       topicId: topic.id,
       topicName: topic.title,
     }));
+
+  const renderRecommendedTopicsSection = () => {
+    if (recommendedTopicsLoading || !unfollowedRecommendedTopics.length) {
+      return null;
+    }
+
+    return (
+      <section css={styles.section}>
+        <Heading level={2} css={styles.subheading} size="doublePica">
+          Recommended Topics
+        </Heading>
+        <ol>
+          {unfollowedRecommendedTopics.map(topic => (
+            <li key={topic.id}>
+              <a href={getTopicPageUrl({ service, topicId: topic.id })}>
+                {topic.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  };
 
   const renderFollowedTopicsSection = () => (
     <section ref={followedTopicsSectionRef} css={styles.section}>
@@ -269,6 +305,7 @@ const MyNewsPageContent = ({
         <Text>{contentErrorText}</Text>
       ) : (
         <>
+          {showFollowedTopics && renderRecommendedTopicsSection()}
           {showFollowedTopics && renderFollowedTopicsSection()}
           {showSavedArticles && renderSavedArticlesSection()}
         </>
