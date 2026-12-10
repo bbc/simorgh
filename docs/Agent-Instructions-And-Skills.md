@@ -80,14 +80,27 @@ Step-by-step instructions.
 > [!NOTE]
 > On Windows, Git only creates the `.claude/skills` symlink when symlinks are enabled (`git config core.symlinks true`, with Developer Mode on). Without it, Claude Code won't find the skills.
 
+## Personal instructions and skills
+
+You can also keep your own instructions and skills in your home directory. They apply across every repo you work in and aren't committed, so they're a good place for personal preferences such as commit message style, tone or how you like changes explained.
+
+| Tool        | Personal instructions                                                                                                                                                       | Personal skills                             |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Copilot     | `~/.copilot/copilot-instructions.md`, or modular `~/.copilot/instructions/**/*.instructions.md`. Copilot Chat on GitHub.com also has its own personal instructions setting. | `~/.copilot/skills/` or `~/.agents/skills/` |
+| Codex       | `~/.codex/AGENTS.md`                                                                                                                                                        | `~/.agents/skills/`                         |
+| Claude Code | `~/.claude/CLAUDE.md`, or modular rules in `~/.claude/rules/`                                                                                                               | `~/.claude/skills/`                         |
+
+Anything the whole team should follow belongs in `AGENTS.md` or a repo skill instead, so everyone gets it.
+
 ## How they combine
 
 When an agent works on a task, it may use:
 
-1. **Repo-wide instructions** (`AGENTS.md`) for broad repository guidance.
-2. **Path-specific instructions** whose `applyTo` matches the file being worked on. These are used alongside the repo-wide instructions, not instead of them.
-3. **Relevant skills**, chosen from the prompt and each skill's `description`.
-4. **Your prompt**, the immediate request.
+1. **Personal instructions** from your home directory, if you have any.
+2. **Repo-wide instructions** (`AGENTS.md`) for broad repository guidance.
+3. **Path-specific instructions** whose `applyTo` matches the file being worked on. These are used alongside the repo-wide instructions, not instead of them.
+4. **Relevant skills**, repo or personal, chosen from the prompt and each skill's `description`.
+5. **Your prompt**, the immediate request.
 
 This is a mental model rather than a precedence order. The docs don't define a full precedence algorithm for every tool, so don't assume "more specific wins" beyond the documented `applyTo` matching. Avoid writing instructions that contradict each other across these layers.
 
