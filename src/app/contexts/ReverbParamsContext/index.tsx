@@ -49,6 +49,7 @@ export type PageMetadata = {
 
 type ReverbParamsProviderProps = {
   metadata?: PageMetadata;
+  referenceTime?: number;
 };
 
 const getPageTypeHandler = pageType => {
@@ -81,6 +82,7 @@ const getEnrichedATIData = ({ pageMetadata, serviceContext, pageType }) => {
 export const ReverbParamsContextProvider = ({
   children,
   metadata,
+  referenceTime,
 }: PropsWithChildren<ReverbParamsProviderProps>) => {
   const requestContext = use(RequestContext);
   const serviceContext = use(ServiceContext);
@@ -100,9 +102,13 @@ export const ReverbParamsContextProvider = ({
   const articleCohort = useMemo(
     () => ({
       pageIdentifier,
-      freshness: getArticleFreshness({ contentType, timeUpdated }),
+      freshness: getArticleFreshness({
+        contentType,
+        timeUpdated,
+        referenceTime,
+      }),
     }),
-    [contentType, timeUpdated, pageIdentifier],
+    [contentType, timeUpdated, pageIdentifier, referenceTime],
   );
 
   const { reverbParams, resonanceParams } = buildAnalyticsParams({

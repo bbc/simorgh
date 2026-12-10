@@ -11,7 +11,10 @@ This is not a layout value in Simorgh.
 The cohort uses `metadata.atiAnalytics.timeUpdated`: `superFresh` for articles
 under 24 hours old, `Fresh` from 24 to under 72 hours, and `stale` from 72 hours.
 Non-articles and missing, invalid or future update timestamps omit the field.
-The cohort is retained across re-renders for the same article and update timestamp.
+Article page props include a server-selected reference time, which is reused
+during hydration so cached HTML, pre-hydration tracking and the client page view
+share the same cohort even across an age boundary. The cohort is retained across
+re-renders for the same article, update timestamp and reference time.
 
 `ReverbParamsContext` supplies the page-view property and `sendBeacon` copies it
 from the current `bbcpage` into every Reverb user-action event, preserving other

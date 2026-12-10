@@ -25,6 +25,7 @@ import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
   pageProps: {
+    articleFreshnessReferenceTime?: number;
     bbcOrigin?: string;
     cspHeader?: string | null;
     id?: string;
@@ -67,6 +68,7 @@ export default function CustomApp({
   }
 
   const {
+    articleFreshnessReferenceTime,
     bbcOrigin,
     cspHeader = null,
     id,
@@ -135,7 +137,10 @@ export default function CustomApp({
         >
           <AppOptimizelyProvider>
             <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider metadata={pageData?.metadata}>
+              <ReverbParamsContextProvider
+                metadata={pageData?.metadata}
+                referenceTime={articleFreshnessReferenceTime}
+              >
                 <EventTrackingContextProvider atiData={atiAnalytics}>
                   {isAvEmbeds ? (
                     <ThemeProvider service={service} variant={variant}>

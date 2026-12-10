@@ -13,12 +13,13 @@ export const addArticleFreshnessToUrl = ({
 const getArticleFreshness = ({
   contentType,
   timeUpdated,
-}: Pick<ATIData, 'contentType' | 'timeUpdated'>):
-  | ArticleFreshness
-  | undefined => {
+  referenceTime = Date.now(),
+}: Pick<ATIData, 'contentType' | 'timeUpdated'> & {
+  referenceTime?: number;
+}): ArticleFreshness | undefined => {
   if (contentType !== 'article' || !timeUpdated) return undefined;
 
-  const age = Date.now() - Date.parse(timeUpdated);
+  const age = referenceTime - Date.parse(timeUpdated);
 
   if (!Number.isFinite(age) || age < 0) return undefined;
   if (age < 24 * HOUR_IN_MS) return 'superFresh';
