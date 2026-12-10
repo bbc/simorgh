@@ -48,8 +48,7 @@ const testSuites = [
   },
   {
     path: '/portuguese/listen/cj62yn475xrwo',
-    // Re-enable on live once this .app route is available in Belfrage.
-    runforEnv: [],
+    runforEnv: ['local', 'live'],
     service: 'portuguese',
     tests: [...canonicalTests],
   },
@@ -67,30 +66,30 @@ const testSuites = [
   },
 ];
 
-const assetsWithEmbeddedPlayer = [
+const ampSuites = [
   {
     path: '/portuguese/listen/cqx36ey0kld4o',
     runforEnv: ['local'],
     service: 'portuguese',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/tamil/listen/cw3xlkprxv82o',
     runforEnv: ['local'],
     service: 'tamil',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/zhongwen/listen/cgn50l2wz6kqo/trad',
     runforEnv: ['local'],
     service: 'zhongwen',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/zhongwen/listen/cgn50l2wz6kqo/simp',
     runforEnv: ['local'],
     service: 'zhongwen',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
 ];
 
@@ -127,8 +126,7 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/tamil/listen/cwyzlmrmy87o',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: [],
+    runforEnv: ['local', 'live'],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
     pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',
@@ -139,8 +137,7 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/portuguese/listen/cj62yn475xrwo',
-    // Re-enable on live once this .app route is available in Belfrage
-    runforEnv: [],
+    runforEnv: ['local', 'live'],
     service: 'portuguese',
     pageIdentifier: 'portuguese.articles.cj62yn475xrwo.page',
     siteId: 33,
@@ -172,11 +169,10 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
+const ampTestSuites = ampSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.amp`,
-    tests: [...ampTests],
   };
 });
 
