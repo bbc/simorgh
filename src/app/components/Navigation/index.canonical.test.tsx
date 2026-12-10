@@ -316,6 +316,61 @@ describe('Navigation - Canonical', () => {
       });
     });
 
+    describe('sticky navigation toggle', () => {
+      it.each([
+        ['disabled', { stickyNavigation: { enabled: false } }],
+        ['not configured', {}],
+      ])(
+        'does not enable sticky navigation when the toggle is %s',
+        (_, toggleOverrides) => {
+          const { container } = render(articleNavigation, {
+            ...stickyOptions,
+            toggles: {
+              eventTracking: { enabled: true },
+              topBarOJs: { enabled: true },
+              ...toggleOverrides,
+            },
+          });
+          revealBar();
+
+          expect(
+            container.querySelector('[data-e2e="sticky-nav"]'),
+          ).not.toBeInTheDocument();
+          expect(
+            screen.getByRole('button', { name: 'menu' }),
+          ).toBeInTheDocument();
+        },
+      );
+
+      it('does not send a sticky navigation view event when the toggle is disabled', async () => {
+        render(articleNavigation, {
+          ...stickyOptions,
+          toggles: {
+            eventTracking: { enabled: true },
+            stickyNavigation: { enabled: false },
+          },
+        });
+        revealBar();
+        await act(() => Promise.resolve());
+        await act(async () => {
+          mockIntersectionObserver.triggerAllObservers();
+        });
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(mockIntersectionObserver.observers.size).toBe(0);
+        expect(dispatchTrackingRequestsMock).not.toHaveBeenCalledWith(
+          expect.objectContaining({
+            reverbParameters: expect.objectContaining({
+              componentName: 'navigation',
+              type: 'view',
+            }),
+          }),
+        );
+      });
+    });
+
     describe('sticky navigation eligibility', () => {
       it.each([240, 299, 300, 301])(
         'only enables sticky navigation at viewport widths of at least 300px (testing %spx)',
