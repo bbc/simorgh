@@ -47,8 +47,10 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
     : fallbackBackground;
 
   const fields = sections?.flatMap(section => section.fields ?? []) ?? [];
+
   const isOpenCampaign = campaignStatus === 'open';
-  const showSignIn = settings.signinRequired && !isSignedIn;
+  const showSignIn = isOpenCampaign && settings.signinRequired && !isSignedIn;
+  const showForm = isOpenCampaign && !showSignIn;
 
   const metadataTitle = isOpenCampaign ? title : `${closedHeading}: ${title}`;
 
@@ -78,8 +80,8 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
               </GenericMessage>
             </noscript>
             <div css={styles.screenContainer}>
-              {isOpenCampaign && showSignIn && <SignInRequiredScreen />}
-              {isOpenCampaign && !showSignIn && (
+              {showSignIn && <SignInRequiredScreen />}
+              {showForm && (
                 <FormContextProvider
                   initialScreen={initialScreen}
                   fields={fields}
