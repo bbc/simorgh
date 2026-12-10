@@ -1,0 +1,29 @@
+@use '@scss/themeTokens' as theme;
+
+.wrapper {
+  position: relative;
+}
+
+.skipLink {
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-bold');
+
+  background-color: theme.$palette-white;
+  border: theme.pixelsToRem-px-to-rem(2) solid theme.$palette-ebon;
+  color: theme.$palette-ebon;
+  display: block;
+  left: 0;
+  padding: theme.$spacings-full + theme.$spacings-half;
+  position: absolute;
+  text-decoration: none;
+  top: 0;
+  z-index: 10;
+
+  &:not(:focus):not(:active) {
+    clip-path: inset(100%);
+    clip: rect(1px, 1px, 1px, 1px);
+    height: 1px;
+    overflow: hidden;
+    width: 1px;
+    margin: 0;
+  }
+}
