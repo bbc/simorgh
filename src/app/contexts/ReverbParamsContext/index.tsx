@@ -26,6 +26,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
 import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
+import getArticleFreshness from '#app/lib/analyticsUtils/getArticleFreshness';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
 import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
@@ -95,10 +96,22 @@ export const ReverbParamsContextProvider = ({
     pageType: requestContext?.pageType,
   });
 
+  const { contentType, timeUpdated, pageIdentifier } = enrichedAtiData;
+  const articleCohort = useMemo(
+    () => ({
+      pageIdentifier,
+      freshness: getArticleFreshness({ contentType, timeUpdated }),
+    }),
+    [contentType, timeUpdated, pageIdentifier],
+  );
+
   const { reverbParams, resonanceParams } = buildAnalyticsParams({
     requestContext,
     serviceContext,
-    atiData: enrichedAtiData,
+    atiData: {
+      ...enrichedAtiData,
+      articleFreshness: articleCohort.freshness,
+    },
     isSignedIn,
     hashedId,
     isPersonalisationOn,

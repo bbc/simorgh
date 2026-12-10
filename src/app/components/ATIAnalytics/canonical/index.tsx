@@ -14,6 +14,7 @@ import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
@@ -65,9 +66,16 @@ const CanonicalATIAnalytics = ({
     sendBeacon(reverbParams, resonanceParams);
   }, [isHydrated, reverbParams, resonanceParams]);
 
-  const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
-  const operaMiniPageViewReverbURL =
-    reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams);
+  const freshness =
+    reverbParams.params.page.additionalProperties?.experience_presentation;
+  const liteSiteReverbURL = addArticleFreshnessToUrl({
+    url: reverbUrlHelper.getLitePageViewUrl(reverbParams),
+    freshness,
+  });
+  const operaMiniPageViewReverbURL = addArticleFreshnessToUrl({
+    url: reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams),
+    freshness,
+  });
 
   return (
     <>

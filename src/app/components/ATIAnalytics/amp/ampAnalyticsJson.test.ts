@@ -40,6 +40,28 @@ describe('AMP ATI Analytics', () => {
       },
     };
 
+    it('includes article freshness without changing AMP substitutions', () => {
+      const { requests } = ampAnalyticsJson({
+        reverbParams: {
+          ...mockReverbParams,
+          params: {
+            ...mockReverbParams.params,
+            page: {
+              ...mockReverbParams.params.page,
+              additionalProperties: {
+                ...mockReverbParams.params.page.additionalProperties,
+                experience_presentation: 'stale',
+              },
+            },
+          },
+        },
+      });
+
+      expect(requests.pageview).toContain('&experience_presentation=stale');
+      expect(requests.pageview).toContain('${base}s=');
+      expect(requests.pageview).toContain('ref=${documentReferrer}');
+    });
+
     it.each`
       environment | destination                  | appName                | service           | baseUrl
       ${'local'}  | ${'WS_NEWS_LANGUAGES_TEST'}  | ${'news-gahuza'}       | ${'gahuza'}       | ${'https://logws1363.ati-host.net/hit.xiti?'}
