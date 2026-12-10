@@ -35,13 +35,6 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/arabic/watch/cr78p48yy7qeo',
-    // Re-enable on live once this .app route is available in Belfrage.
-    runforEnv: ['live'],
-    service: 'arabic',
-    tests: [...canonicalTests],
-  },
-  {
     path: '/tamil/watch/c36l16ny6klo',
     runforEnv: ['local', 'live'],
     service: 'tamil',
@@ -85,12 +78,6 @@ const appSuites = [
   },
   {
     path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['live'],
-    service: 'arabic',
-    tests: [...appTests],
-  },
-  {
-    path: '/arabic/watch/cr78p48yy7qeo',
     runforEnv: ['live'],
     service: 'arabic',
     tests: [...appTests],
@@ -141,16 +128,6 @@ const atiAnalyticsTestSuites = [
     runforEnv: ['local', 'live'],
     service: 'arabic',
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
-    siteId: 5,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/arabic/watch/cr78p48yy7qeo',
-    runforEnv: ['local', 'live'],
-    service: 'arabic',
-    pageIdentifier: 'arabic.articles.cr78p48yy7qeo.page',
     siteId: 5,
     applicationType: 'responsive',
     contentType: 'article-sfv',
