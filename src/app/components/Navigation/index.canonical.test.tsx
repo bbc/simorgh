@@ -502,7 +502,7 @@ describe('Navigation - Canonical', () => {
         'turkce',
         'urdu',
       ])(
-        'shows the sticky navigation bar on the %s edition in the live environment',
+        'shows the sticky navigation on the %s edition when the toggle is enabled',
         service => {
           const { container } = render(articleNavigation, {
             ...stickyOptions,
