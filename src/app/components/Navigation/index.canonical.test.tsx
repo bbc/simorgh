@@ -1,6 +1,8 @@
 import { Services } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
+import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
+import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import MockIntersectionObserver from '../intersection-observer-testing-library';
 import CanonicalNavigation from './index.canonical';
 import {
@@ -29,7 +31,18 @@ jest.mock('../../lib/analyticsUtils/dispatchTrackingRequests', () => ({
   default: jest.fn(),
 }));
 
+jest.mock(
+  '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment',
+  () => ({
+    __esModule: true,
+    default: jest.fn(),
+  }),
+);
+
 const dispatchTrackingRequestsMock = jest.mocked(dispatchTrackingRequests);
+const showLivePagePromoExperimentMock = jest.mocked(
+  useShowLivePagePromoExperiment,
+);
 const mockIntersectionObserver = new MockIntersectionObserver();
 
 const blocks = [{ id: '1', title: 'Story' }];
@@ -165,6 +178,34 @@ describe('Navigation - Canonical', () => {
     });
 
     describe('the related articles block ("Top Bar onward journeys")', () => {
+      it('hides the entire Top Bar OJ block while the experiment promo is shown', () => {
+        const liveItem = topStoriesBlocksWithLiveItem[1];
+        const livePage = {
+          headline: liveItem.headline ?? '',
+          destinationUrl: liveItem.destinationUrl ?? '',
+        };
+        showLivePagePromoExperimentMock.mockReturnValueOnce(true);
+
+        render(
+          <CanonicalNavigation
+            {...navigationProps}
+            // @ts-expect-error partial data for test fixtures
+            blocks={topStoriesBlocksWithLiveItem}
+            livePage={livePage}
+          />,
+          {
+            pageType: ARTICLE_PAGE,
+            service: 'hindi',
+            toggles: { topBarOJs: { enabled: true } },
+          },
+        );
+
+        expect(
+          screen.queryByTestId('top-bar-onward-journeys'),
+        ).not.toBeInTheDocument();
+        expect(screen.getByTestId('top-bar-live-promo')).toBeInTheDocument();
+      });
+
       it.each([
         [
           'does not show the related articles block when the feature is turned off',

@@ -6,7 +6,7 @@ It is the last item in the canonical navigation landmark, without an additional 
 
 The experiment activates on mobile articles only when the article's Top Stories contains a currently live TIPO page. Top Stories is included in the article response, so no additional homepage request is needed. A live page can activate tracking only after the visitor has been enrolled on an eligible article; the enrollment is stored locally against the Optimizely visitor ID. Media articles do not render a promo.
 
-Existing Top Bar onward journeys remain unchanged in both groups, even when they link to the same live page as the experimental promo.
+When the experimental promo is shown, the entire Top Bar onward journeys block is hidden so the page has only one top banner. When the experimental promo is not shown, the Top Bar onward journeys block is unchanged.
 
 Enrolled live pages only activate tracking for a successful HTTP 200 response; missing or failed live pages do not count as content-page engagement. Live-link tracking recognises BBC live-page routes, including the supported test host (`www.test.bbc.com`). Keyboard focus uses inverted colours on dark UI and the default treatment on light UI.
 

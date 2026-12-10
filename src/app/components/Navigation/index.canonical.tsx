@@ -225,8 +225,10 @@ const CanonicalNavigationContainer = ({
   }, [isOpen, dropDownNavRef, navRef, closeMenu]);
 
   const topBarOJs = useMemo(
-    () => topBarOJsEnabled && <TopBarOJs blocks={blocks ?? []} />,
-    [topBarOJsEnabled, blocks],
+    () =>
+      topBarOJsEnabled &&
+      !showLivePagePromo && <TopBarOJs blocks={blocks ?? []} />,
+    [topBarOJsEnabled, showLivePagePromo, blocks],
   );
   const livePagePromo = useMemo(
     () =>
