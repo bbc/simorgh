@@ -35,7 +35,7 @@ Use `AGENTS.md` for short guidance that applies to almost every task: architectu
 Don't add a `.github/copilot-instructions.md` as well. Copilot tools that support both would load the same instructions twice.
 
 > [!NOTE]
-> Not every Copilot surface reads `AGENTS.md`. The Copilot cloud agent, Copilot CLI, Copilot Chat in Visual Studio Code and Copilot code review on GitHub.com do. These only read `.github/copilot-instructions.md`, so they don't get the repo-wide instructions:
+> Not every Copilot surface reads `AGENTS.md`. The Copilot cloud agent, Copilot CLI, Copilot Chat in Visual Studio Code and Copilot code review on GitHub.com do, but the following only read `.github/copilot-instructions.md`, so they don't get the repo-wide instructions:
 >
 > - Copilot Chat on GitHub.com and in Visual Studio, JetBrains IDEs, Eclipse and Xcode
 > - Copilot code review in Visual Studio Code, Visual Studio and JetBrains IDEs
