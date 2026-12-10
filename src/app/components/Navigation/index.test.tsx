@@ -251,6 +251,7 @@ describe('Navigation', () => {
         optimizely.user.id,
         optimizely.user.attributes,
       );
+      expect(optimizely.track).toHaveBeenCalledTimes(1);
 
       return waitFor(() => {
         const clickBeacons = mockSendEventBeacon.mock.calls
