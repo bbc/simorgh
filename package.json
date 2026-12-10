@@ -60,7 +60,6 @@
     "react-is": "19",
     "webpack": "5.113.0",
     "tar": "8.0.2",
-    "@storybook/builder-webpack5/webpack-dev-middleware": "7.4.6",
     "@optimizely/optimizely-sdk/uuid": "11.1.1"
   },
   "dependencies": {
