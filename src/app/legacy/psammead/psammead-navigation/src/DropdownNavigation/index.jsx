@@ -45,7 +45,12 @@ const StyledDropdown = styled.div`
   }
 `;
 
-export const CanonicalDropdown = ({ isOpen, children, className = '' }) => {
+export const CanonicalDropdown = ({
+  isOpen,
+  children,
+  className = '',
+  ariaModal = false,
+}) => {
   const heightRef = useRef(null);
   return (
     <StyledDropdown
@@ -54,6 +59,7 @@ export const CanonicalDropdown = ({ isOpen, children, className = '' }) => {
       height={heightRef.current ? heightRef.current.scrollHeight : 0}
       isOpen={isOpen}
       className={className}
+      aria-modal={ariaModal}
     >
       {children}
     </StyledDropdown>
