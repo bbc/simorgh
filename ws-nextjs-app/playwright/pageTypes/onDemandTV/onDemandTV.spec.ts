@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import { test, expect, type Page } from '@playwright/test';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { onDemandTVSuites } from './suites';
 import {
@@ -9,6 +9,7 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
@@ -29,6 +30,7 @@ type OnDemandTVPageData = {
   }>;
 };
 
+/* eslint-disable camelcase */
 type OnDemandTVWindow = Window & {
   __NEXT_DATA__?: {
     props?: {
@@ -39,6 +41,7 @@ type OnDemandTVWindow = Window & {
   };
   _sf_async_config?: unknown;
 };
+/* eslint-enable camelcase */
 
 type ServiceToggleConfig = {
   recentVideoEpisodes?: {
@@ -56,14 +59,10 @@ const togglesBaseUrlByEnv: Record<typeof appEnvFromProcess, string> = {
 const getServiceConfig = (service: string) =>
   appConfig[service as keyof typeof appConfig]?.default;
 
-const excludedNavServices = ['magyarul', 'romania'];
-
 const twoTierNavServices: Record<string, string[] | null> = {
   local: null,
   test: ['arabic', 'tamil'],
-  live: SERVICES_WITH_NEW_NAV.filter(
-    service => !excludedNavServices.includes(service),
-  ),
+  live: SERVICES_WITH_NEW_NAV,
 };
 
 const shouldTestTwoTierNav = (service: string) => {
@@ -270,7 +269,6 @@ test.describe('onDemandTV', () => {
             '[data-e2e="recent-episodes-list"]',
           );
 
-        
           if (recentEpisodesEnabled) {
             // Assertions are limited to Canonical where __NEXT_DATA__ is available
             if (!isLite) {
@@ -428,6 +426,10 @@ test.describe('onDemandTV ATI Analytics', () => {
           service: testSuite.service,
           appEnv: appEnvFromProcess,
         };
+
+        test.beforeEach(async ({ page }) => {
+          await addConsentBannerHandlers(page);
+        });
 
         if (testSuite.tests.includes('assertPageView')) {
           test('should send a page view event', async ({ page }) => {

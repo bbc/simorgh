@@ -18,3 +18,23 @@ ul.errorSummaryList {
 li.errorSummaryListItem {
   margin-bottom: 0; // reset
 }
+
+strong.errorText,
+span.plainLabel,
+a.plainLabel {
+  color: theme.$palette-white;
+}
+
+span.plainLabel,
+a.plainLabel {
+  display: inline-block;
+  padding: theme.pixelsToRem-px-to-rem(6) 0;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    text-decoration: none;
+  }
+}
+
+a.plainLabel {
+  @include theme.fontSizes-gel-font-size(minion);
+}

@@ -1,5 +1,4 @@
 import { use, MouseEvent } from 'react';
-import pathOr from 'ramda/src/pathOr';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
@@ -10,6 +9,7 @@ import { Translations } from '../../models/types/translations';
 import useViewTracker from '../../hooks/useViewTracker';
 
 import consentBannerCss from './ConsentBanner.styles';
+import textStyles from './ConsentBanner.module.scss';
 import { ConsentBannerProviders, getEventTrackingData } from '.';
 
 type BannerUrls = {
@@ -59,23 +59,16 @@ const getTranslations = (
   translations: Translations,
   externalLinkText: string,
 ) => {
-  const headingTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.heading,
-    ['socialEmbed', 'consentBanner', 'heading'],
-    translations,
-  );
+  const headingTranslations =
+    translations?.socialEmbed?.consentBanner?.heading ??
+    DEFAULT_TRANSLATIONS.heading;
 
-  const bodyTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.body,
-    ['socialEmbed', 'consentBanner', 'body'],
-    translations,
-  );
+  const bodyTranslations =
+    translations?.socialEmbed?.consentBanner?.body ?? DEFAULT_TRANSLATIONS.body;
 
-  const buttonTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.button,
-    ['socialEmbed', 'consentBanner', 'button'],
-    translations,
-  );
+  const buttonTranslations =
+    translations?.socialEmbed?.consentBanner?.button ??
+    DEFAULT_TRANSLATIONS.button;
 
   const providerName = getProviderName(provider);
   const providerNameDelimiter = '[social_media_site]';
@@ -210,6 +203,7 @@ const ConsentBanner = ({
         data-testid="banner-button"
         fontVariant="sansBold"
         css={consentBannerCss.button}
+        className={textStyles.button}
         {...clickHandler}
       >
         {consentTranslations.button}

@@ -20,18 +20,8 @@ export const getTypographyCustomProperties = ({
 
   if (size) {
     const scale = toKebabCase(size);
-    styles['--gel-font-size-group-a'] =
-      `var(--font-size-${scale}-group-a, inherit)`;
-    styles['--gel-line-height-group-a'] =
-      `var(--line-height-${scale}-group-a, inherit)`;
-    styles['--gel-font-size-group-b'] =
-      `var(--font-size-${scale}-group-b, inherit)`;
-    styles['--gel-line-height-group-b'] =
-      `var(--line-height-${scale}-group-b, inherit)`;
-    styles['--gel-font-size-group-d'] =
-      `var(--font-size-${scale}-group-d, inherit)`;
-    styles['--gel-line-height-group-d'] =
-      `var(--line-height-${scale}-group-d, inherit)`;
+    styles['--gel-font-size'] = `var(--font-size-${scale}, inherit)`;
+    styles['--gel-line-height'] = `var(--line-height-${scale}, inherit)`;
   }
 
   if (fontVariant) {

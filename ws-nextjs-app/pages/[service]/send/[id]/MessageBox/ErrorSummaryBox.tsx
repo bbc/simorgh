@@ -1,4 +1,5 @@
 import { ForwardedRef, forwardRef } from 'react';
+import clsx from 'clsx';
 import { WHITE } from '#app/components/ThemeProvider/palette';
 import { BulletedList, BulletedListItem } from '#app/components/BulletedList';
 import Text from '#app/components/Text';
@@ -24,8 +25,11 @@ const ErrorLink = ({ id, labelText }: ListItemsProps) => {
   return (
     <a
       href={linkHref}
-      className="focusIndicatorReducedWidthInverted"
-      css={[styles.plainLabel, styles.linkHoverAndFocus]}
+      className={clsx(
+        'focusIndicatorReducedWidthInverted',
+        moduleStyles.plainLabel,
+      )}
+      css={styles.linkHoverAndFocus}
     >
       {labelText}
     </a>
@@ -33,7 +37,11 @@ const ErrorLink = ({ id, labelText }: ListItemsProps) => {
 };
 
 const ErrorLabel = ({ labelText }: ListItemsProps) => {
-  return <Text css={styles.plainLabel}>{labelText}</Text>;
+  return (
+    <Text size="minion" className={moduleStyles.plainLabel}>
+      {labelText}
+    </Text>
+  );
 };
 
 const ErrorSummaryBox = forwardRef(

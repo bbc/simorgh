@@ -1,0 +1,11 @@
+@use '@scss/themeTokens' as theme;
+
+.text {
+  @include theme.typography-from-custom-properties;
+
+  --gel-font-family: var(--gel-font-variant-sans-regular-font-family, inherit);
+  --gel-font-style: var(--gel-font-variant-sans-regular-font-style, inherit);
+  --gel-font-weight: var(--gel-font-variant-sans-regular-font-weight, inherit);
+
+  color: theme.$palette-grey-10;
+}

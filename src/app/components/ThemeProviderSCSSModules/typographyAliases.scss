@@ -1,0 +1,51 @@
+@use 'sass:map';
+@use 'sass:string';
+@use './fontMediaQueries.scss' as fontMediaQueries;
+@use './fontSizes.scss' as fontSizes;
+
+// Responsive aliases such as --font-size-long-primer. Declared on :root so the value a
+// descendant inherits already reflects the active breakpoint group.
+// Service group tokens must also be on :root: var() resolves there, so subtree
+// overrides of those tokens cannot change the inherited aliases.
+
+@function kebab-case($name) {
+  $result: '';
+
+  @for $index from 1 through string.length($name) {
+    $character: string.slice($name, $index, $index);
+    $lowercase: string.to-lower-case($character);
+
+    @if $character != $lowercase {
+      $result: $result + '-';
+    }
+
+    $result: $result + $lowercase;
+  }
+
+  @return $result;
+}
+
+@mixin define-aliases($group) {
+  @each $scale, $groups in fontSizes.$font-sizes {
+    $values: map.get($groups, $group);
+
+    --font-size-#{kebab-case($scale)}: #{map.get($values, font-size)};
+    --line-height-#{kebab-case($scale)}: #{map.get($values, line-height)};
+  }
+}
+
+:root {
+  @include define-aliases(groupA);
+}
+
+@media #{fontMediaQueries.$group-b-only} {
+  :root {
+    @include define-aliases(groupB);
+  }
+}
+
+@media #{fontMediaQueries.$group-d-min-width} {
+  :root {
+    @include define-aliases(groupD);
+  }
+}

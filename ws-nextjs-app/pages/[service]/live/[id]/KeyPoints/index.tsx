@@ -7,6 +7,7 @@ import BulletedList from '#app/legacy/containers/BulletedList';
 import Blocks from '#app/legacy/containers/Blocks';
 import { ServiceContext } from '#contexts/ServiceContext';
 import styles from './styles';
+import textStyles from './index.module.scss';
 import { KeyPointsContent, ComponentToRenderProps } from './types';
 
 const KeyPoints = ({
@@ -51,7 +52,11 @@ const KeyPoints = ({
 
   return (
     <section role="region" aria-label={summary} data-e2e="key-points">
-      <Heading level={2} css={styles.headingStyles}>
+      <Heading
+        level={2}
+        className={textStyles.heading}
+        css={styles.headingStyles}
+      >
         {summary}
       </Heading>
       <div css={styles.bodyStyles}>

@@ -8,10 +8,12 @@ import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import MaskedImage from '../MaskedImage';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import Text from '../Text';
 import LivePulse from '../LivePulse';
 import LiveText from '../LiveText';
 import { ServiceContext } from '../../contexts/ServiceContext';
+import { RequestContext } from '../../contexts/RequestContext';
 import BillboardCurationGrid from './BillboardCurationGrid';
 
 type BillboardProminence =
@@ -48,6 +50,7 @@ export default ({
   summaries = [],
 }: BillboardProps) => {
   const { translations } = use(ServiceContext);
+  const { isLite } = use(RequestContext);
   const showMoreOnThisTitle = translations.moreOnThis;
   const hasPromoItems = summaries.length > 1;
   const isSingleImageLayout = !hasPromoItems;
@@ -127,14 +130,23 @@ export default ({
           ]}
         >
           <div css={[isHighProminence && styles.highProminenceRow]}>
-            {renderImage()}
+            {(!isLite || isHighProminence) && renderImage()}
             <div
               css={[
                 styles.textContainer,
+                isLite && !isHighProminence
+                  ? styles.textContainerLite
+                  : styles.textContainerWithImage,
                 isHighProminence && styles.textContainerHighProminence,
               ]}
             >
-              <Heading level={2} size="paragon" css={styles.heading} id={id}>
+              <Heading
+                level={2}
+                size="paragon"
+                className={textStyles.heading}
+                css={styles.heading}
+                id={id}
+              >
                 <a href={link} css={styles.link} {...clickTrackerHandler}>
                   {showLiveLabel ? (
                     <div data-testid="billboard-live-label">
@@ -153,7 +165,11 @@ export default ({
                 </a>
               </Heading>
               {description && (
-                <Text as="p" css={styles.description}>
+                <Text
+                  as="p"
+                  className={textStyles.description}
+                  css={styles.description}
+                >
                   {description}
                 </Text>
               )}
@@ -165,6 +181,7 @@ export default ({
                 <Heading
                   level={2}
                   size="greatPrimer"
+                  className={textStyles.moreOnThisHeading}
                   css={[styles.billboardMoreOnThisHeading]}
                 >
                   {showMoreOnThisTitle}

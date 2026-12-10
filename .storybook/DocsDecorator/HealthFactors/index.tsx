@@ -1,31 +1,28 @@
-import path from 'ramda/src/path';
 import moment from 'moment';
 import Text from '../../../src/app/components/Text';
 import { Recommend, Warning, Activity } from './Icons';
 import SingleDoc from './SingleDoc';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import { HealthFactorsProps } from '../types';
 import { getActionCount } from '../../helpers/healthFactors';
 
 const HealthFactors = ({ metadata }: HealthFactorsProps) => {
-  const uxAccessibility = path(['uxAccessibilityDoc'], metadata);
-  const uxSwarm = path(['swarm'], metadata);
-  const acceptanceCriteria = path(['acceptanceCriteria'], metadata);
+  const uxAccessibility = metadata?.uxAccessibilityDoc;
+  const uxSwarm = metadata?.swarm;
+  const acceptanceCriteria = metadata?.acceptanceCriteria;
 
   const date = new Date(
     Date.parse(
-      `${path(['lastUpdated', 'day'], metadata)} ${path(
-        ['lastUpdated', 'month'],
-        metadata,
-      )} ${path(['lastUpdated', 'year'], metadata)}`,
+      `${metadata?.lastUpdated?.day} ${metadata?.lastUpdated?.month} ${metadata?.lastUpdated?.year}`,
     ),
   );
 
   const formatDate = moment(date).locale('en').format('Do MMMM YYYY');
 
-  const getLabel = path(['reference', 'label']);
-  const getUrl = path(['reference', 'url']);
-  const getDone = path(['done']);
+  const getLabel = action => action?.reference?.label;
+  const getUrl = action => action?.reference?.url;
+  const getDone = action => action?.done;
 
   const actionTitles = [
     'Good to show to the audience',
@@ -68,7 +65,7 @@ const HealthFactors = ({ metadata }: HealthFactorsProps) => {
             size="greatPrimer"
             fontVariant="sansBold"
             as="strong"
-            css={styles.title}
+            className={textStyles.title}
           >
             {headline}
           </Text>
@@ -78,6 +75,7 @@ const HealthFactors = ({ metadata }: HealthFactorsProps) => {
           <Text
             size="longPrimer"
             fontVariant="sansRegular"
+            className={textStyles.date}
             css={styles.date}
             as="time"
           >
