@@ -22,8 +22,10 @@ const ArticleMetadata = ({
   hasAmpPage = true,
 }) => {
   const { service } = use(ServiceContext);
-  const { canonicalLink, isAmp, isApp, isLite, isNextJs } = use(RequestContext);
+  const { canonicalLink, platform } = use(RequestContext);
   const { enabled: renderMarkdown } = useToggle('renderMarkDown');
+  const canRenderMarkdownAlternate =
+    renderMarkdown === true && platform === 'canonical';
   const brandedImage = imageLocator
     ? getBrandedImage({ locator: imageLocator, service, width: 1200 })
     : null;
@@ -42,7 +44,7 @@ const ArticleMetadata = ({
         imageAltText={imageAltText}
         hasAmpPage={hasAmpPage}
       >
-        {renderMarkdown === true && isNextJs && !isAmp && !isApp && !isLite && (
+        {canRenderMarkdownAlternate && (
           <link
             rel="alternate"
             type="text/markdown"

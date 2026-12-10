@@ -63,7 +63,6 @@ describe('Markdown alternate link', () => {
         pathname,
         service,
         bbcOrigin: 'https://www.bbc.com',
-        isNextJs: true,
         toggles: { renderMarkDown: { enabled: true } },
       });
 
@@ -79,10 +78,8 @@ describe('Markdown alternate link', () => {
     ['AMP', { isAmp: true }],
     ['Lite', { isLite: true }],
     ['app', { isApp: true }],
-    ['non-Next.js', { isNextJs: false }],
   ])('does not advertise Markdown when %s', (_, options) => {
     const links = renderMetadata({
-      isNextJs: true,
       toggles: { renderMarkDown: { enabled: true } },
       ...options,
     });
