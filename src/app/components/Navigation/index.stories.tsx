@@ -80,7 +80,6 @@ const mundoArticleFixture = {
   ],
 };
 
-
 interface Props {
   navItems: NavigationType[];
   service: Services;
@@ -154,30 +153,36 @@ export const StickyNavigation = () => (
       ]}
     />
     <main css={{ minHeight: '200vh', maxWidth: '40rem', margin: '0 auto' }}>
-    <h1>{mundoArticleFixture.headline}</h1>
-    <p>Scroll down, then up to reveal the sticky navigation.</p>
-    <figure>
-      <img
-        src={mundoArticleFixture.image.src}
-        alt={mundoArticleFixture.image.alt}
-        css={{ width: '100%', height: 'auto' }}
-      />
-      <figcaption>{mundoArticleFixture.image.alt}</figcaption>
-    </figure>
-    <p>
-      {mundoArticleFixture.byline.name} · {mundoArticleFixture.byline.role}
-    </p>
-    {mundoArticleFixture.bodyParagraphs.map((paragraph, index) => (
-      <p
-        // eslint-disable-next-line react/no-array-index-key
-        key={index}
-        data-sticky-nav-anchor={index === 0 || undefined}
-      >
-        {paragraph}
+      <h1>{mundoArticleFixture.headline}</h1>
+      <p>Scroll down, then up to reveal the sticky navigation.</p>
+      <figure>
+        <img
+          src={mundoArticleFixture.image.src}
+          alt={mundoArticleFixture.image.alt}
+          css={{ width: '100%', height: 'auto' }}
+        />
+        <figcaption>{mundoArticleFixture.image.alt}</figcaption>
+      </figure>
+      <p>
+        {mundoArticleFixture.byline.name} · {mundoArticleFixture.byline.role}
       </p>
-    ))}
+      {mundoArticleFixture.bodyParagraphs.map((paragraph, index) => (
+        <p
+          // eslint-disable-next-line react/no-array-index-key
+          key={index}
+          data-sticky-nav-anchor={index === 0 || undefined}
+        >
+          {paragraph}
+        </p>
+      ))}
     </main>
   </>
 );
+
+StickyNavigation.globals = {
+  toggles: {
+    stickyNavigation: { enabled: true },
+  },
+};
 
 PidginAmp.decorators = [AmpDecorator];
