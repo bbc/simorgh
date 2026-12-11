@@ -1,7 +1,7 @@
 import { use } from 'react';
 
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import SkipLinkWrapper from '#app/legacy/components/SkipLinkWrapper';
 import { OptimoBlock } from '#app/models/types/optimo';
 import useViewTracker from '#hooks/useViewTracker';
 import idSanitiser from '#lib/utilities/idSanitiser';

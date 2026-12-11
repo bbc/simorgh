@@ -10,8 +10,12 @@ import assertStreamEmbeddedVideoComponentView from '../../specialFeatures/atiAna
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
+  assertDropdownNavigationResonanceComponentClick,
+  assertDropdownNavigationResonanceComponentView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
+  assertScrollableNavigationResonanceComponentClick,
+  assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
 import assertPortraitVideoCarouselComponentView from '../../specialFeatures/atiAnalytics/assertions/portraitVideoCarousel';
 import assertPortraitVideoModalComponentView from '../../specialFeatures/atiAnalytics/assertions/portraitVideoModal';
@@ -58,6 +62,10 @@ const atiAnalyticsTestSuites = [
       assertScrollableNavigationComponentClick,
       assertDropdownNavigationComponentView,
       assertDropdownNavigationComponentClick,
+      assertScrollableNavigationResonanceComponentView,
+      assertScrollableNavigationResonanceComponentClick,
+      assertDropdownNavigationResonanceComponentView,
+      assertDropdownNavigationResonanceComponentClick,
     ],
   },
   {

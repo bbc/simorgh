@@ -202,6 +202,29 @@ describe('OnDemand Audio Page', () => {
     // @ts-expect-error requirejs global is not typed on window
     window.require = jest.fn();
   });
+
+  it.each([
+    ['radio', gahuzaOnDemandAudio.data, '/gahuza/bbc_gahuza_radio/p02pcb5c'],
+    ['podcast', gahuzaPodcastPage.data, '/gahuza/podcasts/p07yh8hb/p0k4x0jm'],
+  ])('composes the image override and retains the large source on %s pages', async (_, pageData, pathname) => {
+    const result = await getRouteResult({
+      pathname,
+      pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+    });
+
+    const { container } = await renderPage({
+      pageData: result.props.pageData,
+      service: 'gahuza',
+      pathname,
+    });
+
+    const wrapper = container.querySelector('[data-e2e="on-demand-image"]');
+    expect(wrapper).toHaveClass('imageStyles', 'image');
+    expect(wrapper?.querySelector('img')?.getAttribute('srcset')).toContain(
+      '1200w',
+    );
+  });
+
   describe('Podcast pages', () => {
     const podcastEpisodePathname = '/gahuza/podcasts/p07yh8hb/p0k4x0jm';
 
@@ -392,13 +415,16 @@ describe('OnDemand Audio Page', () => {
         pageData: pageData as unknown as OnDemandAudioProps['pageData'],
       });
 
-      const { getByTestId, queryByTestId } = await renderPage({
+      const { container, getByTestId, queryByTestId } = await renderPage({
         pageData: result.props.pageData,
         service: 'gahuza',
         pathname: podcastEpisodePathname,
         isLite: true,
       });
 
+      expect(
+        container.querySelector('[data-e2e="on-demand-image"]'),
+      ).not.toBeInTheDocument();
       expect(queryByTestId('continue-reading-button')).not.toBeInTheDocument();
 
       expect(getByTestId('synopsis')).toHaveTextContent(

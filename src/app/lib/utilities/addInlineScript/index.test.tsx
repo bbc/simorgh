@@ -1,4 +1,6 @@
 // biome-ignore-all lint/suspicious/noConsole: The test serializes console calls as example scripts.
+import { ReactElement } from 'react';
+
 import addInlineScript from '.';
 
 describe('addInlineScript', () => {
@@ -70,7 +72,7 @@ describe('addInlineScript', () => {
 
   it('should inject callable functions as script parameters', () => {
     const script = (callback: () => void) => callback();
-    const callback = () => 'Foo bar';
+    const callback = () => true;
 
     const inlineScript = addInlineScript({
       script,
@@ -109,7 +111,8 @@ describe('addInlineScript', () => {
       parameters: [config],
     });
 
-    const scriptContents = (inlineScript as JSX.Element).props.children;
+    const scriptContents = (inlineScript as ReactElement<{ children: string }>)
+      .props.children;
 
     expect(scriptContents).not.toContain('</script>');
     expect(scriptContents).toContain(
@@ -146,7 +149,8 @@ describe('addInlineScript', () => {
       parameters: [{ toJSON: () => undefined }, 'next'],
     });
 
-    const scriptContents = (inlineScript as JSX.Element).props.children;
+    const scriptContents = (inlineScript as ReactElement<{ children: string }>)
+      .props.children;
 
     expect(scriptContents).toBe(`(${script.toString()})(, "next")`);
   });

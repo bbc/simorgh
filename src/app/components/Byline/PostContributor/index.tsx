@@ -1,10 +1,11 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
+// biome-ignore-all lint/a11y/useValidAriaRole: role="text" groups related byline fragments for screen readers.
 import { use } from 'react';
 
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Image from '../../Image';
 import Text from '../../Text';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
+import textStyles from './index.module.scss';
 import BylineCss from './index.styles';
 
 const Contributors = ({ contributorValues }) => {
@@ -53,7 +54,7 @@ const Contributors = ({ contributorValues }) => {
               <span role="text">
                 <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
                 <Text
-                  css={[BylineCss.author]}
+                  className={textStyles.author}
                   fontVariant="sansBold"
                   size="bodyCopy"
                 >
@@ -70,7 +71,7 @@ const Contributors = ({ contributorValues }) => {
               >
                 <span role="text">
                   <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
-                  <Text css={BylineCss.jobRole} size="brevier">
+                  <Text className={textStyles.jobRole} size="brevier">
                     {jobRole}
                   </Text>
                 </span>

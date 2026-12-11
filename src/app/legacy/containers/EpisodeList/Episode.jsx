@@ -1,7 +1,6 @@
 import { Children, cloneElement, forwardRef } from 'react';
 
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import tail from 'ramda/src/tail';
 
 import {
@@ -31,7 +30,7 @@ const TextWrapper = styled.div`
 `;
 
 const Episode = forwardRef(({ children, dir }, ref) => {
-  const showMediaIndicator = pathOr({}, '0', children).type !== Image;
+  const showMediaIndicator = children?.[0]?.type !== Image;
 
   return (
     <Wrapper dir={dir} showMediaIndicator={showMediaIndicator} {...ref}>

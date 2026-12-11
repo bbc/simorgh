@@ -1,9 +1,11 @@
+import { Article } from '#app/models/types/optimo';
 import pidginArticle from '#data/pidgin/articles/cvpde7nqj92o.json';
 import russianArticle from '#data/russian/articles/c6wyzl2xdyz2o.json';
 import articleToMarkdown from '.';
 
 const canonicalUrl = 'https://www.bbc.com/russian/articles/c6wyzl2xdyz2o';
-const { article } = russianArticle.data;
+const { article: russianArticleData } = russianArticle.data;
+const article = russianArticleData as unknown as Article;
 
 const readFrontMatter = (markdown: string): Record<string, unknown> => {
   const frontMatter = /^---\n([\s\S]*?)\n---\n\n/.exec(markdown)?.[1];
@@ -30,7 +32,8 @@ describe('articleToMarkdown', () => {
     expect(markdown).toMatch(/^---\ntitle: /);
     expect(readFrontMatter(markdown)).toEqual({
       title: article.promo.headlines.seoHeadline,
-      description: article.promo.summary.blocks[0].model.blocks[0].model.text,
+      description:
+        russianArticleData.promo.summary.blocks[0].model.blocks[0].model.text,
       canonical: canonicalUrl,
       authors: ['Лебо Дисеко'],
       'article:published_time': new Date(

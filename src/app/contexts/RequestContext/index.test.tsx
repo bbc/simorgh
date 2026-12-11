@@ -85,7 +85,6 @@ const expectedOutput = {
   pageType: input.pageType,
   derivedPageType: null,
   isAmp: true,
-  isNextJs: false,
   isApp: false,
   isLite: false,
   platform: 'amp',

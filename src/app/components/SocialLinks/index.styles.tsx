@@ -15,10 +15,8 @@ const styles = {
       marginTop: `${spacings.QUADRUPLE}rem`,
       marginBottom: `${spacings.TRIPLE}rem`,
     }),
-  heading: ({ fontSizes, fontVariants, spacings }: Theme) =>
+  heading: ({ spacings }: Theme) =>
     css({
-      ...fontSizes.doublePica,
-      ...fontVariants.sansBold,
       marginBottom: `${spacings.TRIPLE}rem`,
     }),
   unorderedList: ({ spacings, mq }: Theme) =>

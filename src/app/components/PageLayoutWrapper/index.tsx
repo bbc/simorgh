@@ -23,13 +23,11 @@ import styles from './index.styles';
 import setPageWrapperInlineJs from './setPageWrapperInlineJs';
 
 type ModelType = {
-  blocks?: [
-    {
-      type: string;
-      text?: string;
-      model?: ModelType;
-    },
-  ];
+  blocks?: {
+    type: string;
+    text?: string;
+    model?: ModelType;
+  }[];
   text?: string;
 };
 

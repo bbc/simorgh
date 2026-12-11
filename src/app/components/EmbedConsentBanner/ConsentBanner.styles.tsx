@@ -52,7 +52,6 @@ export default {
       borderRadius: 0,
       padding: `${spacings.FULL}rem`,
       cursor: 'pointer',
-      color: palette.BLACK,
 
       '&:hover, &:focus': {
         backgroundColor: palette.POSTBOX,
@@ -63,7 +62,6 @@ export default {
 
       [mq.FORCED_COLOURS]: {
         backgroundColor: 'canvas',
-        color: 'canvasText',
         border: `${pixelsToRem(1)}rem solid canvasText`,
         '&:hover, &:focus': {
           backgroundColor: 'canvas',

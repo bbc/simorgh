@@ -1,8 +1,7 @@
-// biome-ignore-all lint/a11y/useValidAriaRole: we want this
+// biome-ignore-all lint/a11y/useValidAriaRole: Allow the text role used by screen readers.
 import { use } from 'react';
 
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 
 import idSanitiser from '#app/lib/utilities/idSanitiser';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
@@ -110,16 +109,8 @@ const PodcastExternalLinks = ({ brandTitle, links }) => {
   if (!links?.length) return null;
 
   const defaultTranslation = 'This podcast is also available on';
-  const title = pathOr(
-    defaultTranslation,
-    ['media', 'podcastExternalLinks'],
-    translations,
-  );
-  const downloadLinkTranslation = pathOr(
-    'Download',
-    ['media', 'download'],
-    translations,
-  );
+  const title = translations?.media?.podcastExternalLinks ?? defaultTranslation;
+  const downloadLinkTranslation = translations?.media?.download ?? 'Download';
   const hasMultipleLinks = links.length > 1;
   const firstLink = links[0];
   const lastLink = links[links.length - 1];

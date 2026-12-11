@@ -1635,7 +1635,7 @@ describe('Article Page', () => {
           .mockReturnValue({ onClick: jest.fn() });
 
         // Capture the callback passed to useMediaQuery
-        mockUseMediaQuery.mockImplementation((query, callback) => {
+        mockUseMediaQuery.mockImplementation((_query, callback) => {
           mediaQueryCallback = callback;
         });
 

@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import path from 'ramda/src/path';
 
 import { GridItemLarge } from '#components/Grid';
 import {
@@ -42,10 +41,7 @@ const FauxHeadlineContainer = ({
     },
   ],
 }) => {
-  const arrayOfFragments = path(
-    ['0', 'model', 'blocks', '0', 'model', 'blocks'],
-    blocks,
-  );
+  const arrayOfFragments = blocks?.[0]?.model?.blocks?.[0]?.model?.blocks;
 
   if (!arrayOfFragments || !Array.isArray(arrayOfFragments)) {
     return null;

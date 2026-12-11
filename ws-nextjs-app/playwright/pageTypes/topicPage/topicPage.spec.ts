@@ -21,6 +21,7 @@ import {
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import addConsentBannerHandlers from '../../utilities/consent';
 import {
   appEnvFromProcess,
   baseURL,
@@ -884,6 +885,10 @@ test.describe('topicPage ATI Analytics', () => {
           service: testSuite.service,
           appEnv: appEnvFromProcess,
         };
+
+        test.beforeEach(async ({ page }) => {
+          await addConsentBannerHandlers(page);
+        });
 
         test('should send a page view event', async ({ page }) => {
           test.skip(

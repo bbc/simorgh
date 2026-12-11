@@ -1,3 +1,6 @@
+import moment from 'moment-timezone';
+
+import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
 import services from '#utilities/serviceConfigs';
 import expectedFormats from './expectedFormats.json';
 import { format, formatTimestamp, timestampsFixtures } from './testUtils';
@@ -8,8 +11,26 @@ describe('Timestamp Formats', () => {
       const variants = Object.keys(services[service]);
       variants.forEach(variant => {
         describe(`${variant}`, () => {
-          const { datetimeLocale, timezone, altCalendar } =
-            services[service][variant];
+          const {
+            datetimeLocale,
+            serviceDatetimeLocale,
+            datetimeMonthDayFormat,
+            timezone,
+            altCalendar,
+          } = services[service][variant];
+
+          it('should omit only the year from the full date', () => {
+            const locale = serviceDatetimeLocale || datetimeLocale;
+            const date = moment
+              .tz('2026-11-03T12:00:00Z', timezone)
+              .locale(locale);
+            const withoutYear = date.format(
+              datetimeMonthDayFormat || getDayAndMonthFormat(locale),
+            );
+
+            expect(date.format('LL')).toContain(withoutYear);
+            expect(withoutYear).not.toContain(date.format('YYYY'));
+          });
 
           Object.keys(timestampsFixtures).forEach(fixture => {
             it(`should match expected value for ${fixture}`, () => {

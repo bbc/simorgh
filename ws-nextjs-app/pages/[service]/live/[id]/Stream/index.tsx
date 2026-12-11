@@ -13,6 +13,7 @@ import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
 import Post from '../Post';
 import { StreamResponse } from '../Post/types';
+import textStyles from './index.module.scss';
 import styles from './styles';
 
 type Props = {
@@ -92,6 +93,7 @@ const Stream = ({
   return (
     <div id="stream-container" ref={streamRef}>
       <Heading
+        className={textStyles.heading}
         css={[
           styles.heading,
           !contributors && styles.headingNoContributorsPadding,

@@ -19,6 +19,7 @@ import {
   createResponsiveSrcSet,
   MULTILINE_SRCSET_SEPARATOR,
 } from '#app/utilities/imageSrcSets';
+import textStyles from './index.module.scss';
 import styles from './index.styles';
 
 const DEFAULT_TRANSLATION = {
@@ -151,7 +152,11 @@ export default ({
               <div css={styles.durationContainer} aria-hidden="true">
                 <Play css={styles.playIcon} isInverted />
                 <time dateTime={mediaISO8601Duration}>
-                  <Text size="brevier" css={styles.duration}>
+                  <Text
+                    size="brevier"
+                    className={textStyles.duration}
+                    css={styles.duration}
+                  >
                     {durationString}
                   </Text>
                 </time>
@@ -160,6 +165,7 @@ export default ({
             <Text
               size="pica"
               fontVariant="sansBold"
+              className={textStyles.title}
               css={styles.title}
               data-testid="text-contents"
             >

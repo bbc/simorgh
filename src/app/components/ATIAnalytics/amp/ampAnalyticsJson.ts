@@ -3,7 +3,8 @@
 /* eslint-disable prefer-template */
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 
-import type { ATIAnalyticsProps } from '../types';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
+import { ATIAnalyticsProps } from '../types';
 
 const ampAnalyticsJson = ({ reverbParams }: ATIAnalyticsProps) => {
   const ampAnalyticsRequestConfiguration =
@@ -15,7 +16,17 @@ const ampAnalyticsJson = ({ reverbParams }: ATIAnalyticsProps) => {
       xhrpost: false,
       image: true,
     },
-    requests: ampAnalyticsRequestConfiguration,
+    requests: {
+      ...ampAnalyticsRequestConfiguration,
+      ...(ampAnalyticsRequestConfiguration && {
+        pageview: addArticleFreshnessToUrl({
+          url: ampAnalyticsRequestConfiguration.pageview,
+          freshness:
+            reverbParams?.params.page.additionalProperties
+              ?.experience_presentation,
+        }),
+      }),
+    },
     triggers: { trackPageview: { on: 'visible', request: 'pageview' } },
   };
 };

@@ -3,7 +3,6 @@ import { use, useEffect, useState } from 'react';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Heading from '../Heading';
-import styles from './index.module.scss';
 
 export type ExampleProps = {
   textToRender: string;
@@ -27,9 +26,7 @@ export default ({ textToRender, renderAfter }: ExampleProps) => {
   return (
     <>
       <Heading level={2}>You are on {service}</Heading>
-      <Text className={styles.text} size="brevier">
-        {textToRender}
-      </Text>
+      <Text size="brevier">{textToRender}</Text>
     </>
   );
 };

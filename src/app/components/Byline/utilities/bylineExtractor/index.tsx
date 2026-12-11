@@ -1,7 +1,5 @@
-import pathOr from 'ramda/src/pathOr';
-
-import type { PageTypes } from '#app/models/types/global';
-import type {
+import { PageTypes } from '#app/models/types/global';
+import {
   OptimoBylineContributorBlock,
   OptimoBylineContributorMetadataBlock,
 } from '#app/models/types/optimo';
@@ -13,13 +11,23 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import type {
+import {
   PostContributor,
   PostContributorImage,
+  // eslint-disable-next-line import/no-relative-packages
 } from '../../../../../../ws-nextjs-app/pages/[service]/live/[id]/Post/types';
 import buildIChefURL from '../../../../lib/utilities/ichefURL';
 
-const pathOrZeroIndexModelBlocks = (
+type NestedModelBlock = {
+  model?: {
+    blocks?: NestedModelBlock[];
+    locator?: string;
+    originCode?: string;
+    text?: string;
+  };
+};
+
+const getModelBlockProperty = (
   noModelBlocks: number,
   endModelType: string,
   block:
@@ -29,21 +37,21 @@ const pathOrZeroIndexModelBlocks = (
 ) => {
   if (!block) return '';
 
-  const zeroIndexModelBlock = ['model', 'blocks', '0'];
-  const endModel = ['model', endModelType];
-  let givenPath: string[] = [];
+  let modelBlocks = (block as NestedModelBlock)?.model?.blocks;
 
-  for (let i = 0; i < noModelBlocks; i += 1) {
-    givenPath = givenPath.concat(zeroIndexModelBlock);
+  for (let i = 1; i < noModelBlocks; i += 1) {
+    modelBlocks = modelBlocks?.[0]?.model?.blocks;
   }
 
-  givenPath = givenPath.concat(endModel);
-
-  return pathOr('', givenPath, block);
+  return (
+    modelBlocks?.[0]?.model?.[
+      endModelType as 'locator' | 'originCode' | 'text'
+    ] ?? ''
+  );
 };
 
-const livePageBylineExtractor = (blocks: PostContributor['model'][]) =>
-  blocks
+const livePageBylineExtractor = (blocks: PostContributor['model'][]) => {
+  return blocks
     .map(contribBlock => {
       const {
         blocks: imagesBlock,
@@ -55,16 +63,12 @@ const livePageBylineExtractor = (blocks: PostContributor['model'][]) =>
         return null;
       }
 
-      const locator = pathOrZeroIndexModelBlocks(
+      const locator = getModelBlockProperty(
         1,
         'locator',
         imagesBlock[0],
       ).replace(/^\/+/g, '');
-      const originCode = pathOrZeroIndexModelBlocks(
-        1,
-        'originCode',
-        imagesBlock[0],
-      );
+      const originCode = getModelBlockProperty(1, 'originCode', imagesBlock[0]);
       let authorImage =
         locator && originCode
           ? buildIChefURL({
@@ -83,9 +87,10 @@ const livePageBylineExtractor = (blocks: PostContributor['model'][]) =>
       };
     })
     .filter(Boolean);
+};
 
-const articlePageBylineExtractor = (blocks: OptimoBylineContributorBlock[]) =>
-  blocks
+const articlePageBylineExtractor = (blocks: OptimoBylineContributorBlock[]) => {
+  return blocks
     .map(contribBlock => {
       const bylineBlocks = contribBlock?.model?.blocks || [];
 
@@ -97,25 +102,17 @@ const articlePageBylineExtractor = (blocks: OptimoBylineContributorBlock[]) =>
       );
       const imagesBlock = bylineBlocks.find(block => block.type === 'images');
 
-      const authorName = pathOrZeroIndexModelBlocks(2, 'text', authorBlock);
-      const jobRole = pathOrZeroIndexModelBlocks(2, 'text', jobRoleBlock);
+      const authorName = getModelBlockProperty(2, 'text', authorBlock);
+      const jobRole = getModelBlockProperty(2, 'text', jobRoleBlock);
       if (!authorName) {
         return null;
       }
 
-      const twitterText = pathOrZeroIndexModelBlocks(2, 'text', twitterBlock);
-      const twitterLink = pathOrZeroIndexModelBlocks(
-        3,
-        'locator',
-        twitterBlock,
-      );
-      const location = pathOrZeroIndexModelBlocks(2, 'text', locationBlock);
-      const locator = pathOrZeroIndexModelBlocks(2, 'locator', imagesBlock);
-      const originCode = pathOrZeroIndexModelBlocks(
-        2,
-        'originCode',
-        imagesBlock,
-      );
+      const twitterText = getModelBlockProperty(2, 'text', twitterBlock);
+      const twitterLink = getModelBlockProperty(3, 'locator', twitterBlock);
+      const location = getModelBlockProperty(2, 'text', locationBlock);
+      const locator = getModelBlockProperty(2, 'locator', imagesBlock);
+      const originCode = getModelBlockProperty(2, 'originCode', imagesBlock);
 
       let authorImage = buildIChefURL({
         originCode,
@@ -138,6 +135,7 @@ const articlePageBylineExtractor = (blocks: OptimoBylineContributorBlock[]) =>
       };
     })
     .filter(Boolean);
+};
 
 const bylineExtractor = ({
   blocks,

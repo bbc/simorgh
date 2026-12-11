@@ -1,11 +1,11 @@
 import findLastIndex from 'ramda/src/findLastIndex';
-import path from 'ramda/src/path';
 import propSatisfies from 'ramda/src/propSatisfies';
 
-export const getLastProgramIndex = ({ schedules, currentTime }) =>
-  findLastIndex(
+export const getLastProgramIndex = ({ schedules, currentTime }) => {
+  return findLastIndex(
     propSatisfies(time => time < currentTime, 'publishedTimeStart'),
   )(schedules);
+};
 
 export const isScheduleDataComplete = ({
   schedules,
@@ -21,10 +21,10 @@ export const isScheduleDataComplete = ({
 export const getIsProgramValid = logError => program => {
   const { urn, publishedTimeStart, publishedTimeEnd, publishedTimeDuration } =
     program;
-  const broadcastPid = path(['broadcast', 'pid'], program);
-  const brandTitle = path(['brand', 'title'], program);
-  const brandPid = path(['brand', 'pid'], program);
-  const pid = path(['episode', 'pid'], program);
+  const broadcastPid = program?.broadcast?.pid;
+  const brandTitle = program?.brand?.title;
+  const brandPid = program?.brand?.pid;
+  const pid = program?.episode?.pid;
 
   const requiredValues = {
     publishedTimeStart,

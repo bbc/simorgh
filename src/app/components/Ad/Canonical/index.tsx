@@ -1,13 +1,12 @@
 import { use, useEffect } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
 import { Helmet } from 'react-helmet';
 
 import useLocation from '#hooks/useLocation';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import useOperaMiniDetection from '../../../hooks/useOperaMiniDetection';
 import isLive from '../../../lib/utilities/isLive';
-import { type AdProps, SLOT_TYPES } from '../types';
+import { AdProps, SLOT_TYPES } from '../types';
 import adStyles from '../utilities/adSlot.styles';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
 import styles from './index.styles';
@@ -38,11 +37,7 @@ const CanonicalAd = ({ slotType, className, nonce }: AdProps) => {
   const location = useLocation();
   const queryString = location.search;
   const { translations, dir } = use(ServiceContext);
-  const label = pathOr(
-    'Advertisement',
-    ['ads', 'advertisementLabel'],
-    translations,
-  );
+  const label = translations?.ads?.advertisementLabel ?? 'Advertisement';
   const ariaLabel = getAdsAriaLabel({ label, dir, slotType });
 
   useEffect(() => {

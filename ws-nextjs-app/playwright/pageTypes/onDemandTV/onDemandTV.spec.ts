@@ -13,6 +13,7 @@ import {
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import addConsentBannerHandlers from '../../utilities/consent';
 import {
   appEnvFromProcess,
   baseURL,
@@ -31,6 +32,7 @@ type OnDemandTVPageData = {
   }>;
 };
 
+/* eslint-disable camelcase */
 type OnDemandTVWindow = Window & {
   __NEXT_DATA__?: {
     props?: {
@@ -41,6 +43,7 @@ type OnDemandTVWindow = Window & {
   };
   _sf_async_config?: unknown;
 };
+/* eslint-enable camelcase */
 
 type ServiceToggleConfig = {
   recentVideoEpisodes?: {
@@ -425,6 +428,10 @@ test.describe('onDemandTV ATI Analytics', () => {
           service: testSuite.service,
           appEnv: appEnvFromProcess,
         };
+
+        test.beforeEach(async ({ page }) => {
+          await addConsentBannerHandlers(page);
+        });
 
         if (testSuite.tests.includes('assertPageView')) {
           test('should send a page view event', async ({ page }) => {

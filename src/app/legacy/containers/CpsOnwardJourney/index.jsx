@@ -2,6 +2,7 @@ import { use } from 'react';
 
 import styled from '@emotion/styled';
 
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 import { GridItemLarge, GridWrapper } from '#components/Grid';
 import {
   GEL_GROUP_1_SCREEN_WIDTH_MAX,
@@ -18,7 +19,6 @@ import {
 import SectionLabel from '#psammead/psammead-section-label/src';
 import { GHOST } from '../../../components/ThemeProvider/palette';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import SkipLinkWrapper from '../../components/SkipLinkWrapper';
 
 const Wrapper = styled.div`
   @media (max-width: ${GEL_GROUP_1_SCREEN_WIDTH_MAX}) {

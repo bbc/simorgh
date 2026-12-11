@@ -9,9 +9,13 @@ import {
 import useOptimizelyVariation from '../../hooks/useOptimizelyVariation';
 import { buildAnalyticsParams } from '../../lib/analyticsUtils/params/buildParams';
 import {
+  HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
+  PHOTO_GALLERY_PAGE,
   STORY_PAGE,
+  TOPIC_PAGE,
 } from '../../routes/utils/pageTypes';
 import { PageMetadata, ReverbParamsContext } from '.';
 
@@ -110,6 +114,7 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -163,6 +168,7 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -300,6 +306,25 @@ describe('ReverbParamsContext', () => {
     });
   });
 
+  it.each([
+    HOME_PAGE,
+    TOPIC_PAGE,
+    MOST_READ_PAGE,
+    MEDIA_ASSET_PAGE,
+    MEDIA_ARTICLE_PAGE,
+    PHOTO_GALLERY_PAGE,
+  ])('omits article freshness on %s pages', pageType => {
+    render(<TestComponent />, {
+      pageMetadata,
+      pageType,
+      service: 'pidgin',
+    });
+
+    expect(screen.getByTestId('test-component')).not.toHaveTextContent(
+      '"experience_presentation"',
+    );
+  });
+
   it('should include experiment details when present', () => {
     mockUseOptimizelyVariation.mockImplementation(() => 'experimentVariant');
 
@@ -322,6 +347,7 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
+              experience_presentation: 'stale',
               mv_creation: 'experimentVariant',
               mv_test: 'test_page_views_aa_3',
               product_platform: null,
@@ -358,6 +384,32 @@ describe('ReverbParamsContext', () => {
         sendOptimizelyEvents: true,
       },
     });
+  });
+
+  it('keeps the article cohort when re-rendering across an age boundary', () => {
+    const now = jest
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse('2020-03-05T19:26:10.999Z'));
+
+    try {
+      const { rerender } = render(<TestComponent />, {
+        pageMetadata,
+        service: 'pidgin',
+      });
+
+      expect(screen.getByTestId('test-component')).toHaveTextContent(
+        '"experience_presentation":"superFresh"',
+      );
+
+      now.mockReturnValue(Date.parse('2020-03-05T19:26:11.000Z'));
+      rerender(<TestComponent />);
+
+      expect(screen.getByTestId('test-component')).toHaveTextContent(
+        '"experience_presentation":"superFresh"',
+      );
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('should provide resonanceParams to child components when resonanceEnabled is enabled', () => {

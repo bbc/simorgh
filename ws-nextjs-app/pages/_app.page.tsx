@@ -1,4 +1,3 @@
-import 'temporal-polyfill/global';
 import { AppProps } from 'next/app';
 
 import ErrorPage from '#app//pages/ErrorPage/ErrorPage';
@@ -26,13 +25,13 @@ import {
 
 interface Props {
   pageProps: {
+    articleFreshnessReferenceTime?: number;
     bbcOrigin?: string;
     cspHeader?: string | null;
     id?: string;
     isAmp: boolean;
     isApp?: boolean;
     isLite?: boolean;
-    isNextJs: boolean;
     isAvEmbeds?: boolean;
     nonce?: string | null;
     serverSideExperiments: ServerSideExperiment[] | null;
@@ -68,13 +67,13 @@ export default function CustomApp({
   }
 
   const {
+    articleFreshnessReferenceTime,
     bbcOrigin,
     cspHeader = null,
     id,
     isAmp,
     isApp = false,
     isLite = false,
-    isNextJs = true,
     isAvEmbeds = false,
     nonce = null,
     serverSideExperiments = null,
@@ -130,13 +129,15 @@ export default function CustomApp({
           showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
           serverSideExperiments={serverSideExperiments}
           country={country}
-          isNextJs={isNextJs}
           isUK={isUK ?? false}
           primaryMediaType={primaryMediaType}
         >
           <AppOptimizelyProvider>
             <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider metadata={pageData?.metadata}>
+              <ReverbParamsContextProvider
+                metadata={pageData?.metadata}
+                referenceTime={articleFreshnessReferenceTime}
+              >
                 <EventTrackingContextProvider atiData={atiAnalytics}>
                   {isAvEmbeds ? (
                     <ThemeProvider service={service} variant={variant}>

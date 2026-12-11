@@ -1,8 +1,6 @@
 /* eslint-disable camelcase */
 import { memo, use } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
-
 import { RequestContext } from '../../../contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import AmpIframeEmbed from '../AmpIframeEmbed';
@@ -10,7 +8,7 @@ import ClientSideRiddleEmbed from '../ClientSideRiddleEmbed';
 import EmbedError from '../EmbedError';
 import EmbedHtml from '../EmbedHtml';
 import FlourishEmbed from '../FlourishEmbed';
-import type { OEmbedProps } from '../types';
+import { OEmbedProps } from '../types';
 
 const OEmbedLoader = ({ oembed }: OEmbedProps) => {
   const { isAmp, isLite, canonicalLink, nonce } = use(RequestContext);
@@ -25,17 +23,13 @@ const OEmbedLoader = ({ oembed }: OEmbedProps) => {
     if (isVDJEmbed && parameters && url) {
       return <AmpIframeEmbed parameters={parameters} url={url} />;
     }
-    const errorMessage = pathOr(
-      'Sorry, we can’t display this part of the story on this lightweight mobile page.',
-      ['include', 'errorMessage'],
-      translations,
-    );
+    const errorMessage =
+      translations?.include?.errorMessage ??
+      'Sorry, we can’t display this part of the story on this lightweight mobile page.';
 
-    const linkText = pathOr(
-      'View the full version of the page to see all the content.',
-      ['include', 'linkText'],
-      translations,
-    );
+    const linkText =
+      translations?.include?.linkText ??
+      'View the full version of the page to see all the content.';
 
     return (
       <EmbedError

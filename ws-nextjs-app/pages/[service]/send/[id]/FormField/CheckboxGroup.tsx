@@ -5,6 +5,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import fallbackTranslations from '../fallbackTranslations';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import { InputProps } from '../types';
+import textStyles from './index.module.scss';
 import styles from './styles';
 
 export default ({
@@ -53,7 +54,8 @@ export default ({
       >
         <Text
           as="legend"
-          css={[styles.fieldLabel, useErrorTheme && styles.fieldLabelError]}
+          className={useErrorTheme ? textStyles.fieldLabelError : undefined}
+          css={styles.fieldLabel}
           dangerouslySetInnerHTML={{
             __html: required ? label : `${label} (${optional})`,
           }}

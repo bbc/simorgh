@@ -50,7 +50,12 @@ const UsefulLinks = ({
       css={styles.container}
       {...viewTracker}
     >
-      <Heading level={headingLevel} id={id} css={styles.heading}>
+      <Heading
+        level={headingLevel}
+        size="doublePica"
+        id={id}
+        css={styles.heading}
+      >
         {title}
       </Heading>
       {hasMultipleSummaries ? (

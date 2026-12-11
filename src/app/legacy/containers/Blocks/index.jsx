@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 
 import styled from '@emotion/styled';
-import path from 'ramda/src/path';
 
 const Clearer = styled.div`
   clear: both;
@@ -21,9 +20,7 @@ const Blocks = ({ blocks, componentsToRender }) =>
       return null;
     }
 
-    const Wrapper = path(['simorghMetadata', 'clear'], block)
-      ? Clearer
-      : Fragment;
+    const Wrapper = block?.simorghMetadata?.clear ? Clearer : Fragment;
 
     const { type: typeOfPreviousBlock } = blocks[index - 1] || {};
 

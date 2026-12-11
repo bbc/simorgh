@@ -1,5 +1,8 @@
 import { use } from 'react';
 
+import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
+import { RequestContext } from '#contexts/RequestContext';
+import useToggle from '#hooks/useToggle';
 import getBrandedImage from '#lib/utilities/getBrandedImage';
 import Metadata from '../../../components/Metadata';
 import { ServiceContext } from '../../../contexts/ServiceContext';
@@ -21,6 +24,10 @@ const ArticleMetadata = ({
   hasAmpPage = true,
 }) => {
   const { service } = use(ServiceContext);
+  const { canonicalLink, platform } = use(RequestContext);
+  const { enabled: renderMarkdown } = useToggle('renderMarkDown');
+  const canRenderMarkdownAlternate =
+    renderMarkdown === true && platform === 'canonical';
   const brandedImage = imageLocator
     ? getBrandedImage({ locator: imageLocator, service, width: 1200 })
     : null;
@@ -39,6 +46,13 @@ const ArticleMetadata = ({
         imageAltText={imageAltText}
         hasAmpPage={hasAmpPage}
       >
+        {canRenderMarkdownAlternate && (
+          <link
+            rel="alternate"
+            type="text/markdown"
+            href={getMarkdownAlternateUrl(canonicalLink)}
+          />
+        )}
         <meta name="article:author" content={author} />
         {lastPublished && (
           <meta name="article:modified_time" content={lastPublished} />

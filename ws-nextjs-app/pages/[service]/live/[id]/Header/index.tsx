@@ -14,6 +14,7 @@ import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
 import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import { MetadataTaggings } from '#app/models/types/metadata';
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
+import textStyles from './index.module.scss';
 import LiveElectionBanner from './LiveElectionBanner';
 import LiveLabelHeader from './LiveLabelHeader';
 import styles from './styles';
@@ -220,6 +221,7 @@ const Header = ({
             {description && (
               <Text
                 as="p"
+                className={textStyles.description}
                 css={[
                   styles.description,
                   showLiveLabel &&

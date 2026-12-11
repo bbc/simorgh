@@ -1,6 +1,5 @@
 import { use } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
 import { Helmet } from 'react-helmet';
 
 import {
@@ -32,11 +31,8 @@ const AmpMostRead = ({ endpoint, size = 'default' }: AmpMostReadProps) => {
 
   const onlyinnerscript = getRemoteDataScript({ endpoint, service });
 
-  const fallbackText = pathOr(
-    'Content is not available',
-    ['socialEmbed', 'fallback', 'text'],
-    translations,
-  );
+  const fallbackText =
+    translations?.socialEmbed?.fallback?.text ?? 'Content is not available';
 
   const direction = dir as Direction;
 

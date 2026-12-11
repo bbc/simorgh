@@ -1,5 +1,3 @@
-import path from 'ramda/src/path';
-
 import { RADIO_SCHEDULE_DATA_INCOMPLETE_ERROR } from '#lib/logger.const';
 import nodeLogger from '#lib/logger.node';
 import {
@@ -23,7 +21,7 @@ export const getProgramState = (currentTime, startTime, endTime) => {
 };
 
 export const getLink = (state, program, service) => {
-  const pid = path(['episode', 'pid'], program);
+  const pid = program?.episode?.pid;
   const url = `/${service}/${program.serviceId}`;
   return state === 'live' ? `${url}/liveradio` : `${url}/${pid}`;
 };
@@ -63,27 +61,29 @@ export default (data, service, currentTime) => {
     schedules[latestProgramIndex - 2],
   ];
 
-  const processedSchedule = programsToShow?.map((program = {}) => {
-    const { publishedTimeStart, publishedTimeEnd, publishedTimeDuration } =
-      program;
+  const processedSchedule =
+    programsToShow &&
+    programsToShow.map((program = {}) => {
+      const { publishedTimeStart, publishedTimeEnd, publishedTimeDuration } =
+        program;
 
-    const brandTitle = path(['brand', 'title'], program);
-    const currentState = getProgramState(
-      currentTime,
-      publishedTimeStart,
-      publishedTimeEnd,
-    );
+      const brandTitle = program?.brand?.title;
+      const currentState = getProgramState(
+        currentTime,
+        publishedTimeStart,
+        publishedTimeEnd,
+      );
 
-    return {
-      id: path(['broadcast', 'pid'], program),
-      state: currentState,
-      startTime: publishedTimeStart,
-      link: getLink(currentState, program, service),
-      brandTitle,
-      summary: path(['episode', 'synopses', 'short'], program),
-      duration: publishedTimeDuration || '',
-    };
-  });
+      return {
+        id: program?.broadcast?.pid,
+        state: currentState,
+        startTime: publishedTimeStart,
+        link: getLink(currentState, program, service),
+        brandTitle,
+        summary: program?.episode?.synopses?.short,
+        duration: publishedTimeDuration || '',
+      };
+    });
 
   return processedSchedule;
 };

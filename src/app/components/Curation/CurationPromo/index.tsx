@@ -2,7 +2,6 @@
 import { use } from 'react';
 
 import moment from 'moment';
-import path from 'ramda/src/path';
 
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import formatDuration from '#app/lib/utilities/formatDuration';
@@ -44,18 +43,17 @@ const CurationPromo = ({
 
   const shouldShowFallbackPlaceholder = !imageUrl && pageType === MY_NEWS_PAGE;
 
-  const audioTranslation = path(['media', 'audio'], translations);
-  const videoTranslation = path(['media', 'video'], translations);
-  const photoGalleryTranslation = path(['media', 'photogallery'], translations);
-  const durationTranslation = path(['media', 'duration'], translations);
-  const duration = moment.duration(mediaDuration, 'seconds');
-
-  const separator = ',';
-
-  const formattedDuration = formatDuration({ duration, separator });
-  const durationString = `, ${durationTranslation} ${formattedDuration}`;
-
+  const audioTranslation = translations?.media?.audio;
+  const videoTranslation = translations?.media?.video;
+  const photoGalleryTranslation = translations?.media?.photogallery;
+  const durationTranslation = translations?.media?.duration;
   const showDuration = mediaDuration && ['video', 'audio'].includes(type);
+  const durationString = showDuration
+    ? `, ${durationTranslation} ${formatDuration({
+        duration: moment.duration(mediaDuration, 'seconds'),
+        separator: ',',
+      })}`
+    : '';
   const isMedia = isMediaType(type);
   const typeTranslated =
     (type === 'audio' && `${audioTranslation}, `) ||

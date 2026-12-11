@@ -1,0 +1,16 @@
+@use '@scss/themeTokens' as theme;
+
+h2.title,
+p.dividerText,
+button.secondaryButton,
+button.closeButton {
+  color: theme.$palette-white;
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+}
+
+button.primaryButton {
+  color: theme.$palette-black;
+}

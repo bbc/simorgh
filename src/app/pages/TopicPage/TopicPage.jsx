@@ -1,7 +1,5 @@
 import { Fragment, use } from 'react';
 
-import path from 'ramda/src/path';
-
 import Curation from '#app/components/Curation';
 import FollowTopicButton from '#app/components/FollowTopicButton';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
@@ -41,7 +39,7 @@ const TopicPage = ({ pageData }) => {
   } = pageData;
 
   const { assetId: topicId } = parseRoute(pathname);
-  const topStoriesTitle = path(['topStoriesTitle'], translations);
+  const topStoriesTitle = translations?.topStoriesTitle;
   const { pageXOfY, previousPage, nextPage, page } = {
     pageXOfY: 'Page {x} of {y}',
     previousPage: 'Previous Page',

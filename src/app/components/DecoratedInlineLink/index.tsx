@@ -1,12 +1,10 @@
 import type { MouseEvent } from 'react';
 import { use } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
-
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Blocks from '#app/legacy/containers/Blocks';
 import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
-import type { OptimoBlock } from '#app/models/types/optimo';
+import { OptimoBlock } from '#app/models/types/optimo';
 import fragment from '../Fragment';
 import styles from './index.style';
 
@@ -20,7 +18,8 @@ const DecoratedInlineLink = ({
 }: Props) => {
   const { externalLinkText } = use(ServiceContext);
 
-  const linkText = pathOr(null, [0, 'model', 'text'], blocks);
+  const linkText =
+    (blocks?.[0]?.model as { text?: string } | undefined)?.text ?? null;
 
   return (
     <a

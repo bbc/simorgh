@@ -1,17 +1,19 @@
 import {
-  type FC,
-  type ForwardedRef,
+  CSSProperties,
+  FC,
+  ForwardedRef,
   forwardRef,
-  type HTMLAttributes,
-  type PropsWithChildren,
+  HTMLAttributes,
+  PropsWithChildren,
 } from 'react';
 
+import clsx from 'clsx';
+
 import { SHADOW } from '../ThemeProvider/palette';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 interface ListItemProps {
   className?: string;
-  key?: string;
 }
 interface ListProps extends HTMLAttributes<HTMLUListElement> {
   bulletPointShape?: string;
@@ -19,20 +21,20 @@ interface ListProps extends HTMLAttributes<HTMLUListElement> {
   className?: string;
 }
 
+type BulletPointStyles = CSSProperties & {
+  '--bullet-point-colour': string;
+};
+
 export const BulletedListItem = ({
   children,
   className,
-  key,
-}: PropsWithChildren<ListItemProps>) => (
-  <li
-    role="listitem"
-    className={className}
-    css={styles.bulletListItem}
-    key={key}
-  >
-    {children}
-  </li>
-);
+}: PropsWithChildren<ListItemProps>) => {
+  return (
+    <li role="listitem" className={clsx(styles.bulletListItem, className)}>
+      {children}
+    </li>
+  );
+};
 
 export const BulletedList: FC<ListProps> = forwardRef(
   (
@@ -45,22 +47,20 @@ export const BulletedList: FC<ListProps> = forwardRef(
     ref: ForwardedRef<HTMLUListElement>,
   ) => {
     const showBulletPoints = bulletPointShape !== 'hidden';
+    const bulletPointStyles: BulletPointStyles | undefined = showBulletPoints
+      ? { '--bullet-point-colour': bulletPointColour }
+      : undefined;
+
     return (
       <ul
-        className={className}
-        role="list"
-        css={theme => [
+        className={clsx(
           styles.bulletedList,
-          showBulletPoints && {
-            '& > li::before': {
-              border: `0.1875rem solid ${theme.isDarkUi ? theme.palette.GREY_4 : bulletPointColour}`,
-              backgroundColor: theme.isDarkUi
-                ? theme.palette.GREY_4
-                : bulletPointColour,
-              borderRadius: bulletPointShape === 'round' ? '50%' : '0',
-            },
-          },
-        ]}
+          showBulletPoints && styles.showBulletPoints,
+          bulletPointShape === 'round' && styles.roundBulletPoints,
+          className,
+        )}
+        role="list"
+        style={bulletPointStyles}
         {...(ref && { ref })}
       >
         {children}

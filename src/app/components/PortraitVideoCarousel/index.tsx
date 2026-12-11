@@ -2,13 +2,13 @@ import { use, useCallback, useRef, useState } from 'react';
 
 import { createPortal } from 'react-dom';
 
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import SkipLinkWrapper from '#components/SkipLinkWrapper';
 import Subheading from '../Curation/Subhead';
 import Heading from '../Heading';
 import { BumpLoader } from '../MediaLoader';

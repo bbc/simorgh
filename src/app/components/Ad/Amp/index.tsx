@@ -1,6 +1,5 @@
 import { use } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
 import { Helmet } from 'react-helmet';
 
 import { AMP_ACCESS_JS, AMP_ADS_JS } from '#app/lib/amp/boilerplate';
@@ -155,11 +154,7 @@ const AmpAd = ({ slotType }: AdProps) => {
   const { translations, dir, service, showAdPlaceholder } = use(ServiceContext);
 
   const { pageType } = use(RequestContext);
-  const label = pathOr(
-    'Advertisement',
-    ['ads', 'advertisementLabel'],
-    translations,
-  );
+  const label = translations?.ads?.advertisementLabel ?? 'Advertisement';
 
   const ariaLabel = getAdsAriaLabel({ label, dir, slotType });
 

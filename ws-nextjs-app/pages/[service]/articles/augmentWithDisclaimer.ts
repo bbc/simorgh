@@ -1,10 +1,9 @@
 import assocPath from 'ramda/src/assocPath';
 import insert from 'ramda/src/insert';
-import pathOr from 'ramda/src/pathOr';
 
 import { Article, OptimoBlock } from '#app/models/types/optimo';
 
-const getBlocks = pathOr([], ['content', 'model', 'blocks']);
+const getBlocks = (pageData: Article) => pageData?.content?.model?.blocks ?? [];
 const setBlocks = assocPath(['content', 'model', 'blocks']);
 const disclaimerBlock = {
   type: 'disclaimer',

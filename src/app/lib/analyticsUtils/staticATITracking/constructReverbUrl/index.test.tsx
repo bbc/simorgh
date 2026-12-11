@@ -1,7 +1,8 @@
 import type { PropsWithChildren } from 'react';
 
+import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
-import type { Services } from '#app/models/types/global';
+import { Services } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { RequestContextProvider } from '#contexts/RequestContext';
 import { renderHook } from '../../../../components/react-testing-library-with-providers';
@@ -14,7 +15,7 @@ const eventTrackingData = {
   staticUrl: '/gahuza/articles/c8xpj9vnd5wo',
 };
 
-const wrapper = ({ children }: PropsWithChildren) => (
+const Wrapper = ({ children }: PropsWithChildren) => (
   <ServiceContextProvider service={'gahuza' as Services}>
     <RequestContextProvider
       bbcOrigin="https://www.test.bbc.com"
@@ -37,7 +38,7 @@ const renderResult = (eventType: 'click' | 'view') => {
         eventTrackingData,
         eventType,
       }),
-    { wrapper },
+    { wrapper: Wrapper },
   );
 
   if (result.current) {
@@ -51,6 +52,41 @@ describe('constructReverbUrl', () => {
   const originalConfigUrl = process.env.SIMORGH_APP_ENV;
   afterAll(() => {
     process.env.SIMORGH_APP_ENV = originalConfigUrl;
+  });
+
+  it.each([
+    'click',
+    'view',
+  ] as const)('includes the article page-view cohort on Lite %s URLs', eventType => {
+    const { result } = renderHook(
+      () => constructReverbUrl({ eventTrackingData, eventType }),
+      {
+        wrapper: ({ children }) => (
+          <ReverbParamsContext.Provider
+            value={{
+              reverbParams: {
+                params: {
+                  page: {
+                    additionalProperties: {
+                      experience_presentation: 'Fresh',
+                    },
+                  },
+                  user: { isSignedIn: false },
+                },
+                eventDetails: { eventName: 'pageView' },
+              },
+              resonanceParams: null,
+            }}
+          >
+            <Wrapper>{children}</Wrapper>
+          </ReverbParamsContext.Provider>
+        ),
+      },
+    );
+
+    expect(
+      new URL(result.current).searchParams.get('experience_presentation'),
+    ).toBe('Fresh');
   });
 
   describe('Test environemnts', () => {

@@ -8,6 +8,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
 import { MetadataTaggings } from '#app/models/types/metadata';
 import { ArticleMessageBannerConfig } from '#app/models/types/serviceConfig';
+import textStyles from './index.module.scss';
 import styles from './index.styles';
 
 type Props = {
@@ -77,6 +78,7 @@ const ArticleMessageBanner = ({ aboutTags, taggings }: Props) => {
           as="strong"
           size="paragon"
           fontVariant="sansBold"
+          className={textStyles.mainText}
           css={styles.mainText}
         >
           {bannerDefinition.heading}

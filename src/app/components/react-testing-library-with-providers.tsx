@@ -47,7 +47,6 @@ interface Props extends PropsWithChildren {
   showCookieBannerBasedOnCountry?: boolean;
   statusCode?: number | null;
   variant?: Variants;
-  isNextJs?: boolean;
   pageLang?: string;
   isUK?: boolean | null;
   idctaConfig?: IdctaConfig | null;
@@ -72,7 +71,6 @@ const AllTheProviders: FC<Props> = ({
   showAdsBasedOnLocation = false,
   showCookieBannerBasedOnCountry = true,
   statusCode = null,
-  isNextJs = false,
   isUK = null,
   idctaConfig = null,
   serverSideExperiments = null,
@@ -91,7 +89,6 @@ const AllTheProviders: FC<Props> = ({
           isAmp={isAmp}
           isApp={isApp}
           isLite={isLite}
-          isNextJs={isNextJs}
           service={service}
           variant={variant}
           pathname={pathname}
@@ -144,7 +141,6 @@ const customRender = (
     showAdsBasedOnLocation,
     showCookieBannerBasedOnCountry,
     statusCode,
-    isNextJs,
     pageLang,
     isUK,
     idctaConfig,
@@ -170,7 +166,6 @@ const customRender = (
         showAdsBasedOnLocation={showAdsBasedOnLocation}
         showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
         statusCode={statusCode}
-        isNextJs={isNextJs}
         pageLang={pageLang}
         isUK={isUK}
         idctaConfig={idctaConfig}

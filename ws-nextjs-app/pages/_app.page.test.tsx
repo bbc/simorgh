@@ -2,6 +2,7 @@ import { AppProps } from 'next/app';
 import { lazy, type PropsWithChildren, Suspense, use } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { renderToString } from 'react-dom/server.node';
 
 import EmbedHtml from '#app/components/Embeds/EmbedHtml';
 import {
@@ -12,6 +13,7 @@ import {
 import { AccountContext } from '#app/contexts/AccountContext';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
+import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import CustomApp from './_app.page';
 
@@ -34,6 +36,18 @@ const QueryStatus = () => {
   return <p>Query ready</p>;
 };
 
+const ArticleTracking = () => {
+  const { reverbParams } = use(ReverbParamsContext);
+  const freshness =
+    reverbParams.params.page.additionalProperties?.experience_presentation;
+
+  return (
+    <div data-testid="article-tracking" data-freshness={freshness}>
+      {freshness ?? 'unavailable'}
+    </div>
+  );
+};
+
 describe('CustomApp', () => {
   beforeEach(() => {
     mockMatchMedia();
@@ -41,6 +55,83 @@ describe('CustomApp', () => {
 
   it('does not define or inherit getInitialProps', () => {
     expect(CustomApp).not.toHaveProperty('getInitialProps');
+  });
+
+  it.each([
+    { hours: 0, expected: undefined },
+    { hours: 24, expected: 'superFresh' },
+    { hours: 72, expected: 'Fresh' },
+  ])('retains the server freshness when hydration crosses the $hours-hour boundary', async ({
+    hours,
+    expected,
+  }) => {
+    const timeUpdated = '2026-12-01T00:00:00Z';
+    const referenceTime = Date.parse(timeUpdated) + hours * 60 * 60 * 1000 - 1;
+    const now = jest.spyOn(Date, 'now').mockReturnValue(referenceTime);
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+
+    try {
+      const pageProps: Parameters<typeof CustomApp>[0]['pageProps'] = {
+        service: 'portuguese',
+        isAmp: false,
+        serverSideExperiments: null,
+        articleFreshnessReferenceTime: referenceTime,
+        pageData: {
+          metadata: {
+            type: 'article',
+            atiAnalytics: { contentType: 'article', timeUpdated },
+          },
+        },
+        pageType: 'article',
+        pathname: '/portuguese/articles/ckq5ne65q14go',
+        status: 200,
+        showAdsBasedOnLocation: false,
+        navItems: null,
+        idctaConfig: null,
+        toggles: {},
+      };
+      const appProps = {
+        Component: ArticleTracking,
+        pageProps,
+        router: {} as AppProps['router'],
+      };
+      const initialRender = render(<CustomApp {...appProps} />);
+      await screen.findByTestId('article-tracking');
+      initialRender.unmount();
+
+      const container = document.body.appendChild(
+        document.createElement('div'),
+      );
+      container.innerHTML = renderToString(<CustomApp {...appProps} />);
+
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(container.innerHTML).toContain('data-testid="article-tracking"');
+      expect(
+        container
+          .querySelector('[data-testid="article-tracking"]')
+          ?.getAttribute('data-freshness'),
+      ).toBe(expected ?? null);
+
+      now.mockReturnValue(referenceTime + 1);
+      const onRecoverableError = jest.fn();
+      render(<CustomApp {...appProps} />, {
+        container,
+        hydrate: true,
+        onRecoverableError,
+      });
+
+      expect(
+        screen.getByTestId('article-tracking').getAttribute('data-freshness'),
+      ).toBe(expected ?? null);
+      expect(screen.getByTestId('article-tracking')).toHaveTextContent(
+        expected ?? 'unavailable',
+      );
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      now.mockRestore();
+      consoleError.mockRestore();
+    }
   });
 
   it('preserves VJ DOM while signing in, loading query code and signing out', async () => {
@@ -70,7 +161,6 @@ describe('CustomApp', () => {
     const pageProps: Parameters<typeof CustomApp>[0]['pageProps'] = {
       service: 'portuguese',
       isAmp: false,
-      isNextJs: true,
       serverSideExperiments: null,
       pageData: { metadata: { type: 'article' } },
       pageType: 'article',

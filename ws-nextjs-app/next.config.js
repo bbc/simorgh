@@ -72,12 +72,28 @@ module.exports = {
         destination: '/:service/articles/:id/:variant',
       },
       {
+        source: `/:service/watch/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/watch/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
+      },
+      {
         source: `/:service/listen/:id(${optimoIdPattern})(\\.app)?`,
         destination: '/:service/articles/:id',
       },
       {
         source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+)(\\.app)?`,
         destination: '/:service/articles/:id/:variant',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
       },
     ];
   },

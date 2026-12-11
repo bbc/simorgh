@@ -51,7 +51,7 @@ const HeadingsContainer = ({
   const GridItem = GridItems[type];
 
   const arrayOfFragments = blocks[0].model.blocks[0].model.blocks;
-  const isFirstBlock = pathOr(1, ['position', 0])(blocks[0]) === 1;
+  const isFirstBlock = (blocks[0]?.position?.[0] ?? 1) === 1;
 
   if (!arrayOfFragments || !Array.isArray(arrayOfFragments)) {
     return null;

@@ -16,6 +16,7 @@ import {
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import addConsentBannerHandlers from '../../utilities/consent';
 import {
   appEnvFromProcess,
   baseURL,
@@ -370,20 +371,7 @@ const atiTestRunner = (testSuite: AtiStoryPageTestSuite) => {
           `Skipped for APP_ENV=${appEnvFromProcess}`,
         );
 
-        const cookieAcceptLabel = getServiceConfig(testSuite.service)
-          ?.translations?.consentBanner?.cookie?.canonical?.accept;
-
-        if (cookieAcceptLabel) {
-          await page.addLocatorHandler(
-            page.getByRole('button', {
-              name: cookieAcceptLabel,
-              exact: true,
-            }),
-            async button => {
-              await button.click();
-            },
-          );
-        }
+        await addConsentBannerHandlers(page);
       });
 
       if (testSuite.tests.includes('assertPageView')) {
@@ -612,19 +600,7 @@ test.describe('storyPage', () => {
               !shouldTestTwoTierNav(testSuite.service),
               'Two-tier navigation is not configured',
             );
-            const cookieAcceptLabel = getServiceConfig(testSuite.service)
-              ?.translations?.consentBanner?.cookie?.canonical?.accept;
-            if (cookieAcceptLabel) {
-              await page.addLocatorHandler(
-                page.getByRole('button', {
-                  name: cookieAcceptLabel,
-                  exact: true,
-                }),
-                async button => {
-                  await button.click();
-                },
-              );
-            }
+            await addConsentBannerHandlers(page);
             await page.setViewportSize({ width: 320, height: 480 });
             await gotoStoryPage(page, testSuite.path);
             const menuButton = page

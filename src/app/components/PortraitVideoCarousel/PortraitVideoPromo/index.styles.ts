@@ -111,15 +111,13 @@ const styles = {
       width: `${pixelsToRem(12)}rem`,
       height: `${pixelsToRem(12)}rem`,
     }),
-  duration: ({ palette, spacings }: Theme) =>
+  duration: ({ spacings }: Theme) =>
     css({
-      color: palette.WHITE,
       margin: `0 0 0 ${spacings.HALF}rem`,
     }),
   title: ({ palette, spacings }: Theme) =>
     css({
       display: 'block',
-      color: palette.WHITE,
       margin: `${spacings.FULL}rem 0 0 0`,
       textDecorationColor: palette.WHITE,
       '&focus, &:hover': { textDecorationColor: palette.WHITE },

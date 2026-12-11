@@ -75,7 +75,7 @@ const IntersectionObserver = jest.fn(cb => {
 const getObserverInstance = (element: HTMLElement) => {
   try {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error - Required for testing purposes. Using @ts-expect-error causes github actions to fail.
+    // @ts-ignore - Required for testing purposes. Using @ts-expect-error causes github actions to fail.
     const [instance] = Array.from(observers).find(([, item]) =>
       item.elements.has(element),
     );

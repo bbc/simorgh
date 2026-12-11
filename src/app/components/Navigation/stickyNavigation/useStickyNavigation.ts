@@ -1,0 +1,468 @@
+import { use, useEffect, useRef, useState } from 'react';
+
+import { RequestContext } from '#app/contexts/RequestContext';
+import {
+  STICKY_NAV_ARTICLE_START_SELECTOR,
+  STICKY_NAV_PAGE_TYPES,
+} from '../config';
+import {
+  decideScrollFrame,
+  deliberateInput,
+  FOCUS_SETTLE_MS,
+  focusMoved,
+  INITIAL_BAR_STATE,
+  INITIAL_SCROLL_CAUSES,
+  isFocusSettling,
+  observeScrollFrame,
+  type ScrollCauses,
+  startFocusSettle,
+} from './stickyScrollDecision';
+import {
+  isPageScrollKey,
+  isPageScrollWheel,
+  isTabNavigationKey,
+  isVerticalDrag,
+  targetHandlesKey,
+} from './stickyScrollInput';
+import useLatestRef from './useLatestRef';
+import useStickyAccessibility from './useStickyAccessibility';
+import useStickyEligibility from './useStickyEligibility';
+
+// Resizing fires in bursts, and only the bar's measured height can change as
+// a result, so the work is deferred until the burst has settled.
+const RESIZE_DEBOUNCE_MS = 150;
+
+/**
+ * How far the bar has got through showing or hiding itself.
+ *
+ * - `idle` — not pinned; sitting in the normal page flow. The bar returns here
+ *   directly from any other phase when it reconnects with the standard
+ *   navigation, without sliding away.
+ * - `painting` — pinned just above the viewport, waiting for its first paint.
+ *   The browser needs to have drawn the bar in its starting position before
+ *   the transform changes, otherwise it jumps to the end with no slide.
+ * - `offScreen` — pinned, painted and parked out of sight.
+ * - `onScreen` — pinned and slid fully into view.
+ */
+type StickyPhase = 'idle' | 'painting' | 'offScreen' | 'onScreen';
+
+// What the scroll position says the bar *ought* to be doing, as opposed to
+// the phase above, which is where its animation has actually got to.
+const INITIAL_SCROLL_STATE = {
+  shouldBePinned: false,
+  shouldBeVisible: false,
+  height: 0,
+};
+
+type UseStickyNavigationProps = {
+  isOpen: boolean;
+  closeMenu: () => void;
+  isExperimentEnabled: boolean;
+};
+
+/**
+ * Drives the navigation bar that re-appears, pinned to the top of the
+ * viewport, when the reader scrolls back up through an article.
+ *
+ * Returns the refs to attach to the markup and the flags describing how the
+ * bar should currently be rendered.
+ */
+const useStickyNavigation = ({
+  isOpen,
+  closeMenu,
+  isExperimentEnabled,
+}: UseStickyNavigationProps) => {
+  const { isLite, pageType } = use(RequestContext);
+
+  // None of these can change without a new page load, so the viewport
+  // listeners are only ever attached on pages that could use them.
+  const isSupported =
+    isExperimentEnabled && STICKY_NAV_PAGE_TYPES.includes(pageType) && !isLite;
+
+  const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
+    useState(INITIAL_SCROLL_STATE);
+  const [phase, setPhase] = useState<StickyPhase>('idle');
+  // Whether the rendered phase is `onScreen`, not a measured position. It is
+  // synced in a passive effect, so it only changes after the phase has changed
+  // and rendered: a bar just told to hide still reads as on screen until its
+  // phase moves on, which lets late-arriving focus rescue it.
+  // Declared before the effects that read it, so it is current when they run.
+  const isOnScreenRef = useLatestRef(phase === 'onScreen');
+
+  const navSlotRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const dropDownNavRef = useRef<HTMLDivElement>(null);
+  const secondaryScrollRef = useRef<HTMLDivElement>(null);
+  const isOpenRef = useLatestRef(isOpen);
+  const closeMenuRef = useLatestRef(closeMenu);
+  // Shared with the animation effect, which reads the focus settle window.
+  const scrollCausesRef = useRef<ScrollCauses>(INITIAL_SCROLL_CAUSES);
+
+  const isViewportEligible = useStickyEligibility({ isSupported, closeMenu });
+  const isEnabled = isSupported && isViewportEligible;
+
+  // ---------------------------------------------------------------------
+  // Scroll tracking: what the reader's scroll position says the bar should
+  // be doing. How focus-driven scrolls are told apart from the reader's own
+  // is explained in stickyScrollDecision.ts.
+  // ---------------------------------------------------------------------
+
+  useEffect(() => {
+    setScrollState(INITIAL_SCROLL_STATE);
+    scrollCausesRef.current = INITIAL_SCROLL_CAUSES;
+    if (!isEnabled) return undefined;
+
+    // Cached DOM reads. Measuring these on every frame would force the
+    // browser to recalculate layout in the middle of a scroll.
+    const measurements = { height: 0, articleStart: null as Element | null };
+    // Where the previous frame left off. Kept here, not read back from React
+    // state, so the state updater below stays a pure calculation.
+    const tracking = {
+      lastScrollY: window.scrollY,
+      bar: INITIAL_BAR_STATE,
+    };
+    // Outstanding scheduled work, cancelled on teardown.
+    const pending = {
+      animationFrame: null as number | null,
+      resizeTimeout: 0,
+      // Re-checks the bar once the focus settle window ends.
+      focusSettleRecheckTimeout: 0,
+    };
+
+    const resolveArticleStart = () => {
+      if (!measurements.articleStart?.isConnected) {
+        measurements.articleStart = document.querySelector(
+          STICKY_NAV_ARTICLE_START_SELECTOR,
+        );
+      }
+      return measurements.articleStart;
+    };
+
+    const measureHeight = () => {
+      const slot = navSlotRef.current;
+      const nav = navRef.current;
+      if (!slot || !nav) return;
+      measurements.height =
+        nav.getBoundingClientRect().height ||
+        slot.getBoundingClientRect().height;
+    };
+
+    const update = () => {
+      pending.animationFrame = null;
+      if (!navSlotRef.current || !navRef.current) return;
+
+      const { scrollY } = window;
+      const now = Date.now();
+      const previousScrollY = tracking.lastScrollY;
+      const hasScrolled = scrollY !== previousScrollY;
+      const observed = observeScrollFrame(
+        scrollCausesRef.current,
+        now,
+        hasScrolled,
+      );
+      scrollCausesRef.current = observed.causes;
+      tracking.lastScrollY = scrollY;
+
+      const decision = decideScrollFrame(
+        {
+          scrollY,
+          previousScrollY,
+          hasScrolled,
+          anchorTop: resolveArticleStart()?.getBoundingClientRect().top ?? null,
+          navSlotTop: navSlotRef.current.getBoundingClientRect().top,
+          causes: observed.frame,
+          isFocusInNav: navRef.current.contains(document.activeElement),
+          isMenuOpen: isOpenRef.current,
+          isOnScreen: isOnScreenRef.current,
+        },
+        tracking.bar,
+      );
+
+      tracking.bar = decision.bar;
+
+      if (decision.kind === 'deferUnpin') {
+        scrollCausesRef.current = startFocusSettle(
+          scrollCausesRef.current,
+          now,
+        );
+        window.clearTimeout(pending.focusSettleRecheckTimeout);
+        // Same as scheduleUpdate, which can't be called here: it is declared
+        // below and refers to `update`.
+        pending.focusSettleRecheckTimeout = window.setTimeout(() => {
+          if (pending.animationFrame === null) {
+            pending.animationFrame = window.requestAnimationFrame(update);
+          }
+        }, FOCUS_SETTLE_MS);
+        return;
+      }
+
+      const { bar } = decision;
+
+      if (decision.closeMenu) closeMenuRef.current();
+
+      // Reset in the same tick that hides the bar, not from an effect after
+      // React commits, so the bar is never caught mid-transition showing
+      // wherever its row was last scrolled to.
+      if (decision.resetSecondaryScroll) {
+        const secondaryScroll = secondaryScrollRef.current;
+        if (secondaryScroll) secondaryScroll.scrollLeft = 0;
+      }
+
+      setScrollState(previous => {
+        const isUnchanged =
+          previous.shouldBePinned === bar.isPinned &&
+          previous.shouldBeVisible === bar.isVisible &&
+          previous.height === measurements.height;
+
+        return isUnchanged
+          ? previous
+          : {
+              shouldBePinned: bar.isPinned,
+              shouldBeVisible: bar.isVisible,
+              height: measurements.height,
+            };
+      });
+    };
+
+    const scheduleUpdate = () => {
+      if (pending.animationFrame !== null) return;
+      pending.animationFrame = window.requestAnimationFrame(update);
+    };
+
+    const handleRelayout = () => {
+      measureHeight();
+      scheduleUpdate();
+    };
+
+    const handleResize = () => {
+      window.clearTimeout(pending.resizeTimeout);
+      pending.resizeTimeout = window.setTimeout(
+        handleRelayout,
+        RESIZE_DEBOUNCE_MS,
+      );
+    };
+
+    // A forward Tab can carry focus out of the dropdown to the page top, where
+    // the browser scrolls it fully into view. The recheck must run even if no
+    // scroll event follows, or the bar could stay stuck in the state the
+    // settle window forced.
+    const latchFocusNavigation = () => {
+      scrollCausesRef.current = focusMoved(scrollCausesRef.current, Date.now());
+      tracking.bar = {
+        ...tracking.bar,
+        downwardScrollStartY: null,
+        upwardScrollStartY: null,
+      };
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
+      pending.focusSettleRecheckTimeout = window.setTimeout(
+        scheduleUpdate,
+        FOCUS_SETTLE_MS,
+      );
+    };
+
+    // Deliberate input, or Shift+Tab (which reveals the bar): scroll
+    // direction can be trusted again.
+    const releaseFocusNavigation = () => {
+      scrollCausesRef.current = deliberateInput(Date.now());
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
+      scheduleUpdate();
+    };
+
+    // `keydown` records the direction for the `focusin` it causes, so
+    // Shift+Tab can still reveal the bar while other focus moves latch.
+    let isBackwardTab = false;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      isBackwardTab = false;
+      if (event.defaultPrevented || !isTabNavigationKey(event)) return;
+      isBackwardTab = event.shiftKey;
+      if (isBackwardTab) releaseFocusNavigation();
+      else latchFocusNavigation();
+    };
+
+    const handleScrollKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isPageScrollKey(event)) return;
+      if (targetHandlesKey(event.target, event.key)) return;
+      releaseFocusNavigation();
+    };
+
+    const handleFocusIn = () => {
+      if (!isBackwardTab || navRef.current?.contains(document.activeElement)) {
+        latchFocusNavigation();
+      }
+      isBackwardTab = false;
+      scheduleUpdate();
+    };
+
+    let touchStart: { x: number; y: number } | undefined;
+    const handleTouchStart = ({ touches }: TouchEvent) => {
+      const [touch] = touches;
+      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : undefined;
+    };
+
+    const isInsideNavigation = (target: EventTarget | null) =>
+      target instanceof Node && Boolean(navRef.current?.contains(target));
+
+    // A deliberate gesture must still scroll normally right after focusing a
+    // control, such as clicking the menu button. Browsers dispatch the press
+    // before the focus it causes, so the focus latches again afterwards.
+    const releaseForGesture = () => {
+      isBackwardTab = false;
+      releaseFocusNavigation();
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (
+        event.defaultPrevented ||
+        !isPageScrollWheel(event, isInsideNavigation(event.target))
+      ) {
+        return;
+      }
+      releaseForGesture();
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.defaultPrevented || isInsideNavigation(event.target)) return;
+      releaseForGesture();
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.defaultPrevented) return;
+      const [touch] = event.touches;
+      if (
+        isInsideNavigation(event.target) &&
+        touchStart &&
+        touch &&
+        !isVerticalDrag(touchStart, touch)
+      ) {
+        return;
+      }
+      releaseForGesture();
+    };
+
+    measureHeight();
+
+    const navObserver = new ResizeObserver(handleRelayout);
+    if (navRef.current) navObserver.observe(navRef.current);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    // Capture phase, so it runs before the dropdown's key handler, which can
+    // move focus; the resulting `focusin` needs `isBackwardTab` already set.
+    window.addEventListener('keydown', handleKeyDown, true);
+    // Bubble phase, so controls can `preventDefault()` a scrolling key (such
+    // as Space on a button) before it releases the latch.
+    window.addEventListener('keydown', handleScrollKeyDown);
+    document.addEventListener('focusin', handleFocusIn);
+
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, {
+      passive: true,
+    });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, {
+      passive: true,
+    });
+
+    return () => {
+      navObserver.disconnect();
+      window.clearTimeout(pending.resizeTimeout);
+      window.clearTimeout(pending.focusSettleRecheckTimeout);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('keydown', handleScrollKeyDown);
+      document.removeEventListener('focusin', handleFocusIn);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      if (pending.animationFrame !== null) {
+        window.cancelAnimationFrame(pending.animationFrame);
+      }
+    };
+  }, [isEnabled, isOpenRef, closeMenuRef, isOnScreenRef]);
+
+  // ---------------------------------------------------------------------
+  // Animation: moving the bar between the page flow and the pinned position.
+  // ---------------------------------------------------------------------
+
+  useEffect(() => {
+    if (!isEnabled) {
+      setPhase('idle');
+      return undefined;
+    }
+
+    if (!shouldBePinned) {
+      // The bar only unpins when it reconnects with the standard navigation,
+      // which sits in the same place. Retire it in place: sliding away first
+      // would leave a gap before the navigation reappeared, and would make a
+      // bar holding focus inert.
+      //
+      // The unpin can land just before the browser reports focus arriving
+      // (the Safari defer in stickyScrollDecision.ts). Wait while focus
+      // settles: the focus event rechecks, and pinning again cancels this
+      // timer.
+      if (
+        navRef.current?.contains(document.activeElement) &&
+        isOnScreenRef.current &&
+        isFocusSettling(scrollCausesRef.current, Date.now())
+      ) {
+        const timeout = window.setTimeout(
+          () => setPhase('idle'),
+          FOCUS_SETTLE_MS,
+        );
+        return () => window.clearTimeout(timeout);
+      }
+      setPhase('idle');
+      return undefined;
+    }
+
+    if (!shouldBeVisible) {
+      setPhase('offScreen');
+      return undefined;
+    }
+
+    // From `idle` the bar needs a frame to paint in its starting position
+    // before it can slide in; a bar that is already pinned slides straight in.
+    setPhase(previous => (previous === 'idle' ? 'painting' : previous));
+    const frames = { paint: 0, slideIn: 0 };
+    frames.paint = window.requestAnimationFrame(() => {
+      setPhase(previous => (previous === 'painting' ? 'offScreen' : previous));
+      frames.slideIn = window.requestAnimationFrame(() => setPhase('onScreen'));
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frames.paint);
+      window.cancelAnimationFrame(frames.slideIn);
+    };
+  }, [isEnabled, shouldBePinned, shouldBeVisible, isOnScreenRef]);
+
+  const isVisible = phase === 'onScreen';
+  const isPinned = phase !== 'idle';
+
+  useStickyAccessibility({
+    isVisible,
+    isOpen,
+    height,
+    navRef,
+    dropDownNavRef,
+  });
+
+  return {
+    isEnabled,
+    /** Whether the bar is out of the page flow and fixed to the viewport. */
+    isPinned,
+    /** Pinned but not yet painted, so it must not be shown to anyone. */
+    isAwaitingFirstPaint: phase === 'painting',
+    /** Pinned but sitting out of sight above the viewport. */
+    isOffScreen: phase === 'painting' || phase === 'offScreen',
+    isVisible,
+    height,
+    navRef,
+    navSlotRef,
+    dropDownNavRef,
+    secondaryScrollRef,
+  };
+};
+
+export default useStickyNavigation;

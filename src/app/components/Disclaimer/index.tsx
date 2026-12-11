@@ -9,6 +9,7 @@ import { GridItemLarge } from '../../legacy/components/Grid';
 import { ARTICLE_PAGE } from '../../routes/utils/pageTypes';
 import InlineLink from '../InlineLink';
 import Text from '../Text';
+import textStyles from './index.module.scss';
 import styles from './index.styles';
 
 type Props = {
@@ -46,6 +47,7 @@ const DisclaimerComponent = ({
         aria-label={infoBannerLabelTranslation}
       >
         <Text
+          className={textStyles.inner}
           css={[
             styles.inner,
             pageType === ARTICLE_PAGE && styles.increaseTopMargin,

@@ -2,6 +2,7 @@ import { expect, type Page, type Request } from '@playwright/test';
 
 import {
   type AppEnv,
+  type CapturedResonanceRequest,
   COMPONENTS,
   captureResonanceRequests,
   getAppName,
@@ -10,8 +11,11 @@ import {
   getCapturedResonancePayloads,
   getResonanceAppName,
   getResonanceBagUrl,
+  isResonanceViewabilityPayload,
   isViewabilityClickRequest,
   isViewabilityViewRequest,
+  type ResonanceEventAction,
+  type ResonancePayload,
   trackResonanceEventRequests,
 } from './helpers';
 
@@ -267,6 +271,24 @@ const waitForPageViewRequest = ({
   );
 };
 
+const waitForPageViewRequestResonance = ({
+  capturedRequests,
+  appEnv,
+}: {
+  capturedRequests: CapturedResonanceRequest[];
+  appEnv: AppEnv;
+}) => {
+  const findPageViewPayload = () =>
+    getCapturedResonancePayloads(
+      capturedRequests,
+      getResonanceBagUrl(appEnv),
+    ).find(payload =>
+      payload.events?.some(event => event.event_name === 'page.display'),
+    );
+
+  return expect.poll(findPageViewPayload, { timeout: 15000 }).toBeDefined();
+};
+
 const getViewabilityHosts = (appEnv: AppEnv) => {
   const { atiUrl, reverbAtiUrl } = getATIUrls(appEnv);
   return [reverbAtiUrl, atiUrl];
@@ -298,6 +320,69 @@ const waitForComponentClickRequest = ({
     isViewabilityClickRequest(getViewabilityHosts(appEnv), component),
   );
 
+const waitForResonanceComponentPayload = async ({
+  capturedRequests,
+  appEnv,
+  component,
+  action,
+}: {
+  capturedRequests: CapturedResonanceRequest[];
+  appEnv: AppEnv;
+  component: string;
+  action: ResonanceEventAction;
+}) => {
+  const findPayload = () =>
+    getCapturedResonancePayloads(
+      capturedRequests,
+      getResonanceBagUrl(appEnv),
+    ).find(isResonanceViewabilityPayload(component, action));
+
+  await expect.poll(findPayload, { timeout: 15000 }).toBeDefined();
+
+  return findPayload();
+};
+
+/* eslint-disable camelcase */
+const assertResonanceViewabilityEvent = ({
+  payload,
+  action,
+  component,
+  pageIdentifier,
+}: {
+  payload: ResonancePayload | undefined;
+  action: ResonanceEventAction;
+  component: string;
+  pageIdentifier: string;
+}) => {
+  expect(payload).toBeDefined();
+
+  if (!payload) return;
+
+  const event = payload.events?.find(
+    candidate =>
+      candidate.event?.action === action &&
+      candidate.event?.grouping === pageIdentifier &&
+      candidate.event?.subcategory === component,
+  );
+
+  expect(payload.bag_metadata?.event_category).toBe('viewability');
+  expect(event).toBeDefined();
+
+  if (!event) return;
+
+  expect(event.event_name).toBe(`${component}.${action}`);
+  expect(event.page_name).toBe(pageIdentifier);
+  expect(event).toHaveProperty('site_id');
+  expect(event.event).toEqual(
+    expect.objectContaining({
+      action,
+      grouping: pageIdentifier,
+      subcategory: component,
+    }),
+  );
+};
+
+/* eslint-enable camelcase */
 const assertArticleComponentEvent = async ({
   page,
   path,
@@ -818,6 +903,134 @@ export const assertDropdownNavigationComponentClick = async ({
   );
 };
 
+export const assertScrollableNavigationResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertScrollableNavigationResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="scrollable-nav"] a').first().waitFor();
+
+  const navLinkToClick = await getScrollableNavClickTarget(page);
+  await navLinkToClick.click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertDropdownNavigationResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('nav button').click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertDropdownNavigationResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('nav button').click();
+  await page.locator('[data-e2e="dropdown-nav"]').locator('a').first().click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
 export const assertMostReadComponentView = async ({
   page,
   path,
@@ -894,6 +1107,72 @@ export const assertMostReadComponentClick = async ({
     applicationType,
     'select',
   );
+};
+
+export const assertMostReadResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+
+  // Double scroll intentional to reliably trigger viewability
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.MOST_READ,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.MOST_READ,
+    pageIdentifier,
+  });
+};
+
+export const assertMostReadResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"] a').first().waitFor();
+  await page.locator('[data-e2e="most-read"]').locator('a').first().click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.MOST_READ,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.MOST_READ,
+    pageIdentifier,
+  });
 };
 
 export const assertLiteSiteSummaryComponentToMainSiteClick = async ({

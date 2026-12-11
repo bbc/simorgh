@@ -8,38 +8,18 @@ const getAuthorTwitterHandle = articleContentBlocks => {
 
   if (!firstByline) return null;
 
-  const [firstContributor, ...otherContributors] = pathOr(
-    null,
-    ['model', 'blocks'],
-    firstByline,
-  );
+  const [firstContributor, ...otherContributors] =
+    firstByline?.model?.blocks ?? null;
 
   if (!isEmpty(otherBylines) || !isEmpty(otherContributors)) return null;
 
-  const contributorBlocks = pathOr(null, ['model', 'blocks'], firstContributor);
+  const contributorBlocks = firstContributor?.model?.blocks ?? null;
   const contributorLink = contributorBlocks.find(
     block => block.type === 'link',
   );
-  const contributorHandle = pathOr(
-    null,
-    [
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'text',
-    ],
-    contributorLink,
-  );
+  const contributorHandle =
+    contributorLink?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]
+      ?.model?.blocks?.[0]?.model?.text ?? null;
   const sanitizedcontributorHandle = contributorHandle
     ? contributorHandle.replace(/^@*/, '@')
     : null;

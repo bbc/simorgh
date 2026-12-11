@@ -2,7 +2,6 @@
 import { use } from 'react';
 
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 
 import Timestamp from '#app/components/TimestampContainer';
 import {
@@ -82,13 +81,10 @@ const RecentAudioEpisodes = ({
       isRelative: false,
     });
 
-  const recentEpisodesTranslation = pathOr(
-    'Recent Episodes',
-    ['media', 'recentEpisodes'],
-    translations,
-  );
-  const durationLabel = pathOr('Duration', ['media', 'duration'], translations);
-  const audioLabel = pathOr('Audio', ['media', 'audio'], translations);
+  const recentEpisodesTranslation =
+    translations?.media?.recentEpisodes ?? 'Recent Episodes';
+  const durationLabel = translations?.media?.duration ?? 'Duration';
+  const audioLabel = translations?.media?.audio ?? 'Audio';
   const getUrl = episodeId =>
     '/'.concat(
       [

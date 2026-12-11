@@ -3,7 +3,6 @@ import { use } from 'react';
 
 import { css, Theme } from '@emotion/react';
 import moment from 'moment';
-import path from 'ramda/src/path';
 
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import isMediaType from '#app/lib/utilities/isMedia';
@@ -54,10 +53,10 @@ const HiearchicalGrid = ({
 }: CurationGridProps) => {
   const { isAmp } = use(RequestContext);
   const { translations } = use(ServiceContext);
-  const audioTranslation = path(['media', 'audio'], translations);
-  const videoTranslation = path(['media', 'video'], translations);
-  const photoGalleryTranslation = path(['media', 'photogallery'], translations);
-  const durationTranslation = path(['media', 'duration'], translations);
+  const audioTranslation = translations?.media?.audio;
+  const videoTranslation = translations?.media?.video;
+  const photoGalleryTranslation = translations?.media?.photogallery;
+  const durationTranslation = translations?.media?.duration;
   if (!summaries || summaries.length < 3) return null;
 
   const promoItems = summaries.slice(0, 12);
@@ -89,10 +88,6 @@ const HiearchicalGrid = ({
         data-testid="topic-promos"
       >
         {promoItems.map((promo, i) => {
-          const duration = moment.duration(promo.duration, 'seconds');
-          const separator = ',';
-          const formattedDuration = formatDuration({ duration, separator });
-          const durationString = `, ${durationTranslation} ${formattedDuration}`;
           const useLargeImages = i === 0 && promoItems.length >= 3;
           const isFirstPromo = i === 0;
           const lazyLoadImages = !(isFirstPromo && isFirstCuration);
@@ -140,6 +135,12 @@ const HiearchicalGrid = ({
             !showLiveLabel &&
             promo.duration &&
             ['video', 'audio'].includes(promo.type);
+          const durationString = showDuration
+            ? `, ${durationTranslation} ${formatDuration({
+                duration: moment.duration(promo.duration, 'seconds'),
+                separator: ',',
+              })}`
+            : '';
           const linkCss = inSituMediaBlocks ? styles.headlineLink : undefined;
           const mediaHeadline = (
             <>

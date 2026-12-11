@@ -1,7 +1,5 @@
 import { use } from 'react';
 
-import pathOr from 'ramda/src/pathOr';
-
 import InlineLink from '#app/components/InlineLink';
 import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
 import { ServiceContext } from '../../../contexts/ServiceContext';
@@ -13,7 +11,7 @@ const componentsToRender = { fragment };
 const InlineLinkContainer = ({ locator, isExternal, blocks, onClick }) => {
   const { externalLinkText } = use(ServiceContext);
 
-  const linkText = pathOr(null, [0, 'model', 'text'], blocks);
+  const linkText = blocks?.[0]?.model?.text ?? null;
   return (
     <InlineLink
       to={makeRelativeUrlPath(locator)}

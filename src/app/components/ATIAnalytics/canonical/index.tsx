@@ -10,6 +10,7 @@ import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
 import sendPageViewBeaconLite from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
 import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
@@ -62,15 +63,23 @@ const CanonicalATIAnalytics = ({
   const hasSentBeacon = useRef(false);
 
   useEffect(() => {
-    if (hasSentBeacon.current || !isHydrated || isOperaProxy()) return;
+    if (hasSentBeacon.current || !isHydrated || !reverbParams || isOperaProxy())
+      return;
 
     hasSentBeacon.current = true;
     sendBeacon(reverbParams, resonanceParams);
   }, [isHydrated, reverbParams, resonanceParams]);
 
-  const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
-  const operaMiniPageViewReverbURL =
-    reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams);
+  const freshness =
+    reverbParams?.params.page.additionalProperties?.experience_presentation;
+  const liteSiteReverbURL = addArticleFreshnessToUrl({
+    url: reverbUrlHelper.getLitePageViewUrl(reverbParams),
+    freshness,
+  });
+  const operaMiniPageViewReverbURL = addArticleFreshnessToUrl({
+    url: reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams),
+    freshness,
+  });
 
   return (
     <>

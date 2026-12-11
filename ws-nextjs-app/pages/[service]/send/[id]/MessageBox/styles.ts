@@ -1,7 +1,6 @@
 import { css, Theme } from '@emotion/react';
 
 import { focusIndicatorThickness } from '#app/components/ThemeProvider/focusIndicator';
-import pixelsToRem from '#app/utilities/pixelsToRem';
 
 export default {
   focusIndicatorErrorSummary: ({ palette }: Theme) =>
@@ -26,34 +25,10 @@ export default {
         backgroundClip: 'padding-box',
       },
     }),
-  plainLabel: ({ palette, fontSizes, mq }: Theme) =>
-    css({
-      ...fontSizes.minion,
-      color: palette.WHITE,
-      display: 'inline-block',
-      padding: `${pixelsToRem(6)}rem 0`,
-      [mq.FORCED_COLOURS]: {
-        textDecoration: 'none',
-      },
-    }),
-  list: ({ spacings }: Theme) =>
-    css({
-      marginBottom: 0,
-      paddingInlineStart: 0, // reset
-      marginTop: `${spacings.HALF}rem`,
-    }),
   singleItem: ({ spacings }: Theme) =>
     css({
       display: 'inline-block',
       marginTop: `${spacings.HALF}rem`,
-    }),
-  listItem: () =>
-    css({
-      marginBottom: 0, // reset
-    }),
-  errorText: ({ palette }: Theme) =>
-    css({
-      color: palette.WHITE,
     }),
   errorSvg: ({ mq, palette }: Theme) =>
     css({

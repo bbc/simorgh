@@ -1,7 +1,7 @@
 import { use, useState } from 'react';
 
+import clsx from 'clsx';
 import is from 'ramda/src/is';
-import path from 'ramda/src/path';
 
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
@@ -11,13 +11,13 @@ import EpisodeDescriptionFormatter from '#app/components/EpisodeDescriptionForma
 import LinkedData from '#app/components/LinkedData';
 import MediaLoader from '#app/components/MediaLoader';
 import MetadataContainer from '#app/components/Metadata';
+import EpisodeImage from '#app/components/OnDemandImage';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
 import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
-import EpisodeImage from '#containers/OnDemandImage';
 import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import PodcastExternalLinks from '#containers/PodcastExternalLinks';
 import RadioScheduleContainer from '#containers/RadioSchedule';
@@ -62,7 +62,7 @@ const OnDemandAudioPage = ({
 
   const PLAYER_ID = 'on-demand-audio-player';
 
-  const pageType = path(['metadata', 'type'], pageData);
+  const pageType = pageData?.metadata?.type;
 
   const { serviceName } = use(ServiceContext);
   const { isLite, pathname, canonicalNonUkLink } = use(RequestContext);
@@ -176,8 +176,7 @@ const OnDemandAudioPage = ({
               <EpisodeImage
                 imageUrl={imageUrl}
                 alt={imageAltText}
-                css={styles.image}
-                className="imageStyles"
+                className={clsx('imageStyles', layoutStyles.image)}
                 isPodcastEpisodePage
               />
             </div>

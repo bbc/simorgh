@@ -1,5 +1,7 @@
 import { ForwardedRef, forwardRef } from 'react';
 
+import clsx from 'clsx';
+
 import { BulletedList, BulletedListItem } from '#app/components/BulletedList';
 import Text from '#app/components/Text';
 import { WHITE } from '#app/components/ThemeProvider/palette';
@@ -7,6 +9,7 @@ import useAndroidDetection from '#app/hooks/useAndroidDetection';
 import { useFormContext } from '../FormContext';
 import { InvalidMessageCodes } from '../types';
 import InvalidMessageBox from './InvalidMessageBox';
+import moduleStyles from './index.module.scss';
 import styles from './styles';
 
 export type ErrorSummaryProps = {
@@ -24,8 +27,11 @@ const ErrorLink = ({ id, labelText }: ListItemsProps) => {
   return (
     <a
       href={linkHref}
-      className="focusIndicatorReducedWidthInverted"
-      css={[styles.plainLabel, styles.linkHoverAndFocus]}
+      className={clsx(
+        'focusIndicatorReducedWidthInverted',
+        moduleStyles.plainLabel,
+      )}
+      css={styles.linkHoverAndFocus}
     >
       {labelText}
     </a>
@@ -33,7 +39,11 @@ const ErrorLink = ({ id, labelText }: ListItemsProps) => {
 };
 
 const ErrorLabel = ({ labelText }: ListItemsProps) => {
-  return <Text css={styles.plainLabel}>{labelText}</Text>;
+  return (
+    <Text size="minion" className={moduleStyles.plainLabel}>
+      {labelText}
+    </Text>
+  );
 };
 
 const ErrorSummaryBox = forwardRef(
@@ -54,7 +64,10 @@ const ErrorSummaryBox = forwardRef(
         return <Component key={id} id={id} labelText={labelText} />;
 
       return (
-        <BulletedListItem css={styles.listItem} key={`listItemFor-${id}`}>
+        <BulletedListItem
+          className={moduleStyles.errorSummaryListItem}
+          key={`listItemFor-${id}`}
+        >
           <Component id={id} labelText={labelText} />
         </BulletedListItem>
       );
@@ -74,7 +87,7 @@ const ErrorSummaryBox = forwardRef(
           <BulletedList
             bulletPointColour={WHITE}
             bulletPointShape="hidden"
-            css={styles.list}
+            className={moduleStyles.errorSummaryList}
           >
             {errorListItems}
           </BulletedList>

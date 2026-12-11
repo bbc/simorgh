@@ -139,7 +139,10 @@ describe('MediaLoader', () => {
         bind: jest.fn(),
       };
       const mockBump = {
-        player: jest.fn(() => mockPlayer),
+        player: jest.fn<
+          typeof mockPlayer,
+          [HTMLElement, Record<string, unknown>]
+        >(() => mockPlayer),
       };
 
       window.requirejs = mockRequire;

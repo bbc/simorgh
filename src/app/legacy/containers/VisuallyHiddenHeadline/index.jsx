@@ -1,5 +1,3 @@
-import path from 'ramda/src/path';
-
 import VisuallyHiddenText from '../../../components/VisuallyHiddenText';
 
 const VisuallyHiddenHeadline = props => (
@@ -19,7 +17,7 @@ const VisuallyHiddenHeadlineContainer = ({
     },
   ],
 }) => {
-  const { text } = path(['0', 'model', 'blocks', '0', 'model'], blocks);
+  const { text } = blocks?.[0]?.model?.blocks?.[0]?.model ?? {};
 
   if (!text) {
     return null;

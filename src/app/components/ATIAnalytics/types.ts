@@ -22,7 +22,10 @@ export interface AMPAnalyticsData {
   triggers: { trackPageview: { on: string; request: string } };
 }
 
+export type ArticleFreshness = 'superFresh' | 'Fresh' | 'stale';
+
 export interface ATIData {
+  articleFreshness?: ArticleFreshness;
   campaigns?: { campaignId?: string; campaignName?: string }[] | null;
   categoryName?: string | null;
   contentId?: string | null;
@@ -100,6 +103,7 @@ export type ReverbPageVars = {
     app_name?: string | null;
     app_type?: string | null;
     content_language?: string | null;
+    experience_presentation?: ArticleFreshness;
     type?: string | null;
   };
   destination?: string | null;
@@ -121,7 +125,8 @@ export type ReverbEventDetails = {
   container?: string;
   experience?: {
     engine_type?: Array<string>;
-    engine_id: Array<string>;
+    engine_id?: Array<string>;
+    presentation?: string;
   };
   event?: {
     category: string;
@@ -166,7 +171,7 @@ export type ReverbBeaconConfig = {
 };
 
 export interface ATIAnalyticsProps {
-  reverbParams: ReverbBeaconConfig;
+  reverbParams?: ReverbBeaconConfig;
   resonanceParams?: ResonanceBeaconConfig | null;
 }
 
@@ -221,6 +226,7 @@ export interface GroupTracker {
 }
 
 export interface ATIPageTrackingProps {
+  articleFreshness?: ArticleFreshness;
   appName?: string;
   contentId?: string | null;
   contentType?: string | null;

@@ -1,5 +1,3 @@
-import path from 'ramda/src/path';
-
 import { ServiceParametersType } from '../../../types';
 import serviceConfig from '../../config/services';
 import { ServiceConfigDataType } from '../../config/settings';
@@ -12,7 +10,7 @@ export default ({ service }: ServiceParametersType) => {
 
       cy.fetchToggles(serviceName).then(() => {
         cy.fixture(`toggles/${serviceName}.json`).then(toggles => {
-          const adsEnabled = path(['ads', 'enabled'], toggles);
+          const adsEnabled = toggles?.ads?.enabled;
 
           if (adsEnabled) {
             // Canonical Bootstrap Script should not appear on AMP

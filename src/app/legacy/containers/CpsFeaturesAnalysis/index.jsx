@@ -1,7 +1,6 @@
 import { use } from 'react';
 
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 
 import useViewTracker from '#hooks/useViewTracker';
 import {
@@ -76,25 +75,27 @@ const PromoListComponent = ({ promoItems, dir = 'ltr', experimentProps }) => {
 
   return (
     <StoryPromoUlFeatures role="list">
-      {promoItems.map((item, promoIndex) => (
-        <StoryPromoLiFeatures
-          key={item.id || item.uri}
-          {...viewTracker}
-          border={false}
-          role="listitem"
-        >
-          <FrostedGlassPromo
-            item={item}
-            index={promoIndex}
-            dir={dir}
-            displayImage
-            displaySummary={false}
-            serviceDatetimeLocale={serviceDatetimeLocale}
-            eventTrackingData={eventTrackingDataWithOptimizely}
-            sectionType="features-and-analysis"
-          />
-        </StoryPromoLiFeatures>
-      ))}
+      {promoItems.map((item, promoIndex) => {
+        return (
+          <StoryPromoLiFeatures
+            key={item.id || item.uri}
+            {...viewTracker}
+            border={false}
+            role="listitem"
+          >
+            <FrostedGlassPromo
+              item={item}
+              index={promoIndex}
+              dir={dir}
+              displayImage
+              displaySummary={false}
+              serviceDatetimeLocale={serviceDatetimeLocale}
+              eventTrackingData={eventTrackingDataWithOptimizely}
+              sectionType="features-and-analysis"
+            />
+          </StoryPromoLiFeatures>
+        );
+      })}
     </StoryPromoUlFeatures>
   );
 };
@@ -133,11 +134,7 @@ const FeaturesAnalysis = ({
 }) => {
   const { translations } = use(ServiceContext);
 
-  const title = pathOr(
-    'Features & Analysis',
-    ['featuresAnalysisTitle'],
-    translations,
-  );
+  const title = translations?.featuresAnalysisTitle ?? 'Features & Analysis';
 
   return (
     <CpsOnwardJourney

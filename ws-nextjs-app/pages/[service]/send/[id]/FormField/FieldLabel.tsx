@@ -1,9 +1,12 @@
 import { use } from 'react';
 
+import clsx from 'clsx';
+
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import fallbackTranslations from '../fallbackTranslations';
 import { InputProps } from '../types';
+import textStyles from './index.module.scss';
 import styles from './styles';
 
 type Props = {
@@ -30,10 +33,10 @@ export default ({
   return (
     <Text
       as="label"
-      className={className}
+      className={clsx(className, useErrorTheme && textStyles.fieldLabelError)}
       htmlFor={forId}
-      css={[styles.fieldLabel, useErrorTheme && styles.fieldLabelError]}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: we want this
+      css={styles.fieldLabel}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: Preserve HTML rendering for form labels.
       dangerouslySetInnerHTML={{
         __html: required ? labelText : `${labelText} (${optional})`,
       }}

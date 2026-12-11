@@ -90,7 +90,6 @@ describe('getRequestProps', () => {
       isApp: false,
       isAmp: false,
       isLite: false,
-      isNextJs: true,
       toggles,
       navItems: [],
       idctaConfig: null,

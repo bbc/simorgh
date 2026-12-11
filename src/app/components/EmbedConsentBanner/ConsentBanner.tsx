@@ -1,15 +1,15 @@
-// biome-ignore-all lint/style/useConsistentArrowReturn: we want this
-import { type MouseEvent, use } from 'react';
+// biome-ignore-all lint/style/useConsistentArrowReturn: preserve existing block bodies during the lint migration.
 
-import pathOr from 'ramda/src/pathOr';
+import { MouseEvent, use } from 'react';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import useViewTracker from '../../hooks/useViewTracker';
-import type { Translations } from '../../models/types/translations';
+import { Translations } from '../../models/types/translations';
 import Paragraph from '../Paragraph';
 import Text from '../Text';
+import textStyles from './ConsentBanner.module.scss';
 import consentBannerCss from './ConsentBanner.styles';
 import { type ConsentBannerProviders, getEventTrackingData } from './types';
 
@@ -60,23 +60,16 @@ const getTranslations = (
   translations: Translations,
   externalLinkText: string,
 ) => {
-  const headingTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.heading,
-    ['socialEmbed', 'consentBanner', 'heading'],
-    translations,
-  );
+  const headingTranslations =
+    translations?.socialEmbed?.consentBanner?.heading ??
+    DEFAULT_TRANSLATIONS.heading;
 
-  const bodyTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.body,
-    ['socialEmbed', 'consentBanner', 'body'],
-    translations,
-  );
+  const bodyTranslations =
+    translations?.socialEmbed?.consentBanner?.body ?? DEFAULT_TRANSLATIONS.body;
 
-  const buttonTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.button,
-    ['socialEmbed', 'consentBanner', 'button'],
-    translations,
-  );
+  const buttonTranslations =
+    translations?.socialEmbed?.consentBanner?.button ??
+    DEFAULT_TRANSLATIONS.button;
 
   const providerName = getProviderName(provider);
   const providerNameDelimiter = '[social_media_site]';
@@ -211,6 +204,7 @@ const ConsentBanner = ({
         data-testid="banner-button"
         fontVariant="sansBold"
         css={consentBannerCss.button}
+        className={textStyles.button}
         {...clickHandler}
       >
         {consentTranslations.button}

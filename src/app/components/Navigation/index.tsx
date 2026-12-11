@@ -31,6 +31,7 @@ import {
   NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAV_ARTICLE_IMAGE_SELECTOR,
   STICKY_NAV_ARTICLE_START_SELECTOR,
+  STICKY_NAV_PAGE_TYPES,
   STICKY_NAVIGATION_EXPERIMENT,
 } from './config';
 import Amp from './index.amp';
@@ -307,7 +308,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
     if (
       isAmp ||
       isLite ||
-      pageType !== ARTICLE_PAGE ||
+      !STICKY_NAV_PAGE_TYPES.includes(pageType) ||
       shouldActivateStickyNavExperiment
     ) {
       return undefined;

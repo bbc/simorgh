@@ -1,6 +1,4 @@
 import isEmpty from 'ramda/src/isEmpty';
-import path from 'ramda/src/path';
-import pathOr from 'ramda/src/pathOr';
 
 import { ViewTracker } from '#app/lib/analyticsUtils/types';
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
@@ -16,6 +14,18 @@ type RelatedContentItemProps = {
   viewTracker?: ViewTracker;
 };
 
+type PromoData = {
+  model?: {
+    blocks?: PromoData[];
+    text?: string;
+    locator?: string;
+    originCode?: string;
+    width?: number;
+    height?: number;
+    timestamp?: string;
+  };
+};
+
 const RelatedContentItem = ({
   item,
   ariaLabelledBy,
@@ -24,115 +34,51 @@ const RelatedContentItem = ({
 }: RelatedContentItemProps) => {
   if (!item || isEmpty(item)) return null;
 
-  const headlineFirst = pathOr<string>(
-    '',
-    ['model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
-    item,
-  );
-  const headlineSecond = pathOr<string>(
-    '',
-    ['model', 'blocks', 1, 'model', 'blocks', 0, 'model', 'text'],
-    item,
-  );
+  const promoData = item as PromoData;
+  const headlineFirst =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.text ?? '';
+  const headlineSecond =
+    promoData?.model?.blocks?.[1]?.model?.blocks?.[0]?.model?.text ?? '';
 
   const headline = headlineFirst || headlineSecond;
 
-  const assetUriFirst = pathOr<string>(
-    '',
-    [
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'locator',
-    ],
-    item,
-  );
+  const assetUriFirst =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model
+      ?.locator ?? '';
 
-  const assetUriSecond = pathOr<string>(
-    '',
-    [
-      'model',
-      'blocks',
-      1,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'locator',
-    ],
-    item,
-  );
+  const assetUriSecond =
+    promoData?.model?.blocks?.[1]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model
+      ?.locator ?? '';
 
   const assetUri = assetUriFirst || assetUriSecond;
 
   const DEFAULT_IMAGE_RES = 660;
   const imageResolutions = [70, 95, 144, 183, 240, 320, 660];
-  const locatorDefault = path(
-    ['model', 'blocks', 0, 'model', 'blocks', 1, 'model', 'locator'],
-    item,
-  );
+  const locatorDefault =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[1]?.model?.locator;
 
-  const locatorWithCaption = path(
-    ['model', 'blocks', 0, 'model', 'blocks', 2, 'model', 'locator'],
-    item,
-  );
+  const locatorWithCaption =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[2]?.model?.locator;
 
   const locator = locatorDefault || locatorWithCaption;
 
-  const originCodeDefault = path(
-    ['model', 'blocks', 0, 'model', 'blocks', 1, 'model', 'originCode'],
-    item,
-  );
+  const originCodeDefault =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[1]?.model?.originCode;
 
-  const originCodeWithCaption = path(
-    ['model', 'blocks', 0, 'model', 'blocks', 2, 'model', 'originCode'],
-    item,
-  );
+  const originCodeWithCaption =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[2]?.model?.originCode;
 
   const originCode = originCodeDefault || originCodeWithCaption;
 
-  const altText = pathOr<string>(
-    '',
-    [
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'blocks',
-      0,
-      'model',
-      'text',
-    ],
-    item,
-  );
+  const altText =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]?.model
+      ?.blocks?.[0]?.model?.text ?? '';
 
-  const width = pathOr<number>(
-    240,
-    ['model', 'blocks', 0, 'model', 'blocks', 1, 'model', 'width'],
-    item,
-  );
+  const width =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[1]?.model?.width ?? 240;
 
-  const height = pathOr<number>(
-    0,
-    ['model', 'blocks', 0, 'model', 'blocks', 1, 'model', 'height'],
-    item,
-  );
+  const height =
+    promoData?.model?.blocks?.[0]?.model?.blocks?.[1]?.model?.height ?? 0;
 
   const { primarySrcset, fallbackSrcset, src } = createIchefSrcSet({
     originCode: originCode as string,
@@ -142,11 +88,8 @@ const RelatedContentItem = ({
     srcResolution: DEFAULT_IMAGE_RES,
   });
 
-  const timestamp = pathOr<string>(
-    '',
-    ['model', 'blocks', 2, 'model', 'blocks', 0, 'model', 'timestamp'],
-    item,
-  );
+  const timestamp =
+    promoData?.model?.blocks?.[2]?.model?.blocks?.[0]?.model?.timestamp ?? '';
 
   const titleTag = timestamp ? 'h3' : 'div';
 
