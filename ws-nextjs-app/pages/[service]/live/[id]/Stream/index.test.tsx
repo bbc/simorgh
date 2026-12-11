@@ -7,7 +7,6 @@ import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import MockIntersectionObserver from '#app/components/intersection-observer-testing-library';
 import postsFixture from '#data/pidgin/posts/postFixture.json';
 import Stream from './index';
-import textStyles from './index.module.scss';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
@@ -156,9 +155,7 @@ describe('Live Page Stream', () => {
         />,
       );
     });
-    expect(screen.getByTestId('live-contributors')).toHaveClass(
-      textStyles.subHeading,
-    );
+    expect(screen.queryByTestId('live-contributors')).toBeInTheDocument();
   });
 
   it('should not render contributors when they are null', async () => {

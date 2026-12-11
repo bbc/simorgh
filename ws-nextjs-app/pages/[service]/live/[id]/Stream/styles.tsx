@@ -26,4 +26,11 @@ export default {
         paddingBottom: `${spacings.TRIPLE}rem`,
       },
     }),
+  subHeading: ({ mq, spacings }: Theme) =>
+    css({
+      paddingBottom: `${spacings.DOUBLE}rem`,
+      [mq.GROUP_3_MIN_WIDTH]: {
+        paddingBottom: `${spacings.TRIPLE}rem`,
+      },
+    }),
 };

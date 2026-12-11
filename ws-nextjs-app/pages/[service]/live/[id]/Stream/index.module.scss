@@ -5,11 +5,3 @@ h2.heading {
     @include theme.fontSizes-gel-font-size(doublePica);
   }
 }
-
-.subHeading {
-  padding-block-end: theme.$spacings-double;
-
-  @media #{theme.$mediaQueries-group-3-min-width} {
-    padding-block-end: theme.$spacings-triple;
-  }
-}

@@ -102,10 +102,7 @@ const Stream = ({
         {liveCoverage}
       </Heading>
       {contributors && (
-        <Paragraph
-          data-testid="live-contributors"
-          className={textStyles.subHeading}
-        >
+        <Paragraph data-testid="live-contributors" css={styles.subHeading}>
           {contributors}
         </Paragraph>
       )}
