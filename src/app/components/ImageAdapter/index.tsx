@@ -4,7 +4,8 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ichefLoader, isImageAdapterSource } from './ichefLoader';
 import styles from './index.module.scss';
 
-// Matches the existing promo `src` for browsers without srcset support, such as Opera Mini.
+// Original-format 240px image for browsers without srcset support, such as Opera Mini. Unlike the existing
+// promo `src`, it is never WebP, so browsers without WebP support can still display it.
 const FALLBACK_SRC_WIDTH = 240;
 
 export type ImageAdapterProps = {
@@ -27,7 +28,7 @@ const ImageAdapter = ({
   width,
   height,
   sizes,
-  loading = 'lazy',
+  loading = 'eager',
   placeholder = 'light',
   className,
 }: ImageAdapterProps) => {

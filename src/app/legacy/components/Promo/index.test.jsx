@@ -2,6 +2,7 @@ import moment from 'moment';
 import {
   render,
   screen,
+  waitFor,
 } from '../../../components/react-testing-library-with-providers';
 
 import Promo from '.';
@@ -564,6 +565,7 @@ describe('Promo component - Next.js Image adapter', () => {
   // Production BFF shape: content summaries return WebP iChef templates.
   const TEMPLATE =
     'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/17CDB/production/_123699479_indigena.jpg.webp';
+  const JPEG_TEMPLATE = TEMPLATE.replace(/\.webp$/, '');
   const toggles = { nextJsImageAdapter: { enabled: true } };
 
   const AdapterFixture = props => (
@@ -580,6 +582,11 @@ describe('Promo component - Next.js Image adapter', () => {
     ['eager', { lazyLoad: false }],
     ['high priority', { lazyLoad: false, fetchPriority: 'high' }],
     ['large images', { lazyLoad: true, useLargeImages: true }],
+    [
+      'video collection',
+      { lazyLoad: true, mobileSize: '100vw', tabletSize: '100vw' },
+    ],
+    ['JPEG template', { lazyLoad: true, src: JPEG_TEMPLATE }],
   ])(
     'renders the same image attributes as the existing renderer (%s)',
     (_, props) => {
@@ -631,4 +638,106 @@ describe('Promo component - Next.js Image adapter', () => {
 
     expect(getImage()).not.toHaveAttribute('data-nimg');
   });
+
+  it('adds WebP candidates for JPEG templates', () => {
+    const { container } = render(<AdapterFixture src={JPEG_TEMPLATE} />, {
+      toggles,
+    });
+
+    const webpSrcSet = container
+      .querySelector('source[type="image/webp"]')
+      ?.getAttribute('srcset');
+    expect(webpSrcSet).toMatch(/\.jpg\.webp \d+w/);
+  });
+
+  it.each([
+    ['style', { style: { color: 'red' } }],
+    ['imageRef', { imageRef: () => {} }],
+    ['darkPlaceholder', { darkPlaceholder: true }],
+    ['hasCaption', { hasCaption: true }],
+    ['placeholder', { placeholder: false }],
+    ['width and height', { width: 800, height: 450 }],
+  ])('keeps the existing renderer when %s is set', (_, props) => {
+    render(<AdapterFixture {...props} />, { toggles });
+
+    expect(getImage()).not.toHaveAttribute('data-nimg');
+  });
+
+  it('keeps lazy loading with high fetch priority on the existing renderer', () => {
+    render(<AdapterFixture lazyLoad fetchPriority="high" />, { toggles });
+
+    expect(getImage()).not.toHaveAttribute('data-nimg');
+    expect(getImage()).toHaveAttribute('loading', 'lazy');
+    expect(getImage()).toHaveAttribute('fetchpriority', 'high');
+  });
+
+  it('keeps a single preload link on the existing renderer', async () => {
+    render(<AdapterFixture preload />, { toggles });
+
+    expect(getImage()).not.toHaveAttribute('data-nimg');
+    await waitFor(() => {
+      expect(
+        document.head.querySelectorAll('link[rel="preload"]'),
+      ).toHaveLength(1);
+    });
+  });
+
+  it('renders no image on Lite pages', () => {
+    const { container } = render(<AdapterFixture />, {
+      toggles,
+      isLite: true,
+    });
+
+    expect(container.querySelector('img, picture, source')).toBeNull();
+  });
+
+  it('keeps AMP pages on the existing amp-img renderer with the adapter enabled', () => {
+    const { container } = render(<AdapterFixture />, {
+      toggles,
+      isAmp: true,
+    });
+
+    expect(container.querySelector('amp-img')).toBeInTheDocument();
+    expect(container.querySelector('[data-nimg]')).toBeNull();
+  });
+
+  it('keeps missing images on the existing placeholder', () => {
+    const { container } = render(<AdapterFixture src={undefined} />, {
+      toggles,
+    });
+
+    expect(container.querySelector('img, picture, source')).toBeNull();
+  });
+
+  it('keeps unsupported sources on the existing renderer', () => {
+    render(
+      <AdapterFixture src="https://ichef.bbci.co.uk/images/ic/640xn/p0b36kgx.png" />,
+      { toggles },
+    );
+
+    expect(getImage()).not.toHaveAttribute('data-nimg');
+  });
+
+  it('renders no image or blurred background on Lite portrait pages', () => {
+    const { container } = render(<AdapterFixture isPortraitImage />, {
+      toggles,
+      isLite: true,
+    });
+
+    expect(
+      container.querySelector('img, picture, source, span[aria-hidden="true"]'),
+    ).toBeNull();
+  });
+
+  it.each([false, true])(
+    'does not render attribution on canonical images (adapter enabled: %s)',
+    enabled => {
+      const { container } = render(
+        <AdapterFixture attribution="Photo: BBC" />,
+        { toggles: { nextJsImageAdapter: { enabled } } },
+      );
+
+      expect(container).not.toHaveTextContent('Photo: BBC');
+    },
+  );
 });
