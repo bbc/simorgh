@@ -1190,7 +1190,7 @@ export const assertLiteSiteToMainSiteClick = async ({
     ? COMPONENTS.LITE_SITE_SWITCH_TO_CANONICAL
     : COMPONENTS.LITE_SITE_SUMMARY;
   const containerSelector = isSwitchToCanonical
-    ? 'a[data-e2e="to-main-site"]'
+    ? 'a[data-e2e="switch-to-main-site"]'
     : '[data-e2e="to-main-site"]';
   const linkSelector = isSwitchToCanonical
     ? containerSelector

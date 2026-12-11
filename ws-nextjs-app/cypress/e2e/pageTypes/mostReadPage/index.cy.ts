@@ -58,7 +58,7 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const liteTestSuites = testSuites.map(testSuite => {
   return {
@@ -101,7 +101,7 @@ const atiAnalyticsTestSuites = [
       assertMostReadResonanceComponentClick,
     ],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   const excludedLiteTests = [
@@ -117,7 +117,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
   // All lite enabled pages should have the Lite Site Summary component
   liteSiteTests.push(
-    assertLiteSiteToMainSiteClick as unknown as TestDataType['tests'][number],
+    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
   );
 
   return {
@@ -130,7 +130,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
 runTestsForPage({
   pageType: MOST_READ_PAGE,
-  testSuites: [...testSuites, ...liteTestSuites] as unknown as TestDataType[],
+  testSuites: [...testSuites, ...liteTestSuites] as TestDataType[],
 });
 
 runTestsForPage({

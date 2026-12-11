@@ -149,14 +149,14 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const canonicalTestSuites = testSuites;
 
 runTestsForPage({
   pageType: ARTICLE_PAGE,
   beforeEachFns: [],
-  testSuites: [...atiAnalyticsTestSuites] as unknown as TestDataType[],
+  testSuites: [...atiAnalyticsTestSuites] as TestDataType[],
 });
 
 runTestsForPage({

@@ -576,7 +576,7 @@ runTestsForPage({
     ...atiAmpTestSuites,
     ...atiAnalyticsTestSuites.filter(({ service }) => service !== 'news'),
     ...atiLiteTestSuites,
-  ] as unknown as TestDataType[],
+  ] as TestDataType[],
 });
 
 runTestsForPage({

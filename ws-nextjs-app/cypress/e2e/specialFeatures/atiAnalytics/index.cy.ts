@@ -134,7 +134,7 @@ const liteTestSuites = canonicalTestSuites
 
     // All lite enabled pages should have the Lite Site Summary component
     liteSiteTests.push(
-      assertLiteSiteToMainSiteClick as unknown as TestDataType['tests'][number],
+      assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
     );
 
     return {
@@ -150,7 +150,7 @@ runTestsForPage({
     ...canonicalTestSuites,
     ...ampTestSuites,
     ...liteTestSuites,
-  ] as unknown as TestDataType[],
+  ] as TestDataType[],
   beforeEachFns: [],
   pageType: 'all' as PageTypes,
 });

@@ -1010,7 +1010,7 @@ const addPageTests = (
         await gotoArticlePage(page, suite.path);
         const link = page.locator(
           isSwitchToCanonical
-            ? 'a[data-e2e="to-main-site"]'
+            ? 'a[data-e2e="switch-to-main-site"]'
             : '[data-e2e="to-main-site"] a',
         );
         const href = await link.getAttribute('href');

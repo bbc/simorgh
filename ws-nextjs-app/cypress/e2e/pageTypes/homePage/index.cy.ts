@@ -265,7 +265,7 @@ const atiAnalyticsTestSuites = [
       assertMostReadComponentView,
     ],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 let smokeTests: typeof testSuites = [];
 
@@ -295,7 +295,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
   // All lite enabled pages should have the Lite Site Summary component
   liteSiteTests.push(
-    assertLiteSiteToMainSiteClick as unknown as TestDataType['tests'][number],
+    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
   );
 
   return {
@@ -305,7 +305,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
     siteId: testSuite.service === 'magyarul' ? 134 : testSuite.siteId,
     tests: [...liteSiteTests],
   };
-}) as unknown as TestDataType[];
+}) as TestDataType[];
 
 runTestsForPage({
   pageType: HOME_PAGE,

@@ -18,7 +18,7 @@ export default ({
 }: ServiceParametersType) => {
   const isSwitchToCanonical = SERVICES_WITH_LITE_SWITCH.includes(service);
   const containerSelector = isSwitchToCanonical
-    ? 'a[data-e2e="to-main-site"]'
+    ? 'a[data-e2e="switch-to-main-site"]'
     : '[data-e2e="to-main-site"]';
   const linkSelector = isSwitchToCanonical
     ? containerSelector

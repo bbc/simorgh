@@ -106,7 +106,7 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests: fullTests,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsPodcastComponentTests = [
   assertPageView,
@@ -194,7 +194,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'player-episode',
     tests: [...atiAnalyticsPodcastComponentTests],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const liteTestPaths = [
   '/afrique/bbc_afrique_radio/programmes/p030s6dq',
@@ -216,7 +216,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites
 
     // All lite enabled pages should have the Lite Site Summary component
     liteSiteTests.push(
-      assertLiteSiteToMainSiteClick as unknown as TestDataType['tests'][number],
+      assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
     );
 
     return {

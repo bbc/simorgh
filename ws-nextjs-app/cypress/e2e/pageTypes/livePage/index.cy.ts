@@ -44,7 +44,7 @@ const testDetails = [
     service: 'urdu',
     tests: [testsThatAlwaysRunForAllPages, pageVisit, keyPoints],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsTestSuites = [
   {
@@ -148,7 +148,7 @@ const atiAnalyticsTestSuites = [
     expectedGroupType: 'portrait-video-modal',
     tests: [assertPortraitVideoModalComponentView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 describe('Live Page Spec', () => {
   runTestsForPage({
