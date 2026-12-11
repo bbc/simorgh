@@ -41,7 +41,7 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/tamil/listen/cwyzlmrmy87o',
+    path: '/tamil/listen/cw4gny1g80kzo',
     runforEnv: ['live'],
     service: 'tamil',
     tests: [...canonicalTests],
@@ -119,11 +119,11 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/tamil/listen/cwyzlmrmy87o',
+    path: '/tamil/listen/cw4gny1g80kzo',
     runforEnv: ['live'],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
-    pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',
+    pageIdentifier: 'tamil.articles.cw4gny1g80kzo.page',
     siteId: 87,
     applicationType: 'responsive',
     contentType: 'article',
