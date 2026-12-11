@@ -4,4 +4,12 @@ h2.heading {
   @media #{theme.$mediaQueries-group-3-min-width} {
     @include theme.fontSizes-gel-font-size(doublePica);
   }
+
+  .subHeading {
+    padding-bottom: theme.$spacings-double;
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      padding-bottom: theme.$spacings-triple;
+    }
+  }
 }

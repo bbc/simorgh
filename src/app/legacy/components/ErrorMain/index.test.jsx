@@ -19,6 +19,7 @@ describe('ErrorMain', () => {
     });
     expect(screen.getByText(messaging.title)).toBeInTheDocument();
     expect(screen.getByText(messaging.message)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(
       screen.getByRole('link', { name: messaging.callToActionLinkText }),
     ).toHaveAttribute('href', messaging.callToActionLinkUrl);

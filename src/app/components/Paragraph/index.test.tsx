@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import Paragraph from '.';
 import { render, screen } from '../react-testing-library-with-providers';
 
@@ -8,15 +9,29 @@ describe('Paragraph', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('P');
   });
 
-  it('should render the paragraph typography and remove the default paragraph margin', async () => {
+  it('should render the default paragraph typography', async () => {
     render(<Paragraph>Hello World!</Paragraph>);
 
     const paragraph = screen.getByText('Hello World!');
 
-    expect(paragraph).toHaveStyle({ margin: 0 });
     expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
       'var(--font-size-body-copy, inherit)',
     );
+  });
+
+  it('preserves consumer classes and renders list items when requested', () => {
+    const ref = createRef<HTMLLIElement>();
+    render(
+      <ul>
+        <Paragraph as="li" legacy className="consumer" ref={ref}>
+          Item
+        </Paragraph>
+      </ul>,
+    );
+
+    expect(screen.getByRole('listitem')).toHaveClass('consumer');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Item');
+    expect(ref.current).toBe(screen.getByRole('listitem'));
   });
 
   it('should use the size and fontVariant props for the paragraph typography', async () => {

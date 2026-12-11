@@ -51,8 +51,10 @@ export default ({
       />
       {hasWordLimit && (
         <Paragraph
-          className={clsx(useErrorTheme && textStyles.erroredMaxWordLabel)}
-          css={styles.maxWordLabel}
+          className={clsx(
+            textStyles.maxWordLabel,
+            useErrorTheme && textStyles.erroredMaxWordLabel,
+          )}
           fontVariant="sansRegular"
           size="brevier"
           id={describedByWordLimit}
