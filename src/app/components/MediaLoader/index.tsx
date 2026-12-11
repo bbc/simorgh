@@ -48,6 +48,10 @@ const PAGETYPES_IGNORE_PLACEHOLDER: PageTypes[] = [
 
 const logger = nodeLogger(__filename);
 
+const REQUIRE_JS_SRC =
+  'https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js';
+const BUMP_SRC = 'https://emp.bbci.co.uk/emp/bump-4/bump-4';
+
 type BumpLoaderProps = {
   nonce?: string | null;
 };
@@ -57,11 +61,11 @@ export const BumpLoader = ({ nonce }: BumpLoaderProps) => (
     <script
       type="text/javascript"
       {...(nonce ? { nonce } : {})}
-      src="https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js"
+      src={REQUIRE_JS_SRC}
     />
     <script type="text/javascript" {...(nonce ? { nonce } : {})}>
       {`bbcRequireMap = {
-            "bump-4":"https://emp.bbci.co.uk/emp/bump-4/bump-4"
+            "bump-4":"${BUMP_SRC}"
         }
         require({ paths: bbcRequireMap, waitSeconds: 30 });`}
     </script>
@@ -154,6 +158,8 @@ type MediaContainerProps = {
   shouldHandleFakeFullscreen?: boolean;
   loadPlayerOnInitialRender?: boolean;
   onFakeFullscreenChange?: (isActive: boolean) => void;
+  deferPlayerScripts: boolean;
+  nonce?: string | null;
 };
 
 const isAudioPlayer = (playerConfig: PlayerConfig) =>
@@ -168,6 +174,8 @@ const MediaContainer = ({
   shouldHandleFakeFullscreen = false,
   loadPlayerOnInitialRender = false,
   onFakeFullscreenChange,
+  deferPlayerScripts,
+  nonce,
 }: MediaContainerProps) => {
   const playerElementRef = useRef<HTMLDivElement>(null);
   const onFakeFullscreenChangeRef = useRef(onFakeFullscreenChange);
@@ -176,96 +184,136 @@ const MediaContainer = ({
   onFakeFullscreenChangeRef.current = onFakeFullscreenChange;
 
   useEffect(() => {
-    try {
-      window.requirejs(['bump-4'], (Bump: BumpType) => {
-        if (playerElementRef?.current && playerConfig) {
-          const initPlayer = async () => {
-            const autoplayOverride = loadPlayerOnInitialRender
-              ? { autoplay: false }
-              : {};
-            const fakeFullscreenOverride = shouldHandleFakeFullscreen
-              ? { supportFakeFullscreen: true }
-              : {};
+    const initialisePlayer = () => {
+      try {
+        if (deferPlayerScripts) {
+          if (!window.requirejs.config) {
+            throw new Error('RequireJS configuration is unavailable');
+          }
+          window.requirejs.config({
+            paths: { 'bump-4': BUMP_SRC },
+            waitSeconds: 30,
+          });
+        }
+        window.requirejs(['bump-4'], (Bump: BumpType) => {
+          if (playerElementRef?.current && playerConfig) {
+            const initPlayer = async () => {
+              const autoplayOverride = loadPlayerOnInitialRender
+                ? { autoplay: false }
+                : {};
+              const fakeFullscreenOverride = shouldHandleFakeFullscreen
+                ? { supportFakeFullscreen: true }
+                : {};
 
-            const effectiveConfig = {
-              ...playerConfig,
-              ...autoplayOverride,
-              ...fakeFullscreenOverride,
-            };
+              const effectiveConfig = {
+                ...playerConfig,
+                ...autoplayOverride,
+                ...fakeFullscreenOverride,
+              };
 
-            const mediaPlayer = Bump.player(
-              playerElementRef.current,
-              effectiveConfig,
-            );
+              const mediaPlayer = Bump.player(
+                playerElementRef.current,
+                effectiveConfig,
+              );
 
-            if (uniqueId != null) {
-              const { mediaPlayers } = window;
-              if (mediaPlayers == null) {
-                window.mediaPlayers = { [uniqueId]: mediaPlayer };
-              } else {
-                mediaPlayers[uniqueId] = mediaPlayer;
-              }
-            }
-
-            if (eventMapping && Object.keys(eventMapping || {}).length > 0) {
-              Object.keys(eventMapping).forEach(bindingKey => {
-                const key = bindingKey as MediaPlayerEvents;
-                const handler = eventMapping[key];
-
-                if (handler) mediaPlayer.bind(key, handler);
-              });
-            }
-
-            if (shouldHandleFakeFullscreen) {
-              mediaPlayer.bind('enterFakeFullscreen', () => {
-                onFakeFullscreenChangeRef.current?.(true);
-              });
-              mediaPlayer.bind('exitFakeFullscreen', () => {
-                onFakeFullscreenChangeRef.current?.(false);
-              });
-            }
-
-            if (showAds) {
-              const adTag = await window.dotcom.ads.getAdTag();
-
-              if (adTag) {
-                mediaPlayer.loadPlugin(
-                  {
-                    swf: 'name:dfpAds.swf',
-                    html: 'name:dfpAds.js',
-                  },
-                  {
-                    name: 'AdsPluginParameters',
-                    data: {
-                      adTag,
-                    },
-                  },
-                );
+              if (uniqueId != null) {
+                const { mediaPlayers } = window;
+                if (mediaPlayers == null) {
+                  window.mediaPlayers = { [uniqueId]: mediaPlayer };
+                } else {
+                  mediaPlayers[uniqueId] = mediaPlayer;
+                }
               }
 
-              mediaPlayer.bind('playlistLoaded', async () => {
-                const updatedAdTag = await window.dotcom.ads.getAdTag();
+              if (eventMapping && Object.keys(eventMapping || {}).length > 0) {
+                Object.keys(eventMapping).forEach(bindingKey => {
+                  const key = bindingKey as MediaPlayerEvents;
+                  const handler = eventMapping[key];
 
-                if (updatedAdTag) {
-                  mediaPlayer.dispatchEvent(
-                    'bbc.smp.plugins.ads.event.updateAdTag',
+                  if (handler) mediaPlayer.bind(key, handler);
+                });
+              }
+
+              if (shouldHandleFakeFullscreen) {
+                mediaPlayer.bind('enterFakeFullscreen', () => {
+                  onFakeFullscreenChangeRef.current?.(true);
+                });
+                mediaPlayer.bind('exitFakeFullscreen', () => {
+                  onFakeFullscreenChangeRef.current?.(false);
+                });
+              }
+
+              if (showAds) {
+                const adTag = await window.dotcom.ads.getAdTag();
+
+                if (adTag) {
+                  mediaPlayer.loadPlugin(
                     {
-                      adTag: updatedAdTag,
+                      swf: 'name:dfpAds.swf',
+                      html: 'name:dfpAds.js',
+                    },
+                    {
+                      name: 'AdsPluginParameters',
+                      data: {
+                        adTag,
+                      },
                     },
                   );
                 }
-              });
-            }
 
-            mediaPlayer.load();
-          };
+                mediaPlayer.bind('playlistLoaded', async () => {
+                  const updatedAdTag = await window.dotcom.ads.getAdTag();
 
-          initPlayer();
-        }
-      });
-    } catch (error) {
-      logger.error(MEDIA_PLAYER_STATUS, error);
+                  if (updatedAdTag) {
+                    mediaPlayer.dispatchEvent(
+                      'bbc.smp.plugins.ads.event.updateAdTag',
+                      {
+                        adTag: updatedAdTag,
+                      },
+                    );
+                  }
+                });
+              }
+
+              mediaPlayer.load();
+            };
+
+            initPlayer();
+          }
+        });
+      } catch (error) {
+        logger.error(MEDIA_PLAYER_STATUS, error);
+      }
+    };
+
+    if (!deferPlayerScripts || typeof window.requirejs === 'function') {
+      initialisePlayer();
+      return undefined;
     }
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      `script[src="${REQUIRE_JS_SRC}"]`,
+    );
+    const script = existingScript || document.createElement('script');
+    const onError = () => {
+      if (script.dataset.simorghRequirejs) script.remove();
+      logger.error(MEDIA_PLAYER_STATUS, new Error('Failed to load RequireJS'));
+    };
+
+    script.addEventListener('load', initialisePlayer);
+    script.addEventListener('error', onError);
+
+    if (!existingScript) {
+      script.src = REQUIRE_JS_SRC;
+      script.dataset.simorghRequirejs = 'true';
+      if (nonce) script.setAttribute('nonce', nonce);
+      document.head.appendChild(script);
+    }
+
+    return () => {
+      script.removeEventListener('load', initialisePlayer);
+      script.removeEventListener('error', onError);
+    };
   }, [
     playerConfig,
     showAds,
@@ -273,6 +321,8 @@ const MediaContainer = ({
     eventMapping,
     shouldHandleFakeFullscreen,
     loadPlayerOnInitialRender,
+    deferPlayerScripts,
+    nonce,
   ]);
 
   return (
@@ -329,6 +379,7 @@ const MediaLoader = ({
       !PAGETYPES_IGNORE_PLACEHOLDER.includes(pageType),
   );
   const [isFakeFullscreenActive, setIsFakeFullscreenActive] = useState(false);
+  const [deferPlayerScripts, setDeferPlayerScripts] = useState(false);
   const hasActivatedFakeFullscreenRef = useRef(false);
 
   useEffect(() => {
@@ -469,7 +520,9 @@ const MediaLoader = ({
               }
             >
               {showAds && <AdvertTagLoader />}
-              <BumpLoader nonce={nonce} />
+              {!hasPlaceholder && !deferPlayerScripts && (
+                <BumpLoader nonce={nonce} />
+              )}
               {shouldHandleFakeFullscreen && (
                 <FakeFullscreenStyles nonce={nonce} />
               )}
@@ -479,7 +532,10 @@ const MediaLoader = ({
                   srcSet={placeholderSrcset}
                   noJsMessage={noJsMessage}
                   mediaInfo={mediaInfo}
-                  onClick={() => setShowPlaceholder(false)}
+                  onClick={() => {
+                    setDeferPlayerScripts(true);
+                    setShowPlaceholder(false);
+                  }}
                   isPortraitOrientation={!!isPortrait}
                 />
               ) : (
@@ -492,6 +548,8 @@ const MediaLoader = ({
                   shouldHandleFakeFullscreen={shouldHandleFakeFullscreen}
                   loadPlayerOnInitialRender={loadPlayerOnInitialRender}
                   onFakeFullscreenChange={setFakeFullscreenPageState}
+                  deferPlayerScripts={deferPlayerScripts}
+                  nonce={nonce}
                 />
               )}
             </div>

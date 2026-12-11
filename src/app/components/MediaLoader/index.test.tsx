@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   act,
+  fireEvent,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
@@ -350,6 +351,236 @@ describe('MediaLoader', () => {
   describe('Placeholder', () => {
     beforeEach(() => {
       (useState as jest.Mock).mockImplementation(() => [true, () => true]);
+    });
+
+    describe('Deferred player scripts', () => {
+      const originalRequirejs = window.requirejs;
+
+      beforeEach(() => {
+        (useState as jest.Mock).mockImplementation(
+          jest.requireActual('react').useState,
+        );
+        Reflect.deleteProperty(window, 'requirejs');
+      });
+
+      afterEach(() => {
+        document.querySelector('script[data-simorgh-requirejs]')?.remove();
+        window.requirejs = originalRequirejs;
+      });
+
+      it('loads one shared script after activation and initialises each player when it is ready', async () => {
+        const { unmount } = render(
+          <>
+            <MediaPlayer
+              blocks={aresMediaBlocks as MediaBlock[]}
+              uniqueId="one"
+            />
+            <MediaPlayer
+              blocks={aresMediaBlocks as MediaBlock[]}
+              uniqueId="two"
+            />
+          </>,
+          { id: 'testId', pageType: TOPIC_PAGE },
+        );
+
+        expect(screen.getAllByRole('button')).toHaveLength(2);
+        expect(
+          document.querySelector('script[src$="/require.js"]'),
+        ).not.toBeInTheDocument();
+        expect(
+          Helmet.peek().scriptTags.some(
+            tag =>
+              tag.src?.endsWith('require.js') ||
+              tag.innerHTML?.includes('bump-4'),
+          ),
+        ).toBe(false);
+        fireEvent.click(screen.getAllByRole('button')[0]);
+        const script = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        expect(script).toHaveAttribute(
+          'src',
+          'https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js',
+        );
+
+        fireEvent.click(screen.getByRole('button'));
+        expect(
+          document.querySelectorAll('script[data-simorgh-requirejs]'),
+        ).toHaveLength(1);
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        fireEvent.load(script as HTMLScriptElement);
+
+        expect(mockRequire.config).toHaveBeenCalledTimes(2);
+        expect(mockRequire.config).toHaveBeenCalledWith({
+          paths: { 'bump-4': 'https://emp.bbci.co.uk/emp/bump-4/bump-4' },
+          waitSeconds: 30,
+        });
+        expect(mockRequire).toHaveBeenCalledTimes(2);
+        const load = jest.fn();
+        const player = jest.fn(() => ({ bind: jest.fn(), load }));
+        await act(async () => {
+          mockRequire.mock.calls.forEach(([, callback]) =>
+            callback({ player }),
+          );
+        });
+        expect(player).toHaveBeenCalledTimes(2);
+        expect(player).toHaveBeenCalledWith(
+          expect.any(HTMLElement),
+          expect.objectContaining({ autoplay: true }),
+        );
+        expect(load).toHaveBeenCalledTimes(2);
+        expect(window.mediaPlayers.one).toBeDefined();
+        expect(window.mediaPlayers.two).toBeDefined();
+        unmount();
+      });
+
+      it('binds tracking and configures ads before loading an activated player', async () => {
+        const eventHandler = jest.fn();
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        const { unmount } = render(
+          <MediaPlayer
+            blocks={aresMediaBlocks as MediaBlock[]}
+            eventMapping={{ statsNavigation: eventHandler }}
+          />,
+          {
+            id: 'testId',
+            pageType: TOPIC_PAGE,
+            showAdsBasedOnLocation: true,
+            toggles: { preroll: { enabled: true } },
+          },
+        );
+        window.dotcom.ads.getAdTag = jest.fn().mockResolvedValue('test-ad-tag');
+        fireEvent.click(screen.getByRole('button'));
+
+        const player = {
+          bind: jest.fn(),
+          load: jest.fn(),
+          loadPlugin: jest.fn(),
+        };
+        await act(async () => {
+          mockRequire.mock.calls[0][1]({ player: () => player });
+        });
+        expect(player.bind).toHaveBeenCalledWith(
+          'statsNavigation',
+          eventHandler,
+        );
+        expect(player.loadPlugin).toHaveBeenCalledWith(
+          expect.any(Object),
+          expect.objectContaining({ data: { adTag: 'test-ad-tag' } }),
+        );
+        expect(player.load).toHaveBeenCalledTimes(1);
+        unmount();
+      });
+
+      it('reuses an already loaded RequireJS on activation', () => {
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          id: 'testId',
+          pageType: TOPIC_PAGE,
+        });
+
+        expect(mockRequire).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button'));
+        expect(mockRequire).toHaveBeenCalledTimes(1);
+        expect(
+          document.querySelector('script[data-simorgh-requirejs]'),
+        ).toBeNull();
+      });
+
+      it('waits for an existing RequireJS script instead of downloading it again', () => {
+        const script = document.createElement('script');
+        script.src =
+          'https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js';
+        document.head.appendChild(script);
+        const { unmount } = render(
+          <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />,
+          { id: 'testId', pageType: TOPIC_PAGE },
+        );
+
+        fireEvent.click(screen.getByRole('button'));
+        expect(
+          document.querySelectorAll('script[src$="/require.js"]'),
+        ).toHaveLength(1);
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        fireEvent.load(script);
+        expect(mockRequire).toHaveBeenCalledTimes(1);
+        unmount();
+        script.remove();
+      });
+
+      it('allows another player to retry after the script fails to load', () => {
+        render(
+          <>
+            <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />
+            <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />
+          </>,
+          { id: 'testId', pageType: TOPIC_PAGE },
+        );
+
+        fireEvent.click(screen.getAllByRole('button')[0]);
+        const failedScript = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        fireEvent.error(failedScript as HTMLScriptElement);
+        expect(failedScript).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button'));
+        expect(
+          document.querySelector('script[data-simorgh-requirejs]'),
+        ).toBeInTheDocument();
+      });
+
+      it('keeps ad bootstrap scripts available while the placeholder is visible', () => {
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          id: 'testId',
+          pageType: TOPIC_PAGE,
+          showAdsBasedOnLocation: true,
+          toggles: { preroll: { enabled: true } },
+        });
+
+        const scripts = Helmet.peek().scriptTags;
+        expect(
+          scripts.some(tag => tag.src?.endsWith('dotcom-bootstrap.js')),
+        ).toBe(true);
+        expect(scripts.some(tag => tag.src?.endsWith('require.js'))).toBe(
+          false,
+        );
+      });
+
+      it.each([{ isAmp: true }, { isLite: true }])(
+        'does not load RequireJS for $isAmp $isLite',
+        options => {
+          render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+            id: 'testId',
+            pageType: TOPIC_PAGE,
+            ...options,
+          });
+          expect(
+            document.querySelector('script[src$="/require.js"]'),
+          ).not.toBeInTheDocument();
+        },
+      );
+
+      it('does not initialise a player that unmounts while its script is loading', () => {
+        const { unmount } = render(
+          <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />,
+          { id: 'testId', pageType: TOPIC_PAGE },
+        );
+        fireEvent.click(screen.getByRole('button'));
+        const script = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        unmount();
+
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        fireEvent.load(script as HTMLScriptElement);
+        expect(mockRequire).not.toHaveBeenCalled();
+      });
     });
 
     it('Displays a placeholder image and playbutton', async () => {

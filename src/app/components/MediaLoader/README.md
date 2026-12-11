@@ -133,6 +133,8 @@ The following sources that our configs folder currently support are:
 
 ## Player initialisation
 
+BUMP and RequireJS are deferred when a placeholder is shown. Activating the placeholder loads RequireJS if needed, configures BUMP after the script is ready, and then initialises the player. Multiple players share an existing or in-flight RequireJS script. Pages and players without a placeholder retain their immediate loading behaviour; AMP and Lite do not use this path.
+
 BUMP is loaded via RequireJS (`window.requirejs(['bump-4'], ...)`). The RequireJS callback cannot itself be `async`, so the player setup is wrapped in an inner `async` function that is invoked immediately. The player config is memoised (`useMemo`) so it keeps a stable identity across re-renders that aren't caused by a real input change (such as the fake fullscreen state toggling). Without this, `MediaContainer` would treat each render as a new config and tear down and recreate the BUMP player mid-playback.
 
 For the same reason, per-render config variations (`autoplay: false` when `loadPlayerOnInitialRender` is set, and `supportFakeFullscreen: true` when fake fullscreen is handled) are applied **inside** `MediaContainer`'s init effect rather than by spreading a new config object at the call site. The player-init effect depends on the stable `playerConfig` reference plus stable boolean flags, so a fake fullscreen toggle re-render never recreates the player.
