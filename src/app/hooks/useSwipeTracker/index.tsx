@@ -74,7 +74,6 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         },
       };
 
-      // Temporary Resonance dual-run, independent of the Reverb dispatch below (see ticket).
       const shouldSendResonanceEvent = shouldDispatchEventBeacon({
         campaignID,
         componentName,

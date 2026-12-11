@@ -117,7 +117,6 @@ const getComponentViewTracker = (
           },
         });
 
-        // Temporary Resonance dual-run, independent of the Reverb dispatch above (see ticket).
         const shouldSendResonanceEvent = shouldDispatchEventBeacon({
           campaignID,
           componentName,

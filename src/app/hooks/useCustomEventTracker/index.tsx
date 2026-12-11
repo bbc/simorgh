@@ -62,7 +62,6 @@ const useCustomEventTracker = ({
       ].every(Boolean);
 
       if (shouldSendEvent) {
-        // Temporary Resonance dual-run, independent of the Reverb beacon below (see ticket).
         dispatchViewabilityEvent(
           buildResonanceEventConfig({
             type: VIEW_EVENT,
