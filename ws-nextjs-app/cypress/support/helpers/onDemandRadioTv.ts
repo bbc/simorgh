@@ -1,4 +1,3 @@
-import path from 'ramda/src/path';
 import envConfig from '../config/envs';
 
 // the externalId `bbc_oromo_radio` is overriden to `bbc_afaanoromoo` in production code
@@ -23,7 +22,7 @@ export const getEmbedUrl = ({ body, language, isAmp }) => {
     'ws/av-embeds/media',
     serviceName,
     brandId,
-    path(['content', 'blocks', 0, 'id'], body),
+    body?.content?.blocks?.[0]?.id,
     language,
   ].join('/');
 
@@ -34,18 +33,8 @@ export const getEpisodeAvailability = ({ mediaBlocks }) =>
   mediaBlocks?.[0]?.model?.availability === 'available';
 
 export const isBrand = jsonData => {
-  const pageID = path(
-    ['metadata', 'analyticsLabels', 'pageIdentifier'],
-    jsonData,
-  );
+  const pageID = jsonData?.metadata?.analyticsLabels?.pageIdentifier;
   return pageID.includes('programmes');
-};
-
-export const overrideRendererOnTest = () => {
-  if (Cypress.env('APP_ENV') === 'test') {
-    return '?renderer_env=live';
-  }
-  return '';
 };
 
 export const videoPlaceholderImageUrl = ({ mediaBlocks }) => {

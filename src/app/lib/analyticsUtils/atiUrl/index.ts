@@ -32,6 +32,17 @@ import {
 
 const RESONANCE_MODE = { LIVE: 'live', TEST: 'test' } as const;
 
+// Resonance expects dates as ISO strings without milliseconds, e.g. 2026-02-01T22:41:57Z
+const toResonanceDate = (date?: string | null) => {
+  if (!date) return undefined;
+
+  const parsed = new Date(date);
+
+  return Number.isNaN(parsed.getTime())
+    ? undefined
+    : parsed.toISOString().replace(/\.\d{3}Z$/, 'Z');
+};
+
 export const buildResonancePageViewModel = ({
   appName,
   contentId,
@@ -42,7 +53,6 @@ export const buildResonancePageViewModel = ({
   ldpThingIds,
   ldpThingLabels,
   pageIdentifier,
-  pageTitle,
   platform,
   producerName,
   statsDestination,
@@ -50,8 +60,9 @@ export const buildResonancePageViewModel = ({
   timeUpdated,
 }: ATIPageTrackingProps): ResonanceBeaconConfig => {
   const env = getEnvConfig().SIMORGH_APP_ENV;
-  const href = getHref(platform);
   const referrer = getReferrer(platform);
+  const publicationDate = toResonanceDate(timePublished);
+  const pubUpdateDate = toResonanceDate(timeUpdated);
 
   return {
     resonanceProperties: {
@@ -72,11 +83,9 @@ export const buildResonancePageViewModel = ({
       contentId,
       contentType,
       language,
-      ...(href && { url: href }),
       ...(referrer && { referrerUrl: referrer }),
-      ...(pageTitle && { pageTitle: sanitise(pageTitle) }),
-      ...(timePublished && { publicationDate: timePublished }),
-      ...(timeUpdated && { pubUpdateDate: timeUpdated }),
+      ...(publicationDate && { publicationDate }),
+      ...(pubUpdateDate && { pubUpdateDate }),
       ...(ldpThingLabels && { ldpTags: ldpThingLabels }),
       ...(ldpThingIds && { ldpIds: ldpThingIds }),
     },
@@ -84,6 +93,7 @@ export const buildResonancePageViewModel = ({
 };
 
 export const buildReverbAnalyticsModel = ({
+  articleFreshness,
   appName,
   campaigns,
   categoryName,
@@ -128,6 +138,9 @@ export const buildReverbAnalyticsModel = ({
         name: pageIdentifier,
         producer: producerName,
         additionalProperties: {
+          ...(articleFreshness && {
+            experience_presentation: articleFreshness,
+          }),
           app_name: platform === 'app' ? `${appName}-app` : appName,
           app_type: getAppType(platform),
           content_language: language,
@@ -174,6 +187,7 @@ export const buildReverbEventModel = ({
   url,
   experimentName,
   experimentVariant,
+  additionalExperimentAttributions = [],
   itemTracker = {},
   groupTracker = {},
   eventGroupingName,
@@ -198,6 +212,22 @@ export const buildReverbEventModel = ({
     position: groupPosition,
     link,
   } = groupTracker;
+  const experimentIds = [
+    ...(experimentVariant
+      ? [`optimizely.${experimentName}.${experimentVariant}`]
+      : []),
+    ...additionalExperimentAttributions
+      .filter(
+        ({ experimentVariant: attributionVariant }) =>
+          attributionVariant && attributionVariant !== 'off',
+      )
+      .map(
+        ({
+          experimentName: attributionName,
+          experimentVariant: attributionVariant,
+        }) => `optimizely.${attributionName}.${attributionVariant}`,
+      ),
+  ];
 
   return {
     params: {
@@ -244,10 +274,10 @@ export const buildReverbEventModel = ({
         ...(eventGroupingName && { grouping: eventGroupingName }),
       },
       isClick: type === CLICK_EVENT,
-      ...(experimentVariant && {
+      ...(experimentIds.length > 0 && {
         experience: {
           engine_type: ['experimentation'],
-          engine_id: [`optimizely.${experimentName}.${experimentVariant}`],
+          engine_id: experimentIds,
         },
       }),
     },

@@ -14,7 +14,7 @@ jest.mock('../enabledExperimentsList', () => [
 ]);
 
 const mockHeadersNoMvt = {
-  host: 'localhost:7080',
+  host: 'localhost:7081',
   connection: 'keep-alive',
   'sec-fetch-mode': 'cors',
   'accept-encoding': 'gzip, deflate, br',

@@ -10,6 +10,9 @@ import handleError from '#app/routes/utils/handleError';
 import { PageTypes, ToggleDefinition } from '#app/models/types/global';
 import { MARKDOWN_REGEX } from '#app/lib/regex.const';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
+import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
+import getOriginContext from '#app/contexts/RequestContext/getOriginContext';
+import getEnv from '#app/contexts/RequestContext/getEnv';
 
 import { ArticleMetadata } from '#app/models/types/optimo';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
@@ -49,6 +52,11 @@ export default async (
   const canonicalPathname = getRequestUrl(context).split('?')[0];
 
   const { isAmp, isMarkdown } = getPathExtension(resolvedUrlWithoutQuery);
+  const {
+    isAmp: isPublicAmp,
+    isApp,
+    isLite,
+  } = getPathExtension(canonicalPathname);
   const { variant } = parseRoute(resolvedUrl);
   const canRenderMarkdown = toggles.renderMarkDown?.enabled === true;
 
@@ -152,11 +160,42 @@ export default async (
       status,
       pageType: ARTICLE_PAGE,
     });
-    context.res.appendHeader('Link', `<${canonicalUrl}>; rel="canonical"`);
+    const existingLinks = context.res.getHeader('Link');
+    context.res.setHeader(
+      'Link',
+      [existingLinks, `<${canonicalUrl}>; rel="canonical"`]
+        .flat()
+        .filter(link => link !== undefined)
+        .join(', '),
+    );
     context.res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     context.res.setHeader('x-markdown-tokens', Math.floor(markdown.length / 3));
     context.res.end(markdown);
     return { props: {} };
+  }
+
+  if (canRenderMarkdown && !isPublicAmp && !isApp && !isLite) {
+    const bbcOriginHeader = reqHeaders['bbc-origin'];
+    const bbcOrigin = Array.isArray(bbcOriginHeader)
+      ? bbcOriginHeader[0]
+      : bbcOriginHeader;
+    const { origin } = getOriginContext(bbcOrigin || null);
+    const canonicalOrigin =
+      getEnv(origin) === 'local' ? 'http://localhost:7081' : origin;
+    const alternateUrl = getMarkdownAlternateUrl(
+      `${canonicalOrigin}${canonicalPathname}`,
+    );
+    const existingLinks = context.res.getHeader('Link');
+    context.res.setHeader(
+      'Link',
+      [
+        existingLinks,
+        `<${alternateUrl}>; rel="alternate"; type="text/markdown"`,
+      ]
+        .flat()
+        .filter(link => link !== undefined)
+        .join(', '),
+    );
   }
 
   const {
@@ -184,6 +223,7 @@ export default async (
 
   return {
     props: {
+      articleFreshnessReferenceTime: Date.now(),
       country,
       id: resolvedUrlWithoutQuery,
       pageData: {

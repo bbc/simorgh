@@ -95,10 +95,9 @@ export default {
         paddingBottom: 0,
       },
     }),
-  heading: ({ mq, palette, spacings }: Theme) =>
+  heading: ({ mq, spacings }: Theme) =>
     css({
       paddingBottom: `${spacings.FULL}rem`,
-      color: palette.WHITE,
       textDecoration: 'none',
       [mq.GROUP_1_MIN_WIDTH]: {
         paddingBottom: `${spacings.DOUBLE}rem`,
@@ -108,9 +107,8 @@ export default {
       },
     }),
 
-  billboardMoreOnThisHeading: ({ palette, spacings }: Theme) =>
+  billboardMoreOnThisHeading: ({ spacings }: Theme) =>
     css({
-      color: palette.WHITE,
       marginBottom: `${spacings.DOUBLE}rem`,
     }),
 
@@ -152,12 +150,24 @@ export default {
       },
       [mq.GROUP_4_MIN_WIDTH]: {
         padding: `${spacings.DOUBLE}rem`,
-        minHeight: `${pixelsToRem(440)}rem`, // calculation includes padding
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        maxWidth: '50%', // determines width of text overlay.
+      },
+    }),
+  textContainerWithImage: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        minHeight: `${pixelsToRem(440)}rem`,
+        maxWidth: '50%',
+      },
+    }),
+  textContainerLite: ({ mq }: Theme) =>
+    css({
+      [mq.GROUP_4_MIN_WIDTH]: {
+        minHeight: 0,
+        maxWidth: '100%',
       },
     }),
   textContainerHighProminence: ({ mq }: Theme) =>
@@ -167,9 +177,8 @@ export default {
         width: '50%',
       },
     }),
-  description: ({ palette }: Theme) =>
+  description: () =>
     css({
-      color: palette.GREY_2,
       margin: 0,
     }),
   curationGridSection: ({ mq, spacings }: Theme) =>

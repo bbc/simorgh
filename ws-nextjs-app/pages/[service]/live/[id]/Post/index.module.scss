@@ -1,0 +1,29 @@
+@use '@scss/themeTokens' as theme;
+
+span.breakingNewsLabel {
+  color: theme.$palette-white;
+}
+
+span.postHeadings {
+  color: theme.$palette-black;
+}
+
+span.postSubHeadline {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    @include theme.fontSizes-gel-font-size(longPrimer);
+  }
+}
+
+h3.heading {
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    line-height: 0; // required to prevent the background colour appearing above red top border
+  }
+}
+
+.postHeaderBanner time.timeStamp {
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+  color: theme.$palette-white;
+  padding: theme.$spacings-half theme.pixelsToRem-px-to-rem(12);
+  background-color: var(--brand-background);
+  display: inline-block;
+}

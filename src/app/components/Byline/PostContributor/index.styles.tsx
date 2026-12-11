@@ -15,14 +15,6 @@ export default {
       gridTemplateColumns: 'auto 1fr',
     }),
 
-  author: ({ palette, isDarkUi }: Theme) =>
-    css({
-      color: isDarkUi ? palette.GREY_2 : palette.GREY_10,
-    }),
-
-  jobRole: ({ palette, isDarkUi }: Theme) =>
-    css({ color: isDarkUi ? palette.GREY_2 : palette.GREY_6 }),
-
   imageWrapper: ({ palette }: Theme) =>
     css({
       display: 'inline-flex',

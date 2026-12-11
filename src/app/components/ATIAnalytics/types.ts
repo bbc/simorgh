@@ -21,7 +21,10 @@ export interface AMPAnalyticsData {
   triggers: { trackPageview: { on: string; request: string } };
 }
 
+export type ArticleFreshness = 'superFresh' | 'Fresh' | 'stale';
+
 export interface ATIData {
+  articleFreshness?: ArticleFreshness;
   campaigns?: { campaignId?: string; campaignName?: string }[] | null;
   categoryName?: string | null;
   contentId?: string | null;
@@ -93,24 +96,13 @@ export interface ATIDataWithContexts {
   atiData: ATIData;
 }
 
-export interface ATIConfigurationDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
-export interface ReverbDetailsProviders {
-  requestContext: RequestContextProps;
-  serviceContext: ServiceConfig;
-  atiData: ATIData;
-}
-
 export type ReverbPageVars = {
   name?: string | null;
   additionalProperties?: {
     app_name?: string | null;
     app_type?: string | null;
     content_language?: string | null;
+    experience_presentation?: ArticleFreshness;
     type?: string | null;
   };
   destination?: string | null;
@@ -132,7 +124,8 @@ export type ReverbEventDetails = {
   container?: string;
   experience?: {
     engine_type?: Array<string>;
-    engine_id: Array<string>;
+    engine_id?: Array<string>;
+    presentation?: string;
   };
   event?: {
     category: string;
@@ -177,7 +170,7 @@ export type ReverbBeaconConfig = {
 };
 
 export interface ATIAnalyticsProps {
-  reverbParams: ReverbBeaconConfig;
+  reverbParams?: ReverbBeaconConfig;
   resonanceParams?: ResonanceBeaconConfig | null;
 }
 
@@ -197,6 +190,10 @@ export interface ATIEventTrackingProps {
   detailedPlacement?: string;
   experimentName?: string;
   experimentVariant?: string | null;
+  additionalExperimentAttributions?: {
+    experimentName: string;
+    experimentVariant: string | null;
+  }[];
   ampExperimentName?: string;
   preventNavigation?: boolean;
   itemTracker?: ItemTracker;
@@ -228,6 +225,7 @@ export interface GroupTracker {
 }
 
 export interface ATIPageTrackingProps {
+  articleFreshness?: ArticleFreshness;
   appName?: string;
   contentId?: string | null;
   contentType?: string | null;
@@ -253,8 +251,4 @@ export interface ATIPageTrackingProps {
   isSignedIn?: boolean;
   hashedId?: string | null;
   isPersonalisationOn?: boolean;
-}
-
-export interface ATIProps {
-  atiData?: ATIData;
 }

@@ -59,10 +59,6 @@ module.exports = {
   async rewrites() {
     return [
       {
-        source: '/:service/og/:id',
-        destination: '/api/:service/og/:id',
-      },
-      {
         source: '/:service/sw.js',
         destination: '/sw.js',
       },
@@ -75,12 +71,28 @@ module.exports = {
         destination: '/:service/articles/:id/:variant',
       },
       {
+        source: `/:service/watch/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/watch/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
+      },
+      {
         source: `/:service/listen/:id(${optimoIdPattern})(\\.app)?`,
         destination: '/:service/articles/:id',
       },
       {
         source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+)(\\.app)?`,
         destination: '/:service/articles/:id/:variant',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern}).amp`,
+        destination: '/:service/articles/:id.amp',
+      },
+      {
+        source: `/:service/listen/:id(${optimoIdPattern})/:variant([^\\.]+).amp`,
+        destination: '/:service/articles/:id/:variant.amp',
       },
     ];
   },
@@ -93,6 +105,12 @@ module.exports = {
     NEXTJS: 'true',
   },
   generateEtags: false,
+  // Widths for ImageAdapter (Next.js Image). They match the promo image iChef widths
+  // (src/app/legacy/components/Promo/image.jsx) so URLs and cache entries stay the same.
+  images: {
+    deviceSizes: [85, 120, 170, 232, 325, 450, 660, 800],
+    imageSizes: [],
+  },
   output: 'standalone',
   /*
     Build-time tooling (webpack, its optional minifiers and sass) gets traced into

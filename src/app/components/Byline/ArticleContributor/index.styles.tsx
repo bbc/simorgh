@@ -4,9 +4,8 @@ import pixelsToRem from '../../../utilities/pixelsToRem';
 export default {
   list: () => css({ listStyle: 'none', padding: 0, margin: 0 }),
 
-  author: ({ palette, isDarkUi }: Theme) =>
+  author: () =>
     css({
-      color: isDarkUi ? palette.GREY_2 : palette.GREY_10,
       display: 'inline-block',
     }),
 
@@ -14,9 +13,6 @@ export default {
     css({
       verticalAlign: 'middle',
     }),
-
-  jobRole: ({ palette, isDarkUi }: Theme) =>
-    css({ color: isDarkUi ? palette.GREY_2 : palette.GREY_6 }),
 
   comma: ({ palette, isDarkUi }: Theme) =>
     css({
@@ -29,9 +25,6 @@ export default {
         content: '"، "',
       },
     }),
-
-  and: ({ palette, isDarkUi }: Theme) =>
-    css({ color: isDarkUi ? palette.GREY_2 : palette.GREY_6 }),
 
   authorChevron: ({ palette, isDarkUi, spacings, mq }: Theme) =>
     css({
@@ -92,11 +85,6 @@ export default {
           textUnderlineOffset: `${pixelsToRem(4)}rem`,
         },
       },
-    }),
-
-  locationText: ({ palette, isDarkUi }: Theme) =>
-    css({
-      color: isDarkUi ? palette.GREY_2 : palette.GREY_6,
     }),
 
   imageWrapper: ({ palette }: Theme) =>

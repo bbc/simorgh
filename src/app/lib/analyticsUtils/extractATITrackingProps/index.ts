@@ -21,6 +21,7 @@ export default ({
     optimizelyComponentName,
     experimentName,
     experimentVariant,
+    additionalExperimentAttributions,
     itemTracker,
     groupTracker,
     viewThreshold,
@@ -59,6 +60,9 @@ export default ({
     optimizelyComponentName,
     experimentName,
     experimentVariant,
+    ...(additionalExperimentAttributions && {
+      additionalExperimentAttributions,
+    }),
     itemTracker,
     groupTracker,
     viewThreshold,

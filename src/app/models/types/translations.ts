@@ -462,6 +462,10 @@ export interface LiteSiteTranslations {
   informationPageLink?: string;
   dataSaving: string;
   articleDataSavingLinkText?: string;
+  switch?: {
+    textOnly: string;
+    fullSite: string;
+  };
 }
 
 export type WorldCupTeamNameTranslations = {

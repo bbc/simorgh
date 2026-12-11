@@ -7,10 +7,14 @@ import {
   getResonanceBagUrl,
   isViewabilityViewRequest,
   isViewabilityClickRequest,
+  isResonanceViewabilityPayload,
   captureResonanceRequests,
   getCapturedResonancePayloads,
   trackResonanceEventRequests,
   COMPONENTS,
+  type ResonanceEventAction,
+  type ResonancePayload,
+  type CapturedResonanceRequest,
   type AppEnv,
 } from './helpers';
 
@@ -24,6 +28,7 @@ export type AtiAssertionFnProps = {
   contentType: string;
   service: string;
   appEnv: AppEnv;
+  expectsResonanceEvents?: boolean;
 };
 
 const assertATIPageViewParamsExist = (
@@ -265,6 +270,24 @@ const waitForPageViewRequest = ({
   );
 };
 
+const waitForPageViewRequestResonance = ({
+  capturedRequests,
+  appEnv,
+}: {
+  capturedRequests: CapturedResonanceRequest[];
+  appEnv: AppEnv;
+}) => {
+  const findPageViewPayload = () =>
+    getCapturedResonancePayloads(
+      capturedRequests,
+      getResonanceBagUrl(appEnv),
+    ).find(payload =>
+      payload.events?.some(event => event.event_name === 'page.display'),
+    );
+
+  return expect.poll(findPageViewPayload, { timeout: 15000 }).toBeDefined();
+};
+
 const getViewabilityHosts = (appEnv: AppEnv) => {
   const { atiUrl, reverbAtiUrl } = getATIUrls(appEnv);
   return [reverbAtiUrl, atiUrl];
@@ -295,6 +318,356 @@ const waitForComponentClickRequest = ({
   page.waitForRequest(
     isViewabilityClickRequest(getViewabilityHosts(appEnv), component),
   );
+
+const waitForResonanceComponentPayload = async ({
+  capturedRequests,
+  appEnv,
+  component,
+  action,
+}: {
+  capturedRequests: CapturedResonanceRequest[];
+  appEnv: AppEnv;
+  component: string;
+  action: ResonanceEventAction;
+}) => {
+  const findPayload = () =>
+    getCapturedResonancePayloads(
+      capturedRequests,
+      getResonanceBagUrl(appEnv),
+    ).find(isResonanceViewabilityPayload(component, action));
+
+  await expect.poll(findPayload, { timeout: 15000 }).toBeDefined();
+
+  return findPayload();
+};
+
+/* eslint-disable camelcase */
+const assertResonanceViewabilityEvent = ({
+  payload,
+  action,
+  component,
+  pageIdentifier,
+}: {
+  payload: ResonancePayload | undefined;
+  action: ResonanceEventAction;
+  component: string;
+  pageIdentifier: string;
+}) => {
+  expect(payload).toBeDefined();
+
+  if (!payload) return;
+
+  const event = payload.events?.find(
+    candidate =>
+      candidate.event?.action === action &&
+      candidate.event?.grouping === pageIdentifier &&
+      candidate.event?.subcategory === component,
+  );
+
+  expect(payload.bag_metadata?.event_category).toBe('viewability');
+  expect(event).toBeDefined();
+
+  if (!event) return;
+
+  expect(event.event_name).toBe(`${component}.${action}`);
+  expect(event.page_name).toBe(pageIdentifier);
+  expect(event).toHaveProperty('site_id');
+  expect(event.event).toEqual(
+    expect.objectContaining({
+      action,
+      grouping: pageIdentifier,
+      subcategory: component,
+    }),
+  );
+};
+
+/* eslint-enable camelcase */
+const assertArticleComponentEvent = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  siteId,
+  applicationType,
+  appEnv,
+  component,
+  selector,
+  action,
+  targetSelector,
+  reload,
+  forceClick,
+  viewport,
+}: AtiAssertionFnProps & {
+  component: string;
+  selector: string;
+  action: 'view' | 'select';
+  targetSelector?: string;
+  reload?: boolean;
+  forceClick?: boolean;
+  viewport?: { width: number; height: number };
+}) => {
+  const componentLocator = page.locator(selector);
+  const requestPromise =
+    action === 'view'
+      ? waitForComponentViewRequest({ page, appEnv, component })
+      : waitForComponentClickRequest({ page, appEnv, component });
+
+  if (viewport) await page.setViewportSize(viewport);
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  if (appEnv === 'local') {
+    await page.addStyleTag({
+      content: 'nextjs-portal { display: none !important; }',
+    });
+  }
+  if (reload) await page.reload({ waitUntil: 'load' });
+  await componentLocator.first().waitFor({ state: 'attached' });
+  if (!forceClick) await componentLocator.first().scrollIntoViewIfNeeded();
+
+  if (action === 'view' && component === COMPONENTS.CONTINUE_READING_BUTTON) {
+    await componentLocator
+      .first()
+      .evaluate(element => element.scrollIntoView({ block: 'center' }));
+    await expect(componentLocator.first()).toBeInViewport({ ratio: 0.5 });
+  } else if (action === 'view') {
+    await componentLocator.first().scrollIntoViewIfNeeded();
+  }
+
+  const target = targetSelector
+    ? page.locator(targetSelector)
+    : componentLocator.locator('a');
+  const firstTarget = target.first();
+  const interactWithComponent = async () => {
+    if (action !== 'select') return;
+    if (forceClick) {
+      await firstTarget.evaluate(element => (element as HTMLElement).click());
+      return;
+    }
+    await firstTarget.click();
+  };
+  const [request] = await Promise.all([
+    requestPromise,
+    interactWithComponent(),
+  ]);
+  const params = getATIParamsFromURL(request.url());
+
+  assertViewabilityEventParams(
+    params,
+    pageIdentifier,
+    siteId,
+    applicationType,
+    action,
+  );
+};
+
+const articleComponentAssertions = {
+  assertContinueReadingButtonComponentView: {
+    component: COMPONENTS.CONTINUE_READING_BUTTON,
+    selector: '[data-testid="continue-reading-button"]',
+    action: 'view',
+    reload: true,
+    viewport: { width: 1000, height: 660 },
+  },
+  assertContinueReadingButtonComponentClick: {
+    component: COMPONENTS.CONTINUE_READING_BUTTON,
+    selector: '[data-testid="continue-reading-button"]',
+    targetSelector: '[data-testid="continue-reading-button"]',
+    action: 'select',
+    reload: true,
+    forceClick: true,
+    viewport: { width: 1000, height: 660 },
+  },
+  assertTopBarOJComponentView: {
+    component: COMPONENTS.TOP_BAR_OJ,
+    selector: '[data-testid="top-bar-onward-journeys"]',
+    action: 'view',
+    viewport: { width: 1000, height: 660 },
+  },
+  assertTopBarOJComponentClick: {
+    component: COMPONENTS.TOP_BAR_OJ,
+    selector: '[data-testid="top-bar-onward-journeys"]',
+    action: 'select',
+    viewport: { width: 1000, height: 660 },
+  },
+  assertArticleLiteSiteLinkComponentView: {
+    component: COMPONENTS.ARTICLE_LITE_SITE_LINK,
+    selector: '[data-e2e="article-lite-site-link"]',
+    action: 'view',
+  },
+  assertArticleLiteSiteLinkComponentClick: {
+    component: COMPONENTS.ARTICLE_LITE_SITE_LINK,
+    selector: '[data-e2e="article-lite-site-link"]',
+    action: 'select',
+  },
+  assertTopStoriesComponentView: {
+    component: COMPONENTS.TOP_STORIES,
+    selector: '[data-testid="top-stories"]',
+    action: 'view',
+  },
+  assertTopStoriesComponentClick: {
+    component: COMPONENTS.TOP_STORIES,
+    selector: '[data-testid="top-stories"]',
+    action: 'select',
+  },
+  assertFeaturesAnalysisComponentView: {
+    component: COMPONENTS.FEATURES,
+    selector: '[data-testid="features"]',
+    action: 'view',
+  },
+  assertFeaturesAnalysisComponentClick: {
+    component: COMPONENTS.FEATURES,
+    selector: '[data-testid="features"]',
+    action: 'select',
+  },
+  assertRelatedTopicsComponentView: {
+    component: COMPONENTS.RELATED_TOPICS,
+    selector: '[data-testid="related-topics"]',
+    action: 'view',
+  },
+  assertRelatedTopicsComponentClick: {
+    component: COMPONENTS.RELATED_TOPICS,
+    selector: '[data-testid="related-topics"]',
+    action: 'select',
+  },
+  assertRelatedContentComponentView: {
+    component: COMPONENTS.RELATED_CONTENT,
+    selector: '[data-e2e="related-content-heading"]',
+    action: 'view',
+  },
+  assertRelatedContentComponentClick: {
+    component: COMPONENTS.RELATED_CONTENT,
+    selector: '[data-e2e="related-content-heading"]',
+    action: 'select',
+  },
+  assertLatestMediaComponentView: {
+    component: COMPONENTS.LATEST_MEDIA,
+    selector: '[data-testid="latest-media"]',
+    action: 'view',
+  },
+  assertLatestMediaComponentClick: {
+    component: COMPONENTS.LATEST_MEDIA,
+    selector: '[data-testid="latest-media"]',
+    action: 'select',
+  },
+  assertSocialEmbedComponentView: {
+    component: COMPONENTS.SOCIAL_EMBED,
+    selector: '[data-testid="consentBanner"]',
+    action: 'view',
+  },
+  assertSocialEmbedComponentClick: {
+    component: COMPONENTS.SOCIAL_EMBED,
+    selector: '[data-testid="consentBanner"]',
+    targetSelector: '[data-testid="consentBanner"] button',
+    action: 'select',
+  },
+  assertArticleLinksBlockComponentView: {
+    component: COMPONENTS.ARTICLE_LINKS_BLOCK,
+    selector: '[data-e2e="article-links-block"]',
+    action: 'view',
+  },
+  assertArticleLinksBlockComponentClick: {
+    component: COMPONENTS.ARTICLE_LINKS_BLOCK,
+    selector: '[data-e2e="article-links-block"]',
+    targetSelector:
+      '[data-e2e="article-links-block"] a:not([href^="#end-of-article-links-block"])',
+    action: 'select',
+  },
+} as const;
+
+type ArticleComponentAssertionName = keyof typeof articleComponentAssertions;
+
+const runArticleComponentAssertion = (
+  name: ArticleComponentAssertionName,
+  props: AtiAssertionFnProps,
+) =>
+  assertArticleComponentEvent({
+    ...props,
+    ...articleComponentAssertions[name],
+  });
+
+export const assertContinueReadingButtonComponentView = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion(
+    'assertContinueReadingButtonComponentView',
+    props,
+  );
+
+export const assertContinueReadingButtonComponentClick = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion(
+    'assertContinueReadingButtonComponentClick',
+    props,
+  );
+
+export const assertTopBarOJComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertTopBarOJComponentView', props);
+
+export const assertTopBarOJComponentClick = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertTopBarOJComponentClick', props);
+
+export const assertArticleLiteSiteLinkComponentView = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion('assertArticleLiteSiteLinkComponentView', props);
+
+export const assertArticleLiteSiteLinkComponentClick = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion(
+    'assertArticleLiteSiteLinkComponentClick',
+    props,
+  );
+
+export const assertTopStoriesComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertTopStoriesComponentView', props);
+
+export const assertTopStoriesComponentClick = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertTopStoriesComponentClick', props);
+
+export const assertFeaturesAnalysisComponentView = (
+  props: AtiAssertionFnProps,
+) => runArticleComponentAssertion('assertFeaturesAnalysisComponentView', props);
+
+export const assertFeaturesAnalysisComponentClick = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion('assertFeaturesAnalysisComponentClick', props);
+
+export const assertRelatedTopicsComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertRelatedTopicsComponentView', props);
+
+export const assertRelatedTopicsComponentClick = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertRelatedTopicsComponentClick', props);
+
+export const assertRelatedContentComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertRelatedContentComponentView', props);
+
+export const assertRelatedContentComponentClick = (
+  props: AtiAssertionFnProps,
+) => runArticleComponentAssertion('assertRelatedContentComponentClick', props);
+
+export const assertLatestMediaComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertLatestMediaComponentView', props);
+
+export const assertLatestMediaComponentClick = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertLatestMediaComponentClick', props);
+
+export const assertSocialEmbedComponentView = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertSocialEmbedComponentView', props);
+
+export const assertSocialEmbedComponentClick = (props: AtiAssertionFnProps) =>
+  runArticleComponentAssertion('assertSocialEmbedComponentClick', props);
+
+export const assertArticleLinksBlockComponentView = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion('assertArticleLinksBlockComponentView', props);
+
+export const assertArticleLinksBlockComponentClick = (
+  props: AtiAssertionFnProps,
+) =>
+  runArticleComponentAssertion('assertArticleLinksBlockComponentClick', props);
 
 export const assertPageView = async ({
   page,
@@ -336,8 +709,10 @@ export const assertResonancePageView = async ({
   contentType,
   service,
   appEnv,
+  expectsResonanceEvents = true,
 }: AtiAssertionFnProps) => {
-  const sendsResonanceEvents = usesResonance(applicationType);
+  const sendsResonanceEvents =
+    usesResonance(applicationType) && expectsResonanceEvents;
   const resonanceBagUrl = getResonanceBagUrl(appEnv);
   const resonanceEventRequests = trackResonanceEventRequests(
     page,
@@ -527,6 +902,134 @@ export const assertDropdownNavigationComponentClick = async ({
   );
 };
 
+export const assertScrollableNavigationResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertScrollableNavigationResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.locator('[data-e2e="scrollable-nav"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="scrollable-nav"] a').first().waitFor();
+
+  const navLinkToClick = await getScrollableNavClickTarget(page);
+  await navLinkToClick.click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.SCROLLABLE_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertDropdownNavigationResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('nav button').click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
+export const assertDropdownNavigationResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('nav button').click();
+  await page.locator('[data-e2e="dropdown-nav"]').locator('a').first().click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.DROPDOWN_NAVIGATION,
+    pageIdentifier,
+  });
+};
+
 export const assertMostReadComponentView = async ({
   page,
   path,
@@ -580,6 +1083,10 @@ export const assertMostReadComponentClick = async ({
   await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
   await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
   await page.locator('[data-e2e="most-read"] a').first().waitFor();
+  await page
+    .locator('[data-e2e="most-read"] a')
+    .first()
+    .evaluate(element => element.scrollIntoView({ block: 'center' }));
 
   const [request] = await Promise.all([
     waitForComponentClickRequest({
@@ -599,6 +1106,72 @@ export const assertMostReadComponentClick = async ({
     applicationType,
     'select',
   );
+};
+
+export const assertMostReadResonanceComponentView = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+
+  // Double scroll intentional to reliably trigger viewability
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.MOST_READ,
+    action: 'view',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'view',
+    component: COMPONENTS.MOST_READ,
+    pageIdentifier,
+  });
+};
+
+export const assertMostReadResonanceComponentClick = async ({
+  page,
+  path,
+  baseURL,
+  pageIdentifier,
+  appEnv,
+}: AtiAssertionFnProps) => {
+  const capturedRequests = await captureResonanceRequests(page);
+
+  const pageViewPromise = waitForPageViewRequestResonance({
+    capturedRequests,
+    appEnv,
+  });
+
+  await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  await pageViewPromise;
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-e2e="most-read"] a').first().waitFor();
+  await page.locator('[data-e2e="most-read"]').locator('a').first().click();
+
+  const payload = await waitForResonanceComponentPayload({
+    capturedRequests,
+    appEnv,
+    component: COMPONENTS.MOST_READ,
+    action: 'select',
+  });
+
+  assertResonanceViewabilityEvent({
+    payload,
+    action: 'select',
+    component: COMPONENTS.MOST_READ,
+    pageIdentifier,
+  });
 };
 
 export const assertLiteSiteSummaryComponentToMainSiteClick = async ({
@@ -843,6 +1416,10 @@ export const assertPodcastPromoComponentClick = async ({
   await pageViewPromise;
   await page.locator('[data-e2e="podcast-promo"]').scrollIntoViewIfNeeded();
   await page.locator('[data-e2e="podcast-promo"] a').last().waitFor();
+  await page
+    .locator('[data-e2e="podcast-promo"] a')
+    .last()
+    .evaluate(element => element.scrollIntoView({ block: 'center' }));
 
   const [request] = await Promise.all([
     waitForComponentClickRequest({

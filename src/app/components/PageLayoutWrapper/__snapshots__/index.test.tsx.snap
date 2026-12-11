@@ -459,12 +459,24 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 .emotion-26 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.emotion-27 {
   position: relative;
   background-color: #FFFFFF;
 }
 
 @media (min-width:62.9375rem) {
-  .emotion-26::after {
+  .emotion-27::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -474,11 +486,11 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 }
 
-.emotion-26 .emotion-41::after {
+.emotion-27 .emotion-40::after {
   left: 0;
 }
 
-.emotion-28 {
+.emotion-29 {
   position: relative;
   max-width: 63.4rem;
   margin: 0 auto;
@@ -486,22 +498,22 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:37.5rem) {
-  .emotion-28 {
+  .emotion-29 {
     margin: 0 0.8rem;
   }
 }
 
 @media (min-width:66rem) {
-  .emotion-28 {
+  .emotion-29 {
     margin: 0 auto;
   }
 }
 
-.emotion-30 {
+.emotion-31 {
   position: relative;
 }
 
-.emotion-32 {
+.emotion-33 {
   position: relative;
   padding: 0;
   margin: 0;
@@ -512,14 +524,14 @@ body.simorgh-player-fullscreen .emotion-1 {
   width: 2.75rem;
 }
 
-.emotion-32:hover,
-.emotion-32:focus {
+.emotion-33:hover,
+.emotion-33:focus {
   cursor: pointer;
   box-shadow: inset 0 0 0 0.25rem #FFFFFF;
 }
 
-.emotion-32:hover::after,
-.emotion-32:focus::after {
+.emotion-33:hover::after,
+.emotion-33:focus::after {
   content: '';
   position: absolute;
   left: 0;
@@ -530,36 +542,25 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:37.5rem) {
-  .emotion-32 {
+  .emotion-33 {
     display: none;
     visibility: hidden;
   }
 }
 
 @media (min-width:20rem) {
-  .emotion-32 {
+  .emotion-33 {
     height: 2.75rem;
     width: 2.75rem;
   }
 }
 
-.emotion-32 svg {
+.emotion-33 svg {
   vertical-align: middle;
 }
 
-.emotion-34 {
-  color: #000000;
-  fill: currentColor;
-}
-
-@media screen and (forced-colors:active) {
-  .emotion-34 {
-    fill: linkText;
-  }
-}
-
 @media (max-width:37.4375rem) {
-  .emotion-36 {
+  .emotion-35 {
     white-space: nowrap;
     overflow-x: scroll;
     scroll-behavior: auto;
@@ -570,20 +571,20 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 
   @media (min-width:25rem) {
-    .emotion-36 {
+    .emotion-35 {
       scroll-padding-inline-end: 6rem;
     }
   }
 
-  .emotion-36::-webkit-scrollbar {
+  .emotion-35::-webkit-scrollbar {
     display: none;
   }
 
-  .emotion-36:focus-visible {
+  .emotion-35:focus-visible {
     outline: none;
   }
 
-  .emotion-36:focus-visible::after {
+  .emotion-35:focus-visible::after {
     outline: 0.1875rem solid #000000;
     content: '';
     position: absolute;
@@ -591,7 +592,7 @@ body.simorgh-player-fullscreen .emotion-1 {
     height: 100%;
   }
 
-  .emotion-36:after {
+  .emotion-35:after {
     content: ' ';
     height: 100%;
     width: 3rem;
@@ -607,13 +608,13 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 
   @media (min-width:25rem) {
-    .emotion-36:after {
+    .emotion-35:after {
       width: 6rem;
     }
   }
 }
 
-.emotion-38 {
+.emotion-37 {
   list-style-type: none;
   padding: 0;
   margin: 0;
@@ -621,12 +622,12 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:37.5rem) {
-  .emotion-38 {
+  .emotion-37 {
     overflow: hidden;
   }
 }
 
-.emotion-40 {
+.emotion-39 {
   display: inline-block;
   position: relative;
   z-index: 2;
@@ -635,13 +636,13 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (max-width:37.4375rem) {
-  .emotion-40:last-child {
+  .emotion-39:last-child {
     margin-right: 3rem;
   }
 }
 
 @media (min-width:37.5rem) {
-  .emotion-40::after {
+  .emotion-39::after {
     content: '';
     position: absolute;
     bottom: -1px;
@@ -651,7 +652,7 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 }
 
-.emotion-42 {
+.emotion-41 {
   font-size: 0.9375rem;
   line-height: 1.25rem;
   font-family: ReithSans,Helvetica,Arial,sans-serif;
@@ -667,26 +668,26 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-42 {
+  .emotion-41 {
     font-size: 1rem;
     line-height: 1.25rem;
   }
 }
 
 @media (min-width: 37.5rem) {
-  .emotion-42 {
+  .emotion-41 {
     font-size: 1rem;
     line-height: 1.25rem;
   }
 }
 
 @media (max-width:37.4375rem) {
-  .emotion-42 {
+  .emotion-41 {
     padding: 0.75rem 0.5rem;
   }
 }
 
-.emotion-42:hover::after {
+.emotion-41:hover::after {
   content: '';
   position: absolute;
   left: 0;
@@ -695,18 +696,7 @@ body.simorgh-player-fullscreen .emotion-1 {
   border-bottom: 0.25rem solid #B80000;
 }
 
-.emotion-42:focus::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-bottom: 0.25rem solid #B80000;
-  top: 0;
-  border: 0.1875rem solid #000000;
-}
-
-.emotion-42:focus-visible::after {
+.emotion-41:focus::after {
   content: '';
   position: absolute;
   left: 0;
@@ -717,7 +707,18 @@ body.simorgh-player-fullscreen .emotion-1 {
   border: 0.1875rem solid #000000;
 }
 
-.emotion-84 {
+.emotion-41:focus-visible::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-bottom: 0.25rem solid #B80000;
+  top: 0;
+  border: 0.1875rem solid #000000;
+}
+
+.emotion-83 {
   background-color: #FFFFFF;
   clear: both;
   overflow: hidden;
@@ -729,37 +730,37 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:37.5rem) {
-  .emotion-84 {
+  .emotion-83 {
     display: none;
     visibility: hidden;
   }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .emotion-84 {
+  .emotion-83 {
     -webkit-transition: none;
     transition: none;
   }
 }
 
-.emotion-86 {
+.emotion-85 {
   list-style-type: none;
   margin: 0;
   padding: 0 0.5rem;
   border-bottom: 0.0625rem solid #E6E8EA;
 }
 
-.emotion-88 {
+.emotion-87 {
   padding: 0.75rem 0;
   border-bottom: 0.0625rem solid #E6E8EA;
 }
 
-.emotion-88:last-child {
+.emotion-87:last-child {
   padding-bottom: 0.25rem;
   border: 0;
 }
 
-.emotion-90 {
+.emotion-89 {
   font-size: 0.9375rem;
   line-height: 1.25rem;
   font-family: ReithSans,Helvetica,Arial,sans-serif;
@@ -773,40 +774,40 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-90 {
+  .emotion-89 {
     font-size: 1rem;
     line-height: 1.25rem;
   }
 }
 
 @media (min-width: 37.5rem) {
-  .emotion-90 {
+  .emotion-89 {
     font-size: 1rem;
     line-height: 1.25rem;
   }
 }
 
-.emotion-90:hover,
-.emotion-90:focus {
+.emotion-89:hover,
+.emotion-89:focus {
   -webkit-text-decoration: underline;
   text-decoration: underline;
   text-decoration-color: #B80000;
 }
 
-.emotion-132 {
+.emotion-131 {
   position: absolute;
   width: calc(100vw - 0.8rem);
   inset-inline-start: 0;
 }
 
 @media (min-width:1041px) {
-  .emotion-132 {
+  .emotion-131 {
     width: calc(100vw + 0.8rem);
     inset-inline-start: calc(-1 * (100vw - 1014px) / 2);
   }
 }
 
-.emotion-132::after {
+.emotion-131::after {
   content: '';
   position: absolute;
   inset-block-end: 0;
@@ -816,12 +817,12 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:1008px) {
-  .emotion-132 {
+  .emotion-131 {
     display: none;
   }
 }
 
-.emotion-134 {
+.emotion-133 {
   -webkit-box-flex: 1;
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
@@ -829,36 +830,36 @@ body.simorgh-player-fullscreen .emotion-1 {
   position: relative;
 }
 
-.emotion-135 {
+.emotion-134 {
   content-visibility: auto;
   contain-intrinsic-size: 33.125rem;
 }
 
 @media (min-width:15rem) {
-  .emotion-135 {
+  .emotion-134 {
     contain-intrinsic-size: 26.563rem;
   }
 }
 
 @media (min-width:20) {
-  .emotion-135 {
+  .emotion-134 {
     contain-intrinsic-size: 23.438rem;
   }
 }
 
 @media (min-width:25rem) {
-  .emotion-135 {
+  .emotion-134 {
     contain-intrinsic-size: 21.875rem;
   }
 }
 
 @media (min-width:37.5rem) {
-  .emotion-135 {
+  .emotion-134 {
     contain-intrinsic-size: 17.188rem;
   }
 }
 
-.emotion-138 {
+.emotion-137 {
   background-color: #B80000;
   min-height: 2.75rem;
   width: 100%;
@@ -876,26 +877,26 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:15rem) {
-  .emotion-138 {
+  .emotion-137 {
     min-height: 3.75rem;
     padding: 0 0.5rem;
   }
 }
 
 @media (min-width:25rem) {
-  .emotion-138 {
+  .emotion-137 {
     min-height: 3.75rem;
     padding: 0 1rem;
   }
 }
 
 @media (min-width:37.5rem) {
-  .emotion-138 {
+  .emotion-137 {
     min-height: 4rem;
   }
 }
 
-.emotion-144 {
+.emotion-143 {
   font-size: 0.875rem;
   line-height: 1.125rem;
   font-family: ReithSans,Helvetica,Arial,sans-serif;
@@ -906,32 +907,32 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-144 {
+  .emotion-143 {
     font-size: 0.875rem;
     line-height: 1.125rem;
   }
 }
 
 @media (min-width: 37.5rem) {
-  .emotion-144 {
+  .emotion-143 {
     font-size: 0.8125rem;
     line-height: 1rem;
   }
 }
 
 @media (max-width: 24.9375rem) {
-  .emotion-144 {
+  .emotion-143 {
     padding: 0 0.5rem;
   }
 }
 
-.emotion-145 {
+.emotion-144 {
   max-width: 63rem;
   margin: 0 auto;
   padding-top: 0.5rem;
 }
 
-.emotion-146 {
+.emotion-145 {
   border-bottom: 0.0625rem solid #3F3F42;
   -webkit-column-count: 4;
   column-count: 4;
@@ -941,14 +942,14 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @supports (grid-template-columns: fit-content(200px)) {
-  .emotion-146 {
+  .emotion-145 {
     display: grid;
     grid-auto-flow: column;
   }
 }
 
 @media (max-width: 14.9375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-auto-flow: row;
     -webkit-column-count: 1;
     column-count: 1;
@@ -956,7 +957,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-column-gap: 0.5rem;
     grid-template-columns: repeat(2, 1fr);
     -webkit-column-count: 2;
@@ -965,7 +966,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(3, 1fr);
     -webkit-column-count: 3;
@@ -974,7 +975,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(4, 1fr);
     -webkit-column-count: 4;
@@ -983,7 +984,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 80rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(5, 1fr);
     -webkit-column-count: 5;
@@ -991,7 +992,7 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 }
 
-.emotion-146>li:first-of-type {
+.emotion-145>li:first-of-type {
   border-bottom: 0.0625rem solid #3F3F42;
   padding: 0.5rem 0;
   margin-bottom: 0.5rem;
@@ -1002,43 +1003,43 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-template-rows: repeat(4, auto);
   }
 }
 
 @media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
 @media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
 @media (min-width: 80rem) {
-  .emotion-146 {
+  .emotion-145 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
-.emotion-147 {
+.emotion-146 {
   min-width: 50%;
   -webkit-column-gap: 1rem;
   column-gap: 1rem;
   break-inside: avoid-column;
 }
 
-.emotion-148 {
+.emotion-147 {
   color: #FFFFFF;
   margin: 0;
   padding: 1rem 0;
 }
 
-.emotion-148 a {
+.emotion-147 a {
   padding: 0;
 }
 
@@ -1133,7 +1134,7 @@ body.simorgh-player-fullscreen .emotion-1 {
                 class="brand"
                 data-brand-logo=""
                 data-is-languages-page="false"
-                style="--brand-source: url("http://localhost:7080/news/images/brand.svg"); --brand-ratio: 6.901408450704225;"
+                style="--brand-source: url("http://localhost:7081/news/images/brand.svg"); --brand-ratio: 6.901408450704225;"
               >
                 <img
                   alt=""
@@ -1142,7 +1143,7 @@ body.simorgh-player-fullscreen .emotion-1 {
                   height="32"
                   id="brandSvgHeader"
                   loading="eager"
-                  src="http://localhost:7080/news/images/brand.svg"
+                  src="http://localhost:7081/news/images/brand.svg"
                   width="220.8450704225352"
                 />
               </span>
@@ -1162,30 +1163,33 @@ body.simorgh-player-fullscreen .emotion-1 {
                 Skip to content
               </div>
             </a>
+            <div
+              class="emotion-26"
+            />
           </div>
         </div>
       </div>
       <nav
-        class="emotion-26 emotion-27"
+        class="emotion-27 emotion-28"
         dir="ltr"
         role="navigation"
       >
         <div
-          class="emotion-28 emotion-29"
+          class="emotion-29 emotion-30"
         >
           <div
-            class="emotion-30 emotion-31"
+            class="emotion-31 emotion-32"
           >
             <button
               aria-expanded="false"
               aria-label="Sections"
-              class="focusIndicatorRemove emotion-32 emotion-33"
+              class="focusIndicatorRemove emotion-33 emotion-34"
               dir="ltr"
               type="button"
             >
               <svg
                 aria-hidden="true"
-                class="emotion-34 emotion-35"
+                class="navigation"
                 focusable="false"
                 height="2.75rem"
                 viewBox="0 0 44 44"
@@ -1202,141 +1206,141 @@ body.simorgh-player-fullscreen .emotion-1 {
               </span>
             </button>
             <div
-              class="emotion-36 emotion-37"
+              class="emotion-35 emotion-36"
               data-e2e="scrollable-nav"
               dir="ltr"
             >
               <ul
-                class="emotion-38 emotion-39"
+                class="emotion-37 emotion-38"
                 role="list"
               >
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news"
                   >
                     Home
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/uk"
                   >
                     UK
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/world"
                   >
                     World
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/business"
                   >
                     Business
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/politics"
                   >
                     Politics
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/technology"
                   >
                     Tech
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/science_and_environment"
                   >
                     Science
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/health"
                   >
                     Health
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/education"
                   >
                     Family & Education
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/entertainment_and_arts"
                   >
                     Entertainment & Arts
                   </a>
                 </li>
                 <li
-                  class="emotion-40 emotion-41"
+                  class="emotion-39 emotion-40"
                   dir="ltr"
                   role="listitem"
                 >
                   <a
-                    class="focusIndicatorRemove emotion-42 emotion-43"
+                    class="focusIndicatorRemove emotion-41 emotion-42"
                     href="/news/stories"
                   >
                     Stories
@@ -1346,21 +1350,21 @@ body.simorgh-player-fullscreen .emotion-1 {
             </div>
           </div>
           <div
-            class="emotion-84 emotion-85"
+            class="emotion-83 emotion-84"
             data-e2e="dropdown-nav"
             height="0"
           >
             <ul
-              class="emotion-86 emotion-87"
+              class="emotion-85 emotion-86"
               role="list"
             >
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-home"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news"
                 >
                   <span
@@ -1371,12 +1375,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-uk"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/uk"
                 >
                   <span
@@ -1387,12 +1391,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-world"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/world"
                 >
                   <span
@@ -1403,12 +1407,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-business"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/business"
                 >
                   <span
@@ -1419,12 +1423,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-politics"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/politics"
                 >
                   <span
@@ -1435,12 +1439,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-tech"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/technology"
                 >
                   <span
@@ -1451,12 +1455,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-science"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/science_and_environment"
                 >
                   <span
@@ -1467,12 +1471,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-health"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/health"
                 >
                   <span
@@ -1483,12 +1487,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-family-&-education"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/education"
                 >
                   <span
@@ -1499,12 +1503,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-entertainment-&-arts"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/entertainment_and_arts"
                 >
                   <span
@@ -1515,12 +1519,12 @@ body.simorgh-player-fullscreen .emotion-1 {
                 </a>
               </li>
               <li
-                class="emotion-88 emotion-89"
+                class="emotion-87 emotion-88"
                 role="listitem"
               >
                 <a
                   aria-labelledby="dropdownNavigation-stories"
-                  class="emotion-90 emotion-91"
+                  class="emotion-89 emotion-90"
                   href="/news/stories"
                 >
                   <span
@@ -1533,24 +1537,24 @@ body.simorgh-player-fullscreen .emotion-1 {
             </ul>
           </div>
           <div
-            class="emotion-132 emotion-133"
+            class="emotion-131 emotion-132"
           />
         </div>
       </nav>
     </header>
     <div
-      class="emotion-134"
+      class="emotion-133"
     >
       <h2>
         Child element
       </h2>
     </div>
     <footer
-      class="emotion-135 emotion-136"
+      class="emotion-134 emotion-135"
       role="contentinfo"
     >
       <div
-        class="emotion-17 emotion-138 emotion-19"
+        class="emotion-17 emotion-137 emotion-19"
       >
         <div
           class="brand-svg-wrapper emotion-20 emotion-21"
@@ -1566,7 +1570,7 @@ body.simorgh-player-fullscreen .emotion-1 {
               class="brand"
               data-brand-logo=""
               data-is-languages-page="false"
-              style="--brand-source: url("http://localhost:7080/news/images/brand.svg"); --brand-ratio: 6.901408450704225;"
+              style="--brand-source: url("http://localhost:7081/news/images/brand.svg"); --brand-ratio: 6.901408450704225;"
             >
               <img
                 alt=""
@@ -1575,7 +1579,7 @@ body.simorgh-player-fullscreen .emotion-1 {
                 height="32"
                 id="brandSvgFooter"
                 loading="eager"
-                src="http://localhost:7080/news/images/brand.svg"
+                src="http://localhost:7081/news/images/brand.svg"
                 width="220.8450704225352"
               />
             </span>
@@ -1589,17 +1593,17 @@ body.simorgh-player-fullscreen .emotion-1 {
         </div>
       </div>
       <div
-        class="emotion-144"
+        class="emotion-143"
       >
         <div
-          class="emotion-145"
+          class="emotion-144"
         >
           <ul
-            class="emotion-146"
+            class="emotion-145"
             role="list"
           >
             <li
-              class="emotion-147"
+              class="emotion-146"
             >
               <a
                 class="link focusIndicatorInvert"
@@ -1658,7 +1662,7 @@ body.simorgh-player-fullscreen .emotion-1 {
             </li>
           </ul>
           <p
-            class="emotion-148"
+            class="emotion-147"
           >
             <span
               lang="en-GB"
