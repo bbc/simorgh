@@ -16,7 +16,7 @@ type DecisionInfo = {
 
 const useLivePromoDecisionTracking = () => {
   const { optimizely } = use(OptimizelyContext);
-  const { pageType, pathname } = use(RequestContext);
+  const { pageType, pathname, statusCode } = use(RequestContext);
 
   useEffect(() => {
     if (!optimizely?.notificationCenter) return undefined;
@@ -40,10 +40,11 @@ const useLivePromoDecisionTracking = () => {
         }
 
         const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
-        if (userId) {
+        if (userId && userId === optimizely.user.id) {
           getEngagementEvents({
             userId,
             pageType,
+            statusCode,
             url: window.location.pathname + window.location.search,
             now: Date.now(),
           }).forEach(eventName => optimizely.track(eventName));
@@ -54,7 +55,7 @@ const useLivePromoDecisionTracking = () => {
     return () => {
       optimizely.notificationCenter.removeNotificationListener(listenerId);
     };
-  }, [optimizely, pageType, pathname]);
+  }, [optimizely, pageType, pathname, statusCode]);
 };
 
 export default useLivePromoDecisionTracking;

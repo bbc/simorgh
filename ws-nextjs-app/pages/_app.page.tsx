@@ -21,6 +21,7 @@ import { UserContextProvider } from '#app/contexts/UserContext';
 import { AccountProvider } from '#app/contexts/AccountContext';
 import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
 import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
+import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
@@ -61,6 +62,7 @@ interface Props {
 export default function CustomApp({
   Component,
   pageProps,
+  router,
 }: AppProps<Props['pageProps']>) {
   if (!pageProps.service) {
     return <Component {...pageProps} />;
@@ -134,6 +136,11 @@ export default function CustomApp({
           primaryMediaType={primaryMediaType}
         >
           <AppOptimizelyProvider>
+            {status === 200 && (
+              <ReturnVisitTracking
+                route={router.asPath?.split('#')[0] ?? pathname}
+              />
+            )}
             <AccountProvider initialConfig={idctaConfig}>
               <ReverbParamsContextProvider metadata={pageData?.metadata}>
                 <EventTrackingContextProvider atiData={atiAnalytics}>

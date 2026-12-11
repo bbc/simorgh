@@ -10,6 +10,7 @@ import Cookie from 'js-cookie';
 import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import nodeLogger from '#lib/logger.node';
 import onClient from '#lib/utilities/onClient';
+import { LIVE_PAGE_LANDING_EVENT_NAME } from './config';
 
 export const CONTENT_PAGES_EVENT_NAME = 'content-pages-2-plus';
 export const RETURN_VISIT_EVENT_NAME = 'return-visit-within-7-days';
@@ -37,6 +38,7 @@ type EngagementState = {
   contentPageCount: number;
   activationVisit: boolean;
   returnSent: boolean;
+  landingSent?: boolean;
 };
 
 const isEngagementState = (value: unknown): value is EngagementState => {
@@ -53,7 +55,8 @@ const isEngagementState = (value: unknown): value is EngagementState => {
     Number.isInteger(state.contentPageCount) &&
     state.contentPageCount >= 0 &&
     typeof state.activationVisit === 'boolean' &&
-    typeof state.returnSent === 'boolean'
+    typeof state.returnSent === 'boolean' &&
+    (state.landingSent === undefined || typeof state.landingSent === 'boolean')
   );
 };
 
@@ -62,6 +65,7 @@ type Props = {
   pageType?: string;
   url: string;
   now: number;
+  statusCode: number | null;
 };
 
 const readEngagementState = () => {
@@ -71,6 +75,24 @@ const readEngagementState = () => {
     throw new Error('Invalid live promo engagement state');
   }
   return state;
+};
+
+const getVisitStatus = (state: EngagementState | null, now: number) => {
+  if (state && now < state.lastActivity) {
+    throw new Error('Live promo engagement clock moved backwards');
+  }
+
+  const newVisit = state ? now - state.lastActivity > VISIT_TIMEOUT_MS : false;
+  const activationTime = state?.activationTime ?? now;
+  return {
+    activationTime,
+    activationVisit: state ? state.activationVisit && !newVisit : true,
+    returnEvent: Boolean(
+      newVisit &&
+      !state?.returnSent &&
+      now - activationTime <= RETURN_WINDOW_MS,
+    ),
+  };
 };
 
 export const hasEnrolled = () => {
@@ -105,23 +127,49 @@ export const isWithinActivationVisit = ({
   }
 };
 
-const getEngagementEvents = ({ userId, pageType, url, now }: Props) => {
+export const getReturnVisitEvents = ({
+  userId,
+  now,
+}: Pick<Props, 'userId' | 'now'>) => {
+  try {
+    const state = readEngagementState();
+    if (!state || state.userId !== userId) return [];
+    const { activationVisit, returnEvent } = getVisitStatus(state, now);
+
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...state,
+        lastActivity: now,
+        activationVisit,
+        returnSent: state.returnSent || returnEvent,
+      }),
+    );
+
+    return returnEvent ? [RETURN_VISIT_EVENT_NAME] : [];
+  } catch (error) {
+    logger.error('live_promo_engagement_storage_error', { error });
+    return [];
+  }
+};
+
+const getEngagementEvents = ({
+  userId,
+  pageType,
+  url,
+  now,
+  statusCode,
+}: Props) => {
   try {
     const storedState = readEngagementState();
     const existingState =
       storedState && storedState.userId === userId ? storedState : null;
     if (!existingState && pageType !== ARTICLE_PAGE) return [];
-    if (existingState && now < existingState.lastActivity) {
-      throw new Error('Live promo engagement clock moved backwards');
-    }
 
-    const newVisit = existingState
-      ? now - existingState.lastActivity > VISIT_TIMEOUT_MS
-      : false;
-    const activationTime = existingState?.activationTime ?? now;
-    const activationVisit = existingState
-      ? existingState.activationVisit && !newVisit
-      : true;
+    const { activationTime, activationVisit, returnEvent } = getVisitStatus(
+      existingState,
+      now,
+    );
     const isNewContentPage =
       activationVisit &&
       CONTENT_PAGE_TYPES.includes(pageType ?? '') &&
@@ -130,10 +178,12 @@ const getEngagementEvents = ({ userId, pageType, url, now }: Props) => {
     const contentPageCount = isNewContentPage
       ? Math.min(previousCount + 1, CONTENT_PAGE_THRESHOLD)
       : previousCount;
-    const returnEvent =
-      newVisit &&
-      !existingState?.returnSent &&
-      now - activationTime <= RETURN_WINDOW_MS;
+    const landingEvent =
+      pageType === LIVE_PAGE &&
+      statusCode === 200 &&
+      activationVisit &&
+      existingState &&
+      !existingState.landingSent;
 
     const state: EngagementState = {
       userId,
@@ -143,11 +193,13 @@ const getEngagementEvents = ({ userId, pageType, url, now }: Props) => {
       contentPageCount,
       activationVisit,
       returnSent: Boolean(existingState?.returnSent || returnEvent),
+      landingSent: Boolean(existingState?.landingSent || landingEvent),
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
     return [
       ...(returnEvent ? [RETURN_VISIT_EVENT_NAME] : []),
+      ...(landingEvent ? [LIVE_PAGE_LANDING_EVENT_NAME] : []),
       ...(previousCount < CONTENT_PAGE_THRESHOLD &&
       contentPageCount === CONTENT_PAGE_THRESHOLD
         ? [CONTENT_PAGES_EVENT_NAME]
