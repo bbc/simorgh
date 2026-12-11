@@ -33,10 +33,6 @@ const styles = {
         width: '75%',
       },
     }),
-  paragraph: () =>
-    css({
-      paddingBottom: '1rem',
-    }),
   image: ({ mq }: Theme) =>
     css({
       maxWidth: `${IMAGE_WIDTH}px`,

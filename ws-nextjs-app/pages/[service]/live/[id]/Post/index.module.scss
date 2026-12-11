@@ -1,5 +1,11 @@
 @use '@scss/themeTokens' as theme;
 
+.postContent p.paragraph {
+  color: theme.$palette-black;
+  margin: 0;
+  padding-bottom: theme.$spacings-double;
+}
+
 span.breakingNewsLabel {
   color: theme.$palette-white;
 }

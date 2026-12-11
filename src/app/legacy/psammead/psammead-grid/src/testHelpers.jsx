@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import Paragraph from '#psammead/psammead-paragraph/src';
+import Paragraph from '#app/components/Paragraph';
 import Image from '#app/components/Image';
 import {
   GEL_SPACING_HLF,
@@ -8,7 +8,7 @@ import {
 import MediaIndicator from '#psammead/psammead-media-indicator/src';
 
 export const ExampleParagraph = ({ identifier = '1' }) => (
-  <Paragraph>
+  <Paragraph legacy>
     {identifier}This is a long paragraph that will wrap for several lines. This
     is a long paragraph that will wrap for several lines. This is a long
     paragraph that will wrap for several lines. This is a long paragraph that

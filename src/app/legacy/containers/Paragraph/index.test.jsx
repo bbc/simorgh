@@ -81,4 +81,19 @@ describe('ParagraphContainer', () => {
     expect(screen.getByText('This is some text.')).toBeInTheDocument();
     expect(screen.getByRole('link')).toBeInTheDocument();
   });
+
+  it('preserves the article anchor, direction and consumer class', () => {
+    render(
+      <ParagraphContainer
+        blocks={blocksMock}
+        className="consumer"
+        isArticleBody
+      />,
+      { service: 'persian' },
+    );
+    const paragraph = screen.getByText('This is some text.').closest('p');
+    expect(paragraph).toHaveAttribute('dir', 'rtl');
+    expect(paragraph).toHaveAttribute('data-sticky-nav-anchor', 'true');
+    expect(paragraph).toHaveClass('consumer');
+  });
 });

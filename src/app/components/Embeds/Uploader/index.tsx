@@ -53,7 +53,7 @@ const Uploader = ({ blocks }: UploaderProps) => {
         <Text as="strong" fontVariant="sansBold" size="paragon" id={id}>
           {title}
         </Text>
-        <Paragraph css={styles.text}>{text}</Paragraph>
+        <Paragraph className={ctaStyles.text}>{text}</Paragraph>
         <div css={styles.linkContainer}>
           <CallToActionLink
             url={linkAddress}

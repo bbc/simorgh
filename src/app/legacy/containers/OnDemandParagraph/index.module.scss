@@ -1,0 +1,10 @@
+@use '@scss/themeTokens' as theme;
+
+p.paragraph {
+  padding-bottom: theme.$spacings-double;
+  color: theme.$palette-metal;
+
+  @media #{theme.$mediaQueries-group-3-max-width} {
+    padding-bottom: theme.$spacings-full;
+  }
+}

@@ -1,14 +1,19 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { FC, HTMLAttributes } from 'react';
+import clsx from 'clsx';
 
 import { FontVariant, GelFontSize } from '../../models/types/theming';
 import Text from '../Text';
+import styles from './index.module.scss';
 
 interface Props extends HTMLAttributes<HTMLElement> {
   className?: string;
   children?: ReactNode;
   fontVariant?: FontVariant;
   size?: GelFontSize;
+  as?: 'p' | 'li';
+  legacy?: boolean;
+  ref?: Ref<HTMLElement>;
 }
 
 const Paragraph: FC<Props> = ({
@@ -16,24 +21,15 @@ const Paragraph: FC<Props> = ({
   className,
   fontVariant,
   size,
+  as = 'p',
+  legacy = false,
   ...htmlAttributes
 }: Props) => (
   <Text
-    as="p"
-    className={className}
-    css={{
-      /*
-       * margin: 0 is used to cancel the default spacing
-       * above and below the component.
-       * This is because we don't rely on one default spacing
-       * for all paragraph elements.
-       * Each use of this component will have to explicitly set
-       * the spacings with the `css` prop.
-       */
-      margin: 0,
-    }}
+    as={as}
+    className={clsx(styles.paragraph, legacy && styles.legacy, className)}
     fontVariant={fontVariant}
-    size={size || 'bodyCopy'}
+    size={size || (legacy ? null : 'bodyCopy')}
     {...htmlAttributes}
   >
     {children}

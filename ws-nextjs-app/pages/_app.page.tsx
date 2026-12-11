@@ -148,7 +148,16 @@ export default function CustomApp({
                 <EventTrackingContextProvider atiData={atiAnalytics}>
                   {isAvEmbeds ? (
                     <ThemeProvider service={service} variant={variant}>
-                      {RenderChildrenOrError}
+                      {status === 200 ? (
+                        RenderChildrenOrError
+                      ) : (
+                        <ThemeProviderSCSSModules
+                          service={service}
+                          variant={variant}
+                        >
+                          {RenderChildrenOrError}
+                        </ThemeProviderSCSSModules>
+                      )}
                     </ThemeProvider>
                   ) : (
                     <UserContextProvider>

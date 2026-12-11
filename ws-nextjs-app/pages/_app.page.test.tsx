@@ -13,6 +13,7 @@ import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import EmbedHtml from '#app/components/Embeds/EmbedHtml';
+import { AV_EMBEDS } from '#app/routes/utils/pageTypes';
 import CustomApp from './_app.page';
 
 jest.mock('#app/components/ThemeProvider', () =>
@@ -26,7 +27,15 @@ jest.mock('#app/components/PageLayoutWrapper', () => ({
 
 jest.mock('#app/components/ThemeProviderSCSSModules', () => ({
   __esModule: true,
-  default: ({ children }: PropsWithChildren) => children,
+  default: ({
+    children,
+    service,
+    variant,
+  }: PropsWithChildren<{ service: string; variant?: string }>) => (
+    <div data-testid="scss-theme" data-service={service} data-variant={variant}>
+      {children}
+    </div>
+  ),
 }));
 
 const QueryStatus = () => {
@@ -53,6 +62,50 @@ describe('CustomApp', () => {
 
   it('does not define or inherit getInitialProps', () => {
     expect(CustomApp).not.toHaveProperty('getInitialProps');
+  });
+
+  it('uses the service SCSS theme for AV embed errors but not successful embeds', async () => {
+    const Page = () => <p>AV embed content</p>;
+    const pageProps: Parameters<typeof CustomApp>[0]['pageProps'] = {
+      service: 'serbian',
+      variant: 'cyr',
+      isAmp: false,
+      isAvEmbeds: true,
+      serverSideExperiments: null,
+      pageData: { metadata: { type: AV_EMBEDS } },
+      pageType: AV_EMBEDS,
+      pathname: '/serbian/av-embeds/example',
+      status: 404,
+      showAdsBasedOnLocation: false,
+      navItems: null,
+      idctaConfig: null,
+      toggles: {},
+    };
+    const appProps = {
+      Component: Page,
+      pageProps,
+      router: {} as AppProps['router'],
+    };
+
+    const { rerender } = render(<CustomApp {...appProps} />);
+
+    expect(await screen.findByTestId('scss-theme')).toHaveAttribute(
+      'data-service',
+      'serbian',
+    );
+    expect(screen.getByTestId('scss-theme')).toHaveAttribute(
+      'data-variant',
+      'cyr',
+    );
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.queryByText('AV embed content')).not.toBeInTheDocument();
+
+    rerender(
+      <CustomApp {...appProps} pageProps={{ ...pageProps, status: 200 }} />,
+    );
+
+    expect(screen.getByText('AV embed content')).toBeInTheDocument();
+    expect(screen.queryByTestId('scss-theme')).not.toBeInTheDocument();
   });
 
   it.each([

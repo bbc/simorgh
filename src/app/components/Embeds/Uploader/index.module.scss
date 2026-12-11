@@ -1,5 +1,9 @@
 @use '@scss/themeTokens' as theme;
 
+.text {
+  padding-top: theme.pixelsToRem-px-to-rem(12);
+}
+
 a.callToActionLink {
   padding: #{theme.pixelsToRem-px-to-rem(12)} theme.$spacings-double;
   margin-top: theme.$spacings-double;
