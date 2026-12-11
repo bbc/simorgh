@@ -95,7 +95,7 @@ describe(`Header`, () => {
         });
 
         expect(
-          container.querySelector('a[data-e2e="to-main-site"]'),
+          container.querySelector('a[data-e2e="switch-to-main-site"]'),
         ).toBeInTheDocument();
         expect(
           container.querySelector('[data-e2e="lite-summary"]'),
