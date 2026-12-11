@@ -85,11 +85,18 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
   const { service, resonanceEnabled } = use(ServiceContext);
   const { optimizely } = use(OptimizelyContext);
+  const { isApp } = use(RequestContext);
   const trackLiveLink = useLiveLinkTracker();
 
   return useCallback(
     async event => {
       const nextPageUrl = event?.currentTarget?.href;
+      // The apps only intercept native link taps, so on app pages the browser
+      // navigates instead of us. The app opens the link as a new screen and
+      // keeps this page alive, so the tracking request can still complete.
+      const isNavigationHandledByApp = Boolean(
+        isApp && nextPageUrl && !preventNavigation,
+      );
       const trackingIdentifier = nextPageUrl || componentName;
       const wasClicked = clickedIdentifier === trackingIdentifier;
       const trackExistingOjExperiment =
@@ -129,7 +136,11 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         if (shouldSendEvent) {
           if (!isDismissal) {
             event.stopPropagation();
-            if (!preventNavigation || isNotModifiedLeftClick(event)) {
+
+            if (
+              !isNavigationHandledByApp &&
+              (!preventNavigation || isNotModifiedLeftClick(event))
+            ) {
               event.preventDefault();
             }
           }
@@ -224,7 +235,11 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
               );
             }
           } finally {
-            if (nextPageUrl && !preventNavigation) {
+            if (
+              nextPageUrl &&
+              !preventNavigation &&
+              !isNavigationHandledByApp
+            ) {
               try {
                 if (optimizely) {
                   if (liveLinkOptimizely || trackLivePromoExperiment) {
@@ -276,6 +291,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       additionalOptimizelyEvents,
       additionalExperimentAttributions,
       trackRepeatClicks,
+      isApp,
     ],
   );
 };

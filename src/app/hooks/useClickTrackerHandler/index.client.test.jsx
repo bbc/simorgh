@@ -693,6 +693,59 @@ describe('useClickTrackerHandler', () => {
       });
     });
 
+    describe('App pages', () => {
+      const renderAppLink = hookProps => {
+        const {
+          metadata: { atiAnalytics, type },
+        } = pidginData;
+
+        return render(<TestComponentSingleLink hookProps={hookProps} />, {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+          isApp: true,
+        });
+      };
+
+      it('should let the native link navigation continue so the app can handle it', async () => {
+        const { getByText } = renderAppLink(eventTrackingData);
+
+        let isNavigationAllowed;
+        act(() => {
+          isNavigationAllowed = fireEvent.click(getByText('Link'));
+        });
+
+        expect(isNavigationAllowed).toBe(true);
+
+        await waitFor(() => {
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        });
+        expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      });
+
+      it('should still cancel the navigation if preventNavigation is true', async () => {
+        const { getByText } = renderAppLink({
+          ...eventTrackingData,
+          preventNavigation: true,
+        });
+
+        let isNavigationAllowed;
+        act(() => {
+          isNavigationAllowed = fireEvent.click(getByText('Link'));
+        });
+
+        expect(isNavigationAllowed).toBe(false);
+
+        await waitFor(() => {
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        });
+        expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      });
+    });
+
     it('should be able to override the campaignID that is sent to ATI', async () => {
       const campaignID = 'custom-campaign';
       const {
