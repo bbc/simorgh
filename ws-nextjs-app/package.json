@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Simorgh - Next.JS",
   "scripts": {
-    "setupDevEnv": "cp ../envConfig/local.env .env && sed 's/:7080/:7081/g' .env > .env.tmp && mv .env.tmp .env && mkdir -p public && cp -r ../public/. public",
+    "setupDevEnv": "cp ../envConfig/local.env .env && mkdir -p public && cp -r ../public/. public",
     "copyStaticFiles": "node scripts/copyStaticFiles.ts",
     "copyCssFiles": "node scripts/copyCssFiles.ts",
     "copyPublicFiles": "node scripts/copyPublicFiles.ts",
@@ -69,7 +69,7 @@
     "cypress": "15.21.2",
     "cypress-axe": "1.7.0",
     "cypress-multi-reporters": "2.0.5",
-    "cypress-terminal-report": "7.3.3",
+    "cypress-terminal-report": "7.5.0",
     "jest": "30.3.0",
     "jest-environment-jsdom": "30.2.0",
     "mocha-junit-reporter": "2.2.1",

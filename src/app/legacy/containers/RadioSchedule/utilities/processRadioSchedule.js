@@ -1,4 +1,3 @@
-import path from 'ramda/src/path';
 import nodeLogger from '#lib/logger.node';
 import { RADIO_SCHEDULE_DATA_INCOMPLETE_ERROR } from '#lib/logger.const';
 import {
@@ -22,7 +21,7 @@ export const getProgramState = (currentTime, startTime, endTime) => {
 };
 
 export const getLink = (state, program, service) => {
-  const pid = path(['episode', 'pid'], program);
+  const pid = program?.episode?.pid;
   const url = `/${service}/${program.serviceId}`;
   return state === 'live' ? `${url}/liveradio` : `${url}/${pid}`;
 };
@@ -68,7 +67,7 @@ export default (data, service, currentTime) => {
       const { publishedTimeStart, publishedTimeEnd, publishedTimeDuration } =
         program;
 
-      const brandTitle = path(['brand', 'title'], program);
+      const brandTitle = program?.brand?.title;
       const currentState = getProgramState(
         currentTime,
         publishedTimeStart,
@@ -76,12 +75,12 @@ export default (data, service, currentTime) => {
       );
 
       return {
-        id: path(['broadcast', 'pid'], program),
+        id: program?.broadcast?.pid,
         state: currentState,
         startTime: publishedTimeStart,
         link: getLink(currentState, program, service),
         brandTitle,
-        summary: path(['episode', 'synopses', 'short'], program),
+        summary: program?.episode?.synopses?.short,
         duration: publishedTimeDuration || '',
       };
     });

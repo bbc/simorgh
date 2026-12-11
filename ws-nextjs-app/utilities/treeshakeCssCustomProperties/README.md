@@ -13,3 +13,9 @@ attributes, so the stylesheet alone is not the full usage picture. Pass the
 rendered HTML as the second `usageSource` argument; any custom property it
 references is kept. Omitting it will silently drop tokens that only inline
 styles reference, and those declarations then fall back to `inherit`.
+
+A property declared in several `:root` blocks, such as a responsive alias
+redeclared inside media queries, keeps the dependencies of every declaration.
+References inside `:root` custom-property declarations only keep a property
+when the declaring property is itself used. References in other declarations
+remain in use.

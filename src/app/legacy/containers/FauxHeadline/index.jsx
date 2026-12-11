@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import path from 'ramda/src/path';
 import {
   GEL_SPACING,
   GEL_SPACING_DBL,
@@ -12,7 +11,7 @@ import {
 } from '#psammead/gel-foundations/src/breakpoints';
 import { Headline } from '#psammead/psammead-headings/src';
 import { GridItemLarge } from '#components/Grid';
-import Fragment from '../Fragment';
+import Fragment from '#app/components/Fragment';
 import Blocks from '../Blocks';
 
 // missing CSS 'display: block;' in psammead branch `explicitly-set-h1-styles-display-and-font-weight`
@@ -41,10 +40,7 @@ const FauxHeadlineContainer = ({
     },
   ],
 }) => {
-  const arrayOfFragments = path(
-    ['0', 'model', 'blocks', '0', 'model', 'blocks'],
-    blocks,
-  );
+  const arrayOfFragments = blocks?.[0]?.model?.blocks?.[0]?.model?.blocks;
 
   if (!arrayOfFragments || !Array.isArray(arrayOfFragments)) {
     return null;

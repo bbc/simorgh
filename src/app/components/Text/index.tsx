@@ -4,9 +4,14 @@ import {
   forwardRef,
   ForwardedRef,
 } from 'react';
-import { Theme } from '@emotion/react';
+import clsx from 'clsx';
 
 import { GelFontSize, FontVariant } from '../../models/types/theming';
+import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
+import styles from './index.module.scss';
+
+// Must match the default variant in index.module.scss.
+const DEFAULT_FONT_VARIANT: FontVariant = 'sansRegular';
 
 interface Props<T extends React.ElementType> {
   as?: T;
@@ -22,23 +27,26 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
     children,
     className,
     size = 'pica',
-    fontVariant = 'sansRegular',
+    fontVariant = DEFAULT_FONT_VARIANT,
+    style,
     ...htmlAttributes
   }: Props<T> & Omit<ComponentPropsWithoutRef<T>, keyof Props<T>>,
   ref: ForwardedRef<HTMLElement>,
 ) {
   const Component: React.ElementType = as || 'span';
+  const inlineFontVariant =
+    fontVariant === DEFAULT_FONT_VARIANT ? undefined : fontVariant;
   return (
     <Component
       {...(ref && { ref })}
-      css={({ fontSizes, fontVariants, palette }: Theme) => [
-        {
-          color: palette.GREY_10,
-        },
-        fontSizes[size],
-        fontVariants[fontVariant],
-      ]}
-      className={className}
+      className={clsx(styles.text, className)}
+      style={{
+        ...getTypographyCustomProperties({
+          size,
+          fontVariant: inlineFontVariant,
+        }),
+        ...style,
+      }}
       {...htmlAttributes}
     >
       {children}

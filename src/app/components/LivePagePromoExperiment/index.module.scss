@@ -34,3 +34,10 @@
     border: theme.pixelsToRem-px-to-rem(1) solid transparent;
   }
 }
+
+.link {
+  :global([data-is-dark-ui='true']) &:focus-visible {
+    outline-color: theme.$palette-white;
+    box-shadow: 0 0 0 theme.pixelsToRem-px-to-rem(3) theme.$palette-black;
+  }
+}
