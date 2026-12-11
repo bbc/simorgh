@@ -165,6 +165,74 @@ const CanonicalNavigationContainer = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, closeMenu]);
 
+  // Focus trap: prevent focus from escaping to hidden elements behind the
+  // dropdown when it's open. This is especially important for TalkBack on
+  // Android, where swipe gestures can move focus to any focusable element
+  // in the DOM, including elements hidden behind the dropdown overlay.
+  useEffect(() => {
+    const dropDownNav = dropDownNavRef.current;
+    const dropdown = navSlotRef.current?.querySelector(
+      '[data-e2e="dropdown-nav"]',
+    ) as HTMLElement | null;
+
+    if (!isOpen || !dropDownNav || !dropdown) return undefined;
+
+    // Make scrollable nav elements inert to prevent focus from escaping
+    const topScrollableNav = navRef.current?.querySelector(
+      '[data-e2e="scrollable-nav"]',
+    ) as HTMLElement | null;
+    const secondaryScrollableNav = navRef.current?.querySelector(
+      '[data-e2e="scrollable-nav-secondary"]',
+    ) as HTMLElement | null;
+
+    if (topScrollableNav) {
+      topScrollableNav.inert = true;
+      topScrollableNav.setAttribute('aria-hidden', 'true');
+    }
+    if (secondaryScrollableNav) {
+      secondaryScrollableNav.inert = true;
+      secondaryScrollableNav.setAttribute('aria-hidden', 'true');
+    }
+
+    // Handle focus escape attempts. If focus tries to leave the dropdown,
+    // redirect it back to the first item in the dropdown, or close the menu
+    // if already at the edges.
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      // If focus is not in the dropdown or its trigger button, redirect it
+      if (
+        !dropDownNav.contains(target) &&
+        target !== menuButtonRef.current &&
+        !dropdown.contains(target)
+      ) {
+        event.preventDefault();
+        const items = Array.from(
+          dropDownNav.querySelectorAll<HTMLElement>(FOCUSABLE_ITEMS_SELECTOR),
+        );
+        if (items.length > 0) {
+          items[0].focus();
+        }
+      }
+    };
+
+    document.addEventListener('focusin', handleFocusIn, true);
+
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn, true);
+      // Restore focusability to scrollable navs
+      if (topScrollableNav) {
+        topScrollableNav.inert = false;
+        topScrollableNav.removeAttribute('aria-hidden');
+      }
+      if (secondaryScrollableNav) {
+        secondaryScrollableNav.inert = false;
+        secondaryScrollableNav.removeAttribute('aria-hidden');
+      }
+    };
+  }, [isOpen, dropDownNavRef, navRef, navSlotRef, menuButtonRef]);
+
   // While the dropdown is open, Tab walks its items explicitly rather than
   // leaving it to the browser's own sequential navigation. Focus is moved by
   // calling focus() directly, which always works, instead of depending on
@@ -266,7 +334,11 @@ const CanonicalNavigationContainer = ({
               )}
             </div>
             <div role="presentation" ref={dropDownNavRef}>
-              <CanonicalDropdown isOpen={isOpen} css={styles.dropdown}>
+              <CanonicalDropdown
+                isOpen={isOpen}
+                css={styles.dropdown}
+                ariaModal={isOpen}
+              >
                 {dropdownListItems}
               </CanonicalDropdown>
             </div>
@@ -337,7 +409,11 @@ const CanonicalNavigationContainer = ({
               )}
             </div>
             <div role="presentation" ref={dropDownNavRef}>
-              <CanonicalDropdown isOpen={isOpen} css={styles.dropdown}>
+              <CanonicalDropdown
+                isOpen={isOpen}
+                css={styles.dropdown}
+                ariaModal={isOpen}
+              >
                 {stickyDropdownListItems}
               </CanonicalDropdown>
             </div>
