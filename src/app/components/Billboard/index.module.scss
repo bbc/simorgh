@@ -9,8 +9,7 @@ p.description {
   color: theme.$palette-grey-2;
 }
 
-// Qualified with `svg` so it beats LivePulse's own `.pulseContainer` rule
-svg.liveLabelPulse {
+h2.heading svg.liveLabelPulse {
   width: theme.$spacings-half + theme.$spacings-double;
   height: theme.$spacings-half + theme.$spacings-double;
   color: theme.$palette-live-light;
