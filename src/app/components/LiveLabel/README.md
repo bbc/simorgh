@@ -4,12 +4,16 @@ The `LiveLabel` applied compound component implements a span for use on live con
 
 ## Props
 
-| Argument      | Type   | Required | Default   | Example                 |
-| ------------- | ------ | -------- | --------- | ----------------------- |
-| offScreenText | string | no       | `null`    | `'Watch Live'`          |
-| lang          | string | no       | `'en-GB'` | `'en-GB'`               |
-| id            | string | no       | `null`    | `'live-promo-1'`        |
-| children      | node   | no       | `null`    | `<span>Headline</span>` |
+| Argument      | Type                         | Required | Default      | Example                 |
+| ------------- | ---------------------------- | -------- | ------------ | ----------------------- |
+| offScreenText | string                       | no       | `null`       | `'Watch Live'`          |
+| lang          | string                       | no       | `'en-GB'`    | `'en-GB'`               |
+| id            | string                       | no       | `null`       | `'live-promo-1'`        |
+| className     | string                       | no       | `undefined`  | `'custom-pulse'`        |
+| pulseVariant  | `'standard' \| 'firstPromo'` | no       | `'standard'` | `'firstPromo'`          |
+| children      | node                         | no       | `null`       | `<span>Headline</span>` |
+
+`className` is forwarded to the pulse SVG as an additional class. Use `pulseVariant="firstPromo"` to select the larger pulse styling for a first promo; this is separate from `className`.
 
 ## Usage
 

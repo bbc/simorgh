@@ -13,25 +13,6 @@ const styles = {
       flexShrink: 0,
       paddingInlineStart: `${spacings.DOUBLE}rem`,
     }),
-  liveLabelPulse: ({ mq, palette, spacings }: Theme) =>
-    css({
-      width: `${spacings.HALF + spacings.DOUBLE}rem`,
-      height: `${spacings.HALF + spacings.DOUBLE}rem`,
-      color: palette.LIVE_LIGHT,
-      verticalAlign: 'middle',
-      marginInlineEnd: `${PULSE_END_MARGIN}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        width: `${spacings.TRIPLE}rem`,
-        height: `${spacings.TRIPLE}rem`,
-      },
-      [mq.GROUP_3_MIN_WIDTH]: {
-        width: `${spacings.TRIPLE + spacings.HALF}rem`,
-        height: `${spacings.TRIPLE + spacings.HALF}rem`,
-      },
-      [mq.FORCED_COLOURS]: {
-        color: 'canvasText',
-      },
-    }),
   liveLabelText: ({ palette, fontSizes, fontVariants, mq }: Theme) =>
     css({
       'span:first-of-type': {

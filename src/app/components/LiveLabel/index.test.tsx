@@ -49,6 +49,35 @@ describe('LiveLabel', () => {
     expect(liveLabel.querySelector('[dir="rtl"]')).toBeInTheDocument();
   });
 
+  it('should apply the standard pulse class by default', () => {
+    const { container } = render(<LiveLabel />);
+
+    expect(container.querySelector('svg')).toHaveClass(
+      'pulseContainer liveLabelPulse',
+      { exact: true },
+    );
+  });
+
+  it('should apply the standard pulse class for the standard variant', () => {
+    const { container } = render(<LiveLabel pulseVariant="standard" />);
+
+    expect(container.querySelector('svg')).toHaveClass(
+      'pulseContainer liveLabelPulse',
+      { exact: true },
+    );
+  });
+
+  it('should apply the first promo pulse class for the firstPromo variant', () => {
+    const { container } = render(
+      <LiveLabel className="custom-pulse" pulseVariant="firstPromo" />,
+    );
+
+    expect(container.querySelector('svg')).toHaveClass(
+      'pulseContainer custom-pulse firstPromo',
+      { exact: true },
+    );
+  });
+
   describe('Screenreader Text', () => {
     it.each`
       service      | offScreenText               | children                                | expectedAriaHiddenText | expectedScreenReaderText
