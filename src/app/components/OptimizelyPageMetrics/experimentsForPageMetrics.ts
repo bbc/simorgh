@@ -17,7 +17,7 @@ type ExperimentsForPageTypeMetrics = {
 const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: ARTICLE_PAGE,
-    activeExperiments: ['newswb_ws_sticky_navigation'],
+    activeExperiments: [],
   },
   {
     pageType: MEDIA_ARTICLE_PAGE,
