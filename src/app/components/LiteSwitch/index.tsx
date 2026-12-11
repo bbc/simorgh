@@ -5,7 +5,6 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import { PageTypes } from '#app/models/types/global';
 import {
   AV_EMBEDS,
-  AUDIO_PAGE,
   DOWNLOADS_PAGE,
   ERROR_PAGE,
   LIVE_TV_PAGE,
@@ -33,7 +32,6 @@ const ignoreList = [
   OFFLINE_PAGE,
   UNKNOWN_PAGE,
   MY_NEWS_PAGE,
-  AUDIO_PAGE,
 ] as PageTypes[];
 
 export default () => {
@@ -65,6 +63,7 @@ export default () => {
       href={isLite ? canonicalLink : liteLink}
       {...(isLite && { 'data-ignore-lite': true })}
       {...(isLite && { 'data-opt-out-lite': true })}
+      {...(isLite && { 'data-e2e': 'switch-to-main-site' })}
       {...clickTrackerHandler}
     >
       <span className={styles.navContainer}>{text}</span>

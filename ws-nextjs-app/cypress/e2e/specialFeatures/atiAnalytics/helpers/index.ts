@@ -23,6 +23,7 @@ const RELATED_CONTENT = 'related-content';
 const RELATED_TOPICS = 'topics';
 const PODCAST_PROMO = 'promo-podcast';
 const LITE_SITE_SUMMARY = 'lite-site-summary';
+const LITE_SITE_SWITCH_TO_CANONICAL = 'switch-to-canonical';
 const ARTICLE_LITE_SITE_LINK = 'article-lite-site-link';
 const RECENT_AUDIO_EPISODES = 'episodes-audio';
 const PODCAST_LINKS = 'third-party';
@@ -46,6 +47,7 @@ export const COMPONENTS = {
   FEATURES,
   LATEST_MEDIA,
   LITE_SITE_SUMMARY,
+  LITE_SITE_SWITCH_TO_CANONICAL,
   LIVE_MEDIA,
   MESSAGE_BANNER,
   MOST_READ,

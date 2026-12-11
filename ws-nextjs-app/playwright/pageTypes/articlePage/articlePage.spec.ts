@@ -17,6 +17,7 @@ import type {
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import defaultToggles from '#app/lib/config/toggles';
 import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import envConfig, {
   type EnvironmentConfigType,
@@ -44,7 +45,7 @@ import {
   assertFeaturesAnalysisComponentView,
   assertLatestMediaComponentClick,
   assertLatestMediaComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMostReadComponentClick,
   assertMostReadComponentView,
   assertPageView,
@@ -402,7 +403,7 @@ const atiAssertionByName = {
   assertSocialEmbedComponentView,
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
 } satisfies Record<
   ArticlePageAtiTestSuite['tests'][number],
   (_props: AtiAssertionFnProps) => Promise<void>
@@ -733,7 +734,7 @@ const addPageTests = (
             .first();
           const playButton = player.locator('button');
           await expect(playButton).toBeVisible();
-          await expect(playButton).toHaveAccessibleName(/\S/);  
+          await expect(playButton).toHaveAccessibleName(/\S/);
           await expect(player.locator('button time')).toHaveAttribute(
             'datetime',
             /\S/,
@@ -999,11 +1000,19 @@ const addPageTests = (
     }
 
     if (pageKind === 'lite') {
+      const isSwitchToCanonical = SERVICES_WITH_LITE_SWITCH.includes(
+        suite.service,
+      );
+
       test('clicking the link to the main site should navigate to canonical', async ({
         page,
       }) => {
         await gotoArticlePage(page, suite.path);
-        const link = page.locator('[data-e2e="to-main-site"] a');
+        const link = page.locator(
+          isSwitchToCanonical
+            ? 'a[data-e2e="switch-to-main-site"]'
+            : '[data-e2e="to-main-site"] a',
+        );
         const href = await link.getAttribute('href');
         if (!href) throw new Error('Expected Lite summary link to have href');
         await link.click();
@@ -1016,7 +1025,7 @@ const addPageTests = (
       }) => {
         const translatedLink =
           getServiceConfig(suite)?.translations?.liteSite?.informationPageLink;
-        test.skip(!translatedLink);
+        test.skip(isSwitchToCanonical || !translatedLink);
         await gotoArticlePage(page, suite.path);
         const link = page.locator('[data-e2e="information-page"] a');
         const href = await link.getAttribute('href');

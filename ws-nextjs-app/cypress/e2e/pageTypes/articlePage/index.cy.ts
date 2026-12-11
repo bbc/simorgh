@@ -66,7 +66,26 @@ import {
   assertArticleLinksBlockComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/articleLinksBlock';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import type { AtiAssertionFnProps } from '../../specialFeatures/atiAnalytics/assertions/type';
+
+type AtiTestParams = AtiAssertionFnProps & {
+  contentType: string;
+  expectsResonanceEvents?: boolean;
+};
+
+type AtiTestDataType = Omit<
+  TestDataType,
+  | 'service'
+  | 'siteId'
+  | 'pageIdentifier'
+  | 'applicationType'
+  | 'contentType'
+  | 'tests'
+> &
+  AtiTestParams & {
+    tests: ((props: AtiTestParams) => void)[];
+  };
 
 const canonicalTests = [
   testsForAllPages,
@@ -315,7 +334,7 @@ const nonSmokeCanonicalTestSuites = [
   },
 ];
 
-const atiAnalyticsTestSuites = [
+const atiAnalyticsTestSuites: AtiTestDataType[] = [
   {
     path: '/arabic/articles/c8j91j2ljppo',
     runforEnv: ['local', 'live'],
@@ -484,7 +503,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article',
     tests: [assertPageView],
   },
-] as unknown as TestDataType[];
+];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? smokeCanonicalTestSuites
@@ -520,7 +539,7 @@ const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 const atiLiteTestSuites = atiAnalyticsTestSuites
   .filter(({ path, service }) => path !== '/ws/languages' && service !== 'news')
   .map(testSuite => {
-    const excludedLiteTests = [
+    const excludedLiteTests: AtiTestDataType['tests'] = [
       assertPodcastPromoComponentView, // Podcast promo removed from lite article pages
       assertPodcastPromoComponentClick, // Podcast promo removed from lite article pages
       assertSocialEmbedComponentView, // Social embeds removed from lite article pages
@@ -540,7 +559,7 @@ const atiLiteTestSuites = atiAnalyticsTestSuites
       );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+    liteSiteTests.push(assertLiteSiteToMainSiteClick);
 
     return {
       ...testSuite,
@@ -557,7 +576,7 @@ runTestsForPage({
     ...atiAmpTestSuites,
     ...atiAnalyticsTestSuites.filter(({ service }) => service !== 'news'),
     ...atiLiteTestSuites,
-  ] as unknown as TestDataType[],
+  ] as TestDataType[],
 });
 
 runTestsForPage({

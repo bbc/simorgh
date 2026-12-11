@@ -34,7 +34,7 @@ export type ArticlePageAtiTest =
   | 'assertSocialEmbedComponentView'
   | 'assertArticleLinksBlockComponentClick'
   | 'assertArticleLinksBlockComponentView'
-  | 'assertLiteSiteSummaryComponentToMainSiteClick';
+  | 'assertLiteSiteToMainSiteClick';
 
 export type ArticlePageAtiTestSuite = ArticlePageTestSuite & {
   pageIdentifier: string;
@@ -292,7 +292,7 @@ export const articlePageSuites = {
             !atiLiteExcludedTests.includes(testName) &&
             !testName.toLowerCase().includes('click'),
         ),
-        'assertLiteSiteSummaryComponentToMainSiteClick',
-      ] as ArticlePageAtiTest[],
+        'assertLiteSiteToMainSiteClick',
+      ] satisfies ArticlePageAtiTest[],
     })),
 };

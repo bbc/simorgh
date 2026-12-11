@@ -13,7 +13,7 @@ import {
   assertBillboardComponentView,
   assertBillboardComponentClick,
 } from '../../specialFeatures/atiAnalytics/assertions/billboard';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
@@ -265,7 +265,7 @@ const atiAnalyticsTestSuites = [
       assertMostReadComponentView,
     ],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 let smokeTests: typeof testSuites = [];
 
@@ -294,7 +294,9 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+  liteSiteTests.push(
+    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
+  );
 
   return {
     ...testSuite,
@@ -303,7 +305,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
     siteId: testSuite.service === 'magyarul' ? 134 : testSuite.siteId,
     tests: [...liteSiteTests],
   };
-}) as unknown as TestDataType[];
+}) as TestDataType[];
 
 runTestsForPage({
   pageType: HOME_PAGE,
