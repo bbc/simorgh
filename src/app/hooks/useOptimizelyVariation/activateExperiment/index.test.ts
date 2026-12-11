@@ -1,6 +1,9 @@
 import onClient from '#lib/utilities/onClient';
 import { ReactSDKClient } from '@optimizely/react-sdk';
-import activateExperiment, { resetActivatedExperiments } from '.';
+import activateExperiment, {
+  noteInactivePage,
+  resetActivatedExperiments,
+} from '.';
 
 jest.mock('#lib/utilities/onClient');
 
@@ -91,6 +94,63 @@ describe('activateExperiment', () => {
     ]);
 
     expect(mockOptimizely.decide).toHaveBeenCalledTimes(1);
+  });
+
+  it('decides again when a page-scoped experiment moves to another page', async () => {
+    (onClient as jest.Mock).mockReturnValue(true);
+    mockOptimizely.onReady.mockResolvedValue({ success: true });
+
+    const decision = {
+      optimizely: mockOptimizely as unknown as ReactSDKClient,
+      experimentName: mockExperimentName,
+      experimentVariation: mockExperimentVariation,
+    };
+    await activateExperiment({ ...decision, activationKey: '/article' });
+    await activateExperiment({ ...decision, activationKey: '/article' });
+    await activateExperiment({ ...decision, activationKey: '/live' });
+    await activateExperiment({ ...decision, activationKey: '/article' });
+
+    expect(mockOptimizely.decide).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not decide when eligibility is lost while the SDK is loading', async () => {
+    (onClient as jest.Mock).mockReturnValue(true);
+    const finishReady: ((value: { success: boolean }) => void)[] = [];
+    mockOptimizely.onReady.mockReturnValue(
+      new Promise(resolve => {
+        finishReady.push(resolve);
+      }),
+    );
+    let eligible = true;
+    const pending = activateExperiment({
+      optimizely: mockOptimizely as unknown as ReactSDKClient,
+      experimentName: mockExperimentName,
+      experimentVariation: mockExperimentVariation,
+      shouldActivate: () => eligible,
+    });
+
+    eligible = false;
+    finishReady[0]({ success: true });
+    await pending;
+
+    expect(mockOptimizely.decide).not.toHaveBeenCalled();
+  });
+
+  it('can track a live page again after visiting an ineligible page', async () => {
+    (onClient as jest.Mock).mockReturnValue(true);
+    mockOptimizely.onReady.mockResolvedValue({ success: true });
+    const decision = {
+      optimizely: mockOptimizely as unknown as ReactSDKClient,
+      experimentName: mockExperimentName,
+      experimentVariation: mockExperimentVariation,
+      activationKey: '/live',
+    };
+
+    await activateExperiment(decision);
+    noteInactivePage(mockExperimentName, '/other-article');
+    await activateExperiment(decision);
+
+    expect(mockOptimizely.decide).toHaveBeenCalledTimes(2);
   });
 
   it('should not set a forced decision or decide when onReady resolves with success: false', async () => {

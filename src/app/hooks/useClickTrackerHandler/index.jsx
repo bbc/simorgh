@@ -11,10 +11,17 @@ import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import { hasEnrolled } from '#app/components/LivePagePromoExperiment/engagementTracking';
+import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
+import {
+  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+  LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
+} from '#app/components/LivePagePromoExperiment/config';
+import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
-import { isValidClick } from './clickTypes';
+import { isNotModifiedLeftClick, isValidClick } from './clickTypes';
 
 // allowlist of onward journey components that should feed the total oj clicks event
 const OJ_COMPONENT_NAMES = [
@@ -29,6 +36,8 @@ const OJ_COMPONENT_NAMES = [
   'location-based-topic-oj',
   'portrait-video-carousel-article',
   'video-curation-grid',
+  'top-bar-oj',
+  'top-bar-live-promo',
 ];
 
 // handle the total oj clicks event to specific onward journey experiments
@@ -77,17 +86,31 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 
   const { service, resonanceEnabled } = use(ServiceContext);
   const { optimizely } = use(OptimizelyContext);
+  const trackLiveLink = useLiveLinkTracker();
 
   return useCallback(
     async event => {
       const nextPageUrl = event?.currentTarget?.href;
       const trackingIdentifier = nextPageUrl || componentName;
       const wasClicked = clickedIdentifier === trackingIdentifier;
+      const trackExistingOjExperiment =
+        optimizely &&
+        experimentVariant &&
+        sendOptimizelyEvents &&
+        experimentName !== LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
+        shouldTrackOjClick(componentName, experimentName);
+      const trackLivePromoExperiment =
+        optimizely &&
+        LIVE_PAGE_PROMO_EXPERIMENT_SERVICES.includes(service) &&
+        !isLive() &&
+        OJ_COMPONENT_NAMES.includes(componentName) &&
+        hasEnrolled();
+      const trackOjClick =
+        trackExistingOjExperiment || trackLivePromoExperiment;
 
       const shouldRegisterClick = [
         trackingIsEnabled,
-        // count legitimate repeat clicks; optimizely calculates unique users
-        trackRepeatClicks || !wasClicked,
+        trackRepeatClicks || !wasClicked || (!isDismissal && trackOjClick),
         isDismissal || isValidClick(event),
       ].every(Boolean);
 
@@ -108,7 +131,9 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         if (shouldSendEvent) {
           if (!isDismissal) {
             event.stopPropagation();
-            event.preventDefault();
+            if (!preventNavigation || isNotModifiedLeftClick(event)) {
+              event.preventDefault();
+            }
           }
 
           if (optimizely && experimentVariant && sendOptimizelyEvents) {
@@ -128,18 +153,19 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
                 );
               });
             }
-
-            // send the extra optimizely event for the total oj clicks metric
-            if (shouldTrackOjClick(componentName, experimentName)) {
-              OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
-                optimizely.track(
-                  eventName,
-                  optimizely.user.id,
-                  overrideAttributes,
-                );
-              });
-            }
           }
+
+          if (trackOjClick) {
+            OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
+              optimizely.track(
+                eventName,
+                optimizely.user.id,
+                optimizely.user.attributes,
+              );
+            });
+          }
+
+          const liveLinkOptimizely = !isDismissal && trackLiveLink(nextPageUrl);
 
           try {
             const pianoClickTrackingData = {
@@ -201,14 +227,24 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             }
           } finally {
             if (nextPageUrl && !preventNavigation) {
-              if (optimizely) {
-                optimizely.close();
+              try {
+                if (optimizely) {
+                  if (liveLinkOptimizely || trackLivePromoExperiment) {
+                    await optimizely.close();
+                  } else {
+                    optimizely.close();
+                  }
+                }
+              } finally {
+                window.location.assign(nextPageUrl);
               }
-              window.location.assign(nextPageUrl);
             }
           }
+
+          if (trackLivePromoExperiment || liveLinkOptimizely) return optimizely;
         }
       }
+      return null;
     },
     [
       componentName,
@@ -238,6 +274,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isPersonalisationOn,
       resonanceEnabled,
       preventNavigation,
+      trackLiveLink,
       additionalOptimizelyEvents,
       additionalExperimentAttributions,
       trackRepeatClicks,
