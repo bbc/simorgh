@@ -44,25 +44,27 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 - The title is a level 2 heading.
 - Candidates are a list. Each item reads the candidate name, party and vote percentage as text, so the bars carry no information that is only visual.
 - The live dot and the arrow on the explainer toggle are decorative and hidden from screen readers with `aria-hidden`.
-- The explainer toggle is a `button` with `type="button"` and `aria-expanded`. Its label switches between `labels.explainerShow` and `labels.explainerHide`.
+- The explainer toggle is a `button` with `type="button"` and `aria-expanded`.
 
 ## Data source
 
-| Part           | Field                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| Title          | `title`                                                                                                       |
-| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                             |
-| Bar            | Width relative to the leading candidate, `party.colour`                                                       |
-| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                  |
-| States counted | `reporting.returned` of `reporting.total`                                                                     |
-| Results button | `CTA.text`, `CTA.link`                                                                                        |
-| Last updated   | `labels.lastUpdated` with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) as a GMT+1 time |
-| Awaiting text  | `labels.resultsAwaiting`                                                                                      |
-| Status heading | `labels.resultsProvisional` while counting, `labels.resultsFinal` when final                                  |
-| Winner         | `labels.winnerText` and the winning candidate's `name`                                                        |
-| Explainer      | `labels.explainer`, toggled by `labels.explainerShow` / `labels.explainerHide`                                |
+| Part           | Source                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| Title          | `title`                                                                                                     |
+| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                           |
+| Bar            | Width relative to the leading candidate, `party.colour`                                                     |
+| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                |
+| Spread         | `spread` translation                                                                                        |
+| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                   |
+| LIVE button    | `live` translation                                                                                          |
+| Results button | `CTA.text`, `CTA.link`                                                                                      |
+| Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1 |
+| Awaiting text  | `resultsAwaiting` translation, before counting starts                                                       |
+| Status heading | `resultsProvisional` translation while counting, `resultsFinal` when final                                  |
+| Winner         | `winner` translation and the winning candidate's `name`                                                     |
+| Explainer      | `explainer`, toggled by the `howItWorks` translation                                                        |
 
-`labels` comes from the per-service election config (`1606-nigeria-election/<service>/config.json`). When it is missing, the banner falls back to the `electionResultsBanner` translations or English, and hides the provisional heading and the explainer. Other missing values show as `null`.
+Translations are the fixed vocabulary in the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), taken from the per-service election config (`1606-nigeria-election/<service>/config.json`). Missing translations fall back to English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. Other missing values show as `null`.
 
 ## Behaviour
 

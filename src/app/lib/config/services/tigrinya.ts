@@ -70,7 +70,11 @@ export const service: DefaultServiceConfig = {
         live: 'ቀጥታ',
         liveUpdates: 'ሓድሽ ሓበሬታ',
         howItWorks: 'እዚ ምርጫ ከመይ ይሰርሕ',
-        lastUpdated: 'ናይ መወዳእታ እዋን ዝተሓደሰ፦',
+        lastUpdated: 'ናይ መወዳእታ እዋን ዝተሓደሰ፦ {{date}} (GMT+1)',
+        resultsAwaiting: 'Awaiting results',
+        resultsProvisional: 'Provisional results',
+        resultsFinal: 'Final results',
+        winner: 'Winner',
       },
       and: 'እና',
       readTime: {

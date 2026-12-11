@@ -80,7 +80,11 @@ export const service: DefaultServiceConfig = {
         live: 'En direct',
         liveUpdates: 'mises à jour',
         howItWorks: 'Comment fonctionne cette élection',
-        lastUpdated: 'Dernière mise à jour :',
+        lastUpdated: 'Dernière mise à jour : {{date}} heure locale (GMT+1)',
+        resultsAwaiting: 'Résultats en attente',
+        resultsProvisional: 'Résultats provisoires',
+        resultsFinal: 'Résultats définitifs',
+        winner: 'Vainqueur',
       },
       and: 'et',
       readTime: {

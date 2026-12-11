@@ -228,11 +228,13 @@ $others-colour: #9e9e9e;
   background: var(--party-colour, #bbb);
 }
 
+// Block container (not flex) so text-box trim reaches the text and the
+// cap-height-to-baseline box is centred, rather than the font's uneven ascent/descent
 .percent {
-  display: flex;
+  display: block;
   flex: none;
-  align-items: center;
-  justify-content: center;
+  align-content: center;
+  text-align: center;
   box-sizing: border-box;
   min-width: rem(40);
   height: rem(19);
@@ -241,6 +243,7 @@ $others-colour: #9e9e9e;
   font-size: rem(15);
   line-height: rem(20);
   font-weight: 700;
+  text-box: trim-both cap alphabetic;
   color: #000;
   background: color-mix(in srgb, var(--party-colour, #bbb) 25%, #fff);
   border-inline-start: rem(1) solid #000;
@@ -318,6 +321,7 @@ $others-colour: #9e9e9e;
   box-sizing: border-box;
   min-height: rem(48);
   padding: rem(12);
+  border-radius: rem(12);
   text-align: center;
   font-size: rem(18);
   line-height: rem(22);
@@ -325,7 +329,6 @@ $others-colour: #9e9e9e;
   color: $text;
   text-decoration: none;
   background: $button-bg;
-  border-radius: 0;
 
   @include from($group-2) {
     white-space: nowrap; // hugs its label on one line
@@ -347,12 +350,29 @@ $others-colour: #9e9e9e;
   color: $live-colour;
 }
 
+.buttonLabel,
+.liveLabel strong {
+  text-box: trim-both cap alphabetic;
+}
+
 .liveIcon {
   flex: none;
   width: rem(16);
   height: rem(16);
   margin-inline-end: rem(8);
   color: $live-colour;
+}
+
+.liveDot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: live-blink 1s ease-in-out 3;
+  }
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .howItWorks {

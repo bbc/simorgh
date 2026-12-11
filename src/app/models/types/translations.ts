@@ -79,6 +79,10 @@ export interface Translations {
     liveUpdates: string;
     howItWorks: string;
     lastUpdated: string;
+    resultsAwaiting: string;
+    resultsProvisional: string;
+    resultsFinal: string;
+    winner: string;
   };
   saveArticleButton?: {
     loading: string;

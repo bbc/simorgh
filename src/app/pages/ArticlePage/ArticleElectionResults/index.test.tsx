@@ -32,15 +32,19 @@ const sensitiveTaggings: MetadataTaggings = [
   },
 ];
 
-const hausaLabels = {
-  resultsAwaiting: 'Jiran sakamako',
-  resultsProvisional: 'Sakamakon da aka samu',
-  resultsFinal: 'Sakamako na ƙarshe',
-  winnerText: 'Wanda ya yi nasara',
-  lastUpdated: 'Lokacin da aka sabunta bayani {{date}} lokaci (GMT+1)',
-  explainer: 'Domin lashe zaɓe a zagaye na farko',
-  explainerShow: 'Ƙarin bayani',
-  explainerHide: 'Taƙaita bayani',
+const hausaTranslations = {
+  electionResultsBanner: {
+    statesCounted: 'An ƙirga jihohi {returned} cikin {total}',
+    spread: 'Yaɗuwa',
+    live: 'Kai tsaye',
+    liveUpdates: 'sabbin bayanai',
+    howItWorks: 'Yadda wannan zaɓen ke aiki',
+    lastUpdated: 'Lokacin da aka sabunta bayani {{date}} lokaci (GMT+1)',
+    resultsAwaiting: 'Jiran sakamako',
+    resultsProvisional: 'Sakamakon da aka samu',
+    resultsFinal: 'Sakamako na ƙarshe',
+    winner: 'Wanda ya yi nasara',
+  },
 };
 
 const renderWithConfig = ({
@@ -51,6 +55,7 @@ const renderWithConfig = ({
   isLite = false,
   isAmp = false,
   variant,
+  translations = {},
 }: {
   aboutTags?: Tag[];
   articleTaggings?: MetadataTaggings;
@@ -59,13 +64,14 @@ const renderWithConfig = ({
   isLite?: boolean;
   isAmp?: boolean;
   variant?: 'article' | 'live';
+  translations?: object;
 } = {}) =>
   render(
     <ServiceContext.Provider
       value={
         {
           service: 'news',
-          translations: {},
+          translations,
           electionResults: { thingIds: [ELECTION_THING_ID] },
         } as unknown as ServiceConfig
       }
@@ -244,32 +250,30 @@ describe('ArticleElectionResults', () => {
       ).toHaveAttribute('href', 'https://www.bbc.com/news/election-results');
     });
 
-    it('should toggle the explainer with the show and hide labels', () => {
+    it('should toggle the explainer sent with the results', () => {
       renderWithConfig();
 
-      const toggle = screen.getByRole('button', { name: 'See more' });
+      const toggle = screen.getByRole('button', {
+        name: 'How this election works',
+      });
       expect(toggle).toHaveAttribute('aria-expanded', 'false');
       expect(screen.queryByText(/To win in the first round/)).toBeNull();
 
       fireEvent.click(toggle);
 
-      expect(toggle).toHaveAccessibleName('See less');
       expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(screen.getByText(/To win in the first round/)).toBeInTheDocument();
     });
 
     it('should not render the explainer toggle without explainer text', () => {
       renderWithConfig({
-        results: {
-          ...electionResultsFixture,
-          labels: { ...hausaLabels, explainer: null },
-        },
+        results: { ...electionResultsFixture, explainer: null },
       });
 
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('should render the last updated time in GMT+1 from the label template', () => {
+    it('should render the last updated time in GMT+1', () => {
       renderWithConfig();
 
       expect(
@@ -277,10 +281,8 @@ describe('ArticleElectionResults', () => {
       ).toBeInTheDocument();
     });
 
-    it('should render the labels sent with the results', () => {
-      renderWithConfig({
-        results: { ...electionResultsFixture, labels: hausaLabels },
-      });
+    it('should render the service translations', () => {
+      renderWithConfig({ translations: hausaTranslations });
 
       expect(
         screen.getByText('Lokacin da aka sabunta bayani 15:30 lokaci (GMT+1)'),
@@ -289,18 +291,12 @@ describe('ArticleElectionResults', () => {
         screen.getByRole('heading', { name: 'Sakamakon da aka samu' }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: /Ƙarin bayani/ }),
+        screen.getByText('An ƙirga jihohi 18 cikin 36'),
       ).toBeInTheDocument();
-    });
-
-    it('should fall back to translations when the results have no labels', () => {
-      renderWithConfig({
-        results: { ...electionResultsFixture, labels: null },
-      });
-
-      expect(screen.getByText('Last updated: 15:30 GMT+1')).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
-      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.getAllByText(/^Yaɗuwa/)).toHaveLength(4);
+      expect(
+        screen.getByRole('link', { name: 'Kai tsaye' }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -322,10 +318,12 @@ describe('ArticleElectionResults', () => {
     });
 
     it('should keep the explainer toggle', () => {
-      renderWithConfig({ variant: 'live' });
+      renderWithConfig({
+        variant: 'live',
+      });
 
       expect(
-        screen.getByRole('button', { name: 'See more' }),
+        screen.getByRole('button', { name: 'How this election works' }),
       ).toBeInTheDocument();
     });
   });
@@ -360,9 +358,11 @@ describe('ArticleElectionResults', () => {
     });
 
     it('should hide the decorative live dot and arrow from screen readers', () => {
-      const { container } = renderWithConfig();
+      const { container } = renderWithConfig({});
 
-      const toggle = screen.getByRole('button', { name: 'See more' });
+      const toggle = screen.getByRole('button', {
+        name: 'How this election works',
+      });
 
       expect(container.querySelector('svg')).toHaveAttribute(
         'aria-hidden',
@@ -377,10 +377,9 @@ describe('ArticleElectionResults', () => {
     it('should not submit a form from the explainer button', () => {
       renderWithConfig();
 
-      expect(screen.getByRole('button', { name: 'See more' })).toHaveAttribute(
-        'type',
-        'button',
-      );
+      expect(
+        screen.getByRole('button', { name: 'How this election works' }),
+      ).toHaveAttribute('type', 'button');
     });
 
     it('shows the awaiting state from the results', () => {
@@ -388,11 +387,10 @@ describe('ArticleElectionResults', () => {
         results: {
           ...electionResultsFixture,
           status: ElectionStatus.NOT_YET_STARTED,
-          labels: hausaLabels,
         },
       });
 
-      expect(screen.getByText('Jiran sakamako')).toBeInTheDocument();
+      expect(screen.getByText('Awaiting results')).toBeInTheDocument();
       expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
     });
 

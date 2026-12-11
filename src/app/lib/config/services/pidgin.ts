@@ -53,7 +53,11 @@ export const service: DefaultServiceConfig = {
         live: 'Live',
         liveUpdates: 'updates',
         howItWorks: 'How dis election dey work',
-        lastUpdated: 'Last update:',
+        lastUpdated: 'Last updated: {{date}} local time (GMT+1)',
+        resultsAwaiting: 'Awaiting results',
+        resultsProvisional: 'Provisional results',
+        resultsFinal: 'Final results',
+        winner: 'Winner',
       },
       and: 'and',
       readTime: {

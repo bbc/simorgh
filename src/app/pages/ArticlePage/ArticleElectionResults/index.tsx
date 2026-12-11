@@ -19,31 +19,24 @@ const show = (value: unknown) =>
     ? 'null'
     : String(value);
 
-// Translations use {key} placeholders, the election config uses {{key}}
+// lastUpdated uses the election config's {{key}} style, other strings use {key}
 const fill = (template: string, values: Record<string, unknown>) =>
-  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (_, configKey, key) =>
-    show(values[configKey ?? key]),
+  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (_, doubleKey, key) =>
+    show(values[doubleKey ?? key]),
   );
 
 // BFF has sent both seconds and milliseconds, so accept either
 const toMs = (value: number) => (value > 1e11 ? value : value * 1000);
 
-// The config's lastUpdated text states the time is GMT+1 (West Africa Time)
+// lastUpdated translations state GMT+1; a fixed zone also keeps server and client in sync
 const RESULTS_TIME_ZONE = 'Africa/Lagos';
 
-const formatTime = ({
-  epoch,
-  withTimeZoneName = false,
-}: {
-  epoch?: number | null;
-  withTimeZoneName?: boolean;
-}) =>
+const formatTime = (epoch?: number | null) =>
   epoch
     ? new Date(toMs(epoch)).toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: RESULTS_TIME_ZONE,
-        ...(withTimeZoneName && { timeZoneName: 'short' }),
       })
     : '';
 
@@ -61,7 +54,7 @@ const LiveIcon = () => (
     height="16"
   >
     <path d="M16 4c6.6 0 12 5.4 12 12s-5.4 12-12 12S4 22.6 4 16 9.4 4 16 4zm0-4C7.2 0 0 7.2 0 16s7.2 16 16 16 16-7.2 16-16S24.8 0 16 0z" />
-    <circle cx="16" cy="16" r="8.5" />
+    <circle className={styles.liveDot} cx="16" cy="16" r="8.5" />
   </svg>
 );
 
@@ -73,7 +66,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
 
   if (!results) return null;
 
-  const { title, status, lastUpdated, reporting, CTA, candidates, labels } =
+  const { title, status, lastUpdated, reporting, CTA, candidates, explainer } =
     results;
 
   const isLive = variant === 'live';
@@ -105,25 +98,15 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     isPreResults ? styles.percentAwaiting : ''
   }`;
 
-  const lastUpdatedText = labels?.lastUpdated
-    ? fill(labels.lastUpdated, { date: formatTime({ epoch: lastUpdated }) })
-    : `${t?.lastUpdated ?? 'Last updated:'} ${show(
-        formatTime({ epoch: lastUpdated, withTimeZoneName: true }),
-      )}`;
-
   const subtitle = isPreResults
-    ? labels?.resultsAwaiting || 'Results awaiting'
-    : lastUpdatedText;
+    ? (t?.resultsAwaiting ?? 'Awaiting results')
+    : fill(t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)', {
+        date: formatTime(lastUpdated),
+      });
 
   const resultsHeading = isFinal
-    ? labels?.resultsFinal || 'Results'
-    : !isPreResults && labels?.resultsProvisional;
-
-  const explainer = labels?.explainer;
-  const explainerToggleLabel =
-    (explainerOpen ? labels?.explainerHide : labels?.explainerShow) ||
-    t?.howItWorks ||
-    'How this election works';
+    ? (t?.resultsFinal ?? 'Final results')
+    : !isPreResults && (t?.resultsProvisional ?? 'Provisional results');
 
   const explainerToggle = explainer && (
     <button
@@ -132,7 +115,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
       aria-expanded={explainerOpen}
       onClick={() => setExplainerOpen(open => !open)}
     >
-      {explainerToggleLabel}
+      {t?.howItWorks ?? 'How this election works'}
       <TriangleDown
         className={`${styles.toggleIcon} ${
           explainerOpen ? styles.toggleIconOpen : ''
@@ -171,9 +154,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
             style={{ backgroundImage: `url(${winner.candidate.image})` }}
           />
           <p className={styles.winnerText}>
-            <span className={styles.winnerLabel}>
-              {labels?.winnerText || 'Winner'}
-            </span>{' '}
+            <span className={styles.winnerLabel}>{t?.winner ?? 'Winner'}</span>{' '}
             <strong>{show(winner.candidate.name)}</strong>
           </p>
         </div>
@@ -242,10 +223,12 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
             href={CTA?.link ?? undefined}
           >
             <LiveIcon />
-            <strong>{t?.live ?? 'LIVE'}</strong>
+            <strong className={styles.buttonLabel}>{t?.live ?? 'LIVE'}</strong>
           </a>
           <a className={styles.button} href={CTA?.link ?? undefined}>
-            {CTA?.text || 'Full results'}
+            <span className={styles.buttonLabel}>
+              {CTA?.text || 'See full results'}
+            </span>
           </a>
           {explainerToggle}
         </div>

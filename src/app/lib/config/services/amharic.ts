@@ -66,7 +66,11 @@ export const service: DefaultServiceConfig = {
         live: 'ቀጥታ',
         liveUpdates: 'ወቅታዊ መረጃዎች',
         howItWorks: 'ይህ ምርጫ እንዴት ይሰራል',
-        lastUpdated: 'ለመጨረሻ ጊዜ የተሻሻለው፦',
+        lastUpdated: 'ለመጨረሻ ጊዜ የተሻሻለው፦ {{date}} (GMT+1)',
+        resultsAwaiting: 'Awaiting results',
+        resultsProvisional: 'Provisional results',
+        resultsFinal: 'Final results',
+        winner: 'Winner',
       },
       and: 'እና',
       readTime: {

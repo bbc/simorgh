@@ -66,7 +66,11 @@ export const service: DefaultServiceConfig = {
         live: 'Ikibiriraho',
         liveUpdates: 'amakuru mashya',
         howItWorks: 'Uko aya matora akorwa',
-        lastUpdated: 'Byavuguruwe bwa nyuma:',
+        lastUpdated: 'Byavuguruwe: {{date}} isaha yaho (GMT+1)',
+        resultsAwaiting: 'Ahategereje ibyavuyemo',
+        resultsProvisional: "Ibyavuyemo by'ibanze",
+        resultsFinal: 'Ibyavuyemo bya nyuma',
+        winner: 'Winner',
       },
       and: 'na',
       readTime: {

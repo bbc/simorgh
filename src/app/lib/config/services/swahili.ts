@@ -71,7 +71,12 @@ export const service: DefaultServiceConfig = {
         live: 'Moja kwa moja',
         liveUpdates: 'taarifa mpya',
         howItWorks: 'Jinsi uchaguzi huu unavyofanya kazi',
-        lastUpdated: 'Ilisasishwa mwisho:',
+        lastUpdated:
+          'Matokeo yaliyosajiriwa mara ya mwisho: {{date}} muda wa eneo (GMT+1)',
+        resultsAwaiting: 'Matokeo yanayosubiriwa',
+        resultsProvisional: 'Matokeo ya awali',
+        resultsFinal: 'Matokeo ya mwisho',
+        winner: 'Mshindi',
       },
       and: 'na',
       readTime: {

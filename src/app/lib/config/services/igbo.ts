@@ -70,7 +70,11 @@ export const service: DefaultServiceConfig = {
         live: 'Na Eme Ozugbo',
         liveUpdates: 'mmelite',
         howItWorks: 'Otú ntuli aka a si arụ ọrụ',
-        lastUpdated: 'Emelitere ikpeazụ:',
+        lastUpdated: 'Oge ikpeazụ e tinyere ya ihe: {{date}} oge (GMT+1)',
+        resultsAwaiting: 'Mpụtara a ka na-eche eche',
+        resultsProvisional: 'Mpụtara ndị a hụrụla anya',
+        resultsFinal: 'Mpụtara nke ikpeazụ',
+        winner: 'Onye meriri',
       },
       and: 'na',
       readTime: {

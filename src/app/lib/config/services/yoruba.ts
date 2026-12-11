@@ -66,7 +66,11 @@ export const service: DefaultServiceConfig = {
         live: 'Lọ́wọ́lọ́wọ́',
         liveUpdates: 'ìròyìn tuntun',
         howItWorks: 'Bí ìdìbò yìí ṣe ń ṣiṣẹ́',
-        lastUpdated: 'Ìgbà tí a ṣe àtúnṣe kẹ́yìn:',
+        lastUpdated: 'Igba ti a ṣe afikun kẹyin: {{date}} akoko (GMT+1)',
+        resultsAwaiting: 'Awọn esi ti a n duro de',
+        resultsProvisional: 'Awọn abajade esi',
+        resultsFinal: 'Apapọ esi ibo lakotan',
+        winner: 'Ẹni to jawe olubori',
       },
       and: 'ati',
       pagination: {

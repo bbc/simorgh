@@ -72,7 +72,11 @@ export const service: DefaultServiceConfig = {
         live: 'Tamsaasa Kallattii',
         liveUpdates: 'odeeffannoo haaraa',
         howItWorks: 'Filannoon kun akkamitti hojjeta',
-        lastUpdated: 'Yeroo dhumaaf haaromfame:',
+        lastUpdated: "Dhuma kan haaromfame: {{date}} sa'aatii naannoo (GMT+1)",
+        resultsAwaiting: "Bu'aawwan eegaman",
+        resultsProvisional: "Bu'aa yeroo",
+        resultsFinal: "Bu'aa dhumaa",
+        winner: 'Kan injifate',
       },
       and: 'fi',
       readTime: {
