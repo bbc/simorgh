@@ -8,7 +8,6 @@ import {
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { AccountContext } from '#app/contexts/AccountContext';
-import withOptimizelyProvider from '#app/legacy/containers/PageHandlers/withOptimizelyProvider';
 import { buildAnalyticsParams } from '#app/lib/analyticsUtils/params/buildParams';
 import {
   ATIData,
@@ -27,6 +26,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
 import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
+import getArticleFreshness from '#app/lib/analyticsUtils/getArticleFreshness';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
 import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
@@ -49,6 +49,7 @@ export type PageMetadata = {
 
 type ReverbParamsProviderProps = {
   metadata?: PageMetadata;
+  referenceTime?: number;
 };
 
 const getPageTypeHandler = pageType => {
@@ -78,9 +79,10 @@ const getEnrichedATIData = ({ pageMetadata, serviceContext, pageType }) => {
     : pageMetadata?.atiAnalytics || {};
 };
 
-const ReverbParamsContextProviderComponent = ({
+export const ReverbParamsContextProvider = ({
   children,
   metadata,
+  referenceTime,
 }: PropsWithChildren<ReverbParamsProviderProps>) => {
   const requestContext = use(RequestContext);
   const serviceContext = use(ServiceContext);
@@ -96,10 +98,32 @@ const ReverbParamsContextProviderComponent = ({
     pageType: requestContext?.pageType,
   });
 
+  const { contentType, timeUpdated, pageIdentifier } = enrichedAtiData;
+  const isArticlePage =
+    requestContext?.pageType === ARTICLE_PAGE ||
+    requestContext?.pageType === STORY_PAGE ||
+    requestContext?.pageType === CORRESPONDENT_STORY_PAGE;
+  const articleCohort = useMemo(
+    () => ({
+      pageIdentifier,
+      freshness: isArticlePage
+        ? getArticleFreshness({
+            contentType,
+            timeUpdated,
+            referenceTime,
+          })
+        : undefined,
+    }),
+    [contentType, timeUpdated, pageIdentifier, referenceTime, isArticlePage],
+  );
+
   const { reverbParams, resonanceParams } = buildAnalyticsParams({
     requestContext,
     serviceContext,
-    atiData: enrichedAtiData,
+    atiData: {
+      ...enrichedAtiData,
+      articleFreshness: articleCohort.freshness,
+    },
     isSignedIn,
     hashedId,
     isPersonalisationOn,
@@ -130,7 +154,3 @@ const ReverbParamsContextProviderComponent = ({
     </ReverbParamsContext.Provider>
   );
 };
-
-export const ReverbParamsContextProvider = withOptimizelyProvider(
-  ReverbParamsContextProviderComponent,
-);

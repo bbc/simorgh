@@ -1,7 +1,5 @@
 import type { ElementType } from 'react';
 import { PropsWithChildren, use } from 'react';
-import path from 'ramda/src/path';
-import pathOr from 'ramda/src/pathOr';
 import pick from 'ramda/src/pick';
 
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
@@ -13,6 +11,18 @@ import { RequestContext } from '../../contexts/RequestContext';
 import styles from './index.module.scss';
 import { FormattedPromo, ImageProps, PromoProps } from './types';
 import { OptimoBlock } from '../../models/types/optimo';
+
+type PromoHeadline = {
+  blocks?: {
+    model?: {
+      blocks?: {
+        model?: {
+          text?: string;
+        };
+      }[];
+    };
+  }[];
+};
 
 const defaultImageProps = {
   height: null,
@@ -88,11 +98,8 @@ const TimestampFooterWithAmp = (props: PromoProps) => {
 };
 
 const optimoPromoFormatter = (props: PromoProps): FormattedPromo => {
-  const defaultPromoImage = pathOr<OptimoBlock[]>(
-    [],
-    ['item', 'images', 'defaultPromoImage', 'blocks'],
-    props,
-  );
+  const defaultPromoImage: OptimoBlock[] =
+    (props?.item?.images?.defaultPromoImage?.blocks as OptimoBlock[]) ?? [];
 
   const altText: string = defaultPromoImage?.find(
     block => block.type === 'altText',
@@ -105,21 +112,9 @@ const optimoPromoFormatter = (props: PromoProps): FormattedPromo => {
   )?.model;
 
   return {
-    children: path<string>(
-      [
-        'item',
-        'headlines',
-        'promoHeadline',
-        'blocks',
-        0,
-        'model',
-        'blocks',
-        0,
-        'model',
-        'text',
-      ],
-      props,
-    ),
+    children: (
+      props?.item?.headlines?.promoHeadline as PromoHeadline | undefined
+    )?.blocks?.[0]?.model?.blocks?.[0]?.model?.text,
     footer: <TimestampFooterWithAmp {...props} />,
     url: props?.item?.locators?.canonicalUrl,
     image: buildImageProperties({

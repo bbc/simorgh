@@ -1,5 +1,5 @@
 import {
-  sanitiseDuration,
+  getDurationInSeconds,
   sanitiseLocale,
   withArabicComma,
   translateDigits,
@@ -8,27 +8,35 @@ import {
 } from '.';
 
 describe('Temporal Helper functions', () => {
-  describe('sanitiseDuration', () => {
+  describe('getDurationInSeconds', () => {
     describe('valid duration input', () => {
       it.each([
         ['PT0S', 0],
         ['PT45S', 45],
         ['PT30M', 1800],
         ['PT1H30M45S', 5445],
+        ['P1DT2H3M4S', 93784],
+        ['PT1.5H', 5400],
+        ['PT1,5H', 5400],
+        ['PT1H30.5M', 5430],
+        ['PT1M1.5S', 61.5],
+        ['PT2.05M', 123],
+        ['+PT30M', 1800],
+        ['pt30m', 1800],
+        ['P1DT', 86400],
+        ['P0Y0M1DT30M', 88200],
+        ['P0W1D', 86400],
+        ['P0Y0M0W', 0],
       ])('parses %s to %i total seconds', (duration, expectedSeconds) => {
-        expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-          expectedSeconds,
-        );
+        expect(getDurationInSeconds(duration)).toEqual(expectedSeconds);
       });
     });
 
     describe('duration input with calendar units', () => {
-      it.each(['P1W', 'P1M', 'P1Y'])(
+      it.each(['P1W', 'P1M', 'P1Y', 'P1Y0M1D', 'P0Y1M1D', 'P1W1D'])(
         'falls back to 0 seconds for %p',
         duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
+          expect(getDurationInSeconds(duration)).toEqual(0);
         },
       );
     });
@@ -37,32 +45,31 @@ describe('Temporal Helper functions', () => {
       it.each(['-PT1S', '-PT1H30M45S'])(
         'falls back to 0 seconds for %p',
         duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
+          expect(getDurationInSeconds(duration)).toEqual(0);
         },
       );
     });
 
     describe('invalid duration input', () => {
-      it.each(['garbage', ''])(
-        'falls back to 0 seconds for invalid duration %p',
-        duration => {
-          expect(sanitiseDuration(duration).total({ unit: 'seconds' })).toEqual(
-            0,
-          );
-        },
-      );
+      it.each([
+        'garbage',
+        '',
+        'P',
+        'PT',
+        'P1.5D',
+        'PT1.5H30M',
+        `PT${'9'.repeat(400)}S`,
+      ])('falls back to 0 seconds for invalid duration %p', duration => {
+        expect(getDurationInSeconds(duration)).toEqual(0);
+      });
     });
 
-    it('falls back to 0 seconds when Temporal is unavailable', () => {
+    it('does not depend on the global Temporal API', () => {
       const originalTemporal = globalThis.Temporal;
       try {
         // @ts-expect-error - simulating an environment without Temporal support
         delete globalThis.Temporal;
-        expect(sanitiseDuration('PT1H30M').total({ unit: 'seconds' })).toEqual(
-          0,
-        );
+        expect(getDurationInSeconds('PT1H30M')).toEqual(5400);
       } finally {
         globalThis.Temporal = originalTemporal;
       }
