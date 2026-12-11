@@ -42,7 +42,6 @@ const ArticleElectionResults = ({ results }: Props) => {
   const { title, status, lastUpdated, reporting, CTA, candidates } = results;
 
   const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
-  const isCounting = status === ElectionStatus.COUNTING;
   const isFinal = status === ElectionStatus.FINISHED;
 
   const rows = (candidates ?? []).map(candidate => {
@@ -63,7 +62,7 @@ const ArticleElectionResults = ({ results }: Props) => {
   const maxPercent = Math.max(...rows.map(row => row.percent), 1);
 
   const winner = isFinal
-    ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome)) 
+    ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome))
     : undefined;
 
   const percentClass = `${styles.percent} ${
@@ -147,7 +146,7 @@ const ArticleElectionResults = ({ results }: Props) => {
         {/* TODO: separate "link to live page" field once the BFF sends one */}
         <a
           className={`${styles.button} ${styles.live}`}
-          href={CTA?.link}
+          href={CTA?.link ?? undefined}
         >
           <svg
             className={styles.liveIcon}
@@ -163,7 +162,7 @@ const ArticleElectionResults = ({ results }: Props) => {
           </svg>
           <strong>{t?.live ?? 'LIVE'}</strong>
         </a>
-        <a className={styles.button} href={CTA?.link}>
+        <a className={styles.button} href={CTA?.link ?? undefined}>
           {CTA?.text || 'Full results'}
         </a>
         <button

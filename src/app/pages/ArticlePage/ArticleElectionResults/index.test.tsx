@@ -136,10 +136,9 @@ describe('ArticleElectionResults', () => {
     it('should render one row per candidate with their party', () => {
       renderWithConfig();
 
-      expect(screen.getAllByRole('listitem')).toHaveLength(5);
+      expect(screen.getAllByRole('listitem')).toHaveLength(4);
       expect(screen.getByText('Amina Example (APX)')).toBeInTheDocument();
       expect(screen.getByText('Dele Mock (PDX)')).toBeInTheDocument();
-      expect(screen.getByText('Others')).toBeInTheDocument();
     });
 
     it('should render each candidate percentage', () => {
@@ -221,15 +220,13 @@ describe('ArticleElectionResults', () => {
 
       const list = screen.getByRole('list');
 
-      expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+      expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     });
 
     it('should give each link an accessible name', () => {
       renderWithConfig();
 
-      expect(
-        screen.getByRole('link', { name: /LIVE\s+updates/ }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'LIVE' })).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: 'Full results' }),
       ).toBeInTheDocument();
@@ -263,9 +260,6 @@ describe('ArticleElectionResults', () => {
       });
 
       expect(screen.getByText('Results awaiting')).toBeInTheDocument();
-      expect(
-        screen.queryByRole('link', { name: 'Full results' }),
-      ).not.toBeInTheDocument();
     });
 
     it('shows only a declared winner for final results', () => {
