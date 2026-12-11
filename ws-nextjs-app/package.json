@@ -33,7 +33,7 @@
     "cypress:page-types": "cypress run --browser chrome --spec ./cypress/e2e/pageTypes",
     "cypress:special-features": "cypress run --browser chrome --spec ./cypress/e2e/specialFeatures",
     "playwright:prepare": "node scripts/generateMomentTimezoneData.js",
-    "playwright:e2e": "yarn playwright:prepare && playwright test",
+    "playwright:e2e": "playwright test",
     "playwright:install": "playwright install --with-deps chromium",
     "playwright:e2e:chrome": "APP_ENV=local PLAYWRIGHT_CHANNEL=chrome yarn playwright:e2e --headed",
     "playwright:e2e:test": "APP_ENV=test yarn playwright:e2e",
