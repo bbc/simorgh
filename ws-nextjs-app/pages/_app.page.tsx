@@ -138,7 +138,8 @@ export default function CustomApp({
           <AppOptimizelyProvider>
             {status === 200 && (
               <ReturnVisitTracking
-                route={router.asPath?.split('#')[0] ?? pathname}
+                pageType={pageType}
+                url={router.asPath?.split('#')[0] ?? pathname}
               />
             )}
             <AccountProvider initialConfig={idctaConfig}>

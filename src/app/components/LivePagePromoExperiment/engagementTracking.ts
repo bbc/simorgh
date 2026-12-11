@@ -95,6 +95,35 @@ const getVisitStatus = (state: EngagementState | null, now: number) => {
   };
 };
 
+const getContentPageProgress = ({
+  state,
+  activationVisit,
+  pageType,
+  url,
+}: {
+  state: EngagementState | null;
+  activationVisit: boolean;
+  pageType?: string;
+  url: string;
+}) => {
+  const previousCount = state?.contentPageCount ?? 0;
+  const isNewContentPage =
+    activationVisit &&
+    CONTENT_PAGE_TYPES.includes(pageType ?? '') &&
+    state?.lastUrl !== url;
+  const contentPageCount = isNewContentPage
+    ? Math.min(previousCount + 1, CONTENT_PAGE_THRESHOLD)
+    : previousCount;
+
+  return {
+    lastUrl: isNewContentPage ? url : (state?.lastUrl ?? ''),
+    contentPageCount,
+    contentPagesEvent:
+      previousCount < CONTENT_PAGE_THRESHOLD &&
+      contentPageCount === CONTENT_PAGE_THRESHOLD,
+  };
+};
+
 export const hasEnrolled = () => {
   if (!onClient()) return false;
   const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
@@ -130,23 +159,32 @@ export const isWithinActivationVisit = ({
 export const getReturnVisitEvents = ({
   userId,
   now,
-}: Pick<Props, 'userId' | 'now'>) => {
+  pageType,
+  url,
+}: Pick<Props, 'userId' | 'now' | 'pageType' | 'url'>) => {
   try {
     const state = readEngagementState();
     if (!state || state.userId !== userId) return [];
     const { activationVisit, returnEvent } = getVisitStatus(state, now);
+    const { lastUrl, contentPageCount, contentPagesEvent } =
+      getContentPageProgress({ state, activationVisit, pageType, url });
 
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         ...state,
         lastActivity: now,
+        lastUrl,
+        contentPageCount,
         activationVisit,
         returnSent: state.returnSent || returnEvent,
       }),
     );
 
-    return returnEvent ? [RETURN_VISIT_EVENT_NAME] : [];
+    return [
+      ...(returnEvent ? [RETURN_VISIT_EVENT_NAME] : []),
+      ...(contentPagesEvent ? [CONTENT_PAGES_EVENT_NAME] : []),
+    ];
   } catch (error) {
     logger.error('live_promo_engagement_storage_error', { error });
     return [];
@@ -170,14 +208,13 @@ const getEngagementEvents = ({
       existingState,
       now,
     );
-    const isNewContentPage =
-      activationVisit &&
-      CONTENT_PAGE_TYPES.includes(pageType ?? '') &&
-      existingState?.lastUrl !== url;
-    const previousCount = existingState?.contentPageCount ?? 0;
-    const contentPageCount = isNewContentPage
-      ? Math.min(previousCount + 1, CONTENT_PAGE_THRESHOLD)
-      : previousCount;
+    const { lastUrl, contentPageCount, contentPagesEvent } =
+      getContentPageProgress({
+        state: existingState,
+        activationVisit,
+        pageType: statusCode === 200 ? pageType : undefined,
+        url,
+      });
     const landingEvent =
       pageType === LIVE_PAGE &&
       statusCode === 200 &&
@@ -189,7 +226,7 @@ const getEngagementEvents = ({
       userId,
       activationTime,
       lastActivity: now,
-      lastUrl: url,
+      lastUrl,
       contentPageCount,
       activationVisit,
       returnSent: Boolean(existingState?.returnSent || returnEvent),
@@ -200,10 +237,7 @@ const getEngagementEvents = ({
     return [
       ...(returnEvent ? [RETURN_VISIT_EVENT_NAME] : []),
       ...(landingEvent ? [LIVE_PAGE_LANDING_EVENT_NAME] : []),
-      ...(previousCount < CONTENT_PAGE_THRESHOLD &&
-      contentPageCount === CONTENT_PAGE_THRESHOLD
-        ? [CONTENT_PAGES_EVENT_NAME]
-        : []),
+      ...(contentPagesEvent ? [CONTENT_PAGES_EVENT_NAME] : []),
     ];
   } catch (error) {
     logger.error('live_promo_engagement_storage_error', { error });

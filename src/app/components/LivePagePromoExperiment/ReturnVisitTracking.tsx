@@ -8,7 +8,13 @@ import { getReturnVisitEvents, hasEnrolled } from './engagementTracking';
 
 const logger = nodeLogger(__filename);
 
-const ReturnVisitTracking = ({ route }: { route: string }) => {
+const ReturnVisitTracking = ({
+  pageType,
+  url,
+}: {
+  pageType: string;
+  url: string;
+}) => {
   const { optimizely } = use(OptimizelyContext);
 
   useEffect(() => {
@@ -25,9 +31,12 @@ const ReturnVisitTracking = ({ route }: { route: string }) => {
 
         const userId = Cookie.get(CKNS_MVT_COOKIE_NAME);
         if (active && userId && userId === optimizely.user.id) {
-          getReturnVisitEvents({ userId, now: Date.now() }).forEach(eventName =>
-            optimizely.track(eventName),
-          );
+          getReturnVisitEvents({
+            userId,
+            pageType,
+            url,
+            now: Date.now(),
+          }).forEach(eventName => optimizely.track(eventName));
         }
       })
       .catch(error => {
@@ -37,7 +46,7 @@ const ReturnVisitTracking = ({ route }: { route: string }) => {
     return () => {
       active = false;
     };
-  }, [optimizely, route]);
+  }, [optimizely, pageType, url]);
 
   return null;
 };
