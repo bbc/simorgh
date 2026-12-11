@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fireEvent, waitFor } from '@testing-library/react';
+import { HeadManagerContext } from 'next/dist/shared/lib/head-manager-context.shared-runtime';
 import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { render } from '../react-testing-library-with-providers';
 import ImageAdapter, { type ImageAdapterProps } from '.';
@@ -28,7 +29,27 @@ const defaultProps: ImageAdapterProps = {
 const renderAdapter = (
   props: Partial<ImageAdapterProps> = {},
   options: { isAmp?: boolean; isLite?: boolean } = {},
-) => render(<ImageAdapter {...defaultProps} {...props} />, options);
+) => {
+  const headManager = {
+    mountedInstances: new Set(),
+    updateHead: jest.fn(),
+  };
+  const result = render(
+    <HeadManagerContext.Provider value={headManager}>
+      <ImageAdapter {...defaultProps} {...props} />
+    </HeadManagerContext.Provider>,
+    options,
+  );
+
+  return { ...result, headManager };
+};
+
+const getPreload = (headManager: { updateHead: jest.Mock }) =>
+  headManager.updateHead.mock.calls
+    .flatMap(([head]) => head)
+    .find(
+      element => element.type === 'link' && element.props.rel === 'preload',
+    );
 
 describe('ImageAdapter', () => {
   it('renders a WebP source with a fallback image when the template is WebP', () => {
@@ -108,37 +129,43 @@ describe('ImageAdapter', () => {
   });
 
   it('preloads the responsive WebP source when loading is priority', async () => {
-    const { container } = renderAdapter({ loading: 'priority' });
+    const { container, headManager } = renderAdapter({ loading: 'priority' });
 
     const img = container.querySelector('img');
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('fetchpriority', 'high');
 
     await waitFor(() => {
-      const preload = document.head.querySelector('link[rel="preload"]');
-      expect(preload).toHaveAttribute('as', 'image');
-      expect(preload).toHaveAttribute(
-        'href',
-        TEMPLATE.replace('{width}', '240'),
-      );
-      expect(preload).toHaveAttribute('type', 'image/webp');
-      expect(preload?.getAttribute('imagesrcset')).toContain('.webp ');
-      expect(preload).toHaveAttribute('imagesizes', defaultProps.sizes);
-      expect(preload).toHaveAttribute('fetchpriority', 'high');
+      const preload = getPreload(headManager);
+      expect(preload?.props).toMatchObject({
+        rel: 'preload',
+        as: 'image',
+        type: 'image/webp',
+        imageSizes: defaultProps.sizes,
+        fetchPriority: 'high',
+        imageSrcSet: expect.stringContaining('.webp '),
+      });
+      expect(preload?.props).not.toHaveProperty('href');
     });
   });
 
   it('preloads the fallback source when it is not WebP', async () => {
-    renderAdapter({ src: FALLBACK_TEMPLATE, loading: 'priority' });
+    const { headManager } = renderAdapter({
+      src: FALLBACK_TEMPLATE,
+      loading: 'priority',
+    });
 
     await waitFor(() => {
-      const preload = document.head.querySelector('link[rel="preload"]');
-      expect(preload).toHaveAttribute(
-        'href',
-        FALLBACK_TEMPLATE.replace('{width}', '240'),
-      );
-      expect(preload).not.toHaveAttribute('type');
-      expect(preload?.getAttribute('imagesrcset')).toContain('.jpg ');
+      const preload = getPreload(headManager);
+      expect(preload?.props).toMatchObject({
+        rel: 'preload',
+        as: 'image',
+        imageSizes: defaultProps.sizes,
+        fetchPriority: 'high',
+        imageSrcSet: expect.stringContaining('.jpg '),
+      });
+      expect(preload?.props).not.toHaveProperty('href');
+      expect(preload?.props).not.toHaveProperty('type');
     });
   });
 
