@@ -1,0 +1,24 @@
+@use '@scss/themeTokens' as theme;
+
+// Qualified with `svg` so it beats LivePulse's own `.pulseContainer` rule
+svg.liveLabelPulse {
+  width: theme.$spacings-half + theme.$spacings-double;
+  height: theme.$spacings-half + theme.$spacings-double;
+  color: theme.$palette-live-light;
+  vertical-align: middle;
+  margin-inline-end: theme.$spacings-half;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    width: theme.$spacings-triple;
+    height: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: theme.$spacings-triple + theme.$spacings-half;
+    height: theme.$spacings-triple + theme.$spacings-half;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    color: canvasText;
+  }
+}

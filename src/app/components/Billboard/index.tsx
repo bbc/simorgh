@@ -153,7 +153,7 @@ export default ({
                       <LivePulse
                         width="24"
                         height="24"
-                        css={styles.liveLabelPulse}
+                        className={textStyles.liveLabelPulse}
                       />
                       <LiveText css={styles.liveLabelText}>
                         <div>{heading}</div>

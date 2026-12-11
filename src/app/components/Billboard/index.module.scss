@@ -8,3 +8,23 @@ h2.moreOnThisHeading {
 p.description {
   color: theme.$palette-grey-2;
 }
+
+h2.heading svg.liveLabelPulse {
+  width: theme.$spacings-half + theme.$spacings-double;
+  height: theme.$spacings-half + theme.$spacings-double;
+  color: theme.$palette-live-light;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    width: theme.$spacings-triple;
+    height: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: theme.$spacings-triple + theme.$spacings-half;
+    height: theme.$spacings-triple + theme.$spacings-half;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    color: canvasText;
+  }
+}

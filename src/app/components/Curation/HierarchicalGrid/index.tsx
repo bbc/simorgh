@@ -175,7 +175,7 @@ const HiearchicalGrid = ({
                     {showLiveLabel ? (
                       <LiveLabel
                         id={promo.id}
-                        className={isFirstPromo ? 'first-promo' : undefined}
+                        pulseVariant={isFirstPromo ? 'firstPromo' : 'standard'}
                       >
                         {mediaHeadline}
                       </LiveLabel>
@@ -193,11 +193,7 @@ const HiearchicalGrid = ({
                   >
                     {showLiveLabel ? (
                       <LiveLabel
-                        {...(isFirstPromo
-                          ? {
-                              className: 'first-promo',
-                            }
-                          : undefined)}
+                        pulseVariant={isFirstPromo ? 'firstPromo' : 'standard'}
                       >
                         {promo.title}
                       </LiveLabel>
