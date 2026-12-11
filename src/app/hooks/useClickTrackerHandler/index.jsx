@@ -17,7 +17,6 @@ import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
 } from '#app/components/LivePagePromoExperiment/config';
-import isLive from '#app/lib/utilities/isLive';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -102,7 +101,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       const trackLivePromoExperiment =
         optimizely &&
         LIVE_PAGE_PROMO_EXPERIMENT_SERVICES.includes(service) &&
-        !isLive() &&
         OJ_COMPONENT_NAMES.includes(componentName) &&
         hasEnrolled();
       const trackOjClick =
