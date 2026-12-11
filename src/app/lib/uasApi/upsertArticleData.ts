@@ -3,7 +3,9 @@ import {
   FAVOURITES_CONFIG,
   createFavouritesPayload,
   buildCurrentMetadata,
+  buildTopicReadDataFromSaveArticleTopics,
 } from '#app/lib/uasApi/uasUtility';
+import postBatchReads from '#app/lib/uasApi/postBatchReads';
 import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
 import type { Services } from '#app/models/types/global';
 
@@ -32,6 +34,19 @@ const upsertArticleData = async ({
     body,
     isRefreshAvailable,
   });
+
+  // Best-effort: also feed this article's topics into the batch reads signal
+  // used for topic recommendations. The save above has already succeeded,
+  // so a failure here shouldn't surface as a save failure.
+  try {
+    const topicReads = buildTopicReadDataFromSaveArticleTopics(
+      saveArticlePageData.topics,
+      service,
+    );
+    await postBatchReads(topicReads, isRefreshAvailable);
+  } catch {
+    // Non-critical: ignore, the article save already succeeded.
+  }
 
   return buildCurrentMetadata(saveArticlePageData, { articleId, service });
 };

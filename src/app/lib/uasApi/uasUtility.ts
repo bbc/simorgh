@@ -1,5 +1,8 @@
 import type { Services } from '#app/models/types/global';
-import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
+import type {
+  SaveArticlePageData,
+  SaveArticleTopics,
+} from '#app/lib/utilities/extractSaveArticleProps';
 import type { UasApiRequestBody } from './index';
 
 export interface SavedArticle {
@@ -195,6 +198,19 @@ const buildBatchReadsPayload = (
   topics: TopicReadData[],
 ): BatchReadActivityItem[] => topics.map(buildReadActivityItem);
 
+// Converts the topics captured at save-article time (see
+// extractSaveArticleProps) into the shape buildBatchReadsPayload expects, so
+// saving an article can also feed its topics into the reads signal.
+const buildTopicReadDataFromSaveArticleTopics = (
+  topics: SaveArticleTopics | undefined,
+  service: Services,
+): TopicReadData[] =>
+  Object.entries(topics ?? {}).map(([topicName, { id }]) => ({
+    topicId: id,
+    topicName,
+    service,
+  }));
+
 export {
   USER_ID_COOKIE_KEY,
   FAVOURITES_CONFIG,
@@ -208,6 +224,7 @@ export {
   compareMetadataWithSaved,
   sanitiseMetadataString,
   buildBatchReadsPayload,
+  buildTopicReadDataFromSaveArticleTopics,
 };
 
 export type { MetadataComparisonResult };
