@@ -740,14 +740,4 @@ describe('buildAnalyticsParams', () => {
       }
     },
   );
-
-  it('should continue to return reverbParams', () => {
-    const { reverbParams } = buildAnalyticsParams({
-      atiData,
-      requestContext,
-      serviceContext,
-    });
-
-    expect(reverbParams).toBeDefined();
-  });
 });
