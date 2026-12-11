@@ -50,6 +50,7 @@ const renderWithConfig = ({
   toggleEnabled = true,
   isLite = false,
   isAmp = false,
+  variant,
 }: {
   aboutTags?: Tag[];
   articleTaggings?: MetadataTaggings;
@@ -57,6 +58,7 @@ const renderWithConfig = ({
   toggleEnabled?: boolean;
   isLite?: boolean;
   isAmp?: boolean;
+  variant?: 'article' | 'live';
 } = {}) =>
   render(
     <ServiceContext.Provider
@@ -72,6 +74,7 @@ const renderWithConfig = ({
         results={results}
         aboutTags={aboutTags}
         taggings={articleTaggings}
+        variant={variant}
       />
     </ServiceContext.Provider>,
     {
@@ -166,6 +169,34 @@ describe('ArticleElectionResults', () => {
 
       expect(screen.getByText('Amina Example')).toBeInTheDocument();
       expect(screen.queryByText(/\(null\)/)).not.toBeInTheDocument();
+    });
+
+    describe('others row', () => {
+      const resultsWithOthers = {
+        ...electionResultsFixture,
+        candidates: electionResultsFixture.candidates.map((candidate, index) =>
+          index === 3
+            ? { ...candidate, name: 'Others', isOthers: true }
+            : candidate,
+        ),
+      };
+
+      it('should not show a party in brackets', () => {
+        renderWithConfig({ results: resultsWithOthers });
+
+        expect(screen.getByText('Others')).toBeInTheDocument();
+        expect(screen.queryByText('Others (PDX)')).not.toBeInTheDocument();
+      });
+
+      it('should use the grey others style instead of the party colour', () => {
+        renderWithConfig({ results: resultsWithOthers });
+
+        const othersRow = screen.getAllByRole('listitem')[3];
+        const bar = othersRow.querySelector('[style]') as HTMLElement;
+
+        expect(othersRow).toHaveClass('others');
+        expect(bar.style.getPropertyValue('--party-colour')).toBe('');
+      });
     });
 
     it('should render each candidate percentage', () => {
@@ -273,6 +304,32 @@ describe('ArticleElectionResults', () => {
     });
   });
 
+  describe('live variant', () => {
+    it('should render a LIVE label above the title', () => {
+      renderWithConfig({ variant: 'live' });
+
+      const header = screen.getByRole('banner');
+      const [liveLabel, title] = Array.from(header.children);
+
+      expect(liveLabel).toHaveTextContent('LIVE');
+      expect(title).toHaveTextContent('Presidential election 2027');
+    });
+
+    it('should not render the LIVE and full results links', () => {
+      renderWithConfig({ variant: 'live' });
+
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('should keep the explainer toggle', () => {
+      renderWithConfig({ variant: 'live' });
+
+      expect(
+        screen.getByRole('button', { name: 'See more' }),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe('accessibility', () => {
     it('should render the title as a level 2 heading', () => {
       renderWithConfig();
@@ -305,12 +362,16 @@ describe('ArticleElectionResults', () => {
     it('should hide the decorative live dot and arrow from screen readers', () => {
       const { container } = renderWithConfig();
 
-      const hidden = container.querySelectorAll('[aria-hidden="true"]');
+      const toggle = screen.getByRole('button', { name: 'See more' });
 
-      expect(hidden).toHaveLength(2);
-      expect(
-        screen.getByRole('button', { name: 'See more' }),
-      ).toBeInTheDocument();
+      expect(container.querySelector('svg')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+      expect(toggle.querySelector('.external-svg')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
     });
 
     it('should not submit a form from the explainer button', () => {

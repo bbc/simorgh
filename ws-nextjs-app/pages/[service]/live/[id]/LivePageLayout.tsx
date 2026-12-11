@@ -12,6 +12,7 @@ import { MediaCollection } from '#app/components/MediaLoader/types';
 import HeadToHeadV2 from '#app/components-webcore/SportDataHeader/head-to-head-v2';
 import { HeadToHeadV2Data } from '#app/components-webcore/SportDataHeader/head-to-head-v2/types';
 import { PortraitVideoItems } from '#app/models/types/optimo';
+import { ElectionResults } from '#app/models/types/elections';
 import usePolling from '#app/hooks/usePolling';
 import useToggle from '#app/hooks/useToggle';
 import {
@@ -68,6 +69,7 @@ export type ComponentProps = {
       title: string;
     } | null;
     taggings?: { predicate: string; value: string }[]; // TODO
+    electionResults?: ElectionResults | null;
   };
 };
 
@@ -106,6 +108,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
     portraitVideoItems,
     sportDataEventContent,
     taggings,
+    electionResults,
   } = pageData;
 
   const initialStreamData = liveTextStream?.content?.data ?? null;
@@ -247,6 +250,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
           mediaCollections={mediaCollections}
           showSportData={showSportData}
           taggings={taggings}
+          electionResults={electionResults}
         />
         {showSportData && (
           <HeadToHeadV2

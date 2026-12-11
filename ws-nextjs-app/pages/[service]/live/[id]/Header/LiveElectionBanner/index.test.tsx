@@ -1,6 +1,7 @@
 import { act } from '@testing-library/react';
 import { render } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
+import electionResultsFixture from '#app/pages/ArticlePage/ArticleElectionResults/fixtures';
 import LiveElectionBanner from '.';
 
 const ELEMENT_ID = 'election-banner';
@@ -9,11 +10,14 @@ const ELEMENT_ID = 'election-banner';
 // await act so that resolves before assertions run.
 const renderLiveElectionBanner = async (
   options?: Parameters<typeof render>[1],
+  electionResults?: typeof electionResultsFixture,
 ) => {
   const results: ReturnType<typeof render>[] = [];
 
   await act(async () => {
-    results.push(render(<LiveElectionBanner />, options));
+    results.push(
+      render(<LiveElectionBanner results={electionResults} />, options),
+    );
   });
 
   return results[0];
@@ -50,5 +54,17 @@ describe('LiveElectionBanner', () => {
     const iframe = getByTestId(ELEMENT_ID).querySelector('iframe');
 
     expect(iframe).toHaveClass('iframe');
+  });
+
+  it('should render the results banner without links when the page has results', async () => {
+    const { getByTestId, queryByTestId, queryByRole } =
+      await renderLiveElectionBanner(
+        { service: 'mundo' },
+        electionResultsFixture,
+      );
+
+    expect(getByTestId('election-results-wireframe')).toBeInTheDocument();
+    expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
+    expect(queryByRole('link')).not.toBeInTheDocument();
   });
 });

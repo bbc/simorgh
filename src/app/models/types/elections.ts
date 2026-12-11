@@ -26,6 +26,7 @@ export type ElectionCandidate = {
     shortName: string;
     colour: string;
   };
+  isOthers?: boolean | null;
   result: {
     conditions: ElectionCondition[];
     outcome: boolean | null;

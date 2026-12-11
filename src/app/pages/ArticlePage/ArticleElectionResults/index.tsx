@@ -6,10 +6,12 @@ import {
   ElectionStatus,
   ElectionResults as ElectionResultsData,
 } from '#app/models/types/elections';
+import { TriangleDown } from '#app/components/icons';
 import styles from './index.module.scss';
 
 type Props = {
   results: ElectionResultsData | null;
+  variant?: 'article' | 'live';
 };
 
 const show = (value: unknown) =>
@@ -45,10 +47,25 @@ const formatTime = ({
       })
     : '';
 
-const candidateLabel = ({ name, party }: ElectionCandidate) =>
-  party?.shortName ? `${name} (${party.shortName})` : name;
+const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) =>
+  !isOthers && party?.shortName ? `${name} (${party.shortName})` : name;
 
-const ArticleElectionResults = ({ results }: Props) => {
+const LiveIcon = () => (
+  <svg
+    className={styles.liveIcon}
+    fill="currentColor"
+    focusable="false"
+    aria-hidden="true"
+    viewBox="0 0 32 32"
+    width="16"
+    height="16"
+  >
+    <path d="M16 4c6.6 0 12 5.4 12 12s-5.4 12-12 12S4 22.6 4 16 9.4 4 16 4zm0-4C7.2 0 0 7.2 0 16s7.2 16 16 16 16-7.2 16-16S24.8 0 16 0z" />
+    <circle cx="16" cy="16" r="8.5" />
+  </svg>
+);
+
+const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
   const t = translations?.electionResultsBanner;
@@ -59,6 +76,7 @@ const ArticleElectionResults = ({ results }: Props) => {
   const { title, status, lastUpdated, reporting, CTA, candidates, labels } =
     results;
 
+  const isLive = variant === 'live';
   const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
   const isFinal = status === ElectionStatus.FINISHED;
 
@@ -107,12 +125,34 @@ const ArticleElectionResults = ({ results }: Props) => {
     t?.howItWorks ||
     'How this election works';
 
-  return (
+  const explainerToggle = explainer && (
+    <button
+      type="button"
+      className={styles.howItWorks}
+      aria-expanded={explainerOpen}
+      onClick={() => setExplainerOpen(open => !open)}
+    >
+      {explainerToggleLabel}
+      <TriangleDown
+        className={`${styles.toggleIcon} ${
+          explainerOpen ? styles.toggleIconOpen : ''
+        }`}
+      />
+    </button>
+  );
+
+  const banner = (
     <section
-      className={styles.wrapper}
+      className={`${styles.wrapper} ${isLive ? styles.wrapperLive : ''}`}
       data-testid="election-results-wireframe"
     >
       <header className={styles.header}>
+        {isLive && (
+          <p className={styles.liveLabel}>
+            <LiveIcon />
+            <strong>{t?.live ?? 'LIVE'}</strong>
+          </p>
+        )}
         <h2 className={styles.title}>{show(title)}</h2>
         <p className={styles.subtitle}>{subtitle}</p>
       </header>
@@ -145,7 +185,12 @@ const ArticleElectionResults = ({ results }: Props) => {
 
       <ul className={styles.candidates}>
         {rows.map(({ candidate, spread, votesPercentage, percent }) => (
-          <li key={candidate.id} className={styles.candidate}>
+          <li
+            key={candidate.id}
+            className={`${styles.candidate} ${
+              candidate.isOthers ? styles.others : ''
+            }`}
+          >
             <span className={styles.name}>
               {show(candidateLabel(candidate))}
             </span>
@@ -153,13 +198,17 @@ const ArticleElectionResults = ({ results }: Props) => {
               className={styles.barRow}
               style={
                 {
-                  '--party-colour': candidate.party?.colour,
+                  '--party-colour': candidate.isOthers
+                    ? undefined
+                    : candidate.party?.colour,
                   '--bar-width': (percent / maxPercent) * 100,
                 } as CSSProperties
               }
             >
-              {!isPreResults && <div className={styles.bar} />}
-              <span className={percentClass}>{show(votesPercentage)}%</span>
+              <div className={styles.result}>
+                {!isPreResults && <div className={styles.bar} />}
+                <span className={percentClass}>{show(votesPercentage)}%</span>
+              </div>
               {!isFinal && (
                 <span className={styles.spread}>
                   {t?.spread ?? 'Spread'}{' '}
@@ -179,47 +228,36 @@ const ArticleElectionResults = ({ results }: Props) => {
         })}
       </p>
 
-      <div className={styles.actions}>
-        {/* TODO: separate "link to live page" field once the BFF sends one */}
-        <a
-          className={`${styles.button} ${styles.live}`}
-          href={CTA?.link ?? undefined}
-        >
-          <svg
-            className={styles.liveIcon}
-            fill="currentColor"
-            focusable="false"
-            aria-hidden="true"
-            viewBox="0 0 32 32"
-            width="16"
-            height="16"
+      {isLive ? (
+        explainerToggle && (
+          <div className={`${styles.actions} ${styles.actionsLive}`}>
+            {explainerToggle}
+          </div>
+        )
+      ) : (
+        <div className={styles.actions}>
+          {/* TODO: separate "link to live page" field once the BFF sends one */}
+          <a
+            className={`${styles.button} ${styles.live}`}
+            href={CTA?.link ?? undefined}
           >
-            <path d="M16 4c6.6 0 12 5.4 12 12s-5.4 12-12 12S4 22.6 4 16 9.4 4 16 4zm0-4C7.2 0 0 7.2 0 16s7.2 16 16 16 16-7.2 16-16S24.8 0 16 0z" />
-            <circle cx="16" cy="16" r="8.5" />
-          </svg>
-          <strong>{t?.live ?? 'LIVE'}</strong>
-        </a>
-        <a className={styles.button} href={CTA?.link ?? undefined}>
-          {CTA?.text || 'Full results'}
-        </a>
-        {explainer && (
-          <button
-            type="button"
-            className={styles.howItWorks}
-            aria-expanded={explainerOpen}
-            onClick={() => setExplainerOpen(open => !open)}
-          >
-            {explainerToggleLabel}{' '}
-            <span aria-hidden="true">{explainerOpen ? '▴' : '▾'}</span>
-          </button>
-        )}
-      </div>
+            <LiveIcon />
+            <strong>{t?.live ?? 'LIVE'}</strong>
+          </a>
+          <a className={styles.button} href={CTA?.link ?? undefined}>
+            {CTA?.text || 'Full results'}
+          </a>
+          {explainerToggle}
+        </div>
+      )}
 
       {explainer && explainerOpen && (
         <p className={styles.explainerDetail}>{explainer}</p>
       )}
     </section>
   );
+
+  return isLive ? <div className={styles.fullWidth}>{banner}</div> : banner;
 };
 
 export default ArticleElectionResults;

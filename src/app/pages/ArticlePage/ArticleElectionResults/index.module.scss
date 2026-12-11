@@ -12,12 +12,13 @@ $group-3: 600px;
 $group-4: 1008px;
 
 $text: #fff;
-$button-bg: rgba(255, 255, 255, 0.14);
-$live-colour: #4fd1c5;
+$button-bg: rgba(255, 255, 255, 0.15);
+$live-colour: #00ccc7;
 $label-bg: #f5e6e6;
 $bg-base: #0a0a0a;
 $bg-glow: #4a4a4a;
 $bg-edge: #1e1e1e;
+$others-colour: #9e9e9e;
 
 @mixin from($width) {
   @media (min-width: #{$width}) {
@@ -25,73 +26,94 @@ $bg-edge: #1e1e1e;
   }
 }
 
-// Wrapper
-.wrapper {
-  @include get-sans-bold;
-  max-width: rem(1008);
-  margin-inline: auto;
-  padding: rem(16) rem(12);
-  color: $text;
+@mixin banner-background {
   background:
     radial-gradient(ellipse at 100% 0%, $bg-glow 0%, rgba(74, 74, 74, 0) 55%),
     radial-gradient(ellipse at 0% 100%, $bg-edge 0%, rgba(30, 30, 30, 0) 50%),
     $bg-base;
+}
 
-  @include from($group-2) {
-    padding: rem(16) rem(16);
+// Wrapper
+.wrapper {
+  @include get-sans-bold;
+  @include banner-background;
+  display: flex;
+  flex-direction: column;
+  gap: rem(12); // between sections
+  max-width: rem(1008);
+  margin-inline: auto;
+  padding: rem(8);
+  color: $text;
+
+  @include from($group-1) {
+    gap: rem(16);
+    padding: rem(16);
   }
   @include from($group-3) {
-    padding: rem(24) rem(24);
+    padding: rem(24);
   }
   @include from($group-4) {
-    padding: rem(32) rem(32);
+    padding: rem(32);
   }
+}
+
+// Live page: background runs edge to edge, content stays centred
+.fullWidth {
+  @include banner-background;
+}
+
+.wrapperLive {
+  background: none;
 }
 
 // Header: title + last updated
 .header {
   display: grid;
   gap: rem(4);
-  margin-bottom: rem(16);
 
   @include from($group-3) {
     grid-template-columns: 1fr auto; // title left, last updated right
-    align-items: start;
+    align-items: center;
     column-gap: rem(16);
-    margin-bottom: rem(20);
+  }
+}
+
+.liveLabel {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: rem(14);
+  color: $live-colour;
+
+  @include from($group-3) {
+    grid-column: 1 / -1; // own row above the title and last updated
   }
 }
 
 .title {
   margin: 0;
-  font-size: rem(18); // group 0
-  line-height: 1.15;
+  font-size: rem(20);
+  line-height: rem(24);
   font-weight: 700;
 
   @include from($group-1) {
-    font-size: rem(20);
-  }
-  @include from($group-2) {
-    font-size: rem(22);
+    font-size: rem(24);
+    line-height: rem(28);
   }
   @include from($group-3) {
-    font-size: rem(28);
-  }
-  @include from($group-4) {
-    font-size: rem(36);
+    font-size: rem(32);
+    line-height: rem(36);
   }
 }
 
 .subtitle {
   margin: 0;
-  font-size: rem(11);
+  font-size: rem(12);
+  line-height: rem(16);
+  font-weight: 400;
 
-  @include from($group-2) {
-    font-size: rem(12);
-  }
   @include from($group-3) {
     justify-self: end;
-    padding-top: rem(6);
   }
 }
 
@@ -100,7 +122,6 @@ $bg-edge: #1e1e1e;
   display: flex;
   align-items: center;
   min-height: rem(56);
-  margin-bottom: rem(16);
   overflow: hidden;
   color: #000;
   background: var(--party-colour, #bbb);
@@ -140,7 +161,7 @@ $bg-edge: #1e1e1e;
 }
 
 .resultsHeading {
-  margin: rem(16) 0 rem(12);
+  margin: 0;
   font-size: rem(20);
   font-weight: 400;
 }
@@ -148,7 +169,7 @@ $bg-edge: #1e1e1e;
 // Candidates and bars
 .candidates {
   display: grid;
-  gap: rem(10);
+  gap: rem(12);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -160,47 +181,66 @@ $bg-edge: #1e1e1e;
 
 .candidate {
   display: grid;
-  gap: rem(3);
+  gap: rem(4);
+}
+
+.others {
+  --party-colour: #{$others-colour};
 }
 
 .name {
-  font-size: rem(14);
+  font-size: rem(15);
+  line-height: rem(20);
   font-weight: 700;
-
-  @include from($group-3) {
-    font-size: rem(15);
-  }
 }
 
 .barRow {
-  --reserve: #{rem(52)}; // room for the % label
+  --reserve: #{rem(41)}; // room for the minimum % box and its 1px divider
 
   display: flex;
   flex-wrap: wrap; // spread drops under the bar
   align-items: center;
+  row-gap: rem(4);
 
   @include from($group-3) {
-    --reserve: #{rem(150)}; // room for % label + spread text
-
+    --reserve: #{rem(150)}; // also room for the inline spread
     flex-wrap: nowrap;
   }
 }
 
+// Bar + % box: never wraps, the bar gives way when the % box is wider
+.result {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  min-width: 0;
+
+  @include from($group-3) {
+    display: contents; // bar, % box and spread share the row so spread follows the % box
+  }
+}
+
 .bar {
-  flex: none;
-  height: rem(20);
+  flex: 0 1 auto;
+  min-width: 0;
+  height: rem(19);
   width: calc((100% - var(--reserve)) * var(--bar-width) / 100);
   background: var(--party-colour, #bbb);
 }
 
 .percent {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  height: rem(20);
-  padding: 0 rem(5);
-  font-size: rem(13);
-  font-weight: 700;
+  min-width: rem(40);
+  height: rem(19);
+  padding: 0 rem(4);
+  white-space: nowrap;
+  font-size: rem(15);
   line-height: rem(20);
+  font-weight: 700;
   color: #000;
   background: color-mix(in srgb, var(--party-colour, #bbb) 25%, #fff);
   border-inline-start: rem(1) solid #000;
@@ -213,46 +253,61 @@ $bg-edge: #1e1e1e;
 
 .spread {
   flex-basis: 100%; // groups 0-2: own line under the bar
-  margin-top: rem(2);
   font-size: rem(12);
+  line-height: rem(16);
+  font-weight: 400;
 
   @include from($group-3) {
     flex-basis: auto; // groups 3-4: right of the % label
-    margin-top: 0;
+    flex: none;
     margin-inline-start: rem(8);
     white-space: nowrap;
+  }
+
+  // Others: spread only shown inline from group 3
+  .others & {
+    display: none;
+
+    @include from($group-3) {
+      display: block;
+    }
   }
 }
 
 .statesCounted {
-  margin: rem(20) 0 rem(16);
-  font-size: rem(13);
+  margin: 0;
+  padding: rem(8) 0;
+  font-size: rem(14);
+  line-height: rem(18);
+  font-weight: 400;
 
   @include from($group-3) {
-    margin-top: rem(24);
+    font-size: rem(13);
+    line-height: rem(16);
   }
 }
 
 // Buttons + "How this election works"
 .actions {
   display: grid;
-  gap: rem(8);
+  gap: rem(12);
   grid-template-columns: 1fr; // group 0: stacked
 
   @include from($group-1) {
-    grid-template-columns: 1fr 1fr; // group 1: two across
+    grid-template-columns: 1fr 1fr; // group 1: two equal columns
   }
 
+  // groups 2-4: buttons hug their labels and wrap when they don't fit
   @include from($group-2) {
-    grid-template-columns: auto auto; // group 2: LIVE left, Full results right
-    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between; // group 2: LIVE left, Full results right
+    align-items: center;
   }
 
   @include from($group-3) {
-    grid-template-columns: auto auto 1fr; // groups 3-4: buttons left, toggle right
-    justify-content: start;
-    gap: rem(12);
-    align-items: center;
+    justify-content: flex-start;
+    gap: rem(16);
   }
 }
 
@@ -260,16 +315,31 @@ $bg-edge: #1e1e1e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: rem(10) rem(16);
-  font-size: rem(14);
+  box-sizing: border-box;
+  min-height: rem(48);
+  padding: rem(12);
+  text-align: center;
+  font-size: rem(18);
+  line-height: rem(22);
   font-weight: 700;
   color: $text;
   text-decoration: none;
   background: $button-bg;
   border-radius: 0;
 
+  @include from($group-2) {
+    white-space: nowrap; // hugs its label on one line
+  }
+}
+
+// Full results CTA
+.button:not(.live) {
+  @include from($group-2) {
+    padding: rem(12) rem(20);
+  }
   @include from($group-3) {
-    padding: rem(10) rem(20);
+    min-width: rem(165);
+    padding: rem(12) rem(24);
   }
 }
 
@@ -286,26 +356,58 @@ $bg-edge: #1e1e1e;
 }
 
 .howItWorks {
-  grid-column: 1 / -1; // groups 0-2: own row, centred
+  grid-column: 1 / -1; // groups 0-1: own row, centred
   justify-self: center;
-  margin-top: rem(8);
-  padding: rem(8);
-  font-size: rem(14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(8);
+  box-sizing: border-box;
+  min-height: rem(44);
+  padding: rem(12);
+  font-size: rem(15);
+  line-height: rem(20);
   font-weight: 700;
   color: $text;
   background: none;
   border: 0;
   cursor: pointer;
 
+  @include from($group-1) {
+    font-size: rem(18);
+    line-height: rem(22);
+  }
+  @include from($group-2) {
+    flex-basis: 100%; // group 2: own row, centred
+  }
   @include from($group-3) {
-    grid-column: auto; // groups 3-4: same row as buttons, right aligned
-    justify-self: end;
-    margin-top: 0;
+    flex-basis: auto; // groups 3-4: same row as buttons, right aligned
+    margin-inline-start: auto;
+  }
+}
+
+.toggleIcon {
+  flex: none;
+}
+
+.toggleIconOpen {
+  transform: rotate(180deg);
+}
+
+// Live page: no buttons, toggle centred at every breakpoint
+.actionsLive {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  .howItWorks {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-inline-start: 0;
   }
 }
 
 .explainerDetail {
-  margin: rem(8) 0 0;
+  margin: 0;
   font-size: rem(13);
   line-height: 1.4;
 

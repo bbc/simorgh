@@ -4,11 +4,12 @@ The `ArticleElectionResults` component is the election results banner shown abov
 
 ## Props
 
-| Argument  | Type               | Required | Default | Example                      |
-| --------- | ------------------ | -------- | ------- | ---------------------------- |
-| results   | `ElectionResults`  | Yes      | -       | `pageData.electionBanner`    |
-| aboutTags | `Tag[]`            | No       | -       | `metadata.tags.about`        |
-| taggings  | `MetadataTaggings` | No       | -       | `metadata.passport.taggings` |
+| Argument  | Type                  | Required | Default     | Example                      |
+| --------- | --------------------- | -------- | ----------- | ---------------------------- |
+| results   | `ElectionResults`     | Yes      | -           | `pageData.electionBanner`    |
+| aboutTags | `Tag[]`               | No       | -           | `metadata.tags.about`        |
+| taggings  | `MetadataTaggings`    | No       | -           | `metadata.passport.taggings` |
+| variant   | `'article' \| 'live'` | No       | `'article'` | `'live'`                     |
 
 The `ElectionResults` data type is in `src/app/models/types/elections.ts`.
 
@@ -52,6 +53,7 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 | Title          | `title`                                                                                                       |
 | Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                             |
 | Bar            | Width relative to the leading candidate, `party.colour`                                                       |
+| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                  |
 | States counted | `reporting.returned` of `reporting.total`                                                                     |
 | Results button | `CTA.text`, `CTA.link`                                                                                        |
 | Last updated   | `labels.lastUpdated` with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) as a GMT+1 time |
@@ -63,6 +65,8 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 `labels` comes from the per-service election config (`1606-nigeria-election/<service>/config.json`). When it is missing, the banner falls back to the `electionResultsBanner` translations or English, and hides the provisional heading and the explainer. Other missing values show as `null`.
 
 ## Behaviour
+
+The `live` variant is used by the live page `LiveElectionBanner`. It shows a LIVE label above the title, drops the LIVE and results links, centres the explainer toggle and draws the background edge to edge. `LiveElectionBanner` uses it when the live page data has `electionResults`; otherwise it falls back to the iframe `ElectionBanner`.
 
 Not done yet:
 
