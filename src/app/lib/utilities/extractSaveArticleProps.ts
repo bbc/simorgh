@@ -22,6 +22,8 @@ import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
  * @returns Minimal SaveArticlePageData object containing only required fields
  */
 
+// UAS POC — Option 2 (saved articles): topics captured here so saving an
+// article can also feed the shared batch reads signal (see upsertArticleData).
 // Keyed by topicName, mirroring the ws_bbc_topics/topic_recommnds shape used
 // elsewhere for topic tracking.
 export type SaveArticleTopics = Record<string, { id: string; path: string }>;
@@ -73,8 +75,8 @@ const isFilenameOnlyMediaImage = (rawBlock?: OptimoRawImageBlock) =>
   MEDIA_IMAGE_ORIGIN_CODES.includes(rawBlock?.model?.originCode ?? '') &&
   !rawBlock?.model?.locator?.includes('/');
 
-// Narrows the full TopicTag objects down to the id/path fields needed
-// downstream (for the favourites save payload and the batch reads sync),
+// UAS POC — Option 2 (saved articles): narrows the full TopicTag objects
+// down to the id/path fields needed downstream (for the batch reads sync),
 // keyed by topicName to match the existing ws_bbc_topics/topic_recommnds shape.
 const buildSaveArticleTopics = (topics: TopicTag[] = []): SaveArticleTopics =>
   topics.reduce<SaveArticleTopics>((acc, { topicName, topicId, topicUrl }) => {

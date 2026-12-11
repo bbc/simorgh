@@ -4,6 +4,8 @@ import { UAS_API_ERROR } from '../logger.const';
 import uasApiRequest from './index';
 import { READS_CONFIG } from './uasUtility';
 
+// UAS POC — read/display side shared by Option 1 (article reads) and
+// Option 2 (saved articles): GETs /my/reads, which both options write to.
 const logger = nodeLogger(__filename);
 
 export interface RecommendedTopic {

@@ -133,8 +133,9 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
     var topicsContents = JSON.parse(
       localStorage.getItem(topicsStorageKey) || '{}',
     );
-    // Separate queue consumed by UAS batch-reads sync; cleared independently
-    // of ws_bbc_topics once a service's topics have been synced.
+    // UAS POC — Option 1 (article reads): separate queue consumed by the
+    // UAS batch-reads sync; cleared independently of ws_bbc_topics once a
+    // service's topics have been synced.
     var topicRecommndsStorageKey = 'topic_recommnds';
     var topicRecommndsContents = JSON.parse(
       localStorage.getItem(topicRecommndsStorageKey) || '{}',
@@ -201,6 +202,8 @@ const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
           };
         }
 
+        // UAS POC — Option 1 (article reads): mirrors the ws_bbc_topics
+        // logic above into the separate topic_recommnds queue.
         if (!topicRecommndsContents[service]) {
           topicRecommndsContents[service] = {};
         }

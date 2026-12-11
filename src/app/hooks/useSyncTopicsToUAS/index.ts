@@ -5,6 +5,8 @@ import postBatchReads from '#app/lib/uasApi/postBatchReads';
 import uasKeys from '#app/lib/uasApi/queryKeys';
 import type { TopicReadData } from '#app/lib/uasApi/uasUtility';
 
+// UAS POC — Option 1 (article reads): mutation wrapper that batch-POSTs
+// queued topic_recommnds topics to UAS /my/batch/reads.
 const useSyncTopicsToUAS = () => {
   const { hashedUserId = '', isRefreshAvailable } = use(AccountContext);
   const queryClient = useQueryClient();

@@ -6,6 +6,9 @@ import uasKeys from '#app/lib/uasApi/queryKeys';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 
+// UAS POC — read/display side shared by Option 1 (article reads) and
+// Option 2 (saved articles): both write to UAS /my/batch/reads, so this
+// single GET /my/reads query surfaces topics synced by either option.
 interface UseReadTopicsParams {
   itemsPerPage?: number;
   startIndex?: number;

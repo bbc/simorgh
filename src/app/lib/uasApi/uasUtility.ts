@@ -32,6 +32,8 @@ const FOLLOWS_CONFIG = {
   action: 'followed',
 } as const;
 
+// UAS POC — shared by Option 1 (article reads) and Option 2 (saved
+// articles): both options write "reads" activity using this config.
 const READS_CONFIG = {
   activityType: 'reads',
   resourceDomain: 'world-service-news',
@@ -170,6 +172,8 @@ export interface BatchReadActivityItem {
   activityTime: string;
 }
 
+// UAS POC — shared batch-reads payload builders, used by both Option 1
+// (via useSyncTopicsToUAS) and Option 2 (via upsertArticleData).
 // UAS's batch reads endpoint expects topic resourceIds as optimo URNs,
 // e.g. "urn:bbc:optimo::topic:cv62ywnkw6xyo" (note the double colon).
 const buildTopicReadResourceId = (topicId: string): string =>
@@ -198,9 +202,10 @@ const buildBatchReadsPayload = (
   topics: TopicReadData[],
 ): BatchReadActivityItem[] => topics.map(buildReadActivityItem);
 
-// Converts the topics captured at save-article time (see
-// extractSaveArticleProps) into the shape buildBatchReadsPayload expects, so
-// saving an article can also feed its topics into the reads signal.
+// UAS POC — Option 2 (saved articles): converts the topics captured at
+// save-article time (see extractSaveArticleProps) into the shape
+// buildBatchReadsPayload expects, so saving an article can also feed its
+// topics into the shared reads signal.
 const buildTopicReadDataFromSaveArticleTopics = (
   topics: SaveArticleTopics | undefined,
   service: Services,

@@ -25,6 +25,8 @@ const uasKeys = {
     ] as const,
   followStatus: (userId: string, topicId: string) =>
     [...uasKeys.follows(userId), 'status', topicId] as const,
+  // UAS POC — reads query keys, used by both Option 1's sync/display hooks
+  // and Option 2's save-article reads sync.
   reads: (userId: string) => [...uasKeys.all(userId), 'reads'] as const,
   readsList: (userId: string) => [...uasKeys.reads(userId), 'list'] as const,
   readsPage: (

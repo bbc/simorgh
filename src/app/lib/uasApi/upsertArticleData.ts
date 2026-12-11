@@ -35,9 +35,10 @@ const upsertArticleData = async ({
     isRefreshAvailable,
   });
 
-  // Best-effort: also feed this article's topics into the batch reads signal
-  // used for topic recommendations. The save above has already succeeded,
-  // so a failure here shouldn't surface as a save failure.
+  // UAS POC — Option 2 (saved articles): best-effort, also feed this
+  // article's topics into the batch reads signal used for topic
+  // recommendations. The save above has already succeeded, so a failure
+  // here shouldn't surface as a save failure.
   try {
     const topicReads = buildTopicReadDataFromSaveArticleTopics(
       saveArticlePageData.topics,

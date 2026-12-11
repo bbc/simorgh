@@ -5,6 +5,8 @@ import { refreshTokensIfExpired } from './tokenRefresh/tokenManager';
 import { buildBatchReadsPayload } from './uasUtility';
 import type { TopicReadData } from './uasUtility';
 
+// UAS POC — write-side infra shared by Option 1 (article reads, via
+// useSyncTopicsToUAS) and Option 2 (saved articles, via upsertArticleData).
 // The batch reads endpoint lives at /my/batch/reads, a different shape to the
 // single-item /my/{activityType} endpoints used elsewhere in uasApi, so it
 // doesn't go through the shared uasApiRequest helper.

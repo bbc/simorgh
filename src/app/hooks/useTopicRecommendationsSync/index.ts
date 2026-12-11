@@ -40,6 +40,8 @@ const toTopicReadData = (
   }));
 
 /**
+ * UAS POC — Option 1 (article reads).
+ *
  * Flushes the `topic_recommnds` localStorage queue (populated while browsing
  * article pages) to UAS, one batch per service, once a service reaches
  * SYNC_THRESHOLD distinct topics. Only runs for signed-in users; guest users

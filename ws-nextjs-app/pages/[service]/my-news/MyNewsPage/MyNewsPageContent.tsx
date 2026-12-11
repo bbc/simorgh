@@ -41,6 +41,7 @@ const MyNewsPageContent = ({
 }: MyNewsPageContentProps) => {
   const { lang, service } = use(ServiceContext);
   const translations = useMyNewsLabelTranslations();
+  // UAS POC — Option 1 (article reads): flushes topic_recommnds to UAS.
   useTopicRecommendationsSync();
   const [areAllTopicsVisible, setAreAllTopicsVisible] = useState(false);
   const wasTopicsExpandedRef = useRef(areAllTopicsVisible);
@@ -83,6 +84,8 @@ const MyNewsPageContent = ({
     itemsPerPage: FOLLOWED_TOPICS_ITEMS_PER_PAGE,
   });
 
+  // UAS POC — reads topics synced by both Option 1 (article reads) and
+  // Option 2 (saved articles); see useUASReadTopics for details.
   const { recommendedTopics, isLoading: recommendedTopicsLoading } =
     useUASReadTopics({
       itemsPerPage: FOLLOWED_TOPICS_ITEMS_PER_PAGE,
