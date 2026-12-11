@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, use } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
 
 const getScrollDepth = () =>

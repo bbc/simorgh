@@ -1,28 +1,30 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+
 import styled from '@emotion/styled';
+
+import Timestamp from '#app/components/TimestampContainer';
 import {
   formatDuration,
   formatUnixTimestamp,
 } from '#app/lib/utilities/timestamp';
-import Timestamp from '#app/components/TimestampContainer';
-import SectionLabel from '#psammead/psammead-section-label/src';
-import {
-  GEL_SPACING_DBL,
-  GEL_SPACING_TRPL,
-  GEL_SPACING_QUAD,
-} from '#psammead/gel-foundations/src/spacings';
+import EpisodeList from '#containers/EpisodeList';
+import { RequestContext } from '#contexts/RequestContext';
+import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
+import useViewTracker from '#hooks/useViewTracker';
 import {
   GEL_GROUP_2_SCREEN_WIDTH_MIN,
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
 } from '#psammead/gel-foundations/src/breakpoints';
-import { RequestContext } from '#contexts/RequestContext';
-import EpisodeList from '#containers/EpisodeList';
-import useViewTracker from '#hooks/useViewTracker';
-import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
-import timestampStyles from './index.module.scss';
-import { ServiceContext } from '../../../../contexts/ServiceContext';
+import {
+  GEL_SPACING_DBL,
+  GEL_SPACING_QUAD,
+  GEL_SPACING_TRPL,
+} from '#psammead/gel-foundations/src/spacings';
+import SectionLabel from '#psammead/psammead-section-label/src';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
+import { ServiceContext } from '../../../../contexts/ServiceContext';
+import timestampStyles from './index.module.scss';
 
 const Spacer = styled.aside`
   position: relative;

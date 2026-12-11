@@ -1,23 +1,24 @@
 import { use } from 'react';
+
 import styled from '@emotion/styled';
 import moment from 'moment';
-import {
-  GEL_SPACING_HLF,
-  GEL_SPACING,
-  GEL_SPACING_DBL,
-} from '#psammead/gel-foundations/src/spacings';
+
 import {
   ServiceContext,
   ServiceContextProvider,
 } from '#app/contexts/ServiceContext';
-import services from '#utilities/serviceConfigs';
 import PromoTimestamp from '#components/Promo/timestamp';
 import ArticleTimestamp from '#containers/ArticleTimestamp';
+import {
+  GEL_SPACING,
+  GEL_SPACING_DBL,
+  GEL_SPACING_HLF,
+} from '#psammead/gel-foundations/src/spacings';
 import MostReadTimestamp from '#src/app/components/MostRead/Canonical/LastUpdated';
-
 import WithTimeMachine from '#src/testHelpers/withTimeMachine';
-import readme from '../../../lib/locales/README.md';
+import services from '#utilities/serviceConfigs';
 import { REITH_SANS } from '../../../components/ThemeProvider/fontFamilies';
+import readme from '../../../lib/locales/README.md';
 
 const ws = services.ws.default;
 
@@ -415,10 +416,10 @@ const Component = ({ service, variant, dir, locale, altCalendar }) => {
               {service} {variant !== 'default' && variant} ({locale})
             </th>
           </tr>
-          {/* eslint-disable react/no-array-index-key -- timeFunctions is a static, append-only list that is never reordered */}
           {timeFunctions.map((timeFunction, index) => {
             if (typeof timeFunction === 'function') {
               return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: This static list is never reordered.
                 <tr key={index}>
                   <td dir={dir}>
                     {timeFunction({
@@ -446,6 +447,7 @@ const Component = ({ service, variant, dir, locale, altCalendar }) => {
             const { heading, subheading } = timeFunction;
 
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: This static list is never reordered.
               <tr key={index}>
                 <td colSpan={2}>
                   {heading && (

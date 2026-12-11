@@ -1,14 +1,15 @@
 import { act } from 'react';
-import { service as pidginConfig } from '#lib/config/services/pidgin';
+
 import hindiLivePage from '#data/hindi/live/cm93v1d6rw4pt.json';
-import Component from '.';
-import {
-  screen,
-  render,
-  fireEvent,
-} from '../react-testing-library-with-providers';
-import fixture from './fixture';
+import { service as pidginConfig } from '#lib/config/services/pidgin';
 import { Player, PortraitClipMediaBlock } from '../MediaLoader/types';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '../react-testing-library-with-providers';
+import Component from '.';
+import fixture from './fixture';
 
 const eventTrackingData = {
   componentName: 'portrait-video-carousel',

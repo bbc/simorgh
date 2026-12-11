@@ -1,5 +1,6 @@
-import pixelsToRem from '#app/utilities/pixelsToRem';
 import { css, Theme } from '@emotion/react';
+
+import pixelsToRem from '#app/utilities/pixelsToRem';
 import { GROUP_B_MIN_WIDTH } from '../ThemeProvider/fontMediaQueries';
 import {
   STICKY_MIN_VIEWPORT_HEIGHT,

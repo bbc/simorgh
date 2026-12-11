@@ -1,11 +1,12 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
-import { errorPage404Suites } from './suites';
+import { type APIRequestContext, expect, test } from '@playwright/test';
+
+import appConfig from '../../../utilities/serviceConfigs';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
-import appConfig from '../../../utilities/serviceConfigs';
+import { errorPage404Suites } from './suites';
 
 const getServiceConfig = (service: string, variant?: string) => {
   return appConfig[service as keyof typeof appConfig][variant || 'default'];

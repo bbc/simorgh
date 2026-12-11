@@ -1,6 +1,7 @@
 import { createRef } from 'react';
-import Text from '.';
+
 import { render, screen } from '../react-testing-library-with-providers';
+import Text from '.';
 
 describe('Text', () => {
   it('should render the text in a span element by default', () => {
@@ -92,36 +93,33 @@ describe('Text', () => {
       expectedFontWeight:
         'var(--gel-font-variant-serif-bold-font-weight, inherit)',
     },
-  ] as const)(
-    'should set the typography custom properties for size $size and font variant $fontVariant',
-    ({
-      size,
-      fontVariant,
-      expectedFontSize,
+  ] as const)('should set the typography custom properties for size $size and font variant $fontVariant', ({
+    size,
+    fontVariant,
+    expectedFontSize,
+    expectedLineHeight,
+    expectedFontFamily,
+    expectedFontWeight,
+  }) => {
+    render(
+      <Text size={size} fontVariant={fontVariant}>
+        Hello World!
+      </Text>,
+    );
+
+    const { style } = screen.getByText('Hello World!');
+
+    expect(style.getPropertyValue('--gel-font-size')).toBe(expectedFontSize);
+    expect(style.getPropertyValue('--gel-line-height')).toBe(
       expectedLineHeight,
+    );
+    expect(style.getPropertyValue('--gel-font-family')).toBe(
       expectedFontFamily,
+    );
+    expect(style.getPropertyValue('--gel-font-weight')).toBe(
       expectedFontWeight,
-    }) => {
-      render(
-        <Text size={size} fontVariant={fontVariant}>
-          Hello World!
-        </Text>,
-      );
-
-      const { style } = screen.getByText('Hello World!');
-
-      expect(style.getPropertyValue('--gel-font-size')).toBe(expectedFontSize);
-      expect(style.getPropertyValue('--gel-line-height')).toBe(
-        expectedLineHeight,
-      );
-      expect(style.getPropertyValue('--gel-font-family')).toBe(
-        expectedFontFamily,
-      );
-      expect(style.getPropertyValue('--gel-font-weight')).toBe(
-        expectedFontWeight,
-      );
-    },
-  );
+    );
+  });
 
   it('should keep the generated typography properties when the style prop adds other styles', () => {
     render(<Text style={{ textDecoration: 'underline' }}>Hello World!</Text>);

@@ -1,10 +1,11 @@
 import { use } from 'react';
-import getBrandedImage from '#lib/utilities/getBrandedImage';
-import useToggle from '#hooks/useToggle';
-import { RequestContext } from '#contexts/RequestContext';
+
 import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
-import { ServiceContext } from '../../../contexts/ServiceContext';
+import { RequestContext } from '#contexts/RequestContext';
+import useToggle from '#hooks/useToggle';
+import getBrandedImage from '#lib/utilities/getBrandedImage';
 import Metadata from '../../../components/Metadata';
+import { ServiceContext } from '../../../contexts/ServiceContext';
 
 const ArticleMetadata = ({
   articleId = '',

@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+
 import { render } from '#app/components/react-testing-library-with-providers';
 import Spinner from '.';
 import styles from './index.module.scss';

@@ -1,27 +1,29 @@
 import { use, useEffect, useRef, useState } from 'react';
+
 import {
   onlineManager,
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import uasApiRequest from '#app/lib/uasApi';
-import {
-  createFollowsPayload,
-  FOLLOWS_CONFIG,
-  type FollowTopicData,
-  buildGlobalId,
-} from '#app/lib/uasApi/uasUtility';
-import uasKeys from '#app/lib/uasApi/queryKeys';
+
+import { AccountContext } from '#app/contexts/AccountContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useErrorTracking from '#app/hooks/useErrorTracking';
-import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,
 } from '#app/hooks/useErrorTracking/errorTracking.const';
-import { AccountContext } from '#app/contexts/AccountContext';
-import { FollowAction } from '#app/models/types/action';
 import useTopicFollowStatus from '#app/hooks/useTopicFollowStatus';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import uasApiRequest from '#app/lib/uasApi';
+import uasKeys from '#app/lib/uasApi/queryKeys';
+import {
+  buildGlobalId,
+  createFollowsPayload,
+  FOLLOWS_CONFIG,
+  type FollowTopicData,
+} from '#app/lib/uasApi/uasUtility';
+import { FollowAction } from '#app/models/types/action';
 import useUASMetadataSync from '../useUASMetadataSync';
 
 export type FollowActionResult = {

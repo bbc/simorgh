@@ -1,5 +1,5 @@
-import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
 import { getMimeType } from '#app/utilities/imageSrcSets';
+import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
 
 const getSrcFromSize = (url, size) => {
   const src = url.replace('$recipe', `${size}x${size}`);

@@ -1,6 +1,6 @@
-import { ReverbClient } from '#models/types/eventTracking';
 import { BumpType, Player } from '#app/components/MediaLoader/types';
 import { EffectiveNetworkType } from '#app/models/types/global';
+import { ReverbClient } from '#models/types/eventTracking';
 
 declare global {
   interface Navigator {
@@ -66,5 +66,3 @@ declare global {
     _sf_async_config?: Record<string, unknown>;
   }
 }
-
-export {};

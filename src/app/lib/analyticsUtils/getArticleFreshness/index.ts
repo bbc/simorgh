@@ -1,4 +1,4 @@
-import { ATIData, ArticleFreshness } from '#app/components/ATIAnalytics/types';
+import { ArticleFreshness, ATIData } from '#app/components/ATIAnalytics/types';
 
 const HOUR_IN_MS = 60 * 60 * 1000;
 

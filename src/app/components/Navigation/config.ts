@@ -1,6 +1,6 @@
+import SERVICES from '#app/lib/config/services';
 import { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import SERVICES from '#app/lib/config/services';
 
 export const STICKY_NAVIGATION_EXPERIMENT = 'newswb_ws_sticky_navigation';
 export const STICKY_NAVIGATION_TREATMENT = 'sticky_navigation_variant';

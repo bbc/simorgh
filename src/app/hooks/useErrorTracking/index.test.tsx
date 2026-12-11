@@ -1,8 +1,9 @@
-import { renderHook } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
-import useErrorTracking from '.';
+import { renderHook } from '@testing-library/react';
+
 import sendErrorEvent from '../../lib/analyticsUtils/sendErrorEvent';
 import UasError from '../../lib/uasApi/errors';
+import useErrorTracking from '.';
 
 jest.mock('../../lib/analyticsUtils/sendErrorEvent');
 
@@ -92,25 +93,26 @@ describe('useErrorTracking', () => {
     onlineSpy.mockRestore();
   });
 
-  it.each([null, undefined, 'not-an-error'])(
-    'does not track when the error is %p',
-    invalidError => {
-      const onlineSpy = jest
-        .spyOn(onlineManager, 'isOnline')
-        .mockReturnValue(true);
-      const { result } = renderHook(() => useErrorTracking());
+  it.each([
+    null,
+    undefined,
+    'not-an-error',
+  ])('does not track when the error is %p', invalidError => {
+    const onlineSpy = jest
+      .spyOn(onlineManager, 'isOnline')
+      .mockReturnValue(true);
+    const { result } = renderHook(() => useErrorTracking());
 
-      result.current({
-        error: invalidError,
-        feature: mockUasFeature,
-        action: mockSaveAction,
-      });
+    result.current({
+      error: invalidError,
+      feature: mockUasFeature,
+      action: mockSaveAction,
+    });
 
-      expect(mockSendErrorEvent).not.toHaveBeenCalled();
+    expect(mockSendErrorEvent).not.toHaveBeenCalled();
 
-      onlineSpy.mockRestore();
-    },
-  );
+    onlineSpy.mockRestore();
+  });
 
   it('does not track connectivity failures while offline', () => {
     const onlineSpy = jest

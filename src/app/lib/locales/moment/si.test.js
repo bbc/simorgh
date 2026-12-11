@@ -38,14 +38,8 @@ test('parse', () => {
 
 test('format', () => {
   const a = [
-    [
-      'YYYY MMMM Do dddd, a h:mm:ss',
-      '2010 පෙබරවාරි 14 වැනි ඉරිදා, ප.ව. 3:25:50',
-    ],
-    [
-      'YYYY MMMM Do dddd, a h:mm:ss',
-      '2010 පෙබරවාරි 14 වැනි ඉරිදා, ප.ව. 3:25:50',
-    ],
+    ['YYYY MMMM Do dddd, a h:mm:ss', '2010 පෙබරවාරි 14 වැනි ඉරිදා, ප.ව. 3:25:50'],
+    ['YYYY MMMM Do dddd, a h:mm:ss', '2010 පෙබරවාරි 14 වැනි ඉරිදා, ප.ව. 3:25:50'],
     ['ddd, A h', 'ඉරි, පස් වරු 3'],
     ['M Mo MM MMMM MMM', '2 2 වැනි 02 පෙබරවාරි පෙබ'],
     ['YYYY YY', '2010 10'],

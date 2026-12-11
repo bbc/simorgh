@@ -1,5 +1,5 @@
-import getEnrichedHomePageATIData from '.';
 import useOptimizelyVariation from '../../../hooks/useOptimizelyVariation';
+import getEnrichedHomePageATIData from '.';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,

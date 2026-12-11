@@ -1,18 +1,20 @@
-import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
+
 import { matchers } from '@emotion/jest';
+import userEvent from '@testing-library/user-event';
+
 import {
+  act,
   render,
   screen,
-  act,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
-import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
+import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import MyNewsPage, { MyNewsPageLoadingFallback } from '.';
 
 expect.extend(matchers);
@@ -106,22 +108,22 @@ describe('MyNewsPage', () => {
     { error: null, isLoading: true },
     { error: new Error('Chunk failed'), isLoading: true },
     { error: null, isLoading: false },
-  ])(
-    'keeps the page spinner without a confirmed failure ($isLoading, $error)',
-    async ({ error, isLoading }) => {
-      await act(async () =>
-        render(
-          <MyNewsPageLoadingFallback error={error} isLoading={isLoading} />,
-          renderOptions,
-        ),
-      );
+  ])('keeps the page spinner without a confirmed failure ($isLoading, $error)', async ({
+    error,
+    isLoading,
+  }) => {
+    await act(async () =>
+      render(
+        <MyNewsPageLoadingFallback error={error} isLoading={isLoading} />,
+        renderOptions,
+      ),
+    );
 
-      expect(screen.getByTestId(PAGE_SPINNER_TEST_ID)).toBeInTheDocument();
-      expect(
-        screen.queryByText(myNewsTranslations.guestDescription),
-      ).not.toBeInTheDocument();
-    },
-  );
+    expect(screen.getByTestId(PAGE_SPINNER_TEST_ID)).toBeInTheDocument();
+    expect(
+      screen.queryByText(myNewsTranslations.guestDescription),
+    ).not.toBeInTheDocument();
+  });
 
   it('replaces the spinner with guest content after a chunk failure and restores it when loading resumes', () => {
     const error = new Error('Chunk failed');
@@ -141,32 +143,30 @@ describe('MyNewsPage', () => {
     expect(screen.getByTestId(PAGE_SPINNER_TEST_ID)).toBeInTheDocument();
   });
 
-  it.each([true, false])(
-    'shows only loading before hydration (server signed-in: %s)',
-    initialIsSignedIn => {
-      mockUseHydrationDetection.mockReturnValue(false);
-      render(<MyNewsPage />, {
-        ...renderOptions,
-        idctaConfig: { ...mockIdctaConfig, initialIsSignedIn },
-      });
+  it.each([
+    true,
+    false,
+  ])('shows only loading before hydration (server signed-in: %s)', initialIsSignedIn => {
+    mockUseHydrationDetection.mockReturnValue(false);
+    render(<MyNewsPage />, {
+      ...renderOptions,
+      idctaConfig: { ...mockIdctaConfig, initialIsSignedIn },
+    });
 
-      expect(screen.getByTestId(PAGE_SPINNER_TEST_ID)).toBeInTheDocument();
-      expect(
-        screen.queryByTestId(GUEST_SIGN_IN_TEST_ID),
-      ).not.toBeInTheDocument();
-      expect(mockUseRecentActivity).not.toHaveBeenCalled();
-      expect(mockUseFollowedTopics).not.toHaveBeenCalled();
+    expect(screen.getByTestId(PAGE_SPINNER_TEST_ID)).toBeInTheDocument();
+    expect(screen.queryByTestId(GUEST_SIGN_IN_TEST_ID)).not.toBeInTheDocument();
+    expect(mockUseRecentActivity).not.toHaveBeenCalled();
+    expect(mockUseFollowedTopics).not.toHaveBeenCalled();
 
-      const heading = screen.getByRole('heading', {
-        level: 1,
-        name: myNewsTranslations.title,
-      });
-      expect(heading).toHaveAttribute('id', 'content');
-      expect(heading).toHaveAttribute('tabindex', '-1');
-      heading.focus();
-      expect(heading).toHaveFocus();
-    },
-  );
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: myNewsTranslations.title,
+    });
+    expect(heading).toHaveAttribute('id', 'content');
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    heading.focus();
+    expect(heading).toHaveFocus();
+  });
 
   it('never commits guest content while resolving cookie-derived sign-in state with the real hydration hook', async () => {
     const { default: useRealHydrationDetection } = jest.requireActual<
@@ -229,44 +229,41 @@ describe('MyNewsPage', () => {
       followedTopicsTitle: 'Temas que você segue',
       savedArticlesTitle: 'Matérias salvas',
     },
-  ])(
-    'renders approved signed-out and signed-in copy for $service',
-    async ({
+  ])('renders approved signed-out and signed-in copy for $service', async ({
+    service,
+    guestDescription,
+    followedTopicsTitle,
+    savedArticlesTitle,
+  }) => {
+    const toggles = {
+      uasPersonalization: { enabled: true, value: service },
+      topicUasPersonalization: { enabled: true, value: service },
+    };
+    const { unmount } = render(<MyNewsPage />, {
       service,
-      guestDescription,
-      followedTopicsTitle,
-      savedArticlesTitle,
-    }) => {
-      const toggles = {
-        uasPersonalization: { enabled: true, value: service },
-        topicUasPersonalization: { enabled: true, value: service },
-      };
-      const { unmount } = render(<MyNewsPage />, {
+      toggles,
+      idctaConfig: mockIdctaConfig,
+    });
+
+    expect(await screen.findByText(guestDescription)).toBeInTheDocument();
+    unmount();
+
+    await act(async () => {
+      render(<MyNewsPage />, {
         service,
         toggles,
-        idctaConfig: mockIdctaConfig,
+        idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: true },
       });
+    });
 
-      expect(await screen.findByText(guestDescription)).toBeInTheDocument();
-      unmount();
-
-      await act(async () => {
-        render(<MyNewsPage />, {
-          service,
-          toggles,
-          idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: true },
-        });
-      });
-
-      expect(
-        await screen.findByRole('heading', { name: followedTopicsTitle }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('heading', { name: savedArticlesTitle }),
-      ).toBeInTheDocument();
-      expect(screen.queryByText(guestDescription)).not.toBeInTheDocument();
-    },
-  );
+    expect(
+      await screen.findByRole('heading', { name: followedTopicsTitle }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: savedArticlesTitle }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(guestDescription)).not.toBeInTheDocument();
+  });
 
   it('should render saved articles loading state while the request is pending', async () => {
     mockUseRecentActivity.mockReturnValue({
@@ -372,27 +369,24 @@ describe('MyNewsPage', () => {
   it.each([
     { total: 2, paginationCount: 0 },
     { total: 25, paginationCount: 1 },
-  ])(
-    'keeps bottom spacing before the footer with $total saved articles',
-    async ({ total, paginationCount }) => {
-      mockUseRecentActivity.mockReturnValue({
-        savedArticles: mockSavedArticles,
-        total,
-        isLoading: false,
-        error: null,
-      });
+  ])('keeps bottom spacing before the footer with $total saved articles', async ({
+    total,
+    paginationCount,
+  }) => {
+    mockUseRecentActivity.mockReturnValue({
+      savedArticles: mockSavedArticles,
+      total,
+      isLoading: false,
+      error: null,
+    });
 
-      await act(async () => {
-        render(<MyNewsPage />, renderOptions);
-      });
+    await act(async () => {
+      render(<MyNewsPage />, renderOptions);
+    });
 
-      expect(screen.getByRole('main')).toHaveStyleRule(
-        'margin-block',
-        '0 1rem',
-      );
-      expect(screen.queryAllByRole('navigation')).toHaveLength(paginationCount);
-    },
-  );
+    expect(screen.getByRole('main')).toHaveStyleRule('margin-block', '0 1rem');
+    expect(screen.queryAllByRole('navigation')).toHaveLength(paginationCount);
+  });
 
   it('should call useUASRecentActivity with correct pagination params', async () => {
     await act(async () => {

@@ -1,5 +1,7 @@
+import { MouseEvent, useEffect, useState } from 'react';
+
 import clsx from 'clsx';
-import { useState, useEffect, MouseEvent } from 'react';
+
 import { FooterLink } from '#app/models/types/serviceConfig';
 import styles from './index.module.scss';
 

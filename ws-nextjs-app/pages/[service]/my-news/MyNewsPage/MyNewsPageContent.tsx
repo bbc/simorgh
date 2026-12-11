@@ -1,23 +1,24 @@
-import CurationGrid from '#app/components/Curation/CurationGrid';
-import Heading from '#app/components/Heading';
-import Pagination from '#app/components/Pagination';
-import MetadataContainer from '#app/components/Metadata';
-import TopicTags from '#app/components/TopicTags';
-import MyNewsSpinner from '#app/components/MyNewsSpinner';
-import { RightChevron } from '#app/components/icons';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
+  type KeyboardEvent,
+  type MouseEvent,
   use,
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
-  type MouseEvent,
 } from 'react';
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
-import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
-import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
+
+import CurationGrid from '#app/components/Curation/CurationGrid';
+import Heading from '#app/components/Heading';
+import { RightChevron } from '#app/components/icons';
+import MetadataContainer from '#app/components/Metadata';
+import MyNewsSpinner from '#app/components/MyNewsSpinner';
+import Pagination from '#app/components/Pagination';
 import Text from '#app/components/Text';
+import TopicTags from '#app/components/TopicTags';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
+import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
 import styles from './styles';
 
 const ITEMS_PER_PAGE = 24;

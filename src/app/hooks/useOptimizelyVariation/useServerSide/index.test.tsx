@@ -1,14 +1,16 @@
 import { PropsWithChildren } from 'react';
-import { act } from '@testing-library/react';
+
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
+import { act } from '@testing-library/react';
+
 import {
-  renderHook,
   AllTheProviders,
+  renderHook,
 } from '#app/components/react-testing-library-with-providers';
 import { ServerSideExperiment } from '#app/models/types/global';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
-import useServerSide from '.';
 import activateExperiment from '../activateExperiment';
+import useServerSide from '.';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,

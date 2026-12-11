@@ -295,11 +295,7 @@ test('now from now', () => {
 });
 
 test('fromNow', () => {
-  assert.equal(
-    moment().add({ s: 30 }).fromNow(),
-    'कुछ ही क्षण में',
-    'कुछ ही क्षण में',
-  );
+  assert.equal(moment().add({ s: 30 }).fromNow(), 'कुछ ही क्षण में', 'कुछ ही क्षण में');
   assert.equal(moment().add({ d: 5 }).fromNow(), '5 दिन में', '5 दिन में');
 });
 

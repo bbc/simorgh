@@ -1,30 +1,31 @@
+import { use } from 'react';
+
+import { RequestContext } from '#app/contexts/RequestContext';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import RadioSchedule from '#app/legacy/containers/RadioSchedule';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import {
   Curation,
-  VISUAL_STYLE,
   VISUAL_PROMINENCE,
+  VISUAL_STYLE,
 } from '#app/models/types/curationData';
-import RadioSchedule from '#app/legacy/containers/RadioSchedule';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import { use } from 'react';
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import { RequestContext } from '#app/contexts/RequestContext';
+import Billboard from '../Billboard';
+import Embed from '../Embeds/OEmbed';
+import MediaLoader from '../MediaLoader';
+import MostRead from '../MostRead';
+import PortraitVideoCarousel from '../PortraitVideoCarousel';
+import SocialLinks from '../SocialLinks';
+import { GHOST } from '../ThemeProvider/palette';
+import UsefulLinks from '../UsefulLinks';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import CurationGrid from './CurationGrid';
-import HierarchicalGrid from './HierarchicalGrid';
-import Subheading from './Subhead';
-import getComponentName, { COMPONENT_NAMES } from './getComponentName';
 import CurationMessageBanner from './CurationMessageBanner';
-import MostRead from '../MostRead';
-import { GHOST } from '../ThemeProvider/palette';
-import Embed from '../Embeds/OEmbed';
-import Billboard from '../Billboard';
-import PortraitVideoCarousel from '../PortraitVideoCarousel';
-import UsefulLinks from '../UsefulLinks';
-import SocialLinks from '../SocialLinks';
+import getComponentName, { COMPONENT_NAMES } from './getComponentName';
+import HierarchicalGrid from './HierarchicalGrid';
 import styles from './index.styles';
-import MediaLoader from '../MediaLoader';
+import Subheading from './Subhead';
 
 const {
   SIMPLE_CURATION_GRID,
@@ -243,12 +244,14 @@ export default ({
     case HIERARCHICAL_CURATION_GRID:
     default:
       if (summaries.length > 0) {
+        // biome-ignore lint/correctness/useHookAtTopLevel: Existing conditional tracking hooks need a separate component refactor.
         const viewTracker = useViewTracker({
           ...eventTrackingData,
           viewThreshold: 0.2,
         });
 
         const curationSubheadingClickTracker =
+          // biome-ignore lint/correctness/useHookAtTopLevel: Existing conditional tracking hooks need a separate component refactor.
           useClickTrackerHandler(eventTrackingData);
 
         // Show heading if more than one curation, or if only one and pageType is 'article'

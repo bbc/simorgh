@@ -1,7 +1,8 @@
 import { use } from 'react';
-import { AccountContext } from '#contexts/AccountContext';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
+import { AccountContext } from '#contexts/AccountContext';
 
 type UseAccountPromoBannerEligibilityOptions = {
   excludeSignedInUsers?: boolean;
@@ -24,11 +25,11 @@ const useAccountPromoBannerEligibility = ({
 
   return Boolean(
     accountEnabled &&
-    passesSignInCheck &&
-    isIdctaAvailable &&
-    signInUrl &&
-    registerUrl &&
-    accountPromoBannerTranslations,
+      passesSignInCheck &&
+      isIdctaAvailable &&
+      signInUrl &&
+      registerUrl &&
+      accountPromoBannerTranslations,
   );
 };
 

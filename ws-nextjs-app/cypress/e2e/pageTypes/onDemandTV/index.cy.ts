@@ -2,18 +2,18 @@
 import runTestsForPage, {
   TestDataType,
 } from '#nextjs/cypress/support/helpers/runTestsForPage';
-import e2eTests from './tests';
-import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import {
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
-import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
+import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import e2eTests from './tests';
 
 const pageType = 'onDemandTV';
 

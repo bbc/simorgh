@@ -3,10 +3,10 @@ import {
   render,
 } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import SuccessScreen from '.';
-import TickSvg from './svgs';
 import * as FormContext from '../FormContext';
 import { ContextProps } from '../FormContext';
+import SuccessScreen from '.';
+import TickSvg from './svgs';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ query: { id: 'u1234' } }),

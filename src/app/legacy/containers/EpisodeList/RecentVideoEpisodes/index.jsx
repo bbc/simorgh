@@ -1,23 +1,25 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
+
 import Timestamp from '#app/components/TimestampContainer';
 import {
   formatDuration,
   formatUnixTimestamp,
 } from '#app/lib/utilities/timestamp';
-import SectionLabel from '#psammead/psammead-section-label/src';
-import {
-  GEL_SPACING_DBL,
-  GEL_SPACING_TRPL,
-} from '#psammead/gel-foundations/src/spacings';
+import EpisodeList from '#containers/EpisodeList';
+import { RequestContext } from '#contexts/RequestContext';
 import {
   GEL_GROUP_2_SCREEN_WIDTH_MIN,
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
 } from '#psammead/gel-foundations/src/breakpoints';
-import { RequestContext } from '#contexts/RequestContext';
-import EpisodeList from '#containers/EpisodeList';
+import {
+  GEL_SPACING_DBL,
+  GEL_SPACING_TRPL,
+} from '#psammead/gel-foundations/src/spacings';
+import SectionLabel from '#psammead/psammead-section-label/src';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 

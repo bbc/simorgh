@@ -1,9 +1,9 @@
-import nodeLogger from '#lib/logger.node';
 import { RADIO_SCHEDULE_DATA_INCOMPLETE_ERROR } from '#lib/logger.const';
+import nodeLogger from '#lib/logger.node';
 import {
+  getIsProgramValid,
   getLastProgramIndex,
   isScheduleDataComplete,
-  getIsProgramValid,
 } from './evaluateScheduleData';
 
 const logger = nodeLogger(__filename);

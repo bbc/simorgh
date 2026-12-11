@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react';
+
 import {
-  render,
   fireEvent,
+  render,
 } from '../../../components/react-testing-library-with-providers';
 import InlineLinkContainer from './index';
 

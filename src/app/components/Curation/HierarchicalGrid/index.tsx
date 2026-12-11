@@ -1,21 +1,23 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+
 import { css, Theme } from '@emotion/react';
 import moment from 'moment';
-import isMediaType from '#app/lib/utilities/isMedia';
+
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import VisuallyHiddenText from '../../VisuallyHiddenText';
-import formatDuration from '../../../lib/utilities/formatDuration';
+import isMediaType from '#app/lib/utilities/isMedia';
+import { RequestContext } from '../../../contexts/RequestContext';
+import { ServiceContext } from '../../../contexts/ServiceContext';
 import Promo from '../../../legacy/components/Promo';
+import formatDuration from '../../../lib/utilities/formatDuration';
+import { Summary } from '../../../models/types/curationData';
+import LiveLabel from '../../LiveLabel';
 import MediaLoader from '../../MediaLoader';
 import isLiveMedia from '../../MediaLoader/utils/isLiveMedia';
-import { DESKTOP, TABLET, MOBILE, SMALL } from './dataStructures';
-import { styles } from './index.styles';
-import { ServiceContext } from '../../../contexts/ServiceContext';
+import VisuallyHiddenText from '../../VisuallyHiddenText';
 import { CurationGridProps } from '../types';
-import { Summary } from '../../../models/types/curationData';
-import { RequestContext } from '../../../contexts/RequestContext';
-import LiveLabel from '../../LiveLabel';
+import { DESKTOP, MOBILE, SMALL, TABLET } from './dataStructures';
+import { styles } from './index.styles';
 
 const getStyles = (
   promoCount: number,

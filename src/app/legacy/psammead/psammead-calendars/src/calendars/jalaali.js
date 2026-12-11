@@ -1,6 +1,7 @@
 import jalaaliJs from 'jalaali-js';
-import { EasternArabic, makeNumeralTranslator } from '#lib/locales/numerals';
+
 import { months as pashtoMonths } from '#lib/locales/moment/ps';
+import { EasternArabic, makeNumeralTranslator } from '#lib/locales/numerals';
 
 const jalaaliMonths = {
   fa: [

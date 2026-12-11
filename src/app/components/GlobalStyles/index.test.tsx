@@ -1,5 +1,5 @@
-import GlobalStyles from '.';
 import { render } from '../react-testing-library-with-providers';
+import GlobalStyles from '.';
 
 describe('GlobalStyles', () => {
   it('renders no markup of its own', () => {

@@ -1,9 +1,9 @@
+import { ATIDataWithContexts } from '../../../../components/ATIAnalytics/types';
 import { LIBRARY_VERSION } from '../..';
 import {
-  buildReverbAnalyticsModel,
   buildResonancePageViewModel,
+  buildReverbAnalyticsModel,
 } from '../../atiUrl';
-import { ATIDataWithContexts } from '../../../../components/ATIAnalytics/types';
 
 export const buildPageATIParams = ({
   atiData,

@@ -1,26 +1,27 @@
-import { Helmet } from 'react-helmet';
+import { GetServerSidePropsContext } from 'next';
 
 import { renderHook } from '@testing-library/react';
+import { Helmet } from 'react-helmet';
+
+import MockIntersectionObserver from '#app/components/intersection-observer-testing-library';
 import {
+  act,
   render,
   screen,
-  act,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import liveFixture from '#data/pidgin/live/c7p765ynk9qt.json';
-import mundoLiveFixture from '#data/mundo/live/c7dkx155e626t.json';
-import postFixture from '#data/pidgin/posts/postFixture.json';
-import sportDataFixture from '#data/afrique/live/c7gk1vjglxn1t.json';
-import { GetServerSidePropsContext } from 'next';
-import MockIntersectionObserver from '#app/components/intersection-observer-testing-library';
 import * as usePolling from '#app/hooks/usePolling';
-import * as fetchPolledData from '#app/lib/utilities/fetchPolledData';
 import useToggle from '#app/hooks/useToggle';
-import Live, { ComponentProps } from './LivePageLayout';
+import * as fetchPolledData from '#app/lib/utilities/fetchPolledData';
+import sportDataFixture from '#data/afrique/live/c7gk1vjglxn1t.json';
+import mundoLiveFixture from '#data/mundo/live/c7dkx155e626t.json';
+import liveFixture from '#data/pidgin/live/c7p765ynk9qt.json';
+import postFixture from '#data/pidgin/posts/postFixture.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { getServerSideProps } from './[[...variant]].page';
-import { StreamResponse } from './Post/types';
 import livePageData from './fixture/livePageData';
 import streamDataUpdate from './fixture/streamDataUpdate';
+import Live, { ComponentProps } from './LivePageLayout';
+import { StreamResponse } from './Post/types';
 
 jest.mock('#utilities/pageRequests/getRequestProps', () => ({
   __esModule: true,

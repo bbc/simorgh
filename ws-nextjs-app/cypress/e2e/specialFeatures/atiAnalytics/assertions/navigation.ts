@@ -1,8 +1,8 @@
 /* eslint-disable import/no-relative-packages */
 import {
+  COMPONENTS,
   interceptATIAnalyticsBeacons,
   interceptResonanceAnalyticsBeacons,
-  COMPONENTS,
 } from '../helpers';
 import {
   assertATIComponentClickEvent,

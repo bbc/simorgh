@@ -1,40 +1,41 @@
 import React, { use, useEffect, useState } from 'react';
-import { NavigationUl, NavigationLi } from '#psammead/psammead-navigation/src';
-import {
-  DropdownUl,
-  DropdownLi,
-} from '#psammead/psammead-navigation/src/DropdownNavigation';
+
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
-import { RequestContext } from '#contexts/RequestContext';
-import { ServiceContext } from '#contexts/ServiceContext';
-import { Direction, Navigation, PageTypes } from '#app/models/types/global';
-import {
-  TV_PAGE,
-  LIVE_TV_PAGE,
-  AUDIO_PAGE,
-  LIVE_RADIO_PAGE,
-  MEDIA_ARTICLE_PAGE,
-  ARTICLE_PAGE,
-} from '#app/routes/utils/pageTypes';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
 } from '#app/hooks/useMyNewsLabelTranslations/config';
-import Canonical from './index.canonical';
-import Amp from './index.amp';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { Direction, Navigation, PageTypes } from '#app/models/types/global';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import {
+  ARTICLE_PAGE,
+  AUDIO_PAGE,
+  LIVE_RADIO_PAGE,
+  LIVE_TV_PAGE,
+  MEDIA_ARTICLE_PAGE,
+  TV_PAGE,
+} from '#app/routes/utils/pageTypes';
+import { RequestContext } from '#contexts/RequestContext';
+import { ServiceContext } from '#contexts/ServiceContext';
+import { NavigationLi, NavigationUl } from '#psammead/psammead-navigation/src';
+import {
+  DropdownLi,
+  DropdownUl,
+} from '#psammead/psammead-navigation/src/DropdownNavigation';
+import {
+  NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAV_ARTICLE_IMAGE_SELECTOR,
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_PAGE_TYPES,
-  NAVIGATION_TRACKING_COMPONENT,
   STICKY_NAVIGATION_EXPERIMENT,
 } from './config';
+import Amp from './index.amp';
+import Canonical from './index.canonical';
 import styles from './index.styles';
 
 /**

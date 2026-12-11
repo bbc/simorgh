@@ -2,32 +2,32 @@ import { AUDIO_PAGE } from '#app/routes/utils/pageTypes';
 import runTestsForPage, {
   TestDataType,
 } from '#nextjs/cypress/support/helpers/runTestsForPage';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import chartbeatTests from '../../../support/helpers/chartbeatTests';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import {
-  assertRadioScheduleComponentClick,
-  assertRadioScheduleComponentView,
-} from '../../specialFeatures/atiAnalytics/assertions/radioSchedule';
-import {
-  assertPodcastPromoComponentClick,
-  assertPodcastPromoComponentView,
-} from '../../specialFeatures/atiAnalytics/assertions/podcastPromo';
-import {
-  assertRecentAudioEpisodesComponentClick,
-  assertRecentAudioEpisodesComponentView,
-} from '../../specialFeatures/atiAnalytics/assertions/recentAudioEpisodes';
+  assertPageView,
+  assertResonancePageView,
+} from '../../specialFeatures/atiAnalytics/assertions';
+import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertPodcastLinksComponentClick,
   assertPodcastLinksComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/podcastLinks';
 import {
-  assertPageView,
-  assertResonancePageView,
-} from '../../specialFeatures/atiAnalytics/assertions';
-import chartbeatTests from '../../../support/helpers/chartbeatTests';
-import e2eTests from './tests';
-import testsForAllPages from '../../testsForAllPages';
+  assertPodcastPromoComponentClick,
+  assertPodcastPromoComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions/podcastPromo';
+import {
+  assertRadioScheduleComponentClick,
+  assertRadioScheduleComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions/radioSchedule';
+import {
+  assertRecentAudioEpisodesComponentClick,
+  assertRecentAudioEpisodesComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions/recentAudioEpisodes';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllPages from '../../testsForAllPages';
+import e2eTests from './tests';
 
 const coreTests = [e2eTests];
 const fullTests = [

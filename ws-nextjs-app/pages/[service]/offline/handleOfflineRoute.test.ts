@@ -1,4 +1,5 @@
 import { GetServerSidePropsContext } from 'next';
+
 import handleOfflineRoute from './handleOfflineRoute';
 
 describe('handleOfflineRoute', () => {

@@ -1,13 +1,14 @@
+import { matchers } from '@emotion/jest';
+
 import {
   act,
   render,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
 import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
-import { matchers } from '@emotion/jest';
-import UGCPageLayout from './UGCPageLayout';
+import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { PageProps } from './types';
+import UGCPageLayout from './UGCPageLayout';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({

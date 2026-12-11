@@ -1,9 +1,11 @@
+import { type CSSProperties, use } from 'react';
+
 import type { Interpolation, Theme } from '@emotion/react';
-import { use, type CSSProperties } from 'react';
+
 import { RequestContext } from '#app/contexts/RequestContext';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { Direction } from '#app/models/types/global';
 import pixelsToRem from '#app/utilities/pixelsToRem';
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import styles from './index.module.scss';
 
 type IconProps = {

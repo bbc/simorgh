@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+
 import { mediaIcons } from '#app/components/icons/shared';
 import { GEL_SPACING_DBL } from '#psammead/gel-foundations/src/spacings';
 

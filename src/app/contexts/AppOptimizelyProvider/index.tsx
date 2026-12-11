@@ -1,25 +1,27 @@
 import { PropsWithChildren, use } from 'react';
+
+import { enums, ListenerPayload } from '@optimizely/optimizely-sdk';
 import {
   createInstance,
   OptimizelyProvider,
   setLogger,
 } from '@optimizely/react-sdk';
-import { enums, ListenerPayload } from '@optimizely/optimizely-sdk';
 import Cookie from 'js-cookie';
-import isLive from '#lib/utilities/isLive';
-import onClient from '#lib/utilities/onClient';
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import isOperaProxy from '#app/lib/utilities/isOperaProxy';
-import getOrCreateCknsMvtCookie from '#app/lib/utilities/getOrCreateCknsMvtCookie';
-import { notifyDecision } from '#app/lib/optimizelyDecisionStore';
-import sendOptimizelyActivationEvent from '#app/lib/analyticsUtils/sendOptimizelyActivationEvent';
+
 import { getActivationTrackingData } from '#app/lib/analyticsUtils/activationTrackingData';
+import sendOptimizelyActivationEvent from '#app/lib/analyticsUtils/sendOptimizelyActivationEvent';
+import { notifyDecision } from '#app/lib/optimizelyDecisionStore';
 import { TOKEN_COOKIE_NAME } from '#app/lib/uasApi/tokenRefresh/tokenManager';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import getOrCreateCknsMvtCookie from '#app/lib/utilities/getOrCreateCknsMvtCookie';
+import isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
+import isLive from '#lib/utilities/isLive';
+import onClient from '#lib/utilities/onClient';
 import isCypress from './isCypress';
-import registerVisitActivity from './visitTracking';
 import { getClientTimeOfDay, getReferrer, isMobile } from './userAttributes';
+import registerVisitActivity from './visitTracking';
 
 const PAGE_VIEW_EVENT_NAME = 'page-views';
 const SIGNED_IN_PAGE_VIEW_EVENT_NAME = 'signed-in-page-views';

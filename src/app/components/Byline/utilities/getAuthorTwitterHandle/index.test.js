@@ -4,9 +4,9 @@ import {
   contentBlockWithEmptyLinkFragment,
   contentBlockWithMultipleBylines,
   contentBlockWithMultipleContributors,
+  contentBlockWithMultipleHandlePrefixes,
   contentBlockWithNoByline,
   contentBlockWithNoBylineLink,
-  contentBlockWithMultipleHandlePrefixes,
   contentBlockWithNoHandlePrefixes,
 } from './fixture';
 

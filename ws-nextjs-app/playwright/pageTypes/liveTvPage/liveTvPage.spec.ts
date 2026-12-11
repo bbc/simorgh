@@ -1,13 +1,14 @@
 /* eslint-disable no-underscore-dangle */
-import { test, expect, type Page } from '@playwright/test';
-import { liveTvPageSuites } from './suites';
+import { expect, type Page, test } from '@playwright/test';
+
+import { assertResonancePageView } from '../../specialFeatures/atiAnalytics/assertions';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
 import assert200HtmlResponse from '../../utilities/response';
-import { assertResonancePageView } from '../../specialFeatures/atiAnalytics/assertions';
+import { liveTvPageSuites } from './suites';
 
 const getPageTitleFromWindow = (page: Page) =>
   page.evaluate(

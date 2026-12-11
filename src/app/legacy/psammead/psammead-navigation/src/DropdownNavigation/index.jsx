@@ -1,16 +1,18 @@
 import { cloneElement, useRef } from 'react';
+
 import styled from '@emotion/styled';
-import { navigationIcons } from '#app/components/icons/shared';
-import {
-  GEL_SPACING_HLF,
-  GEL_SPACING,
-  GEL_SPACING_HLF_TRPL,
-} from '#psammead/gel-foundations/src/spacings';
 import { Helmet } from 'react-helmet';
+
+import { navigationIcons } from '#app/components/icons/shared';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
   GEL_GROUP_B_MIN_WIDTH,
 } from '#psammead/gel-foundations/src/breakpoints';
+import {
+  GEL_SPACING,
+  GEL_SPACING_HLF,
+  GEL_SPACING_HLF_TRPL,
+} from '#psammead/gel-foundations/src/spacings';
 import VisuallyHiddenText from '../../../../../components/VisuallyHiddenText';
 
 export const NAV_BAR_TOP_BOTTOM_SPACING = 0.75; // 12px
@@ -241,7 +243,7 @@ export const AmpMenuButton = ({
     <amp-state id="menuState">
       <script
         type="application/json"
-        /* eslint-disable-next-line react/no-danger */
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: AMP state requires inline JSON.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(initialState) }}
       />
     </amp-state>

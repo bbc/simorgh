@@ -1,23 +1,25 @@
-import { use, useState, useCallback, useEffect } from 'react';
+import { use, useCallback, useEffect, useState } from 'react';
+
 import { Helmet } from 'react-helmet';
-import PromotionalBanner from '#app/components/PromotionalBanner';
+
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import PromotionalBanner from '#app/components/PromotionalBanner';
 import { RequestContext } from '#app/contexts/RequestContext';
-import useViewTracker from '#app/hooks/useViewTracker';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import onClient from '#app/lib/utilities/onClient';
+import styles from './index.styles';
 import useAccountPromoBannerEligibility from './useAccountPromoBannerEligibility';
 import {
-  setAccountPromoBannerDismissed,
-  buildAccountBannerClientScript,
-  DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
   ACCOUNT_BANNER_DISMISS_KEY,
   ACCOUNT_BANNER_LAST_DISMISS_KEY,
+  buildAccountBannerClientScript,
+  DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
   isAccountPromoBannerVisible,
+  setAccountPromoBannerDismissed,
 } from './utilities';
-import styles from './index.styles';
 
 type AccountPromotionalBannerProps = {
   experimentName?: string;

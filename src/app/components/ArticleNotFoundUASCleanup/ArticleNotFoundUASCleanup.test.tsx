@@ -2,7 +2,9 @@
  * @jest-environment-options {"url": "https://localhost/"}
  */
 import { StrictMode } from 'react';
+
 import Cookie from 'js-cookie';
+
 import {
   render,
   waitFor,
@@ -79,22 +81,21 @@ describe('ArticleNotFoundUASCleanup', () => {
   it.each([
     { description: 'empty', pages: [] },
     { description: 'only contains other articles', pages: [unrelatedPage] },
-  ])(
-    'does not delete an article when the favourites cache is $description',
-    async ({ pages }) => {
-      mockGetQueriesData.mockReturnValue(pages);
+  ])('does not delete an article when the favourites cache is $description', async ({
+    pages,
+  }) => {
+    mockGetQueriesData.mockReturnValue(pages);
 
-      render(<ArticleNotFoundUASCleanup />, renderOptions);
+    render(<ArticleNotFoundUASCleanup />, renderOptions);
 
-      await waitFor(() => {
-        expect(mockGetQueriesData).toHaveBeenCalledWith({
-          queryKey: uasKeys.favouritesList(HASHED_USER_ID),
-        });
+    await waitFor(() => {
+      expect(mockGetQueriesData).toHaveBeenCalledWith({
+        queryKey: uasKeys.favouritesList(HASHED_USER_ID),
       });
-      expect(mockUasApiRequest).not.toHaveBeenCalled();
-      expect(mockRemoveQueries).not.toHaveBeenCalled();
-    },
-  );
+    });
+    expect(mockUasApiRequest).not.toHaveBeenCalled();
+    expect(mockRemoveQueries).not.toHaveBeenCalled();
+  });
 
   it('deletes an article found on a later cached page and clears the favourites cache', async () => {
     render(<ArticleNotFoundUASCleanup />, renderOptions);

@@ -1,12 +1,12 @@
 /* eslint-disable jsx-a11y/aria-role */
 import type { MouseEvent } from 'react';
-
 import { use, useRef } from 'react';
+
+import { ExternalSvg } from '#app/components/icons';
+import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
-import { ExternalSvg } from '#app/components/icons';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 import styles from './index.module.scss';
 
 const ShareSvg = () => (
@@ -56,7 +56,7 @@ const ShareButton = ({
         title: headline,
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+      // biome-ignore lint/suspicious/noConsole: Preserve the existing share error logging.
       console.log('Error sharing', error);
     }
 

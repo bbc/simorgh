@@ -1,6 +1,7 @@
+import { css, Theme } from '@emotion/react';
+
 import pixelsToRem from '#app/utilities/pixelsToRem';
 import PLAYER_FULLSCREEN_CLASS from '#lib/mediaPlayerFullscreen.const';
-import { css, Theme } from '@emotion/react';
 
 export { PLAYER_FULLSCREEN_CLASS };
 export const FAKE_FULLSCREEN_LAYER_CLASS = 'simorgh-fake-fullscreen-layer';

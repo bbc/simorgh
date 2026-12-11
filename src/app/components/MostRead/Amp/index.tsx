@@ -1,18 +1,20 @@
 import { use } from 'react';
+
 import { Helmet } from 'react-helmet';
+
 import {
   AMP_LIST_JS,
   AMP_MUSTACHE_JS,
   AMP_SCRIPT_JS,
 } from '#app/lib/amp/boilerplate';
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { Direction } from '../../../models/types/global';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
-import generateCSPHash from '../utilities/generateCSPHash';
-import { Direction } from '../../../models/types/global';
 import { Size } from '../types';
-import styles from './index.styles';
+import generateCSPHash from '../utilities/generateCSPHash';
 import getRemoteDataScript from './getRemoteDataScript';
+import styles from './index.styles';
 
 interface AmpMostReadProps {
   endpoint: string;

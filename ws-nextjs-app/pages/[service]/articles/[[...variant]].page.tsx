@@ -1,9 +1,10 @@
 import dynamic from 'next/dynamic';
-import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+
 import { PageTypes } from '#app/models/types/global';
+import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
-import { ArticlePageProps } from './types';
 import handleArticleRoute from './handleArticleRoute';
+import { ArticlePageProps } from './types';
 
 const ArticlePage = dynamic(() => import('#app/pages/ArticlePage/ArticlePage'));
 const MediaArticlePage = dynamic(

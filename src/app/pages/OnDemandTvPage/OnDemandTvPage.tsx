@@ -1,24 +1,25 @@
 import type { Component } from 'react';
 import { use } from 'react';
-import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
-import Grid, { GelPageGrid } from '#components/Grid';
-import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
-import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
-import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
-import { PageTypes } from '#app/models/types/global';
+
+import { ATIData } from '#app/components/ATIAnalytics/types';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
-import { OnDemandTVBlock } from '#app/models/types/media';
-import { ATIData } from '#app/components/ATIAnalytics/types';
 import { RequestContext } from '#app/contexts/RequestContext';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import { PageTypes } from '#app/models/types/global';
+import { OnDemandTVBlock } from '#app/models/types/media';
+import Grid, { GelPageGrid } from '#components/Grid';
+import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
+import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
+import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
+import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
-import { ServiceContext } from '../../contexts/ServiceContext';
 import MetadataContainer from '../../components/Metadata';
 import VisuallyHiddenText from '../../components/VisuallyHiddenText';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import styles from './index.styles';
 
 const getGroups = (

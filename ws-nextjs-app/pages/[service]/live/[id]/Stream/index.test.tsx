@@ -1,11 +1,11 @@
+import MockIntersectionObserver from '#app/components/intersection-observer-testing-library';
 import {
+  act,
   render,
   screen,
-  act,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import MockIntersectionObserver from '#app/components/intersection-observer-testing-library';
 import postsFixture from '#data/pidgin/posts/postFixture.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import Stream from './index';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

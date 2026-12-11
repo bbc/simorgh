@@ -1,12 +1,10 @@
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import {
+  fireEvent,
   render,
   screen,
-  fireEvent,
 } from '../react-testing-library-with-providers';
-
-import { EmbedConsentBannerCanonical, EmbedConsentBannerAmp } from '.';
-
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import { EmbedConsentBannerAmp, EmbedConsentBannerCanonical } from '.';
 
 jest.mock('../../hooks/useClickTrackerHandler', () => ({
   __esModule: true,

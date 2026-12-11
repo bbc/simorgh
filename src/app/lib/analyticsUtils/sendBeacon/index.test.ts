@@ -1,4 +1,4 @@
-/* eslint-disable global-require */
+// biome-ignore assist/source/organizeImports: Initialize the logger mock before importing modules that create loggers.
 import { Resonance } from '@bbc/resonance';
 import loggerMock from '#testHelpers/loggerMock';
 import { ATI_LOGGING_ERROR } from '#app/lib/logger.const';
@@ -218,51 +218,53 @@ describe('sendBeacon', () => {
       );
     });
 
-    it.each(['sectionView', 'sectionClick', 'activation', 'error'] as const)(
-      'adds the page-view freshness to %s events without losing experiment attribution',
-      async eventName => {
-        const page = {
-          name: 'pidgin.articles.example.page',
-          contentType: 'article',
-          additionalProperties: {
-            experience_presentation: 'superFresh' as const,
-          },
-        };
-        const user = { isSignedIn: false };
-        setBbcPage({ page, user });
+    it.each([
+      'sectionView',
+      'sectionClick',
+      'activation',
+      'error',
+    ] as const)('adds the page-view freshness to %s events without losing experiment attribution', async eventName => {
+      const page = {
+        name: 'pidgin.articles.example.page',
+        contentType: 'article',
+        additionalProperties: {
+          experience_presentation: 'superFresh' as const,
+        },
+      };
+      const user = { isSignedIn: false };
+      setBbcPage({ page, user });
 
-        await sendBeacon({
-          params: { page, user },
-          eventDetails: { eventName: 'pageView' },
-        });
-        await sendBeacon({
-          params: { page, user },
-          eventDetails: {
-            eventName,
-            eventPublisher: 'viewability',
-            experience: {
-              engine_id: ['optimizely.test.variant'],
-              engine_type: ['experimentation'],
-            },
+      await sendBeacon({
+        params: { page, user },
+        eventDetails: { eventName: 'pageView' },
+      });
+      await sendBeacon({
+        params: { page, user },
+        eventDetails: {
+          eventName,
+          eventPublisher: 'viewability',
+          experience: {
+            engine_id: ['optimizely.test.variant'],
+            engine_type: ['experimentation'],
           },
-        });
+        },
+      });
 
-        expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
-          'viewability',
-          '',
-          expect.objectContaining({
-            experience: {
-              presentation: 'superFresh',
-              engine_id: ['optimizely.test.variant'],
-              engine_type: ['experimentation'],
-            },
-          }),
-          undefined,
-          undefined,
-          undefined,
-        );
-      },
-    );
+      expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
+        'viewability',
+        '',
+        expect.objectContaining({
+          experience: {
+            presentation: 'superFresh',
+            engine_id: ['optimizely.test.variant'],
+            engine_type: ['experimentation'],
+          },
+        }),
+        undefined,
+        undefined,
+        undefined,
+      );
+    });
 
     it('does not retain freshness after navigating to a non-article page', async () => {
       const user = { isSignedIn: false };

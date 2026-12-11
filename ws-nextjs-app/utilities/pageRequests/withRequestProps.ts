@@ -1,4 +1,5 @@
 import { GetServerSidePropsContext, GetServerSidePropsResult } from 'next';
+
 import getRequestProps from './getRequestProps';
 import getRequestUrl from './getRequestUrl';
 

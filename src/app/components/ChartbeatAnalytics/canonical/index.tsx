@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet';
+
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import { CanonicalChartbeatProps } from '../types';
 import { chartbeatSource as defaultChartbeatSource } from '../utils';

@@ -1,13 +1,13 @@
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import * as viewTracking from '../../hooks/useViewTracker';
+import Heading from '../Heading';
 import {
   fireEvent,
   render,
   screen,
 } from '../react-testing-library-with-providers';
 import MessageBanner from '.';
-import Heading from '../Heading';
 import { kyrgyzMessageBannerOnePromo } from './fixtures';
-import * as viewTracking from '../../hooks/useViewTracker';
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
 
 jest.mock('../../hooks/useViewTracker', () => ({
   __esModule: true,
@@ -250,17 +250,14 @@ describe('MessageBanner', () => {
         options,
       );
 
-    it.each(excludedServices)(
-      'should not apply the desktop CTA link width class for %s',
-      service => {
-        const { container } = renderDesktopBanner({ service });
+    it.each(
+      excludedServices,
+    )('should not apply the desktop CTA link width class for %s', service => {
+      const { container } = renderDesktopBanner({ service });
 
-        const [callToActionLink] = container.getElementsByTagName('a');
-        expect(callToActionLink.className).not.toMatch(
-          /callToActionLinkDesktop/,
-        );
-      },
-    );
+      const [callToActionLink] = container.getElementsByTagName('a');
+      expect(callToActionLink.className).not.toMatch(/callToActionLinkDesktop/);
+    });
 
     it('should apply the desktop CTA link width class for services not in the exclusion list', () => {
       const { container } = renderDesktopBanner({ service: 'mundo' });

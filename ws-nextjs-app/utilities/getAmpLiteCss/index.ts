@@ -1,7 +1,8 @@
-import { readFileSync, existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
-import nodeLogger from '#lib/logger.node';
+
 import logCodes from '#app/lib/logger.const';
+import nodeLogger from '#lib/logger.node';
 
 /**
  * Public API for this module: getAmpLiteCss (default export)
@@ -229,8 +230,8 @@ export const resetManifestCaches = (): void => {
 };
 
 export {
-  resolveCssFilePath,
-  readCssFiles,
   getBuildManifestCss,
   getDynamicImportCss,
+  readCssFiles,
+  resolveCssFilePath,
 };

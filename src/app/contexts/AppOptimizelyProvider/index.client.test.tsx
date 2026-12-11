@@ -1,14 +1,16 @@
 /* eslint-disable import/no-unresolved */
 import { useMemo } from 'react';
+
 import * as optimizelyReactSdk from '@optimizely/react-sdk';
 import { UserInfo } from '@optimizely/react-sdk/dist/utils';
 import { render } from '@testing-library/react';
 import Cookie from 'js-cookie';
-import { GROUP_3_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
-import { ServiceContext } from '#contexts/ServiceContext';
-import { RequestContext, RequestContextProps } from '#contexts/RequestContext';
-import { ServiceConfig } from '#app/models/types/serviceConfig';
+
 import latin from '#app/components/ThemeProvider/fontScripts/latin';
+import { GROUP_3_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import { ServiceConfig } from '#app/models/types/serviceConfig';
+import { RequestContext, RequestContextProps } from '#contexts/RequestContext';
+import { ServiceContext } from '#contexts/ServiceContext';
 import AppOptimizelyProvider from '.';
 import { REFERRER_CATEGORIES } from './userAttributes';
 
@@ -137,84 +139,79 @@ describe('AppOptimizelyProvider', () => {
       });
     });
 
-    it.each(REFERRER_CATEGORIES.SEARCH)(
-      'should set referrer to "search" when the document.referrer contains %s',
-      domain => {
-        Object.defineProperty(document, 'referrer', {
-          value: `https://www.${domain}.com`,
-          writable: true,
-        });
+    it.each(
+      REFERRER_CATEGORIES.SEARCH,
+    )('should set referrer to "search" when the document.referrer contains %s', domain => {
+      Object.defineProperty(document, 'referrer', {
+        value: `https://www.${domain}.com`,
+        writable: true,
+      });
 
-        render(<TestComponent />);
+      render(<TestComponent />);
 
-        expect(
-          (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)
-            ?.attributes?.referrer,
-        ).toBe('search');
-      },
-    );
+      expect(
+        (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.attributes
+          ?.referrer,
+      ).toBe('search');
+    });
 
-    it.each(REFERRER_CATEGORIES.SOCIAL)(
-      'should set referrer to "social" when the document.referrer contains %s',
-      domain => {
-        Object.defineProperty(document, 'referrer', {
-          value: `https://www.${domain}.com`,
-          writable: true,
-        });
+    it.each(
+      REFERRER_CATEGORIES.SOCIAL,
+    )('should set referrer to "social" when the document.referrer contains %s', domain => {
+      Object.defineProperty(document, 'referrer', {
+        value: `https://www.${domain}.com`,
+        writable: true,
+      });
 
-        render(<TestComponent />);
+      render(<TestComponent />);
 
-        expect(
-          (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)
-            ?.attributes?.referrer,
-        ).toBe('social');
-      },
-    );
+      expect(
+        (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.attributes
+          ?.referrer,
+      ).toBe('social');
+    });
 
-    it.each(REFERRER_CATEGORIES.DIRECT)(
-      'should set referrer to "direct" when the document.referrer contains %s',
-      domain => {
-        Object.defineProperty(document, 'referrer', {
-          value: `https://www.${domain}`,
-          writable: true,
-        });
+    it.each(
+      REFERRER_CATEGORIES.DIRECT,
+    )('should set referrer to "direct" when the document.referrer contains %s', domain => {
+      Object.defineProperty(document, 'referrer', {
+        value: `https://www.${domain}`,
+        writable: true,
+      });
 
-        render(<TestComponent />);
+      render(<TestComponent />);
 
-        expect(
-          (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)
-            ?.attributes?.referrer,
-        ).toBe('direct');
-      },
-    );
+      expect(
+        (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.attributes
+          ?.referrer,
+      ).toBe('direct');
+    });
 
-    it.each(REFERRER_CATEGORIES.AT_PARAM_VALUES)(
-      'should set referrer to "social" when the at_campaign URL parameter is %s',
-      atParamValue => {
-        window.history.replaceState(null, '', `?at_campaign=${atParamValue}`);
+    it.each(
+      REFERRER_CATEGORIES.AT_PARAM_VALUES,
+    )('should set referrer to "social" when the at_campaign URL parameter is %s', atParamValue => {
+      window.history.replaceState(null, '', `?at_campaign=${atParamValue}`);
 
-        render(<TestComponent />);
+      render(<TestComponent />);
 
-        expect(
-          (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)
-            ?.attributes?.referrer,
-        ).toBe('social');
-      },
-    );
+      expect(
+        (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.attributes
+          ?.referrer,
+      ).toBe('social');
+    });
 
-    it.each(REFERRER_CATEGORIES.AT_PARAM_VALUES)(
-      'should set referrer to "social" when the at_medium URL parameter is %s',
-      atParamValue => {
-        window.history.replaceState(null, '', `?at_medium=${atParamValue}`);
+    it.each(
+      REFERRER_CATEGORIES.AT_PARAM_VALUES,
+    )('should set referrer to "social" when the at_medium URL parameter is %s', atParamValue => {
+      window.history.replaceState(null, '', `?at_medium=${atParamValue}`);
 
-        render(<TestComponent />);
+      render(<TestComponent />);
 
-        expect(
-          (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)
-            ?.attributes?.referrer,
-        ).toBe('social');
-      },
-    );
+      expect(
+        (optimizelyProviderSpy.mock.calls[0]?.[0]?.user as UserInfo)?.attributes
+          ?.referrer,
+      ).toBe('social');
+    });
 
     it('should set referrer to "direct" when the document.referrer is empty', () => {
       Object.defineProperty(document, 'referrer', {
@@ -340,7 +337,7 @@ describe('AppOptimizelyProvider', () => {
       jest.doMock('#app/lib/optimizelyDecisionStore', () => ({
         notifyDecision: jest.fn(),
       }));
-      // eslint-disable-next-line global-require
+      // biome-ignore lint/style/noCommonJs: Load the module after installing the test mocks.
       require('./index');
     });
 
@@ -665,7 +662,7 @@ describe('AppOptimizelyProvider', () => {
       jest.doMock('#app/lib/optimizelyDecisionStore', () => ({
         notifyDecision: serverMockNotifyDecision,
       }));
-      // eslint-disable-next-line global-require
+      // biome-ignore lint/style/noCommonJs: Load the module after installing the test mocks.
       require('./index');
 
       serverCapturedListener?.({
@@ -731,7 +728,7 @@ describe('AppOptimizelyProvider', () => {
       jest.doMock('#app/lib/analyticsUtils/activationTrackingData', () => ({
         getActivationTrackingData: () => mockActivationTrackingData,
       }));
-      // eslint-disable-next-line global-require
+      // biome-ignore lint/style/noCommonJs: Load the module after installing the test mocks.
       require('./index');
     });
 

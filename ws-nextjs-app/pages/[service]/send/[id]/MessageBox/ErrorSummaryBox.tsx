@@ -1,14 +1,16 @@
 import { ForwardedRef, forwardRef } from 'react';
+
 import clsx from 'clsx';
-import { WHITE } from '#app/components/ThemeProvider/palette';
+
 import { BulletedList, BulletedListItem } from '#app/components/BulletedList';
 import Text from '#app/components/Text';
-import useAndroidDetection from '#app/hooks/useAdroidDetection';
+import { WHITE } from '#app/components/ThemeProvider/palette';
+import useAndroidDetection from '#app/hooks/useAndroidDetection';
 import { useFormContext } from '../FormContext';
-import InvalidMessageBox from './InvalidMessageBox';
-import styles from './styles';
-import moduleStyles from './index.module.scss';
 import { InvalidMessageCodes } from '../types';
+import InvalidMessageBox from './InvalidMessageBox';
+import moduleStyles from './index.module.scss';
+import styles from './styles';
 
 export type ErrorSummaryProps = {
   labelMap: Record<string, string>;

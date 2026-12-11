@@ -1,23 +1,25 @@
 import { PropsWithChildren } from 'react';
-import { Article } from '#app/models/types/optimo';
+
 import { Helmet } from 'react-helmet';
-import useUASButton from '#app/hooks/useUASButton';
+
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import useUASButton from '#app/hooks/useUASButton';
+import { Article } from '#app/models/types/optimo';
+import newsMostReadData from '../../../../data/news/mostRead/index.json';
 import {
-  render,
   act,
-  waitFor,
+  render,
   screen,
+  waitFor,
 } from '../../components/react-testing-library-with-providers';
-import { ARTICLE_PAGE, MEDIA_ASSET_PAGE } from '../../routes/utils/pageTypes';
-import { ToggleContextProvider } from '../../contexts/ToggleContext';
+import ThemeProvider from '../../components/ThemeProvider';
 import { RequestContextProvider } from '../../contexts/RequestContext';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
-import newsMostReadData from '../../../../data/news/mostRead/index.json';
-import MediaArticlePage from './MediaArticlePage';
-import ThemeProvider from '../../components/ThemeProvider';
-import { arabicLiveTvPageData, pidginPageData } from './fixtureData';
+import { ToggleContextProvider } from '../../contexts/ToggleContext';
 import { Services } from '../../models/types/global';
+import { ARTICLE_PAGE, MEDIA_ASSET_PAGE } from '../../routes/utils/pageTypes';
+import { arabicLiveTvPageData, pidginPageData } from './fixtureData';
+import MediaArticlePage from './MediaArticlePage';
 
 jest.mock('../../components/ThemeProvider');
 
@@ -422,31 +424,30 @@ describe('MediaArticlePage', () => {
         placement: 'standalone timestamp',
         pageData: pidginPageData as unknown as Article,
       },
-    ])(
-      'does NOT render for a TC2 asset with a $placement',
-      async ({ pageData }) => {
-        const tc2PageData = {
-          ...pageData,
-          metadata: {
-            ...pageData.metadata,
-            analyticsLabels: {
-              ...pageData.metadata.analyticsLabels,
-              producer: 'hindi',
-              contentId: 'urn:bbc:topcat:curie:asset:example',
-            },
+    ])('does NOT render for a TC2 asset with a $placement', async ({
+      pageData,
+    }) => {
+      const tc2PageData = {
+        ...pageData,
+        metadata: {
+          ...pageData.metadata,
+          analyticsLabels: {
+            ...pageData.metadata.analyticsLabels,
+            producer: 'hindi',
+            contentId: 'urn:bbc:topcat:curie:asset:example',
           },
-        };
+        },
+      };
 
-        await act(async () => {
-          render(
-            <MediaArticlePage pageData={tc2PageData} />,
-            personalizedRenderOptions,
-          );
-        });
+      await act(async () => {
+        render(
+          <MediaArticlePage pageData={tc2PageData} />,
+          personalizedRenderOptions,
+        );
+      });
 
-        expect(document.querySelector('#save-article-button')).toBeNull();
-      },
-    );
+      expect(document.querySelector('#save-article-button')).toBeNull();
+    });
 
     it('does NOT render when personalization is unavailable', async () => {
       await act(async () => {

@@ -1,17 +1,10 @@
+import { matchers } from '@emotion/jest';
+
 import {
+  fireEvent,
   render,
   screen,
-  fireEvent,
 } from '#app/components/react-testing-library-with-providers';
-import { matchers } from '@emotion/jest';
-import * as viewTracking from '#app/hooks/useViewTracker';
-import * as clickTracking from '#app/hooks/useClickTrackerHandler';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import { ServiceConfig } from '#app/models/types/serviceConfig';
-import { service as portugueseConfig } from '#app/lib/config/services/portuguese';
-import { service as turkceConfig } from '#app/lib/config/services/turkce';
-import { service as arabicConfig } from '#app/lib/config/services/arabic';
-import { service as cymrufywConfig } from '#app/lib/config/services/cymrufyw';
 import {
   BLACK,
   GREY_2,
@@ -20,20 +13,28 @@ import {
   GREY_10,
   WHITE,
 } from '#app/components/ThemeProvider/palette';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import * as clickTracking from '#app/hooks/useClickTrackerHandler';
+import * as viewTracking from '#app/hooks/useViewTracker';
+import { service as arabicConfig } from '#app/lib/config/services/arabic';
+import { service as cymrufywConfig } from '#app/lib/config/services/cymrufyw';
+import { service as portugueseConfig } from '#app/lib/config/services/portuguese';
+import { service as turkceConfig } from '#app/lib/config/services/turkce';
+import { ServiceConfig } from '#app/models/types/serviceConfig';
 import {
   ARTICLE_PAGE,
   LIVE_TV_PAGE,
   MEDIA_ARTICLE_PAGE,
   TV_PAGE,
 } from '../../routes/utils/pageTypes';
+import TopicDiscovery from '.';
 import {
-  topicTagsFixture,
-  multipleTopicsFixture,
-  arabicTopicTagsFixture,
   arabicMultipleTopicsFixture,
+  arabicTopicTagsFixture,
+  multipleTopicsFixture,
+  topicTagsFixture,
 } from './fixtures';
 import useFetchTopicPromos from './useFetchTopicPromos';
-import TopicDiscovery from '.';
 
 jest.mock('#app/hooks/useViewTracker', () => ({
   __esModule: true,
@@ -312,27 +313,28 @@ describe('TopicDiscovery', () => {
     ).not.toBeInTheDocument();
   });
 
-  it.each([MEDIA_ARTICLE_PAGE, TV_PAGE, LIVE_TV_PAGE])(
-    'should render promo links in dark ui colours for %s pages',
-    pageType => {
-      render(<TopicDiscovery topics={topicTagsFixture} />, {
-        pageType,
-        service: 'portuguese',
-      });
+  it.each([
+    MEDIA_ARTICLE_PAGE,
+    TV_PAGE,
+    LIVE_TV_PAGE,
+  ])('should render promo links in dark ui colours for %s pages', pageType => {
+    render(<TopicDiscovery topics={topicTagsFixture} />, {
+      pageType,
+      service: 'portuguese',
+    });
 
-      const promoLink = screen.getByRole('link', {
-        name: /Derrota em dose dupla/,
-      });
+    const promoLink = screen.getByRole('link', {
+      name: /Derrota em dose dupla/,
+    });
 
-      const tabPanel = screen.getByRole('tabpanel');
+    const tabPanel = screen.getByRole('tabpanel');
 
-      expect(promoLink).toHaveStyle({ color: GREY_2 });
+    expect(promoLink).toHaveStyle({ color: GREY_2 });
 
-      expect(tabPanel).toHaveStyleRule('color', GREY_4, {
-        target: 'li .promo-text a:visited',
-      });
-    },
-  );
+    expect(tabPanel).toHaveStyleRule('color', GREY_4, {
+      target: 'li .promo-text a:visited',
+    });
+  });
 
   it('should render media icons in dark ui colours', () => {
     const { container } = render(<TopicDiscovery topics={topicTagsFixture} />, {

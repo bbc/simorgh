@@ -1,5 +1,6 @@
-import { Helmet } from 'react-helmet';
 import { renderToString } from 'react-dom/server';
+import { Helmet } from 'react-helmet';
+
 import {
   articleDataNews,
   articleDataPersian,
@@ -7,9 +8,9 @@ import {
 } from '#pages/ArticlePage/fixtureData';
 import { getAuthorTwitterHandle } from '../../../components/Byline/utilities';
 import {
+  AllTheProviders,
   render,
   waitFor,
-  AllTheProviders,
 } from '../../../components/react-testing-library-with-providers';
 import ArticleMetadata from './index';
 
@@ -66,21 +67,18 @@ describe('Markdown alternate link', () => {
       'russian',
       '/russian/articles/c6wyzl2xdyz2o',
     ],
-  ])(
-    'advertises the Markdown version of %s in server-rendered metadata',
-    (pathname, service, markdownPath = pathname) => {
-      const links = renderMetadata({
-        pathname,
-        service,
-        bbcOrigin: 'https://www.bbc.com',
-        toggles: { renderMarkDown: { enabled: true } },
-      });
+  ])('advertises the Markdown version of %s in server-rendered metadata', (pathname, service, markdownPath = pathname) => {
+    const links = renderMetadata({
+      pathname,
+      service,
+      bbcOrigin: 'https://www.bbc.com',
+      toggles: { renderMarkDown: { enabled: true } },
+    });
 
-      expect(links).toContain(
-        `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
-      );
-    },
-  );
+    expect(links).toContain(
+      `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
+    );
+  });
 
   it.each([
     ['disabled', { toggles: { renderMarkDown: { enabled: false } } }],

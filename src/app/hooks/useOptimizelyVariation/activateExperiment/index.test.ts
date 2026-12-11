@@ -1,5 +1,6 @@
-import onClient from '#lib/utilities/onClient';
 import { ReactSDKClient } from '@optimizely/react-sdk';
+
+import onClient from '#lib/utilities/onClient';
 import activateExperiment, { resetActivatedExperiments } from '.';
 
 jest.mock('#lib/utilities/onClient');

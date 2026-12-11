@@ -1,15 +1,16 @@
-import deriveVariant from '#utilities/deriveVariant';
 import dynamic from 'next/dynamic';
-import withRequestProps from '#utilities/pageRequests/withRequestProps';
+
+import { ROUTING_INFORMATION } from '#app/lib/logger.const';
+import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
+import { variants } from '#app/lib/utilities/variantHandler';
+import { PageTypes } from '#app/models/types/global';
+import PageDataParams from '#app/models/types/pageDataParams';
 import { LIVE_TV_PAGE } from '#app/routes/utils/pageTypes';
 import nodeLogger from '#lib/logger.node';
-import PageDataParams from '#app/models/types/pageDataParams';
-import { PageTypes } from '#app/models/types/global';
-import getPageData from '#utilities/pageRequests/getPageData';
+import deriveVariant from '#utilities/deriveVariant';
 import logResponseTime from '#utilities/logResponseTime';
-import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
-import { ROUTING_INFORMATION } from '#app/lib/logger.const';
-import { variants } from '#app/lib/utilities/variantHandler';
+import getPageData from '#utilities/pageRequests/getPageData';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 
 const LiveTvLayout = dynamic(() => import('./LiveTvPageLayout'));
 

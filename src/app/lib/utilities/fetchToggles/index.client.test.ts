@@ -266,19 +266,16 @@ describe('fetchToggles', () => {
       it.each([
         ['service', { service: 'arabic' }],
         ['platform', { service: 'mundo', isAmp: true }],
-      ] as const)(
-        'should not share concurrent requests for a different %s',
-        async (_name, params) => {
-          const { default: fetchToggles } = await import('./index');
+      ] as const)('should not share concurrent requests for a different %s', async (_name, params) => {
+        const { default: fetchToggles } = await import('./index');
 
-          await Promise.all([
-            fetchToggles({ service: 'mundo' }),
-            fetchToggles(params),
-          ]);
+        await Promise.all([
+          fetchToggles({ service: 'mundo' }),
+          fetchToggles(params),
+        ]);
 
-          expect(global.fetch).toHaveBeenCalledTimes(2);
-        },
-      );
+        expect(global.fetch).toHaveBeenCalledTimes(2);
+      });
 
       it('should keep environments separate for pending and cached requests', async () => {
         const { default: fetchToggles } = await import('./index');
@@ -319,32 +316,29 @@ describe('fetchToggles', () => {
           }),
         ],
         ['missing toggles', async () => ({ ok: true, json: async () => ({}) })],
-      ])(
-        'should share a %s fallback and allow a later retry',
-        async (_name, failure) => {
-          (global.fetch as jest.Mock)
-            .mockImplementationOnce(failure)
-            .mockResolvedValueOnce(mockSuccessfulFetchResponse);
-          const { default: fetchToggles } = await import('./index');
+      ])('should share a %s fallback and allow a later retry', async (_name, failure) => {
+        (global.fetch as jest.Mock)
+          .mockImplementationOnce(failure)
+          .mockResolvedValueOnce(mockSuccessfulFetchResponse);
+        const { default: fetchToggles } = await import('./index');
 
-          await expect(
-            Promise.all([
-              fetchToggles({ service: 'mundo' }),
-              fetchToggles({ service: 'mundo' }),
-            ]),
-          ).resolves.toEqual([
-            mockDefaultToggleDefinitions,
-            mockDefaultToggleDefinitions,
-          ]);
-          expect(global.fetch).toHaveBeenCalledTimes(1);
+        await expect(
+          Promise.all([
+            fetchToggles({ service: 'mundo' }),
+            fetchToggles({ service: 'mundo' }),
+          ]),
+        ).resolves.toEqual([
+          mockDefaultToggleDefinitions,
+          mockDefaultToggleDefinitions,
+        ]);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
 
-          await expect(fetchToggles({ service: 'mundo' })).resolves.toEqual({
-            ...mockDefaultToggleDefinitions,
-            ...remoteToggles,
-          });
-          expect(global.fetch).toHaveBeenCalledTimes(2);
-        },
-      );
+        await expect(fetchToggles({ service: 'mundo' })).resolves.toEqual({
+          ...mockDefaultToggleDefinitions,
+          ...remoteToggles,
+        });
+        expect(global.fetch).toHaveBeenCalledTimes(2);
+      });
     });
 
     it('should send the ctx-service-env header from TOGGLES_SERVICE_ENV when running locally', async () => {

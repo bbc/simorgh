@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+
 import useErrorTracking, {
   type TrackErrorParams,
 } from '#app/hooks/useErrorTracking';

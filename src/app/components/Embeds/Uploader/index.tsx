@@ -1,9 +1,9 @@
 import CallToActionLink from '#app/components/CallToActionLink';
+import idSanitiser from '../../../lib/utilities/idSanitiser';
 import Paragraph from '../../Paragraph';
 import Text from '../../Text';
 import ctaStyles from './index.module.scss';
 import styles from './index.styles';
-import idSanitiser from '../../../lib/utilities/idSanitiser';
 
 interface UploaderProps {
   blocks?: object[];

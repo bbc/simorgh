@@ -7,16 +7,18 @@ import {
   useMemo,
   useState,
 } from 'react';
+
 import clsx from 'clsx';
+
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useComponentView from '#app/hooks/useComponentView';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { FontVariant, GelFontSize } from '../../models/types/theming';
-import Chevron from './Chevron';
 import ButtonLikeWrapper from './ButtonLikeWrapper';
-import Text from './Text';
-import styles from './index.module.scss';
 import CallToActionLinkContext from './CallToActionLinkContext';
+import Chevron from './Chevron';
+import styles from './index.module.scss';
+import Text from './Text';
 
 export const GLOW_DELAY_MS = 2000;
 

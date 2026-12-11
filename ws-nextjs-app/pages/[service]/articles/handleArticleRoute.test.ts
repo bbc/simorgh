@@ -1,12 +1,13 @@
-import pidginMediaArticleFixtureData from '#data/pidgin/articles/cvpde7nqj92o.json';
-import { GetServerSidePropsContext } from 'next';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
+import { GetServerSidePropsContext } from 'next';
+
+import localToggles from '#app/lib/config/toggles/localConfig';
 import { ToggleDefinition } from '#app/models/types/global';
 import articleToMarkdown from '#app/utilities/articleToMarkdown';
-import localToggles from '#app/lib/config/toggles/localConfig';
-import * as shouldRender from '../../../utilities/shouldRender';
+import pidginMediaArticleFixtureData from '#data/pidgin/articles/cvpde7nqj92o.json';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
+import * as shouldRender from '../../../utilities/shouldRender';
 import handleArticleRoute from './handleArticleRoute';
 
 jest.mock('../../../utilities/pageRequests/getPageData');
@@ -179,25 +180,25 @@ describe('handleArticleRoute', () => {
       expect(context.res.getHeader('Content-Type')).toBeUndefined();
     });
 
-    it.each(['russian', 'pidgin'] as const)(
-      'enables %s using the local stub toggle',
-      async service => {
-        const context = {
-          ...createContext(`/${service}/articles/cvpde7nqj92o.md`),
-          query: { service },
-        };
-        jest.spyOn(shouldRender, 'default').mockReturnValue({
-          hasRequestSucceeded: true,
-          status: 200,
-        });
+    it.each([
+      'russian',
+      'pidgin',
+    ] as const)('enables %s using the local stub toggle', async service => {
+      const context = {
+        ...createContext(`/${service}/articles/cvpde7nqj92o.md`),
+        query: { service },
+      };
+      jest.spyOn(shouldRender, 'default').mockReturnValue({
+        hasRequestSucceeded: true,
+        status: 200,
+      });
 
-        await handleArticleRoute(context, {
-          toggles: { renderMarkDown: localToggles.renderMarkDown },
-        });
+      await handleArticleRoute(context, {
+        toggles: { renderMarkDown: localToggles.renderMarkDown },
+      });
 
-        expect(context.res.end).toHaveBeenCalledWith(expect.any(String));
-      },
-    );
+      expect(context.res.end).toHaveBeenCalledWith(expect.any(String));
+    });
 
     it('preserves script variants in data requests and canonical links', async () => {
       const context = {
@@ -243,24 +244,23 @@ describe('handleArticleRoute', () => {
       );
     });
 
-    it.each([404, 500])(
-      'does not render Markdown for an article error (%s)',
-      async status => {
-        jest.spyOn(shouldRender, 'default').mockReturnValue({
-          hasRequestSucceeded: false,
-          status,
-        });
-        const context = createContext();
+    it.each([
+      404, 500,
+    ])('does not render Markdown for an article error (%s)', async status => {
+      jest.spyOn(shouldRender, 'default').mockReturnValue({
+        hasRequestSucceeded: false,
+        status,
+      });
+      const context = createContext();
 
-        const result = await handleArticleRoute(context, {
-          toggles: { renderMarkDown: { enabled: true } },
-        });
+      const result = await handleArticleRoute(context, {
+        toggles: { renderMarkDown: { enabled: true } },
+      });
 
-        expect(result.props.status).toBe(status);
-        expect(context.res.end).not.toHaveBeenCalled();
-        expect(context.res.getHeader('Content-Type')).toBeUndefined();
-      },
-    );
+      expect(result.props.status).toBe(status);
+      expect(context.res.end).not.toHaveBeenCalled();
+      expect(context.res.getHeader('Content-Type')).toBeUndefined();
+    });
 
     it('does not render Markdown for an ordinary article even when enabled', async () => {
       const context = createContext('/pidgin/articles/cvpde7nqj92o');
@@ -287,25 +287,22 @@ describe('handleArticleRoute', () => {
       ],
       ['/pidgin/watch/cvpde7nqj92o', '/pidgin/articles/cvpde7nqj92o.md'],
       ['/pidgin/listen/cvpde7nqj92o', '/pidgin/articles/cvpde7nqj92o.md'],
-    ])(
-      'advertises Markdown for %s and preserves resource hints',
-      async (path, markdownPath) => {
-        const context = createContext(path);
-        context.req.headers['bbc-origin'] = 'https://www.bbc.com';
-        jest.spyOn(shouldRender, 'default').mockReturnValue({
-          hasRequestSucceeded: true,
-          status: 200,
-        });
+    ])('advertises Markdown for %s and preserves resource hints', async (path, markdownPath) => {
+      const context = createContext(path);
+      context.req.headers['bbc-origin'] = 'https://www.bbc.com';
+      jest.spyOn(shouldRender, 'default').mockReturnValue({
+        hasRequestSucceeded: true,
+        status: 200,
+      });
 
-        await handleArticleRoute(context, {
-          toggles: { renderMarkDown: { enabled: true } },
-        });
+      await handleArticleRoute(context, {
+        toggles: { renderMarkDown: { enabled: true } },
+      });
 
-        expect(context.res.getHeader('Link')).toBe(
-          `<https://ichef.bbci.co.uk>; rel="preconnect", <https://www.bbc.com${markdownPath}>; rel="alternate"; type="text/markdown"`,
-        );
-      },
-    );
+      expect(context.res.getHeader('Link')).toBe(
+        `<https://ichef.bbci.co.uk>; rel="preconnect", <https://www.bbc.com${markdownPath}>; rel="alternate"; type="text/markdown"`,
+      );
+    });
 
     it('uses the local Next.js origin and preserves multiple existing links', async () => {
       const context = createContext('/pidgin/articles/cvpde7nqj92o');
@@ -336,18 +333,15 @@ describe('handleArticleRoute', () => {
         { renderMarkDown: { enabled: true } },
       ],
       ['/pidgin/watch/cvpde7nqj92o.app', { renderMarkDown: { enabled: true } }],
-    ])(
-      'does not advertise Markdown for %s with these toggles',
-      async (path, toggles) => {
-        const context = createContext(path);
+    ])('does not advertise Markdown for %s with these toggles', async (path, toggles) => {
+      const context = createContext(path);
 
-        await handleArticleRoute(context, { toggles });
+      await handleArticleRoute(context, { toggles });
 
-        expect(context.res.getHeader('Link')).toBe(
-          '<https://ichef.bbci.co.uk>; rel="preconnect"',
-        );
-      },
-    );
+      expect(context.res.getHeader('Link')).toBe(
+        '<https://ichef.bbci.co.uk>; rel="preconnect"',
+      );
+    });
 
     it('does not advertise Markdown on error responses', async () => {
       jest.spyOn(shouldRender, 'default').mockReturnValue({
@@ -411,26 +405,25 @@ describe('handleArticleRoute', () => {
     );
   });
 
-  it.each([200, 404])(
-    'uses the public page path for data requests returning %s',
-    async status => {
-      jest.spyOn(shouldRender, 'default').mockReturnValue({
-        hasRequestSucceeded: status === 200,
-        status,
-      });
-      const resolvedUrl = '/pidgin/watch/cvpde7nqj92o?renderer_env=test';
-      const result = await handleArticleRoute({
-        ...mockGetServerSidePropsContext,
-        req: Object.assign(new IncomingMessage(new Socket()), {
-          cookies: {},
-          url: '/_next/data/build/pidgin/watch/cvpde7nqj92o.json?renderer_env=test',
-        }),
-        resolvedUrl,
-      });
+  it.each([
+    200, 404,
+  ])('uses the public page path for data requests returning %s', async status => {
+    jest.spyOn(shouldRender, 'default').mockReturnValue({
+      hasRequestSucceeded: status === 200,
+      status,
+    });
+    const resolvedUrl = '/pidgin/watch/cvpde7nqj92o?renderer_env=test';
+    const result = await handleArticleRoute({
+      ...mockGetServerSidePropsContext,
+      req: Object.assign(new IncomingMessage(new Socket()), {
+        cookies: {},
+        url: '/_next/data/build/pidgin/watch/cvpde7nqj92o.json?renderer_env=test',
+      }),
+      resolvedUrl,
+    });
 
-      expect(result.props.pathname).toBe('/pidgin/watch/cvpde7nqj92o');
-    },
-  );
+    expect(result.props.pathname).toBe('/pidgin/watch/cvpde7nqj92o');
+  });
 
   it('returns correct cache-control header if article is not older than six hours', async () => {
     jest.spyOn(Date, 'now').mockImplementation(() => 1673964987894);

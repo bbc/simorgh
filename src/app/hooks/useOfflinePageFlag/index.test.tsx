@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
-import { useOfflinePageFlag, OFFLINE_VISIT_FLAG } from './index';
+
+import { OFFLINE_VISIT_FLAG, useOfflinePageFlag } from './index';
 
 describe('useOfflinePageFlag', () => {
   beforeEach(() => {

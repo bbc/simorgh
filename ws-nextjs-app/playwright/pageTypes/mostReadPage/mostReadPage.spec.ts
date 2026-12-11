@@ -1,25 +1,26 @@
 import { test } from '@playwright/test';
-import { mostReadPageSuites } from './suites';
+
+import {
+  assertDropdownNavigationComponentClick,
+  assertDropdownNavigationComponentView,
+  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertMostReadComponentClick,
+  assertMostReadComponentView,
+  assertMostReadResonanceComponentClick,
+  assertMostReadResonanceComponentView,
+  assertPageView,
+  assertResonancePageView,
+  assertScrollableNavigationComponentClick,
+  assertScrollableNavigationComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions';
+import addConsentBannerHandlers from '../../utilities/consent';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
-import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
-import {
-  assertPageView,
-  assertResonancePageView,
-  assertScrollableNavigationComponentView,
-  assertScrollableNavigationComponentClick,
-  assertDropdownNavigationComponentView,
-  assertDropdownNavigationComponentClick,
-  assertMostReadComponentView,
-  assertMostReadComponentClick,
-  assertMostReadResonanceComponentView,
-  assertMostReadResonanceComponentClick,
-  assertLiteSiteSummaryComponentToMainSiteClick,
-} from '../../specialFeatures/atiAnalytics/assertions';
+import { mostReadPageSuites } from './suites';
 
 test.describe('mostReadPage', () => {
   const allSuites = [

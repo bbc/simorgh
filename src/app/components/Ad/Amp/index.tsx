@@ -1,15 +1,17 @@
 import { use } from 'react';
+
 import { Helmet } from 'react-helmet';
-import { RequestContext } from '#contexts/RequestContext';
+
 import { AMP_ACCESS_JS, AMP_ADS_JS } from '#app/lib/amp/boilerplate';
+import { RequestContext } from '#contexts/RequestContext';
 import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTogglesEndpoint';
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { Direction, PageTypes, Services } from '../../../models/types/global';
+import { AdProps, SLOT_TYPES, SlotType } from '../types';
+import adStyles from '../utilities/adSlot.styles';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
 import AdSlot from './AdSlot';
-import { Direction, PageTypes, Services } from '../../../models/types/global';
 import styles from './index.styles';
-import adStyles from '../utilities/adSlot.styles';
-import { AdProps, SLOT_TYPES, SlotType } from '../types';
 
 const AMP_ACCESS_DATA = (endpoint: string) => ({
   authorization: endpoint,

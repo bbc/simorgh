@@ -1,11 +1,13 @@
 import { use } from 'react';
+
 import { useQuery } from '@tanstack/react-query';
-import getRecentActivity from '#app/lib/uasApi/getRecentActivity';
-import type { SavedArticle } from '#app/lib/uasApi/uasUtility';
-import uasKeys from '#app/lib/uasApi/queryKeys';
+
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import getRecentActivity from '#app/lib/uasApi/getRecentActivity';
+import uasKeys from '#app/lib/uasApi/queryKeys';
+import type { SavedArticle } from '#app/lib/uasApi/uasUtility';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,

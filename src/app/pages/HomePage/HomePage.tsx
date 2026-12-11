@@ -1,31 +1,32 @@
 import { Fragment, use } from 'react';
-import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+
 import AccountPromotionalBannerHomePageExperiment from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
-import useScrollDepthTracker, {
-  getHomePageBounds,
-} from '#app/hooks/useScrollDepthTracker';
+import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
-import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import useScrollDepthTracker, {
+  getHomePageBounds,
+} from '#app/hooks/useScrollDepthTracker';
+import Ad from '../../components/Ad';
+import MPU from '../../components/Ad/MPU';
 import ATIAnalytics from '../../components/ATIAnalytics';
+import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
+import HomeCuration from '../../components/Curation';
+import LinkedData from '../../components/LinkedData';
+import MetadataContainer from '../../components/Metadata';
+import { ServiceContext } from '../../contexts/ServiceContext';
+import getItemList from '../../lib/seoUtils/getItemList';
 import {
   Curation,
   VisualProminence,
   VisualStyle,
 } from '../../models/types/curationData';
-import HomeCuration from '../../components/Curation';
-import Ad from '../../components/Ad';
-import MPU from '../../components/Ad/MPU';
-import { ServiceContext } from '../../contexts/ServiceContext';
-import styles from './index.styles';
-import MetadataContainer from '../../components/Metadata';
-import LinkedData from '../../components/LinkedData';
-import getItemList from '../../lib/seoUtils/getItemList';
-import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
-import getNthCurationByStyleAndProminence from '../utils/getNthCurationByStyleAndProminence';
 import getIndexOfFirstNonBanner from '../utils/getIndexOfFirstNonBanner';
+import getNthCurationByStyleAndProminence from '../utils/getNthCurationByStyleAndProminence';
 import HomePageElectionBanner from './HomePageElectionBanner';
+import styles from './index.styles';
 
 export interface HomePageProps {
   pageData: {

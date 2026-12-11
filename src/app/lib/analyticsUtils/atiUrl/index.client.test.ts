@@ -1,13 +1,14 @@
 import { ResonanceMode } from '@bbc/resonance';
-import { Platforms } from '#app/models/types/global';
+
 import * as getEnvConfigModule from '#app/lib/utilities/getEnvConfig';
+import { Platforms } from '#app/models/types/global';
 import * as genericLabelHelpers from '..';
 import {
-  buildResonancePageViewModel,
   buildActivationEventModel,
+  buildErrorEventModel,
+  buildResonancePageViewModel,
   buildReverbAnalyticsModel,
   buildReverbEventModel,
-  buildErrorEventModel,
 } from '.';
 
 jest.mock('#app/lib/utilities/getEnvConfig', () => ({

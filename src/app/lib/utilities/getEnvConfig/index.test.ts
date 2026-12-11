@@ -1,5 +1,5 @@
-import { getEnvConfig } from '.';
 import * as onClient from '../onClient';
+import { getEnvConfig } from '.';
 
 jest.mock('../onClient', () => ({
   __esModule: true,

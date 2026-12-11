@@ -27,7 +27,7 @@ export type PageWrapperInlineJsParams = {
   reportingPageType?: string;
 };
 
-const setPageWrapperInlineJs = function (params: PageWrapperInlineJsParams) {
+const setPageWrapperInlineJs = (params: PageWrapperInlineJsParams) => {
   var serviceFonts = params.serviceFonts;
   var wrappedTopics = params.wrappedTopics;
   var service = params.service;

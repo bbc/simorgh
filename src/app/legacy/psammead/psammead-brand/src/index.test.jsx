@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
+
 import { screen } from '@testing-library/react';
-import { useRef, useEffect } from 'react';
+
 import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
-import { POSTBOX, WHITE } from '../../../../components/ThemeProvider/palette';
 import { render } from '../../../../components/react-testing-library-with-providers';
+import { POSTBOX, WHITE } from '../../../../components/ThemeProvider/palette';
 import Brand from '.';
 
 const svg = {
@@ -14,57 +16,57 @@ describe('Brand', () => {
   suppressPropWarnings(['linkId', 'StyledBrand', 'null']);
   suppressPropWarnings(['linkId', 'LocalisedBrandName', 'null']);
 
-  it.each(['header', 'footer'])(
-    'renders the %s external asset without the AMP image runtime',
-    linkId => {
-      const { container } = render(
-        <Brand product="BBC News" svg={svg} linkId={linkId} />,
-        { isAmp: true },
-      );
-      const image = container.querySelector('.external-svg');
+  it.each([
+    'header',
+    'footer',
+  ])('renders the %s external asset without the AMP image runtime', linkId => {
+    const { container } = render(
+      <Brand product="BBC News" svg={svg} linkId={linkId} />,
+      { isAmp: true },
+    );
+    const image = container.querySelector('.external-svg');
 
-      expect(container.querySelector('img')).not.toBeInTheDocument();
-      expect(container.querySelector('amp-img')).not.toBeInTheDocument();
-      expect(image.tagName).toBe('SPAN');
-      expect(image).toHaveAttribute(
-        'id',
-        linkId === 'header' ? 'brandSvgHeader' : 'brandSvgFooter',
-      );
-      expect(image).toHaveClass('external-svg', 'ampImage');
-      expect(image).toHaveAttribute('aria-hidden', 'true');
-      expect(
-        image.parentElement.style.getPropertyValue('--brand-source'),
-      ).toContain('news/images/brand.svg');
-      expect(image.parentElement).toHaveClass('brand');
-      expect(image.parentElement.style.getPropertyValue('--brand-ratio')).toBe(
-        '6.9979',
-      );
-      expect(screen.getByText('BBC News')).toBeInTheDocument();
-    },
-  );
-  it.each(['header', 'footer'])(
-    'keeps the %s image and a decorative high-contrast mask on the same asset',
-    linkId => {
-      const { container } = render(
-        <Brand product="BBC News" svg={svg} linkId={linkId} />,
-      );
-      const image = container.querySelector('img');
-      const src = `${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}news/images/brand.svg`;
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('amp-img')).not.toBeInTheDocument();
+    expect(image.tagName).toBe('SPAN');
+    expect(image).toHaveAttribute(
+      'id',
+      linkId === 'header' ? 'brandSvgHeader' : 'brandSvgFooter',
+    );
+    expect(image).toHaveClass('external-svg', 'ampImage');
+    expect(image).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      image.parentElement.style.getPropertyValue('--brand-source'),
+    ).toContain('news/images/brand.svg');
+    expect(image.parentElement).toHaveClass('brand');
+    expect(image.parentElement.style.getPropertyValue('--brand-ratio')).toBe(
+      '6.9979',
+    );
+    expect(screen.getByText('BBC News')).toBeInTheDocument();
+  });
+  it.each([
+    'header',
+    'footer',
+  ])('keeps the %s image and a decorative high-contrast mask on the same asset', linkId => {
+    const { container } = render(
+      <Brand product="BBC News" svg={svg} linkId={linkId} />,
+    );
+    const image = container.querySelector('img');
+    const src = `${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}news/images/brand.svg`;
 
-      expect(image).toHaveAttribute('src', src);
-      expect(image).toHaveAttribute('alt', '');
-      expect(image).toHaveAttribute('width', String(svg.ratio * 32));
-      expect(image).toHaveAttribute('height', '32');
-      expect(image).toHaveAttribute('loading', 'eager');
-      expect(image.parentElement.style.getPropertyValue('--brand-ratio')).toBe(
-        '6.9979',
-      );
-      expect(image.parentElement).toHaveAttribute('aria-hidden', 'true');
-      expect(image.parentElement.style.getPropertyValue('--brand-source')).toBe(
-        `url("${src}")`,
-      );
-    },
-  );
+    expect(image).toHaveAttribute('src', src);
+    expect(image).toHaveAttribute('alt', '');
+    expect(image).toHaveAttribute('width', String(svg.ratio * 32));
+    expect(image).toHaveAttribute('height', '32');
+    expect(image).toHaveAttribute('loading', 'eager');
+    expect(image.parentElement.style.getPropertyValue('--brand-ratio')).toBe(
+      '6.9979',
+    );
+    expect(image.parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(image.parentElement.style.getPropertyValue('--brand-source')).toBe(
+      `url("${src}")`,
+    );
+  });
   it('should render correctly with link provided', () => {
     render(
       <Brand

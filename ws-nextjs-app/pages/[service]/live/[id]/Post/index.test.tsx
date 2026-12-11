@@ -1,19 +1,19 @@
 import {
+  act,
   render,
   screen,
-  act,
   within,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import postFixture from '#data/pidgin/posts/postFixtureCleaned.json';
 import { LIVE_PAGE } from '#src/app/routes/utils/pageTypes';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import Post from '.';
 import {
   audioSamplePost,
+  bylineSamplePost,
   samplePost,
   twitterSamplePost,
   videoSamplePost,
-  bylineSamplePost,
 } from './fixture';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

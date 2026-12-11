@@ -5,16 +5,16 @@ import {
 import {
   BarState,
   DELIBERATE_SCROLL_WINDOW_MS,
-  FOCUS_SETTLE_MS,
-  INITIAL_BAR_STATE,
-  INITIAL_SCROLL_CAUSES,
-  ScrollFrame,
-  ScrollFrameCauses,
   decideScrollFrame,
   deliberateInput,
+  FOCUS_SETTLE_MS,
   focusMoved,
+  INITIAL_BAR_STATE,
+  INITIAL_SCROLL_CAUSES,
   isFocusSettling,
   observeScrollFrame,
+  ScrollFrame,
+  ScrollFrameCauses,
   startFocusSettle,
 } from './stickyScrollDecision';
 
@@ -93,23 +93,21 @@ describe('decideScrollFrame', () => {
       ['visible', visible],
       ['hidden', pinnedHidden],
     ])('a pinned bar that is %s', (_, previous) => {
-      it.each([-1, -200])(
-        'stays pinned while the slot is above the viewport (top %ipx)',
-        navSlotTop => {
-          const { bar } = applied(frameOf({ navSlotTop }), previous);
+      it.each([
+        -1, -200,
+      ])('stays pinned while the slot is above the viewport (top %ipx)', navSlotTop => {
+        const { bar } = applied(frameOf({ navSlotTop }), previous);
 
-          expect(bar.isPinned).toBe(true);
-        },
-      );
+        expect(bar.isPinned).toBe(true);
+      });
 
-      it.each([0, 120])(
-        'unpins once the slot reaches the top of the viewport (top %ipx)',
-        navSlotTop => {
-          const { bar } = applied(frameOf({ navSlotTop }), previous);
+      it.each([
+        0, 120,
+      ])('unpins once the slot reaches the top of the viewport (top %ipx)', navSlotTop => {
+        const { bar } = applied(frameOf({ navSlotTop }), previous);
 
-          expect(bar.isPinned).toBe(false);
-        },
-      );
+        expect(bar.isPinned).toBe(false);
+      });
 
       it('unpins based on the navigation slot rather than the article start', () => {
         const slotAbove = frameOf({ navSlotTop: -50, anchorTop: 5000 });

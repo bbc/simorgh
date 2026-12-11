@@ -1,20 +1,23 @@
-import { useEffect, useRef, use } from 'react';
-import { RequestContext } from '#app/contexts/RequestContext';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import isOperaProxy from '#app/lib/utilities/isOperaProxy';
+import { use, useEffect, useRef } from 'react';
+
 import { Helmet } from 'react-helmet';
-import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
-import sendPageViewBeaconLite from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
+
+import { reverbUrlHelper } from '@bbc/reverb-url-helper';
+
+import { RequestContext } from '#app/contexts/RequestContext';
+import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
+import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
+import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
+import sendPageViewBeaconLite from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
+import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
 import addInlineScript, {
   InlineScriptProps,
 } from '#app/lib/utilities/addInlineScript';
-import usePWAInstallTracker from '#app/hooks/usePWAInstallTracker';
-import { reverbUrlHelper } from '@bbc/reverb-url-helper';
-import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
-import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
-import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
-import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
+import isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';

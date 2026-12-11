@@ -1,24 +1,25 @@
-import { test, expect } from '@playwright/test';
-import { livePageSuites } from './suites';
+import { expect, test } from '@playwright/test';
+
+import {
+  assertDropdownNavigationComponentClick,
+  assertDropdownNavigationComponentView,
+  assertDropdownNavigationResonanceComponentClick,
+  assertDropdownNavigationResonanceComponentView,
+  assertPageView,
+  assertResonancePageView,
+  assertScrollableNavigationComponentClick,
+  assertScrollableNavigationComponentView,
+  assertScrollableNavigationResonanceComponentClick,
+  assertScrollableNavigationResonanceComponentView,
+} from '../../specialFeatures/atiAnalytics/assertions';
+import addConsentBannerHandlers from '../../utilities/consent';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
-import addConsentBannerHandlers from '../../utilities/consent';
-import {
-  assertPageView,
-  assertResonancePageView,
-  assertScrollableNavigationComponentView,
-  assertScrollableNavigationComponentClick,
-  assertDropdownNavigationComponentView,
-  assertDropdownNavigationComponentClick,
-  assertScrollableNavigationResonanceComponentView,
-  assertScrollableNavigationResonanceComponentClick,
-  assertDropdownNavigationResonanceComponentView,
-  assertDropdownNavigationResonanceComponentClick,
-} from '../../specialFeatures/atiAnalytics/assertions';
 import assert200HtmlResponse from '../../utilities/response';
+import { livePageSuites } from './suites';
 
 test.describe('livePage', () => {
   const allSuites = [...livePageSuites.canonical];

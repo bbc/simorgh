@@ -1,18 +1,19 @@
 import { LRUCache } from 'lru-cache';
+
+import { FetchError } from '#app/models/types/fetch';
+import { Services, ToggleDefinition, Toggles } from '#app/models/types/global';
+import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTogglesEndpoint';
 import defaultToggles from '#lib/config/toggles';
-import nodeLogger from '#lib/logger.node';
 import {
-  TOGGLE_API_REQUEST_RECEIVED,
   TOGGLE_API_FETCH_ERROR,
+  TOGGLE_API_REQUEST_RECEIVED,
   TOGGLE_API_RESPONSE_TIME,
 } from '#lib/logger.const';
-import { Services, ToggleDefinition, Toggles } from '#app/models/types/global';
-import { FetchError } from '#app/models/types/fetch';
+import nodeLogger from '#lib/logger.node';
 import getAgent from '#utilities/getAgent';
-import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTogglesEndpoint';
+import deduplicateRequests from '../deduplicateRequests';
 import { getEnvConfig } from '../getEnvConfig';
 import { PRIMARY_DATA_TIMEOUT } from '../getFetchTimeouts';
-import deduplicateRequests from '../deduplicateRequests';
 
 const logger = nodeLogger(__filename);
 

@@ -1,40 +1,41 @@
-import {
-  ARTICLE_PAGE,
-  HOME_PAGE,
-  TOPIC_PAGE,
-  TV_PAGE,
-  LIVE_TV_PAGE,
-  AUDIO_PAGE,
-  LIVE_RADIO_PAGE,
-  MEDIA_ARTICLE_PAGE,
-} from '#app/routes/utils/pageTypes';
-import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
-import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
-import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
+import { waitFor } from '@testing-library/react';
+
+import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
   MY_BBC_LABEL_EXPERIMENT_SERVICE,
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
 } from '#app/hooks/useMyNewsLabelTranslations/config';
-import { articleDataNews } from '#pages/ArticlePage/fixtureData';
-import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
-import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
-import { waitFor } from '@testing-library/react';
-import { STICKY_NAVIGATION_EXPERIMENT } from './config';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
+import { CLICK_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import {
-  render,
+  ARTICLE_PAGE,
+  AUDIO_PAGE,
+  HOME_PAGE,
+  LIVE_RADIO_PAGE,
+  LIVE_TV_PAGE,
+  MEDIA_ARTICLE_PAGE,
+  TOPIC_PAGE,
+  TV_PAGE,
+} from '#app/routes/utils/pageTypes';
+import { articleDataNews } from '#pages/ArticlePage/fixtureData';
+import { ServiceContext } from '../../contexts/ServiceContext';
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import * as viewTracking from '../../hooks/useViewTracker';
+import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
+import { service as newsConfig } from '../../lib/config/services/news';
+import { sendEventBeacon } from '../ATIAnalytics/beacon';
+import {
   act,
   fireEvent,
+  render,
   within,
 } from '../react-testing-library-with-providers';
-import { ServiceContext } from '../../contexts/ServiceContext';
-import { service as newsConfig } from '../../lib/config/services/news';
-import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
+import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import Navigation from './index';
-import * as viewTracking from '../../hooks/useViewTracker';
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
-import { sendEventBeacon } from '../ATIAnalytics/beacon';
 
 const CONTROL_VARIANT = 'control';
 const BRASIL_MY_NEWS_LABEL = 'Notícias para você';
@@ -111,19 +112,19 @@ describe('Navigation', () => {
       expect(getByRole('link', { name: 'Notícias' })).toBeInTheDocument();
     });
 
-    it.each([CONTROL_VARIANT, null])(
-      'retains the original label for decision %s',
-      decision => {
-        useOptimizelyVariationMock.mockReturnValue(decision);
-        const { getByRole } = render(<Navigation navItems={brasilItems} />, {
-          service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
-          pageType: HOME_PAGE,
-        });
-        expect(
-          getByRole('link', { name: BRASIL_MY_NEWS_LABEL }),
-        ).toBeInTheDocument();
-      },
-    );
+    it.each([
+      CONTROL_VARIANT,
+      null,
+    ])('retains the original label for decision %s', decision => {
+      useOptimizelyVariationMock.mockReturnValue(decision);
+      const { getByRole } = render(<Navigation navItems={brasilItems} />, {
+        service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
+        pageType: HOME_PAGE,
+      });
+      expect(
+        getByRole('link', { name: BRASIL_MY_NEWS_LABEL }),
+      ).toBeInTheDocument();
+    });
 
     it('does not alter another service or AMP navigation', () => {
       const { getByRole, unmount } = render(
@@ -184,47 +185,47 @@ describe('Navigation', () => {
       spy.mockRestore();
     });
 
-    it.each([CONTROL_VARIANT, MY_BBC_LABEL_EXPERIMENT_VARIANT])(
-      'sends a dedicated link click event for %s',
-      decision => {
-        useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-          experimentName === MY_BBC_LABEL_EXPERIMENT_NAME ? decision : null,
-        );
-        const optimizely = {
-          track: jest.fn(),
-          close: jest.fn(),
-          user: { attributes: {}, id: 'test-user' },
-        } as unknown as ReactSDKClient;
-        const {
-          metadata: { atiAnalytics, type },
-        } = articleDataNews;
-        const { getByRole } = render(
-          <OptimizelyProvider optimizely={optimizely} isServerSide>
-            <Navigation navItems={brasilItems} />
-          </OptimizelyProvider>,
-          {
-            pageMetadata: { atiAnalytics, type },
-            pageType: HOME_PAGE,
-            service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
-            toggles: { eventTracking: { enabled: true } },
-          },
-        );
+    it.each([
+      CONTROL_VARIANT,
+      MY_BBC_LABEL_EXPERIMENT_VARIANT,
+    ])('sends a dedicated link click event for %s', decision => {
+      useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
+        experimentName === MY_BBC_LABEL_EXPERIMENT_NAME ? decision : null,
+      );
+      const optimizely = {
+        track: jest.fn(),
+        close: jest.fn(),
+        user: { attributes: {}, id: 'test-user' },
+      } as unknown as ReactSDKClient;
+      const {
+        metadata: { atiAnalytics, type },
+      } = articleDataNews;
+      const { getByRole } = render(
+        <OptimizelyProvider optimizely={optimizely} isServerSide>
+          <Navigation navItems={brasilItems} />
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageType: HOME_PAGE,
+          service: MY_BBC_LABEL_EXPERIMENT_SERVICE,
+          toggles: { eventTracking: { enabled: true } },
+        },
+      );
 
-        const link = getByRole('link', {
-          name:
-            decision === CONTROL_VARIANT ? BRASIL_MY_NEWS_LABEL : MY_BBC_LABEL,
-        });
-        fireEvent.click(link);
-        fireEvent.click(link);
+      const link = getByRole('link', {
+        name:
+          decision === CONTROL_VARIANT ? BRASIL_MY_NEWS_LABEL : MY_BBC_LABEL,
+      });
+      fireEvent.click(link);
+      fireEvent.click(link);
 
-        expect(optimizely.track).toHaveBeenCalledWith(
-          BRASIL_MASTHEAD_CLICK_EVENT,
-          optimizely.user.id,
-          optimizely.user.attributes,
-        );
-        expect(optimizely.track).toHaveBeenCalledTimes(2);
-      },
-    );
+      expect(optimizely.track).toHaveBeenCalledWith(
+        BRASIL_MASTHEAD_CLICK_EVENT,
+        optimizely.user.id,
+        optimizely.user.attributes,
+      );
+      expect(optimizely.track).toHaveBeenCalledTimes(2);
+    });
 
     it('sends one Piano click with both experiment attributions', () => {
       const rect = jest
@@ -395,14 +396,14 @@ describe('Navigation', () => {
       ).toHaveAttribute('href', livePageBlock.destinationUrl);
     });
 
-    it.each([null, 'off'])(
-      'should not render the live page promo for the %s variation',
-      variation => {
-        const { queryByTestId } = renderWithLivePageExperiment(variation);
+    it.each([
+      null,
+      'off',
+    ])('should not render the live page promo for the %s variation', variation => {
+      const { queryByTestId } = renderWithLivePageExperiment(variation);
 
-        expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-      },
-    );
+      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
+    });
 
     it('should not render the live page promo on the live environment', () => {
       process.env.SIMORGH_APP_ENV = 'live';

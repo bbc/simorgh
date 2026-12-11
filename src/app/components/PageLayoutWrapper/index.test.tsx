@@ -1,6 +1,7 @@
+import { Helmet } from 'react-helmet';
+
 import SERVICES from '#app/lib/config/services';
 import { Services } from '#app/models/types/global';
-import { Helmet } from 'react-helmet';
 import { act, render } from '../react-testing-library-with-providers';
 import PageLayoutWrapper from '.';
 

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import getAppEnv from '../../../support/helpers/getAppEnv';
-import { mapsWithPreroll, mapsWithoutPreroll } from './config';
+import { mapsWithoutPreroll, mapsWithPreroll } from './config';
 
 const environment = getAppEnv();
 

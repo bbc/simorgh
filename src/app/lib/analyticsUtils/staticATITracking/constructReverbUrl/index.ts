@@ -1,10 +1,12 @@
 import { use } from 'react';
+
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
+
 import { RequestContext } from '#app/contexts/RequestContext';
-import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
-import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import { EventTrackingProps } from '#app/lib/analyticsUtils/types';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { buildReverbEventModel } from '../../atiUrl';

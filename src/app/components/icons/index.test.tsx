@@ -1,6 +1,7 @@
-import { render } from '#app/components/react-testing-library-with-providers';
 import { readFileSync } from 'fs';
 import path from 'path';
+
+import { render } from '#app/components/react-testing-library-with-providers';
 import {
   AccountIconRounded,
   Chevron,
@@ -162,26 +163,26 @@ describe('icons', () => {
     });
   });
 
-  it.each([false, true])(
-    'allows consumer-sized mask fallbacks to inherit their icon box (AMP=%s)',
-    isAmp => {
-      const { container } = render(
-        <ExternalSvg
-          name="media-podcast"
-          width="16"
-          height="16"
-          useCurrentColor
-          inheritFallbackDimensions
-        />,
-        { isAmp },
-      );
+  it.each([
+    false,
+    true,
+  ])('allows consumer-sized mask fallbacks to inherit their icon box (AMP=%s)', isAmp => {
+    const { container } = render(
+      <ExternalSvg
+        name="media-podcast"
+        width="16"
+        height="16"
+        useCurrentColor
+        inheritFallbackDimensions
+      />,
+      { isAmp },
+    );
 
-      expect(container.querySelector('.fallback')).toHaveStyle({
-        width: 'inherit',
-        height: 'inherit',
-      });
-    },
-  );
+    expect(container.querySelector('.fallback')).toHaveStyle({
+      width: 'inherit',
+      height: 'inherit',
+    });
+  });
 
   it('keeps fixed-colour artwork as an external image', () => {
     const { container } = render(<RedCardSVG />);

@@ -480,8 +480,7 @@ export const arabicMultipleTopicsFixture = {
         {
           type: 'article',
           isLive: false,
-          title:
-            'حفرية منسية تكشف أول عظمة ديناصور عُثر عليها في القطب الجنوبي',
+          title: 'حفرية منسية تكشف أول عظمة ديناصور عُثر عليها في القطب الجنوبي',
           firstPublished: '2026-06-29T07:13:05.117Z',
           lastPublished: '2026-06-29T07:13:05.117Z',
           link: 'https://www.bbc.com/arabic/articles/c4gyl34kyl7o',

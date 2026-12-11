@@ -1,5 +1,5 @@
-import { PageTypes } from '#app/models/types/global';
 import { Curation } from '#app/models/types/curationData';
+import { PageTypes } from '#app/models/types/global';
 
 export interface LiveTVPageProps {
   pageData: {

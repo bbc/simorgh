@@ -3,8 +3,8 @@ import {
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
 import useOptimizelyVariation, { ExperimentType } from '.';
-import useServerSide from './useServerSide';
 import useClientSide from './useClientSide';
+import useServerSide from './useServerSide';
 
 jest.mock('./useServerSide', () => ({
   __esModule: true,

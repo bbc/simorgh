@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event';
+
 import { render, screen } from '../react-testing-library-with-providers';
 import ActionTooltip from '.';
 import getActionTooltipContent from './ActionTooltipContent';

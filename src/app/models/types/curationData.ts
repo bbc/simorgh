@@ -1,11 +1,11 @@
 import { OEmbedData } from '#app/components/Embeds/types';
 import {
-  MediaCollection,
   MediaBlock,
+  MediaCollection,
   PortraitClipMediaBlock,
 } from '#app/components/MediaLoader/types';
-import { RadioScheduleData } from '#app/models/types/radioSchedule';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { RadioScheduleData } from '#app/models/types/radioSchedule';
 import { MostReadData } from '../../components/MostRead/types';
 
 // This maps to the Summary type definition from the BFF

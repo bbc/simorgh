@@ -1,5 +1,6 @@
-import onClient from '#lib/utilities/onClient';
 import { ReactSDKClient } from '@optimizely/react-sdk';
+
+import onClient from '#lib/utilities/onClient';
 
 // Module-level (not per hook-instance) so concurrent renders of the same
 // experiment can't each independently pass the guard and call activate().

@@ -1,12 +1,13 @@
 import {
-  ElementType,
   ComponentPropsWithoutRef,
-  forwardRef,
+  ElementType,
   ForwardedRef,
+  forwardRef,
 } from 'react';
+
 import clsx from 'clsx';
 
-import { GelFontSize, FontVariant } from '../../models/types/theming';
+import { FontVariant, GelFontSize } from '../../models/types/theming';
 import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
 import styles from './index.module.scss';
 

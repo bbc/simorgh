@@ -1,19 +1,19 @@
 import { FC, PropsWithChildren, ReactElement } from 'react';
-import { render, RenderOptions } from '@testing-library/react';
+
+import { RenderOptions, render } from '@testing-library/react';
 
 import { AccountProvider } from '#app/contexts/AccountContext';
-import { IdctaConfig } from '#app/models/types/account';
 import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
-import { ServiceContextProvider } from '../contexts/ServiceContext';
+import { IdctaConfig } from '#app/models/types/account';
+import { EventTrackingContextProvider } from '../contexts/EventTrackingContext';
 import { RequestContextProvider } from '../contexts/RequestContext';
+import {
+  PageMetadata,
+  ReverbParamsContextProvider,
+} from '../contexts/ReverbParamsContext';
+import { ServiceContextProvider } from '../contexts/ServiceContext';
 import { ToggleContextProvider } from '../contexts/ToggleContext';
 import { UserContextProvider } from '../contexts/UserContext';
-import { EventTrackingContextProvider } from '../contexts/EventTrackingContext';
-import {
-  ReverbParamsContextProvider,
-  PageMetadata,
-} from '../contexts/ReverbParamsContext';
-import ThemeProvider from './ThemeProvider';
 import {
   PageTypes,
   ServerSideExperiment,
@@ -21,6 +21,7 @@ import {
   Toggles,
   Variants,
 } from '../models/types/global';
+import ThemeProvider from './ThemeProvider';
 
 jest.mock('./ThemeProvider');
 
@@ -178,4 +179,5 @@ const customRender = (
 };
 
 export * from '@testing-library/react';
-export { customRender as render, AllTheProviders };
+
+export { AllTheProviders, customRender as render };

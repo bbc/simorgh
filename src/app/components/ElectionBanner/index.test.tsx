@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'react';
+
+import { Tag } from '#app/components/Metadata/types';
 import {
   render,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
-import { Tag } from '#app/components/Metadata/types';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
 import ElectionBanner, { DEFAULT_HEIGHTS_AP } from '.';
@@ -76,15 +77,15 @@ describe('ElectionBanner', () => {
     process.env = originalEnv;
   });
 
-  it.each(['test', 'live'])(
-    'should not render when isLite is true in "%s"',
-    appEnv => {
-      process.env.SIMORGH_APP_ENV = appEnv;
-      const { queryByTestId } = renderElectionBanner({}, { isLite: true });
+  it.each([
+    'test',
+    'live',
+  ])('should not render when isLite is true in "%s"', appEnv => {
+    process.env.SIMORGH_APP_ENV = appEnv;
+    const { queryByTestId } = renderElectionBanner({}, { isLite: true });
 
-      expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
-    },
-  );
+    expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
+  });
 
   it('should not render when electionBanner is not configured', () => {
     const { queryByTestId } = renderElectionBanner(
@@ -99,34 +100,35 @@ describe('ElectionBanner', () => {
   describe.each(['canonical', 'amp'])('%s', platform => {
     const isAmp = platform === 'amp';
 
-    it.each(['local', 'test', 'live'])(
-      'should use the correct URL for the iframe when SIMORGH_APP_ENV is "%s"',
-      appEnv => {
-        process.env.SIMORGH_INCLUDES_BASE_URL =
-          'https://www.test.bbc.com/ws/includes';
-        process.env.SIMORGH_INCLUDES_BASE_AMP_URL =
-          'https://news.test.files.bbci.co.uk';
-        process.env.SIMORGH_APP_ENV = appEnv;
+    it.each([
+      'local',
+      'test',
+      'live',
+    ])('should use the correct URL for the iframe when SIMORGH_APP_ENV is "%s"', appEnv => {
+      process.env.SIMORGH_INCLUDES_BASE_URL =
+        'https://www.test.bbc.com/ws/includes';
+      process.env.SIMORGH_INCLUDES_BASE_AMP_URL =
+        'https://news.test.files.bbci.co.uk';
+      process.env.SIMORGH_APP_ENV = appEnv;
 
-        const { getByTestId } = renderElectionBanner(
-          { aboutTags: mockAboutTags },
-          { isAmp, service: 'mundo' },
-        );
+      const { getByTestId } = renderElectionBanner(
+        { aboutTags: mockAboutTags },
+        { isAmp, service: 'mundo' },
+      );
 
-        const wrappingEl = getByTestId(ELEMENT_ID);
+      const wrappingEl = getByTestId(ELEMENT_ID);
 
-        const iframe = wrappingEl.querySelector('iframe, amp-iframe');
-        const iframeSrc = iframe?.getAttribute('src');
+      const iframe = wrappingEl.querySelector('iframe, amp-iframe');
+      const iframeSrc = iframe?.getAttribute('src');
 
-        const domain = isAmp
-          ? process.env.SIMORGH_INCLUDES_BASE_AMP_URL
-          : process.env.SIMORGH_INCLUDES_BASE_URL;
+      const domain = isAmp
+        ? process.env.SIMORGH_INCLUDES_BASE_AMP_URL
+        : process.env.SIMORGH_INCLUDES_BASE_URL;
 
-        expect(iframeSrc).toEqual(
-          `${domain}/${appEnv === 'live' ? MOCK_IFRAME_LIVE_SRC : MOCK_IFRAME_DEV_SRC}${isAmp ? '/amp' : ''}`,
-        );
-      },
-    );
+      expect(iframeSrc).toEqual(
+        `${domain}/${appEnv === 'live' ? MOCK_IFRAME_LIVE_SRC : MOCK_IFRAME_DEV_SRC}${isAmp ? '/amp' : ''}`,
+      );
+    });
 
     it.each([
       ['VJ', mockServiceContext],

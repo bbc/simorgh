@@ -77,21 +77,21 @@ describe('useTrackErrorEffect', () => {
     expect(mockTrackError).toHaveBeenLastCalledWith(nextParams);
   });
 
-  it.each([{ feature: 'save-article-uas' }, { action: 'metadata-sync' }])(
-    'forwards updated tracking context: %o',
-    updatedContext => {
-      const { rerender } = renderHook(
-        (props: TrackErrorParams) => useTrackErrorEffect(props),
-        { initialProps: params },
-      );
-      const nextParams = { ...params, ...updatedContext };
+  it.each([
+    { feature: 'save-article-uas' },
+    { action: 'metadata-sync' },
+  ])('forwards updated tracking context: %o', updatedContext => {
+    const { rerender } = renderHook(
+      (props: TrackErrorParams) => useTrackErrorEffect(props),
+      { initialProps: params },
+    );
+    const nextParams = { ...params, ...updatedContext };
 
-      rerender(nextParams);
+    rerender(nextParams);
 
-      expect(mockTrackError).toHaveBeenCalledTimes(2);
-      expect(mockTrackError).toHaveBeenLastCalledWith(nextParams);
-    },
-  );
+    expect(mockTrackError).toHaveBeenCalledTimes(2);
+    expect(mockTrackError).toHaveBeenLastCalledWith(nextParams);
+  });
 
   it('uses the latest tracking callback', () => {
     const { rerender } = renderHook(() => useTrackErrorEffect(params));

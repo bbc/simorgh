@@ -1,5 +1,6 @@
-/* eslint-disable no-console */
+// biome-ignore-all lint/suspicious/noConsole: The test serializes console calls as example scripts.
 import { ReactElement } from 'react';
+
 import addInlineScript from '.';
 
 describe('addInlineScript', () => {

@@ -1,12 +1,14 @@
 import { use, useState } from 'react';
+
 import { createPortal } from 'react-dom';
-import { ServiceContext } from '#contexts/ServiceContext';
-import { AccountContext } from '#app/contexts/AccountContext';
-import SaveButton, { SAVE_BUTTON_VARIANTS } from '#app/components/SaveButton';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
+
 import AccountSignInModal from '#app/components/Account/AccountSignInModal';
+import SaveButton, { SAVE_BUTTON_VARIANTS } from '#app/components/SaveButton';
+import { AccountContext } from '#app/contexts/AccountContext';
 import useClickTracker from '#app/hooks/useClickTrackerHandler';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useViewTracker from '#app/hooks/useViewTracker';
+import { ServiceContext } from '#contexts/ServiceContext';
 
 interface FollowTopicButtonGuestProps {
   topicId?: string;

@@ -1,30 +1,31 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
 import { matchers } from '@emotion/jest';
+
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { Services } from '#app/models/types/global';
-import fixture from '../../../../data/pidgin/topics/c95y35941vrt.json';
-import mundoFixture from '../../../../data/mundo/topics/c1en6xwmpkvt.json';
-import kyrgyzFixture from '../../../../data/kyrgyz/topics/cvpv9djp9qqt.json';
+import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import afriqueHomePage from '../../../../data/afrique/homePage/index.json';
+import dariHomePage from '../../../../data/dari/homePage/index.json';
 import kyrgyzHomePage from '../../../../data/kyrgyz/homePage/index.json';
 import { data as kyrgyzMostRead } from '../../../../data/kyrgyz/mostRead/index.json';
-import afriqueHomePage from '../../../../data/afrique/homePage/index.json';
-import portugueseHomePage from '../../../../data/portuguese/homePage/index.json';
-import dariHomePage from '../../../../data/dari/homePage/index.json';
+import kyrgyzFixture from '../../../../data/kyrgyz/topics/cvpv9djp9qqt.json';
+import mundoFixture from '../../../../data/mundo/topics/c1en6xwmpkvt.json';
 import pidginArticlePage from '../../../../data/pidgin/articles/cnd6yxmxvp2o.json';
-import { render } from '../react-testing-library-with-providers';
-import Curation from '.';
+import fixture from '../../../../data/pidgin/topics/c95y35941vrt.json';
+import portugueseHomePage from '../../../../data/portuguese/homePage/index.json';
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import {
-  VISUAL_STYLE,
-  VISUAL_PROMINENCE,
   INTENT,
-  VisualStyle,
-  VisualProminence,
   Summary,
+  VISUAL_PROMINENCE,
+  VISUAL_STYLE,
+  VisualProminence,
+  VisualStyle,
 } from '../../models/types/curationData';
-import { MostReadData } from '../MostRead/types';
 import { RadioScheduleData } from '../../models/types/radioSchedule';
 import { MediaCollection, PortraitClipMediaBlock } from '../MediaLoader/types';
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import { MostReadData } from '../MostRead/types';
+import { render } from '../react-testing-library-with-providers';
+import Curation from '.';
 
 jest.mock('#app/lib/utilities/getEnvConfig', () => ({
   getEnvConfig: jest.fn(() => ({ SIMORGH_APP_ENV: 'test' })),
@@ -173,6 +174,7 @@ describe('Curation', () => {
   suppressPropWarnings(['children', 'PromoTimestamp', 'undefined']);
   suppressPropWarnings(['timestamp', 'TimestampContainer', 'undefined']);
 
+  // biome-ignore format: Keep the TypeScript suppression on the callback it applies to.
   it.each(Object.entries(components))(
     `should render a %s component`,
     // @ts-expect-error test props types are incompatible now with the updated kyrgyz home page fixture containing billboards
@@ -276,44 +278,44 @@ describe('Curation', () => {
     { visualStyle: BANNER, visualProminence: LOW },
     { visualStyle: BANNER, visualProminence: MINIMUM },
     { visualStyle: BANNER, visualProminence: MAXIMUM },
-  ])(
-    'does not render a component when visualStyle and visualProminence is unsupported: %o',
-    ({ visualStyle, visualProminence }) => {
-      const { container } = render(
-        <Curation
-          position={0}
-          visualStyle={visualStyle}
-          visualProminence={visualProminence}
-        />,
-      );
+  ])('does not render a component when visualStyle and visualProminence is unsupported: %o', ({
+    visualStyle,
+    visualProminence,
+  }) => {
+    const { container } = render(
+      <Curation
+        position={0}
+        visualStyle={visualStyle}
+        visualProminence={visualProminence}
+      />,
+    );
 
-      expect(container).toBeEmptyDOMElement();
-    },
-  );
+    expect(container).toBeEmptyDOMElement();
+  });
 
   it.each([
     { visualStyle: COLLECTION, visualProminence: NORMAL },
     { visualStyle: COLLECTION, visualProminence: HIGH },
     { visualStyle: NONE, visualProminence: NORMAL },
     { visualStyle: NONE, visualProminence: HIGH },
-  ])(
-    'does not render a subheading if there are no promos: %o',
-    ({ visualProminence, visualStyle }) => {
-      const title = 'Do not render';
+  ])('does not render a subheading if there are no promos: %o', ({
+    visualProminence,
+    visualStyle,
+  }) => {
+    const title = 'Do not render';
 
-      const { queryByText } = render(
-        <Curation
-          position={0}
-          visualStyle={visualStyle}
-          visualProminence={visualProminence}
-          title={title}
-          summaries={[]}
-        />,
-      );
+    const { queryByText } = render(
+      <Curation
+        position={0}
+        visualStyle={visualStyle}
+        visualProminence={visualProminence}
+        title={title}
+        summaries={[]}
+      />,
+    );
 
-      expect(queryByText(title)).toBeNull();
-    },
-  );
+    expect(queryByText(title)).toBeNull();
+  });
 
   describe('Message Banner', () => {
     it('should not be displayed if there are no promos', () => {
@@ -722,18 +724,20 @@ describe('Curation', () => {
       return getByTestId('topic-promos');
     };
 
-    it.each(['arabic', 'mundo', 'pidgin', 'tamil'] as const)(
-      'applies video collection styling for %s',
-      service => {
-        const list = renderCuration({
-          service,
-          isVideoCollection: true,
-          isLite: false,
-        });
+    it.each([
+      'arabic',
+      'mundo',
+      'pidgin',
+      'tamil',
+    ] as const)('applies video collection styling for %s', service => {
+      const list = renderCuration({
+        service,
+        isVideoCollection: true,
+        isLite: false,
+      });
 
-        expect(list).toHaveStyleRule(...gridColumnsStyleRule);
-      },
-    );
+      expect(list).toHaveStyleRule(...gridColumnsStyleRule);
+    });
 
     it.each([
       {
@@ -753,17 +757,18 @@ describe('Curation', () => {
         service: 'arabic',
         isVideoCollection: false,
       },
-    ] as const)(
-      'does not apply video collection styling for $description',
-      ({ service, isVideoCollection, isLite }) => {
-        const list = renderCuration({
-          service,
-          isVideoCollection,
-          isLite,
-        });
+    ] as const)('does not apply video collection styling for $description', ({
+      service,
+      isVideoCollection,
+      isLite,
+    }) => {
+      const list = renderCuration({
+        service,
+        isVideoCollection,
+        isLite,
+      });
 
-        expect(list).not.toHaveStyleRule(...gridColumnsStyleRule);
-      },
-    );
+      expect(list).not.toHaveStyleRule(...gridColumnsStyleRule);
+    });
   });
 });

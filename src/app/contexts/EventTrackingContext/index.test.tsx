@@ -1,12 +1,12 @@
 /* eslint-disable no-console */
 import { use } from 'react';
+
 import {
   render,
   screen,
 } from '../../components/react-testing-library-with-providers';
-
-import { STORY_PAGE, HOME_PAGE, LIVE_PAGE } from '../../routes/utils/pageTypes';
 import { PageTypes } from '../../models/types/global';
+import { HOME_PAGE, LIVE_PAGE, STORY_PAGE } from '../../routes/utils/pageTypes';
 import { EventTrackingContext } from '.';
 import fixtureData from './fixtureData.json';
 

@@ -1,26 +1,27 @@
 import userEvent from '@testing-library/user-event';
-import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
-import { service as hindiServiceConfig } from '#lib/config/services/hindi';
-import { service as mundoServiceConfig } from '#lib/config/services/mundo';
-import { service as portugueseServiceConfig } from '#lib/config/services/portuguese';
+
 import {
   act,
   fireEvent,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
+import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import useClickTracker from '#app/hooks/useClickTrackerHandler';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useTopicFollowButton, {
   FollowAction,
   type FollowActionResult,
 } from '#app/hooks/useTopicFollowButton';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import useClickTracker from '#app/hooks/useClickTrackerHandler';
 import type { Services, Toggles } from '#app/models/types/global';
+import { service as hindiServiceConfig } from '#lib/config/services/hindi';
+import { service as mundoServiceConfig } from '#lib/config/services/mundo';
+import { service as portugueseServiceConfig } from '#lib/config/services/portuguese';
+import FollowTopicButton from '.';
 import {
   FollowTopicButtonLoadingFallback,
   FollowTopicButtonTopicIdContext,
 } from './FollowTopicButtonAuthenticated/lazy';
-import FollowTopicButton from '.';
 
 jest.mock('./FollowTopicButtonAuthenticated/lazy', () => {
   const actualLazy = jest.requireActual(
@@ -289,60 +290,57 @@ describe('FollowTopicButton', () => {
       hookState: { isFollowed: true },
       label: FOLLOWED_ACCESSIBLE_LABEL,
     },
-  ])(
-    'renders the accessible label for the authenticated $state state',
-    ({ hookState, label }) => {
-      mockFollowState(hookState);
-      renderFollowTopicButton(signedInOptions);
+  ])('renders the accessible label for the authenticated $state state', ({
+    hookState,
+    label,
+  }) => {
+    mockFollowState(hookState);
+    renderFollowTopicButton(signedInOptions);
 
-      expect(
-        screen.getByTestId('follow-topic-btn-authorized'),
-      ).toHaveAccessibleName(label);
-    },
-  );
+    expect(
+      screen.getByTestId('follow-topic-btn-authorized'),
+    ).toHaveAccessibleName(label);
+  });
 
   it.each([
     { isFollowed: false, action: FollowAction.FOLLOW },
     { isFollowed: true, action: FollowAction.UNFOLLOW },
-  ])(
-    'triggers $action on authenticated button click',
-    async ({ isFollowed, action }) => {
-      mockFollowState({ isFollowed });
-      renderFollowTopicButton(signedInOptions);
+  ])('triggers $action on authenticated button click', async ({
+    isFollowed,
+    action,
+  }) => {
+    mockFollowState({ isFollowed });
+    renderFollowTopicButton(signedInOptions);
 
-      await userEvent.click(screen.getByTestId('follow-topic-btn-authorized'));
+    await userEvent.click(screen.getByTestId('follow-topic-btn-authorized'));
 
-      expect(mockHandleFollowAction).toHaveBeenCalledWith(action);
-    },
-  );
+    expect(mockHandleFollowAction).toHaveBeenCalledWith(action);
+  });
 
   it.each([
     { error: undefined, isLoading: undefined },
     { error: null, isLoading: true },
     { error: new Error('Chunk failed'), isLoading: true },
     { error: null, isLoading: false },
-  ])(
-    'keeps translated loading UI without opening sign-in ($isLoading, $error)',
-    async ({ error, isLoading }) => {
-      render(
-        <FollowTopicButtonLoadingFallback
-          error={error}
-          isLoading={isLoading}
-        />,
-        { service: 'hindi', ...signedInOptions },
-      );
+  ])('keeps translated loading UI without opening sign-in ($isLoading, $error)', async ({
+    error,
+    isLoading,
+  }) => {
+    render(
+      <FollowTopicButtonLoadingFallback error={error} isLoading={isLoading} />,
+      { service: 'hindi', ...signedInOptions },
+    );
 
-      const loadingButton = screen.getByTestId('follow-topic-btn-loading');
-      expect(loadingButton).toHaveTextContent(LOADING_LABEL);
-      expect(
-        screen.queryByTestId('follow-topic-btn-guest'),
-      ).not.toBeInTheDocument();
-      await userEvent.click(loadingButton);
-      expect(
-        screen.queryByTestId('follow-topic-sign-in-modal'),
-      ).not.toBeInTheDocument();
-    },
-  );
+    const loadingButton = screen.getByTestId('follow-topic-btn-loading');
+    expect(loadingButton).toHaveTextContent(LOADING_LABEL);
+    expect(
+      screen.queryByTestId('follow-topic-btn-guest'),
+    ).not.toBeInTheDocument();
+    await userEvent.click(loadingButton);
+    expect(
+      screen.queryByTestId('follow-topic-sign-in-modal'),
+    ).not.toBeInTheDocument();
+  });
 
   it('shows an interactive guest button with topic click tracking only after chunk loading fails', async () => {
     const error = new Error('Chunk failed');
@@ -415,21 +413,22 @@ describe('FollowTopicButton', () => {
         status: 'error' as const,
         tooltipStatus: 'error' as const,
       },
-    ])(
-      'renders and tracks the $tooltipStatus state after $action $status',
-      ({ action, status, tooltipStatus }) => {
-        mockActionResult({ action, status });
-        renderFollowTopicButton(signedInOptions);
+    ])('renders and tracks the $tooltipStatus state after $action $status', ({
+      action,
+      status,
+      tooltipStatus,
+    }) => {
+      mockActionResult({ action, status });
+      renderFollowTopicButton(signedInOptions);
 
-        expect(screen.getByRole('group')).toHaveAccessibleName(
-          actionTooltipTranslations[tooltipStatus].title.replace(
-            '{Topic Name}',
-            topicData.title,
-          ),
-        );
-        expect(screen.getByTestId('action-tooltip-close')).toHaveFocus();
-      },
-    );
+      expect(screen.getByRole('group')).toHaveAccessibleName(
+        actionTooltipTranslations[tooltipStatus].title.replace(
+          '{Topic Name}',
+          topicData.title,
+        ),
+      );
+      expect(screen.getByTestId('action-tooltip-close')).toHaveFocus();
+    });
 
     it('shows error feedback without a My News link', () => {
       mockActionResult({ action: FollowAction.FOLLOW, status: 'error' });
@@ -447,26 +446,26 @@ describe('FollowTopicButton', () => {
       expect(screen.queryByTestId('action-tooltip')).not.toBeInTheDocument();
     });
 
-    it.each([FollowAction.FOLLOW, FollowAction.UNFOLLOW])(
-      'removes the offline %s tooltip when the refreshed hook clears its result',
-      action => {
-        mockActionResult({ action, status: 'error' });
-        const { rerender } = renderFollowTopicButton(signedInOptions);
+    it.each([
+      FollowAction.FOLLOW,
+      FollowAction.UNFOLLOW,
+    ])('removes the offline %s tooltip when the refreshed hook clears its result', action => {
+      mockActionResult({ action, status: 'error' });
+      const { rerender } = renderFollowTopicButton(signedInOptions);
 
-        expect(
-          screen.getByText(actionTooltipTranslations.error.body),
-        ).toBeInTheDocument();
+      expect(
+        screen.getByText(actionTooltipTranslations.error.body),
+      ).toBeInTheDocument();
 
-        mockFollowState({ actionResult: null });
-        rerender(<FollowTopicButton topicData={topicData} />);
+      mockFollowState({ actionResult: null });
+      rerender(<FollowTopicButton topicData={topicData} />);
 
-        expect(screen.queryByTestId('action-tooltip')).not.toBeInTheDocument();
-        expect(
-          screen.getByTestId('follow-topic-btn-authorized'),
-        ).toHaveAccessibleName(followTopicButtonTranslations.follow);
-        expect(mockResetActionResult).not.toHaveBeenCalled();
-      },
-    );
+      expect(screen.queryByTestId('action-tooltip')).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId('follow-topic-btn-authorized'),
+      ).toHaveAccessibleName(followTopicButtonTranslations.follow);
+      expect(mockResetActionResult).not.toHaveBeenCalled();
+    });
 
     it('does not show a tooltip for guests', () => {
       mockActionResult({ action: FollowAction.FOLLOW, status: 'success' });

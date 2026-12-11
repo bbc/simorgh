@@ -1,4 +1,5 @@
 import moment from 'moment';
+
 import { render, screen } from '../react-testing-library-with-providers';
 import '#lib/locales/moment/ha';
 import Timestamp from '.';
@@ -184,25 +185,26 @@ describe('Timestamp', () => {
             omitCurrentYear: false,
             expected: '27 مهر 1397 - ۱۹ اکتبر ۲۰۱۸',
           },
-        ])(
-          'keeps the year in both calendars for $timestamp (opt-in: $omitCurrentYear)',
-          ({ timestamp, omitCurrentYear, expected }) => {
-            render(
-              <Timestamp
-                timestamp={timestamp}
-                dateTimeFormat="YYYY-MM-DD"
-                format="LL"
-                omitCurrentYear={omitCurrentYear}
-                timezone="GMT"
-                locale="fa"
-                altCalendar={mockCalendar}
-              />,
-              { service: 'persian' },
-            );
+        ])('keeps the year in both calendars for $timestamp (opt-in: $omitCurrentYear)', ({
+          timestamp,
+          omitCurrentYear,
+          expected,
+        }) => {
+          render(
+            <Timestamp
+              timestamp={timestamp}
+              dateTimeFormat="YYYY-MM-DD"
+              format="LL"
+              omitCurrentYear={omitCurrentYear}
+              timezone="GMT"
+              locale="fa"
+              altCalendar={mockCalendar}
+            />,
+            { service: 'persian' },
+          );
 
-            expect(screen.getByRole('time')).toHaveTextContent(expected);
-          },
-        );
+          expect(screen.getByRole('time')).toHaveTextContent(expected);
+        });
       });
     });
 

@@ -1,13 +1,14 @@
 import { use, useCallback, useEffect, useRef, useState } from 'react';
-import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
-import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+
+import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import dispatchTrackingRequests, {
   shouldDispatchEventBeacon,
 } from '#app/lib/analyticsUtils/dispatchTrackingRequests';
-import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
-import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import useTrackingToggle from '../useTrackingToggle';
 
 const SCROLL_DEPTH_THRESHOLDS = [25, 50, 75, 100] as const;

@@ -1,8 +1,9 @@
 import { PropsWithChildren, use } from 'react';
-import VisuallyHiddenText from '../VisuallyHiddenText';
+
 import { ServiceContext } from '../../contexts/ServiceContext';
-import styles from './index.module.scss';
 import { TextProps } from '../LiveLabel/types';
+import VisuallyHiddenText from '../VisuallyHiddenText';
+import styles from './index.module.scss';
 
 const Text = ({
   lang = 'en-GB',

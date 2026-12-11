@@ -1,5 +1,5 @@
-import isLocal from '#app/lib/utilities/isLocal';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import isLocal from '#app/lib/utilities/isLocal';
 import fetchIdctaConfig from '../fetchIdctaConfig';
 import getIdctaConfig from '.';
 

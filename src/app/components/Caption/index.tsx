@@ -1,16 +1,18 @@
-/* eslint-disable jsx-a11y/aria-role */
+// biome-ignore-all lint/a11y/useValidAriaRole: role="text" groups related caption text for screen readers.
 import { use } from 'react';
+
 import clsx from 'clsx';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Blocks from '#app/legacy/containers/Blocks';
 import { OptimoBlock } from '#app/models/types/optimo';
 import DecoratedInline from '../DecoratedInline';
-import VisuallyHiddenText from '../VisuallyHiddenText';
-import styles from './index.style';
-import textStyles from './index.module.scss';
+import DecoratedInlineLink from '../DecoratedInlineLink';
 import Fragment from '../Fragment';
 import Text from '../Text';
-import DecoratedInlineLink from '../DecoratedInlineLink';
+import VisuallyHiddenText from '../VisuallyHiddenText';
+import textStyles from './index.module.scss';
+import styles from './index.style';
 
 const componentsToRender = {
   fragment: Fragment,

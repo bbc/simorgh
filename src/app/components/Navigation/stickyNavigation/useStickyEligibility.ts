@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+
 import subscribeToMediaQuery from '#hooks/useMediaQuery/subscribeToMediaQuery';
 import { STICKY_MIN_VIEWPORT_HEIGHT } from '../config';
 import useLatestRef from './useLatestRef';

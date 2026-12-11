@@ -1,22 +1,22 @@
 import { use } from 'react';
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+
+import ActionTooltip from '#app/components/ActionTooltip';
+import getActionTooltipContent from '#app/components/ActionTooltip/ActionTooltipContent';
+import getActionTooltipStatus from '#app/components/ActionTooltip/getActionTooltipStatus';
+import ErrorBoundary from '#app/components/ErrorBoundary';
+import SaveButton from '#app/components/SaveButton';
 import { RequestContext } from '#app/contexts/RequestContext';
-import parseRoute from '#app/routes/utils/parseRoute';
-import useUASButton, { UASAction } from '#app/hooks/useUASButton';
-import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import useActionTooltip from '#app/hooks/useActionTooltip';
+import useClickTracker from '#app/hooks/useClickTrackerHandler';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,
 } from '#app/hooks/useErrorTracking/errorTracking.const';
-import ErrorBoundary from '#app/components/ErrorBoundary';
-import useClickTracker from '#app/hooks/useClickTrackerHandler';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import useUASButton, { UASAction } from '#app/hooks/useUASButton';
 import useViewTracker from '#app/hooks/useViewTracker';
-import useActionTooltip from '#app/hooks/useActionTooltip';
-import SaveButton from '#app/components/SaveButton';
-import ActionTooltip from '#app/components/ActionTooltip';
-import getActionTooltipContent from '#app/components/ActionTooltip/ActionTooltipContent';
-import getActionTooltipStatus from '#app/components/ActionTooltip/getActionTooltipStatus';
-
+import parseRoute from '#app/routes/utils/parseRoute';
 import type { SaveArticleButtonProps } from '../index';
 
 const SaveArticleButtonAuthenticatedInner = ({

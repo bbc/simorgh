@@ -1,12 +1,14 @@
 import { use } from 'react';
+
 import { render } from '@testing-library/react';
+
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
-import getStatsDestination from './getStatsDestination';
-import getOriginContext from './getOriginContext';
 import getEnv from './getEnv';
 import getMetaUrls from './getMetaUrls';
+import getOriginContext from './getOriginContext';
+import getStatsDestination from './getStatsDestination';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// biome-ignore lint/style/noCommonJs: Load the context with the mocked React module.
 const { RequestContextProvider, RequestContext } = require('./index');
 
 const Component = () => {

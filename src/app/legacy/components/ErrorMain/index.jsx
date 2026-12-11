@@ -1,9 +1,10 @@
 import styled from '@emotion/styled';
+
 import InlineLink from '#app/components/InlineLink';
-import Paragraph from '#psammead/psammead-paragraph/src';
-import idSanitiser from '#lib/utilities/idSanitiser';
-import Grid, { GelPageGrid } from '#components/Grid';
 import { REITH_SANS } from '#app/components/ThemeProvider/fontFamilies';
+import Grid, { GelPageGrid } from '#components/Grid';
+import idSanitiser from '#lib/utilities/idSanitiser';
+import Paragraph from '#psammead/psammead-paragraph/src';
 
 const StatusCode = styled.span`
   ${({ theme: { fontSizes } }) => fontSizes.paragon};

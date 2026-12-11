@@ -2,17 +2,18 @@
 /* eslint-disable import/no-unresolved */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { use, useCallback } from 'react';
+
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import useTrackingToggle from '../useTrackingToggle';
-import { ServiceContext } from '../../contexts/ServiceContext';
+import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { EventTrackingContext } from '../../contexts/EventTrackingContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import dispatchTrackingRequests, {
   shouldDispatchEventBeacon,
 } from '../../lib/analyticsUtils/dispatchTrackingRequests';
-import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
-import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import useTrackingToggle from '../useTrackingToggle';
 
 const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
   const { service, resonanceEnabled } = use(ServiceContext);

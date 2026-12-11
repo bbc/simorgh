@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
-import filterForBlockType from '#app/lib/utilities/blockHandlers';
+
 import MediaLoader from '#app/components/MediaLoader';
-import useViewTracker from '#app/hooks/useViewTracker';
-import { isPortraitVideo } from '#app/components/MediaLoader/utils/isPortraitVideo';
 import {
   AresMediaBlock,
   AresMediaMetadataBlock,
   ClipMediaBlock,
   MediaBlock,
 } from '#app/components/MediaLoader/types';
+import { isPortraitVideo } from '#app/components/MediaLoader/utils/isPortraitVideo';
+import useViewTracker from '#app/hooks/useViewTracker';
+import filterForBlockType from '#app/lib/utilities/blockHandlers';
 import styles from './styles';
 
 const getMediaTitle = (blocks: MediaBlock[]): string | undefined => {

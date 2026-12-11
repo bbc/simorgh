@@ -1,8 +1,10 @@
 /* eslint-disable import/no-relative-packages */
+
+import runIfToggleEnabled from '../../../../support/helpers/runIfToggleEnabled';
 import {
+  COMPONENTS,
   interceptATIAnalyticsBeacons,
   interceptResonanceAnalyticsBeacons,
-  COMPONENTS,
 } from '../helpers';
 import {
   assertATIComponentClickEvent,
@@ -11,8 +13,6 @@ import {
   assertResonanceComponentViewEvent,
 } from '.';
 import { AtiAssertionFnProps } from './type';
-
-import runIfToggleEnabled from '../../../../support/helpers/runIfToggleEnabled';
 
 const { MOST_READ } = COMPONENTS;
 

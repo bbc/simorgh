@@ -1,17 +1,19 @@
-import { use, Fragment } from 'react';
+import { Fragment, use } from 'react';
+
 import clsx from 'clsx';
-import { Curation as CurationType } from '#app/models/types/curationData';
-import Curation from '#app/components/Curation';
-import Heading from '#app/components/Heading';
-import Text from '#app/components/Text';
-import MetadataContainer from '#app/components/Metadata';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
+import Curation from '#app/components/Curation';
+import Heading from '#app/components/Heading';
 import LinkedData from '#app/components/LinkedData';
-import { LiveTVPageProps } from './types';
-import styles from './styles';
+import MetadataContainer from '#app/components/Metadata';
+import Text from '#app/components/Text';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import { Curation as CurationType } from '#app/models/types/curationData';
 import textStyles from './LiveTvPageLayout.module.scss';
+import styles from './styles';
+import { LiveTVPageProps } from './types';
 
 const renderCuration = ({
   curation,

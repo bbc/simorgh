@@ -1,7 +1,8 @@
 import { use } from 'react';
+
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import useViewTracker from '#app/hooks/useViewTracker';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 import styles from './index.module.scss';
 
 type Props = {

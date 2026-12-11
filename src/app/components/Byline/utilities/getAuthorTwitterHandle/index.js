@@ -1,4 +1,5 @@
 import isEmpty from 'ramda/src/isEmpty';
+import pathOr from 'ramda/src/pathOr';
 
 const getAuthorTwitterHandle = articleContentBlocks => {
   const [firstByline, ...otherBylines] = articleContentBlocks.filter(

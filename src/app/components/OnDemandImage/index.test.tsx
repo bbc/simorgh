@@ -7,16 +7,16 @@ import OnDemandImage from '.';
 const imageUrl = 'ichef.bbci.co.uk/images/ic/$recipe/p063j1dv.jpg';
 
 describe('OnDemandImage', () => {
-  it.each([undefined, null])(
-    'uses the service alt text when alt is %s',
-    alt => {
-      render(<OnDemandImage imageUrl={imageUrl} alt={alt} />, {
-        service: 'pashto',
-      });
+  it.each([
+    undefined,
+    null,
+  ])('uses the service alt text when alt is %s', alt => {
+    render(<OnDemandImage imageUrl={imageUrl} alt={alt} />, {
+      service: 'pashto',
+    });
 
-      expect(screen.getByRole('img')).toHaveAttribute('alt', 'BBC News پښتو');
-    },
-  );
+    expect(screen.getByRole('img')).toHaveAttribute('alt', 'BBC News پښتو');
+  });
 
   it('uses the service alt text for malformed non-string data', () => {
     render(
@@ -28,14 +28,14 @@ describe('OnDemandImage', () => {
     expect(screen.getByRole('img')).toHaveAttribute('alt', 'BBC News پښتو');
   });
 
-  it.each(['Episode artwork', ''])(
-    'preserves an explicit string alt, including empty: %s',
-    alt => {
-      render(<OnDemandImage imageUrl={imageUrl} alt={alt} />);
+  it.each([
+    'Episode artwork',
+    '',
+  ])('preserves an explicit string alt, including empty: %s', alt => {
+    render(<OnDemandImage imageUrl={imageUrl} alt={alt} />);
 
-      expect(screen.getByAltText(alt)).toHaveAttribute('alt', alt);
-    },
-  );
+    expect(screen.getByAltText(alt)).toHaveAttribute('alt', alt);
+  });
 
   it.each([
     [

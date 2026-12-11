@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+
 import fetchPolledData from '#app/lib/utilities/fetchPolledData';
 import usePolling, { POLLING_INTERVAL, UsePollingProps } from '.';
 

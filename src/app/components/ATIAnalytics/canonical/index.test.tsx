@@ -1,14 +1,15 @@
 import { Helmet } from 'react-helmet';
+
 import {
-  render,
   act,
+  render,
 } from '#app/components/react-testing-library-with-providers';
-import * as isOperaProxy from '#app/lib/utilities/isOperaProxy';
-import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
 import processClientDeviceAndSendStaticBeacon from '#app/lib/analyticsUtils/staticATITracking/processClientDeviceAndSendStaticBeacon';
+import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
+import * as isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import * as beacon from '../../../lib/analyticsUtils/sendBeacon';
-import CanonicalATIAnalytics from '.';
 import { ResonanceBeaconConfig, ReverbBeaconConfig } from '../types';
+import CanonicalATIAnalytics from '.';
 
 jest.mock('#app/lib/utilities/isOperaProxy', () => ({
   __esModule: true,
@@ -160,33 +161,33 @@ describe('Canonical ATI Analytics', () => {
     expect(mockSendBeacon).not.toHaveBeenCalled();
   });
 
-  it.each([true, false])(
-    'includes article freshness in the static page-view script when isLite is %s',
-    isLite => {
-      render(
-        <CanonicalATIAnalytics
-          reverbParams={{
-            ...mockReverbParams,
-            params: {
-              ...mockReverbParams.params,
-              page: {
-                ...mockReverbParams.params.page,
-                additionalProperties: {
-                  ...mockReverbParams.params.page.additionalProperties,
-                  experience_presentation: 'superFresh',
-                },
+  it.each([
+    true,
+    false,
+  ])('includes article freshness in the static page-view script when isLite is %s', isLite => {
+    render(
+      <CanonicalATIAnalytics
+        reverbParams={{
+          ...mockReverbParams,
+          params: {
+            ...mockReverbParams.params,
+            page: {
+              ...mockReverbParams.params.page,
+              additionalProperties: {
+                ...mockReverbParams.params.page.additionalProperties,
+                experience_presentation: 'superFresh',
               },
             },
-          }}
-        />,
-        { isLite },
-      );
+          },
+        }}
+      />,
+      { isLite },
+    );
 
-      expect(Helmet.peek().scriptTags[1].innerHTML).toContain(
-        '&experience_presentation=superFresh',
-      );
-    },
-  );
+    expect(Helmet.peek().scriptTags[1].innerHTML).toContain(
+      '&experience_presentation=superFresh',
+    );
+  });
 
   it('should call sendBeacon with resonanceParams when provided', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);

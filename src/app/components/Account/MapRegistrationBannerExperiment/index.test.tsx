@@ -7,8 +7,8 @@ import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
 import type { Article } from '#app/models/types/optimo';
-import MediaArticlePage from '#app/pages/MediaArticlePage/MediaArticlePage';
 import { pidginPageData } from '#app/pages/MediaArticlePage/fixtureData';
+import MediaArticlePage from '#app/pages/MediaArticlePage/MediaArticlePage';
 import { DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS } from '../AccountPromotionalBanner/utilities';
 import MapRegistrationBannerExperiment from '.';
 import {
@@ -91,18 +91,20 @@ describe('MapRegistrationBannerExperiment', () => {
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
-  it.each(['control', 'off', null, 'unrelated_variation'])(
-    'does not render for decision %s',
-    variation => {
-      (useOptimizelyVariation as jest.Mock).mockReturnValue(variation);
-      render(<MapRegistrationBannerExperiment taggings={[brand]} />, options);
-      expect(
-        screen.queryByRole('heading', {
-          name: expectedBannerTitle,
-        }),
-      ).not.toBeInTheDocument();
-    },
-  );
+  it.each([
+    'control',
+    'off',
+    null,
+    'unrelated_variation',
+  ])('does not render for decision %s', variation => {
+    (useOptimizelyVariation as jest.Mock).mockReturnValue(variation);
+    render(<MapRegistrationBannerExperiment taggings={[brand]} />, options);
+    expect(
+      screen.queryByRole('heading', {
+        name: expectedBannerTitle,
+      }),
+    ).not.toBeInTheDocument();
+  });
 
   it.each([
     ['different service', { ...options, service: 'mundo' as const }, [brand]],

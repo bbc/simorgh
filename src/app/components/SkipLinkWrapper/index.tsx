@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from 'react';
+
 import detokenise from '#app/lib/utilities/detokenise';
 import styles from './index.module.scss';
 
-interface SkipLinkWrapperProps {
+export interface SkipLinkWrapperProps {
   endTextId: string;
   text: string;
   endTextVisuallyHidden: string;

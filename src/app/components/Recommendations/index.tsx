@@ -1,14 +1,14 @@
 import { use } from 'react';
+
 import { useTheme } from '@emotion/react';
 
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { ComponentExperimentProps } from '#app/models/types/global';
+import { Recommendation } from '#app/models/types/onwardJourney';
+import { ServiceContext } from '#contexts/ServiceContext';
 import useToggle from '#hooks/useToggle';
 import SectionLabel from '#psammead/psammead-section-label/src';
-import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
-
-import { ServiceContext } from '#contexts/ServiceContext';
-import useViewTracker from '#app/hooks/useViewTracker';
-import { Recommendation } from '#app/models/types/onwardJourney';
-import { ComponentExperimentProps } from '#app/models/types/global';
 import styles from './index.styles';
 import RecommendationsItem from './RecommendationsItem';
 

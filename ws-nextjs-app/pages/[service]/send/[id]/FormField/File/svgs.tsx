@@ -1,6 +1,6 @@
 import { ExternalSvg } from '#app/components/icons';
-import styles from './styles';
 import iconStyles from './index.module.scss';
+import styles from './styles';
 
 export const UploadSvg = () => (
   <span css={styles.fileUploadIcon}>

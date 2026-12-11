@@ -1,15 +1,12 @@
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
+import runTestsForPage, {
+  TestDataType,
+} from '../../../support/helpers/runTestsForPage';
 import {
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
-import mediaPlayerTests from './mediaPlayer';
-import pageVisit from './pageVisit';
-import keyPoints from './keyPoints';
-import testsThatAlwaysRunForAllPages from '../../testsForAllPages';
-import runTestsForPage, {
-  TestDataType,
-} from '../../../support/helpers/runTestsForPage';
+import assertStreamEmbeddedVideoComponentView from '../../specialFeatures/atiAnalytics/assertions/liveStreamVideo';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -20,9 +17,12 @@ import {
   assertScrollableNavigationResonanceComponentClick,
   assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
-import assertStreamEmbeddedVideoComponentView from '../../specialFeatures/atiAnalytics/assertions/liveStreamVideo';
 import assertPortraitVideoCarouselComponentView from '../../specialFeatures/atiAnalytics/assertions/portraitVideoCarousel';
 import assertPortraitVideoModalComponentView from '../../specialFeatures/atiAnalytics/assertions/portraitVideoModal';
+import testsThatAlwaysRunForAllPages from '../../testsForAllPages';
+import keyPoints from './keyPoints';
+import mediaPlayerTests from './mediaPlayer';
+import pageVisit from './pageVisit';
 
 const testDetails = [
   {
