@@ -4,7 +4,6 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import useTrackingToggle from '#app/hooks/useTrackingToggle';
-import isLive from '#app/lib/utilities/isLive';
 import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
 import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from './config';
 import { hasEnrolled, isWithinActivationVisit } from './engagementTracking';
@@ -33,7 +32,6 @@ const useLiveLinkTracker = () => {
         !optimizely ||
         !userId ||
         !trackingIsEnabled ||
-        isLive() ||
         isAmp ||
         isLite ||
         isApp ||
