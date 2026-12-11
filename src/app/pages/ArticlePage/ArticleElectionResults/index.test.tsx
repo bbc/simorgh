@@ -141,6 +141,21 @@ describe('ArticleElectionResults', () => {
       expect(screen.getByText('Dele Mock (PDX)')).toBeInTheDocument();
     });
 
+    it('should omit the party brackets when the party short name is empty', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          candidates: electionResultsFixture.candidates.map(candidate => ({
+            ...candidate,
+            party: { ...candidate.party, shortName: '' },
+          })),
+        },
+      });
+
+      expect(screen.getByText('Amina Example')).toBeInTheDocument();
+      expect(screen.queryByText(/\(null\)/)).not.toBeInTheDocument();
+    });
+
     it('should render each candidate percentage', () => {
       renderWithConfig();
 

@@ -1,6 +1,7 @@
 import { use, useState, CSSProperties } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
+  ElectionCandidate,
   ElectionMetric,
   ElectionStatus,
   ElectionResults as ElectionResultsData,
@@ -30,6 +31,9 @@ const formatTime = (epoch?: number | null) =>
         timeZoneName: 'short',
       })
     : '';
+
+const candidateLabel = ({ name, party }: ElectionCandidate) =>
+  party?.shortName ? `${name} (${party.shortName})` : name;
 
 const ArticleElectionResults = ({ results }: Props) => {
   // hooks first, before any early return
@@ -110,7 +114,7 @@ const ArticleElectionResults = ({ results }: Props) => {
         {rows.map(({ candidate, spread, votesPercentage, percent }) => (
           <li key={candidate.id} className={styles.candidate}>
             <span className={styles.name}>
-              {show(candidate.name)} ({show(candidate.party?.shortName)})
+              {show(candidateLabel(candidate))}
             </span>
             <div
               className={styles.barRow}
