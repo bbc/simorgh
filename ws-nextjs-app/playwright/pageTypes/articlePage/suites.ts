@@ -124,6 +124,7 @@ const atiAnalyticsTestSuites: ArticlePageAtiTestSuite[] = [
     contentType: 'article-sfv',
     tests: [
       'assertPageView',
+      'assertResonancePageView',
       'assertLatestMediaComponentView',
       'assertLatestMediaComponentClick',
     ],

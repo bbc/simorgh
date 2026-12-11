@@ -340,6 +340,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-sfv',
     tests: [
       assertPageView,
+      assertResonancePageView,
       assertLatestMediaComponentView,
       assertLatestMediaComponentClick,
     ],
