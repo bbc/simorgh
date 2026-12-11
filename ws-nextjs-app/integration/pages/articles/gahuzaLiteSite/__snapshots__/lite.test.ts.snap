@@ -3,7 +3,7 @@
 exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
 <section
   aria-labelledby="LiteSiteSummary"
-  class="css-1x0h7k"
+  class="LiteSiteSummary_outerContainer__yM32K"
   data-e2e="lite-summary"
   role="region"
 >
@@ -16,10 +16,10 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
     Ahagusaba uburyo (ama mega) buke
   </strong>
   <div
-    class="css-zudp5j"
+    class="LiteSiteSummary_container__hJ_5f"
   >
     <p
-      class="Text_text__ONxJc css-w16ybe"
+      class="Text_text__ONxJc LiteSiteSummary_message__ZpACU css-1uk1gs8"
       style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit)"
     >
       Uriko ubona ku rubuga aherekana amakuru mu nyandiko gusa, hakoresha uburyo buke. Ja ku rubuga nyamukuru ubone amakuru mu nyandiko iherekejwe n'amasanamu.

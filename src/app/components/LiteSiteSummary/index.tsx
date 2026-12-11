@@ -4,8 +4,7 @@ import Paragraph from '../Paragraph';
 import Text from '../Text';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { RequestContext } from '../../contexts/RequestContext';
-import ctaStyles from './index.module.scss';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import defaultTranslations from './defaultTranslations';
 import CallToActionLink from '../CallToActionLink';
 
@@ -30,13 +29,13 @@ const LiteSiteSummary = () => {
       role="region"
       data-e2e="lite-summary"
       aria-labelledby={id}
-      css={styles.outerContainer}
+      className={styles.outerContainer}
     >
       <Text as="strong" id={id} hidden>
         {dataSaving}
       </Text>
-      <div css={styles.container}>
-        <Paragraph size="brevier" css={styles.message}>
+      <div className={styles.container}>
+        <Paragraph size="brevier" className={styles.message}>
           {onboardingMessage}
         </Paragraph>
         <Paragraph data-e2e="to-main-site">
@@ -47,8 +46,8 @@ const LiteSiteSummary = () => {
             {...clickTrackerHandler}
             className={
               informationPageLink
-                ? ctaStyles.topLinkSpacing
-                : ctaStyles.singleLinkSpacing
+                ? styles.topLinkSpacing
+                : styles.singleLinkSpacing
             }
             alignWithMargin
             size="brevier"
@@ -61,7 +60,7 @@ const LiteSiteSummary = () => {
           <Paragraph data-e2e="information-page">
             <CallToActionLink
               url={informationPageLink}
-              className={ctaStyles.bottomLinkSpacing}
+              className={styles.bottomLinkSpacing}
               alignWithMargin
               size="brevier"
               fontVariant="sansRegular"
