@@ -338,10 +338,8 @@ export const assertResonancePageView = ({
   service,
   path,
   siteId,
-  expectsResonanceEvents = true,
 }) => {
-  const sendsResonanceEvents =
-    usesResonance(applicationType) && expectsResonanceEvents;
+  const sendsResonanceEvents = usesResonance(applicationType);
 
   const testDescription = sendsResonanceEvents
     ? `should send a Resonance page view event with service = ${service}, page identifier = ${pageIdentifier}, producer ID = ${siteId}, application type = ${applicationType} and content type = ${contentType}`

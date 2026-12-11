@@ -128,11 +128,9 @@ export const buildAnalyticsParams = ({
   hashedId,
   isPersonalisationOn,
 }: BuildPageParamsArgs) => {
-  const { resonanceEnabled } = serviceContext;
   const { platform } = requestContext;
 
-  const sendResonanceEvents =
-    resonanceEnabled && (platform === 'canonical' || platform === 'app');
+  const sendResonanceEvents = platform === 'canonical' || platform === 'app';
 
   return {
     reverbParams: buildPageReverbParams({

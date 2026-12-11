@@ -338,7 +338,6 @@ const atiAnalyticsTestSuites = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
-    expectsResonanceEvents: false,
     tests: [
       assertPageView,
       assertResonancePageView,

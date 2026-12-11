@@ -15,7 +15,6 @@ let mockServiceContextValue: {
   atiAnalyticsProducerId: string;
   atiAnalyticsProducerName: string;
   service: string;
-  resonanceEnabled?: boolean;
 } = {
   atiAnalyticsProducerId: '70',
   atiAnalyticsProducerName: 'PIDGIN',
@@ -227,12 +226,7 @@ const buildElementWithFigure = ({
 
 describe('useScrollDepthTracker', () => {
   describe('Resonance dual-run', () => {
-    it('dispatches a resonance event for each threshold when resonanceEnabled is true', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
+    it('dispatches a resonance event for each threshold', async () => {
       const { result } = renderHook(
         () => useScrollDepthTracker('article-scroll-depth'),
         { wrapper: props => wrapper({ ...props, atiData: atiAnalytics }) },
@@ -268,30 +262,7 @@ describe('useScrollDepthTracker', () => {
       expect(mockDispatchTrackingRequests).toHaveBeenCalledTimes(2);
     });
 
-    it('does not dispatch a resonance event when resonanceEnabled is false', async () => {
-      const { result } = renderHook(
-        () => useScrollDepthTracker('article-scroll-depth'),
-        { wrapper: props => wrapper({ ...props, atiData: atiAnalytics }) },
-      );
-
-      act(() => {
-        result.current(buildElement({ offsetHeight: 1000, documentTop: 0 }));
-      });
-
-      await act(async () => {
-        simulateScroll(400);
-      });
-
-      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
-      expect(mockDispatchTrackingRequests).toHaveBeenCalledTimes(2);
-    });
-
     it('does not dispatch a resonance event when required ATI tracking props are missing', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
       const { result } = renderHook(
         () => useScrollDepthTracker('article-scroll-depth'),
         { wrapper },
