@@ -1,0 +1,6 @@
+@use '@scss/themeTokens' as theme;
+
+strong.title,
+time.date {
+  color: theme.$palette-shadow;
+}

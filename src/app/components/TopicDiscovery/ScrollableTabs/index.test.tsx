@@ -196,7 +196,7 @@ describe('ScrollableTabs', () => {
 
     const wrapper = container.firstChild;
 
-    expect(wrapper).not.toHaveStyleRule('border-bottom');
+    expect(wrapper).not.toHaveStyleRule('border-bottom', expect.anything());
     expect(wrapper).toHaveStyleRule(
       'border-bottom',
       `0.0625rem solid ${GREY_5}`,

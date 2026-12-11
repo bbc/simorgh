@@ -8,7 +8,7 @@ import {
   localisedMoment,
 } from '#app/lib/utilities/timestamp';
 
-interface TimestampContainerProps {
+export interface TimestampContainerProps {
   timestamp?: number | string;
   dateTimeFormat?: string;
   format?: string;

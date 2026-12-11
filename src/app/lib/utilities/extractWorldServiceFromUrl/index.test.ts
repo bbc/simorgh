@@ -5,14 +5,14 @@ describe('extractServiceFromUrl', () => {
     const testCases = [
       { url: 'http://localhost:7081/ws/languages', expected: 'ws' },
       {
-        url: 'http://localhost:7080/pidgin/topics/c404v061z85t',
+        url: 'http://localhost:7081/pidgin/topics/c404v061z85t',
         expected: 'pidgin',
       },
       {
-        url: 'http://localhost:7080/pidgin/popular/read',
+        url: 'http://localhost:7081/pidgin/popular/read',
         expected: 'pidgin',
       },
-      { url: 'http://localhost:7080/pidgin', expected: 'pidgin' },
+      { url: 'http://localhost:7081/pidgin', expected: 'pidgin' },
       { url: 'https://www.test.bbc.com/ws/languages', expected: 'ws' },
       { url: 'https://www.test.bbc.com/mundo', expected: 'mundo' },
       { url: 'https://www.bbc.com/ws/languages', expected: 'ws' },
