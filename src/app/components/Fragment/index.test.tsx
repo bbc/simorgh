@@ -37,6 +37,29 @@ describe('Fragment', () => {
     );
   });
 
+  it('preserves the order of nested attributes', () => {
+    const { container } = render(
+      <FragmentComponent text="NESTED TEXT" attributes={['bold', 'italic']} />,
+    );
+
+    expect(container.querySelector('i > b')?.textContent).toEqual(
+      'NESTED TEXT',
+    );
+  });
+
+  it('ignores unknown attributes between known attributes', () => {
+    const { container } = render(
+      <FragmentComponent
+        text="NESTED TEXT"
+        attributes={['bold', 'unknown', 'italic']}
+      />,
+    );
+
+    expect(container.querySelector('i > b')?.textContent).toEqual(
+      'NESTED TEXT',
+    );
+  });
+
   it('with italic attributes in Farsi', () => {
     const { container } = render(
       <FragmentComponent
@@ -51,9 +74,11 @@ describe('Fragment', () => {
     );
   });
 
-  it('should emit a null when provided with no content', () => {
-    const { container } = render(<FragmentComponent text="" />);
+  it('renders no content when text is empty or omitted', () => {
+    const emptyText = render(<FragmentComponent text="" />);
+    const omittedText = render(<FragmentComponent />);
 
-    expect(container.querySelector('div')).toBe(null);
+    expect(emptyText.container.textContent).toBe('');
+    expect(omittedText.container.textContent).toBe('');
   });
 });

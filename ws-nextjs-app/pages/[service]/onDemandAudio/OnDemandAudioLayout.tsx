@@ -7,7 +7,7 @@ import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import EpisodeImage from '#app/components/OnDemandImage';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
-import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
+import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
 import PodcastExternalLinks from '#app/components/PodcastExternalLinks';
 import MediaLoader from '#app/components/MediaLoader';
 import ATIAnalytics from '#app/components/ATIAnalytics';
