@@ -11,3 +11,9 @@
     color: theme.$palette-grey-2;
   }
 }
+
+p.legacy,
+li.legacy {
+  --gel-font-size: var(--font-size-body-copy, inherit);
+  --gel-line-height: var(--line-height-body-copy, inherit);
+}

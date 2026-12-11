@@ -29,7 +29,7 @@ const Paragraph: FC<Props> = ({
     as={as}
     className={clsx(styles.paragraph, legacy && styles.legacy, className)}
     fontVariant={fontVariant}
-    size={size || 'bodyCopy'}
+    size={size || (legacy ? null : 'bodyCopy')}
     {...htmlAttributes}
   >
     {children}

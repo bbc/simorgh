@@ -34,6 +34,28 @@ describe('Paragraph', () => {
     expect(ref.current).toBe(screen.getByRole('listitem'));
   });
 
+  it('avoids inline size properties for the default legacy typography', () => {
+    render(<Paragraph legacy>Hello World!</Paragraph>);
+
+    const { style } = screen.getByText('Hello World!');
+    expect(style.getPropertyValue('--gel-font-size')).toBe('');
+    expect(style.getPropertyValue('--gel-line-height')).toBe('');
+  });
+
+  it('allows an explicit size to override the default legacy typography', () => {
+    render(
+      <Paragraph legacy size="brevier">
+        Hello World!
+      </Paragraph>,
+    );
+
+    expect(
+      screen
+        .getByText('Hello World!')
+        .style.getPropertyValue('--gel-font-size'),
+    ).toBe('var(--font-size-brevier, inherit)');
+  });
+
   it('should use the size and fontVariant props for the paragraph typography', async () => {
     render(
       <Paragraph size="brevier" fontVariant="sansBold">
