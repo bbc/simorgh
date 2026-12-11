@@ -1,0 +1,17 @@
+@use '@scss/themeTokens' as theme;
+
+.timestamp {
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-regular');
+  color: theme.$palette-metal;
+  display: inline-block;
+
+  @media #{theme.$mediaQueries-group-3-max-width} {
+    :global(html:not([data-is-dark-ui='true'])) & {
+      margin-top: 0;
+    }
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-pebble;
+  }
+}

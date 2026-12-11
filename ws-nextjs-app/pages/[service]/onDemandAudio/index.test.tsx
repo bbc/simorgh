@@ -616,7 +616,7 @@ describe('OnDemand Audio Page', () => {
         pathname,
       });
 
-      expect(getByText('۱۷ می ۲۰۲۱')).toBeInTheDocument();
+      expect(getByText('۱۷ می ۲۰۲۱')).toHaveAttribute('datetime', '۲۰۲۱-۰۵-۱۷');
     });
 
     it('should show the datestamp correctly for Korean OnDemand Radio Pages', async () => {
