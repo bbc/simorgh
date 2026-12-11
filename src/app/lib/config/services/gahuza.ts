@@ -60,6 +60,18 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        statesCounted: 'Intara {returned} kuri {total} zabaruwe',
+        spread: 'Ikwirakwizwa',
+        live: 'Ikibiriraho',
+        liveUpdates: 'amakuru mashya',
+        howItWorks: 'Uko aya matora akorwa',
+        lastUpdated: 'Byavuguruwe: {{date}} isaha yaho (GMT+1)',
+        resultsAwaiting: 'Ahategereje ibyavuyemo',
+        resultsProvisional: "Ibyavuyemo by'ibanze",
+        resultsFinal: 'Ibyavuyemo bya nyuma',
+        winner: 'Winner',
+      },
       and: 'na',
       readTime: {
         readTimePrefix: 'Igihe co gusoma',

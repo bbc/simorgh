@@ -64,6 +64,18 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        statesCounted: "Agụọla steeti {returned} n'ime {total}",
+        spread: 'Mgbasa',
+        live: 'Na Eme Ozugbo',
+        liveUpdates: 'mmelite',
+        howItWorks: 'Otú ntuli aka a si arụ ọrụ',
+        lastUpdated: 'Oge ikpeazụ e tinyere ya ihe: {{date}} oge (GMT+1)',
+        resultsAwaiting: 'Mpụtara a ka na-eche eche',
+        resultsProvisional: 'Mpụtara ndị a hụrụla anya',
+        resultsFinal: 'Mpụtara nke ikpeazụ',
+        winner: 'Onye meriri',
+      },
       and: 'na',
       readTime: {
         readTimePrefix: 'Oge e ji agụ akụkọ',

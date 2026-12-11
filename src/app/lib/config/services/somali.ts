@@ -65,6 +65,19 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        statesCounted: '{returned} ka mid ah {total} gobol ayaa la tiriyay',
+        spread: 'Baahsanaan',
+        live: 'Toos',
+        liveUpdates: 'warar cusub',
+        howItWorks: 'Sida doorashadani u shaqeyso',
+        lastUpdated:
+          'Markii ugu dambeysay la cusbooneysiiyay: {{date}} (GMT+1)',
+        resultsAwaiting: 'Natiijooyin la sugayo',
+        resultsProvisional: 'Natiijooyin hor dhac ah',
+        resultsFinal: 'Natiijooyinka kama dambeysta',
+        winner: 'Guuleystaha',
+      },
       and: 'iyo',
       readTime: {
         readTimePrefix: 'Waqtiga akhriska',

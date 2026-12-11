@@ -65,6 +65,18 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        statesCounted: 'An ƙirga jihohi {returned} cikin {total}',
+        spread: 'Yaɗuwa',
+        live: 'Kai tsaye',
+        liveUpdates: 'sabbin bayanai',
+        howItWorks: 'Yadda wannan zaɓen ke aiki',
+        lastUpdated: 'Lokacin da aka sabunta bayani {{date}} lokaci (GMT+1)',
+        resultsAwaiting: 'Jiran sakamako',
+        resultsProvisional: 'Sakamakon da aka samu',
+        resultsFinal: 'Sakamako na ƙarshe',
+        winner: 'Wanda ya yi nasara',
+      },
       and: 'da',
       readTime: {
         readTimePrefix: 'Lokacin karatu',

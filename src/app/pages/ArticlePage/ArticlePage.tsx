@@ -65,6 +65,7 @@ import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCou
 import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
 import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
 import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
+import ArticleElectionResults from './ArticleElectionResults';
 import ArticleMessageBanner from './ArticleMessageBanner';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import AdContainer from '../../components/Ad';
@@ -527,7 +528,12 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
       {allowAdvertising && (
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
-      {shouldShowElectionBanner && <ElectionBanner aboutTags={aboutTags} />}
+      {pageData?.electionBanner && (
+        <ArticleElectionResults results={pageData.electionBanner} />
+      )}
+      {!pageData?.electionBanner && shouldShowElectionBanner && (
+        <ElectionBanner aboutTags={aboutTags} />
+      )}
       <ArticleMessageBanner aboutTags={aboutTags} taggings={taggings} />
       <div css={styles.grid}>
         <div

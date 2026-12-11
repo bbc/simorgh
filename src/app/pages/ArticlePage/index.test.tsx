@@ -33,6 +33,7 @@ import * as viewTracking from '#app/hooks/useViewTracker';
 import useScrollDepthTracker from '#app/hooks/useScrollDepthTracker';
 import useMediaQuery from '#hooks/useMediaQuery';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import electionResultsFixture from './ArticleElectionResults/fixtures';
 import {
   render,
   screen,
@@ -1407,6 +1408,58 @@ describe('Article Page', () => {
       });
     });
   });
+  describe('Election results', () => {
+    const MUNDO_ELECTION_THING_ID = '19994837-27b8-463f-965d-fbb0ac1622a3';
+    const electionTaggedData = {
+      ...articleDataPidgin,
+      metadata: {
+        ...articleDataPidgin.metadata,
+        tags: {
+          ...articleDataPidgin.metadata.tags,
+          about: [
+            { thingId: MUNDO_ELECTION_THING_ID, thingLabel: 'Elecciones' },
+          ],
+        },
+      },
+    } as Article;
+
+    it('should render the iframe ElectionBanner when the BFF sends no election results', () => {
+      render(<ArticlePage pageData={electionTaggedData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: true } },
+      });
+
+      expect(screen.getAllByTestId('election-banner')).toHaveLength(1);
+    });
+
+    it('should not render the iframe ElectionBanner when the BFF sends election results', () => {
+      const { queryByTestId } = render(
+        <ArticlePage
+          pageData={{
+            ...electionTaggedData,
+            electionBanner: electionResultsFixture,
+          }}
+        />,
+        {
+          service: 'mundo',
+          toggles: { electionBanner: { enabled: true } },
+        },
+      );
+
+      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+      expect(queryByTestId('election-results-wireframe')).toBeInTheDocument();
+    });
+
+    it('does not render the iframe when its toggle is off', () => {
+      render(<ArticlePage pageData={electionTaggedData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: false } },
+      });
+
+      expect(screen.queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+  });
+
   describe('TopicDiscovery', () => {
     const data = {
       ...articleDataPidgin,
