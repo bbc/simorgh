@@ -1,5 +1,6 @@
 import { use, useState, type CSSProperties } from 'react';
 import NextImage, { getImageProps } from 'next/image';
+import { Helmet } from 'react-helmet';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ichefLoader, isImageAdapterSource } from './ichefLoader';
 import styles from './index.module.scss';
@@ -71,6 +72,17 @@ const ImageAdapter = ({
         loader: ichefLoader,
       }).props.srcSet
     : undefined;
+  const preloadSrcSet =
+    isPriority && !webpSrcSet
+      ? getImageProps({
+          src: fallbackTemplate,
+          alt,
+          width,
+          height,
+          sizes,
+          loader: ichefLoader,
+        }).props.srcSet
+      : webpSrcSet;
 
   const image = (
     <NextImage
@@ -94,6 +106,22 @@ const ImageAdapter = ({
 
   return (
     <div className={wrapperClassName} style={wrapperStyle}>
+      {isPriority && (
+        <Helmet>
+          <link
+            rel="preload"
+            as="image"
+            href={(isWebpTemplate ? src : fallbackTemplate).replace(
+              '{width}',
+              String(FALLBACK_SRC_WIDTH),
+            )}
+            imageSrcSet={preloadSrcSet}
+            imageSizes={sizes}
+            {...(isWebpTemplate && { type: 'image/webp' })}
+            fetchPriority="high"
+          />
+        </Helmet>
+      )}
       {webpSrcSet ? (
         <picture>
           <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />

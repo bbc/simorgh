@@ -107,14 +107,38 @@ describe('ImageAdapter', () => {
     expect(img).not.toHaveAttribute('fetchpriority');
   });
 
-  it('loads eagerly with high fetch priority and no preload when loading is priority', async () => {
+  it('preloads the responsive WebP source when loading is priority', async () => {
     const { container } = renderAdapter({ loading: 'priority' });
 
     const img = container.querySelector('img');
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('fetchpriority', 'high');
+
     await waitFor(() => {
-      expect(document.head.querySelector('link[rel="preload"]')).toBeNull();
+      const preload = document.head.querySelector('link[rel="preload"]');
+      expect(preload).toHaveAttribute('as', 'image');
+      expect(preload).toHaveAttribute(
+        'href',
+        TEMPLATE.replace('{width}', '240'),
+      );
+      expect(preload).toHaveAttribute('type', 'image/webp');
+      expect(preload?.getAttribute('imagesrcset')).toContain('.webp ');
+      expect(preload).toHaveAttribute('imagesizes', defaultProps.sizes);
+      expect(preload).toHaveAttribute('fetchpriority', 'high');
+    });
+  });
+
+  it('preloads the fallback source when it is not WebP', async () => {
+    renderAdapter({ src: FALLBACK_TEMPLATE, loading: 'priority' });
+
+    await waitFor(() => {
+      const preload = document.head.querySelector('link[rel="preload"]');
+      expect(preload).toHaveAttribute(
+        'href',
+        FALLBACK_TEMPLATE.replace('{width}', '240'),
+      );
+      expect(preload).not.toHaveAttribute('type');
+      expect(preload?.getAttribute('imagesrcset')).toContain('.jpg ');
     });
   });
 
