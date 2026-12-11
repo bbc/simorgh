@@ -17,18 +17,31 @@ const show = (value: unknown) =>
     ? 'null'
     : String(value);
 
+// Translations use {key} placeholders, the election config uses {{key}}
 const fill = (template: string, values: Record<string, unknown>) =>
-  template.replace(/\{(\w+)\}/g, (_, key) => show(values[key]));
+  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (_, configKey, key) =>
+    show(values[configKey ?? key]),
+  );
 
 // BFF has sent both seconds and milliseconds, so accept either
 const toMs = (value: number) => (value > 1e11 ? value : value * 1000);
 
-const formatTime = (epoch?: number | null) =>
+// The config's lastUpdated text states the time is GMT+1 (West Africa Time)
+const RESULTS_TIME_ZONE = 'Africa/Lagos';
+
+const formatTime = ({
+  epoch,
+  withTimeZoneName = false,
+}: {
+  epoch?: number | null;
+  withTimeZoneName?: boolean;
+}) =>
   epoch
     ? new Date(toMs(epoch)).toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
-        timeZoneName: 'short',
+        timeZone: RESULTS_TIME_ZONE,
+        ...(withTimeZoneName && { timeZoneName: 'short' }),
       })
     : '';
 
@@ -43,7 +56,8 @@ const ArticleElectionResults = ({ results }: Props) => {
 
   if (!results) return null;
 
-  const { title, status, lastUpdated, reporting, CTA, candidates } = results;
+  const { title, status, lastUpdated, reporting, CTA, candidates, labels } =
+    results;
 
   const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
   const isFinal = status === ElectionStatus.FINISHED;
@@ -73,9 +87,25 @@ const ArticleElectionResults = ({ results }: Props) => {
     isPreResults ? styles.percentAwaiting : ''
   }`;
 
+  const lastUpdatedText = labels?.lastUpdated
+    ? fill(labels.lastUpdated, { date: formatTime({ epoch: lastUpdated }) })
+    : `${t?.lastUpdated ?? 'Last updated:'} ${show(
+        formatTime({ epoch: lastUpdated, withTimeZoneName: true }),
+      )}`;
+
   const subtitle = isPreResults
-    ? 'Results awaiting' // TODO: translation key
-    : `${t?.lastUpdated ?? 'Last updated:'} ${show(formatTime(lastUpdated))}`;
+    ? labels?.resultsAwaiting || 'Results awaiting'
+    : lastUpdatedText;
+
+  const resultsHeading = isFinal
+    ? labels?.resultsFinal || 'Results'
+    : !isPreResults && labels?.resultsProvisional;
+
+  const explainer = labels?.explainer;
+  const explainerToggleLabel =
+    (explainerOpen ? labels?.explainerHide : labels?.explainerShow) ||
+    t?.howItWorks ||
+    'How this election works';
 
   return (
     <section
@@ -100,15 +130,18 @@ const ArticleElectionResults = ({ results }: Props) => {
             className={styles.winnerImage}
             style={{ backgroundImage: `url(${winner.candidate.image})` }}
           />
-          {/* TODO: translation key for "wins majority" */}
-          <strong className={styles.winnerText}>
-            {show(winner.candidate.name)} wins majority
-          </strong>
+          <p className={styles.winnerText}>
+            <span className={styles.winnerLabel}>
+              {labels?.winnerText || 'Winner'}
+            </span>{' '}
+            <strong>{show(winner.candidate.name)}</strong>
+          </p>
         </div>
       )}
 
-      {/* TODO: use stage.label when the BFF sends it */}
-      {isFinal && <h3 className={styles.resultsHeading}>Results</h3>}
+      {resultsHeading && (
+        <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
+      )}
 
       <ul className={styles.candidates}>
         {rows.map(({ candidate, spread, votesPercentage, percent }) => (
@@ -169,20 +202,21 @@ const ArticleElectionResults = ({ results }: Props) => {
         <a className={styles.button} href={CTA?.link ?? undefined}>
           {CTA?.text || 'Full results'}
         </a>
-        <button
-          type="button"
-          className={styles.howItWorks}
-          aria-expanded={explainerOpen}
-          onClick={() => setExplainerOpen(open => !open)}
-        >
-          {t?.howItWorks ?? 'How this election works'}{' '}
-          <span aria-hidden="true">{explainerOpen ? '▴' : '▾'}</span>
-        </button>
+        {explainer && (
+          <button
+            type="button"
+            className={styles.howItWorks}
+            aria-expanded={explainerOpen}
+            onClick={() => setExplainerOpen(open => !open)}
+          >
+            {explainerToggleLabel}{' '}
+            <span aria-hidden="true">{explainerOpen ? '▴' : '▾'}</span>
+          </button>
+        )}
       </div>
 
-      {explainerOpen && (
-        // TODO: explainerDetail needs to come from translations or the BFF
-        <p className={styles.explainerDetail}>{show(t?.explainerDetail)}</p>
+      {explainer && explainerOpen && (
+        <p className={styles.explainerDetail}>{explainer}</p>
       )}
     </section>
   );

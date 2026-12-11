@@ -42,21 +42,25 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 
 - The title is a level 2 heading.
 - Candidates are a list. Each item reads the candidate name, party and vote percentage as text, so the bars carry no information that is only visual.
-- The live dot and the arrow on "How this election works" are decorative and hidden from screen readers with `aria-hidden`.
-- "How this election works" is a `button` with `type="button"`. It does not open anything yet, so it has no `aria-expanded`. Add one when it gets content.
+- The live dot and the arrow on the explainer toggle are decorative and hidden from screen readers with `aria-hidden`.
+- The explainer toggle is a `button` with `type="button"` and `aria-expanded`. Its label switches between `labels.explainerShow` and `labels.explainerHide`.
 
 ## Data source
 
-| Part           | Field                                                   |
-| -------------- | ------------------------------------------------------- |
-| Title          | `title`                                                 |
-| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`       |
-| Bar            | Width relative to the leading candidate, `party.colour` |
-| States counted | `reporting.returned` of `reporting.total`               |
-| Results button | `CTA.text`, `CTA.link`                                  |
-| Last updated   | `lastUpdated` (Unix seconds)                            |
+| Part           | Field                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Title          | `title`                                                                                                       |
+| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                             |
+| Bar            | Width relative to the leading candidate, `party.colour`                                                       |
+| States counted | `reporting.returned` of `reporting.total`                                                                     |
+| Results button | `CTA.text`, `CTA.link`                                                                                        |
+| Last updated   | `labels.lastUpdated` with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) as a GMT+1 time |
+| Awaiting text  | `labels.resultsAwaiting`                                                                                      |
+| Status heading | `labels.resultsProvisional` while counting, `labels.resultsFinal` when final                                  |
+| Winner         | `labels.winnerText` and the winning candidate's `name`                                                        |
+| Explainer      | `labels.explainer`, toggled by `labels.explainerShow` / `labels.explainerHide`                                |
 
-Missing values show as `null`.
+`labels` comes from the per-service election config (`1606-nigeria-election/<service>/config.json`). When it is missing, the banner falls back to the `electionResultsBanner` translations or English, and hides the provisional heading and the explainer. Other missing values show as `null`.
 
 ## Behaviour
 
@@ -64,7 +68,6 @@ Not done yet:
 
 - **Spread:** shows `reporting.returned/total` as a placeholder. simorgh-bff always sends `achievedAreas: null` for now.
 - **LIVE updates:** uses `CTA.link` until there is a live page link.
-- **How this election works:** no content yet.
 
 The service config will need:
 

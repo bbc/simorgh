@@ -88,6 +88,17 @@ const electionResultsFixture: ElectionResults = {
       votesPercentage: 13,
     }),
   ],
+  labels: {
+    resultsAwaiting: 'Results awaiting',
+    resultsProvisional: 'Provisional results',
+    resultsFinal: 'Final results',
+    winnerText: 'Winner',
+    lastUpdated: 'Last updated: {{date}} local time (GMT+1)',
+    explainer:
+      'To win in the first round, a candidate needs the most votes and over 25% of the votes in two-thirds of the 36 states and the Federal Capital Territory (Abuja).',
+    explainerShow: 'See more',
+    explainerHide: 'See less',
+  },
 };
 
 export default electionResultsFixture;

@@ -78,7 +78,6 @@ export interface Translations {
     live: string;
     liveUpdates: string;
     howItWorks: string;
-    explainerDetail?: string;
     lastUpdated: string;
   };
   saveArticleButton?: {

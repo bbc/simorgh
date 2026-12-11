@@ -41,6 +41,17 @@ export type WinningCondition = {
   } | null;
 };
 
+export type ElectionLabels = {
+  resultsAwaiting: string | null;
+  resultsProvisional: string | null;
+  resultsFinal: string | null;
+  winnerText: string | null;
+  lastUpdated: string | null;
+  explainer: string | null;
+  explainerShow: string | null;
+  explainerHide: string | null;
+};
+
 export type ElectionResults = {
   title?: string | null;
   stage: {
@@ -65,4 +76,5 @@ export type ElectionResults = {
     link: string | null;
   };
   candidates: ElectionCandidate[];
+  labels?: ElectionLabels | null;
 };

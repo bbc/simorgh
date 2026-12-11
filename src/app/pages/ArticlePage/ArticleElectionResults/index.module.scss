@@ -124,12 +124,19 @@ $bg-edge: #1e1e1e;
 }
 
 .winnerText {
+  margin: 0;
   padding: 0 rem(16);
   font-size: rem(16);
 
   @include from($group-3) {
     font-size: rem(20);
   }
+}
+
+.winnerLabel {
+  display: block;
+  font-size: rem(13);
+  font-weight: 400;
 }
 
 .resultsHeading {
