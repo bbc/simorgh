@@ -66,7 +66,7 @@ const getComponentViewTracker = (
   const [eventSent, setEventSent] = useState(false);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   useEffect(() => {
     setComponentHasComeIntoView(alwaysInView);
@@ -117,40 +117,37 @@ const getComponentViewTracker = (
           },
         });
 
-        // Temporary Resonance dual-run, independent of the Reverb dispatch above (see ticket).
-        if (resonanceEnabled) {
-          const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-            campaignID,
-            componentName,
-            pageIdentifier,
-            platform,
-            producerId,
-            producerName,
-            service,
-            statsDestination,
-            trackingIsEnabled,
-            eventSent,
-            alwaysInView,
-          });
-          if (shouldSendResonanceEvent) {
-            dispatchViewabilityEvent(
-              buildResonanceEventConfig({
-                pageIdentifier,
-                campaignID,
-                componentName,
-                producerName,
-                type: VIEW_EVENT,
-                url,
-                experimentName,
-                experimentVariant,
-                itemTracker,
-                groupTracker,
-                viewThreshold,
-                platform,
-                isSignedIn,
-              }),
-            );
-          }
+        const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+          campaignID,
+          componentName,
+          pageIdentifier,
+          platform,
+          producerId,
+          producerName,
+          service,
+          statsDestination,
+          trackingIsEnabled,
+          eventSent,
+          alwaysInView,
+        });
+        if (shouldSendResonanceEvent) {
+          dispatchViewabilityEvent(
+            buildResonanceEventConfig({
+              pageIdentifier,
+              campaignID,
+              componentName,
+              producerName,
+              type: VIEW_EVENT,
+              url,
+              experimentName,
+              experimentVariant,
+              itemTracker,
+              groupTracker,
+              viewThreshold,
+              platform,
+              isSignedIn,
+            }),
+          );
         }
 
         if (!alwaysInView) {
@@ -183,7 +180,6 @@ const getComponentViewTracker = (
     producerId,
     producerName,
     service,
-    resonanceEnabled,
     statsDestination,
     trackingIsEnabled,
     eventSent,

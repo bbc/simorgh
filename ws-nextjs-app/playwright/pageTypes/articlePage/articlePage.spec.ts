@@ -733,7 +733,7 @@ const addPageTests = (
             .first();
           const playButton = player.locator('button');
           await expect(playButton).toBeVisible();
-          await expect(playButton).toHaveAccessibleName(/\S/);  
+          await expect(playButton).toHaveAccessibleName(/\S/);
           await expect(player.locator('button time')).toHaveAttribute(
             'datetime',
             /\S/,
@@ -1066,7 +1066,6 @@ test.describe('articlePage ATI Analytics', () => {
               contentType: suite.contentType,
               service: suite.service,
               appEnv: appEnvFromProcess,
-              expectsResonanceEvents: suite.expectsResonanceEvents,
             };
             await addCanonicalHeadersToPageRequest(page, suite.path);
             await hideLocalDevOverlay(page);

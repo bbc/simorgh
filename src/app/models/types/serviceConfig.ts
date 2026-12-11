@@ -132,7 +132,6 @@ export type ServiceConfig = {
     assocPressIframeSrc?: string;
   };
   articleMessageBanners?: ArticleMessageBannerConfig[];
-  resonanceEnabled?: boolean;
 };
 
 export type ArticleMessageBannerConfig = {

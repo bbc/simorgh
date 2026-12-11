@@ -165,52 +165,42 @@ describe('useSwipeTracker', () => {
         },
       };
 
-      it('should dispatch a resonance event when resonanceEnabled is true', async () => {
-        const {
-          result: { current: swipeTracker },
-        } = renderHook(() => useSwipeTracker(eventTrackingData), {
-          wrapper: props =>
-            wrapper({
-              ...props,
-              service: 'arabic',
-              pageMetadata,
+      it.each(['arabic', 'hindi'] as const)(
+        'should dispatch a resonance event for %s',
+        async service => {
+          const {
+            result: { current: swipeTracker },
+          } = renderHook(() => useSwipeTracker(eventTrackingData), {
+            wrapper: props =>
+              wrapper({
+                ...props,
+                service,
+                pageMetadata,
+              }),
+          });
+
+          await swipeTracker(swipeData);
+
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+          expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
+          expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+            expect.objectContaining({
+              event: expect.objectContaining({
+                action: 'view',
+                subcategory: 'portrait-video-modal',
+              }),
+              group: expect.objectContaining({
+                name: 'group name',
+                itemCount: 20,
+              }),
+              item: expect.objectContaining({
+                type: 'portrait-video',
+                position: 2,
+              }),
             }),
-        });
-
-        await swipeTracker(swipeData);
-
-        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-        expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
-        expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
-          expect.objectContaining({
-            event: expect.objectContaining({
-              action: 'view',
-              subcategory: 'portrait-video-modal',
-            }),
-            group: expect.objectContaining({
-              name: 'group name',
-              itemCount: 20,
-            }),
-            item: expect.objectContaining({
-              type: 'portrait-video',
-              position: 2,
-            }),
-          }),
-        );
-      });
-
-      it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
-        const {
-          result: { current: swipeTracker },
-        } = renderHook(() => useSwipeTracker(eventTrackingData), {
-          wrapper: props => wrapper({ ...props, pageMetadata }),
-        });
-
-        await swipeTracker(swipeData);
-
-        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-        expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
-      });
+          );
+        },
+      );
 
       it('should not dispatch a resonance event when tracking is disabled', async () => {
         const {

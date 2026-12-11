@@ -15,7 +15,7 @@ import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/b
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
 const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   const eventTrackingContext = use(EventTrackingContext);
 
@@ -74,44 +74,41 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         },
       };
 
-      // Temporary Resonance dual-run, independent of the Reverb dispatch below (see ticket).
-      if (resonanceEnabled) {
-        const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-          campaignID,
-          componentName,
-          pageIdentifier,
-          platform,
-          producerId,
-          producerName,
-          service,
-          statsDestination,
-          trackingIsEnabled,
-          alwaysInView,
-        });
-        if (shouldSendResonanceEvent) {
-          dispatchViewabilityEvent(
-            buildResonanceEventConfig({
-              pageIdentifier,
-              campaignID,
-              componentName,
-              producerName,
-              type: VIEW_EVENT,
-              url,
-              experimentName,
-              experimentVariant,
-              itemTracker,
-              groupTracker,
-              viewThreshold,
-              platform,
-              isSignedIn,
-            }),
-          );
-        }
+      const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+        campaignID,
+        componentName,
+        pageIdentifier,
+        platform,
+        producerId,
+        producerName,
+        service,
+        statsDestination,
+        trackingIsEnabled,
+        alwaysInView,
+      });
+      if (shouldSendResonanceEvent) {
+        dispatchViewabilityEvent(
+          buildResonanceEventConfig({
+            pageIdentifier,
+            campaignID,
+            componentName,
+            producerName,
+            type: VIEW_EVENT,
+            url,
+            experimentName,
+            experimentVariant,
+            itemTracker,
+            groupTracker,
+            viewThreshold,
+            platform,
+            isSignedIn,
+          }),
+        );
       }
 
       await dispatchTrackingRequests(swipeTrackingParameters);
     },
-    [eventTrackingContext, service, resonanceEnabled, trackingIsEnabled],
+    [eventTrackingContext, service, trackingIsEnabled],
   );
 
   return swipeTracker;

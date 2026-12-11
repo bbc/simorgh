@@ -44,7 +44,7 @@ const useCustomEventTracker = ({
   });
 
   const { trackingIsEnabled } = useTrackingToggle();
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   const trackEvent = useCallback(
     async (stringifiedData = '') => {
@@ -62,25 +62,22 @@ const useCustomEventTracker = ({
       ].every(Boolean);
 
       if (shouldSendEvent) {
-        // Temporary Resonance dual-run, independent of the Reverb beacon below (see ticket).
-        if (resonanceEnabled) {
-          dispatchViewabilityEvent(
-            buildResonanceEventConfig({
-              type: VIEW_EVENT,
-              componentName: eventName,
-              ...(stringifiedData && {
-                itemTracker: { label: stringifiedData },
-              }),
-              campaignID,
-              pageIdentifier,
-              platform,
-              producerName,
-              experimentName,
-              experimentVariant,
-              isSignedIn,
+        dispatchViewabilityEvent(
+          buildResonanceEventConfig({
+            type: VIEW_EVENT,
+            componentName: eventName,
+            ...(stringifiedData && {
+              itemTracker: { label: stringifiedData },
             }),
-          );
-        }
+            campaignID,
+            pageIdentifier,
+            platform,
+            producerName,
+            experimentName,
+            experimentVariant,
+            isSignedIn,
+          }),
+        );
 
         try {
           await sendEventBeacon({
@@ -115,7 +112,6 @@ const useCustomEventTracker = ({
       producerId,
       producerName,
       service,
-      resonanceEnabled,
       statsDestination,
       experimentName,
       experimentVariant,

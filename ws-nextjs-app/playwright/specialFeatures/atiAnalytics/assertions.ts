@@ -28,7 +28,6 @@ export type AtiAssertionFnProps = {
   contentType: string;
   service: string;
   appEnv: AppEnv;
-  expectsResonanceEvents?: boolean;
 };
 
 const assertATIPageViewParamsExist = (
@@ -709,10 +708,8 @@ export const assertResonancePageView = async ({
   contentType,
   service,
   appEnv,
-  expectsResonanceEvents = true,
 }: AtiAssertionFnProps) => {
-  const sendsResonanceEvents =
-    usesResonance(applicationType) && expectsResonanceEvents;
+  const sendsResonanceEvents = usesResonance(applicationType);
   const resonanceBagUrl = getResonanceBagUrl(appEnv);
   const resonanceEventRequests = trackResonanceEventRequests(
     page,
