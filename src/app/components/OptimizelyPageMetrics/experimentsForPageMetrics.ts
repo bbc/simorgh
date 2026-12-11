@@ -6,6 +6,7 @@ import {
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
+import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 // Any running serverside and client side experiments which collect Optimizely Page Metrics; page view, page complete, scroll depth
 // Includes PageType so that different experiments can be run on different pageTypes
 
@@ -17,7 +18,10 @@ type ExperimentsForPageTypeMetrics = {
 const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: ARTICLE_PAGE,
-    activeExperiments: ['newswb_ws_sticky_navigation'],
+    activeExperiments: [
+      'newswb_ws_sticky_navigation',
+      LIVE_PAGE_PROMO_EXPERIMENT_NAME,
+    ],
   },
   {
     pageType: MEDIA_ARTICLE_PAGE,

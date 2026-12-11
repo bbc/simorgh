@@ -19,6 +19,7 @@ jest.mock('#app/hooks/useOptimizelyVariation', () => ({
 jest.mock('../activateExperiment', () => ({
   __esModule: true,
   default: jest.fn(),
+  noteInactivePage: jest.fn(),
 }));
 
 const spyActivateExperiment = jest.mocked(activateExperiment);
@@ -200,6 +201,32 @@ describe('useOptimizelyVariation - useServerSide', () => {
     });
 
     expect(spyActivateExperiment).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not activate when the caller says the page is ineligible', () => {
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <OptimizelyProvider
+        optimizely={optimizely as unknown as ReactSDKClient}
+        isServerSide
+      >
+        <AllTheProviders
+          service="news"
+          pageType={HOME_PAGE}
+          pathname="bar"
+          serverSideExperiments={[
+            { experimentName: 'foo', variation: 'control', enabled: true },
+          ]}
+        >
+          {children}
+        </AllTheProviders>
+      </OptimizelyProvider>
+    );
+    const { result } = renderHook(() => useServerSide('foo', false), {
+      wrapper,
+    });
+
+    expect(result.current).toBeNull();
+    expect(spyActivateExperiment).not.toHaveBeenCalled();
   });
 
   it('should not call activate experiment if experiment is disabled', async () => {

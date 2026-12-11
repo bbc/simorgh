@@ -34,7 +34,7 @@ import filterForBlockType from '../../lib/utilities/blockHandlers';
 import ArticleLinksBlock from '../../components/ArticleLinksBlock';
 
 import headings from '../../legacy/containers/Headings';
-import visuallyHiddenHeadline from '../../legacy/containers/VisuallyHiddenHeadline';
+import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
 import gist from '../../legacy/containers/Gist';
 import text from '../../legacy/containers/Text';
 import ImageWithCaption from '../../components/ImageWithCaption';

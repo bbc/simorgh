@@ -1,5 +1,6 @@
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import { STATIC_ATI_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
+import { isNotModifiedLeftClick } from '../useClickTrackerHandler/clickTypes';
 
 const useCombinedClickTrackerHandler = eventTrackingData => {
   const blockData = eventTrackingData?.block;
@@ -16,14 +17,23 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
   });
 
   const combinedClickTacker = async event => {
-    const nextPageUrl = event?.target?.href || eventTrackingData?.url;
+    const shouldNavigate = isNotModifiedLeftClick(event);
+    const nextPageUrl =
+      event?.currentTarget?.href ||
+      event?.target?.href ||
+      eventTrackingData?.url;
 
+    let trackedOptimizely;
     if (blockData && handleBlockLevelClick) {
-      await handleBlockLevelClick(event);
+      trackedOptimizely = await handleBlockLevelClick(event);
     }
-    if (nextPageUrl) {
-      if (optimizely) optimizely.close();
-      window.location.assign(nextPageUrl);
+    if (nextPageUrl && shouldNavigate) {
+      try {
+        if (trackedOptimizely) await trackedOptimizely.close();
+        else if (optimizely) optimizely.close();
+      } finally {
+        window.location.assign(nextPageUrl);
+      }
     }
   };
 
