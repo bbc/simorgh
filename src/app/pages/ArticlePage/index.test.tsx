@@ -22,6 +22,7 @@ import {
 } from '#pages/ArticlePage/fixtureData';
 import { data as newsMostReadData } from '#data/news/mostRead/index.json';
 import { portraitVideoFixture } from '#app/components/PortraitVideoCarousel/fixture';
+import { recommendationsFixtures } from '#app/components/Recommendations/fixtures';
 import { textBlock, singleTextBlock } from '#models/blocks/index';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { suppressPropWarnings } from '#app/legacy/psammead/psammead-test-helpers/src';
@@ -693,6 +694,7 @@ describe('Article Page', () => {
         <ArticlePage pageData={pageDataWithRiddle} />
       </Context>,
     );
+    await screen.findByText('Get involved');
     const actual = container.querySelector(
       'iframe[src="https://www.riddle.com/embed/a/SAVstNdh?lazyImages=true&staticHeight=false"]',
     );
@@ -735,6 +737,60 @@ describe('Article Page', () => {
     );
     expect(getByText('Get involved')).toBeInTheDocument();
     expect(getByText('UGC Core Features 1 - Custom Form')).toBeInTheDocument();
+  });
+
+  it('renders recommendations in article blocks only when enabled', async () => {
+    const pageData = {
+      ...articleDataPidgin,
+      content: {
+        model: {
+          blocks: [
+            ...articleDataPidgin.content.model.blocks,
+            {
+              id: 'test-recommendations',
+              type: 'wsoj',
+              model: { data: recommendationsFixtures },
+            },
+          ],
+        },
+      },
+    };
+    const { unmount } = render(<ArticlePage pageData={pageData} />, {
+      service: 'pidgin',
+      toggles: { midArticleOnwardJourney: { enabled: true } },
+    });
+
+    expect(await screen.findByText('Recommendation One')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', {
+        name: 'Di one wey oda users dey read well well',
+      }),
+    ).toBeInTheDocument();
+    unmount();
+
+    const disabled = render(<ArticlePage pageData={pageData} />, {
+      service: 'pidgin',
+      toggles: { midArticleOnwardJourney: { enabled: false } },
+    });
+    expect(screen.queryByText('Recommendation One')).not.toBeInTheDocument();
+    disabled.unmount();
+
+    render(<ArticlePage pageData={pageData} />, {
+      service: 'cymrufyw',
+      toggles: { midArticleOnwardJourney: { enabled: true } },
+    });
+    expect(screen.queryByText('Recommendation One')).not.toBeInTheDocument();
+  });
+
+  it('preserves Lite embed restrictions while rendering uploader content', async () => {
+    render(<ArticlePage pageData={articleDataNewsWithEmbeds} />, {
+      service: 'news',
+      isLite: true,
+    });
+
+    expect(await screen.findByText('Get involved')).toBeInTheDocument();
+    expect(screen.queryByText('Embed HTML Component')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-e2e="embed-image"]')).toBeNull();
   });
 
   it('should render a byline when passed a byline', async () => {
@@ -1141,7 +1197,7 @@ describe('Article Page', () => {
       },
     };
 
-    it('renders media curation after related content when related content is present', () => {
+    it('renders media curation after related content when related content is present', async () => {
       const { queryByTestId, container } = render(
         <ArticlePage pageData={pageDataWithMediaCurationAndRelatedContent} />,
         {
@@ -1149,6 +1205,7 @@ describe('Article Page', () => {
           toggles: { articleVideoCuration: { enabled: true } },
         },
       );
+      await screen.findByText('वीडियो');
 
       const relatedContentSection = container.querySelector(
         '[data-e2e="related-content-heading"]',
