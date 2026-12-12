@@ -8,6 +8,7 @@ import ImageAdapter, { type ImageAdapterProps } from '.';
 // Production BFF shape: content summaries return WebP iChef templates.
 const TEMPLATE =
   'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/cc66/live/5b34d420-b382-11e9-b6fd-e3056fffd1f1.jpg.webp';
+const OTHER_TEMPLATE = TEMPLATE.replace('cc66', 'dd77');
 const FALLBACK_TEMPLATE = TEMPLATE.replace(/\.webp$/, '');
 const ICHEF_SRCSET_URL_PATTERN = String.raw`https:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/\d+\/cpsprodpb\/.+\.jpg`;
 const WEBP_CANDIDATE_PATTERN = new RegExp(
@@ -91,12 +92,18 @@ describe('ImageAdapter', () => {
     });
   });
 
-  it('lazy loads by default', () => {
+  it('loads eagerly by default, as the existing Image does', () => {
     const { container } = renderAdapter();
 
     const img = container.querySelector('img');
-    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('loading', 'eager');
     expect(img).not.toHaveAttribute('fetchpriority');
+  });
+
+  it('lazy loads when loading is lazy', () => {
+    const { container } = renderAdapter({ loading: 'lazy' });
+
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'lazy');
   });
 
   it('loads eagerly without high fetch priority when loading is eager', () => {
@@ -125,6 +132,28 @@ describe('ImageAdapter', () => {
     expect(wrapper).toHaveClass('placeholder');
     fireEvent.load(container.querySelector('img') as HTMLImageElement);
     await waitFor(() => expect(wrapper).not.toHaveClass('placeholder'));
+  });
+
+  it('shows the placeholder again when the source changes after loading', async () => {
+    const { container, rerender } = renderAdapter();
+    fireEvent.load(container.querySelector('img') as HTMLImageElement);
+    await waitFor(() =>
+      expect(container.firstElementChild).not.toHaveClass('placeholder'),
+    );
+
+    rerender(<ImageAdapter {...defaultProps} src={OTHER_TEMPLATE} />);
+
+    expect(container.firstElementChild).toHaveClass('placeholder');
+  });
+
+  it('shows alt text if the image fails to load, as the existing Image does', async () => {
+    const { container } = renderAdapter();
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect(img.style.color).toBe('transparent');
+
+    fireEvent.error(img);
+
+    await waitFor(() => expect(img.style.color).not.toBe('transparent'));
   });
 
   it('uses the dark placeholder when requested', () => {
