@@ -159,6 +159,7 @@ type MediaContainerProps = {
   onFakeFullscreenChange?: (isActive: boolean) => void;
   deferPlayerScripts: boolean;
   nonce?: string | null;
+  onLoadError: () => void;
 };
 
 const isAudioPlayer = (playerConfig: PlayerConfig) =>
@@ -175,15 +176,18 @@ const MediaContainer = ({
   onFakeFullscreenChange,
   deferPlayerScripts,
   nonce,
+  onLoadError,
 }: MediaContainerProps) => {
   const playerElementRef = useRef<HTMLDivElement>(null);
   const onFakeFullscreenChangeRef = useRef(onFakeFullscreenChange);
   const isAudio = isAudioPlayer(playerConfig);
   const { personalisationEnabled } = use(UserContext);
   const personalisationEnabledRef = useRef(personalisationEnabled);
+  const onLoadErrorRef = useRef(onLoadError);
 
   onFakeFullscreenChangeRef.current = onFakeFullscreenChange;
   personalisationEnabledRef.current = personalisationEnabled;
+  onLoadErrorRef.current = onLoadError;
 
   useEffect(() => {
     const initialisePlayer = (Bump: BumpType) => {
@@ -282,7 +286,11 @@ const MediaContainer = ({
     };
 
     if (deferPlayerScripts) {
-      return loadBump({ nonce, onLoad: initialisePlayer });
+      return loadBump({
+        nonce,
+        onLoad: initialisePlayer,
+        onError: () => onLoadErrorRef.current(),
+      });
     }
 
     try {
@@ -542,6 +550,7 @@ const MediaLoader = ({
                   onFakeFullscreenChange={setFakeFullscreenPageState}
                   deferPlayerScripts={deferPlayerScripts}
                   nonce={nonce}
+                  onLoadError={() => setShowPlaceholder(true)}
                 />
               )}
             </div>

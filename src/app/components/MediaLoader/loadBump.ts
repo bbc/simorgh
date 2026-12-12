@@ -11,11 +11,17 @@ const logger = nodeLogger(__filename);
 const loadBump = ({
   nonce,
   onLoad,
+  onError,
 }: {
   nonce?: string | null;
   onLoad: (bump: BumpType) => void;
+  onError?: () => void;
 }) => {
   let isActive = true;
+  const handleError = (error: unknown) => {
+    logger.error(MEDIA_PLAYER_STATUS, error);
+    if (isActive) onError?.();
+  };
   const initialise = () => {
     try {
       if (!window.requirejs.config) {
@@ -29,7 +35,7 @@ const loadBump = ({
         if (isActive) onLoad(bump);
       });
     } catch (error) {
-      logger.error(MEDIA_PLAYER_STATUS, error);
+      handleError(error);
     }
   };
 
@@ -44,15 +50,23 @@ const loadBump = ({
     `script[src="${REQUIRE_JS_SRC}"]`,
   );
   const script = existingScript || document.createElement('script');
-  const onError = () => {
-    if (script.dataset.simorghRequirejs) script.remove();
-    logger.error(MEDIA_PLAYER_STATUS, new Error('Failed to load RequireJS'));
+  const handleScriptError = () => {
+    handleError(new Error('Failed to load RequireJS'));
   };
 
   script.addEventListener('load', initialise);
-  script.addEventListener('error', onError);
+  script.addEventListener('error', handleScriptError);
 
   if (!existingScript) {
+    const removeFailedScript = () => {
+      script.remove();
+    };
+    const removeScriptListeners = () => {
+      script.removeEventListener('error', removeFailedScript);
+    };
+    // The download outlives its subscribers, including failed-script cleanup.
+    script.addEventListener('error', removeFailedScript, { once: true });
+    script.addEventListener('load', removeScriptListeners, { once: true });
     script.src = REQUIRE_JS_SRC;
     script.dataset.simorghRequirejs = 'true';
     if (nonce) script.setAttribute('nonce', nonce);
@@ -62,7 +76,7 @@ const loadBump = ({
   return () => {
     isActive = false;
     script.removeEventListener('load', initialise);
-    script.removeEventListener('error', onError);
+    script.removeEventListener('error', handleScriptError);
   };
 };
 

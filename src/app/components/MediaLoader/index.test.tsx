@@ -514,7 +514,7 @@ describe('MediaLoader', () => {
         script.remove();
       });
 
-      it('allows another player to retry after the script fails to load', () => {
+      it('restores failed players to retryable placeholders and initialises both after retrying', () => {
         render(
           <>
             <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />
@@ -524,16 +524,69 @@ describe('MediaLoader', () => {
         );
 
         fireEvent.click(screen.getAllByRole('button')[0]);
+        fireEvent.click(screen.getByRole('button'));
         const failedScript = document.querySelector<HTMLScriptElement>(
           'script[data-simorgh-requirejs]',
         );
         fireEvent.error(failedScript as HTMLScriptElement);
         expect(failedScript).not.toBeInTheDocument();
+        expect(screen.getAllByRole('button')).toHaveLength(2);
 
+        fireEvent.click(screen.getAllByRole('button')[0]);
         fireEvent.click(screen.getByRole('button'));
+        const retryScript = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        expect(retryScript).not.toBe(failedScript);
         expect(
-          document.querySelector('script[data-simorgh-requirejs]'),
-        ).toBeInTheDocument();
+          document.querySelectorAll('script[data-simorgh-requirejs]'),
+        ).toHaveLength(1);
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        fireEvent.load(retryScript as HTMLScriptElement);
+        const load = jest.fn();
+        const player = jest.fn(() => ({ bind: jest.fn(), load }));
+        act(() => {
+          mockRequire.mock.calls.forEach(([, callback]) =>
+            callback({ player }),
+          );
+        });
+        expect(player).toHaveBeenCalledTimes(2);
+        expect(load).toHaveBeenCalledTimes(2);
+      });
+
+      it('removes a failed script after all waiting players unmount so a later player can retry', () => {
+        const { unmount } = render(
+          <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />,
+          { pageType: TOPIC_PAGE },
+        );
+        fireEvent.click(screen.getByRole('button'));
+        const failedScript = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        unmount();
+        fireEvent.error(failedScript as HTMLScriptElement);
+        expect(failedScript).not.toBeInTheDocument();
+
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          pageType: TOPIC_PAGE,
+        });
+        fireEvent.click(screen.getByRole('button'));
+        const retryScript = document.querySelector<HTMLScriptElement>(
+          'script[data-simorgh-requirejs]',
+        );
+        expect(retryScript).not.toBe(failedScript);
+        const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+        window.requirejs = mockRequire;
+        fireEvent.load(retryScript as HTMLScriptElement);
+        const load = jest.fn();
+        act(() =>
+          mockRequire.mock.calls[0][1]({
+            player: () => ({ bind: jest.fn(), load }),
+          }),
+        );
+        expect(mockRequire).toHaveBeenCalledTimes(1);
+        expect(load).toHaveBeenCalledTimes(1);
       });
 
       it('keeps ad bootstrap scripts available while the placeholder is visible', () => {
