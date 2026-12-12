@@ -19,6 +19,7 @@ export type SMPEvent = {
 };
 
 export type MediaPlayerEvents =
+  | 'playing'
   | 'playlistLoaded'
   | 'pluginLoaded'
   | 'fullscreenExit'

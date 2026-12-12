@@ -6,6 +6,7 @@ import {
   screen,
 } from '#app/components/react-testing-library-with-providers';
 import { Helmet } from 'react-helmet';
+import Cookie from 'js-cookie';
 import useLocation from '#app/hooks/useLocation';
 import {
   HOME_PAGE,
@@ -23,6 +24,7 @@ import {
 import { MediaBlock } from './types';
 import { fakeFullscreenStyles } from './index.styles';
 import * as buildConfig from './utils/buildSettings';
+import { MEDIA_CONSUMPTION_STORAGE_KEY } from './mediaConsumption';
 
 jest.mock('./utils/buildSettings', () => ({
   __esModule: true,
@@ -611,6 +613,209 @@ describe('MediaLoader', () => {
 
       expect(screen.getByText('This is a caption!')).toBeVisible();
     });
+  });
+
+  describe('Media consumption', () => {
+    const originalRequirejs = window.requirejs;
+
+    beforeEach(() => {
+      (useState as jest.Mock).mockImplementation(
+        jest.requireActual('react').useState,
+      );
+      Reflect.deleteProperty(window, 'requirejs');
+      window.localStorage.removeItem(MEDIA_CONSUMPTION_STORAGE_KEY);
+      Cookie.set('ckns_policy', '001');
+    });
+
+    afterEach(() => {
+      document.querySelector('script[data-simorgh-requirejs]')?.remove();
+      window.localStorage.removeItem(MEDIA_CONSUMPTION_STORAGE_KEY);
+      Cookie.remove('ckns_policy');
+      window.requirejs = originalRequirejs;
+    });
+
+    it('preloads both modules for returning consumers without initialising or playing media', () => {
+      window.localStorage.setItem(MEDIA_CONSUMPTION_STORAGE_KEY, 'true');
+      render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+        pageType: TOPIC_PAGE,
+        service: 'arabic',
+      });
+
+      const script = document.querySelector<HTMLScriptElement>(
+        'script[data-simorgh-requirejs]',
+      );
+      expect(script).toBeInTheDocument();
+      expect(screen.getByRole('button')).toBeInTheDocument();
+      const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+      window.requirejs = mockRequire;
+      fireEvent.load(script as HTMLScriptElement);
+      expect(mockRequire).toHaveBeenCalledWith(
+        ['bump-4'],
+        expect.any(Function),
+      );
+      const player = jest.fn();
+      act(() => mockRequire.mock.calls[0][1]({ player }));
+      expect(player).not.toHaveBeenCalled();
+      expect(screen.getByRole('button')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button'));
+      expect(
+        document.querySelectorAll('script[src$="/require.js"]'),
+      ).toHaveLength(1);
+      act(() =>
+        mockRequire.mock.calls[1][1]({
+          player: () => ({ bind: jest.fn(), load: jest.fn() }),
+        }),
+      );
+    });
+
+    it('shares preloading across players and handles activation during the download', () => {
+      window.localStorage.setItem(MEDIA_CONSUMPTION_STORAGE_KEY, 'true');
+      render(
+        <>
+          <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />
+          <MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />
+        </>,
+        { pageType: TOPIC_PAGE },
+      );
+      expect(
+        document.querySelectorAll('script[src$="/require.js"]'),
+      ).toHaveLength(1);
+      fireEvent.click(screen.getAllByRole('button')[0]);
+      expect(
+        document.querySelectorAll('script[src$="/require.js"]'),
+      ).toHaveLength(1);
+      const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+      window.requirejs = mockRequire;
+      fireEvent.load(
+        document.querySelector(
+          'script[data-simorgh-requirejs]',
+        ) as HTMLScriptElement,
+      );
+      const player = jest.fn(() => ({ bind: jest.fn(), load: jest.fn() }));
+      act(() =>
+        mockRequire.mock.calls.forEach(([, callback]) => callback({ player })),
+      );
+      expect(player).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button')).toBeInTheDocument();
+    });
+
+    it.each([null, 'false', 'invalid'])(
+      'keeps loading deferred when the stored consumption flag is %s',
+      value => {
+        if (value !== null) {
+          window.localStorage.setItem(MEDIA_CONSUMPTION_STORAGE_KEY, value);
+        }
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          pageType: TOPIC_PAGE,
+        });
+        expect(document.querySelector('script[src$="/require.js"]')).toBeNull();
+        expect(screen.getByRole('button')).toBeInTheDocument();
+      },
+    );
+
+    it('records actual playback, not activation or player initialisation, and retains caller handlers', () => {
+      const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+      window.requirejs = mockRequire;
+      const playingHandler = jest.fn();
+      render(
+        <MediaPlayer
+          blocks={aresMediaBlocks as MediaBlock[]}
+          eventMapping={{ playing: playingHandler }}
+        />,
+        { pageType: TOPIC_PAGE },
+      );
+      fireEvent.click(screen.getByRole('button'));
+      expect(
+        window.localStorage.getItem(MEDIA_CONSUMPTION_STORAGE_KEY),
+      ).toBeNull();
+      const bind = jest.fn();
+      act(() =>
+        mockRequire.mock.calls[0][1]({
+          player: () => ({ bind, load: jest.fn() }),
+        }),
+      );
+      expect(
+        window.localStorage.getItem(MEDIA_CONSUMPTION_STORAGE_KEY),
+      ).toBeNull();
+      const playingBindings = bind.mock.calls.filter(
+        ([event]) => event === 'playing',
+      );
+      act(() => playingBindings.forEach(([, handler]) => handler({})));
+      expect(playingHandler).toHaveBeenCalledTimes(1);
+      expect(window.localStorage.getItem(MEDIA_CONSUMPTION_STORAGE_KEY)).toBe(
+        'true',
+      );
+      act(() => playingBindings.forEach(([, handler]) => handler({})));
+      expect(window.localStorage.getItem(MEDIA_CONSUMPTION_STORAGE_KEY)).toBe(
+        'true',
+      );
+    });
+
+    it('does not read or write the consumption preference without consent', () => {
+      Cookie.set('ckns_policy', '000');
+      window.localStorage.setItem(MEDIA_CONSUMPTION_STORAGE_KEY, 'true');
+      const getItem = jest.spyOn(Storage.prototype, 'getItem');
+      const setItem = jest.spyOn(Storage.prototype, 'setItem');
+      const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+      window.requirejs = mockRequire;
+      render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+        pageType: TOPIC_PAGE,
+      });
+      expect(getItem).not.toHaveBeenCalledWith(MEDIA_CONSUMPTION_STORAGE_KEY);
+      expect(mockRequire).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button'));
+      const bind = jest.fn();
+      act(() =>
+        mockRequire.mock.calls[0][1]({
+          player: () => ({ bind, load: jest.fn() }),
+        }),
+      );
+      act(() =>
+        bind.mock.calls.find(([event]) => event === 'playing')?.[1]({}),
+      );
+      expect(setItem).not.toHaveBeenCalledWith(
+        MEDIA_CONSUMPTION_STORAGE_KEY,
+        'true',
+      );
+    });
+
+    it('continues to load and play when localStorage is unavailable', () => {
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('Storage is blocked');
+      });
+      jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Storage is blocked');
+      });
+      const mockRequire = Object.assign(jest.fn(), { config: jest.fn() });
+      window.requirejs = mockRequire;
+      render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+        pageType: TOPIC_PAGE,
+      });
+      expect(mockRequire).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button'));
+      const bind = jest.fn();
+      const load = jest.fn();
+      act(() =>
+        mockRequire.mock.calls[0][1]({ player: () => ({ bind, load }) }),
+      );
+      expect(load).toHaveBeenCalledTimes(1);
+      act(() =>
+        bind.mock.calls.find(([event]) => event === 'playing')?.[1]({}),
+      );
+    });
+
+    it.each([{ isAmp: true }, { isLite: true }])(
+      'never preloads returning consumers on AMP or Lite: %o',
+      options => {
+        window.localStorage.setItem(MEDIA_CONSUMPTION_STORAGE_KEY, 'true');
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          pageType: TOPIC_PAGE,
+          ...options,
+        });
+        expect(document.querySelector('script[src$="/require.js"]')).toBeNull();
+      },
+    );
   });
 
   describe('Metadata', () => {

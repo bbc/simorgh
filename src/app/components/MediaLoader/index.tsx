@@ -15,6 +15,7 @@ import filterForBlockType from '#lib/utilities/blockHandlers';
 import { PageTypes } from '#app/models/types/global';
 import { EventTrackingContext } from '#app/contexts/EventTrackingContext';
 import onClient from '#app/lib/utilities/onClient';
+import { UserContext } from '#app/contexts/UserContext';
 import {
   BumpType,
   EventMapping,
@@ -39,6 +40,8 @@ import { getBootstrapSrc } from '../Ad/Canonical';
 import Metadata from './Metadata';
 import AmpMediaLoader from './Amp';
 import Message from './Message';
+import loadBump, { BUMP_SRC, REQUIRE_JS_SRC } from './loadBump';
+import { hasPlayedMedia, recordMediaConsumption } from './mediaConsumption';
 
 const PAGETYPES_IGNORE_PLACEHOLDER: PageTypes[] = [
   LIVE_PAGE,
@@ -47,10 +50,6 @@ const PAGETYPES_IGNORE_PLACEHOLDER: PageTypes[] = [
 ];
 
 const logger = nodeLogger(__filename);
-
-const REQUIRE_JS_SRC =
-  'https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js';
-const BUMP_SRC = 'https://emp.bbci.co.uk/emp/bump-4/bump-4';
 
 type BumpLoaderProps = {
   nonce?: string | null;
@@ -180,140 +179,118 @@ const MediaContainer = ({
   const playerElementRef = useRef<HTMLDivElement>(null);
   const onFakeFullscreenChangeRef = useRef(onFakeFullscreenChange);
   const isAudio = isAudioPlayer(playerConfig);
+  const { personalisationEnabled } = use(UserContext);
+  const personalisationEnabledRef = useRef(personalisationEnabled);
 
   onFakeFullscreenChangeRef.current = onFakeFullscreenChange;
+  personalisationEnabledRef.current = personalisationEnabled;
 
   useEffect(() => {
-    const initialisePlayer = () => {
+    const initialisePlayer = (Bump: BumpType) => {
       try {
-        if (deferPlayerScripts) {
-          if (!window.requirejs.config) {
-            throw new Error('RequireJS configuration is unavailable');
-          }
-          window.requirejs.config({
-            paths: { 'bump-4': BUMP_SRC },
-            waitSeconds: 30,
-          });
-        }
-        window.requirejs(['bump-4'], (Bump: BumpType) => {
-          if (playerElementRef?.current && playerConfig) {
-            const initPlayer = async () => {
-              const autoplayOverride = loadPlayerOnInitialRender
-                ? { autoplay: false }
-                : {};
-              const fakeFullscreenOverride = shouldHandleFakeFullscreen
-                ? { supportFakeFullscreen: true }
-                : {};
+        if (playerElementRef?.current && playerConfig) {
+          const initPlayer = async () => {
+            const autoplayOverride = loadPlayerOnInitialRender
+              ? { autoplay: false }
+              : {};
+            const fakeFullscreenOverride = shouldHandleFakeFullscreen
+              ? { supportFakeFullscreen: true }
+              : {};
 
-              const effectiveConfig = {
-                ...playerConfig,
-                ...autoplayOverride,
-                ...fakeFullscreenOverride,
-              };
+            const effectiveConfig = {
+              ...playerConfig,
+              ...autoplayOverride,
+              ...fakeFullscreenOverride,
+            };
 
-              const mediaPlayer = Bump.player(
-                playerElementRef.current,
-                effectiveConfig,
-              );
+            const mediaPlayer = Bump.player(
+              playerElementRef.current,
+              effectiveConfig,
+            );
 
-              if (uniqueId != null) {
-                const { mediaPlayers } = window;
-                if (mediaPlayers == null) {
-                  window.mediaPlayers = { [uniqueId]: mediaPlayer };
-                } else {
-                  mediaPlayers[uniqueId] = mediaPlayer;
-                }
+            mediaPlayer.bind('playing', () => {
+              if (personalisationEnabledRef.current) recordMediaConsumption();
+            });
+
+            if (uniqueId != null) {
+              const { mediaPlayers } = window;
+              if (mediaPlayers == null) {
+                window.mediaPlayers = { [uniqueId]: mediaPlayer };
+              } else {
+                mediaPlayers[uniqueId] = mediaPlayer;
               }
+            }
 
-              if (eventMapping && Object.keys(eventMapping || {}).length > 0) {
-                Object.keys(eventMapping).forEach(bindingKey => {
-                  const key = bindingKey as MediaPlayerEvents;
-                  const handler = eventMapping[key];
+            if (eventMapping && Object.keys(eventMapping || {}).length > 0) {
+              Object.keys(eventMapping).forEach(bindingKey => {
+                const key = bindingKey as MediaPlayerEvents;
+                const handler = eventMapping[key];
 
-                  if (handler) mediaPlayer.bind(key, handler);
-                });
-              }
+                if (handler) mediaPlayer.bind(key, handler);
+              });
+            }
 
-              if (shouldHandleFakeFullscreen) {
-                mediaPlayer.bind('enterFakeFullscreen', () => {
-                  onFakeFullscreenChangeRef.current?.(true);
-                });
-                mediaPlayer.bind('exitFakeFullscreen', () => {
-                  onFakeFullscreenChangeRef.current?.(false);
-                });
-              }
+            if (shouldHandleFakeFullscreen) {
+              mediaPlayer.bind('enterFakeFullscreen', () => {
+                onFakeFullscreenChangeRef.current?.(true);
+              });
+              mediaPlayer.bind('exitFakeFullscreen', () => {
+                onFakeFullscreenChangeRef.current?.(false);
+              });
+            }
 
-              if (showAds) {
-                const adTag = await window.dotcom.ads.getAdTag();
+            if (showAds) {
+              const adTag = await window.dotcom.ads.getAdTag();
 
-                if (adTag) {
-                  mediaPlayer.loadPlugin(
-                    {
-                      swf: 'name:dfpAds.swf',
-                      html: 'name:dfpAds.js',
+              if (adTag) {
+                mediaPlayer.loadPlugin(
+                  {
+                    swf: 'name:dfpAds.swf',
+                    html: 'name:dfpAds.js',
+                  },
+                  {
+                    name: 'AdsPluginParameters',
+                    data: {
+                      adTag,
                     },
+                  },
+                );
+              }
+
+              mediaPlayer.bind('playlistLoaded', async () => {
+                const updatedAdTag = await window.dotcom.ads.getAdTag();
+
+                if (updatedAdTag) {
+                  mediaPlayer.dispatchEvent(
+                    'bbc.smp.plugins.ads.event.updateAdTag',
                     {
-                      name: 'AdsPluginParameters',
-                      data: {
-                        adTag,
-                      },
+                      adTag: updatedAdTag,
                     },
                   );
                 }
+              });
+            }
 
-                mediaPlayer.bind('playlistLoaded', async () => {
-                  const updatedAdTag = await window.dotcom.ads.getAdTag();
+            mediaPlayer.load();
+          };
 
-                  if (updatedAdTag) {
-                    mediaPlayer.dispatchEvent(
-                      'bbc.smp.plugins.ads.event.updateAdTag',
-                      {
-                        adTag: updatedAdTag,
-                      },
-                    );
-                  }
-                });
-              }
-
-              mediaPlayer.load();
-            };
-
-            initPlayer();
-          }
-        });
+          initPlayer();
+        }
       } catch (error) {
         logger.error(MEDIA_PLAYER_STATUS, error);
       }
     };
 
-    if (!deferPlayerScripts || typeof window.requirejs === 'function') {
-      initialisePlayer();
-      return undefined;
+    if (deferPlayerScripts) {
+      return loadBump({ nonce, onLoad: initialisePlayer });
     }
 
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      `script[src="${REQUIRE_JS_SRC}"]`,
-    );
-    const script = existingScript || document.createElement('script');
-    const onError = () => {
-      if (script.dataset.simorghRequirejs) script.remove();
-      logger.error(MEDIA_PLAYER_STATUS, new Error('Failed to load RequireJS'));
-    };
-
-    script.addEventListener('load', initialisePlayer);
-    script.addEventListener('error', onError);
-
-    if (!existingScript) {
-      script.src = REQUIRE_JS_SRC;
-      script.dataset.simorghRequirejs = 'true';
-      if (nonce) script.setAttribute('nonce', nonce);
-      document.head.appendChild(script);
+    try {
+      window.requirejs(['bump-4'], initialisePlayer);
+    } catch (error) {
+      logger.error(MEDIA_PLAYER_STATUS, error);
     }
-
-    return () => {
-      script.removeEventListener('load', initialisePlayer);
-      script.removeEventListener('error', onError);
-    };
+    return undefined;
   }, [
     playerConfig,
     showAds,
@@ -363,6 +340,7 @@ const MediaLoader = ({
   const { lang, service, translations, defaultImage } = use(ServiceContext);
   const { pageIdentifier } = use(EventTrackingContext);
   const { enabled: adsEnabled } = useToggle('preroll');
+  const { personalisationEnabled } = use(UserContext);
 
   const {
     id,
@@ -435,6 +413,20 @@ const MediaLoader = ({
       holdingImageURL,
     ],
   );
+
+  const shouldPreloadPlayer = Boolean(
+    showPlaceholder && config?.placeholderConfig?.placeholderSrc,
+  );
+
+  useEffect(() => {
+    if (isAmp || isLite || !shouldPreloadPlayer || !personalisationEnabled) {
+      return undefined;
+    }
+    if (!hasPlayedMedia()) return undefined;
+
+    // Warm the module cache without creating a player or starting playback.
+    return loadBump({ nonce, onLoad: () => undefined });
+  }, [isAmp, isLite, shouldPreloadPlayer, personalisationEnabled, nonce]);
 
   if (isLite) return null;
 
