@@ -25,6 +25,9 @@ describe('RecommendationsImage', () => {
     expect(
       container.getElementsByTagName('img')[0].getAttribute('alt'),
     ).toEqual('dolar TL');
+    expect(
+      container.getElementsByTagName('img')[0].getAttribute('sizes'),
+    ).toEqual('(min-width: 37.5rem) 7.5rem, (min-width: 25rem) 6.8rem, 4.7rem');
   });
 
   it('should not render an image if image object does not exist', () => {
