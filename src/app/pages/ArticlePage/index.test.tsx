@@ -688,55 +688,90 @@ describe('Article Page', () => {
   it('should render oEmbed component when passed', async () => {
     const pageDataWithRiddle = {
       ...articleDataNewsWithEmbeds,
+      content: {
+        model: {
+          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
+            block => block.type === 'oEmbed',
+          ),
+        },
+      },
     };
     const { container } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithRiddle} />
       </Context>,
     );
-    await screen.findByText('Get involved');
-    const actual = container.querySelector(
-      'iframe[src="https://www.riddle.com/embed/a/SAVstNdh?lazyImages=true&staticHeight=false"]',
+    await waitFor(() =>
+      expect(
+        container.querySelector(
+          'iframe[src="https://www.riddle.com/embed/a/SAVstNdh?lazyImages=true&staticHeight=false"]',
+        ),
+      ).toBeInTheDocument(),
     );
-    expect(actual).toBeInTheDocument();
   });
 
   it('should render embedHtml component when passed', async () => {
     const pageDataWithEmbedHtml = {
       ...articleDataNewsWithEmbeds,
+      content: {
+        model: {
+          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
+            block => block.type === 'embedHtml',
+          ),
+        },
+      },
     };
-    const { getByText } = render(
+    const { findByText } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithEmbedHtml} />
       </Context>,
     );
-    expect(getByText('Embed HTML Component')).toBeInTheDocument();
+    expect(await findByText('Embed HTML Component')).toBeInTheDocument();
   });
 
   it('should render embedImages component when passed', async () => {
     const pageDataWithEmbedImages = {
       ...articleDataNewsWithEmbeds,
+      content: {
+        model: {
+          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
+            block => block.type === 'embedImages',
+          ),
+        },
+      },
     };
     const { container } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithEmbedImages} />
       </Context>,
     );
-    const actual = container.querySelector(`div[data-e2e="embed-image"]`);
-    expect(actual).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        container.querySelector('div[data-e2e="embed-image"]'),
+      ).toBeInTheDocument(),
+    );
   });
 
   it('should render Uploader Embed component when passed', async () => {
     const pageDataWithUploaderEmbed = {
       ...articleDataNewsWithEmbeds,
+      content: {
+        model: {
+          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
+            block => block.type === 'embedUploader',
+          ),
+        },
+      },
     };
-    const { getByText } = render(
+    const { findByText } = render(
       <Context service="news">
         <ArticlePage pageData={pageDataWithUploaderEmbed} />
       </Context>,
     );
-    expect(getByText('Get involved')).toBeInTheDocument();
-    expect(getByText('UGC Core Features 1 - Custom Form')).toBeInTheDocument();
+    expect(await findByText('Get involved')).toBeInTheDocument();
+    expect(
+      await findByText('UGC Core Features 1 - Custom Form'),
+    ).toBeInTheDocument();
   });
 
   it('renders recommendations in article blocks only when enabled', async () => {
