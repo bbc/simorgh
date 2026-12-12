@@ -15,6 +15,7 @@ import filterForBlockType from '#lib/utilities/blockHandlers';
 import { PageTypes } from '#app/models/types/global';
 import { EventTrackingContext } from '#app/contexts/EventTrackingContext';
 import onClient from '#app/lib/utilities/onClient';
+import { UserContext } from '#app/contexts/UserContext';
 import {
   BumpType,
   EventMapping,
@@ -39,6 +40,8 @@ import { getBootstrapSrc } from '../Ad/Canonical';
 import Metadata from './Metadata';
 import AmpMediaLoader from './Amp';
 import Message from './Message';
+import loadBump, { BUMP_SRC, REQUIRE_JS_SRC } from './loadBump';
+import { hasPlayedMedia, recordMediaConsumption } from './mediaConsumption';
 
 const PAGETYPES_IGNORE_PLACEHOLDER: PageTypes[] = [
   LIVE_PAGE,
@@ -57,11 +60,11 @@ export const BumpLoader = ({ nonce }: BumpLoaderProps) => (
     <script
       type="text/javascript"
       {...(nonce ? { nonce } : {})}
-      src="https://static.bbci.co.uk/frameworks/requirejs/0.13.0/sharedmodules/require.js"
+      src={REQUIRE_JS_SRC}
     />
     <script type="text/javascript" {...(nonce ? { nonce } : {})}>
       {`bbcRequireMap = {
-            "bump-4":"https://emp.bbci.co.uk/emp/bump-4/bump-4"
+            "bump-4":"${BUMP_SRC}"
         }
         require({ paths: bbcRequireMap, waitSeconds: 30 });`}
     </script>
@@ -154,6 +157,9 @@ type MediaContainerProps = {
   shouldHandleFakeFullscreen?: boolean;
   loadPlayerOnInitialRender?: boolean;
   onFakeFullscreenChange?: (isActive: boolean) => void;
+  deferPlayerScripts: boolean;
+  nonce?: string | null;
+  onLoadError: () => void;
 };
 
 const isAudioPlayer = (playerConfig: PlayerConfig) =>
@@ -168,16 +174,24 @@ const MediaContainer = ({
   shouldHandleFakeFullscreen = false,
   loadPlayerOnInitialRender = false,
   onFakeFullscreenChange,
+  deferPlayerScripts,
+  nonce,
+  onLoadError,
 }: MediaContainerProps) => {
   const playerElementRef = useRef<HTMLDivElement>(null);
   const onFakeFullscreenChangeRef = useRef(onFakeFullscreenChange);
   const isAudio = isAudioPlayer(playerConfig);
+  const { personalisationEnabled } = use(UserContext);
+  const personalisationEnabledRef = useRef(personalisationEnabled);
+  const onLoadErrorRef = useRef(onLoadError);
 
   onFakeFullscreenChangeRef.current = onFakeFullscreenChange;
+  personalisationEnabledRef.current = personalisationEnabled;
+  onLoadErrorRef.current = onLoadError;
 
   useEffect(() => {
-    try {
-      window.requirejs(['bump-4'], (Bump: BumpType) => {
+    const initialisePlayer = (Bump: BumpType) => {
+      try {
         if (playerElementRef?.current && playerConfig) {
           const initPlayer = async () => {
             const autoplayOverride = loadPlayerOnInitialRender
@@ -197,6 +211,10 @@ const MediaContainer = ({
               playerElementRef.current,
               effectiveConfig,
             );
+
+            mediaPlayer.bind('playing', () => {
+              if (personalisationEnabledRef.current) recordMediaConsumption();
+            });
 
             if (uniqueId != null) {
               const { mediaPlayers } = window;
@@ -262,10 +280,25 @@ const MediaContainer = ({
 
           initPlayer();
         }
+      } catch (error) {
+        logger.error(MEDIA_PLAYER_STATUS, error);
+      }
+    };
+
+    if (deferPlayerScripts) {
+      return loadBump({
+        nonce,
+        onLoad: initialisePlayer,
+        onError: () => onLoadErrorRef.current(),
       });
+    }
+
+    try {
+      window.requirejs(['bump-4'], initialisePlayer);
     } catch (error) {
       logger.error(MEDIA_PLAYER_STATUS, error);
     }
+    return undefined;
   }, [
     playerConfig,
     showAds,
@@ -273,6 +306,8 @@ const MediaContainer = ({
     eventMapping,
     shouldHandleFakeFullscreen,
     loadPlayerOnInitialRender,
+    deferPlayerScripts,
+    nonce,
   ]);
 
   return (
@@ -313,6 +348,7 @@ const MediaLoader = ({
   const { lang, service, translations, defaultImage } = use(ServiceContext);
   const { pageIdentifier } = use(EventTrackingContext);
   const { enabled: adsEnabled } = useToggle('preroll');
+  const { personalisationEnabled } = use(UserContext);
 
   const {
     id,
@@ -329,6 +365,7 @@ const MediaLoader = ({
       !PAGETYPES_IGNORE_PLACEHOLDER.includes(pageType),
   );
   const [isFakeFullscreenActive, setIsFakeFullscreenActive] = useState(false);
+  const [deferPlayerScripts, setDeferPlayerScripts] = useState(false);
   const hasActivatedFakeFullscreenRef = useRef(false);
 
   useEffect(() => {
@@ -384,6 +421,20 @@ const MediaLoader = ({
       holdingImageURL,
     ],
   );
+
+  const shouldPreloadPlayer = Boolean(
+    showPlaceholder && config?.placeholderConfig?.placeholderSrc,
+  );
+
+  useEffect(() => {
+    if (isAmp || isLite || !shouldPreloadPlayer || !personalisationEnabled) {
+      return undefined;
+    }
+    if (!hasPlayedMedia()) return undefined;
+
+    // Warm the module cache without creating a player or starting playback.
+    return loadBump({ nonce, onLoad: () => undefined });
+  }, [isAmp, isLite, shouldPreloadPlayer, personalisationEnabled, nonce]);
 
   if (isLite) return null;
 
@@ -469,7 +520,9 @@ const MediaLoader = ({
               }
             >
               {showAds && <AdvertTagLoader />}
-              <BumpLoader nonce={nonce} />
+              {!hasPlaceholder && !deferPlayerScripts && (
+                <BumpLoader nonce={nonce} />
+              )}
               {shouldHandleFakeFullscreen && (
                 <FakeFullscreenStyles nonce={nonce} />
               )}
@@ -479,7 +532,10 @@ const MediaLoader = ({
                   srcSet={placeholderSrcset}
                   noJsMessage={noJsMessage}
                   mediaInfo={mediaInfo}
-                  onClick={() => setShowPlaceholder(false)}
+                  onClick={() => {
+                    setDeferPlayerScripts(true);
+                    setShowPlaceholder(false);
+                  }}
                   isPortraitOrientation={!!isPortrait}
                 />
               ) : (
@@ -492,6 +548,9 @@ const MediaLoader = ({
                   shouldHandleFakeFullscreen={shouldHandleFakeFullscreen}
                   loadPlayerOnInitialRender={loadPlayerOnInitialRender}
                   onFakeFullscreenChange={setFakeFullscreenPageState}
+                  deferPlayerScripts={deferPlayerScripts}
+                  nonce={nonce}
+                  onLoadError={() => setShowPlaceholder(true)}
                 />
               )}
             </div>
