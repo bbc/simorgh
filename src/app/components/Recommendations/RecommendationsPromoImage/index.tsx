@@ -2,6 +2,9 @@ import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import Image from '#app/components/Image';
 import { Recommendation } from '#models/types/onwardJourney';
 
+const IMAGE_SIZES =
+  '(min-width: 600px) 7.5rem, (min-width: 400px) 6.8rem, 4.7rem';
+
 const RecommendationsImage = ({
   image,
   lazyLoad = false,
@@ -32,6 +35,7 @@ const RecommendationsImage = ({
       attribution={copyrightHolder}
       srcSet={primarySrcset}
       fallbackSrcSet={fallbackSrcset}
+      sizes={IMAGE_SIZES}
       lazyLoad={lazyLoad}
     />
   );
