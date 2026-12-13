@@ -1,6 +1,10 @@
 import { use, useCallback } from 'react';
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+import {
+  ExperimentContext,
+  getExperimentAttribution,
+} from '#app/contexts/ExperimentContext';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
 import useTrackingToggle from '../useTrackingToggle';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -26,9 +30,12 @@ type TrackEventFunction = (stringifiedData?: string) => Promise<void>;
 
 const useCustomEventTracker = ({
   eventName,
-  experimentName,
-  experimentVariant,
+  ...directExperiment
 }: CustomEventData): TrackEventFunction => {
+  const { experimentName, experimentVariant } = getExperimentAttribution(
+    use(ExperimentContext),
+    directExperiment,
+  );
   const {
     pageIdentifier,
     producerId,
