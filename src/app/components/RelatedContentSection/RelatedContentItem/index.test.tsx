@@ -4,22 +4,24 @@ import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import ThemeProvider from '../../ThemeProvider';
 import RelatedContentItem from '.';
 import { RelatedContentData, RelatedContentItemWithCaption } from '../fixture';
-import { Services } from '../../../models/types/global';
+import { Services, Toggles } from '../../../models/types/global';
 
 jest.mock('../../ThemeProvider');
 
 type Props = {
   fixtureData: object;
   service?: Services;
+  toggles?: Toggles;
 };
 
 const RelatedContentItemFixture = ({
   fixtureData,
   service = 'mundo',
+  toggles,
 }: Props) => (
   <ThemeProvider service={service} variant="default">
     <ServiceContextProvider service={service}>
-      <ToggleContextProvider>
+      <ToggleContextProvider toggles={toggles}>
         <RelatedContentItem
           item={fixtureData}
           ariaLabelledBy="RelatedContent"
@@ -56,6 +58,31 @@ describe('Optimo Related Content Promo Item', () => {
     );
     expect(altText).toBeInTheDocument();
     expect(image).toBeInTheDocument();
+  });
+
+  it('should size the thumbnail to its rendered width on desktop', () => {
+    const { container } = render(
+      <RelatedContentItemFixture fixtureData={RelatedContentData[0]} />,
+    );
+
+    expect(container.querySelector('[sizes]')).toHaveAttribute(
+      'sizes',
+      '(min-width: 37.5rem) 120px, 100vw',
+    );
+  });
+
+  it('should size the thumbnail for small screens when the mobile sizes toggle is enabled', () => {
+    const { container } = render(
+      <RelatedContentItemFixture
+        fixtureData={RelatedContentData[0]}
+        toggles={{ thumbnailMobileSizes: { enabled: true } }}
+      />,
+    );
+
+    expect(container.querySelector('[sizes]')).toHaveAttribute(
+      'sizes',
+      '(min-width: 37.5rem) 120px, (min-width: 25rem) 109px, 75px',
+    );
   });
 
   it('should return null if no data is passed', () => {

@@ -106,6 +106,9 @@ export default {
   showSportDataHeader: {
     enabled: true,
   },
+  thumbnailMobileSizes: {
+    enabled: false,
+  },
   topBarOJs: {
     enabled: true,
   },

@@ -8,6 +8,7 @@ const Image = ({
   width,
   height,
   isPortraitImage = false,
+  sizes = '',
 }) => {
   const ASPECT_RATIO = [16, 9];
 
@@ -17,6 +18,7 @@ const Image = ({
       alt={altText}
       srcSet={srcset}
       fallbackSrcSet={fallbackSrcset}
+      {...(sizes && { sizes })}
       aspectRatio={ASPECT_RATIO}
       width={width}
       height={height}
