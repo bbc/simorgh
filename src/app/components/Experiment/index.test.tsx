@@ -4,9 +4,11 @@ import {
   OptimizelyContextProvider,
   ReactSDKClient,
 } from '@optimizely/react-sdk';
-import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import { ExperimentContext } from '#app/contexts/ExperimentContext';
-import Experiment, { ExperimentType } from '.';
+import Experiment from '.';
 
 const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
 const OTHER_SERVER_EXPERIMENT = 'newswb_ws_hindi_map_save_later_promo';
@@ -36,7 +38,7 @@ describe('Experiment', () => {
   describe('server-side', () => {
     const renderExperiment = () =>
       render(
-        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+        <Experiment name={SERVER_EXPERIMENT}>
           {variation => (
             <>
               <p data-testid="variation">{String(variation)}</p>
@@ -79,7 +81,7 @@ describe('Experiment', () => {
       mockUseOptimizelyVariation.mockReturnValue('variant');
 
       render(
-        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+        <Experiment name={SERVER_EXPERIMENT}>
           <ContextReader />
         </Experiment>,
       );
@@ -97,14 +99,8 @@ describe('Experiment', () => {
         );
 
         render(
-          <Experiment
-            name={SERVER_EXPERIMENT}
-            type={ExperimentType.SERVER_SIDE}
-          >
-            <Experiment
-              name={OTHER_SERVER_EXPERIMENT}
-              type={ExperimentType.SERVER_SIDE}
-            >
+          <Experiment name={SERVER_EXPERIMENT}>
+            <Experiment name={OTHER_SERVER_EXPERIMENT}>
               <ContextReader />
             </Experiment>
           </Experiment>,
@@ -134,21 +130,20 @@ describe('Experiment', () => {
     });
 
     it('only allows registered experiment names', () => {
-      mockUseOptimizelyVariation.mockReturnValue(null);
-
-      render(
+      // Type check only: an unregistered name has no type to decide with.
+      const unregistered = (
         // @ts-expect-error not listed in ./experiments
-        <Experiment name="not_an_experiment" type={ExperimentType.SERVER_SIDE}>
-          {() => null}
-        </Experiment>,
+        <Experiment name="not_an_experiment">{() => null}</Experiment>
       );
+
+      expect(unregistered).toBeDefined();
     });
 
     it("only allows comparing the experiment's own variations", () => {
       mockUseOptimizelyVariation.mockReturnValue(null);
 
       render(
-        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+        <Experiment name={SERVER_EXPERIMENT}>
           {variation =>
             // @ts-expect-error not a variation of this experiment
             variation === 'not_a_variation' ? <p>Never</p> : null
@@ -162,11 +157,7 @@ describe('Experiment', () => {
 
       render(
         // @ts-expect-error server-side variations are chosen at the edge
-        <Experiment
-          name={SERVER_EXPERIMENT}
-          type={ExperimentType.SERVER_SIDE}
-          activate
-        >
+        <Experiment name={SERVER_EXPERIMENT} activate>
           {() => null}
         </Experiment>,
       );
@@ -191,11 +182,7 @@ describe('Experiment', () => {
     };
 
     const ClientExperiment = ({ activate }: { activate?: boolean }) => (
-      <Experiment
-        name={CLIENT_EXPERIMENT}
-        type={ExperimentType.CLIENT_SIDE}
-        activate={activate}
-      >
+      <Experiment name={CLIENT_EXPERIMENT} activate={activate}>
         {variation => <Child variation={variation} />}
       </Experiment>
     );

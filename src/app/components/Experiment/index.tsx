@@ -5,26 +5,23 @@ import useOptimizelyVariation, {
 } from '#app/hooks/useOptimizelyVariation';
 import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import decideOnce from './decideOnce';
-import { ExperimentName, VariationOf } from './experiments';
+import {
+  EXPERIMENTS,
+  ExperimentName,
+  ExperimentTypeOf,
+  VariationOf,
+} from './experiments';
 
 type Children = ReactNode | ((variation: string | null) => ReactNode);
 
 type Props<Name extends ExperimentName> = {
-  /** Must be listed in `./experiments`, which also types `variation`. */
+  /** Registered in `./experiments`, which sets its type and variations. */
   name: Name;
   /** A function receives the variation; plain children are only tagged. */
   children: ReactNode | ((variation: VariationOf<Name> | null) => ReactNode);
-} & (
-  | {
-      type: ExperimentType.SERVER_SIDE;
-      activate?: never;
-    }
-  | {
-      type: ExperimentType.CLIENT_SIDE;
-      /** Defers the decision until true, without remounting children. */
-      activate?: boolean;
-    }
-);
+  /** Defers the decision until true. Client-side experiments only. */
+  activate?: ExperimentTypeOf<Name> extends 'client' ? boolean : never;
+};
 
 const ExperimentContent = ({
   name,
@@ -100,14 +97,13 @@ const ClientSideExperiment = ({
  */
 const Experiment = <Name extends ExperimentName>({
   name,
-  type,
   activate,
   children,
 }: Props<Name>) => {
   // Optimizely returns a string; narrow it to the registered variations.
   const content = children as Children;
 
-  return type === ExperimentType.SERVER_SIDE ? (
+  return EXPERIMENTS[name].type === 'server' ? (
     <ServerSideExperiment name={name}>{content}</ServerSideExperiment>
   ) : (
     <ClientSideExperiment name={name} activate={activate ?? true}>
@@ -117,5 +113,4 @@ const Experiment = <Name extends ExperimentName>({
 };
 
 export type { ExperimentName, VariationOf } from './experiments';
-export { ExperimentType };
 export default Experiment;
