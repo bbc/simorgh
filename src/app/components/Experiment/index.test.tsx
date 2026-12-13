@@ -1,0 +1,298 @@
+import { ReactNode, use, useEffect } from 'react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  OptimizelyContextProvider,
+  ReactSDKClient,
+} from '@optimizely/react-sdk';
+import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import { ExperimentContext } from '#app/contexts/ExperimentContext';
+import Experiment, { ExperimentType } from '.';
+
+const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
+const OTHER_SERVER_EXPERIMENT = 'newswb_ws_hindi_map_save_later_promo';
+const CLIENT_EXPERIMENT = 'newswb_ws_message_banner_cta_glow';
+
+jest.mock('#app/hooks/useOptimizelyVariation', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
+  default: jest.fn(),
+}));
+
+const mockUseOptimizelyVariation = jest.mocked(useOptimizelyVariation);
+
+const ContextReader = () => {
+  const experiment = use(ExperimentContext);
+  return <p data-testid="context">{JSON.stringify(experiment)}</p>;
+};
+
+const readContext = () =>
+  JSON.parse(screen.getByTestId('context').textContent as string);
+
+describe('Experiment', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('server-side', () => {
+    const renderExperiment = () =>
+      render(
+        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+          {variation => (
+            <>
+              <p data-testid="variation">{String(variation)}</p>
+              <ContextReader />
+            </>
+          )}
+        </Experiment>,
+      );
+
+    it('decides the experiment with the existing hook', () => {
+      mockUseOptimizelyVariation.mockReturnValue('variant');
+      renderExperiment();
+
+      expect(mockUseOptimizelyVariation).toHaveBeenCalledWith({
+        experimentName: SERVER_EXPERIMENT,
+        experimentType: ExperimentType.SERVER_SIDE,
+      });
+    });
+
+    it('renders children with the variation and provides it to descendants', () => {
+      mockUseOptimizelyVariation.mockReturnValue('variant');
+      renderExperiment();
+
+      expect(screen.getByTestId('variation')).toHaveTextContent('variant');
+      expect(readContext()).toEqual({
+        experimentName: SERVER_EXPERIMENT,
+        experimentVariant: 'variant',
+      });
+    });
+
+    it('provides no experiment to descendants when the user is not bucketed', () => {
+      mockUseOptimizelyVariation.mockReturnValue(null);
+      renderExperiment();
+
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+      expect(screen.getByTestId('context')).toHaveTextContent('null');
+    });
+
+    it('provides the experiment to plain children', () => {
+      mockUseOptimizelyVariation.mockReturnValue('variant');
+
+      render(
+        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+          <ContextReader />
+        </Experiment>,
+      );
+
+      expect(readContext()).toEqual({
+        experimentName: SERVER_EXPERIMENT,
+        experimentVariant: 'variant',
+      });
+    });
+
+    describe('nested', () => {
+      const renderNested = (variations: Record<string, string | null>) => {
+        mockUseOptimizelyVariation.mockImplementation(
+          ({ experimentName }) => variations[experimentName] ?? null,
+        );
+
+        render(
+          <Experiment
+            name={SERVER_EXPERIMENT}
+            type={ExperimentType.SERVER_SIDE}
+          >
+            <Experiment
+              name={OTHER_SERVER_EXPERIMENT}
+              type={ExperimentType.SERVER_SIDE}
+            >
+              <ContextReader />
+            </Experiment>
+          </Experiment>,
+        );
+      };
+
+      it('provides the inner experiment when the user is in both', () => {
+        renderNested({
+          [SERVER_EXPERIMENT]: 'variant',
+          [OTHER_SERVER_EXPERIMENT]: 'registration_banner',
+        });
+
+        expect(readContext()).toEqual({
+          experimentName: OTHER_SERVER_EXPERIMENT,
+          experimentVariant: 'registration_banner',
+        });
+      });
+
+      it('keeps the outer experiment when the user is not in the inner one', () => {
+        renderNested({ [SERVER_EXPERIMENT]: 'variant' });
+
+        expect(readContext()).toEqual({
+          experimentName: SERVER_EXPERIMENT,
+          experimentVariant: 'variant',
+        });
+      });
+    });
+
+    it('only allows registered experiment names', () => {
+      mockUseOptimizelyVariation.mockReturnValue(null);
+
+      render(
+        // @ts-expect-error not listed in ./experiments
+        <Experiment name="not_an_experiment" type={ExperimentType.SERVER_SIDE}>
+          {() => null}
+        </Experiment>,
+      );
+    });
+
+    it("only allows comparing the experiment's own variations", () => {
+      mockUseOptimizelyVariation.mockReturnValue(null);
+
+      render(
+        <Experiment name={SERVER_EXPERIMENT} type={ExperimentType.SERVER_SIDE}>
+          {variation =>
+            // @ts-expect-error not a variation of this experiment
+            variation === 'not_a_variation' ? <p>Never</p> : null
+          }
+        </Experiment>,
+      );
+    });
+
+    it('only allows activate on client-side experiments', () => {
+      mockUseOptimizelyVariation.mockReturnValue(null);
+
+      render(
+        // @ts-expect-error server-side variations are chosen at the edge
+        <Experiment
+          name={SERVER_EXPERIMENT}
+          type={ExperimentType.SERVER_SIDE}
+          activate
+        >
+          {() => null}
+        </Experiment>,
+      );
+    });
+  });
+
+  describe('client-side', () => {
+    const mountSpy = jest.fn();
+    let decide: jest.Mock;
+    let optimizely: ReactSDKClient;
+
+    const Child = ({ variation }: { variation: string | null }) => {
+      useEffect(() => {
+        mountSpy();
+      }, []);
+      return (
+        <>
+          <p data-testid="variation">{String(variation)}</p>
+          <ContextReader />
+        </>
+      );
+    };
+
+    const ClientExperiment = ({ activate }: { activate?: boolean }) => (
+      <Experiment
+        name={CLIENT_EXPERIMENT}
+        type={ExperimentType.CLIENT_SIDE}
+        activate={activate}
+      >
+        {variation => <Child variation={variation} />}
+      </Experiment>
+    );
+
+    const withClient = (children: ReactNode) => (
+      <OptimizelyContextProvider
+        value={{ optimizely, isServerSide: false, timeout: undefined }}
+      >
+        {children}
+      </OptimizelyContextProvider>
+    );
+
+    beforeEach(() => {
+      mountSpy.mockClear();
+      // A fresh client per test, so decisions aren't shared between tests.
+      decide = jest.fn(() => ({ variationKey: 'variant' }));
+      optimizely = {
+        onReady: jest.fn(() => Promise.resolve({ success: true })),
+        decide,
+      } as unknown as ReactSDKClient;
+    });
+
+    it('decides once for several experiments with the same name', async () => {
+      render(
+        withClient(
+          <>
+            <ClientExperiment />
+            <ClientExperiment />
+          </>,
+        ),
+      );
+
+      await waitFor(() =>
+        screen
+          .getAllByTestId('variation')
+          .forEach(element => expect(element).toHaveTextContent('variant')),
+      );
+      expect(decide).toHaveBeenCalledTimes(1);
+      expect(mockUseOptimizelyVariation).not.toHaveBeenCalled();
+    });
+
+    it('does not decide the experiment until activated', async () => {
+      render(withClient(<ClientExperiment activate={false} />));
+
+      await act(() => Promise.resolve());
+
+      expect(decide).not.toHaveBeenCalled();
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+      expect(screen.getByTestId('context')).toHaveTextContent('null');
+    });
+
+    it('decides and provides the experiment once activated, without remounting children', async () => {
+      const { rerender } = render(
+        withClient(<ClientExperiment activate={false} />),
+      );
+
+      rerender(withClient(<ClientExperiment activate />));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+      );
+      expect(decide).toHaveBeenCalledWith(CLIENT_EXPERIMENT);
+      expect(readContext()).toEqual({
+        experimentName: CLIENT_EXPERIMENT,
+        experimentVariant: 'variant',
+      });
+      expect(mountSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not decide again when activate is toggled off and on', async () => {
+      const { rerender } = render(withClient(<ClientExperiment activate />));
+      await waitFor(() =>
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+      );
+
+      rerender(withClient(<ClientExperiment activate={false} />));
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+
+      rerender(withClient(<ClientExperiment activate />));
+      await waitFor(() =>
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+      );
+
+      expect(decide).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not decide when the Optimizely client fails to become ready', async () => {
+      (optimizely.onReady as jest.Mock).mockResolvedValueOnce({
+        success: false,
+      });
+
+      render(withClient(<ClientExperiment />));
+
+      await act(() => Promise.resolve());
+
+      expect(decide).not.toHaveBeenCalled();
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+    });
+  });
+});
