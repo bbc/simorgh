@@ -14,6 +14,11 @@ type Props<Name extends ExperimentName> = {
    * variation already assigned server-side. Defaults to true.
    */
   enabled?: boolean;
+  /**
+   * Activates again when this changes, for example per page, rather than once
+   * per page load.
+   */
+  activationKey?: string;
 };
 
 /**
@@ -23,6 +28,7 @@ type Props<Name extends ExperimentName> = {
 const useOptimizelyVariation = <Name extends ExperimentName>({
   experimentName,
   enabled = true,
+  activationKey,
 }: Props<Name>) => {
   const isServerSide = EXPERIMENTS[experimentName].type === 'server';
 
@@ -30,6 +36,7 @@ const useOptimizelyVariation = <Name extends ExperimentName>({
   const serverVariation = useServerSide(
     experimentName,
     enabled && isServerSide,
+    activationKey,
   );
   const clientVariation = useClientSide(
     experimentName,

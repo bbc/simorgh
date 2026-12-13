@@ -20,6 +20,7 @@ import {
   ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
@@ -252,6 +253,7 @@ type NavigationContainerProps = {
   navItems?: Navigation[];
   propsForTopBarOJComponent?: {
     blocks?: TopStoryItem[];
+    livePage?: LivePagePromo | null;
   };
   primaryMediaType?: 'audio' | 'video';
 };
@@ -337,7 +339,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
       window.removeEventListener('scroll', activateWhenPastArticleImage);
   }, [isAmp, isLite, pageType, shouldActivateStickyNavExperiment]);
 
-  const { blocks = [] } = propsForTopBarOJComponent || {};
+  const { blocks = [], livePage } = propsForTopBarOJComponent || {};
 
   const stickyNavExperimentTrackingMetadata = {
     optimizelyComponentName: NAVIGATION_TRACKING_COMPONENT,
@@ -552,6 +554,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
         menuAnnouncedText={navMenuText}
         dir={dir}
         blocks={blocks}
+        livePage={livePage}
       />
     </>
   );

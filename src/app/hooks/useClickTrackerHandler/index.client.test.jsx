@@ -7,16 +7,17 @@ import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import useTrackingToggle from '#hooks/useTrackingToggle';
 import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
 import useOptimizelyVariation from '../useOptimizelyVariation';
+import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';
 import {
   AllTheProviders,
   render,
   renderHook,
   act,
   fireEvent,
+  createEvent,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
 import pidginData from './fixtureData/tori-51745682.json';
@@ -27,16 +28,6 @@ let mockServiceContextValue = {
   atiAnalyticsProducerName: 'PIDGIN',
   service: 'pidgin',
 };
-
-jest.mock('#hooks/useTrackingToggle', () => {
-  const actual = jest.requireActual('#hooks/useTrackingToggle');
-
-  return {
-    __esModule: true,
-    ...actual,
-    default: jest.fn(actual.default),
-  };
-});
 
 jest.mock('../useOptimizelyVariation', () => {
   const actual = jest.requireActual('../useOptimizelyVariation');
@@ -69,8 +60,6 @@ jest.mock('../../contexts/ServiceContext', () => {
 jest.mock('#app/components/ATIAnalytics/resonance/dispatchResonanceEvent', () =>
   jest.fn(),
 );
-
-const trackingToggleSpy = useTrackingToggle;
 
 const windowLocationAssignSpy = jest.spyOn(window.location, 'assign');
 
@@ -156,6 +145,18 @@ const TestComponentSingleLink = ({ hookProps }) => {
   );
 };
 
+const TestCombinedLink = () => {
+  const handleClick = useCombinedClickTrackerHandler({
+    block: eventTrackingData,
+  });
+
+  return (
+    <a href="https://bbc.com/pidgin" {...handleClick}>
+      <span>Link</span>
+    </a>
+  );
+};
+
 jest.mock('#app/lib/utilities/getUUID', () =>
   jest.fn().mockImplementation(() => '12345678-abcd-1fed-0123-a1b2c3d4e5f6'),
 );
@@ -174,6 +175,64 @@ beforeEach(() => {
 
 afterEach(() => {
   console.error = error;
+});
+
+describe('useCombinedClickTrackerHandler', () => {
+  beforeEach(() => {
+    // eslint-disable-next-line no-underscore-dangle
+    window.__reverb = {
+      __reverbLoadedPromise: Promise.resolve(reverbMock),
+    };
+  });
+
+  it.each([
+    { enabled: false, modifiers: { ctrlKey: true } },
+    { enabled: true, modifiers: { shiftKey: true } },
+  ])(
+    'preserves native modified clicks with tracking enabled: $enabled',
+    async ({ enabled, modifiers }) => {
+      const { getByText } = render(<TestCombinedLink />, {
+        pageMetadata: {
+          atiAnalytics: pidginData.metadata.atiAnalytics,
+          type: pidginData.metadata.type,
+        },
+        pageData: pidginData,
+        pageType: STORY_PAGE,
+        pathname: '/pidgin',
+        service: 'pidgin',
+        toggles: { eventTracking: { enabled } },
+      });
+      const linkContent = getByText('Link');
+      const click = createEvent.click(linkContent, {
+        button: 0,
+        ...modifiers,
+      });
+
+      await act(async () => {
+        fireEvent(linkContent, click);
+      });
+
+      expect(click.defaultPrevented).toBe(false);
+      expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      if (enabled) {
+        expect(reverbMock.userActionEvent).toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('navigates after an unmodified nested-link click', async () => {
+    const { getByText } = render(<TestCombinedLink />, {
+      toggles: { eventTracking: { enabled: false } },
+    });
+
+    await act(async () => {
+      fireEvent.click(getByText('Link'), { button: 0 });
+    });
+
+    expect(windowLocationAssignSpy).toHaveBeenCalledWith(
+      'https://bbc.com/pidgin',
+    );
+  });
 });
 
 describe('useClickTrackerHandler', () => {
@@ -361,10 +420,6 @@ describe('useClickTrackerHandler', () => {
     });
 
     it('should not send a tracking request if the toggle is disabled', async () => {
-      trackingToggleSpy
-        .mockImplementationOnce(() => false)
-        .mockImplementationOnce(() => false);
-
       const {
         metadata: { atiAnalytics, type },
       } = pidginData;
@@ -377,7 +432,7 @@ describe('useClickTrackerHandler', () => {
           pageType: STORY_PAGE,
           pathname: '/pidgin',
           service: 'pidgin',
-          toggles: defaultToggles,
+          toggles: { eventTracking: { enabled: false } },
         },
       );
 
@@ -635,6 +690,59 @@ describe('useClickTrackerHandler', () => {
       await act(() => userEvent.click(getByText('Link')));
 
       await waitFor(() => {
+        expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('App pages', () => {
+      const renderAppLink = hookProps => {
+        const {
+          metadata: { atiAnalytics, type },
+        } = pidginData;
+
+        return render(<TestComponentSingleLink hookProps={hookProps} />, {
+          pageMetadata: { atiAnalytics, type },
+          pageData: pidginData,
+          pageType: STORY_PAGE,
+          pathname: '/pidgin',
+          service: 'pidgin',
+          toggles: defaultToggles,
+          isApp: true,
+        });
+      };
+
+      it('should let the native link navigation continue so the app can handle it', async () => {
+        const { getByText } = renderAppLink(eventTrackingData);
+
+        let isNavigationAllowed;
+        act(() => {
+          isNavigationAllowed = fireEvent.click(getByText('Link'));
+        });
+
+        expect(isNavigationAllowed).toBe(true);
+
+        await waitFor(() => {
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        });
+        expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+      });
+
+      it('should still cancel the navigation if preventNavigation is true', async () => {
+        const { getByText } = renderAppLink({
+          ...eventTrackingData,
+          preventNavigation: true,
+        });
+
+        let isNavigationAllowed;
+        act(() => {
+          isNavigationAllowed = fireEvent.click(getByText('Link'));
+        });
+
+        expect(isNavigationAllowed).toBe(false);
+
+        await waitFor(() => {
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+        });
         expect(windowLocationAssignSpy).not.toHaveBeenCalled();
       });
     });

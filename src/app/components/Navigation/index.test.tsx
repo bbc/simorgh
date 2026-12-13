@@ -10,7 +10,6 @@ import {
 } from '#app/routes/utils/pageTypes';
 import LanguageNavigation from '#app/legacy/containers/Navigation/LanguageNavigation';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
-import type { VariationOf } from '#app/components/Experiment';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
@@ -18,19 +17,17 @@ import {
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
 } from '#app/hooks/useMyNewsLabelTranslations/config';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
-import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
-import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import {
   render,
   act,
   fireEvent,
-  within,
 } from '../react-testing-library-with-providers';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { service as newsConfig } from '../../lib/config/services/news';
 import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
 import Navigation from './index';
+import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { sendEventBeacon } from '../ATIAnalytics/beacon';
@@ -232,53 +229,6 @@ describe('Navigation', () => {
       fireEvent.scroll(window);
 
       expect(stickyExperimentDecisions()).toHaveLength(0);
-    });
-  });
-
-  describe('live page promo experiment', () => {
-    const livePageBlock = topStoriesBlocksWithLiveItem[1];
-
-    const renderWithLivePageExperiment = (
-      variation: VariationOf<'newswb_ws_contextual_live_promo'> | null,
-    ) => {
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-        experimentName === 'newswb_ws_contextual_live_promo' ? variation : null,
-      );
-
-      return render(
-        <Navigation
-          navItems={navItems}
-          // @ts-expect-error require partial data for testing purposes
-          propsForTopBarOJComponent={{ blocks: topStoriesBlocksWithLiveItem }}
-        />,
-        { pageType: ARTICLE_PAGE, service: 'mundo' },
-      );
-    };
-
-    it('should render the live page promo for the "on" variation', () => {
-      const { getByTestId } = renderWithLivePageExperiment('on');
-
-      expect(
-        within(getByTestId('top-bar-live-promo')).getByRole('link'),
-      ).toHaveAttribute('href', livePageBlock.destinationUrl);
-    });
-
-    it.each([null, 'control'] as const)(
-      'should not render the live page promo for the %s variation',
-      variation => {
-        const { queryByTestId } = renderWithLivePageExperiment(variation);
-
-        expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-      },
-    );
-
-    it('should not render the live page promo on the live environment', () => {
-      process.env.SIMORGH_APP_ENV = 'live';
-
-      const { queryByTestId } = renderWithLivePageExperiment('on');
-      delete process.env.SIMORGH_APP_ENV;
-
-      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
     });
   });
 

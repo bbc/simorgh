@@ -41,16 +41,9 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
-    path: '/tamil/listen/cwyzlmrmy87o',
+    path: '/tamil/listen/cw4gny1g80kzo',
     runforEnv: ['live'],
     service: 'tamil',
-    tests: [...canonicalTests],
-  },
-  {
-    path: '/portuguese/listen/cj62yn475xrwo',
-    // Re-enable on live once this .app route is available in Belfrage.
-    runforEnv: [],
-    service: 'portuguese',
     tests: [...canonicalTests],
   },
   {
@@ -67,30 +60,30 @@ const testSuites = [
   },
 ];
 
-const assetsWithEmbeddedPlayer = [
+const ampSuites = [
   {
     path: '/portuguese/listen/cqx36ey0kld4o',
     runforEnv: ['local'],
     service: 'portuguese',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/tamil/listen/cw3xlkprxv82o',
     runforEnv: ['local'],
     service: 'tamil',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/zhongwen/listen/cgn50l2wz6kqo/trad',
     runforEnv: ['local'],
     service: 'zhongwen',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
   {
     path: '/zhongwen/listen/cgn50l2wz6kqo/simp',
     runforEnv: ['local'],
     service: 'zhongwen',
-    tests: [...canonicalTests],
+    tests: [...ampTests],
   },
 ];
 
@@ -126,26 +119,14 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/tamil/listen/cwyzlmrmy87o',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: [],
+    path: '/tamil/listen/cw4gny1g80kzo',
+    runforEnv: ['live'],
     service: 'tamil',
     // This pageIdentifier assertion covers assets published before the /listen route was launched
-    pageIdentifier: 'tamil.articles.cwyzlmrmy87o.page',
+    pageIdentifier: 'tamil.articles.cw4gny1g80kzo.page',
     siteId: 87,
     applicationType: 'responsive',
     contentType: 'article',
-    tests: [assertPageView],
-  },
-  {
-    path: '/portuguese/listen/cj62yn475xrwo',
-    // Re-enable on live once this .app route is available in Belfrage
-    runforEnv: [],
-    service: 'portuguese',
-    pageIdentifier: 'portuguese.articles.cj62yn475xrwo.page',
-    siteId: 33,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
     tests: [assertPageView],
   },
   {
@@ -172,11 +153,10 @@ const atiAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-const ampTestSuites = assetsWithEmbeddedPlayer.map(testSuite => {
+const ampTestSuites = ampSuites.map(testSuite => {
   return {
     ...testSuite,
     path: `${testSuite.path}.amp`,
-    tests: [...ampTests],
   };
 });
 

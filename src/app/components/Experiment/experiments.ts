@@ -70,10 +70,19 @@ export const EXPERIMENTS = {
     ],
   },
   newswb_ws_contextual_live_promo: {
-    variations: ['control', 'on'],
+    variations: ['control', 'variant'],
     type: 'server',
-    services: ['mundo'],
-    pageTypes: [ARTICLE_PAGE],
+    services: [
+      'hausa',
+      'persian',
+      'russian',
+      'swahili',
+      'burmese',
+      'gahuza',
+      'somali',
+    ],
+    pageTypes: [ARTICLE_PAGE, LIVE_PAGE],
+    pageTypesForMetrics: [ARTICLE_PAGE],
   },
   newswb_ws_hindi_editorial_picks_follow_promo: {
     variations: ['control', 'variant'],

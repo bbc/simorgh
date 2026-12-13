@@ -45,8 +45,16 @@ const FORWARDED_EXPERIMENTS: Forwarded[] = [
   },
   {
     name: 'newswb_ws_contextual_live_promo',
-    services: ['mundo'],
-    pageTypes: ['article'],
+    services: [
+      'hausa',
+      'persian',
+      'russian',
+      'swahili',
+      'burmese',
+      'gahuza',
+      'somali',
+    ],
+    pageTypes: [ARTICLE_PAGE, LIVE_PAGE],
   },
   {
     name: 'newswb_ws_hindi_editorial_picks_follow_promo',
@@ -116,7 +124,7 @@ describe('experiment selectors', () => {
         'hindi',
         'article',
       ],
-      ['another page type', 'newswb_ws_contextual_live_promo', 'mundo', 'home'],
+      ['another page type', 'newswb_ws_contextual_live_promo', 'hausa', 'home'],
       [
         'a client-side experiment',
         'newswb_ws_sticky_navigation',
@@ -134,7 +142,10 @@ describe('experiment selectors', () => {
 
   describe('getPageMetricsExperiments', () => {
     it.each([
-      [ARTICLE_PAGE, ['newswb_ws_sticky_navigation']],
+      [
+        ARTICLE_PAGE,
+        ['newswb_ws_sticky_navigation', 'newswb_ws_contextual_live_promo'],
+      ],
       [MEDIA_ARTICLE_PAGE, []],
       [
         HOME_PAGE,

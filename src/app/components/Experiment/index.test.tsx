@@ -44,7 +44,11 @@ describe('Experiment', () => {
     (useServerSide as jest.Mock).mockReturnValue('variant_1');
     renderExperiment();
 
-    expect(useServerSide).toHaveBeenCalledWith(SERVER_EXPERIMENT, true);
+    expect(useServerSide).toHaveBeenCalledWith(
+      SERVER_EXPERIMENT,
+      true,
+      undefined,
+    );
   });
 
   it('renders children with the variation and provides it to descendants', () => {

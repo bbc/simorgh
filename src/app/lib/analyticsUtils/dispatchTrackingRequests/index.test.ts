@@ -97,6 +97,23 @@ describe('dispatchTrackingRequests', () => {
       );
     });
 
+    it('uses the Optimizely component name with the shared view suffix', async () => {
+      await dispatchTrackingRequests({
+        ...viewTrackerRequestsParameters,
+        optimizelyParameters: {
+          ...viewTrackerRequestsParameters.optimizelyParameters,
+          experimentVariant: 'variant',
+          optimizelyComponentName: 'example-component',
+        },
+      });
+
+      expect(defaultOptimizely.track).toHaveBeenCalledWith(
+        'example-component-views',
+        defaultOptimizely.user.id,
+        defaultOptimizely.user.attributes,
+      );
+    });
+
     it.each([
       {
         title: 'there is no experimentVariant in optimizelyParameters',
