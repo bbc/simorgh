@@ -1,5 +1,10 @@
 import { ReactSDKClient } from '@optimizely/react-sdk';
 
+// Decisions are shared within a page. A new URL starts afresh, as the
+// provider's page-view tracking does, so each page records its own impression.
+let decisionsUrl: string | null = null;
+const getCurrentUrl = () => window.location.pathname + window.location.search;
+
 // decide() records an impression on every call, so share one decision per name.
 const decisions = new WeakMap<
   ReactSDKClient,
@@ -28,6 +33,12 @@ const decideOnce = (
   name: string,
   timeout?: number,
 ) => {
+  const url = getCurrentUrl();
+  if (url !== decisionsUrl) {
+    decisions.delete(optimizely);
+    decisionsUrl = url;
+  }
+
   let clientDecisions = decisions.get(optimizely);
   if (!clientDecisions) {
     clientDecisions = new Map();

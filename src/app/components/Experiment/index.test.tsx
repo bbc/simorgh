@@ -269,6 +269,31 @@ describe('Experiment', () => {
       expect(screen.getByTestId('context')).toHaveTextContent('null');
     });
 
+    describe('on a new page', () => {
+      afterEach(() => {
+        window.history.replaceState(null, '', '/');
+      });
+
+      const renderOnPage = async (url: string) => {
+        window.history.replaceState(null, '', url);
+        const { unmount } = render(withClient(<ClientExperiment />));
+        await waitFor(() =>
+          expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        );
+        unmount();
+      };
+
+      it('decides again, including on returning to an earlier page', async () => {
+        await renderOnPage('/a');
+        await renderOnPage('/a');
+        expect(decide).toHaveBeenCalledTimes(1);
+
+        await renderOnPage('/b');
+        await renderOnPage('/a');
+        expect(decide).toHaveBeenCalledTimes(3);
+      });
+    });
+
     it('decides and provides the experiment once activated, without remounting children', async () => {
       const { rerender } = render(
         withClient(<ClientExperiment activate={false} />),
