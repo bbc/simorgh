@@ -7,3 +7,7 @@ export type LiveRadioTipoPageData = {
   curations: Curation[];
   metadata: { type?: string; atiAnalytics: ATIData };
 };
+
+export const isTipoLiveRadioData = (
+  pageData: object,
+): pageData is LiveRadioTipoPageData => 'curations' in pageData;

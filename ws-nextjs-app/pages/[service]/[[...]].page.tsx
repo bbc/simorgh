@@ -43,6 +43,7 @@ import { OnDemandAudioProps } from './onDemandAudio/types';
 import handleOnDemandTvRoute from './onDemandTv/handleOnDemandTvRoute';
 // Live Radio
 import handleLiveRadioRoute from './liveRadio/handleLiveRadioRoute';
+import { isTipoLiveRadioData } from './liveRadio/types';
 // Offline
 import handleOfflineRoute from './offline/handleOfflineRoute';
 
@@ -173,7 +174,7 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
     case TV_PAGE:
       return withMediaError(OnDemandTvPage)({ ...props });
     case LIVE_RADIO_PAGE:
-      if ('curations' in props.pageData) {
+      if (isTipoLiveRadioData(props.pageData)) {
         return <LiveRadioTipoLayout {...props} />;
       }
       return withMediaError(LiveRadioPage)({ ...props });
