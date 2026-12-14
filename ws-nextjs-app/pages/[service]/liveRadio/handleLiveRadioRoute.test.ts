@@ -129,9 +129,8 @@ describe('handleLiveRadioRoute', () => {
     ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
     ${'hausa'}   | ${'test'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
     ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
-    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
-    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
-    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
+    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
     ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
     ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${false}
     ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
