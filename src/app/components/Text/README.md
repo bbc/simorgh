@@ -23,3 +23,13 @@ The `Text` component is used to render the correct typography for the service. F
 
 <Text as="p" fontVariant="serifBold" size="atlas">This is text in a bold serif font, in atlas size and inside of a paragraph element.</Text>
 ```
+
+## Styling
+
+`Text` is styled with SCSS Modules. `size` is represented by two inline custom properties referring to responsive theme aliases. The default `fontVariant`, `sansRegular`, is set once in the stylesheet rather than written to every element's inline styles as `--gel-font-family`, `--gel-font-style` and `--gel-font-weight` custom properties, keeping AMP pages within their CSS budget. Other variants are written inline as those three custom properties. `index.module.scss` reads them with `theme.typography-from-custom-properties`, so service fonts and sizes still come from the theme. The default colour is `grey-10`.
+
+A `style` prop is merged after those generated properties, and `className` is added alongside the component's own class.
+
+The component's rule has a single-class specificity. To override its `color`, `font-size`, `line-height` or `font-family` from a consumer, pass a `className` and use a selector with higher specificity, for example `p.description` or `.card .title`, in the consumer's `.module.scss`.
+
+Element-qualified selectors such as `p.description` depend on the rendered tag. If you change `as` or a `Heading`'s `level`, update the selector too; otherwise the override will no longer match.

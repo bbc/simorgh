@@ -35,7 +35,7 @@ exports[`should match snapshot for News & International 1`] = `
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/news/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/news/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -267,7 +267,7 @@ exports[`should match snapshot for News article with provided author twitter han
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/news/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/news/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -489,7 +489,7 @@ exports[`should match snapshot for Persian News & UK origin 1`] = `
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/persian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/persian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {

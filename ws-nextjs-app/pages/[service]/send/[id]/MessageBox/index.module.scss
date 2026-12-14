@@ -7,3 +7,34 @@
     color: CanvasText;
   }
 }
+
+// Element-qualified so these beat BulletedList's own single-class rules.
+ul.errorSummaryList {
+  margin-bottom: 0;
+  padding-inline-start: 0; // reset
+  margin-top: theme.$spacings-half;
+}
+
+li.errorSummaryListItem {
+  margin-bottom: 0; // reset
+}
+
+strong.errorText,
+span.plainLabel,
+a.plainLabel {
+  color: theme.$palette-white;
+}
+
+span.plainLabel,
+a.plainLabel {
+  display: inline-block;
+  padding: theme.pixelsToRem-px-to-rem(6) 0;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    text-decoration: none;
+  }
+}
+
+a.plainLabel {
+  @include theme.fontSizes-gel-font-size(minion);
+}

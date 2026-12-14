@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet';
+import { renderToString } from 'react-dom/server';
 import {
   articleDataNews,
   articleDataPersian,
@@ -8,6 +9,7 @@ import { getAuthorTwitterHandle } from '../../../components/Byline/utilities';
 import {
   render,
   waitFor,
+  AllTheProviders,
 } from '../../../components/react-testing-library-with-providers';
 import ArticleMetadata from './index';
 
@@ -32,6 +34,69 @@ const propsForNewsInternationalWithByline = {
     articleDataPidginWithByline.content.model.blocks,
   ),
 };
+
+describe('Markdown alternate link', () => {
+  beforeEach(() => {
+    Helmet.canUseDOM = false;
+  });
+
+  afterEach(() => {
+    Helmet.canUseDOM = true;
+  });
+
+  const renderMetadata = options => {
+    renderToString(
+      <AllTheProviders {...options}>
+        <ArticleMetadata {...propsForNewsInternational} />
+      </AllTheProviders>,
+    );
+    return Helmet.renderStatic().link.toString();
+  };
+
+  it.each([
+    ['/russian/articles/c6wyzl2xdyz2o', 'russian'],
+    ['/serbian/articles/c6294n8el2ro/lat', 'serbian'],
+    [
+      '/russian/watch/c6wyzl2xdyz2o',
+      'russian',
+      '/russian/articles/c6wyzl2xdyz2o',
+    ],
+    [
+      '/russian/listen/c6wyzl2xdyz2o',
+      'russian',
+      '/russian/articles/c6wyzl2xdyz2o',
+    ],
+  ])(
+    'advertises the Markdown version of %s in server-rendered metadata',
+    (pathname, service, markdownPath = pathname) => {
+      const links = renderMetadata({
+        pathname,
+        service,
+        bbcOrigin: 'https://www.bbc.com',
+        toggles: { renderMarkDown: { enabled: true } },
+      });
+
+      expect(links).toContain(
+        `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
+      );
+    },
+  );
+
+  it.each([
+    ['disabled', { toggles: { renderMarkDown: { enabled: false } } }],
+    ['missing', { toggles: {} }],
+    ['AMP', { isAmp: true }],
+    ['Lite', { isLite: true }],
+    ['app', { isApp: true }],
+  ])('does not advertise Markdown when %s', (_, options) => {
+    const links = renderMetadata({
+      toggles: { renderMarkDown: { enabled: true } },
+      ...options,
+    });
+
+    expect(links).not.toContain('type="text/markdown"');
+  });
+});
 
 it('should render the article tags', async () => {
   render(<ArticleMetadata {...propsForNewsInternational} />, {

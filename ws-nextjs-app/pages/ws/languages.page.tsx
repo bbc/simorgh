@@ -44,7 +44,6 @@ export const getServerSideProps = withRequestProps(async context => {
       pathname: '/ws/languages',
       status: data?.status ?? INTERNAL_SERVER_ERROR,
       isAmp: false,
-      isNextJs: true,
       error: data?.error || null,
       pageData: {
         ...data?.pageData,

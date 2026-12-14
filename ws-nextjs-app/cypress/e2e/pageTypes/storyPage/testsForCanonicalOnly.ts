@@ -74,7 +74,7 @@ export default ({ service, pageType, variant }: ServiceParametersType) => {
       // included in a Story and twitter needs to be prompted to render the tweet
       // rather than leaving it as core content
       //
-      // Specifically it runs against this asset http://localhost:7080/russian/features-54391793
+      // Specifically it runs against this asset http://localhost:7081/russian/features-54391793
       // but should pass against any page Story page with 2 or more tweets
       it('Lazy loaded tweets enrich', () => {
         cy.window()
@@ -119,7 +119,7 @@ export default ({ service, pageType, variant }: ServiceParametersType) => {
       // included in a Story and instagram needs to be prompted to render the instagram post
       // rather than leaving it as core content
       //
-      // Specifically it runs against this asset http://localhost:7080/russian/news-55041160
+      // Specifically it runs against this asset http://localhost:7081/russian/news-55041160
       // but should pass against any page Story page with 2 or more instagram posts
       it('Lazy loaded instagram posts enrich', () => {
         cy.window()

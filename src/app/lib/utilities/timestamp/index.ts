@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import {
-  sanitiseDuration,
+  getDurationInSeconds,
   sanitiseLocale,
   applyFormat,
   withArabicComma,
@@ -43,9 +43,7 @@ export const formatDuration = ({
 }): string => {
   const sanitisedLocale = sanitiseLocale(locale);
 
-  const totalSeconds = sanitiseDuration(duration).total({
-    unit: 'seconds',
-  });
+  const totalSeconds = getDurationInSeconds(duration);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = Math.floor(totalSeconds % 60);

@@ -9,10 +9,10 @@ the temporary tabindex attributes are removed so normal navigation is restored.
 
 ## Props
 
-| Name                      | type                        | Description                                               |
-| ------------------------- | --------------------------- | --------------------------------------------------------- |
-| navItems                  | Navigation[]                | Array of Navigation items to display within the component |
-| propsForTopBarOJComponent | { blocks?: TopStoryItem[] } | Optional object with blocks to display TopStoryItem       |
+| Name                      | type                                                          | Description                                               |
+| ------------------------- | ------------------------------------------------------------- | --------------------------------------------------------- |
+| navItems                  | Navigation[]                                                  | Array of Navigation items to display within the component |
+| propsForTopBarOJComponent | { blocks?: TopStoryItem[]; livePage?: LivePagePromo \| null } | Optional Top Stories items and live promo for the top bar |
 
 ## How to use
 

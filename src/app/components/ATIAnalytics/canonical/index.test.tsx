@@ -85,6 +85,13 @@ describe('Canonical ATI Analytics', () => {
   // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
   beacon.default = mockSendBeacon;
 
+  it('renders without analytics parameters when no Reverb provider is present', () => {
+    const { container } = render(<CanonicalATIAnalytics />);
+
+    expect(container.querySelector('noscript')).toBeInTheDocument();
+    expect(mockSendBeacon).not.toHaveBeenCalled();
+  });
+
   it('should add scripts to helmet', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);
 
@@ -152,6 +159,34 @@ describe('Canonical ATI Analytics', () => {
 
     expect(mockSendBeacon).not.toHaveBeenCalled();
   });
+
+  it.each([true, false])(
+    'includes article freshness in the static page-view script when isLite is %s',
+    isLite => {
+      render(
+        <CanonicalATIAnalytics
+          reverbParams={{
+            ...mockReverbParams,
+            params: {
+              ...mockReverbParams.params,
+              page: {
+                ...mockReverbParams.params.page,
+                additionalProperties: {
+                  ...mockReverbParams.params.page.additionalProperties,
+                  experience_presentation: 'superFresh',
+                },
+              },
+            },
+          }}
+        />,
+        { isLite },
+      );
+
+      expect(Helmet.peek().scriptTags[1].innerHTML).toContain(
+        '&experience_presentation=superFresh',
+      );
+    },
+  );
 
   it('should call sendBeacon with resonanceParams when provided', () => {
     jest.spyOn(isOperaProxy, 'default').mockImplementation(() => false);

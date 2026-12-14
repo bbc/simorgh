@@ -1,0 +1,7 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    @include theme.fontSizes-gel-font-size(doublePica);
+  }
+}

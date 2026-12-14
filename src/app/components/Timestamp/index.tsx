@@ -2,7 +2,7 @@ import { PropsWithChildren } from 'react';
 import clsx from 'clsx';
 import styles from './index.module.scss';
 
-interface TimestampProps {
+export interface TimestampProps {
   datetime?: string;
   padding?: boolean;
   className?: string;

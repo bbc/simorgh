@@ -1,0 +1,6 @@
+@use '@scss/themeTokens' as theme;
+
+h1.title,
+span.description {
+  color: theme.$palette-ghost;
+}

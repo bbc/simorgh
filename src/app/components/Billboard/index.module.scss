@@ -1,0 +1,10 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading,
+h2.moreOnThisHeading {
+  color: theme.$palette-white;
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+}

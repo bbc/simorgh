@@ -85,9 +85,8 @@ export default {
       },
     }),
 
-  title: ({ palette, spacings, mq }: Theme) =>
+  title: ({ spacings, mq }: Theme) =>
     css({
-      color: palette.WHITE,
       margin: 0,
       marginTop: `${pixelsToRem(30)}rem`,
       [mq.GROUP_1_MIN_WIDTH]: {
@@ -101,9 +100,8 @@ export default {
       },
     }),
 
-  description: ({ palette, spacings, mq }: Theme) =>
+  description: ({ spacings, mq }: Theme) =>
     css({
-      color: palette.GREY_2,
       paddingTop: `${spacings.FULL}rem`,
       [mq.GROUP_1_MIN_WIDTH]: {
         paddingTop: `${spacings.DOUBLE}rem`,

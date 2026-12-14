@@ -36,7 +36,7 @@ describe('Canonical Comscore Analytics ', () => {
         expect(scriptEl).toBeInTheDocument();
         expect(scriptEl).toHaveAttribute('async');
         expect(scriptEl.src).toEqual(
-          'http://localhost:7080/static/js/comscore/main-1.0.js',
+          'http://localhost:7081/static/js/comscore/main-1.0.js',
         );
       });
     });

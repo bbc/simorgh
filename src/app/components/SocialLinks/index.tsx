@@ -129,7 +129,7 @@ const SocialLinks = ({
       css={styles.container}
       {...viewTracker}
     >
-      <Heading level={2} id={id} css={styles.heading}>
+      <Heading level={2} size="doublePica" id={id} css={styles.heading}>
         {title}
       </Heading>
       {hasMultipleItems ? (
