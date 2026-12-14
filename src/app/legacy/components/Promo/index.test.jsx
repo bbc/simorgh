@@ -587,20 +587,42 @@ describe('Promo component - Next.js Image adapter', () => {
       { lazyLoad: true, mobileSize: '100vw', tabletSize: '100vw' },
     ],
     ['JPEG template', { lazyLoad: true, src: JPEG_TEMPLATE }],
+    ['homepage picture', { lazyLoad: true }, 'home'],
+    [
+      'explicit image defaults',
+      {
+        darkPlaceholder: false,
+        fillParentAtDesktop: false,
+        hasCaption: false,
+        isPortraitOrientation: false,
+        placeholder: true,
+        preload: false,
+      },
+    ],
   ])(
     'renders the same image attributes as the existing renderer (%s)',
-    (_, props) => {
-      const attributes = ['alt', 'src', 'sizes', 'loading', 'fetchpriority'];
+    (_, props, pageType = 'article') => {
+      const attributes = [
+        'alt',
+        'src',
+        'loading',
+        'fetchpriority',
+        'data-nimg',
+      ];
       const getRendered = enabled => {
         const { container, unmount } = render(<AdapterFixture {...props} />, {
+          pageType,
           toggles: { nextJsImageAdapter: { enabled } },
         });
         const img = getImage();
         const wrapper = img.closest('div');
+        const fallback =
+          container.querySelector('source[type="image/jpeg"]') ?? img;
         const result = {
           ...Object.fromEntries(
             attributes.map(name => [name, img.getAttribute(name)]),
           ),
+          sizes: fallback.getAttribute('sizes'),
           webpSizes: container
             .querySelector('source[type="image/webp"]')
             ?.getAttribute('sizes'),
@@ -613,12 +635,16 @@ describe('Promo component - Next.js Image adapter', () => {
       const existing = getRendered(false);
       const adapter = getRendered(true);
 
+      expect(existing['data-nimg']).toBeNull();
+      expect(existing.webpSizes).toBe(
+        pageType === 'home' ? existing.sizes : undefined,
+      );
       expect(adapter).toEqual({
         ...existing,
+        'data-nimg': '1',
         // The fallback <img> uses the original format, so browsers without WebP can show it.
         src: existing.src.replace(/\.webp$/, ''),
-        // The existing renderer only adds a <picture> on Home pages.
-        webpSizes: existing.webpSizes ?? existing.sizes,
+        webpSizes: existing.sizes,
       });
     },
   );
@@ -654,8 +680,11 @@ describe('Promo component - Next.js Image adapter', () => {
     ['style', { style: { color: 'red' } }],
     ['imageRef', { imageRef: () => {} }],
     ['darkPlaceholder', { darkPlaceholder: true }],
+    ['desktop fill', { fillParentAtDesktop: true }],
     ['hasCaption', { hasCaption: true }],
+    ['portrait orientation', { isPortraitOrientation: true }],
     ['placeholder', { placeholder: false }],
+    ['an unknown prop with a false value', { unknownOption: false }],
     ['width and height', { width: 800, height: 450 }],
   ])('keeps the existing renderer when %s is set', (_, props) => {
     render(<AdapterFixture {...props} />, { toggles });

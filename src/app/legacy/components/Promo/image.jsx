@@ -21,7 +21,6 @@ const ADAPTER_WIDTH = 800;
 const ADAPTER_HEIGHT = 450;
 
 // Props the adapter reproduces, or that the existing renderer ignores or overrides for promos.
-// Any other prop keeps the existing renderer so that it is never dropped silently.
 const ADAPTER_COMPATIBLE_PROPS = new Set([
   'alt',
   'aspectRatio',
@@ -36,6 +35,23 @@ const ADAPTER_COMPATIBLE_PROPS = new Set([
   'sizes',
   'srcSet',
 ]);
+
+const ADAPTER_COMPATIBLE_DEFAULTS = new Map([
+  ['darkPlaceholder', false],
+  ['fillParentAtDesktop', false],
+  ['hasCaption', false],
+  ['isPortraitOrientation', false],
+  ['placeholder', true],
+  ['preload', false],
+]);
+
+const hasAdapterCompatibleProps = props =>
+  Object.entries(props).every(
+    ([key, value]) =>
+      value === undefined ||
+      ADAPTER_COMPATIBLE_PROPS.has(key) ||
+      ADAPTER_COMPATIBLE_DEFAULTS.get(key) === value,
+  );
 
 const Wrapper = styled.div`
   margin-bottom: ${GEL_SPACING};
@@ -134,9 +150,6 @@ const Image = props => {
   const srcWith240Width = src?.replace('{width}', 240);
   // Templates without `.webp` get it appended, as the existing renderer does, so the adapter adds a WebP source.
   const adapterSrc = src && (src.endsWith('.webp') ? src : `${src}.webp`);
-  const hasAdapterCompatibleProps = Object.entries(rest).every(
-    ([key, value]) => value === undefined || ADAPTER_COMPATIBLE_PROPS.has(key),
-  );
   // The adapter cannot express lazy loading with high priority, which the existing renderer supports.
   const hasAdapterCompatiblePriority =
     !rest.fetchPriority || (rest.fetchPriority === 'high' && !rest.lazyLoad);
@@ -146,7 +159,7 @@ const Image = props => {
     !isAmpRequest &&
     !isLiteRequest &&
     !isPortraitImage &&
-    hasAdapterCompatibleProps &&
+    hasAdapterCompatibleProps(rest) &&
     hasAdapterCompatiblePriority &&
     isImageAdapterSource(adapterSrc);
   const adapterLoading =

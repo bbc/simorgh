@@ -30,8 +30,8 @@ type ImageAdapterProps = {
 ## Prop decisions
 
 - **Kept:** `src`, `alt`, `width`, `height`, `sizes`, `loading`, `placeholder`, `className`. `width` and `height` set the aspect ratio. `sizes` stays with the consumer, which owns the layout.
-- **Removed:** `attribution`. The existing `Image` renders it only in `amp-img`, so canonical pages never show it. Consumers render copyright as children, as `ImageWithCaption` does. Promo passes `attribution` through, and both renderers ignore it there.
-- **Not added yet:** `preload` and `hasCaption` (with children). Only `ImageWithCaption` needs them, and it is the proposed second trial component, which needs team confirmation first. Until then, `preload` and `hasCaption` stay on the existing renderer.
+- **Not part of the adapter API:** `attribution`. The existing `Image` uses this prop on `amp-img` only. Passing it to a canonical promo does not display a credit with either renderer. Consumers such as `ImageWithCaption` render their own copyright text.
+- **Not supported by the adapter:** preloading and caption children. Consumers that need them stay on the existing renderer. `ImageWithCaption` is a proposed second trial component, pending team confirmation.
 
 ## Limits
 
@@ -43,17 +43,18 @@ type ImageAdapterProps = {
 - **AMP and Lite.** `amp-img` must stay for AMP validation, and Lite pages show no images.
 - **Portrait promo images.** These keep the blurred background, `object-fit: contain`, and no placeholder.
 - **Other sources.** Programme images (`/images/ic/{width}xn/`), non-`ace` iChef paths, and concrete URLs without `{width}`.
-- **Props the adapter cannot reproduce.** Promo routes to the existing renderer when any of these is set: `preload`, `darkPlaceholder`, `hasCaption`, `fillParentAtDesktop`, `imageRef`, `style`, `placeholder`, `width`, `height`, or `lazyLoad` with `fetchPriority="high"`. Any prop not in `ADAPTER_COMPATIBLE_PROPS` in [Promo/image.jsx](../../legacy/components/Promo/image.jsx) also routes there, so no prop is dropped silently.
+- **Explicit defaults are eligible.** Passing `placeholder={true}`, or `false` for `preload`, `darkPlaceholder`, `hasCaption`, `fillParentAtDesktop` or `isPortraitOrientation`, is equivalent to omitting those props.
+- **Behaviour the adapter cannot reproduce.** The opposite values for those options, explicit dimensions, a ref or style, and lazy loading combined with high fetch priority keep the promo on the existing renderer. [Promo.Image](../../legacy/components/Promo/image.jsx) also sends unrecognised props with defined values to that renderer; this does not add support for those props.
 - **Promo consumers that can use the adapter.** `CurationPromo`, `HierarchicalGrid` and `HighImpactPromo`, for landscape canonical images.
-- **Components not migrated.** Each uses `Image` or its own image component and passes props the adapter doesn't accept, such as `preload`, `hasCaption`, `fillParentAtDesktop`, `imageRef`, `darkPlaceholder`, `aspectRatio` or its own `srcSet`: Billboard, MaskedImage, ImageWithCaption, FrostedGlassPromo, MessageBanner, SocialLinks, OnDemandImage, RecommendationsPromoImage, PortraitVideoPromo, EpisodeList, PodcastPromo, the live Header, and the OptimoPromos `Image` (used by `RelatedContentItem`).
+- **Components not migrated.** Billboard, MaskedImage, ImageWithCaption, FrostedGlassPromo, MessageBanner, SocialLinks, OnDemandImage, RecommendationsPromoImage, PortraitVideoPromo, EpisodeList, PodcastPromo and the live Header keep their existing image paths. The separate [OptimoPromos Image](../../legacy/components/OptimoPromos/Image/index.jsx), used by both [RelatedContentItem](../RelatedContentSection/RelatedContentItem/index.tsx) and [LatestMediaItem](../../pages/MediaArticlePage/PagePromoSections/LatestMediaSection/LatestMediaItem/index.tsx), is also outside the trial.
 
 ## Intentional differences from the existing renderer
 
-- **Formats outside the homepage.** The existing renderer uses `<picture>` only on the homepage. On other canonical pages it puts WebP candidates in `<img srcset>` with no JPEG fallback. The adapter always serves WebP with a JPEG fallback.
-- **`<img src>`.** Always the 240px JPEG, even for WebP templates. The existing renderer uses the template's own format, so a WebP template gives a WebP `src`.
+- **Formats and layout hints.** On the homepage, the existing renderer puts the WebP and original-format candidates and `sizes` on two `<source>` elements. The adapter keeps the WebP `<source>` and puts the original-format candidates and the same `sizes` on the `<img>`. On other canonical pages the existing renderer puts WebP candidates directly in `<img srcset>` with no original-format fallback.
+- **`<img src>`.** The adapter uses the 240px original-format image (JPEG or PNG). The existing renderer uses the template's own format, so a WebP template gives a WebP `src`.
 - **Decoding.** Next sets `decoding="async"`. The existing renderer keeps the browser default.
 - **Attributes.** Next adds `width`, `height`, `data-nimg` and `color: transparent` to `<img>`. CSS sets the rendered size, so layout doesn't change. Next shows alt text again if the image fails to load, as the existing renderer does.
-- **Preloads.** Neither renderer preloads promo images. A `preload` prop routes to the existing renderer, which renders one preload link.
+- **Preloads.** Promos do not preload by default. `preload={true}` selects the existing renderer and emits one preload link. The adapter does not emit a preload, even for `loading="priority"`.
 
 ## Enabling locally
 
