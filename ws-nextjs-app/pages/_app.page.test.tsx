@@ -64,7 +64,7 @@ describe('CustomApp', () => {
     expect(CustomApp).not.toHaveProperty('getInitialProps');
   });
 
-  it('uses the service SCSS theme for AV embed errors but not successful embeds', async () => {
+  it('uses the service SCSS theme for AV embeds and their errors', async () => {
     const Page = () => <p>AV embed content</p>;
     const pageProps: Parameters<typeof CustomApp>[0]['pageProps'] = {
       service: 'serbian',
@@ -105,7 +105,15 @@ describe('CustomApp', () => {
     );
 
     expect(screen.getByText('AV embed content')).toBeInTheDocument();
-    expect(screen.queryByTestId('scss-theme')).not.toBeInTheDocument();
+    expect(screen.getByTestId('scss-theme')).toHaveAttribute(
+      'data-service',
+      'serbian',
+    );
+    expect(screen.getByTestId('scss-theme')).toHaveAttribute(
+      'data-variant',
+      'cyr',
+    );
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
   });
 
   it.each([
