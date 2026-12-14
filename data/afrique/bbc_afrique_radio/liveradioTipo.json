@@ -4,25 +4,49 @@
     "description": "Infos, musique et sports",
     "curations": [
       {
-        "curationId": "urn:bbc:tipo:list:bbc_afrique_radio:media-player",
+        "curationId": "urn:bbc:tipo:list:28c7a013-0ed9-4019-a68e-626dbc05553e",
+        "curationType": "tipo-curation",
         "position": 0,
-        "visualStyle": "NONE",
+        "title": "BBC Afrique Radio",
         "visualProminence": "NORMAL",
-        "summaries": [],
+        "visualStyle": "NONE",
+        "intent": "MEDIA_PLAYER",
         "mediaCollection": [
           {
             "type": "liveRadio",
             "model": {
-              "urn": "urn:bbc:pips:pip:p030s6dq",
-              "synopses": {},
+              "urn": "urn:bbc:pips:sid:bbc_afrique_radio",
+              "title": "14/12/2026 GMT",
+              "type": "episode",
+              "synopses": {
+                "short": "Infos, musique et sports",
+                "medium": "Vivez le meilleur de la musique africaine et internationale.",
+                "long": ""
+              },
               "mediaType": "audio",
+              "imageUrlTemplate": "https://ichef.bbci.co.uk/ace/standard/$recipe/cpsdevpb/ef43/test/0ca83210-9adf-11f1-9819-d71ded437a0f.png",
               "masterbrand": {
-                "id": "bbc_afrique_radio"
+                "id": "bbc_afrique_radio",
+                "name": "BBC Afrique Radio",
+                "networkName": "BBC Afrique Radio",
+                "type": "radio",
+                "imageUrlTemplate": "ichef.bbci.co.uk/images/ic/$recipe/p0ndjzvl.png"
               },
               "version": {
+                "vpid": "w1msm33hplrh4m6",
+                "duration": "PT47M30S",
+                "availabilityType": "simulcast",
+                "versionTypes": [
+                  { "type": "Original", "name": "Original version" }
+                ],
+                "schedule": null,
                 "serviceId": "bbc_afrique_radio",
-                "status": "LIVE"
-              }
+                "authToken": null,
+                "status": "LIVE",
+                "warnings": null
+              },
+              "overtypedTitle": "BBC Afrique Radio",
+              "leadMedia": true
             }
           }
         ]
@@ -31,44 +55,44 @@
         "curationId": "urn:bbc:programmes:available-episodes:bbc_afrique_radio",
         "curationType": "available-episodes",
         "position": 1,
-        "title": "Radio Schedule",
+        "title": "BBC Afrique Radio",
         "visualProminence": "NORMAL",
-        "visualStyle": "NONE",
+        "visualStyle": "FEED",
         "radioSchedule": [
           {
-            "id": "p0h55kgb",
+            "id": "p0pm2lk7",
             "state": "next",
-            "startTime": "2024-02-19T18:10:00.000Z",
-            "link": "/afrique/bbc_afrique_radio/w172z9h4xjm21l8",
-            "brandTitle": "A Vous L'antenne",
-            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
-            "duration": "PT20M"
+            "startTime": "2026-12-14T12:00:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w1730q56ky7hlth",
+            "brandTitle": "BBC Midi",
+            "summary": "Le point de l'actualité à la mi-journée",
+            "duration": "PT10M"
           },
           {
-            "id": "p0h537p5",
+            "id": "p0pm10gr",
             "state": "onDemand",
-            "startTime": "2024-02-19T12:20:00.000Z",
-            "link": "/afrique/bbc_afrique_radio/w172z9fxrfq0d2x",
+            "startTime": "2026-12-14T09:02:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w1730pzvty0wxnf",
             "brandTitle": "A Vous L'antenne",
             "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
             "duration": "PT10M"
           },
           {
-            "id": "p0h537p3",
+            "id": "p0pm0p94",
             "state": "onDemand",
-            "startTime": "2024-02-19T12:10:00.000Z",
-            "link": "/afrique/bbc_afrique_radio/w172z9lfpg0sjtn",
-            "brandTitle": "Au Coeur De L'actu",
-            "summary": "Un jour, un thème pour aller plus en profondeur sur les sujets qui font bouger l’Afrique",
+            "startTime": "2026-12-14T08:02:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w1730pzvty0wsx9",
+            "brandTitle": "A Vous L'antenne",
+            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
             "duration": "PT10M"
           },
           {
-            "id": "p0h523rx",
+            "id": "p0pm0d7w",
             "state": "onDemand",
-            "startTime": "2024-02-19T09:02:00.000Z",
-            "link": "/afrique/bbc_afrique_radio/w172z9fxrfpzzqp",
-            "brandTitle": "A Vous L'antenne",
-            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
+            "startTime": "2026-12-14T07:00:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w1730qf08vz0d53",
+            "brandTitle": "Le Journal",
+            "summary": "Le premier rendez-vous d'information de la matinée.",
             "duration": "PT10M"
           }
         ]
@@ -76,11 +100,12 @@
     ],
     "metadata": {
       "atiAnalytics": {
-        "contentId": "urn:bbc:pips:bbc_afrique_radio",
+        "contentId": "urn:bbc:tipo:topic:cqg6mn81e6kwt",
         "contentType": "player-live",
         "pageIdentifier": "afrique.bbc_afrique_radio.liveradio.page",
         "pageTitle": "BBC Afrique Radio"
       }
     }
-  }
+  },
+  "contentType": "application/json; charset=utf-8"
 }

@@ -1309,8 +1309,8 @@ describe('buildSettings', () => {
         ],
         liveRewind: true,
         simulcast: true,
-        title: '',
-        summary: '',
+        title: 'BBC Afrique Radio',
+        summary: 'Infos, musique et sports',
       });
       expect(result?.mediaType).toBe('liveRadio');
     });

@@ -27,7 +27,7 @@ const getAresPlaylistDetails = (liveRadioBlocks: LiveRadioBlock['model']) => {
 };
 
 const getTipoPlaylistDetails = (model?: LiveRadioTipoBlock['model']) => ({
-  title: model?.title ?? '',
+  title: model?.overtypedTitle ?? model?.title ?? '',
   summary: model?.synopses?.short ?? '',
   serviceID: model?.version?.serviceId,
 });

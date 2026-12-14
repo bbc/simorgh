@@ -81,7 +81,8 @@ export type LiveRadioTipoBlock = {
   model: {
     urn: string;
     title?: string;
-    synopses: { short?: string };
+    overtypedTitle?: string;
+    synopses: { short?: string; medium?: string; long?: string };
     mediaType: 'audio';
     masterbrand: { id: string };
     version: { serviceId: string; status: string };
