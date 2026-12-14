@@ -83,9 +83,14 @@ const ClientSideExperiment = ({
 
     let cancelled = false;
 
-    decideOnce(optimizely, name, timeout).then(decidedVariation => {
-      if (!cancelled) setVariation(decidedVariation);
-    });
+    decideOnce(optimizely, name, timeout)
+      .then(decidedVariation => {
+        if (!cancelled) setVariation(decidedVariation);
+      })
+      // A failed decision leaves the user unbucketed, as a timeout does.
+      .catch(() => {
+        if (!cancelled) setVariation(null);
+      });
 
     return () => {
       cancelled = true;

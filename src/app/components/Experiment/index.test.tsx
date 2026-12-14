@@ -289,5 +289,19 @@ describe('Experiment', () => {
       expect(decide).not.toHaveBeenCalled();
       expect(screen.getByTestId('variation')).toHaveTextContent('null');
     });
+
+    it('leaves the user unbucketed when the decision fails', async () => {
+      decide.mockImplementationOnce(() => {
+        throw new Error('decide failed');
+      });
+
+      render(withClient(<ClientExperiment />));
+
+      await waitFor(() => expect(decide).toHaveBeenCalled());
+      await act(() => Promise.resolve());
+
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+      expect(screen.getByTestId('context')).toHaveTextContent('null');
+    });
   });
 });
