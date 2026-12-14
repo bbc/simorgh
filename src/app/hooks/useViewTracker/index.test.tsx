@@ -360,9 +360,22 @@ describe('useViewTracker', () => {
 
         const renderTracked = (element: ReactNode) => (
           <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
-            {wrapper({ children: element })}
+            {wrapper({ children: element, atiData: atiAnalytics })}
           </OptimizelyProvider>
         );
+
+        const completeView = async (element: HTMLElement) => {
+          act(() => {
+            triggerIntersection({
+              changes: [{ isIntersecting: true }],
+              observer: getObserverInstance(element),
+            });
+          });
+
+          await act(() => {
+            jest.advanceTimersByTime(1100);
+          });
+        };
 
         const reconnectsAfter = async (first: ReactNode, second: ReactNode) => {
           const { getByTestId, rerender } = render(renderTracked(first));
@@ -381,7 +394,7 @@ describe('useViewTracker', () => {
           return { firstObserver, nextObserver: getObserverInstance(element) };
         };
 
-        it('re-arms the tracker when an <Experiment> activates', async () => {
+        it('sends an attributed view when an <Experiment> activates after the view was sent', async () => {
           const experiment = (variant: string | null) => (
             <ExperimentProvider
               experimentName="my_experiment"
@@ -391,13 +404,37 @@ describe('useViewTracker', () => {
             </ExperimentProvider>
           );
 
-          const { firstObserver, nextObserver } = await reconnectsAfter(
-            experiment(null),
-            experiment('variant'),
+          const { getByTestId, rerender } = render(
+            renderTracked(experiment(null)),
+          );
+          const element = getByTestId('tracked-element');
+          await waitFor(() =>
+            expect(() => getObserverInstance(element)).not.toThrow(),
           );
 
-          expect(firstObserver.disconnect).toHaveBeenCalled();
-          expect(nextObserver).not.toBe(firstObserver);
+          await completeView(element);
+
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+          expect(defaultOptimizely.track).not.toHaveBeenCalled();
+
+          await act(async () => {
+            rerender(renderTracked(experiment('variant')));
+            await Promise.resolve();
+            await Promise.resolve();
+          });
+
+          await completeView(element);
+
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(2);
+          expect(
+            JSON.stringify(reverbMock.userActionEvent.mock.calls[1]),
+          ).toContain('optimizely.my_experiment.variant');
+          expect(defaultOptimizely.track).toHaveBeenCalledTimes(1);
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'most-read-views',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
         });
 
         it('does not re-arm the tracker when experiment details passed in change', async () => {
