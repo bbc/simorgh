@@ -178,7 +178,7 @@ describe('Navigation - Canonical', () => {
     });
 
     describe('the related articles block ("Top Bar onward journeys")', () => {
-      it('keeps Top Bar OJs alongside the experiment promo, including a duplicate live destination', () => {
+      it('hides Top Bar OJs when the experiment promo is shown', () => {
         const liveItem = topStoriesBlocksWithLiveItem[1];
         const livePage = {
           headline: liveItem.headline ?? '',
@@ -201,15 +201,15 @@ describe('Navigation - Canonical', () => {
         );
 
         expect(
-          screen.getByTestId('top-bar-onward-journeys'),
-        ).toBeInTheDocument();
+          screen.queryByTestId('top-bar-onward-journeys'),
+        ).not.toBeInTheDocument();
         expect(screen.getByTestId('top-bar-live-promo')).toBeInTheDocument();
         const liveDestinationLinks = screen
           .getAllByRole('link')
           .filter(link =>
             link.getAttribute('href')?.endsWith(livePage.destinationUrl),
           );
-        expect(liveDestinationLinks).toHaveLength(2);
+        expect(liveDestinationLinks).toHaveLength(1);
       });
 
       it.each([
