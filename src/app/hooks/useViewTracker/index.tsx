@@ -4,6 +4,7 @@
 import { use, useEffect, useState, useRef, useCallback } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { OptimizelyContext } from '@optimizely/react-sdk';
+import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import {
   STATIC_REVERB_VIEW_TRACKING,
   VIEW_EVENT,
@@ -58,6 +59,12 @@ const getComponentViewTracker = (
     eventType: VIEW_EVENT,
   });
   const { optimizely } = use(OptimizelyContext);
+  const experiment = use(ExperimentContext);
+  // An <Experiment> activating after the view was sent re-arms the tracker,
+  // so the component still sends a view attributed to the experiment.
+  const attributedExperiment = experiment
+    ? `${experiment.experimentName}:${experiment.experimentVariant}`
+    : null;
 
   const observer = useRef(null);
   const timer = useRef(null);
@@ -71,7 +78,7 @@ const getComponentViewTracker = (
   useEffect(() => {
     setComponentHasComeIntoView(alwaysInView);
     setEventSent(false);
-  }, [viewTrackerKey, alwaysInView]);
+  }, [viewTrackerKey, alwaysInView, attributedExperiment]);
 
   useEffect(() => {
     if (componentHasComeIntoView && !timer.current) {
@@ -228,7 +235,14 @@ const getComponentViewTracker = (
     },
     // The ref callback must change with the key so React reattaches tracked elements.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trackingIsEnabled, eventSent, viewThreshold, alwaysInView, viewTrackerKey],
+    [
+      trackingIsEnabled,
+      eventSent,
+      viewThreshold,
+      alwaysInView,
+      viewTrackerKey,
+      attributedExperiment,
+    ],
   );
 
   return viewTracker;

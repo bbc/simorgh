@@ -14,6 +14,7 @@ import { ToggleContextProvider } from '#contexts/ToggleContext';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import { Toggles } from '#app/models/types/global';
+import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import useViewTracker from '.';
 import fixtureData from './fixtureData.json';
@@ -341,6 +342,73 @@ describe('useViewTracker', () => {
         expect(nextObserver).not.toBe(firstObserver);
         expect(nextObserver.observe).toHaveBeenCalledWith(element);
         expect(nextObserver.disconnect).not.toHaveBeenCalled();
+      });
+
+      describe('when experiment attribution changes', () => {
+        const TrackedElement = ({
+          experimentVariant,
+        }: {
+          experimentVariant?: string | null;
+        }) => {
+          const { ref } = useViewTracker({
+            ...trackingData,
+            experimentVariant,
+          });
+
+          return <div data-testid="tracked-element" ref={ref} />;
+        };
+
+        const renderTracked = (element: ReactNode) => (
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            {wrapper({ children: element })}
+          </OptimizelyProvider>
+        );
+
+        const reconnectsAfter = async (first: ReactNode, second: ReactNode) => {
+          const { getByTestId, rerender } = render(renderTracked(first));
+          const element = getByTestId('tracked-element');
+          await waitFor(() =>
+            expect(() => getObserverInstance(element)).not.toThrow(),
+          );
+          const firstObserver = getObserverInstance(element);
+
+          await act(async () => {
+            rerender(renderTracked(second));
+            await Promise.resolve();
+            await Promise.resolve();
+          });
+
+          return { firstObserver, nextObserver: getObserverInstance(element) };
+        };
+
+        it('re-arms the tracker when an <Experiment> activates', async () => {
+          const experiment = (variant: string | null) => (
+            <ExperimentProvider
+              experimentName="my_experiment"
+              experimentVariant={variant}
+            >
+              <TrackedElement />
+            </ExperimentProvider>
+          );
+
+          const { firstObserver, nextObserver } = await reconnectsAfter(
+            experiment(null),
+            experiment('variant'),
+          );
+
+          expect(firstObserver.disconnect).toHaveBeenCalled();
+          expect(nextObserver).not.toBe(firstObserver);
+        });
+
+        it('does not re-arm the tracker when experiment details passed in change', async () => {
+          const { firstObserver, nextObserver } = await reconnectsAfter(
+            <TrackedElement experimentVariant={null} />,
+            <TrackedElement experimentVariant="variant" />,
+          );
+
+          expect(firstObserver.disconnect).not.toHaveBeenCalled();
+          expect(nextObserver).toBe(firstObserver);
+        });
       });
 
       it('should not send event to ATI when element is not in view', async () => {
