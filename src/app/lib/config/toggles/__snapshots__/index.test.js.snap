@@ -94,9 +94,6 @@ exports[`Toggles Config when application environment is live should contain corr
   "sportDataPolling": {
     "enabled": false,
   },
-  "thumbnailMobileSizes": {
-    "enabled": false,
-  },
   "topBarOJs": {
     "enabled": true,
   },
@@ -224,9 +221,6 @@ exports[`Toggles Config when application environment is local should contain cor
   "sportDataPolling": {
     "enabled": true,
   },
-  "thumbnailMobileSizes": {
-    "enabled": false,
-  },
   "topBarOJs": {
     "enabled": true,
   },
@@ -339,9 +333,6 @@ exports[`Toggles Config when application environment is test should contain corr
     "enabled": false,
   },
   "sportDataPolling": {
-    "enabled": false,
-  },
-  "thumbnailMobileSizes": {
     "enabled": false,
   },
   "topBarOJs": {

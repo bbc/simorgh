@@ -1,11 +1,6 @@
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import Promo from '#components/OptimoPromos';
 import isEmpty from 'ramda/src/isEmpty';
-import useToggle from '#hooks/useToggle';
-import {
-  GEL_GROUP_2_SCREEN_WIDTH_MIN,
-  GEL_GROUP_3_SCREEN_WIDTH_MIN,
-} from '#psammead/gel-foundations/src/breakpoints';
 import { ViewTracker } from '#app/lib/analyticsUtils/types';
 import styles from './index.styles';
 import timestampStyles from './index.module.scss';
@@ -30,24 +25,12 @@ type PromoData = {
   };
 };
 
-// Thumbnails render at 75px below 400px, 109px from 400px to 599px and 120px from 600px.
-const THUMBNAIL_WIDTH = 120;
-const SMALL_SCREEN_THUMBNAIL_WIDTH = 109;
-const MOBILE_THUMBNAIL_WIDTH = 75;
-
-const THUMBNAIL_SIZES = `(min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) ${THUMBNAIL_WIDTH}px, 100vw`;
-const MOBILE_THUMBNAIL_SIZES = `(min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) ${THUMBNAIL_WIDTH}px, (min-width: ${GEL_GROUP_2_SCREEN_WIDTH_MIN}) ${SMALL_SCREEN_THUMBNAIL_WIDTH}px, ${MOBILE_THUMBNAIL_WIDTH}px`;
-
 const RelatedContentItem = ({
   item,
   ariaLabelledBy,
   eventTrackingData,
   viewTracker,
 }: RelatedContentItemProps) => {
-  const { enabled: mobileThumbnailSizesEnabled } = useToggle(
-    'thumbnailMobileSizes',
-  );
-
   if (!item || isEmpty(item)) return null;
 
   const promoData = item as PromoData;
@@ -128,11 +111,6 @@ const RelatedContentItem = ({
             altText={altText}
             srcset={primarySrcset}
             fallbackSrcset={fallbackSrcset}
-            sizes={
-              mobileThumbnailSizesEnabled
-                ? MOBILE_THUMBNAIL_SIZES
-                : THUMBNAIL_SIZES
-            }
             width={width}
             height={height}
           />
