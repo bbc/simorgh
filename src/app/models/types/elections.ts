@@ -1,3 +1,5 @@
+import type { Translations } from './translations';
+
 export enum ElectionStatus {
   NOT_YET_STARTED = 'NOT_YET_STARTED',
   COUNTING = 'COUNTING',
@@ -45,6 +47,14 @@ export type WinningCondition = {
   } | null;
 };
 
+export type ElectionTranslationKey = keyof NonNullable<
+  Translations['electionResultsBanner']
+>;
+
+export type ElectionTranslations = Partial<
+  Record<ElectionTranslationKey, string | null>
+>;
+
 export type ElectionResults = {
   title?: string | null;
   stage: {
@@ -70,4 +80,5 @@ export type ElectionResults = {
   };
   candidates: ElectionCandidate[];
   explainer?: string | null;
+  translations?: ElectionTranslations | null;
 };

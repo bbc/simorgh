@@ -5,6 +5,8 @@ import {
   ElectionMetric,
   ElectionStatus,
   ElectionResults as ElectionResultsData,
+  ElectionTranslationKey,
+  ElectionTranslations,
 } from '#app/models/types/elections';
 import { TriangleDown } from '#app/components/icons';
 import styles from './index.module.scss';
@@ -92,10 +94,29 @@ const LiveIcon = () => (
   </svg>
 );
 
+const hasText = (value?: string | null): value is string =>
+  typeof value === 'string' && value.trim() !== '';
+
+const mergeTranslations = ({
+  config,
+  service,
+}: {
+  config?: ElectionTranslations | null;
+  service?: Partial<Record<ElectionTranslationKey, string>>;
+}): Partial<Record<ElectionTranslationKey, string>> => ({
+  ...service,
+  ...Object.fromEntries(
+    Object.entries(config ?? {}).filter(([, value]) => hasText(value)),
+  ),
+});
+
 const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
-  const t = translations?.electionResultsBanner;
+  const t = mergeTranslations({
+    config: results?.translations,
+    service: translations?.electionResultsBanner,
+  });
   const [explainerOpen, setExplainerOpen] = useState(false);
 
   if (!results) return null;

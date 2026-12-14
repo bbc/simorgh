@@ -300,6 +300,62 @@ describe('ArticleElectionResults', () => {
         screen.getByRole('link', { name: 'Kai tsaye' }),
       ).toBeInTheDocument();
     });
+
+    it('should prefer config translations from the results data', () => {
+      renderWithConfig({
+        translations: hausaTranslations,
+        results: {
+          ...electionResultsFixture,
+          translations: {
+            results: 'Sakamako',
+            statesCounted: '{returned}/{total} jihohi',
+          },
+        },
+      });
+
+      expect(
+        screen.getByRole('heading', { name: 'Sakamako' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('18/36 jihohi')).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Kai tsaye' }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      ['empty', ''],
+      ['blank', '  '],
+      ['null', null],
+    ])(
+      'should fall back to service translations when a config translation is %s',
+      (_, value) => {
+        renderWithConfig({
+          translations: hausaTranslations,
+          results: {
+            ...electionResultsFixture,
+            translations: { live: value, spread: value },
+          },
+        });
+
+        expect(
+          screen.getByRole('link', { name: 'Kai tsaye' }),
+        ).toBeInTheDocument();
+        expect(screen.getAllByText(/^Yaɗuwa/)).toHaveLength(4);
+      },
+    );
+
+    it('should fall back to English when neither config nor service has a translation', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          translations: { howItWorks: '' },
+        },
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'How this election works' }),
+      ).toBeInTheDocument();
+    });
   });
 
   describe('live variant', () => {
@@ -327,6 +383,15 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByRole('button', { name: 'How this election works' }),
       ).toBeInTheDocument();
+    });
+
+    it('should use config translations', () => {
+      renderWithConfig({
+        variant: 'live',
+        results: { ...electionResultsFixture, translations: { live: 'KAI' } },
+      });
+
+      expect(screen.getByRole('banner')).toHaveTextContent('KAI');
     });
 
     it('should show only the status message when the data is disputed', () => {

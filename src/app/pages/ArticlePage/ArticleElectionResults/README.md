@@ -64,7 +64,7 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 | Winner         | `winner` translation and the winning candidate's `name`                                                     |
 | Explainer      | `explainer`, toggled by the `howItWorks` translation                                                        |
 
-Translations are the fixed vocabulary in the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), taken from the per-service election config (`1606-nigeria-election/<service>/config.json`). Missing translations fall back to English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. Other missing values show as `null`.
+Each translation is read from the results data's `translations` first. These come from the per-service election config (`1606-nigeria-election/<service>/config.json`) and use the same keys and placeholders. If a key is missing, `null` or blank, the banner uses the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), then English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. Other missing values show as `null`.
 
 ## Behaviour
 
