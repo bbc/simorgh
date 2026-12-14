@@ -31,11 +31,19 @@ const ExperimentContent = ({
   name: string;
   variation: string | null;
   children: Children;
-}) => (
-  <ExperimentProvider experimentName={name} experimentVariant={variation}>
-    {typeof children === 'function' ? children(variation) : children}
-  </ExperimentProvider>
-);
+}) => {
+  // Optimizely returns `off` for a disabled flag, which isn't a variation.
+  const activeVariation = variation === 'off' ? null : variation;
+
+  return (
+    <ExperimentProvider
+      experimentName={name}
+      experimentVariant={activeVariation}
+    >
+      {typeof children === 'function' ? children(activeVariation) : children}
+    </ExperimentProvider>
+  );
+};
 
 const ServerSideExperiment = ({
   name,

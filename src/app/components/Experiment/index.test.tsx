@@ -77,6 +77,14 @@ describe('Experiment', () => {
       expect(screen.getByTestId('context')).toHaveTextContent('null');
     });
 
+    it('treats an off decision as not bucketed', () => {
+      mockUseOptimizelyVariation.mockReturnValue('off');
+      renderExperiment();
+
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+      expect(screen.getByTestId('context')).toHaveTextContent('null');
+    });
+
     it('provides the experiment to plain children', () => {
       mockUseOptimizelyVariation.mockReturnValue('variant');
 
