@@ -1,0 +1,18 @@
+@use '@scss/themeTokens' as theme;
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+  max-width: theme.$gridWidths-grid-width-1008;
+  margin: 0 auto;
+  padding: theme.$spacings-double theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-block: theme.$spacings-triple;
+  }
+}
