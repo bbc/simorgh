@@ -232,6 +232,33 @@ describe('Experiment', () => {
       expect(mockUseOptimizelyVariation).not.toHaveBeenCalled();
     });
 
+    it("doesn't show the previous experiment's variation when the name changes", async () => {
+      const Renamable = ({
+        name,
+      }: {
+        name: typeof CLIENT_EXPERIMENT | 'newswb_ws_sticky_navigation';
+      }) => (
+        <Experiment name={name}>
+          {variation => <Child variation={variation} />}
+        </Experiment>
+      );
+      const { rerender } = render(
+        withClient(<Renamable name={CLIENT_EXPERIMENT} />),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+      );
+
+      // The next experiment's decision stays pending.
+      (optimizely.onReady as jest.Mock).mockReturnValueOnce(
+        new Promise(jest.fn()),
+      );
+      rerender(withClient(<Renamable name="newswb_ws_sticky_navigation" />));
+
+      expect(screen.getByTestId('variation')).toHaveTextContent('null');
+      expect(screen.getByTestId('context')).toHaveTextContent('null');
+    });
+
     it('does not decide the experiment until activated', async () => {
       render(withClient(<ClientExperiment activate={false} />));
 

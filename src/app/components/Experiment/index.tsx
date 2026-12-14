@@ -1,4 +1,4 @@
-import { ReactNode, use, useEffect, useState } from 'react';
+import { ReactNode, use, useEffect, useRef, useState } from 'react';
 import { OptimizelyContext } from '@optimizely/react-sdk';
 import useOptimizelyVariation, {
   ExperimentType,
@@ -76,7 +76,18 @@ const ClientSideExperiment = ({
   children: Children;
 }) => {
   const { optimizely, timeout } = use(OptimizelyContext);
-  const [variation, setVariation] = useState<string | null>(null);
+  // Kept with the experiment it's for, so a changed `name` never shows the
+  // previous experiment's variation while its own decision is pending. An
+  // effect for an old name is cancelled, so the current name is always right.
+  const [decision, setDecision] = useState<{
+    name: string;
+    variation: string | null;
+  } | null>(null);
+  const variation = decision?.name === name ? decision.variation : null;
+  const nameRef = useRef(name);
+  nameRef.current = name;
+  const setVariation = (decidedVariation: string | null) =>
+    setDecision({ name: nameRef.current, variation: decidedVariation });
 
   useEffect(() => {
     if (!activate || !optimizely) return undefined;
