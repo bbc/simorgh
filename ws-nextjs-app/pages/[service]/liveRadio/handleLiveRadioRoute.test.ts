@@ -3,13 +3,11 @@ import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
 import liveRadioTipoJson from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
-import isLive from '#app/lib/utilities/isLive';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleLiveRadioRoute from './handleLiveRadioRoute';
 
 jest.mock('../../../utilities/pageRequests/getPageData');
 jest.mock('#app/lib/utilities/fetchToggles');
-jest.mock('#app/lib/utilities/isLive');
 
 describe('handleLiveRadioRoute', () => {
   const mockSetHeader = jest.fn();
@@ -26,6 +24,11 @@ describe('handleLiveRadioRoute', () => {
   } satisfies GetServerSidePropsContext;
 
   let getPageDataSpy: jest.SpyInstance;
+  const originalAppEnv = process.env.SIMORGH_APP_ENV;
+
+  afterEach(() => {
+    process.env.SIMORGH_APP_ENV = originalAppEnv;
+  });
 
   beforeEach(() => {
     jest.restoreAllMocks();
@@ -122,15 +125,20 @@ describe('handleLiveRadioRoute', () => {
   });
 
   it.each`
-    service      | resolvedUrl                               | isLiveEnv | expected
-    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'} | ${false}  | ${true}
-    ${'hausa'}   | ${'/hausa/bbc_hausa_radio/liveradio'}     | ${false}  | ${true}
-    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'} | ${true}   | ${false}
-    ${'korean'}  | ${'/korean/bbc_korean_radio/liveradio'}   | ${false}  | ${false}
+    service      | appEnv     | resolvedUrl                                                 | expected
+    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
+    ${'hausa'}   | ${'test'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
+    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
+    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
+    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${false}
+    ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
   `(
-    'should pass useTipo as $expected for $service when isLive is $isLiveEnv',
-    async ({ service, resolvedUrl, isLiveEnv, expected }) => {
-      jest.mocked(isLive).mockReturnValue(isLiveEnv);
+    'should pass useTipo as $expected for $service on $appEnv at $resolvedUrl',
+    async ({ service, appEnv, resolvedUrl, expected }) => {
+      process.env.SIMORGH_APP_ENV = appEnv;
 
       await handleLiveRadioRoute({
         ...mockGetServerSidePropsContext,
