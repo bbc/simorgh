@@ -18,19 +18,18 @@ import {
   MY_BBC_LABEL_EXPERIMENT_VARIANT,
 } from '#app/hooks/useMyNewsLabelTranslations/config';
 import { articleDataNews } from '#pages/ArticlePage/fixtureData';
-import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
 import { waitFor } from '@testing-library/react';
 import {
   render,
   act,
   fireEvent,
-  within,
 } from '../react-testing-library-with-providers';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { service as newsConfig } from '../../lib/config/services/news';
 import { service as indonesiaConfig } from '../../lib/config/services/indonesia';
 import Navigation from './index';
+import { STICKY_NAVIGATION_EXPERIMENT } from './config';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { sendEventBeacon } from '../ATIAnalytics/beacon';
@@ -269,48 +268,66 @@ describe('Navigation', () => {
     });
   });
 
-  describe('live page promo experiment', () => {
-    const livePageBlock = topStoriesBlocksWithLiveItem[1];
+  describe('sticky navigation experiment', () => {
+    it('does not request a decision on non-article pages', () => {
+      render(<Navigation navItems={navItems} />, {
+        pageType: HOME_PAGE,
+        service: 'news',
+      });
 
-    const renderWithLivePageExperiment = (variation: string | null) => {
-      useOptimizelyVariationMock.mockImplementation(({ experimentName }) =>
-        experimentName === 'newswb_ws_contextual_live_promo' ? variation : null,
-      );
+      fireEvent.scroll(window);
 
-      return render(
-        <Navigation
-          navItems={navItems}
-          // @ts-expect-error require partial data for testing purposes
-          propsForTopBarOJComponent={{ blocks: topStoriesBlocksWithLiveItem }}
-        />,
-        { pageType: ARTICLE_PAGE, service: 'mundo' },
-      );
-    };
-
-    it('should render the live page promo for the "on" variation', () => {
-      const { getByTestId } = renderWithLivePageExperiment('on');
-
-      expect(
-        within(getByTestId('top-bar-live-promo')).getByRole('link'),
-      ).toHaveAttribute('href', livePageBlock.destinationUrl);
+      expect(stickyExperimentDecisions()).toHaveLength(0);
     });
 
-    it.each([null, 'off'])(
-      'should not render the live page promo for the %s variation',
-      variation => {
-        const { queryByTestId } = renderWithLivePageExperiment(variation);
+    it('sends a navigation click event for the control variant', () => {
+      jest
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockReturnValue({
+          x: 0,
+          y: 0,
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          width: 0,
+          height: 0,
+          toJSON: () => ({}),
+        });
+      useOptimizelyVariationMock.mockReturnValue(CONTROL_VARIANT);
+      const optimizely = {
+        track: jest.fn(),
+        close: jest.fn(),
+        user: { attributes: {}, id: 'test-user' },
+      } as unknown as ReactSDKClient;
+      const {
+        metadata: { atiAnalytics, type },
+      } = articleDataNews;
 
-        expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
-      },
-    );
+      const { getByRole } = render(
+        <OptimizelyProvider optimizely={optimizely} isServerSide>
+          <>
+            <Navigation navItems={navItems} />
+            <main>
+              <p data-sticky-nav-anchor>Article body</p>
+            </main>
+          </>
+        </OptimizelyProvider>,
+        {
+          pageMetadata: { atiAnalytics, type },
+          pageType: ARTICLE_PAGE,
+          service: 'news',
+          toggles: { eventTracking: { enabled: true } },
+        },
+      );
 
-    it('should not render the live page promo on the live environment', () => {
-      process.env.SIMORGH_APP_ENV = 'live';
+      fireEvent.click(getByRole('link', { name: 'Home' }));
 
-      const { queryByTestId } = renderWithLivePageExperiment('on');
-      delete process.env.SIMORGH_APP_ENV;
-
-      expect(queryByTestId('top-bar-live-promo')).not.toBeInTheDocument();
+      expect(optimizely.track).toHaveBeenCalledWith(
+        NAVIGATION_CLICK_EVENT,
+        optimizely.user.id,
+        optimizely.user.attributes,
+      );
     });
   });
 

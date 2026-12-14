@@ -1,0 +1,7 @@
+@use '@scss/themeTokens' as theme;
+
+label.fieldLabelError,
+legend.fieldLabelError,
+p.erroredMaxWordLabel {
+  color: theme.$palette-error-core;
+}

@@ -32,7 +32,7 @@ exports[`Metadata Snapshot should match for AMP News & UK origin 1`] = `
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/news/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/news/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -248,7 +248,7 @@ exports[`Metadata Snapshot should match for Canonical News & international origi
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/news/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/news/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -455,7 +455,7 @@ exports[`Metadata Snapshot should match for Persian News & UK origin 1`] = `
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/persian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/persian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -656,7 +656,7 @@ exports[`Metadata Snapshot should match for Persian News & byline twitter handle
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/pidgin/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/pidgin/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -866,7 +866,7 @@ exports[`Metadata Snapshot should match for Persian News & international origin 
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/persian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/persian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -1073,7 +1073,7 @@ exports[`Metadata Snapshot should match for Ukrainian STY with Russian lang on A
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/ukrainian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/ukrainian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -1267,7 +1267,7 @@ exports[`Metadata Snapshot should match for Ukrainian STY with Russian lang on c
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/ukrainian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/ukrainian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -1462,7 +1462,7 @@ exports[`Metadata Snapshot should match for Ukrainian STY with Ukrainian lang on
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/ukrainian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/ukrainian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -1656,7 +1656,7 @@ exports[`Metadata Snapshot should match for Ukrainian STY with Ukrainian lang on
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/ukrainian/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/ukrainian/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -1854,7 +1854,7 @@ exports[`Metadata Snapshot should match for WS Homepages 1`] = `
       "rel": "amphtml",
     },
     {
-      "href": "http://localhost:7080/urdu/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/urdu/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -2048,7 +2048,7 @@ exports[`Metadata Snapshot should match for WS Media liveradio 1`] = `
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/korean/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/korean/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -2242,7 +2242,7 @@ exports[`Metadata Snapshot should match for WS On Demand Audio 1`] = `
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/gahuza/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/gahuza/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {
@@ -2436,7 +2436,7 @@ exports[`Metadata Snapshot should match for WS TV 1`] = `
       "rel": "alternate",
     },
     {
-      "href": "http://localhost:7080/hindi/images/icons/icon-192x192.png",
+      "href": "http://localhost:7081/hindi/images/icons/icon-192x192.png",
       "rel": "apple-touch-icon",
     },
     {

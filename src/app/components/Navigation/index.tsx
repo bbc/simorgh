@@ -21,6 +21,7 @@ import {
   ARTICLE_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import {
   MY_BBC_LABEL,
   MY_BBC_LABEL_EXPERIMENT_NAME,
@@ -247,6 +248,7 @@ type NavigationContainerProps = {
   navItems?: Navigation[];
   propsForTopBarOJComponent?: {
     blocks?: TopStoryItem[];
+    livePage?: LivePagePromo | null;
   };
   primaryMediaType?: 'audio' | 'video';
 };
@@ -275,7 +277,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
 
   const { currentPage, navMenuText } = translations;
 
-  const { blocks = [] } = propsForTopBarOJComponent || {};
+  const { blocks = [], livePage } = propsForTopBarOJComponent || {};
 
   const isMyBBCExperimentActive =
     myNewsVariant === 'control' ||
@@ -482,6 +484,7 @@ const NavigationContent: React.FC<NavigationContentProps> = ({
         menuAnnouncedText={navMenuText}
         dir={dir}
         blocks={blocks}
+        livePage={livePage}
       />
     </>
   );

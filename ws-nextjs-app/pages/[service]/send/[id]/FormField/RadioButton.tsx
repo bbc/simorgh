@@ -3,6 +3,7 @@ import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
 import styles from './styles';
+import textStyles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -43,7 +44,8 @@ export default ({
       >
         <Text
           as="legend"
-          css={[styles.fieldLabel, useErrorTheme && styles.fieldLabelError]}
+          className={useErrorTheme ? textStyles.fieldLabelError : undefined}
+          css={styles.fieldLabel}
           dangerouslySetInnerHTML={{
             __html: required ? label : `${label} (${optional})`,
           }}

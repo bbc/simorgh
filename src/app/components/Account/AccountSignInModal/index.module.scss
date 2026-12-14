@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+h2.title {
+  color: theme.$palette-white;
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+}

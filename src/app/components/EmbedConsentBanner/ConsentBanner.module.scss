@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+button.button {
+  color: theme.$palette-black;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    color: canvasText;
+  }
+}

@@ -129,7 +129,11 @@ const MessageBanner = ({
         className={clsx(hasDesktopImageLayout && layoutStyles.textWrapDesktop)}
       >
         {children}
-        <Paragraph size="longPrimer" css={styles.paragraph}>
+        <Paragraph
+          size="longPrimer"
+          className={layoutStyles.paragraph}
+          css={styles.paragraph}
+        >
           {description}
         </Paragraph>
       </div>

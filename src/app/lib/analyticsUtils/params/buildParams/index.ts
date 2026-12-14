@@ -27,6 +27,7 @@ export const buildPageATIParams = ({
     service,
   } = serviceContext;
   const {
+    articleFreshness,
     campaigns,
     categoryName,
     contentId,
@@ -46,6 +47,7 @@ export const buildPageATIParams = ({
   } = atiData;
 
   return {
+    ...(articleFreshness && { articleFreshness }),
     appName: atiAnalyticsAppName,
     campaigns,
     categoryName,

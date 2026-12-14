@@ -1,6 +1,6 @@
+import fragment from '#app/components/Fragment';
 import { BulletedListItem } from '../../../components/BulletedList';
 import Blocks from '../Blocks';
-import fragment from '../Fragment';
 import InlineLink from '../InlineLink';
 import inline from '../InlineContainer';
 

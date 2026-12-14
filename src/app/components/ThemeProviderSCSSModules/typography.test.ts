@@ -17,6 +17,13 @@ ${source}`,
     )
     .css.replace(/\s+/g, ' ');
 
+const compileFile = (file: string) =>
+  sass
+    .compile(path.join(themeProviderPath, file), {
+      loadPaths: [themeProviderPath],
+    })
+    .css.replace(/\s+/g, ' ');
+
 const compileStaticTypography = () =>
   compileSass(`
 .static {
@@ -84,34 +91,27 @@ describe('getTypographyCustomProperties', () => {
   );
 
   it.each`
-    size            | expectedScale
-    ${'pica'}       | ${'pica'}
-    ${'doublePica'} | ${'double-pica'}
+    size             | expectedScale
+    ${'pica'}        | ${'pica'}
+    ${'doublePica'}  | ${'double-pica'}
+    ${'greatPrimer'} | ${'great-primer'}
+    ${'bodyCopy'}    | ${'body-copy'}
+    ${'longPrimer'}  | ${'long-primer'}
   `(
-    'maps $size to font-size and line-height custom properties',
+    'maps $size to responsive font-size and line-height aliases',
     ({ size, expectedScale }) => {
-      const styles = getTypographyCustomProperties({ size });
-
-      expect(styles['--gel-font-size-group-a']).toBe(
-        `var(--font-size-${expectedScale}-group-a, inherit)`,
-      );
-      expect(styles['--gel-line-height-group-a']).toBe(
-        `var(--line-height-${expectedScale}-group-a, inherit)`,
-      );
-      expect(styles['--gel-font-size-group-b']).toBe(
-        `var(--font-size-${expectedScale}-group-b, inherit)`,
-      );
-      expect(styles['--gel-line-height-group-b']).toBe(
-        `var(--line-height-${expectedScale}-group-b, inherit)`,
-      );
-      expect(styles['--gel-font-size-group-d']).toBe(
-        `var(--font-size-${expectedScale}-group-d, inherit)`,
-      );
-      expect(styles['--gel-line-height-group-d']).toBe(
-        `var(--line-height-${expectedScale}-group-d, inherit)`,
-      );
+      expect(getTypographyCustomProperties({ size })).toEqual({
+        '--gel-font-size': `var(--font-size-${expectedScale}, inherit)`,
+        '--gel-line-height': `var(--line-height-${expectedScale}, inherit)`,
+      });
     },
   );
+
+  it('does not add font variant properties when only size is provided', () => {
+    expect(
+      Object.keys(getTypographyCustomProperties({ size: 'pica' })),
+    ).toEqual(['--gel-font-size', '--gel-line-height']);
+  });
 
   it('maps size and font variant properties together', () => {
     const styles = getTypographyCustomProperties({
@@ -119,11 +119,9 @@ describe('getTypographyCustomProperties', () => {
       fontVariant: 'serifLight',
     });
 
-    expect(styles).toMatchObject({
-      '--gel-font-size-group-a':
-        'var(--font-size-double-pica-group-a, inherit)',
-      '--gel-line-height-group-a':
-        'var(--line-height-double-pica-group-a, inherit)',
+    expect(styles).toEqual({
+      '--gel-font-size': 'var(--font-size-double-pica, inherit)',
+      '--gel-line-height': 'var(--line-height-double-pica, inherit)',
       '--gel-font-family':
         'var(--gel-font-variant-serif-light-font-family, inherit)',
       '--gel-font-style':
@@ -131,6 +129,10 @@ describe('getTypographyCustomProperties', () => {
       '--gel-font-weight':
         'var(--gel-font-variant-serif-light-font-weight, inherit)',
     });
+  });
+
+  it('returns no properties when neither size nor font variant is provided', () => {
+    expect(getTypographyCustomProperties({})).toEqual({});
   });
 });
 
@@ -172,32 +174,79 @@ describe('static typography', () => {
 });
 
 describe('runtime typography', () => {
-  it('references --gel-font-family, --gel-font-style, and --gel-font-weight with inherit fallbacks', () => {
-    const declarations = extractBaseDeclarations(
-      compileRuntimeTypography(),
-      '.runtime',
-    );
-
-    expect(declarations['font-family']).toBe('var(--gel-font-family, inherit)');
-    expect(declarations['font-style']).toBe('var(--gel-font-style, inherit)');
-    expect(declarations['font-weight']).toBe('var(--gel-font-weight, inherit)');
+  it('clears ancestor runtime inputs so omitted props inherit computed typography', () => {
+    expect(
+      extractBaseDeclarations(compileRuntimeTypography(), '.runtime'),
+    ).toMatchObject({
+      '--gel-font-family': 'initial',
+      '--gel-font-style': 'initial',
+      '--gel-font-weight': 'initial',
+      '--gel-font-size': 'initial',
+      '--gel-line-height': 'initial',
+    });
   });
 
-  it('references --gel-font-size-* and --gel-line-height-* custom properties, with inherit fallbacks, for each GEL breakpoint group', () => {
+  it('references runtime custom properties with inherit fallbacks without breakpoint rules', () => {
     const css = compileRuntimeTypography();
 
-    // Group A shares the base rule with the invariant font-family/style/weight declarations above.
     expect(extractBaseDeclarations(css, '.runtime')).toMatchObject({
-      'font-size': 'var(--gel-font-size-group-a, inherit)',
-      'line-height': 'var(--gel-line-height-group-a, inherit)',
+      'font-family': 'var(--gel-font-family, inherit)',
+      'font-style': 'var(--gel-font-style, inherit)',
+      'font-weight': 'var(--gel-font-weight, inherit)',
+      'font-size': 'var(--gel-font-size, inherit)',
+      'line-height': 'var(--gel-line-height, inherit)',
     });
-    expect(extractGroupBDeclarations(css, '.runtime')).toEqual({
-      'font-size': 'var(--gel-font-size-group-b, inherit)',
-      'line-height': 'var(--gel-line-height-group-b, inherit)',
-    });
-    expect(extractGroupDDeclarations(css, '.runtime')).toEqual({
-      'font-size': 'var(--gel-font-size-group-d, inherit)',
-      'line-height': 'var(--gel-line-height-group-d, inherit)',
-    });
+    expect(css).not.toContain('@media');
+  });
+});
+
+describe('responsive typography aliases', () => {
+  const css = compileFile('typographyAliases.scss');
+
+  const scales = [
+    'atlas',
+    'elephant',
+    'imperial',
+    'royal',
+    'foolscap',
+    'canon',
+    'trafalgar',
+    'paragon',
+    'double-pica',
+    'great-primer',
+    'body-copy',
+    'pica',
+    'long-primer',
+    'brevier',
+    'minion',
+  ];
+
+  const expectedAliases = (group: string) =>
+    scales
+      .flatMap(scale => [
+        `--font-size-${scale}: var(--font-size-${scale}-group-${group});`,
+        `--line-height-${scale}: var(--line-height-${scale}-group-${group});`,
+      ])
+      .join(' ');
+
+  it('declares group A aliases on :root outside any media query', () => {
+    expect(css).toMatch(/^:root \{ /);
+    expect(css.split('@media')[0]).toBe(`:root { ${expectedAliases('a')} } `);
+  });
+
+  it('redeclares group B aliases on :root for 320px to 599px', () => {
+    expect(css).toContain(
+      `@media (min-width: 20rem) and (max-width: 37.4375rem) { :root { ${expectedAliases('b')} } }`,
+    );
+  });
+
+  it('redeclares group D aliases on :root from 600px', () => {
+    expect(css).toContain(
+      `@media (min-width: 37.5rem) { :root { ${expectedAliases('d')} } }`,
+    );
+  });
+
+  it('emits exactly the group B and group D media queries', () => {
+    expect(css.match(/@media/g)).toHaveLength(2);
   });
 });

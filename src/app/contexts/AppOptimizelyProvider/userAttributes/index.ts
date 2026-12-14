@@ -1,12 +1,12 @@
 import { GROUP_3_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import onClient from '#app/lib/utilities/onClient';
 
+export const MOBILE_MEDIA_QUERY = `(max-width: ${GROUP_3_MAX_WIDTH_BP}rem)`;
+
 export const isMobile = () => {
   if (!onClient()) return false;
 
-  const matchMedia = window.matchMedia(
-    `(max-width: ${GROUP_3_MAX_WIDTH_BP}rem)`,
-  );
+  const matchMedia = window.matchMedia(MOBILE_MEDIA_QUERY);
 
   if (matchMedia.matches) return true;
 

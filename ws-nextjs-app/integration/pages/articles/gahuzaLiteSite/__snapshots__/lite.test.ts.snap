@@ -8,9 +8,10 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
   role="region"
 >
   <strong
-    class="css-ory9gk"
+    class="Text_text__ONxJc"
     hidden=""
     id="LiteSiteSummary"
+    style="--gel-font-size:var(--font-size-pica, inherit);--gel-line-height:var(--line-height-pica, inherit)"
   >
     Ahagusaba uburyo (ama mega) buke
   </strong>
@@ -18,13 +19,15 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
     class="css-zudp5j"
   >
     <p
-      class="css-11k1lfi"
+      class="Text_text__ONxJc css-w16ybe"
+      style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit)"
     >
       Uriko ubona ku rubuga aherekana amakuru mu nyandiko gusa, hakoresha uburyo buke. Ja ku rubuga nyamukuru ubone amakuru mu nyandiko iherekejwe n'amasanamu.
     </p>
     <p
-      class="css-vit5au"
+      class="Text_text__ONxJc css-1uk1gs8"
       data-e2e="to-main-site"
+      style="--gel-font-size:var(--font-size-body-copy, inherit);--gel-line-height:var(--line-height-body-copy, inherit)"
     >
       <a
         class="CallToActionLink_link__pdQzF CallToActionLink_alignWithMargin__QP6Ok LiteSiteSummary_topLinkSpacing__evWvM"
@@ -34,7 +37,8 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
         href="http://localhost:7081/gahuza/articles/cey23zx8wx8o"
       >
         <span
-          class="Text_text__s3LR8 Text_defaultTextStyles__OPJcB css-sokel8"
+          class="Text_text__ONxJc Text_text__s3LR8 Text_defaultTextStyles__OPJcB"
+          style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit);--gel-font-family:var(--gel-font-variant-sans-bold-font-family, inherit);--gel-font-style:var(--gel-font-variant-sans-bold-font-style, inherit);--gel-font-weight:var(--gel-font-variant-sans-bold-font-weight, inherit)"
         >
           Njana ku rubuga nyamukuru canke aho gusoma gusa
         </span>
@@ -58,15 +62,17 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
       </a>
     </p>
     <p
-      class="css-vit5au"
+      class="Text_text__ONxJc css-1uk1gs8"
       data-e2e="information-page"
+      style="--gel-font-size:var(--font-size-body-copy, inherit);--gel-line-height:var(--line-height-body-copy, inherit)"
     >
       <a
         class="CallToActionLink_link__pdQzF CallToActionLink_alignWithMargin__QP6Ok LiteSiteSummary_bottomLinkSpacing__NRqvt"
         href="https://www.bbc.com/gahuza/articles/cn7y7pvem0vo.lite"
       >
         <span
-          class="Text_text__s3LR8 Text_defaultTextStyles__OPJcB css-inosqz"
+          class="Text_text__ONxJc Text_text__s3LR8 Text_defaultTextStyles__OPJcB"
+          style="--gel-font-size:var(--font-size-brevier, inherit);--gel-line-height:var(--line-height-brevier, inherit)"
         >
           Ibindi vyerekeye ingene urwo rubuga rugutwara uburyo (ama mega) buke
         </span>
