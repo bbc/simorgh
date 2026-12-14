@@ -3,18 +3,13 @@ import {
   LiveRadioBlock,
   LiveRadioHeadingBlock,
   LiveRadioParagraphBlock,
+  LiveRadioTipoBlock,
   LiveRadioVersionBlock,
 } from '#app/models/types/media';
 import { ConfigBuilderProps, ConfigBuilderReturnProps } from '../types';
 import AUDIO_UI_CONFIG from './constants';
 
-export default ({
-  blocks,
-  basePlayerConfig,
-}: ConfigBuilderProps): ConfigBuilderReturnProps => {
-  const { model: liveRadioBlocks }: LiveRadioBlock =
-    filterForBlockType(blocks, 'liveRadio') ?? {};
-
+const getAresPlaylistDetails = (liveRadioBlocks: LiveRadioBlock['model']) => {
   const headingBlock: LiveRadioHeadingBlock =
     filterForBlockType(liveRadioBlocks, 'heading') ?? {};
 
@@ -25,21 +20,45 @@ export default ({
     filterForBlockType(liveRadioBlocks, 'version') ?? {};
 
   return {
+    title: headingBlock?.text ?? '',
+    summary: paragraphBlock?.text ?? '',
+    serviceID: liveRadioMetadataBlock?.externalId,
+  };
+};
+
+const getTipoPlaylistDetails = (model?: LiveRadioTipoBlock['model']) => ({
+  title: model?.title ?? '',
+  summary: model?.synopses?.short ?? '',
+  serviceID: model?.version?.serviceId,
+});
+
+export default ({
+  blocks,
+  basePlayerConfig,
+}: ConfigBuilderProps): ConfigBuilderReturnProps => {
+  const { model }: LiveRadioBlock | LiveRadioTipoBlock =
+    filterForBlockType(blocks, 'liveRadio') ?? {};
+
+  const { title, summary, serviceID } = Array.isArray(model)
+    ? getAresPlaylistDetails(model)
+    : getTipoPlaylistDetails(model);
+
+  return {
     playerConfig: {
       ...basePlayerConfig,
       autoplay: false,
       playlistObject: {
-        title: headingBlock?.text ?? '',
+        title,
         items: [
           {
             kind: 'radioProgramme',
             live: true,
-            serviceID: liveRadioMetadataBlock?.externalId,
+            serviceID,
           },
         ],
         liveRewind: true,
         simulcast: true,
-        summary: paragraphBlock?.text ?? '',
+        summary,
       },
       ui: {
         ...basePlayerConfig.ui,

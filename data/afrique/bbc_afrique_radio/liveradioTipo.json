@@ -1,0 +1,86 @@
+{
+  "data": {
+    "title": "BBC Afrique Radio",
+    "description": "Infos, musique et sports",
+    "curations": [
+      {
+        "curationId": "urn:bbc:tipo:list:bbc_afrique_radio:media-player",
+        "position": 0,
+        "visualStyle": "NONE",
+        "visualProminence": "NORMAL",
+        "summaries": [],
+        "mediaCollection": [
+          {
+            "type": "liveRadio",
+            "model": {
+              "urn": "urn:bbc:pips:pip:p030s6dq",
+              "synopses": {},
+              "mediaType": "audio",
+              "masterbrand": {
+                "id": "bbc_afrique_radio"
+              },
+              "version": {
+                "serviceId": "bbc_afrique_radio",
+                "status": "LIVE"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "curationId": "urn:bbc:programmes:available-episodes:bbc_afrique_radio",
+        "curationType": "available-episodes",
+        "position": 1,
+        "title": "Radio Schedule",
+        "visualProminence": "NORMAL",
+        "visualStyle": "NONE",
+        "radioSchedule": [
+          {
+            "id": "p0h55kgb",
+            "state": "next",
+            "startTime": "2024-02-19T18:10:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w172z9h4xjm21l8",
+            "brandTitle": "A Vous L'antenne",
+            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
+            "duration": "PT20M"
+          },
+          {
+            "id": "p0h537p5",
+            "state": "onDemand",
+            "startTime": "2024-02-19T12:20:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w172z9fxrfq0d2x",
+            "brandTitle": "A Vous L'antenne",
+            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
+            "duration": "PT10M"
+          },
+          {
+            "id": "p0h537p3",
+            "state": "onDemand",
+            "startTime": "2024-02-19T12:10:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w172z9lfpg0sjtn",
+            "brandTitle": "Au Coeur De L'actu",
+            "summary": "Un jour, un thème pour aller plus en profondeur sur les sujets qui font bouger l’Afrique",
+            "duration": "PT10M"
+          },
+          {
+            "id": "p0h523rx",
+            "state": "onDemand",
+            "startTime": "2024-02-19T09:02:00.000Z",
+            "link": "/afrique/bbc_afrique_radio/w172z9fxrfpzzqp",
+            "brandTitle": "A Vous L'antenne",
+            "summary": "Du lundi au vendredi les auditeurs réagissent à chaud sur les sujets qui rythment l'actualité ",
+            "duration": "PT10M"
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "atiAnalytics": {
+        "contentId": "urn:bbc:pips:bbc_afrique_radio",
+        "contentType": "player-live",
+        "pageIdentifier": "afrique.bbc_afrique_radio.liveradio.page",
+        "pageTitle": "BBC Afrique Radio"
+      }
+    }
+  }
+}

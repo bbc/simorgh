@@ -10,6 +10,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import hausaLiveRadio from '#data/hausa/bbc_hausa_radio/liveradio.json';
 import afriqueRadio from '#data/afrique/bbc_afrique_radio/p030s6dq.json';
+import afriqueLiveRadioTipo from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { service as hausaServiceConfig } from '#app/lib/config/services/hausa';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
 import { service as afriqueServiceConfig } from '#app/lib/config/services/afrique';
@@ -1288,6 +1289,30 @@ describe('buildSettings', () => {
         mediaType: 'liveRadio',
         showAds: false,
       });
+    });
+
+    it('Should process a TIPO Live Radio block into a valid playlist item.', () => {
+      const result = buildSettings({
+        ...hausaLiveRadioBaseSettings,
+        blocks: afriqueLiveRadioTipo.data.curations[0]
+          .mediaCollection as MediaBlock[],
+        pageType: LIVE_RADIO_PAGE,
+      });
+
+      expect(result?.playerConfig.playlistObject).toStrictEqual({
+        items: [
+          {
+            kind: 'radioProgramme',
+            live: true,
+            serviceID: 'bbc_afrique_radio',
+          },
+        ],
+        liveRewind: true,
+        simulcast: true,
+        title: '',
+        summary: '',
+      });
+      expect(result?.mediaType).toBe('liveRadio');
     });
   });
 
