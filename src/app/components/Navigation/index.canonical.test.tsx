@@ -1,5 +1,11 @@
-import { Services } from '#app/models/types/global';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { PageTypes, Services } from '#app/models/types/global';
+import {
+  ARTICLE_PAGE,
+  HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
+  STORY_PAGE,
+  TOPIC_PAGE,
+} from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
 import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
@@ -9,7 +15,6 @@ import {
   STICKY_MIN_VIEWPORT_HEIGHT,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
-  STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import {
   dropdownTestId,
@@ -54,7 +59,6 @@ const navigationProps: ComponentProps<typeof CanonicalNavigation> = {
   stickyTopScrollableListItems: scrollableListItems,
   stickyBottomScrollableListItems: scrollableListItems,
   stickyDropdownListItems: dropdownListItems,
-  stickyNavExperimentVariant: STICKY_NAVIGATION_TREATMENT,
   menuAnnouncedText: 'menu',
   dir: 'ltr',
 };
@@ -67,7 +71,6 @@ const navigation = (
     stickyTopScrollableListItems={scrollableListItems}
     stickyBottomScrollableListItems={scrollableListItems}
     stickyDropdownListItems={dropdownListItems}
-    stickyNavExperimentVariant={STICKY_NAVIGATION_TREATMENT}
     menuAnnouncedText="menu"
     dir="ltr"
   />
@@ -271,6 +274,7 @@ describe('Navigation - Canonical', () => {
       toggles: {
         eventTracking: { enabled: true },
         topBarOJs: { enabled: true },
+        stickyNavigation: { enabled: true },
       },
     };
 
@@ -362,6 +366,61 @@ describe('Navigation - Canonical', () => {
       Object.defineProperty(window, 'scrollY', {
         configurable: true,
         value: 0,
+      });
+    });
+
+    describe('sticky navigation toggle', () => {
+      it.each([
+        ['disabled', { stickyNavigation: { enabled: false } }],
+        ['not configured', {}],
+      ])(
+        'does not enable sticky navigation when the toggle is %s',
+        (_, toggleOverrides) => {
+          const { container } = render(articleNavigation, {
+            ...stickyOptions,
+            toggles: {
+              eventTracking: { enabled: true },
+              topBarOJs: { enabled: true },
+              ...toggleOverrides,
+            },
+          });
+          revealBar();
+
+          expect(
+            container.querySelector('[data-e2e="sticky-nav"]'),
+          ).not.toBeInTheDocument();
+          expect(
+            screen.getByRole('button', { name: 'menu' }),
+          ).toBeInTheDocument();
+        },
+      );
+
+      it('does not send a sticky navigation view event when the toggle is disabled', async () => {
+        render(articleNavigation, {
+          ...stickyOptions,
+          toggles: {
+            eventTracking: { enabled: true },
+            stickyNavigation: { enabled: false },
+          },
+        });
+        revealBar();
+        await act(() => Promise.resolve());
+        await act(async () => {
+          mockIntersectionObserver.triggerAllObservers();
+        });
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(mockIntersectionObserver.observers.size).toBe(0);
+        expect(dispatchTrackingRequestsMock).not.toHaveBeenCalledWith(
+          expect.objectContaining({
+            reverbParameters: expect.objectContaining({
+              componentName: 'navigation',
+              type: 'view',
+            }),
+          }),
+        );
       });
     });
 
@@ -496,7 +555,7 @@ describe('Navigation - Canonical', () => {
         'turkce',
         'urdu',
       ])(
-        'shows the sticky navigation bar on the %s edition in the live environment',
+        'shows the sticky navigation on the %s edition when the toggle is enabled',
         service => {
           const { container } = render(articleNavigation, {
             ...stickyOptions,
@@ -522,6 +581,29 @@ describe('Navigation - Canonical', () => {
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
           ).not.toBeInTheDocument();
+        },
+      );
+
+      it.each<PageTypes>([
+        HOME_PAGE,
+        TOPIC_PAGE,
+        MEDIA_ARTICLE_PAGE,
+        STORY_PAGE,
+      ])(
+        'does not enable sticky navigation on a %s page when the toggle is enabled',
+        pageType => {
+          const { container } = render(articleNavigation, {
+            ...stickyOptions,
+            pageType,
+          });
+          revealBar();
+
+          expect(
+            container.querySelector('[data-e2e="sticky-nav"]'),
+          ).not.toBeInTheDocument();
+          expect(
+            screen.getByRole('button', { name: 'menu' }),
+          ).toBeInTheDocument();
         },
       );
     });

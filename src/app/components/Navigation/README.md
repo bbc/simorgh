@@ -31,19 +31,19 @@ import Navigation from './Navigation';
 
 ## Sticky navigation
 
-On supported pages, the sticky variant of the experiment re-pins the navigation to the top of the viewport when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the reader prefers reduced motion, and outside viewports 300–1007px wide and at least 450px tall (short landscape screens are also excluded). See `STICKY_MEDIA_QUERIES` in `useStickyEligibility.ts`.
+When the `stickyNavigation` feature toggle is enabled, the navigation is re-pinned to the top of the viewport on supported pages when the reader scrolls back up through the page. The page types it applies to are listed in `STICKY_NAV_PAGE_TYPES` in `config.ts`. It is off on Lite, when the reader prefers reduced motion, and outside viewports 300–1007px wide and at least 450px tall (short landscape screens are also excluded). See `STICKY_MEDIA_QUERIES` in `useStickyEligibility.ts`.
 
 ### How it is organised
 
-| File                        | Responsibility                                                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`                 | Activates the experiment once the reader scrolls past the first figure image (or the anchor).                                                |
-| `index.canonical.tsx`       | Renders the standard and sticky navigation and wires up `useStickyNavigation`.                                                               |
-| `useStickyNavigation.ts`    | Scroll listeners, measurements and the animation phase (`idle`, `painting`, `offScreen`, `onScreen`). Composes the hooks below.              |
-| `stickyScrollDecision.ts`   | Pure rules for whether the bar is pinned and visible, plus the scroll-cause state that separates focus-driven scrolls from the reader's own. |
-| `stickyScrollInput.ts`      | Pure predicates that decide whether a key, wheel or touch gesture counts as the reader deliberately scrolling.                               |
-| `useStickyEligibility.ts`   | Whether the viewport qualifies (media queries); closes the dropdown if it stops qualifying.                                                  |
-| `useStickyAccessibility.ts` | Scroll padding, keeping focused content clear of the bar, and the bar's tab stops.                                                           |
+| File                        | Responsibility                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.tsx`                 | Renders the appropriate navigation implementation and configures navigation tracking.                                                                  |
+| `index.canonical.tsx`       | Renders the standard and sticky navigation and wires up `useStickyNavigation`.                                                                         |
+| `useStickyNavigation.ts`    | Feature toggle gating, scroll listeners, measurements and the animation phase (`idle`, `painting`, `offScreen`, `onScreen`). Composes the hooks below. |
+| `stickyScrollDecision.ts`   | Pure rules for whether the bar is pinned and visible, plus the scroll-cause state that separates focus-driven scrolls from the reader's own.           |
+| `stickyScrollInput.ts`      | Pure predicates that decide whether a key, wheel or touch gesture counts as the reader deliberately scrolling.                                         |
+| `useStickyEligibility.ts`   | Whether the viewport qualifies (media queries); closes the dropdown if it stops qualifying.                                                            |
+| `useStickyAccessibility.ts` | Scroll padding, keeping focused content clear of the bar, and the bar's tab stops.                                                                     |
 
 ### The anchor
 
@@ -62,7 +62,6 @@ The bar only starts appearing at the first element marked with `data-sticky-nav-
 ### Supporting another page type
 
 1. Mark the start of the page's body with `data-sticky-nav-anchor`, inside `main`.
-2. Add the page type to `STICKY_NAV_PAGE_TYPES`. It gates both the experiment activation and the hook.
-3. Check when the experiment activates. `STICKY_NAV_ARTICLE_IMAGE_SELECTOR` isn't scoped to articles, so a page with a figure image in `main` activates there rather than at the anchor.
-4. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
-5. Add the page type to the tests. `index.test.tsx` covers experiment activation and `index.canonical.test.tsx` covers the bar itself. Both currently use article pages and assert that unsupported pages stay inactive.
+2. Add the page type to `STICKY_NAV_PAGE_TYPES` to make it eligible for sticky navigation.
+3. Keep the two navigation trees in `index.canonical.tsx` in step, including anything rendered alongside the bar.
+4. Add the page type to the tests in `index.canonical.test.tsx`. Verify that sticky navigation works on the newly supported page type and remains disabled on unsupported pages.
