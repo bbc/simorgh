@@ -74,9 +74,11 @@ export const service: DefaultServiceConfig = {
         lastUpdated:
           'Matokeo yaliyosajiriwa mara ya mwisho: {{date}} muda wa eneo (GMT+1)',
         resultsAwaiting: 'Matokeo yanayosubiriwa',
-        resultsProvisional: 'Matokeo ya awali',
-        resultsFinal: 'Matokeo ya mwisho',
+        results: 'Results',
         winner: 'Mshindi',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'na',
       readTime: {

@@ -72,9 +72,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'እዚ ምርጫ ከመይ ይሰርሕ',
         lastUpdated: 'ናይ መወዳእታ እዋን ዝተሓደሰ፦ {{date}} (GMT+1)',
         resultsAwaiting: 'Awaiting results',
-        resultsProvisional: 'Provisional results',
-        resultsFinal: 'Final results',
+        results: 'Results',
         winner: 'Winner',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'እና',
       readTime: {

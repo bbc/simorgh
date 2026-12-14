@@ -68,9 +68,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Uko aya matora akorwa',
         lastUpdated: 'Byavuguruwe: {{date}} isaha yaho (GMT+1)',
         resultsAwaiting: 'Ahategereje ibyavuyemo',
-        resultsProvisional: "Ibyavuyemo by'ibanze",
-        resultsFinal: 'Ibyavuyemo bya nyuma',
+        results: 'Results',
         winner: 'Winner',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'na',
       readTime: {

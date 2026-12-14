@@ -82,9 +82,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Comment fonctionne cette élection',
         lastUpdated: 'Dernière mise à jour : {{date}} heure locale (GMT+1)',
         resultsAwaiting: 'Résultats en attente',
-        resultsProvisional: 'Résultats provisoires',
-        resultsFinal: 'Résultats définitifs',
+        results: 'Results',
         winner: 'Vainqueur',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'et',
       readTime: {

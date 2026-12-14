@@ -80,9 +80,11 @@ export interface Translations {
     howItWorks: string;
     lastUpdated: string;
     resultsAwaiting: string;
-    resultsProvisional: string;
-    resultsFinal: string;
+    results: string;
     winner: string;
+    dataDisputed: string;
+    dataNotAvailable: string;
+    tieCondition: string;
   };
   saveArticleButton?: {
     loading: string;

@@ -41,9 +41,11 @@ const hausaTranslations = {
     howItWorks: 'Yadda wannan zaɓen ke aiki',
     lastUpdated: 'Lokacin da aka sabunta bayani {{date}} lokaci (GMT+1)',
     resultsAwaiting: 'Jiran sakamako',
-    resultsProvisional: 'Sakamakon da aka samu',
-    resultsFinal: 'Sakamako na ƙarshe',
+    results: 'Results',
     winner: 'Wanda ya yi nasara',
+    dataDisputed: 'Disputed results',
+    dataNotAvailable: 'The data is currently unavailable',
+    tieCondition: 'No clear winner',
   },
 };
 
@@ -288,7 +290,7 @@ describe('ArticleElectionResults', () => {
         screen.getByText('Lokacin da aka sabunta bayani 15:30 lokaci (GMT+1)'),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('heading', { name: 'Sakamakon da aka samu' }),
+        screen.getByRole('heading', { name: 'Results' }),
       ).toBeInTheDocument();
       expect(
         screen.getByText('An ƙirga jihohi 18 cikin 36'),
@@ -325,6 +327,20 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByRole('button', { name: 'How this election works' }),
       ).toBeInTheDocument();
+    });
+
+    it('should show only the status message when the data is disputed', () => {
+      renderWithConfig({
+        variant: 'live',
+        results: {
+          ...electionResultsFixture,
+          status: ElectionStatus.DATA_DISPUTED,
+        },
+      });
+
+      expect(screen.getByText('Disputed results')).toBeInTheDocument();
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
   });
 
@@ -390,8 +406,89 @@ describe('ArticleElectionResults', () => {
         },
       });
 
-      expect(screen.getByText('Awaiting results')).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'Awaiting results' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
+    });
+
+    it('shows the awaiting state when no status is sent and nothing is counted yet', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          status: null,
+          reporting: { returned: 0, total: 36, percentage: 0 },
+          candidates: electionResultsFixture.candidates.map(candidate => ({
+            ...candidate,
+            result: {
+              ...candidate.result,
+              conditions: candidate.result.conditions.map(condition => ({
+                ...condition,
+                totalVotes: 0,
+                votesPercentage: 0,
+              })),
+            },
+          })),
+        },
+      });
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'Awaiting results' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
+    });
+
+    it('shows the results heading while counting', () => {
+      renderWithConfig({
+        results: { ...electionResultsFixture, status: null },
+      });
+
+      expect(
+        screen.getByText('Last updated: 15:30 local time (GMT+1)'),
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'Results' }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      [ElectionStatus.DATA_DISPUTED, 'Disputed results'],
+      [ElectionStatus.DATA_NOT_AVAILABLE, 'The data is currently unavailable'],
+      [ElectionStatus.TIE_CONDITION, 'No clear winner'],
+    ])(
+      'shows only the title, last updated and a message for %s',
+      (status, message) => {
+        renderWithConfig({ results: { ...electionResultsFixture, status } });
+
+        expect(screen.getByText(message)).toBeInTheDocument();
+        expect(
+          screen.getByText('Last updated: 15:30 local time (GMT+1)'),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(screen.queryByText(/states counted/)).not.toBeInTheDocument();
+      },
+    );
+
+    it('translates the status messages', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          status: ElectionStatus.TIE_CONDITION,
+        },
+        translations: {
+          electionResultsBanner: {
+            ...hausaTranslations.electionResultsBanner,
+            tieCondition: 'Tie message from translations',
+          },
+        },
+      });
+
+      expect(
+        screen.getByText('Tie message from translations'),
+      ).toBeInTheDocument();
     });
 
     it('shows only a declared winner for final results', () => {
@@ -403,7 +500,7 @@ describe('ArticleElectionResults', () => {
 
       expect(screen.queryByText('Winner')).not.toBeInTheDocument();
       expect(
-        screen.getByRole('heading', { name: 'Final results' }),
+        screen.getByRole('heading', { name: 'Results' }),
       ).toBeInTheDocument();
 
       unmount();

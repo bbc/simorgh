@@ -74,9 +74,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Filannoon kun akkamitti hojjeta',
         lastUpdated: "Dhuma kan haaromfame: {{date}} sa'aatii naannoo (GMT+1)",
         resultsAwaiting: "Bu'aawwan eegaman",
-        resultsProvisional: "Bu'aa yeroo",
-        resultsFinal: "Bu'aa dhumaa",
+        results: 'Results',
         winner: 'Kan injifate',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'fi',
       readTime: {

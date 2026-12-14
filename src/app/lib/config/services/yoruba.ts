@@ -68,9 +68,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Bí ìdìbò yìí ṣe ń ṣiṣẹ́',
         lastUpdated: 'Igba ti a ṣe afikun kẹyin: {{date}} akoko (GMT+1)',
         resultsAwaiting: 'Awọn esi ti a n duro de',
-        resultsProvisional: 'Awọn abajade esi',
-        resultsFinal: 'Apapọ esi ibo lakotan',
+        results: 'Results',
         winner: 'Ẹni to jawe olubori',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'ati',
       pagination: {

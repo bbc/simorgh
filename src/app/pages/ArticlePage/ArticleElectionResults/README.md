@@ -59,14 +59,27 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 | LIVE button    | `live` translation                                                                                          |
 | Results button | `CTA.text`, `CTA.link`                                                                                      |
 | Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1 |
-| Awaiting text  | `resultsAwaiting` translation, before counting starts                                                       |
-| Status heading | `resultsProvisional` translation while counting, `resultsFinal` when final                                  |
+| Subheader      | `resultsAwaiting` translation before counting starts, otherwise `results`                                   |
+| Status message | `dataDisputed`, `dataNotAvailable` or `tieCondition` translation, in place of the subheader                 |
 | Winner         | `winner` translation and the winning candidate's `name`                                                     |
 | Explainer      | `explainer`, toggled by the `howItWorks` translation                                                        |
 
 Translations are the fixed vocabulary in the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), taken from the per-service election config (`1606-nigeria-election/<service>/config.json`). Missing translations fall back to English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. Other missing values show as `null`.
 
 ## Behaviour
+
+`status` sets what the banner shows:
+
+| Status               | Shows                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `NOT_YET_STARTED`    | `resultsAwaiting` subheader, candidates at 0% without bars, no last updated        |
+| `COUNTING`           | `results` subheader, bars, spread and states counted                               |
+| `FINISHED`           | As counting, plus the winner when a candidate has `result.outcome`, without spread |
+| `DATA_DISPUTED`      | Title, last updated and the `dataDisputed` message only                            |
+| `DATA_NOT_AVAILABLE` | Title, last updated and the `dataNotAvailable` message only                        |
+| `TIE_CONDITION`      | Title, last updated and the `tieCondition` message only                            |
+
+simorgh-bff only sends `FINISHED` or `null` so far. When `status` is `null` or `COUNTING`, the banner shows `NOT_YET_STARTED` while no states have returned and every vote share is 0, and `COUNTING` otherwise.
 
 The `live` variant is used by the live page `LiveElectionBanner`. It shows a LIVE label above the title, drops the LIVE and results links, centres the explainer toggle and draws the background edge to edge. `LiveElectionBanner` uses it when the live page data has `electionResults`; otherwise it falls back to the iframe `ElectionBanner`.
 

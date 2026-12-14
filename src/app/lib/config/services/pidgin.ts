@@ -55,9 +55,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'How dis election dey work',
         lastUpdated: 'Last updated: {{date}} local time (GMT+1)',
         resultsAwaiting: 'Awaiting results',
-        resultsProvisional: 'Provisional results',
-        resultsFinal: 'Final results',
+        results: 'Results',
         winner: 'Winner',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'and',
       readTime: {

@@ -72,9 +72,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Otú ntuli aka a si arụ ọrụ',
         lastUpdated: 'Oge ikpeazụ e tinyere ya ihe: {{date}} oge (GMT+1)',
         resultsAwaiting: 'Mpụtara a ka na-eche eche',
-        resultsProvisional: 'Mpụtara ndị a hụrụla anya',
-        resultsFinal: 'Mpụtara nke ikpeazụ',
+        results: 'Results',
         winner: 'Onye meriri',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'na',
       readTime: {

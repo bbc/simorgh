@@ -73,9 +73,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'Yadda wannan zaɓen ke aiki',
         lastUpdated: 'Lokacin da aka sabunta bayani {{date}} lokaci (GMT+1)',
         resultsAwaiting: 'Jiran sakamako',
-        resultsProvisional: 'Sakamakon da aka samu',
-        resultsFinal: 'Sakamako na ƙarshe',
+        results: 'Results',
         winner: 'Wanda ya yi nasara',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'da',
       readTime: {

@@ -74,9 +74,11 @@ export const service: DefaultServiceConfig = {
         lastUpdated:
           'Markii ugu dambeysay la cusbooneysiiyay: {{date}} (GMT+1)',
         resultsAwaiting: 'Natiijooyin la sugayo',
-        resultsProvisional: 'Natiijooyin hor dhac ah',
-        resultsFinal: 'Natiijooyinka kama dambeysta',
+        results: 'Results',
         winner: 'Guuleystaha',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'iyo',
       readTime: {

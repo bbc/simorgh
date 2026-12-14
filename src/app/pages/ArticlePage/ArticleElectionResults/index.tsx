@@ -40,6 +40,40 @@ const formatTime = (epoch?: number | null) =>
       })
     : '';
 
+const statusMessages = {
+  [ElectionStatus.DATA_DISPUTED]: {
+    key: 'dataDisputed',
+    fallback: 'Disputed results',
+  },
+  [ElectionStatus.DATA_NOT_AVAILABLE]: {
+    key: 'dataNotAvailable',
+    fallback: 'The data is currently unavailable',
+  },
+  [ElectionStatus.TIE_CONDITION]: {
+    key: 'tieCondition',
+    fallback: 'No clear winner',
+  },
+} as const;
+
+type MessageStatus = keyof typeof statusMessages;
+
+const isMessageStatus = (status: ElectionStatus): status is MessageStatus =>
+  status in statusMessages;
+
+// The BFF only sends FINISHED or null so far, so infer the others from the counts
+const deriveStatus = ({
+  status,
+  hasNoResults,
+}: {
+  status: ElectionStatus | null;
+  hasNoResults: boolean;
+}) => {
+  if (status && status !== ElectionStatus.COUNTING) return status;
+  return hasNoResults
+    ? ElectionStatus.NOT_YET_STARTED
+    : ElectionStatus.COUNTING;
+};
+
 const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) =>
   !isOthers && party?.shortName ? `${name} (${party.shortName})` : name;
 
@@ -70,8 +104,6 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     results;
 
   const isLive = variant === 'live';
-  const isPreResults = status === ElectionStatus.NOT_YET_STARTED;
-  const isFinal = status === ElectionStatus.FINISHED;
 
   const rows = (candidates ?? []).map(candidate => {
     const vote = candidate.result?.conditions?.find(
@@ -90,6 +122,17 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
 
   const maxPercent = Math.max(...rows.map(row => row.percent), 1);
 
+  const currentStatus = deriveStatus({
+    status,
+    hasNoResults: !reporting?.returned && rows.every(row => row.percent === 0),
+  });
+  const isPreResults = currentStatus === ElectionStatus.NOT_YET_STARTED;
+  const isFinal = currentStatus === ElectionStatus.FINISHED;
+  const statusMessage = isMessageStatus(currentStatus)
+    ? (t?.[statusMessages[currentStatus].key] ??
+      statusMessages[currentStatus].fallback)
+    : null;
+
   const winner = isFinal
     ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome))
     : undefined;
@@ -98,15 +141,14 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     isPreResults ? styles.percentAwaiting : ''
   }`;
 
-  const subtitle = isPreResults
-    ? (t?.resultsAwaiting ?? 'Awaiting results')
-    : fill(t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)', {
-        date: formatTime(lastUpdated),
-      });
+  const subtitle = fill(
+    t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)',
+    { date: formatTime(lastUpdated) },
+  );
 
-  const resultsHeading = isFinal
-    ? (t?.resultsFinal ?? 'Final results')
-    : !isPreResults && (t?.resultsProvisional ?? 'Provisional results');
+  const resultsHeading = isPreResults
+    ? (t?.resultsAwaiting ?? 'Awaiting results')
+    : (t?.results ?? 'Results');
 
   const explainerToggle = explainer && (
     <button
@@ -137,105 +179,115 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
           </p>
         )}
         <h2 className={styles.title}>{show(title)}</h2>
-        <p className={styles.subtitle}>{subtitle}</p>
+        {!isPreResults && <p className={styles.subtitle}>{subtitle}</p>}
       </header>
 
-      {winner && (
-        <div
-          className={styles.winner}
-          style={
-            {
-              '--party-colour': winner.candidate.party?.colour,
-            } as CSSProperties
-          }
-        >
-          <div
-            className={styles.winnerImage}
-            style={{ backgroundImage: `url(${winner.candidate.image})` }}
-          />
-          <p className={styles.winnerText}>
-            <span className={styles.winnerLabel}>{t?.winner ?? 'Winner'}</span>{' '}
-            <strong>{show(winner.candidate.name)}</strong>
-          </p>
-        </div>
-      )}
-
-      {resultsHeading && (
-        <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
-      )}
-
-      <ul className={styles.candidates}>
-        {rows.map(({ candidate, spread, votesPercentage, percent }) => (
-          <li
-            key={candidate.id}
-            className={`${styles.candidate} ${
-              candidate.isOthers ? styles.others : ''
-            }`}
-          >
-            <span className={styles.name}>
-              {show(candidateLabel(candidate))}
-            </span>
+      {statusMessage ? (
+        <p className={styles.resultsHeading}>{statusMessage}</p>
+      ) : (
+        <>
+          {winner && (
             <div
-              className={styles.barRow}
+              className={styles.winner}
               style={
                 {
-                  '--party-colour': candidate.isOthers
-                    ? undefined
-                    : candidate.party?.colour,
-                  '--bar-width': (percent / maxPercent) * 100,
+                  '--party-colour': winner.candidate.party?.colour,
                 } as CSSProperties
               }
             >
-              <div className={styles.result}>
-                {!isPreResults && <div className={styles.bar} />}
-                <span className={percentClass}>{show(votesPercentage)}%</span>
-              </div>
-              {!isFinal && (
-                <span className={styles.spread}>
-                  {t?.spread ?? 'Spread'}{' '}
-                  {show(spread?.achievedAreas ?? reporting?.returned)}/
-                  {show(reporting?.total)}
-                </span>
-              )}
+              <div
+                className={styles.winnerImage}
+                style={{ backgroundImage: `url(${winner.candidate.image})` }}
+              />
+              <p className={styles.winnerText}>
+                <span className={styles.winnerLabel}>
+                  {t?.winner ?? 'Winner'}
+                </span>{' '}
+                <strong>{show(winner.candidate.name)}</strong>
+              </p>
             </div>
-          </li>
-        ))}
-      </ul>
+          )}
 
-      <p className={styles.statesCounted}>
-        {fill(t?.statesCounted ?? '{returned} of {total} states counted', {
-          returned: reporting?.returned,
-          total: reporting?.total,
-        })}
-      </p>
+          <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
 
-      {isLive ? (
-        explainerToggle && (
-          <div className={`${styles.actions} ${styles.actionsLive}`}>
-            {explainerToggle}
-          </div>
-        )
-      ) : (
-        <div className={styles.actions}>
-          {/* TODO: separate "link to live page" field once the BFF sends one */}
-          <a
-            className={`${styles.button} ${styles.live}`}
-            href={CTA?.link ?? undefined}
-          >
-            <LiveIcon />
-            <strong className={styles.buttonLabel}>{t?.live ?? 'LIVE'}</strong>
-          </a>
-          <a className={styles.button} href={CTA?.link ?? undefined}>
-            <span className={styles.buttonLabel}>
-              {CTA?.text || 'See full results'}
-            </span>
-          </a>
-          {explainerToggle}
-        </div>
-      )}
+          <ul className={styles.candidates}>
+            {rows.map(({ candidate, spread, votesPercentage, percent }) => (
+              <li
+                key={candidate.id}
+                className={`${styles.candidate} ${
+                  candidate.isOthers ? styles.others : ''
+                }`}
+              >
+                <span className={styles.name}>
+                  {show(candidateLabel(candidate))}
+                </span>
+                <div
+                  className={styles.barRow}
+                  style={
+                    {
+                      '--party-colour': candidate.isOthers
+                        ? undefined
+                        : candidate.party?.colour,
+                      '--bar-width': (percent / maxPercent) * 100,
+                    } as CSSProperties
+                  }
+                >
+                  <div className={styles.result}>
+                    {!isPreResults && <div className={styles.bar} />}
+                    <span className={percentClass}>
+                      {show(votesPercentage)}%
+                    </span>
+                  </div>
+                  {!isFinal && (
+                    <span className={styles.spread}>
+                      {t?.spread ?? 'Spread'}{' '}
+                      {show(spread?.achievedAreas ?? reporting?.returned)}/
+                      {show(reporting?.total)}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
 
-      {explainer && explainerOpen && (
-        <p className={styles.explainerDetail}>{explainer}</p>
+          <p className={styles.statesCounted}>
+            {fill(t?.statesCounted ?? '{returned} of {total} states counted', {
+              returned: reporting?.returned,
+              total: reporting?.total,
+            })}
+          </p>
+
+          {isLive ? (
+            explainerToggle && (
+              <div className={`${styles.actions} ${styles.actionsLive}`}>
+                {explainerToggle}
+              </div>
+            )
+          ) : (
+            <div className={styles.actions}>
+              {/* TODO: separate "link to live page" field once the BFF sends one */}
+              <a
+                className={`${styles.button} ${styles.live}`}
+                href={CTA?.link ?? undefined}
+              >
+                <LiveIcon />
+                <strong className={styles.buttonLabel}>
+                  {t?.live ?? 'LIVE'}
+                </strong>
+              </a>
+              <a className={styles.button} href={CTA?.link ?? undefined}>
+                <span className={styles.buttonLabel}>
+                  {CTA?.text || 'See full results'}
+                </span>
+              </a>
+              {explainerToggle}
+            </div>
+          )}
+
+          {explainer && explainerOpen && (
+            <p className={styles.explainerDetail}>{explainer}</p>
+          )}
+        </>
       )}
     </section>
   );

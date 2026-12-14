@@ -68,9 +68,11 @@ export const service: DefaultServiceConfig = {
         howItWorks: 'ይህ ምርጫ እንዴት ይሰራል',
         lastUpdated: 'ለመጨረሻ ጊዜ የተሻሻለው፦ {{date}} (GMT+1)',
         resultsAwaiting: 'Awaiting results',
-        resultsProvisional: 'Provisional results',
-        resultsFinal: 'Final results',
+        results: 'Results',
         winner: 'Winner',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
       },
       and: 'እና',
       readTime: {
