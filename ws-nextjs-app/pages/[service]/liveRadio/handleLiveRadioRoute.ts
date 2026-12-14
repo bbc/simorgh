@@ -8,7 +8,7 @@ import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
 import getPageData from '#utilities/pageRequests/getPageData';
 import handleError from '#app/routes/utils/handleError';
 import fetchToggles from '#app/lib/utilities/fetchToggles';
-import getEnvironment from '#app/routes/utils/getEnvironment';
+import isLive from '#app/lib/utilities/isLive';
 import { Services } from '#app/models/types/global';
 
 const logger = nodeLogger(__filename);
@@ -43,9 +43,7 @@ export default async (context: GetServerSidePropsContext) => {
   const { enabled: scheduleIsEnabled } = toggles.liveRadioSchedule;
   const disableRadioSchedule = !scheduleIsEnabled;
 
-  const useTipo =
-    getEnvironment(resolvedUrl) === 'test' &&
-    TIPO_LIVE_RADIO_SERVICES.includes(service);
+  const useTipo = !isLive() && TIPO_LIVE_RADIO_SERVICES.includes(service);
 
   const { data } = await getPageData({
     id: resolvedUrlWithoutQuery,

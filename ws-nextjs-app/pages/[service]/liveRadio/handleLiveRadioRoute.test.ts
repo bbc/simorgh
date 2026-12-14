@@ -3,11 +3,13 @@ import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
 import liveRadioTipoJson from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
+import isLive from '#app/lib/utilities/isLive';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleLiveRadioRoute from './handleLiveRadioRoute';
 
 jest.mock('../../../utilities/pageRequests/getPageData');
 jest.mock('#app/lib/utilities/fetchToggles');
+jest.mock('#app/lib/utilities/isLive');
 
 describe('handleLiveRadioRoute', () => {
   const mockSetHeader = jest.fn();
@@ -120,15 +122,16 @@ describe('handleLiveRadioRoute', () => {
   });
 
   it.each`
-    service      | resolvedUrl                                                 | expected
-    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
-    ${'hausa'}   | ${'/hausa/bbc_hausa_radio/liveradio?renderer_env=test'}     | ${true}
-    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
-    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
-    ${'korean'}  | ${'/korean/bbc_korean_radio/liveradio?renderer_env=test'}   | ${false}
+    service      | resolvedUrl                               | isLiveEnv | expected
+    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'} | ${false}  | ${true}
+    ${'hausa'}   | ${'/hausa/bbc_hausa_radio/liveradio'}     | ${false}  | ${true}
+    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'} | ${true}   | ${false}
+    ${'korean'}  | ${'/korean/bbc_korean_radio/liveradio'}   | ${false}  | ${false}
   `(
-    'should pass useTipo as $expected for $resolvedUrl',
-    async ({ service, resolvedUrl, expected }) => {
+    'should pass useTipo as $expected for $service when isLive is $isLiveEnv',
+    async ({ service, resolvedUrl, isLiveEnv, expected }) => {
+      jest.mocked(isLive).mockReturnValue(isLiveEnv);
+
       await handleLiveRadioRoute({
         ...mockGetServerSidePropsContext,
         resolvedUrl,
