@@ -161,6 +161,7 @@ export interface UrlConstructParams {
   page?: string;
   isAmp?: boolean;
   disableRadioSchedule?: boolean;
+  // TODO: Temporary. Remove once WS-3690 makes the TIPO response the default in the BFF.
   useTipo?: boolean;
   mediaId?: string | null;
   lang?: string | null;

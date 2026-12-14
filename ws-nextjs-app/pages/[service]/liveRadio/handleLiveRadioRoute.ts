@@ -13,7 +13,8 @@ import { Services } from '#app/models/types/global';
 
 const logger = nodeLogger(__filename);
 
-// Remove once WS-3690 makes the TIPO response the default in the BFF
+// TODO: `useTipo` is temporary. Remove it, this list and the legacy Live Radio
+// layout once WS-3690 makes the TIPO response the default in the BFF.
 const TIPO_LIVE_RADIO_SERVICES: Services[] = ['afrique', 'hausa'];
 
 export default async (context: GetServerSidePropsContext) => {
