@@ -1,4 +1,4 @@
-import { use } from 'react';
+import { Fragment, use } from 'react';
 import Curation from '#app/components/Curation';
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
@@ -42,11 +42,18 @@ export default function LiveRadioTipoLayout({
         seoTitle={title}
         description={description}
       />
-      <main role="main" className={styles.main}>
-        <Heading id="content" level={1} tabIndex={-1}>
-          {title}
-        </Heading>
-        <Paragraph>{description}</Paragraph>
+      <main role="main">
+        <div className={styles.content}>
+          <Heading
+            id="content"
+            level={1}
+            tabIndex={-1}
+            className={styles.heading}
+          >
+            {title}
+          </Heading>
+          <Paragraph className={styles.description}>{description}</Paragraph>
+        </div>
         {curations.map(
           ({
             curationId,
@@ -56,20 +63,29 @@ export default function LiveRadioTipoLayout({
             link,
             associatedContent: { uri } = {},
             ...curationProps
-          }) => (
-            <Curation
-              key={`${curationId}-${position}`}
-              summaries={summaries || []}
-              title={curationTitle}
-              position={position}
-              link={link || uri}
-              curationLength={curations.length}
-              renderVisuallyHiddenH2Title={position === 0}
-              curationId={curationId}
-              pageType={LIVE_RADIO_PAGE}
-              {...curationProps}
-            />
-          ),
+          }) => {
+            const curation = (
+              <Curation
+                summaries={summaries || []}
+                title={curationTitle}
+                position={position}
+                link={link || uri}
+                curationLength={curations.length}
+                renderVisuallyHiddenH2Title={position === 0}
+                curationId={curationId}
+                pageType={LIVE_RADIO_PAGE}
+                {...curationProps}
+              />
+            );
+
+            return curationProps.radioSchedule ? (
+              <Fragment key={`${curationId}-${position}`}>{curation}</Fragment>
+            ) : (
+              <div key={`${curationId}-${position}`} className={styles.content}>
+                {curation}
+              </div>
+            );
+          },
         )}
       </main>
     </>
