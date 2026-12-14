@@ -11,9 +11,14 @@ export type TestDataType = {
   tests: TestType[];
   runforEnv: string[];
   service: string;
+  id?: string;
+  pageType?: PageTypes;
+  variant?: string;
+  otherVariant?: string;
+  headers?: Record<string, string>;
   contentType?: string;
   applicationType?: string;
-  siteId?: string;
+  siteId?: number;
   pageIdentifier?: string;
 };
 
@@ -107,7 +112,7 @@ export default ({
             path,
             pageType,
             ...params,
-          } as unknown as ServiceParametersType;
+          } as ServiceParametersType;
           tests.forEach(test => {
             test(testParams);
           });
