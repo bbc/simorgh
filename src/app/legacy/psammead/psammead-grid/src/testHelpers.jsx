@@ -1,11 +1,7 @@
 import styled from '@emotion/styled';
 import Paragraph from '#psammead/psammead-paragraph/src';
 import Image from '#app/components/Image';
-import {
-  GEL_SPACING_HLF,
-  GEL_SPACING,
-} from '#psammead/gel-foundations/src/spacings';
-import MediaIndicator from '#psammead/psammead-media-indicator/src';
+import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 
 export const ExampleParagraph = ({ identifier = '1' }) => (
   <Paragraph>
@@ -52,9 +48,3 @@ export const ExampleImage = () => {
     </ImageSpacing>
   );
 };
-
-export const ExampleMediaIndicator = MediaIndicator;
-
-export const ExampleTime = styled.time`
-  padding: 0 ${GEL_SPACING_HLF};
-`;
