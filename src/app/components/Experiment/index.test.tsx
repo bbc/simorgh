@@ -287,6 +287,59 @@ describe('Experiment', () => {
       expect(mountSpy).toHaveBeenCalledTimes(1);
     });
 
+    describe('when wrappers go before the SDK is ready', () => {
+      let becomeReady: () => void;
+
+      beforeEach(() => {
+        (optimizely.onReady as jest.Mock).mockReturnValueOnce(
+          new Promise(resolve => {
+            becomeReady = () => resolve({ success: true });
+          }),
+        );
+      });
+
+      it('records no impression when no wrapper is waiting', async () => {
+        const { unmount } = render(withClient(<ClientExperiment />));
+
+        unmount();
+        await act(async () => becomeReady());
+
+        expect(decide).not.toHaveBeenCalled();
+      });
+
+      it('still decides for a wrapper that is waiting', async () => {
+        const { rerender } = render(
+          withClient(
+            <>
+              <ClientExperiment />
+              <ClientExperiment activate={false} />
+            </>,
+          ),
+        );
+
+        rerender(withClient(<ClientExperiment />));
+        await act(async () => becomeReady());
+
+        await waitFor(() =>
+          expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        );
+        expect(decide).toHaveBeenCalledTimes(1);
+      });
+
+      it('decides for a later wrapper after an earlier one went', async () => {
+        const { unmount } = render(withClient(<ClientExperiment />));
+        unmount();
+        await act(async () => becomeReady());
+
+        render(withClient(<ClientExperiment />));
+
+        await waitFor(() =>
+          expect(screen.getByTestId('variation')).toHaveTextContent('variant'),
+        );
+        expect(decide).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('does not decide again when activate is toggled off and on', async () => {
       const { rerender } = render(withClient(<ClientExperiment activate />));
       await waitFor(() =>

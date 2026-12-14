@@ -6,6 +6,23 @@ const decisions = new WeakMap<
   Map<string, Promise<string | null>>
 >();
 
+// Wrappers still waiting for each experiment's decision.
+const waiting = new Map<string, Set<symbol>>();
+
+const isWaitedFor = (name: string) => (waiting.get(name)?.size ?? 0) > 0;
+
+/** Registers a wrapper as waiting, and returns a function to stop waiting. */
+export const waitForDecision = (name: string) => {
+  const subscriber = Symbol(name);
+  const subscribers = waiting.get(name) ?? new Set<symbol>();
+  subscribers.add(subscriber);
+  waiting.set(name, subscribers);
+
+  return () => {
+    subscribers.delete(subscriber);
+  };
+};
+
 const decideOnce = (
   optimizely: ReactSDKClient,
   name: string,
@@ -23,7 +40,9 @@ const decideOnce = (
     decision = optimizely
       .onReady({ timeout })
       .then(({ success }) => {
-        if (!success) {
+        // With nobody waiting, no impression is recorded for UI that was never
+        // shown.
+        if (!success || !isWaitedFor(name)) {
           // Not cached, so a later call can try again.
           cache.delete(name);
           return null;

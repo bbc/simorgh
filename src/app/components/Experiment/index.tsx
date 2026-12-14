@@ -4,7 +4,7 @@ import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
 import { ExperimentProvider } from '#app/contexts/ExperimentContext';
-import decideOnce from './decideOnce';
+import decideOnce, { waitForDecision } from './decideOnce';
 import {
   EXPERIMENTS,
   ExperimentName,
@@ -107,6 +107,14 @@ const ClientSideExperiment = ({
       cancelled = true;
     };
   }, [activate, optimizely, name, timeout]);
+
+  // Registers this wrapper while it waits, so the decision is skipped if none
+  // are left by the time the SDK is ready.
+  useEffect(() => {
+    if (!activate || !optimizely) return undefined;
+
+    return waitForDecision(name);
+  }, [activate, optimizely, name]);
 
   return (
     <ExperimentContent name={name} variation={activate ? variation : null}>
