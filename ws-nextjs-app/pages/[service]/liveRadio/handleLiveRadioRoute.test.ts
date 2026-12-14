@@ -103,6 +103,28 @@ describe('handleLiveRadioRoute', () => {
     );
   });
 
+  it.each`
+    service      | resolvedUrl                                                 | expected
+    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
+    ${'hausa'}   | ${'/hausa/bbc_hausa_radio/liveradio?renderer_env=test'}     | ${true}
+    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${false}
+    ${'afrique'} | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
+    ${'korean'}  | ${'/korean/bbc_korean_radio/liveradio?renderer_env=test'}   | ${false}
+  `(
+    'should pass useTipo as $expected for $resolvedUrl',
+    async ({ service, resolvedUrl, expected }) => {
+      await handleLiveRadioRoute({
+        ...mockGetServerSidePropsContext,
+        resolvedUrl,
+        query: { service },
+      });
+
+      expect(getPageDataSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ useTipo: expected }),
+      );
+    },
+  );
+
   it('returns error props if data fetch returns 500', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValue({
       data: {
