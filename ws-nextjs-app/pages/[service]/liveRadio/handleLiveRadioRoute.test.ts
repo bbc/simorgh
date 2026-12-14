@@ -1,5 +1,6 @@
 import { GetServerSidePropsContext } from 'next';
 import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
+import liveRadioTipoJson from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
@@ -64,6 +65,21 @@ describe('handleLiveRadioRoute', () => {
       '세계와 한반도 뉴스를 공정하고 객관적으로 전달해 드립니다',
     );
     expect(pageData.masterBrand).toEqual('bbc_korean_radio');
+  });
+
+  it('should set the page type on TIPO data, which has no metadata.type', async () => {
+    getPageDataSpy.mockResolvedValue({
+      data: { pageData: liveRadioTipoJson.data, status: 200 },
+    });
+
+    const {
+      props: { pageData },
+    } = await handleLiveRadioRoute(mockGetServerSidePropsContext);
+
+    expect(pageData.metadata).toEqual({
+      ...liveRadioTipoJson.data.metadata,
+      type: 'Live Radio',
+    });
   });
 
   it('should call getPageData with the correct arguments', async () => {

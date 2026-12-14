@@ -102,7 +102,10 @@ export default async (context: GetServerSidePropsContext) => {
   return {
     props: {
       id: resolvedUrlWithoutQuery,
-      pageData,
+      pageData: {
+        ...pageData,
+        metadata: { ...pageData.metadata, type: 'Live Radio' },
+      },
       pageType: LIVE_RADIO_PAGE,
       pathname: resolvedUrlWithoutQuery,
       service,

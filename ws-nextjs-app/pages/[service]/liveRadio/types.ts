@@ -5,5 +5,5 @@ export type LiveRadioTipoPageData = {
   title: string;
   description: string;
   curations: Curation[];
-  metadata: { atiAnalytics: ATIData };
+  metadata: { type?: string; atiAnalytics: ATIData };
 };
