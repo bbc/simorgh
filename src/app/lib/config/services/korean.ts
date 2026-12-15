@@ -449,7 +449,6 @@ export const service: DefaultServiceConfig = {
       },
     ],
     timezone: 'Asia/Seoul',
-    resonanceEnabled: true,
   },
 };
 

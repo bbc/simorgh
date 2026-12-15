@@ -41,7 +41,6 @@ export type ArticlePageAtiTestSuite = ArticlePageTestSuite & {
   siteId: number;
   applicationType: string;
   contentType: string;
-  expectsResonanceEvents?: boolean;
   tests: ArticlePageAtiTest[];
 };
 
@@ -123,7 +122,6 @@ const atiAnalyticsTestSuites: ArticlePageAtiTestSuite[] = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
-    expectsResonanceEvents: false,
     tests: [
       'assertPageView',
       'assertResonancePageView',

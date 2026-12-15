@@ -901,7 +901,24 @@ describe('Article Page', () => {
       expect(metadata).toEqual({ atiAnalytics, type });
 
       expect(buildReverbParamsSpy).toHaveReturnedWith({
-        resonanceParams: null,
+        resonanceParams: {
+          resonanceProperties: { mode: 'test' },
+          baseProperties: {
+            app: { name: 'news-pidgin', type: 'responsive' },
+            destination: 'WS_NEWS_LANGUAGES_TEST',
+            hashedUserId: undefined,
+            pageName: null,
+            producer: 'PIDGIN',
+            siteId: 598343,
+          },
+          pageviewProperties: {
+            contentId: 'urn:bbc:optimo:c0000000001o',
+            contentType: undefined,
+            language: 'pcm',
+            pubUpdateDate: '2018-01-01T14:00:00Z',
+            publicationDate: '2018-01-01T12:01:00Z',
+          },
+        },
         reverbParams: {
           eventDetails: { eventName: 'pageView' },
           params: {
@@ -981,7 +998,24 @@ describe('Article Page', () => {
       expect(metadata).toEqual({ atiAnalytics, type });
 
       expect(buildReverbParamsSpy).toHaveReturnedWith({
-        resonanceParams: null,
+        resonanceParams: {
+          resonanceProperties: { mode: 'test' },
+          baseProperties: {
+            app: { name: 'news-pidgin', type: 'responsive' },
+            destination: 'WS_NEWS_LANGUAGES_TEST',
+            hashedUserId: undefined,
+            pageName: null,
+            producer: 'PIDGIN',
+            siteId: 598343,
+          },
+          pageviewProperties: {
+            contentId: 'urn:bbc:optimo:c0000000001o',
+            contentType: undefined,
+            language: 'pcm',
+            pubUpdateDate: '2018-01-01T14:00:00Z',
+            publicationDate: '2018-01-01T12:01:00Z',
+          },
+        },
         reverbParams: {
           eventDetails: { eventName: 'pageView' },
           params: {

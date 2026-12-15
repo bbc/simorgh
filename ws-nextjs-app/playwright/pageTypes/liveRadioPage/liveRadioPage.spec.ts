@@ -20,6 +20,7 @@ import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
 
 type LiveRadioPageData = {
   radioScheduleData?: unknown;
+  curations?: { radioSchedule?: unknown }[];
 };
 
 type LiveRadioWindow = Window & {
@@ -58,6 +59,13 @@ const getLiveRadioPageData = async (page: Page) =>
     return (window as LiveRadioWindow).__NEXT_DATA__?.props?.pageProps
       ?.pageData;
   });
+
+// TODO: WS-3690 - Once all services use TIPO data, read the schedule
+// from `curations` only and remove the `radioScheduleData` check
+const getRadioScheduleData = (pageData?: LiveRadioPageData) =>
+  pageData?.radioScheduleData ??
+  pageData?.curations?.find(({ radioSchedule }) => radioSchedule)
+    ?.radioSchedule;
 
 const getLiveRadioServiceToggles = async (
   service: string,
@@ -169,7 +177,7 @@ test.describe('liveRadioPage', () => {
 
           const scheduleIsEnabled = toggles?.liveRadioSchedule?.enabled;
           const pageData = await getLiveRadioPageData(page);
-          const hasScheduleData = !!pageData?.radioScheduleData;
+          const hasScheduleData = !!getRadioScheduleData(pageData);
           const radioSchedule = page.locator('[data-e2e="radio-schedule"]');
 
           if (scheduleIsEnabled && hasScheduleData) {
