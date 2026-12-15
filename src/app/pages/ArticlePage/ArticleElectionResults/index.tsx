@@ -51,10 +51,6 @@ const statusMessages = {
     key: 'dataNotAvailable',
     fallback: 'The data is currently unavailable',
   },
-  [ElectionStatus.TIE_CONDITION]: {
-    key: 'tieCondition',
-    fallback: 'No clear winner',
-  },
 } as const;
 
 type MessageStatus = keyof typeof statusMessages;
@@ -63,17 +59,33 @@ const isMessageStatus = (status: ElectionStatus): status is MessageStatus =>
   status in statusMessages;
 
 // The BFF only sends FINISHED or null so far, so infer the others from the counts
+const statusesBeforeTie = [
+  ElectionStatus.DATA_DISPUTED,
+  ElectionStatus.DATA_NOT_AVAILABLE,
+  ElectionStatus.TIE_CONDITION,
+  ElectionStatus.NOT_YET_STARTED,
+];
+
 const deriveStatus = ({
   status,
   hasNoResults,
+  isTopTwoTied,
 }: {
   status: ElectionStatus | null;
   hasNoResults: boolean;
+  isTopTwoTied: boolean;
 }) => {
-  if (status && status !== ElectionStatus.COUNTING) return status;
+  if (status && statusesBeforeTie.includes(status)) return status;
+  if (isTopTwoTied) return ElectionStatus.TIE_CONDITION;
+  if (status === ElectionStatus.FINISHED) return status;
   return hasNoResults
     ? ElectionStatus.NOT_YET_STARTED
     : ElectionStatus.COUNTING;
+};
+
+const checkTopTwoTied = (votes: number[]) => {
+  const [first = 0, second = 0] = [...votes].sort((a, b) => b - a);
+  return first > 0 && first === second;
 };
 
 const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) =>
@@ -125,6 +137,10 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     results;
 
   const isLive = variant === 'live';
+  const resultsLink = CTA?.link?.trim();
+  const liveLink = resultsLink;
+  const hasResultsLink = hasText(resultsLink);
+  const hasLiveLink = hasText(liveLink);
 
   const rows = (candidates ?? []).map(candidate => {
     const vote = candidate.result?.conditions?.find(
@@ -138,6 +154,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
       spread,
       votesPercentage: vote?.votesPercentage,
       percent: Number(vote?.votesPercentage) || 0,
+      votes: Number(vote?.totalVotes ?? vote?.votesPercentage) || 0,
     };
   });
 
@@ -146,6 +163,11 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
   const currentStatus = deriveStatus({
     status,
     hasNoResults: !reporting?.returned && rows.every(row => row.percent === 0),
+    isTopTwoTied: checkTopTwoTied(
+      rows
+        .filter(({ candidate }) => !candidate.isOthers)
+        .map(({ votes }) => votes),
+    ),
   });
   const isPreResults = currentStatus === ElectionStatus.NOT_YET_STARTED;
   const isFinal = currentStatus === ElectionStatus.FINISHED;
@@ -167,9 +189,14 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     { date: formatTime(lastUpdated) },
   );
 
-  const resultsHeading = isPreResults
-    ? (t?.resultsAwaiting ?? 'Awaiting results')
-    : (t?.results ?? 'Results');
+  const getResultsHeading = () => {
+    if (isPreResults) return t?.resultsAwaiting ?? 'Awaiting results';
+    if (currentStatus === ElectionStatus.TIE_CONDITION) {
+      return t?.tieCondition ?? 'No clear winner';
+    }
+    return t?.results ?? 'Results';
+  };
+  const resultsHeading = getResultsHeading();
 
   const explainerToggle = explainer && (
     <button
@@ -278,32 +305,36 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
             })}
           </p>
 
-          {isLive ? (
-            explainerToggle && (
-              <div className={`${styles.actions} ${styles.actionsLive}`}>
-                {explainerToggle}
-              </div>
-            )
-          ) : (
-            <div className={styles.actions}>
-              {/* TODO: separate "link to live page" field once the BFF sends one */}
-              <a
-                className={`${styles.button} ${styles.live}`}
-                href={CTA?.link ?? undefined}
-              >
-                <LiveIcon />
-                <strong className={styles.buttonLabel}>
-                  {t?.live ?? 'LIVE'}
-                </strong>
-              </a>
-              <a className={styles.button} href={CTA?.link ?? undefined}>
-                <span className={styles.buttonLabel}>
-                  {CTA?.text || t?.seeFullResults}
-                </span>
-              </a>
-              {explainerToggle}
-            </div>
-          )}
+          {isLive
+            ? explainerToggle && (
+                <div className={`${styles.actions} ${styles.actionsLive}`}>
+                  {explainerToggle}
+                </div>
+              )
+            : (hasLiveLink || hasResultsLink || Boolean(explainerToggle)) && (
+                <div className={styles.actions}>
+                  {/* TODO: separate "link to live page" field once the BFF sends one */}
+                  {hasLiveLink && (
+                    <a
+                      className={`${styles.button} ${styles.live}`}
+                      href={liveLink}
+                    >
+                      <LiveIcon />
+                      <strong className={styles.buttonLabel}>
+                        {t?.live ?? 'LIVE'}
+                      </strong>
+                    </a>
+                  )}
+                  {hasResultsLink && (
+                    <a className={styles.button} href={resultsLink}>
+                      <span className={styles.buttonLabel}>
+                        {CTA?.text || t?.seeFullResults}
+                      </span>
+                    </a>
+                  )}
+                  {explainerToggle}
+                </div>
+              )}
 
           {explainer && explainerOpen && (
             <p className={styles.explainerDetail}>{explainer}</p>

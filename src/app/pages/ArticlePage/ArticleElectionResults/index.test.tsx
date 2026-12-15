@@ -148,6 +148,49 @@ describe('ArticleElectionResults', () => {
   });
 
   describe('banner content', () => {
+    describe('CTA links', () => {
+      it.each([
+        ['missing', undefined],
+        ['null', null],
+        ['empty', ''],
+        ['blank', '   '],
+      ])('hides the LIVE and results links when the link is %s', (_, link) => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            CTA: { text: 'See full results', link: link as string | null },
+          },
+        });
+
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(
+          screen.getByRole('button', { name: 'How this election works' }),
+        ).toBeInTheDocument();
+      });
+
+      it('leaves no empty actions row when there are no links or explainer', () => {
+        const { container } = renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            explainer: null,
+            CTA: { text: 'See full results', link: '' },
+          },
+        });
+
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(
+          container.querySelector('section')?.lastElementChild,
+        ).toHaveTextContent(/states counted/);
+      });
+
+      it('shows both links when a link is provided', () => {
+        renderWithConfig();
+
+        expect(screen.getAllByRole('link')).toHaveLength(2);
+      });
+    });
+
     it('should render the title as a heading', () => {
       renderWithConfig();
 
@@ -520,7 +563,6 @@ describe('ArticleElectionResults', () => {
     it.each([
       [ElectionStatus.DATA_DISPUTED, 'Disputed results'],
       [ElectionStatus.DATA_NOT_AVAILABLE, 'The data is currently unavailable'],
-      [ElectionStatus.TIE_CONDITION, 'No clear winner'],
     ])(
       'shows only the title, last updated and a message for %s',
       (status, message) => {
@@ -537,7 +579,26 @@ describe('ArticleElectionResults', () => {
       },
     );
 
-    it('translates the status messages', () => {
+    it('shows the full results with the tie heading for TIE_CONDITION', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          status: ElectionStatus.TIE_CONDITION,
+        },
+      });
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'No clear winner' }),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(4);
+      expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'How this election works' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Winner')).not.toBeInTheDocument();
+    });
+
+    it('translates the tie heading', () => {
       renderWithConfig({
         results: {
           ...electionResultsFixture,
@@ -554,6 +615,78 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByText('Tie message from translations'),
       ).toBeInTheDocument();
+    });
+
+    describe('tie between the top two candidates', () => {
+      const withVotes = (votes: number[], isOthersIndex?: number) =>
+        electionResultsFixture.candidates.map((candidate, index) => ({
+          ...candidate,
+          isOthers: index === isOthersIndex,
+          result: {
+            outcome: index === 0,
+            conditions: candidate.result.conditions.map(condition => ({
+              ...condition,
+              totalVotes: votes[index],
+            })),
+          },
+        }));
+
+      it.each([null, ElectionStatus.COUNTING, ElectionStatus.FINISHED])(
+        'shows the tie message instead of a winner when status is %s',
+        status => {
+          renderWithConfig({
+            results: {
+              ...electionResultsFixture,
+              status,
+              candidates: withVotes([500, 500, 300, 100]),
+            },
+          });
+
+          expect(
+            screen.getByRole('heading', { level: 3, name: 'No clear winner' }),
+          ).toBeInTheDocument();
+          expect(screen.queryByText('Winner')).not.toBeInTheDocument();
+          expect(screen.getAllByRole('listitem')).toHaveLength(4);
+        },
+      );
+
+      it('ignores the Others row when comparing the top two', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            status: ElectionStatus.FINISHED,
+            candidates: withVotes([500, 400, 300, 500], 3),
+          },
+        });
+
+        expect(screen.queryByText('No clear winner')).not.toBeInTheDocument();
+        expect(screen.getByText('Winner')).toBeInTheDocument();
+      });
+
+      it('keeps the disputed message over a computed tie', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            status: ElectionStatus.DATA_DISPUTED,
+            candidates: withVotes([500, 500, 300, 100]),
+          },
+        });
+
+        expect(screen.getByText('Disputed results')).toBeInTheDocument();
+        expect(screen.queryByText('No clear winner')).not.toBeInTheDocument();
+      });
+
+      it('uses the config tie translation', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            candidates: withVotes([500, 500, 300, 100]),
+            translations: { tieCondition: 'Babu wanda ya yi nasara' },
+          },
+        });
+
+        expect(screen.getByText('Babu wanda ya yi nasara')).toBeInTheDocument();
+      });
     });
 
     it('shows only a declared winner for final results', () => {

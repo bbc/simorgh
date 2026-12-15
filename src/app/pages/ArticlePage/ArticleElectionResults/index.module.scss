@@ -416,6 +416,11 @@ $others-colour: #9e9e9e;
 }
 
 // Live page: no buttons, toggle centred at every breakpoint
+// a lone CTA fills the row instead of one of the two group 1 columns
+.button:only-of-type {
+  grid-column: 1 / -1;
+}
+
 .actionsLive {
   display: grid;
   grid-template-columns: 1fr;
