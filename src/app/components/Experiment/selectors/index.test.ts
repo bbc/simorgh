@@ -20,11 +20,8 @@ import {
   UNKNOWN_PAGE,
 } from '#app/routes/utils/pageTypes';
 import type { PageTypes, Services } from '#app/models/types/global';
-import { EXPERIMENTS } from './experiments';
-import {
-  getPageMetricsExperiments,
-  isServerSideExperimentEnabled,
-} from './selectors';
+import { EXPERIMENTS } from '../experiments';
+import { getPageMetricsExperiments, isServerSideExperimentEnabled } from '.';
 
 type Forwarded = { name: string; services: Services[]; pageTypes: PageTypes[] };
 
