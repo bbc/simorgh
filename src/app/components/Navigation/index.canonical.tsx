@@ -27,8 +27,6 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
-  STICKY_NAVIGATION_EXPERIMENT,
-  STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
@@ -67,7 +65,6 @@ type CanonicalNavigationContainerProps = {
   stickyTopScrollableListItems: React.ReactNode;
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
-  stickyNavExperimentVariant: string | null;
   myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
   blocks?: TopStoryItem[];
   livePage?: LivePagePromo | null;
@@ -82,7 +79,6 @@ const CanonicalNavigationContainer = ({
   stickyTopScrollableListItems,
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
-  stickyNavExperimentVariant,
   myNewsMastheadViewTracker,
   blocks,
   livePage,
@@ -98,14 +94,9 @@ const CanonicalNavigationContainer = ({
   const sticky = useStickyNavigation({
     isOpen,
     closeMenu,
-    isExperimentEnabled:
-      stickyNavExperimentVariant === STICKY_NAVIGATION_TREATMENT,
   });
   const stickyNavViewTracker = useViewTracker({
     componentName: NAVIGATION_TRACKING_COMPONENT,
-    sendOptimizelyEvents: true,
-    experimentName: STICKY_NAVIGATION_EXPERIMENT,
-    experimentVariant: stickyNavExperimentVariant,
   });
   const { navRef, navSlotRef, secondaryScrollRef, dropDownNavRef } = sticky;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -225,8 +216,10 @@ const CanonicalNavigationContainer = ({
   }, [isOpen, dropDownNavRef, navRef, closeMenu]);
 
   const topBarOJs = useMemo(
-    () => topBarOJsEnabled && <TopBarOJs blocks={blocks ?? []} />,
-    [topBarOJsEnabled, blocks],
+    () =>
+      topBarOJsEnabled &&
+      !showLivePagePromo && <TopBarOJs blocks={blocks ?? []} />,
+    [topBarOJsEnabled, showLivePagePromo, blocks],
   );
   const livePagePromo = useMemo(
     () =>
@@ -306,7 +299,6 @@ const CanonicalNavigationContainer = ({
     ],
   );
 
-  // Experiment Sticky Nav
   const stickyNavigation = useMemo(
     () => (
       <Navigation

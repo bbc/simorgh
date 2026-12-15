@@ -24,7 +24,6 @@ let mockServiceContextValue = {
   atiAnalyticsProducerId: '70',
   atiAnalyticsProducerName: 'PIDGIN',
   service: 'pidgin',
-  resonanceEnabled: false,
 };
 
 jest.mock('../../contexts/ServiceContext', () => {
@@ -32,7 +31,6 @@ jest.mock('../../contexts/ServiceContext', () => {
     atiAnalyticsProducerId: '70',
     atiAnalyticsProducerName: 'PIDGIN',
     service: 'pidgin',
-    resonanceEnabled: false,
   });
 
   return {
@@ -127,7 +125,6 @@ beforeEach(() => {
     atiAnalyticsProducerId: '70',
     atiAnalyticsProducerName: 'PIDGIN',
     service: 'pidgin',
-    resonanceEnabled: false,
   };
 });
 
@@ -926,14 +923,7 @@ describe('useViewTracker', () => {
       url: 'http://www.bbc.com/pidgin/tori-51745682',
     };
 
-    it('should dispatch a resonance event when resonanceEnabled is true', async () => {
-      mockServiceContextValue = {
-        atiAnalyticsProducerId: '70',
-        atiAnalyticsProducerName: 'PIDGIN',
-        service: 'pidgin',
-        resonanceEnabled: true,
-      };
-
+    it('should dispatch a resonance event', async () => {
       const { result } = renderHook(() => useViewTracker(trackingData), {
         wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
       });
@@ -956,31 +946,6 @@ describe('useViewTracker', () => {
 
       expect(buildResonanceEventConfig).toHaveBeenCalledTimes(1);
       expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
-      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
-      const { result } = renderHook(() => useViewTracker(trackingData), {
-        wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
-      });
-      const element = document.createElement('div');
-
-      await result.current.ref(element);
-
-      const observerInstance = getObserverInstance(element);
-
-      act(() => {
-        triggerIntersection({
-          changes: [{ isIntersecting: true }],
-          observer: observerInstance,
-        });
-      });
-
-      await act(() => {
-        jest.advanceTimersByTime(1100);
-      });
-
-      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
       expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
     });
   });

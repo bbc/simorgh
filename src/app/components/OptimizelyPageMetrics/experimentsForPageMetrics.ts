@@ -18,10 +18,7 @@ type ExperimentsForPageTypeMetrics = {
 const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: ARTICLE_PAGE,
-    activeExperiments: [
-      'newswb_ws_sticky_navigation',
-      LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-    ],
+    activeExperiments: [LIVE_PAGE_PROMO_EXPERIMENT_NAME],
   },
   {
     pageType: MEDIA_ARTICLE_PAGE,
@@ -30,7 +27,6 @@ const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: HOME_PAGE,
     activeExperiments: [
-      'test_server_side_experiment_visits_aa',
       HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
       'newswb_ws_message_banner_cta_glow',
     ],

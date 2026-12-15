@@ -1,5 +1,6 @@
 import { GetServerSidePropsContext } from 'next';
 import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
+import liveRadioTipoJson from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
@@ -23,6 +24,11 @@ describe('handleLiveRadioRoute', () => {
   } satisfies GetServerSidePropsContext;
 
   let getPageDataSpy: jest.SpyInstance;
+  const originalAppEnv = process.env.SIMORGH_APP_ENV;
+
+  afterEach(() => {
+    process.env.SIMORGH_APP_ENV = originalAppEnv;
+  });
 
   beforeEach(() => {
     jest.restoreAllMocks();
@@ -66,6 +72,21 @@ describe('handleLiveRadioRoute', () => {
     expect(pageData.masterBrand).toEqual('bbc_korean_radio');
   });
 
+  it('should set the page type on TIPO data, which has no metadata.type', async () => {
+    getPageDataSpy.mockResolvedValue({
+      data: { pageData: liveRadioTipoJson.data, status: 200 },
+    });
+
+    const {
+      props: { pageData },
+    } = await handleLiveRadioRoute(mockGetServerSidePropsContext);
+
+    expect(pageData.metadata).toEqual({
+      ...liveRadioTipoJson.data.metadata,
+      type: 'Live Radio',
+    });
+  });
+
   it('should call getPageData with the correct arguments', async () => {
     await handleLiveRadioRoute(mockGetServerSidePropsContext);
 
@@ -102,6 +123,33 @@ describe('handleLiveRadioRoute', () => {
       }),
     );
   });
+
+  it.each`
+    service      | appEnv     | resolvedUrl                                                 | expected
+    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
+    ${'hausa'}   | ${'test'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
+    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
+    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
+    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
+    ${'hausa'}   | ${'live'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
+    ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
+  `(
+    'should pass useTipo as $expected for $service on $appEnv at $resolvedUrl',
+    async ({ service, appEnv, resolvedUrl, expected }) => {
+      process.env.SIMORGH_APP_ENV = appEnv;
+
+      await handleLiveRadioRoute({
+        ...mockGetServerSidePropsContext,
+        resolvedUrl,
+        query: { service },
+      });
+
+      expect(getPageDataSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ useTipo: expected }),
+      );
+    },
+  );
 
   it('returns error props if data fetch returns 500', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValue({

@@ -13,10 +13,7 @@ import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dis
 import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
 import { hasEnrolled } from '#app/components/LivePagePromoExperiment/engagementTracking';
 import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
-import {
-  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-  LIVE_PAGE_PROMO_EXPERIMENT_SERVICES,
-} from '#app/components/LivePagePromoExperiment/config';
+import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from '#app/components/LivePagePromoExperiment/config';
 import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -39,15 +36,7 @@ const OJ_COMPONENT_NAMES = [
   'top-bar-live-promo',
 ];
 
-// handle the total oj clicks event to specific onward journey experiments
-const OJ_OPTIMIZELY_EXPERIMENTS = ['test_page_views_aa_3'];
-
 const OJ_OPTIMIZELY_CLICK_EVENTS = ['oj_clicks'];
-
-// only fire the total oj clicks event when the component and experiment are in scope
-const shouldTrackOjClick = (componentName, experimentName) =>
-  OJ_COMPONENT_NAMES.includes(componentName) &&
-  OJ_OPTIMIZELY_EXPERIMENTS.includes(experimentName);
 
 const useClickTrackerHandler = (eventTrackingData = {}) => {
   const {
@@ -83,32 +72,33 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
   const { trackingIsEnabled } = useTrackingToggle(componentName);
   const [clickedIdentifier, setClickedIdentifier] = useState(null);
 
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
   const { optimizely } = use(OptimizelyContext);
+  const { isApp } = use(RequestContext);
   const trackLiveLink = useLiveLinkTracker();
 
   return useCallback(
     async event => {
       const nextPageUrl = event?.currentTarget?.href;
+      // The apps only intercept native link taps, so on app pages the browser
+      // navigates instead of us. The app opens the link as a new screen and
+      // keeps this page alive, so the tracking request can still complete.
+      const isNavigationHandledByApp = Boolean(
+        isApp && nextPageUrl && !preventNavigation,
+      );
       const trackingIdentifier = nextPageUrl || componentName;
       const wasClicked = clickedIdentifier === trackingIdentifier;
-      const trackExistingOjExperiment =
-        optimizely &&
-        experimentVariant &&
-        sendOptimizelyEvents &&
-        experimentName !== LIVE_PAGE_PROMO_EXPERIMENT_NAME &&
-        shouldTrackOjClick(componentName, experimentName);
       const trackLivePromoExperiment =
         optimizely &&
         LIVE_PAGE_PROMO_EXPERIMENT_SERVICES.includes(service) &&
         OJ_COMPONENT_NAMES.includes(componentName) &&
         hasEnrolled();
-      const trackOjClick =
-        trackExistingOjExperiment || trackLivePromoExperiment;
 
       const shouldRegisterClick = [
         trackingIsEnabled,
-        trackRepeatClicks || !wasClicked || (!isDismissal && trackOjClick),
+        trackRepeatClicks ||
+          !wasClicked ||
+          (!isDismissal && trackLivePromoExperiment),
         isDismissal || isValidClick(event),
       ].every(Boolean);
 
@@ -129,7 +119,11 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
         if (shouldSendEvent) {
           if (!isDismissal) {
             event.stopPropagation();
-            if (!preventNavigation || isNotModifiedLeftClick(event)) {
+
+            if (
+              !isNavigationHandledByApp &&
+              (!preventNavigation || isNotModifiedLeftClick(event))
+            ) {
               event.preventDefault();
             }
           }
@@ -153,7 +147,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             }
           }
 
-          if (trackOjClick) {
+          if (trackLivePromoExperiment) {
             OJ_OPTIMIZELY_CLICK_EVENTS.forEach(eventName => {
               optimizely.track(
                 eventName,
@@ -195,36 +189,38 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
               }),
             };
             await sendEventBeacon(pianoClickTrackingData);
-            if (resonanceEnabled) {
-              dispatchViewabilityEvent(
-                buildResonanceEventConfig({
-                  type: CLICK_EVENT,
-                  campaignID,
-                  componentName,
-                  format,
-                  pageIdentifier,
-                  platform,
-                  producerId,
-                  producerName,
-                  service,
-                  advertiserID,
-                  statsDestination,
-                  url: url || nextPageUrl,
-                  detailedPlacement,
-                  ...(groupTracker && { groupTracker }),
-                  ...(itemTracker && { itemTracker }),
-                  isSignedIn,
-                  hashedId,
-                  ...(experimentVariant &&
-                    experimentVariant !== 'off' && {
-                      experimentName,
-                      experimentVariant,
-                    }),
-                }),
-              );
-            }
+            dispatchViewabilityEvent(
+              buildResonanceEventConfig({
+                type: CLICK_EVENT,
+                campaignID,
+                componentName,
+                format,
+                pageIdentifier,
+                platform,
+                producerId,
+                producerName,
+                service,
+                advertiserID,
+                statsDestination,
+                url: url || nextPageUrl,
+                detailedPlacement,
+                ...(groupTracker && { groupTracker }),
+                ...(itemTracker && { itemTracker }),
+                isSignedIn,
+                hashedId,
+                ...(experimentVariant &&
+                  experimentVariant !== 'off' && {
+                    experimentName,
+                    experimentVariant,
+                  }),
+              }),
+            );
           } finally {
-            if (nextPageUrl && !preventNavigation) {
+            if (
+              nextPageUrl &&
+              !preventNavigation &&
+              !isNavigationHandledByApp
+            ) {
               try {
                 if (optimizely) {
                   if (liveLinkOptimizely || trackLivePromoExperiment) {
@@ -270,12 +266,12 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isSignedIn,
       hashedId,
       isPersonalisationOn,
-      resonanceEnabled,
       preventNavigation,
       trackLiveLink,
       additionalOptimizelyEvents,
       additionalExperimentAttributions,
       trackRepeatClicks,
+      isApp,
     ],
   );
 };

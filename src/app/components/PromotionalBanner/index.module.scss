@@ -9,6 +9,11 @@ button.closeButton {
 
 p.description {
   color: theme.$palette-grey-2;
+  margin-top: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-0-max-width} {
+    display: none;
+  }
 }
 
 button.primaryButton {

@@ -18,7 +18,7 @@ import {
   assertMostReadComponentClick,
   assertMostReadResonanceComponentView,
   assertMostReadResonanceComponentClick,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
 } from '../../specialFeatures/atiAnalytics/assertions';
 
 test.describe('mostReadPage', () => {
@@ -288,7 +288,7 @@ test.describe('mostReadPage ATI Analytics Lite', () => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });

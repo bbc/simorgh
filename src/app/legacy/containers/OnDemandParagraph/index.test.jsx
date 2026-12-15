@@ -13,7 +13,7 @@ describe('MediaPageBlocks Paragraph', () => {
     render(<Paragraph uuid="uuid" idAttr="idAttr" text="Example text" />, {
       service: 'news',
     });
-    expect(screen.getByText('Example text')).toBeInTheDocument();
+    expect(screen.getByText('Example text')).toHaveAttribute('id', 'idAttr');
   });
 
   it('should render correctly - dark mode', () => {

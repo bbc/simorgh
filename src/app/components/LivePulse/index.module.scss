@@ -1,0 +1,33 @@
+@use '@scss/themeTokens' as theme;
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.pulseContainer {
+  color: theme.$palette-live-dark;
+  display: inline-block;
+  vertical-align: -0.125rem;
+  position: relative;
+  margin-inline-end: theme.$spacings-half;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-live-light;
+  }
+}
+
+.pulseInnerCircle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pulse 1.25s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.5s 3;
+  }
+}
