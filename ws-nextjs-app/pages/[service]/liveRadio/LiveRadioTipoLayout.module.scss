@@ -1,17 +1,25 @@
 @use '@scss/themeTokens' as theme;
 
+// Physical properties rather than the logical shorthands (e.g. `padding-inline`):
+// the values are symmetric, so RTL is unaffected, and Opera Mini and KaiOS 2.x
+// don't support the shorthands.
+
 // Mirrors the legacy LiveRadioPage grid column so both layouts line up
 .content {
-  padding-inline: theme.$spacings-margin-below-400px;
+  padding-left: theme.$spacings-margin-below-400px;
+  padding-right: theme.$spacings-margin-below-400px;
 
   @media #{theme.$mediaQueries-group-2-min-width} {
-    padding-inline: theme.$spacings-margin-above-400px;
+    padding-left: theme.$spacings-margin-above-400px;
+    padding-right: theme.$spacings-margin-above-400px;
   }
 
   @media #{theme.$mediaQueries-group-4-min-width} {
     max-width: theme.pixelsToRem-px-to-rem(752);
-    margin-inline: auto;
-    padding-inline: 0;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
   }
 
   @media #{theme.$mediaQueries-group-5-min-width} {
@@ -20,10 +28,12 @@
 }
 
 .heading {
-  padding-block: theme.$spacings-quadruple;
+  padding-top: theme.$spacings-quadruple;
+  padding-bottom: theme.$spacings-quadruple;
 
   @media #{theme.$mediaQueries-group-3-min-width} {
-    padding-block: theme.$spacings-quintuple;
+    padding-top: theme.$spacings-quintuple;
+    padding-bottom: theme.$spacings-quintuple;
   }
 }
 
