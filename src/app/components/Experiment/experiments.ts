@@ -111,30 +111,6 @@ export const EXPERIMENTS = {
     type: 'client',
     pageTypesForMetrics: [HOME_PAGE],
   },
-  newswb_ws_pwa_promo_prompt: {
-    variations: ['control', 'on'],
-    type: 'server',
-    // Not forwarded for any service or page type yet.
-    services: [],
-    pageTypes: [],
-  },
-  test_server_side_experiment_visits_aa: {
-    // A/A test: variation keys not confirmed against Optimizely.
-    variations: ['control'],
-    type: 'server',
-    services: [
-      'afaanoromoo',
-      'afrique',
-      'amharic',
-      'igbo',
-      'somali',
-      'swahili',
-      'tigrinya',
-      'yoruba',
-    ],
-    pageTypes: [HOME_PAGE],
-    pageTypesForMetrics: [HOME_PAGE],
-  },
 } as const satisfies Record<string, ExperimentConfig>;
 
 type Registry = typeof EXPERIMENTS;
