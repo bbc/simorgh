@@ -13,7 +13,8 @@
   }
 }
 
-h1.reduceHeadingPadding {
+h1.reduceHeadingPadding,
+strong.reduceHeadingPadding {
   padding-bottom: theme.$spacings-half;
 
   @media #{theme.$mediaQueries-group-3-min-width} {

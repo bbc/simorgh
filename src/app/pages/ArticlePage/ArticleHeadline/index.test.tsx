@@ -61,6 +61,28 @@ describe('ArticleHeadline - Lite Site CTA', () => {
       );
     });
 
+    it('should reduce padding for headline blocks after the first', () => {
+      const { container } = render(
+        <ArticleHeadline
+          {...headlineBlock}
+          blocks={[
+            {
+              ...headlineBlock.blocks[0],
+              position: [2, 1],
+            },
+          ]}
+        />,
+        {
+          service: 'gahuza',
+          toggles,
+        },
+      );
+
+      const headline = container.querySelector('strong');
+
+      expect(headline).toHaveClass('reduceHeadingPadding');
+    });
+
     it('should not be displayed on AMP', async () => {
       const { queryByRole } = render(<ArticleHeadline {...headlineBlock} />, {
         service: 'gahuza',

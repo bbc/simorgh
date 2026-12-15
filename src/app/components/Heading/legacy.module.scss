@@ -1,7 +1,7 @@
 @use '@scss/themeTokens' as theme;
 
 .headline,
-.subheading {
+h2.subheading {
   color: theme.$palette-grey-10;
 
   :global([data-is-dark-ui='true']) & {
