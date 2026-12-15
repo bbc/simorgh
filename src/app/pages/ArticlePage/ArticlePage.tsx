@@ -7,7 +7,7 @@ import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries
 import { singleTextBlock } from '#app/models/blocks';
 import { BylineLinkedData } from '#app/components/LinkedData/types';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
-import ArticleMetadata from '#containers/ArticleMetadata';
+import ArticleMetadata from '#app/components/ArticleMetadata';
 import { RequestContext } from '#contexts/RequestContext';
 import Headings from '#containers/Headings';
 import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
