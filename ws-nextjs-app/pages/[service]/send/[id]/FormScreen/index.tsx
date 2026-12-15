@@ -4,6 +4,8 @@ import Heading from '#app/components/Heading';
 import LiveRegion from '#app/components/LiveRegion';
 import { LiveRegionContextProvider } from '#app/components/LiveRegion/LiveRegionContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import { useFormContext } from '../FormContext';
 import FormField from '../FormField';
 import fallbackTranslations from '../fallbackTranslations';
@@ -27,6 +29,10 @@ export default function FormScreen({
 }: Props) {
   const { handleSubmit, submitted, validationErrors, attemptedSubmitCount } =
     useFormContext();
+
+  const formViewTracker = useViewTracker({
+    componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+  });
 
   const {
     translations: {
@@ -101,6 +107,7 @@ export default function FormScreen({
   return (
     <>
       <Heading
+        {...formViewTracker}
         level={1}
         id="content"
         tabIndex={-1}

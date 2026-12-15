@@ -1,10 +1,10 @@
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
+import Paragraph from '#app/components/Paragraph';
 import Grid, { GelPageGrid } from '#components/Grid';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import { Headline } from '#psammead/psammead-headings/src';
-import Paragraph from '#psammead/psammead-paragraph/src';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
@@ -80,7 +80,7 @@ const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {
           <Headline id="content" tabIndex={-1}>
             {heading}
           </Headline>
-          <Paragraph>{bodySummary}</Paragraph>
+          <Paragraph legacy>{bodySummary}</Paragraph>
           <MediaLoader blocks={mediaBlock} />
         </Grid>
       </GelPageGrid>

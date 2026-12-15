@@ -1,3 +1,4 @@
+import Head from 'next/head';
 import NextImage, { getImageProps } from 'next/image';
 import { type CSSProperties, use, useState } from 'react';
 
@@ -72,6 +73,17 @@ const ImageAdapter = ({
         loader: ichefLoader,
       }).props.srcSet
     : undefined;
+  const preloadSrcSet =
+    isPriority && !webpSrcSet
+      ? getImageProps({
+          src: fallbackTemplate,
+          alt,
+          width,
+          height,
+          sizes,
+          loader: ichefLoader,
+        }).props.srcSet
+      : webpSrcSet;
 
   const image = (
     <NextImage
@@ -93,8 +105,22 @@ const ImageAdapter = ({
     />
   );
 
+  // Browsers without imageSrcSet support must not preload a fixed URL they cannot reuse.
   return (
     <div className={wrapperClassName} style={wrapperStyle}>
+      {isPriority && (
+        <Head>
+          <link
+            key={`image-preload-${src}`}
+            rel="preload"
+            as="image"
+            imageSrcSet={preloadSrcSet}
+            imageSizes={sizes}
+            {...(isWebpTemplate && { type: 'image/webp' })}
+            fetchPriority="high"
+          />
+        </Head>
+      )}
       {webpSrcSet ? (
         <picture>
           <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />

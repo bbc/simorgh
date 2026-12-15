@@ -84,11 +84,7 @@ const AccountSignInModal = ({
             >
               {title}
             </Heading>
-            <Paragraph
-              size="bodyCopy"
-              className={textStyles.description}
-              css={styles.description}
-            >
+            <Paragraph size="bodyCopy" className={textStyles.description}>
               {description}
             </Paragraph>
             <div css={styles.actionsContainer}>

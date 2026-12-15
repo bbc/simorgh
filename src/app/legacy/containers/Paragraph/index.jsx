@@ -2,13 +2,13 @@ import { use } from 'react';
 
 import styled from '@emotion/styled';
 
+import fragment from '#app/components/Fragment';
+import Paragraph from '#app/components/Paragraph';
 import { GridItemMedium } from '#components/Grid';
 import { GEL_GROUP_4_SCREEN_WIDTH_MIN } from '#psammead/gel-foundations/src/breakpoints';
 import { GEL_SPACING_QUIN } from '#psammead/gel-foundations/src/spacings';
-import Paragraph from '#psammead/psammead-paragraph/src';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Blocks from '../Blocks';
-import fragment from '../Fragment';
 import Inline from '../InlineContainer';
 import InlineLink from '../InlineLink';
 
@@ -29,6 +29,7 @@ const ParagraphContainer = ({ blocks, className, isArticleBody = false }) => {
   return (
     <GridItemMedium>
       <StyledParagraph
+        legacy
         dir={dir}
         className={className}
         data-sticky-nav-anchor={isArticleBody || undefined}

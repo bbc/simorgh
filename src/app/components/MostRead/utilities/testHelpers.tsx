@@ -121,10 +121,3 @@ export const setFreshPromoTimestamp = (mostReadData: MostReadData) => {
 
   return updatedMostReadData;
 };
-
-export const setStaleLastRecordTimeStamp = (mostReadData: MostReadData) => {
-  const updatedMostReadData = { ...mostReadData };
-  updatedMostReadData.lastRecordTimeStamp = '2019-11-06T16:28:00Z';
-
-  return updatedMostReadData;
-};

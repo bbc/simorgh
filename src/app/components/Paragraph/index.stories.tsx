@@ -1,7 +1,8 @@
-import type { FontVariant, GelFontSize } from '#app/models/types/theming';
+import { FontVariant, GelFontSize } from '#app/models/types/theming';
+import InlineLink from '#app/components/InlineLink';
 import Paragraph from '.';
 import readme from './README.md';
-import type { StoryProps } from '../../models/types/storybook';
+import { StoryProps } from '../../models/types/storybook';
 
 const EMPTY_OPTION = '--';
 
@@ -78,3 +79,9 @@ export default {
 };
 
 export const Example = ParagraphStory;
+
+export const WithInlineLink = () => (
+  <Paragraph>
+    Read more at <InlineLink to="https://www.bbc.com">BBC News</InlineLink>.
+  </Paragraph>
+);

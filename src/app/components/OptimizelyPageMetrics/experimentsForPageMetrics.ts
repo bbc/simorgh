@@ -1,4 +1,5 @@
 import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
+import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 import { PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
@@ -18,7 +19,7 @@ type ExperimentsForPageTypeMetrics = {
 const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: ARTICLE_PAGE,
-    activeExperiments: ['newswb_ws_sticky_navigation'],
+    activeExperiments: [LIVE_PAGE_PROMO_EXPERIMENT_NAME],
   },
   {
     pageType: MEDIA_ARTICLE_PAGE,
@@ -27,7 +28,6 @@ const experimentsForPageMetrics: ExperimentsForPageTypeMetrics = [
   {
     pageType: HOME_PAGE,
     activeExperiments: [
-      'test_server_side_experiment_visits_aa',
       HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME,
       'newswb_ws_message_banner_cta_glow',
     ],

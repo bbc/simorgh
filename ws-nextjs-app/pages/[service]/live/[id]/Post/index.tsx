@@ -195,8 +195,7 @@ const postContentComponentsToRender = {
   paragraph: (props: ComponentToRenderProps) => (
     <Paragraph
       blocks={props.blocks}
-      className="postStyles"
-      css={styles.bodyText}
+      className={clsx('postStyles', moduleStyles.paragraph)}
     />
   ),
   unorderedList: (props: ComponentToRenderProps) => (
@@ -292,7 +291,7 @@ const Post = ({
       {postContributorBlocks && (
         <PostByline postContributorBlocks={postContributorBlocks} />
       )}
-      <div css={styles.postContent}>
+      <div css={styles.postContent} className={moduleStyles.postContent}>
         <PostContent contentBlocks={contentBlocks} />
       </div>
       {hasShareApi && firstHeadingText && (

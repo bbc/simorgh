@@ -5,7 +5,7 @@ import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import appConfig from '../../../utilities/serviceConfigs';
 import {
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertPageView,
   assertPodcastLinksComponentClick,
   assertPodcastLinksComponentView,
@@ -745,11 +745,7 @@ test.describe('onDemandAudio ATI Analytics Lite', () => {
           });
         }
 
-        if (
-          testSuite.tests.includes(
-            'assertLiteSiteSummaryComponentToMainSiteClick',
-          )
-        ) {
+        if (testSuite.tests.includes('assertLiteSiteToMainSiteClick')) {
           test('should send a click event for the Lite Site Summary component to main site link', async ({
             page,
           }) => {
@@ -758,7 +754,7 @@ test.describe('onDemandAudio ATI Analytics Lite', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
-            await assertLiteSiteSummaryComponentToMainSiteClick({
+            await assertLiteSiteToMainSiteClick({
               page,
               ...atiProps,
             });

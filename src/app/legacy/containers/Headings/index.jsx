@@ -1,11 +1,10 @@
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 
+import Fragment from '#app/components/Fragment';
 import { GridItemLarge, GridItemMedium } from '#components/Grid';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { Headline, SubHeading } from '#psammead/psammead-headings/src';
 import Blocks from '../Blocks';
-import Fragment from '../Fragment';
 import InlineContainer from '../InlineContainer';
 
 const StyledHeadline = styled(Headline)`

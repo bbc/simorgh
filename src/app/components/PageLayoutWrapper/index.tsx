@@ -3,10 +3,11 @@ import { PropsWithChildren, use } from 'react';
 import { Helmet } from 'react-helmet';
 
 import GlobalStyles from '#app/components/GlobalStyles';
+import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import { Navigation, PageTypes } from '#app/models/types/global';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import { OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
+import { ARTICLE_PAGE, OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
 import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeader';
 import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { RequestContext } from '../../contexts/RequestContext';
@@ -42,7 +43,7 @@ type Props = {
     };
     blockTypes?: string[];
     content?: { model?: ModelType };
-    secondaryColumn?: { topStories: TopStoryItem[] };
+    secondaryColumn?: { topStories?: TopStoryItem[] | null };
     mostRead?: { items: (OptimoMostReadRecord | CPSMostReadRecord)[] };
   };
   status: number;
@@ -62,6 +63,9 @@ const PageLayoutWrapper = ({
 
   const isErrorPage = ![200].includes(status) || !status;
   const pageType = pageData?.metadata?.type;
+  const topStories = pageData?.secondaryColumn?.topStories;
+  const livePage =
+    pageType === ARTICLE_PAGE ? getLivePageBlock(topStories) : null;
 
   const primaryMediaType = getPrimaryMediaType(
     pageData?.metadata?.passport?.taggings,
@@ -138,7 +142,8 @@ const PageLayoutWrapper = ({
           navItems={navItems}
           primaryMediaType={primaryMediaType}
           propsForTopBarOJComponent={{
-            blocks: pageData?.secondaryColumn?.topStories || [],
+            blocks: topStories || [],
+            livePage,
           }}
         />
         <div css={styles.content}>{children}</div>

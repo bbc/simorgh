@@ -1,5 +1,4 @@
 import {
-  AUDIO_PAGE,
   AV_EMBEDS,
   DOWNLOADS_PAGE,
   ERROR_PAGE,
@@ -52,7 +51,6 @@ describe('LiteSwitch', () => {
     OFFLINE_PAGE,
     UNKNOWN_PAGE,
     MY_NEWS_PAGE,
-    AUDIO_PAGE,
   ])('does not render a link on the %s page', pageType => {
     const { container } = render(<LiteSwitch />, { pageType });
 

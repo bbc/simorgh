@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 
+import Fragment from '#app/components/Fragment';
 import { GridItemLarge } from '#components/Grid';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MAX,
@@ -13,7 +14,6 @@ import {
 } from '#psammead/gel-foundations/src/spacings';
 import { Headline } from '#psammead/psammead-headings/src';
 import Blocks from '../Blocks';
-import Fragment from '../Fragment';
 
 // missing CSS 'display: block;' in psammead branch `explicitly-set-h1-styles-display-and-font-weight`
 const FauxHeadline = props => <Headline as="strong" {...props} />;

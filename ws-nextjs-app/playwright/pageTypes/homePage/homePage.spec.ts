@@ -11,7 +11,7 @@ import {
   assertDropdownNavigationComponentView,
   assertDropdownNavigationResonanceComponentClick,
   assertDropdownNavigationResonanceComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertMostReadComponentClick,
@@ -532,7 +532,7 @@ const atiTestRunner = (testSuite: AtiHomePageTestSuite) => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });

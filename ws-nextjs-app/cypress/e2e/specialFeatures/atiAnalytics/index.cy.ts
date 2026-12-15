@@ -15,7 +15,7 @@ import {
 //   assertRecommendationsComponentView,
 // } from './assertions/recommendations';
 import { assertFeaturesAnalysisComponentClick } from './assertions/featuresAnalysis';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from './assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from './assertions/liteSiteSummary';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -98,14 +98,14 @@ const supportsAmp = ({ contentType }: { contentType: string }) =>
     'static',
   ].includes(contentType);
 
-const ampTestSuites = canonicalTestSuites
-  .filter(supportsAmp)
-  .map(testSuite => ({
+const ampTestSuites = canonicalTestSuites.filter(supportsAmp).map(testSuite => {
+  return {
     ...testSuite,
     path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
     applicationType: 'amp',
     tests: [assertPageView],
-  }));
+  };
+});
 
 const liteTestSuites = canonicalTestSuites
   .filter(({ path }) => path !== '/ws/languages')
@@ -131,7 +131,9 @@ const liteTestSuites = canonicalTestSuites
       );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+    liteSiteTests.push(
+      assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
+    );
 
     return {
       ...testSuite,
@@ -146,7 +148,7 @@ runTestsForPage({
     ...canonicalTestSuites,
     ...ampTestSuites,
     ...liteTestSuites,
-  ] as unknown as TestDataType[],
+  ] as TestDataType[],
   beforeEachFns: [],
   pageType: 'all' as PageTypes,
 });

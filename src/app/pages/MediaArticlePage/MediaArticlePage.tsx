@@ -37,6 +37,7 @@ import { isPortraitVideo } from '../../components/MediaLoader/utils/isPortraitVi
 import RelatedContentSection from '../../components/RelatedContentSection';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
+import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
 import { RequestContext } from '../../contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import useToggle from '../../hooks/useToggle';
@@ -50,7 +51,6 @@ import headings from '../../legacy/containers/Headings';
 import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
 import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import text from '../../legacy/containers/Text';
-import visuallyHiddenHeadline from '../../legacy/containers/VisuallyHiddenHeadline';
 import filterForBlockType from '../../lib/utilities/blockHandlers';
 import {
   getAboutTags,

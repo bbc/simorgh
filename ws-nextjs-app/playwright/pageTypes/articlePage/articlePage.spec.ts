@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import type * as axeCore from 'axe-core';
 
+import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
 import type {
   AresMediaMetadataBlock,
   CaptionBlock,
@@ -35,7 +36,7 @@ import {
   assertFeaturesAnalysisComponentView,
   assertLatestMediaComponentClick,
   assertLatestMediaComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMostReadComponentClick,
   assertMostReadComponentView,
   assertPageView,
@@ -404,7 +405,7 @@ const atiAssertionByName = {
   assertSocialEmbedComponentView,
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
 } satisfies Record<
   ArticlePageAtiTestSuite['tests'][number],
   (_props: AtiAssertionFnProps) => Promise<void>
@@ -1001,11 +1002,19 @@ const addPageTests = (
     }
 
     if (pageKind === 'lite') {
+      const isSwitchToCanonical = SERVICES_WITH_LITE_SWITCH.includes(
+        suite.service,
+      );
+
       test('clicking the link to the main site should navigate to canonical', async ({
         page,
       }) => {
         await gotoArticlePage(page, suite.path);
-        const link = page.locator('[data-e2e="to-main-site"] a');
+        const link = page.locator(
+          isSwitchToCanonical
+            ? 'a[data-e2e="switch-to-main-site"]'
+            : '[data-e2e="to-main-site"] a',
+        );
         const href = await link.getAttribute('href');
         if (!href) throw new Error('Expected Lite summary link to have href');
         await link.click();
@@ -1018,7 +1027,7 @@ const addPageTests = (
       }) => {
         const translatedLink =
           getServiceConfig(suite)?.translations?.liteSite?.informationPageLink;
-        test.skip(!translatedLink);
+        test.skip(isSwitchToCanonical || !translatedLink);
         await gotoArticlePage(page, suite.path);
         const link = page.locator('[data-e2e="information-page"] a');
         const href = await link.getAttribute('href');

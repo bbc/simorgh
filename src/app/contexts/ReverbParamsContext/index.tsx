@@ -21,7 +21,6 @@ import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   CORRESPONDENT_STORY_PAGE,
-  HOME_PAGE,
   MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
@@ -29,7 +28,6 @@ import {
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
-import getEnrichedHomePageATIData from './getEnrichedHomePageATIData';
 import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
 import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 
@@ -65,8 +63,6 @@ const getPageTypeHandler = pageType => {
       return getEnrichedMediaArticleATIData;
     case MOST_READ_PAGE:
       return getEnrichedMostReadATIData;
-    case HOME_PAGE:
-      return getEnrichedHomePageATIData;
     default:
       return null;
   }

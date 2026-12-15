@@ -3,7 +3,7 @@ import { test } from '@playwright/test';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMostReadComponentClick,
   assertMostReadComponentView,
   assertMostReadResonanceComponentClick,
@@ -289,7 +289,7 @@ test.describe('mostReadPage ATI Analytics Lite', () => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });

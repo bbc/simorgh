@@ -2,6 +2,7 @@ import { AppProps } from 'next/app';
 
 import ErrorPage from '#app//pages/ErrorPage/ErrorPage';
 import { ATIData } from '#app/components/ATIAnalytics/types';
+import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import PageWrapper from '#app/components/PageLayoutWrapper';
 import ThemeProvider from '#app/components/ThemeProvider';
 import ThemeProviderSCSSModules from '#app/components/ThemeProviderSCSSModules';
@@ -61,6 +62,7 @@ interface Props {
 export default function CustomApp({
   Component,
   pageProps,
+  router,
 }: AppProps<Props['pageProps']>) {
   if (!pageProps.service) {
     return <Component {...pageProps} />;
@@ -133,6 +135,12 @@ export default function CustomApp({
           primaryMediaType={primaryMediaType}
         >
           <AppOptimizelyProvider>
+            {status === 200 && (
+              <ReturnVisitTracking
+                pageType={pageType}
+                url={router.asPath?.split('#')[0] ?? pathname}
+              />
+            )}
             <AccountProvider initialConfig={idctaConfig}>
               <ReverbParamsContextProvider
                 metadata={pageData?.metadata}
@@ -140,9 +148,14 @@ export default function CustomApp({
               >
                 <EventTrackingContextProvider atiData={atiAnalytics}>
                   {isAvEmbeds ? (
-                    <ThemeProvider service={service} variant={variant}>
-                      {RenderChildrenOrError}
-                    </ThemeProvider>
+                    <ThemeProviderSCSSModules
+                      service={service}
+                      variant={variant}
+                    >
+                      <ThemeProvider service={service} variant={variant}>
+                        {RenderChildrenOrError}
+                      </ThemeProvider>
+                    </ThemeProviderSCSSModules>
                   ) : (
                     <UserContextProvider>
                       <ThemeProviderSCSSModules

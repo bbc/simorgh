@@ -12,7 +12,7 @@ import appConfig from '../../../utilities/serviceConfigs';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertPageView,
@@ -1074,7 +1074,7 @@ test.describe('topicPage ATI Analytics Lite', () => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });

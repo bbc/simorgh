@@ -6,4 +6,9 @@ h2.title {
 
 p.description {
   color: theme.$palette-grey-2;
+  padding-top: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding-top: theme.$spacings-double;
+  }
 }

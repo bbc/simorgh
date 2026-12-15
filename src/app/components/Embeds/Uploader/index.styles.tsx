@@ -1,7 +1,5 @@
 import { css, Theme } from '@emotion/react';
 
-import pixelsToRem from '#app/utilities/pixelsToRem';
-
 const styles = {
   container: ({ spacings, mq }: Theme) =>
     css({
@@ -20,10 +18,6 @@ const styles = {
       [mq.FORCED_COLOURS]: {
         border: '0.1875rem solid transparent',
       },
-    }),
-  text: () =>
-    css({
-      paddingTop: `${pixelsToRem(12)}rem`,
     }),
   linkContainer: () =>
     css({

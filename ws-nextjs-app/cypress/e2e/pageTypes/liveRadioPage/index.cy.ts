@@ -108,7 +108,7 @@ const testSuites = [
     runforEnv: ['local', 'test', 'live'],
     tests,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsTestSuites = [
   {
@@ -135,7 +135,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'player-live',
     tests: [assertResonancePageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 runTestsForPage({
   pageType,

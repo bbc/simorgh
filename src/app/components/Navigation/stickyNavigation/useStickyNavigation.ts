@@ -1,6 +1,7 @@
 import { use, useEffect, useRef, useState } from 'react';
 
 import { RequestContext } from '#app/contexts/RequestContext';
+import useToggle from '#app/hooks/useToggle';
 import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_PAGE_TYPES,
@@ -57,7 +58,6 @@ const INITIAL_SCROLL_STATE = {
 type UseStickyNavigationProps = {
   isOpen: boolean;
   closeMenu: () => void;
-  isExperimentEnabled: boolean;
 };
 
 /**
@@ -70,14 +70,16 @@ type UseStickyNavigationProps = {
 const useStickyNavigation = ({
   isOpen,
   closeMenu,
-  isExperimentEnabled,
 }: UseStickyNavigationProps) => {
   const { isLite, pageType } = use(RequestContext);
+  const { enabled: stickyNavigationEnabled } = useToggle('stickyNavigation');
 
   // None of these can change without a new page load, so the viewport
   // listeners are only ever attached on pages that could use them.
   const isSupported =
-    isExperimentEnabled && STICKY_NAV_PAGE_TYPES.includes(pageType) && !isLite;
+    stickyNavigationEnabled === true &&
+    STICKY_NAV_PAGE_TYPES.includes(pageType) &&
+    !isLite;
 
   const [{ shouldBePinned, shouldBeVisible, height }, setScrollState] =
     useState(INITIAL_SCROLL_STATE);

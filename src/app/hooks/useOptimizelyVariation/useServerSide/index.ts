@@ -3,9 +3,13 @@ import { useContext, useEffect } from 'react';
 import { OptimizelyContext } from '@optimizely/react-sdk';
 
 import { RequestContext } from '#app/contexts/RequestContext';
-import activateExperiment from '../activateExperiment';
+import activateExperiment, { noteInactivePage } from '../activateExperiment';
 
-export default (experimentName: string) => {
+export default (
+  experimentName: string,
+  shouldActivate?: boolean,
+  activationKey?: string,
+) => {
   const { optimizely } = useContext(OptimizelyContext);
   const { serverSideExperiments } = useContext(RequestContext);
 
@@ -15,17 +19,29 @@ export default (experimentName: string) => {
   );
   const { enabled, variation } = experiment || {};
   const activeVariation =
-    enabled && variation && variation !== 'false' ? variation : null;
+    shouldActivate !== false && enabled && variation && variation !== 'false'
+      ? variation
+      : null;
 
   useEffect(() => {
+    let active = true;
+    if (!activeVariation && activationKey !== undefined) {
+      noteInactivePage(experimentName, activationKey);
+    }
     if (optimizely && activeVariation) {
       activateExperiment({
         optimizely,
         experimentName,
         experimentVariation: activeVariation,
+        shouldActivate: () => active,
+        activationKey,
       });
     }
-  }, [optimizely, experimentName, activeVariation]);
+
+    return () => {
+      active = false;
+    };
+  }, [optimizely, experimentName, activeVariation, activationKey]);
 
   return optimizely ? activeVariation : null;
 };

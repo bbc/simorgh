@@ -41,7 +41,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'index-home',
     tests: [assertPageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 runTestsForPage({
   testSuites,
