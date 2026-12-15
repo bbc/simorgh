@@ -13,6 +13,21 @@ import Experiment from '.';
 const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
 const OTHER_SERVER_EXPERIMENT = 'newswb_ws_hindi_map_save_later_promo';
 const CLIENT_EXPERIMENT = 'newswb_ws_message_banner_cta_glow';
+const OTHER_CLIENT_EXPERIMENT = 'test_other_client_experiment';
+
+jest.mock('./experiments', () => {
+  const actual = jest.requireActual('./experiments');
+  return {
+    ...actual,
+    EXPERIMENTS: {
+      ...actual.EXPERIMENTS,
+      test_other_client_experiment: {
+        variations: ['control', 'variant'],
+        type: 'client',
+      },
+    },
+  };
+});
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   __esModule: true,
@@ -236,9 +251,9 @@ describe('Experiment', () => {
       const Renamable = ({
         name,
       }: {
-        name: typeof CLIENT_EXPERIMENT | 'newswb_ws_sticky_navigation';
+        name: typeof CLIENT_EXPERIMENT | typeof OTHER_CLIENT_EXPERIMENT;
       }) => (
-        <Experiment name={name}>
+        <Experiment name={name as typeof CLIENT_EXPERIMENT}>
           {variation => <Child variation={variation} />}
         </Experiment>
       );
@@ -253,7 +268,7 @@ describe('Experiment', () => {
       (optimizely.onReady as jest.Mock).mockReturnValueOnce(
         new Promise(jest.fn()),
       );
-      rerender(withClient(<Renamable name="newswb_ws_sticky_navigation" />));
+      rerender(withClient(<Renamable name={OTHER_CLIENT_EXPERIMENT} />));
 
       expect(screen.getByTestId('variation')).toHaveTextContent('null');
       expect(screen.getByTestId('context')).toHaveTextContent('null');

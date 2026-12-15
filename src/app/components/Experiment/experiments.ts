@@ -118,10 +118,6 @@ export const EXPERIMENTS = {
     services: [],
     pageTypes: [],
   },
-  newswb_ws_sticky_navigation: {
-    variations: ['control', 'sticky_navigation_variant'],
-    type: 'client',
-  },
   test_server_side_experiment_visits_aa: {
     // A/A test: variation keys not confirmed against Optimizely.
     variations: ['control'],

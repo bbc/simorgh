@@ -141,9 +141,9 @@ describe('experiment selectors', () => {
       ['another page type', 'newswb_ws_contextual_live_promo', 'hausa', 'home'],
       [
         'a client-side experiment',
-        'newswb_ws_sticky_navigation',
-        'news',
-        'article',
+        'newswb_ws_message_banner_cta_glow',
+        'hindi',
+        'home',
       ],
       ['an unregistered experiment', 'not_an_experiment', 'mundo', 'article'],
       ['an inherited property name', 'constructor', 'mundo', 'article'],
