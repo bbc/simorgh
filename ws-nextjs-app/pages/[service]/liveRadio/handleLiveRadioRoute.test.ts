@@ -131,8 +131,8 @@ describe('handleLiveRadioRoute', () => {
     ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
     ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
     ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
-    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
-    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${false}
+    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
+    ${'hausa'}   | ${'live'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
     ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
   `(
     'should pass useTipo as $expected for $service on $appEnv at $resolvedUrl',
