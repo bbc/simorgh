@@ -1,5 +1,5 @@
 /* eslint-disable camelcase -- keys are Optimizely experiment IDs */
-// Shared by the Next.js server and the client bundle: no React or Node imports.
+// Imported by both the server and the client bundle, so don't add Node-only imports.
 import type { PageTypes, Services } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
