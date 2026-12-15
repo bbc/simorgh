@@ -78,7 +78,6 @@ const AccountSignInModal = ({
               level={2}
               size="trafalgar"
               className={textStyles.title}
-              css={styles.title}
             >
               {title}
             </Heading>

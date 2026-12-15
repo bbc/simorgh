@@ -12,3 +12,11 @@
     margin-inline-start: 0;
   }
 }
+
+h1.reduceHeadingPadding {
+  padding-bottom: theme.$spacings-half;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-bottom: #{theme.pixelsToRem-px-to-rem(12)};
+  }
+}

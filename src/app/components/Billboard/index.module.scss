@@ -5,6 +5,23 @@ h2.moreOnThisHeading {
   color: theme.$palette-white;
 }
 
+h2.heading {
+  padding-bottom: theme.$spacings-full;
+  text-decoration: none;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding-bottom: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-bottom: theme.$spacings-full;
+  }
+}
+
+h2.moreOnThisHeading {
+  margin-bottom: theme.$spacings-double;
+}
+
 p.description {
   color: theme.$palette-grey-2;
 }

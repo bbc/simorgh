@@ -1,0 +1,11 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading {
+  display: inline-block;
+  color: theme.$palette-grey-10;
+  margin: 0;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin: theme.$spacings-double 0 0;
+  }
+}

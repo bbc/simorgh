@@ -56,6 +56,9 @@ describe('ArticleHeadline - Lite Site CTA', () => {
       });
 
       expect(liteSiteLink).toBeInTheDocument();
+      expect(queryByRole('heading', { level: 1 })).toHaveClass(
+        'reduceHeadingPadding',
+      );
     });
 
     it('should not be displayed on AMP', async () => {
@@ -70,6 +73,9 @@ describe('ArticleHeadline - Lite Site CTA', () => {
       });
 
       expect(liteSiteLink).not.toBeInTheDocument();
+      expect(queryByRole('heading', { level: 1 })).not.toHaveClass(
+        'reduceHeadingPadding',
+      );
     });
 
     it('should not be displayed on .app', async () => {
@@ -115,6 +121,9 @@ describe('ArticleHeadline - Lite Site CTA', () => {
       });
 
       expect(liteSiteLink).not.toBeInTheDocument();
+      expect(queryByRole('heading', { level: 1 })).not.toHaveClass(
+        'reduceHeadingPadding',
+      );
     });
 
     it('should not be displayed on AMP', async () => {
