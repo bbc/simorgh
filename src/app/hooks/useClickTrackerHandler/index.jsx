@@ -72,7 +72,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
   const { trackingIsEnabled } = useTrackingToggle(componentName);
   const [clickedIdentifier, setClickedIdentifier] = useState(null);
 
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
   const { optimizely } = use(OptimizelyContext);
   const { isApp } = use(RequestContext);
   const trackLiveLink = useLiveLinkTracker();
@@ -189,34 +189,32 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
               }),
             };
             await sendEventBeacon(pianoClickTrackingData);
-            if (resonanceEnabled) {
-              dispatchViewabilityEvent(
-                buildResonanceEventConfig({
-                  type: CLICK_EVENT,
-                  campaignID,
-                  componentName,
-                  format,
-                  pageIdentifier,
-                  platform,
-                  producerId,
-                  producerName,
-                  service,
-                  advertiserID,
-                  statsDestination,
-                  url: url || nextPageUrl,
-                  detailedPlacement,
-                  ...(groupTracker && { groupTracker }),
-                  ...(itemTracker && { itemTracker }),
-                  isSignedIn,
-                  hashedId,
-                  ...(experimentVariant &&
-                    experimentVariant !== 'off' && {
-                      experimentName,
-                      experimentVariant,
-                    }),
-                }),
-              );
-            }
+            dispatchViewabilityEvent(
+              buildResonanceEventConfig({
+                type: CLICK_EVENT,
+                campaignID,
+                componentName,
+                format,
+                pageIdentifier,
+                platform,
+                producerId,
+                producerName,
+                service,
+                advertiserID,
+                statsDestination,
+                url: url || nextPageUrl,
+                detailedPlacement,
+                ...(groupTracker && { groupTracker }),
+                ...(itemTracker && { itemTracker }),
+                isSignedIn,
+                hashedId,
+                ...(experimentVariant &&
+                  experimentVariant !== 'off' && {
+                    experimentName,
+                    experimentVariant,
+                  }),
+              }),
+            );
           } finally {
             if (
               nextPageUrl &&
@@ -268,7 +266,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
       isSignedIn,
       hashedId,
       isPersonalisationOn,
-      resonanceEnabled,
       preventNavigation,
       trackLiveLink,
       additionalOptimizelyEvents,

@@ -325,7 +325,7 @@ describe('UGC Page Layout', () => {
               page: expect.objectContaining({ name: 'hindi.send.page' }),
             }),
           }),
-          null,
+          expect.any(Object),
         ),
       );
     });
