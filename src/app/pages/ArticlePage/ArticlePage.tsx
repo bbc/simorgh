@@ -10,7 +10,7 @@ import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import ArticleMetadata from '#containers/ArticleMetadata';
 import { RequestContext } from '#contexts/RequestContext';
 import Headings from '#containers/Headings';
-import visuallyHiddenHeadline from '#containers/VisuallyHiddenHeadline';
+import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
 import gist from '#containers/Gist';
 import TextContainer from '#containers/Text';
 import Blocks from '#containers/Blocks';

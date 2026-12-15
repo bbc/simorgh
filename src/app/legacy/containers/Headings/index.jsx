@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { Headline, SubHeading } from '#psammead/psammead-headings/src';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { GridItemMedium, GridItemLarge } from '#components/Grid';
-import Fragment from '../Fragment';
+import Fragment from '#app/components/Fragment';
 import InlineContainer from '../InlineContainer';
 import Blocks from '../Blocks';
 

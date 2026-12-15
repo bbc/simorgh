@@ -6,7 +6,7 @@ import {
   type Page,
   type APIRequestContext,
 } from '@playwright/test';
-import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config'
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { topicPageSuites, type TopicPageTestSuite } from './suites';
 import {
@@ -19,7 +19,7 @@ import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertPageView,
@@ -1073,7 +1073,7 @@ test.describe('topicPage ATI Analytics Lite', () => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteSummaryComponentToMainSiteClick({
+          await assertLiteSiteToMainSiteClick({
             page,
             ...atiProps,
           });

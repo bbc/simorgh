@@ -11,7 +11,7 @@ import {
 } from '#psammead/gel-foundations/src/breakpoints';
 import { Headline } from '#psammead/psammead-headings/src';
 import { GridItemLarge } from '#components/Grid';
-import Fragment from '../Fragment';
+import Fragment from '#app/components/Fragment';
 import Blocks from '../Blocks';
 
 // missing CSS 'display: block;' in psammead branch `explicitly-set-h1-styles-display-and-font-weight`

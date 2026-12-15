@@ -439,6 +439,10 @@ export type UgcTranslations = {
   emailToHtml: string;
   removalGuidelineText: string;
 
+  // Sign in required gate
+  signInRequiredHeading: string;
+  signInRequiredDescription: string;
+
   // Form Screen
   dataPolicyHeading: string;
 
