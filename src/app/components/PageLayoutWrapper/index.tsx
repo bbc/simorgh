@@ -9,10 +9,10 @@ import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { ARTICLE_PAGE, OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
 import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import WebVitals from '../../legacy/containers/WebVitals';
+import WebVitals from '../WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
 import FooterContainer from '../../legacy/containers/Footer';
-import ManifestContainer from '../../legacy/containers/Manifest';
+import Manifest from '../Manifest';
 import ServiceWorker from '../ServiceWorker';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { RequestContext } from '../../contexts/RequestContext';
@@ -132,7 +132,7 @@ const PageLayoutWrapper = ({
         </Helmet>
       )}
       <ServiceWorker />
-      <ManifestContainer />
+      <Manifest />
       {shouldRenderWebVitals && <WebVitals pageType={pageType} />}
       <GlobalStyles />
       <div id="main-wrapper" css={styles.wrapper}>

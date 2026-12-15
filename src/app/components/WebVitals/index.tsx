@@ -1,18 +1,16 @@
-// Hooks
 import { use } from 'react';
 import useWebVitals from '@bbc/web-vitals';
 import useToggle from '#hooks/useToggle';
-
-// Contexts
 import { UserContext } from '#contexts/UserContext';
-
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 
-const WebVitals = ({ pageType }) => {
-  const { personalisationEnabled } = use(UserContext);
+type Props = {
+  pageType?: string | null;
+};
 
+const WebVitals = ({ pageType }: Props) => {
+  const { personalisationEnabled } = use(UserContext);
   const { enabled, value: toggleSampleRate } = useToggle('webVitalsMonitoring');
-  // Checks if readers have opted into performance tracking and if the feature toggle is enabled
   const isWebVitalsEnabled = personalisationEnabled && enabled;
 
   const sampleRate = Number(
