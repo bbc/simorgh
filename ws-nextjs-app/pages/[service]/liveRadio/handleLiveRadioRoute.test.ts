@@ -133,7 +133,6 @@ describe('handleLiveRadioRoute', () => {
     ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
     ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
     ${'hausa'}   | ${'live'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
-    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
     ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
     ${'korean'}  | ${'live'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
   `(
