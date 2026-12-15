@@ -1,9 +1,5 @@
 @use '@scss/themeTokens' as theme;
 
-// Physical properties rather than the logical shorthands (e.g. `padding-inline`):
-// the values are symmetric, so RTL is unaffected, and Opera Mini and KaiOS 2.x
-// don't support the shorthands.
-
 // Mirrors the legacy LiveRadioPage grid column so both layouts line up
 .content {
   padding-left: theme.$spacings-margin-below-400px;
