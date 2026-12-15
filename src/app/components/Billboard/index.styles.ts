@@ -112,23 +112,6 @@ export default {
       marginBottom: `${spacings.DOUBLE}rem`,
     }),
 
-  liveLabelPulse: ({ mq, palette, spacings }: Theme) =>
-    css({
-      width: `${spacings.HALF + spacings.DOUBLE}rem`,
-      height: `${spacings.HALF + spacings.DOUBLE}rem`,
-      color: palette.LIVE_LIGHT,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        width: `${spacings.TRIPLE}rem`,
-        height: `${spacings.TRIPLE}rem`,
-      },
-      [mq.GROUP_3_MIN_WIDTH]: {
-        width: `${spacings.TRIPLE + spacings.HALF}rem`,
-        height: `${spacings.TRIPLE + spacings.HALF}rem`,
-      },
-      [mq.FORCED_COLOURS]: {
-        color: 'canvasText',
-      },
-    }),
   liveLabelText: ({ mq, palette, spacings }: Theme) =>
     css({
       'span:first-of-type': {

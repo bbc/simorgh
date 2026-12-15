@@ -100,14 +100,6 @@ export default {
       },
     }),
 
-  description: ({ spacings, mq }: Theme) =>
-    css({
-      paddingTop: `${spacings.FULL}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        paddingTop: `${spacings.DOUBLE}rem`,
-      },
-    }),
-
   actionsContainer: ({ spacings, mq }: Theme) =>
     css({
       display: 'flex',

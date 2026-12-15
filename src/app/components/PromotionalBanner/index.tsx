@@ -39,11 +39,7 @@ const PromotionalBanner = ({
             >
               {title}
             </Heading>
-            <Paragraph
-              className={textStyles.description}
-              css={styles.description}
-              size="longPrimer"
-            >
+            <Paragraph className={textStyles.description} size="longPrimer">
               {description}
             </Paragraph>
           </div>

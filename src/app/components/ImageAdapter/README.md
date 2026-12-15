@@ -25,7 +25,11 @@ type ImageAdapterProps = {
 };
 ```
 
-`priority` loads the image eagerly with `fetchpriority="high"`. It doesn't add a preload.
+`priority` loads the image eagerly with `fetchpriority="high"` and preloads its
+responsive source candidates. WebP templates preload the WebP source; other
+templates preload their original format. The responsive preload omits a fixed
+`href`, avoiding an unused download in browsers that do not support
+`imagesrcset` on preload links.
 
 ## Limits
 

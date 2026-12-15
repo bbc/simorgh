@@ -16,7 +16,7 @@ const DEFAULT_FONT_VARIANT: FontVariant = 'sansRegular';
 interface Props<T extends React.ElementType> {
   as?: T;
   className?: string;
-  size?: GelFontSize;
+  size?: GelFontSize | null;
   fontVariant?: FontVariant;
 }
 
@@ -42,7 +42,7 @@ const Text = forwardRef(function Text<T extends ElementType = 'span'>(
       className={clsx(styles.text, className)}
       style={{
         ...getTypographyCustomProperties({
-          size,
+          size: size ?? undefined,
           fontVariant: inlineFontVariant,
         }),
         ...style,
