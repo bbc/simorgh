@@ -176,7 +176,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const appATIAnalyticsTestSuites = [
   {

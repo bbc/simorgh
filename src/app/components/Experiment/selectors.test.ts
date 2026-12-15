@@ -156,10 +156,7 @@ describe('experiment selectors', () => {
 
   describe('getPageMetricsExperiments', () => {
     it.each([
-      [
-        ARTICLE_PAGE,
-        ['newswb_ws_sticky_navigation', 'newswb_ws_contextual_live_promo'],
-      ],
+      [ARTICLE_PAGE, ['newswb_ws_contextual_live_promo']],
       [MEDIA_ARTICLE_PAGE, []],
       [
         HOME_PAGE,
