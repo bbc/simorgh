@@ -61,6 +61,26 @@ const pageMetadata = {
   type: 'article',
 } as PageMetadata;
 
+const expectedResonanceParams = {
+  resonanceProperties: { mode: 'test' },
+  baseProperties: {
+    app: { name: 'news-pidgin', type: 'responsive' },
+    destination: 'WS_NEWS_LANGUAGES_TEST',
+    pageName: 'news::pidgin.news.story.51745682.page',
+    producer: 'PIDGIN',
+    siteId: 598343,
+  },
+  pageviewProperties: {
+    contentId: 'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
+    contentType: 'article',
+    language: 'pcm',
+    ldpIds:
+      '3d5d5e30-dd50-4041-96d5-c970b20005b9~7d65828a-85c1-41f4-96cf-c758da75e401',
+    pubUpdateDate: '2020-03-04T19:26:11Z',
+    publicationDate: '2020-03-04T18:58:43Z',
+  },
+};
+
 beforeEach(() => {
   delete process.env.SIMORGH_APP_ENV;
   jest.clearAllMocks();
@@ -129,7 +149,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: null,
+      resonanceParams: expectedResonanceParams,
     });
   });
 
@@ -183,7 +203,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: null,
+      resonanceParams: expectedResonanceParams,
     });
   });
 
@@ -236,7 +256,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: null,
+      resonanceParams: expectedResonanceParams,
     });
   });
 
@@ -289,7 +309,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: null,
+      resonanceParams: expectedResonanceParams,
     });
   });
 
@@ -338,7 +358,7 @@ describe('ReverbParamsContext', () => {
     }
   });
 
-  it('should provide resonanceParams to child components when resonanceEnabled is enabled', () => {
+  it('should provide resonanceParams to child components', () => {
     const mockResonanceParams = {
       resonanceProperties: { mode: 'test' },
       baseProperties: {

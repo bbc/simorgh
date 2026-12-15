@@ -20,7 +20,6 @@ let mockServiceContextValue: {
   atiAnalyticsProducerId: string;
   atiAnalyticsProducerName: string;
   service: string;
-  resonanceEnabled?: boolean;
 } = {
   atiAnalyticsProducerId: '70',
   atiAnalyticsProducerName: 'PIDGIN',
@@ -228,13 +227,6 @@ describe('useCustomEventTracker', () => {
   describe('experiment attribution', () => {
     const eventName = 'test-custom-event';
 
-    beforeEach(() => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-    });
-
     it('attributes events to the surrounding <Experiment>', async () => {
       const { result } = renderHook(
         () =>
@@ -316,12 +308,7 @@ describe('useCustomEventTracker', () => {
   describe('Resonance dual-run', () => {
     const eventName = 'test-custom-event';
 
-    it('should dispatch a resonance event when resonanceEnabled is true', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
+    it('should dispatch a resonance event', async () => {
       const { result } = renderHook(
         () => useCustomEventTracker({ eventName }),
         {
@@ -351,11 +338,6 @@ describe('useCustomEventTracker', () => {
     });
 
     it('should use the event name as the subcategory and leave the item name unset when there is no payload', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
       const { result } = renderHook(
         () => useCustomEventTracker({ eventName }),
         {
@@ -376,10 +358,6 @@ describe('useCustomEventTracker', () => {
     });
 
     it('should still dispatch a resonance event when the Reverb beacon fails', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
       mockSendEventBeacon.mockRejectedValueOnce(new Error('beacon failed'));
       const consoleWarn = jest.spyOn(console, 'warn').mockImplementation();
 
@@ -399,28 +377,7 @@ describe('useCustomEventTracker', () => {
       consoleWarn.mockRestore();
     });
 
-    it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
-      const { result } = renderHook(
-        () => useCustomEventTracker({ eventName }),
-        {
-          wrapper: props => wrapper({ ...props, atiData: atiAnalyticsFixture }),
-        },
-      );
-
-      await act(async () => {
-        await result.current();
-      });
-
-      expect(mockSendEventBeacon).toHaveBeenCalledTimes(1);
-      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
-    });
-
     it('should not dispatch a resonance event when tracking is disabled', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
       const { result } = renderHook(
         () => useCustomEventTracker({ eventName }),
         {
@@ -441,11 +398,6 @@ describe('useCustomEventTracker', () => {
     });
 
     it('should not dispatch a resonance event when required ATI tracking props are missing', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: true,
-      };
-
       const { result } = renderHook(
         () => useCustomEventTracker({ eventName }),
         { wrapper },
