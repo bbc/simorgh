@@ -1,5 +1,6 @@
 import { useState, useCallback, use } from 'react';
 import { useTheme } from '@emotion/react';
+import dynamic from 'next/dynamic';
 import useToggle from '#hooks/useToggle';
 import useMediaQuery from '#hooks/useMediaQuery';
 import useScrollDepthTracker from '#hooks/useScrollDepthTracker';
@@ -16,7 +17,6 @@ import TextContainer from '#containers/Text';
 import Blocks from '#containers/Blocks';
 import Timestamp from '#containers/ArticleTimestamp';
 import ComscoreAnalytics from '#containers/ComscoreAnalytics';
-import SocialEmbedContainer from '#containers/SocialEmbed';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
@@ -52,8 +52,6 @@ import { Translations } from '#app/models/types/translations';
 import { Recommendation } from '#app/models/types/onwardJourney';
 
 import ArticleLinksBlock from '#app/components/ArticleLinksBlock';
-import Curation from '#app/components/Curation';
-import Recommendations from '#app/components/Recommendations';
 import ReadTimeArticle from '#app/components/ReadTime';
 import ContinueReadingButton, {
   ContinueReadingButtonProps,
@@ -68,16 +66,11 @@ import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
 import ArticleMessageBanner from './ArticleMessageBanner';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import AdContainer from '../../components/Ad';
-import EmbedImages from '../../components/Embeds/EmbedImages';
-import EmbedHtml from '../../components/Embeds/EmbedHtml';
 import MostRead from '../../components/MostRead';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
 import Byline from '../../components/Byline';
-import OEmbedLoader from '../../components/Embeds/OEmbed';
-import UnsupportedEmbed from '../../components/Embeds/UnsupportedEmbed';
-import Uploader from '../../components/Embeds/Uploader';
 import {
   bylineExtractor,
   categoryName,
@@ -96,6 +89,21 @@ import {
   isPortraitVideoUnderHeadline,
 } from '../../components/MediaLoader/utils/isPortraitVideo';
 import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
+
+const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
+const Recommendations = dynamic(
+  () => import('#app/components/Recommendations'),
+);
+const Curation = dynamic(() => import('#app/components/Curation'));
+const EmbedImages = dynamic(
+  () => import('../../components/Embeds/EmbedImages'),
+);
+const EmbedHtml = dynamic(() => import('../../components/Embeds/EmbedHtml'));
+const OEmbedLoader = dynamic(() => import('../../components/Embeds/OEmbed'));
+const UnsupportedEmbed = dynamic(
+  () => import('../../components/Embeds/UnsupportedEmbed'),
+);
+const Uploader = dynamic(() => import('../../components/Embeds/Uploader'));
 
 const getImageComponent =
   (preloadLeadImageToggle: boolean) => (props: ComponentToRenderProps) => (
@@ -176,15 +184,25 @@ const getMpuComponent =
   (allowAdvertising: boolean) => (props: ComponentToRenderProps) =>
     allowAdvertising ? <AdContainer {...props} slotType="mpu" /> : null;
 
-const getWsojComponent = ({
+const RecommendationsBlock = ({
   data,
   experimentProps,
 }: {
   data: Recommendation[];
   experimentProps?: ComponentExperimentProps;
-}) => (
-  <Recommendations data={data} {...(experimentProps && { experimentProps })} />
-);
+}) => {
+  const { mostRead } = use(ServiceContext);
+  const { enabled } = useToggle('midArticleOnwardJourney');
+
+  if (!enabled || !mostRead?.hasMostRead || !data?.length) return null;
+
+  return (
+    <Recommendations
+      data={data}
+      {...(experimentProps && { experimentProps })}
+    />
+  );
+};
 
 const DisclaimerWithPaddingOverride = (props: ComponentToRenderProps) => (
   <Disclaimer {...props} increasePaddingOnDesktop={false} />
@@ -440,7 +458,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     group: gist,
     links: ArticleLinksBlock,
     mpu: getMpuComponent(allowAdvertising),
-    wsoj: getWsojComponent,
+    wsoj: RecommendationsBlock,
     disclaimer: DisclaimerWithPaddingOverride,
     podcastPromo: getPodcastPromoComponent(podcastPromoEnabled),
     ...(showContinueReadingButton && {
