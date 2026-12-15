@@ -12,6 +12,7 @@ import {
   LIVE_TV_PAGE,
   TV_PAGE,
 } from '#app/routes/utils/pageTypes';
+import afriqueLiveRadioTipo from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import afriqueRadio from '#data/afrique/bbc_afrique_radio/p030s6dq.json';
 import arabicSilverLiveStreamFixture from '#data/arabic/articles/c5y35dxlpv2o.json';
 import hausaLiveRadio from '#data/hausa/bbc_hausa_radio/liveradio.json';
@@ -1288,6 +1289,30 @@ describe('buildSettings', () => {
         mediaType: 'liveRadio',
         showAds: false,
       });
+    });
+
+    it('Should process a TIPO Live Radio block into a valid playlist item.', () => {
+      const result = buildSettings({
+        ...hausaLiveRadioBaseSettings,
+        blocks: afriqueLiveRadioTipo.data.curations[0]
+          .mediaCollection as MediaBlock[],
+        pageType: LIVE_RADIO_PAGE,
+      });
+
+      expect(result?.playerConfig.playlistObject).toStrictEqual({
+        items: [
+          {
+            kind: 'radioProgramme',
+            live: true,
+            serviceID: 'bbc_afrique_radio',
+          },
+        ],
+        liveRewind: true,
+        simulcast: true,
+        title: 'BBC Afrique Radio',
+        summary: 'Infos, musique et sports',
+      });
+      expect(result?.mediaType).toBe('liveRadio');
     });
   });
 

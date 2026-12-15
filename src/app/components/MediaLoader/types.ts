@@ -1,6 +1,7 @@
 import { PageTypes, Services } from '#app/models/types/global';
 import {
   LiveRadioBlock,
+  LiveRadioTipoBlock,
   MediaOverrides,
   MediaType,
   OnDemandAudioBlock,
@@ -366,6 +367,7 @@ export type MediaBlock =
   | PortraitClipMediaBlock
   | LegacyMediaBlock
   | LiveRadioBlock
+  | LiveRadioTipoBlock
   | OnDemandTVBlock
   | OnDemandAudioBlock
   | CaptionBlock

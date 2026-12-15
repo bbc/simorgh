@@ -1077,7 +1077,6 @@ test.describe('articlePage ATI Analytics', () => {
               contentType: suite.contentType,
               service: suite.service,
               appEnv: appEnvFromProcess,
-              expectsResonanceEvents: suite.expectsResonanceEvents,
             };
             await addCanonicalHeadersToPageRequest(page, suite.path);
             await hideLocalDevOverlay(page);

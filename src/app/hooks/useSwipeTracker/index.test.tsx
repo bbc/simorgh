@@ -166,14 +166,17 @@ describe('useSwipeTracker', () => {
         },
       };
 
-      it('should dispatch a resonance event when resonanceEnabled is true', async () => {
+      it.each([
+        'arabic',
+        'hindi',
+      ] as const)('should dispatch a resonance event for %s', async service => {
         const {
           result: { current: swipeTracker },
         } = renderHook(() => useSwipeTracker(eventTrackingData), {
           wrapper: props =>
             wrapper({
               ...props,
-              service: 'arabic',
+              service,
               pageMetadata,
             }),
         });
@@ -198,19 +201,6 @@ describe('useSwipeTracker', () => {
             }),
           }),
         );
-      });
-
-      it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
-        const {
-          result: { current: swipeTracker },
-        } = renderHook(() => useSwipeTracker(eventTrackingData), {
-          wrapper: props => wrapper({ ...props, pageMetadata }),
-        });
-
-        await swipeTracker(swipeData);
-
-        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-        expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
       });
 
       it('should not dispatch a resonance event when tracking is disabled', async () => {

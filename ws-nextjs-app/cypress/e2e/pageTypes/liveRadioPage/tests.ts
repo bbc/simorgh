@@ -1,6 +1,13 @@
 /* eslint-disable import/prefer-default-export */
 
 import chartbeatTests from '../../../support/helpers/chartbeatTests';
+
+// TODO: WS-3690 - Only read `curations` once all services use TIPO data
+const getRadioScheduleData = pageData =>
+  pageData?.radioScheduleData ??
+  pageData?.curations?.find(({ radioSchedule }) => radioSchedule)
+    ?.radioSchedule;
+
 // For testing features that may differ across services but share a common logic e.g. translated strings.
 export default ({ service, pageType }) =>
   describe(`Tests for ${service} ${pageType}`, () => {
@@ -36,9 +43,7 @@ export default ({ service, pageType }) =>
 
           if (scheduleIsEnabled) {
             cy.getPageDataFromWindow().then(pageData => {
-              const { radioScheduleData } = pageData;
-
-              if (radioScheduleData) {
+              if (getRadioScheduleData(pageData)) {
                 cy.log('Schedule has enough data');
                 cy.get('[data-e2e=radio-schedule]').should('exist');
               }

@@ -22,6 +22,7 @@ import {
   VisualStyle,
 } from '../../models/types/curationData';
 import { RadioScheduleData } from '../../models/types/radioSchedule';
+import { HOME_PAGE, LIVE_RADIO_PAGE } from '../../routes/utils/pageTypes';
 import { MediaCollection, PortraitClipMediaBlock } from '../MediaLoader/types';
 import { MostReadData } from '../MostRead/types';
 import { render } from '../react-testing-library-with-providers';
@@ -211,6 +212,35 @@ describe('Curation', () => {
       );
 
       expect(getByTestId(testId)).toBeInTheDocument();
+    },
+  );
+
+  it.each`
+    pageType           | enabledToggle              | disabledToggle
+    ${LIVE_RADIO_PAGE} | ${'liveRadioSchedule'}     | ${'homePageRadioSchedule'}
+    ${HOME_PAGE}       | ${'homePageRadioSchedule'} | ${'liveRadioSchedule'}
+  `(
+    'should use the $enabledToggle toggle for the radio schedule on $pageType',
+    ({ pageType, enabledToggle, disabledToggle }) => {
+      const { getByTestId } = render(
+        <Curation
+          position={0}
+          visualStyle={NONE}
+          visualProminence={NORMAL}
+          summaries={[]}
+          radioSchedule={afriqueHomePage.data.curations[4].radioSchedule}
+          pageType={pageType}
+        />,
+        {
+          toggles: {
+            [enabledToggle]: { enabled: true },
+            [disabledToggle]: { enabled: false },
+          },
+          service: 'afrique',
+        },
+      );
+
+      expect(getByTestId('radio-schedule')).toBeInTheDocument();
     },
   );
 

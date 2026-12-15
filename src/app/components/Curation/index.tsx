@@ -11,6 +11,7 @@ import {
   VISUAL_PROMINENCE,
   VISUAL_STYLE,
 } from '#app/models/types/curationData';
+import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import Billboard from '../Billboard';
 import Embed from '../Embeds/OEmbed';
 import MediaLoader from '../MediaLoader';
@@ -190,7 +191,11 @@ export default ({
       return (
         <RadioSchedule
           initialData={radioSchedule}
-          toggleName="homePageRadioSchedule"
+          toggleName={
+            pageType === LIVE_RADIO_PAGE
+              ? 'liveRadioSchedule'
+              : 'homePageRadioSchedule'
+          }
           eventTrackingData={eventTrackingData}
         />
       );

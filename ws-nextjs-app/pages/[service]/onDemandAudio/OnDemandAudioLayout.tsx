@@ -163,14 +163,11 @@ const OnDemandAudioPage = ({
                     />
                   </div>
                 )}
-                {mediaIsAvailable ? (
+                {mediaIsAvailable && (
                   <MediaLoader
                     blocks={pageData?.mediaBlocks}
                     uniqueId={PLAYER_ID}
                   />
-                ) : (
-                  //  @ts-expect-error allow rendering of MediaError component when media is not available
-                  <MediaError skin="audio" />
                 )}
               </div>
               <EpisodeImage
@@ -180,6 +177,10 @@ const OnDemandAudioPage = ({
                 isPodcastEpisodePage
               />
             </div>
+            {!mediaIsAvailable && (
+              //  @ts-expect-error allow rendering of MediaError component when media is not available
+              <MediaError skin="audio" />
+            )}
             <div css={summaryStyles}>
               {isPodcastEpisodePage ? (
                 <EpisodeDescriptionFormatter

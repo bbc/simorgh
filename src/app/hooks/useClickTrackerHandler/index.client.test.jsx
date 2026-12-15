@@ -993,7 +993,6 @@ describe('useClickTrackerHandler', () => {
         atiAnalyticsProducerId: '70',
         atiAnalyticsProducerName: 'PIDGIN',
         service: 'pidgin',
-        resonanceEnabled: true,
       };
 
       // eslint-disable-next-line no-underscore-dangle
@@ -1002,7 +1001,7 @@ describe('useClickTrackerHandler', () => {
       };
     });
 
-    it('should dispatch a select event with the destination URL when resonanceEnabled is true', async () => {
+    it('should dispatch a select event with the destination URL', async () => {
       const { getByText } = renderTestLink();
 
       await act(() => userEvent.click(getByText('Link')));
@@ -1097,21 +1096,6 @@ describe('useClickTrackerHandler', () => {
       await act(() => userEvent.click(getByText('Link')));
 
       expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not dispatch when resonanceEnabled is false', async () => {
-      mockServiceContextValue = {
-        ...mockServiceContextValue,
-        resonanceEnabled: false,
-      };
-
-      const { getByText } = renderTestLink();
-
-      await act(() => userEvent.click(getByText('Link')));
-
-      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
-      expect(windowLocationAssignSpy).toHaveBeenCalledWith(nextPageUrl);
     });
 
     it('should not dispatch when tracking is disabled', async () => {

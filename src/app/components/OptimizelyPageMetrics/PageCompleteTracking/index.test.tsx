@@ -39,12 +39,12 @@ const IntersectionObserver = jest.fn(cb => {
 
 const getObserverInstance = (element: HTMLElement) => {
   try {
-    // @ts-expect-error retrieve mock IntersectionObserver instances for testing purposes
-    const [instance] = Array.from(observers).find(([, item]) =>
+    const match = Array.from(observers).find(([, item]) =>
       item.elements.has(element),
     );
 
-    return instance;
+    if (!match) throw new Error('Observer not found.');
+    return match[0];
   } catch (_e) {
     throw new Error('Failed to find IntersectionObserver for element.');
   }
