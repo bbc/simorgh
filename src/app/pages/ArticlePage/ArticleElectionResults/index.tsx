@@ -298,7 +298,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
               </a>
               <a className={styles.button} href={CTA?.link ?? undefined}>
                 <span className={styles.buttonLabel}>
-                  {CTA?.text || 'See full results'}
+                  {CTA?.text || t?.seeFullResults}
                 </span>
               </a>
               {explainerToggle}

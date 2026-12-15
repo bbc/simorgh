@@ -85,6 +85,7 @@ export interface Translations {
     dataDisputed: string;
     dataNotAvailable: string;
     tieCondition: string;
+    seeFullResults: string;
   };
   saveArticleButton?: {
     loading: string;
