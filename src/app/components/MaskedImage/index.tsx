@@ -1,7 +1,8 @@
 import { use } from 'react';
-import { ServiceContext } from '#contexts/ServiceContext';
+
 import Image from '#app/components/Image';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
+import { ServiceContext } from '#contexts/ServiceContext';
 import styles from './styles';
 
 type Props = {

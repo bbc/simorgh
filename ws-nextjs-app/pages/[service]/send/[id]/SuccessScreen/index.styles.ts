@@ -1,5 +1,6 @@
-import { getInlineLinkStyles } from '../styles';
 import { css, Theme } from '@emotion/react';
+
+import { getInlineLinkStyles } from '../styles';
 
 export default {
   outerContainer: ({ palette, fontVariants }: Theme) =>

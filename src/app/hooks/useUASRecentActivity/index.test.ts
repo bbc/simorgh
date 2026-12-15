@@ -1,17 +1,18 @@
 import { use } from 'react';
+
 import { renderHook } from '#app/components/react-testing-library-with-providers';
+import { AccountContext } from '#app/contexts/AccountContext';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import getRecentActivity, {
   RecentActivityData,
 } from '#app/lib/uasApi/getRecentActivity';
-import type { SavedArticle } from '#app/lib/uasApi/uasUtility';
 import uasKeys from '#app/lib/uasApi/queryKeys';
-import { AccountContext } from '#app/contexts/AccountContext';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import useUASRecentActivity from '.';
+import type { SavedArticle } from '#app/lib/uasApi/uasUtility';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,
 } from '../useErrorTracking/errorTracking.const';
+import useUASRecentActivity from '.';
 
 jest.mock('#app/lib/uasApi/getRecentActivity');
 jest.mock('react', () => ({

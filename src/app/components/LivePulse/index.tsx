@@ -1,7 +1,9 @@
 import { PropsWithChildren } from 'react';
+
 import clsx from 'clsx';
-import styles from './index.module.scss';
+
 import { PulseProps } from '../LiveLabel/types';
+import styles from './index.module.scss';
 
 const Pulse = ({ className, width, height }: PropsWithChildren<PulseProps>) => {
   return (

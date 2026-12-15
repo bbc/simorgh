@@ -1,7 +1,7 @@
 import uasApiRequest from '#app/lib/uasApi';
 import {
-  FAVOURITES_CONFIG,
   createFavouritesPayload,
+  FAVOURITES_CONFIG,
 } from '#app/lib/uasApi/uasUtility';
 import { SaveArticlePageData } from '../utilities/extractSaveArticleProps';
 import upsertArticleData from './upsertArticleData';

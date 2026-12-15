@@ -1,16 +1,16 @@
 import { CollapsibleNavigationSection } from '#app/components/CollapsibleNavigation/types';
 import { PromotionalBannerConfig } from '#app/components/PromotionalBanner/index.types';
 import {
+  ChineseService,
+  Direction,
+  Navigation,
+  SerbianService,
   Services,
   ServicesWithNoVariants,
-  SerbianService,
-  ChineseService,
-  ZhongwenService,
   UkrainianService,
   UzbekService,
-  Direction,
   Variants,
-  Navigation,
+  ZhongwenService,
 } from './global';
 import { Translations } from './translations';
 

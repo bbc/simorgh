@@ -2,8 +2,8 @@ import {
   Bengali,
   Burmese,
   EasternArabic,
-  Nepali,
   makeNumeralTranslator,
+  Nepali,
 } from '#app/lib/locales/numerals/index';
 
 type Locale = string;

@@ -1,11 +1,13 @@
-import type { ReactNode, FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { use, useMemo } from 'react';
-import { Global, ThemeProvider as EmotionThemeProvider } from '@emotion/react';
+
+import { ThemeProvider as EmotionThemeProvider, Global } from '@emotion/react';
+
 import useIsPWA from '#app/hooks/useIsPWA';
 import isDarkUiPage from '#app/lib/utilities/isDarkUIPage';
 import { ServiceTheme } from '#app/models/types/theming';
-import focusIndicator from './focusIndicator';
 import { RequestContext } from '../../contexts/RequestContext';
+import focusIndicator from './focusIndicator';
 import getThemeConfig from './getThemeConfig';
 import mergeThemeWithPWATypography from './themes/mergeThemeWithPWATypography';
 

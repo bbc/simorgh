@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react';
+
 import { render } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import LiveElectionBanner from '.';

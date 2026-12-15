@@ -1,5 +1,5 @@
-import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import { STATIC_ATI_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
+import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import { isNotModifiedLeftClick } from '../useClickTrackerHandler/clickTypes';
 
 const useCombinedClickTrackerHandler = eventTrackingData => {

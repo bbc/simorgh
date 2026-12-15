@@ -1,11 +1,12 @@
 import styled from '@emotion/styled';
-import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
+
+import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
-  GEL_GROUP_4_SCREEN_WIDTH_MIN,
   GEL_GROUP_4_SCREEN_WIDTH_MAX,
+  GEL_GROUP_4_SCREEN_WIDTH_MIN,
 } from '#psammead/gel-foundations/src/breakpoints';
-import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
+import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 
 const twoOfSixColumnsMaxWidthScaleable = `33.33%`;
 // (2 / 6) * 100 = 0.3333333333 = 33.33%

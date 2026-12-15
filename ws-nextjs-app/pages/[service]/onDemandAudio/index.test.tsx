@@ -1,30 +1,32 @@
-import gahuzaOnDemandAudioEpisode from '#data/gahuza/bbc_gahuza_radio/p0k1qjp9.json';
-import gahuzaPodcastPage from '#data/gahuza/podcasts/p07yh8hb.json';
-import gahuzaExpiredPodcastEpisode from '#data/gahuza/podcasts/p07yh8hb/p094vs2n.json';
-import pashtoOnDemandAudio from '#data/pashto/bbc_pashto_radio/w3ct26m6.json';
-import indonesianOnDemandAudio from '#data/indonesia/bbc_indonesian_radio/w172xybnvm6718v.json';
-import swahiliExpiredOnDemandAudio from '#data/swahili/bbc_swahili_radio/w3ct1y1s.json';
-import koreanOnDemandAudio from '#data/korean/bbc_korean_radio/w3ct1vk5.json';
-import gahuzaOnDemandAudio from '#data/gahuza/bbc_gahuza_radio/p02pcb5c.json';
-import withMediaError from '#lib/utilities/episodeAvailability/withMediaError';
-import { AUDIO_PAGE } from '#app/routes/utils/pageTypes';
-import { Services, Variants } from '#app/models/types/global';
+import { GetServerSidePropsContext } from 'next';
+
+import { Helmet } from 'react-helmet';
+
 import {
-  render,
   act,
   fireEvent,
+  render,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import { GetServerSidePropsContext } from 'next';
-import { Helmet } from 'react-helmet';
 import { ToggleContextProvider } from '#app/contexts/ToggleContext';
 import * as fetchTogglesModule from '#app/lib/utilities/fetchToggles';
-import _OnDemandAudioPage from './OnDemandAudioLayout';
-import { OnDemandAudioProps } from './types';
+import { Services, Variants } from '#app/models/types/global';
+import { AUDIO_PAGE } from '#app/routes/utils/pageTypes';
+import gahuzaOnDemandAudioEpisode from '#data/gahuza/bbc_gahuza_radio/p0k1qjp9.json';
+import gahuzaOnDemandAudio from '#data/gahuza/bbc_gahuza_radio/p02pcb5c.json';
+import gahuzaExpiredPodcastEpisode from '#data/gahuza/podcasts/p07yh8hb/p094vs2n.json';
+import gahuzaPodcastPage from '#data/gahuza/podcasts/p07yh8hb.json';
+import indonesianOnDemandAudio from '#data/indonesia/bbc_indonesian_radio/w172xybnvm6718v.json';
+import koreanOnDemandAudio from '#data/korean/bbc_korean_radio/w3ct1vk5.json';
+import pashtoOnDemandAudio from '#data/pashto/bbc_pashto_radio/w3ct26m6.json';
+import swahiliExpiredOnDemandAudio from '#data/swahili/bbc_swahili_radio/w3ct1y1s.json';
+import withMediaError from '#lib/utilities/episodeAvailability/withMediaError';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
 import handleOnDemandAudioRoute from './handleOnDemandAudioRoute';
+import _OnDemandAudioPage from './OnDemandAudioLayout';
 import getPodcastExternalLinks from './podcastExternalLinks';
+import { OnDemandAudioProps } from './types';
 
 const OnDemandAudioPage = withMediaError(_OnDemandAudioPage);
 
@@ -205,27 +207,24 @@ describe('OnDemand Audio Page', () => {
   it.each([
     ['radio', gahuzaOnDemandAudio.data, '/gahuza/bbc_gahuza_radio/p02pcb5c'],
     ['podcast', gahuzaPodcastPage.data, '/gahuza/podcasts/p07yh8hb/p0k4x0jm'],
-  ])(
-    'composes the image override and retains the large source on %s pages',
-    async (_, pageData, pathname) => {
-      const result = await getRouteResult({
-        pathname,
-        pageData: pageData as unknown as OnDemandAudioProps['pageData'],
-      });
+  ])('composes the image override and retains the large source on %s pages', async (_, pageData, pathname) => {
+    const result = await getRouteResult({
+      pathname,
+      pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+    });
 
-      const { container } = await renderPage({
-        pageData: result.props.pageData,
-        service: 'gahuza',
-        pathname,
-      });
+    const { container } = await renderPage({
+      pageData: result.props.pageData,
+      service: 'gahuza',
+      pathname,
+    });
 
-      const wrapper = container.querySelector('[data-e2e="on-demand-image"]');
-      expect(wrapper).toHaveClass('imageStyles', 'image');
-      expect(wrapper?.querySelector('img')?.getAttribute('srcset')).toContain(
-        '1200w',
-      );
-    },
-  );
+    const wrapper = container.querySelector('[data-e2e="on-demand-image"]');
+    expect(wrapper).toHaveClass('imageStyles', 'image');
+    expect(wrapper?.querySelector('img')?.getAttribute('srcset')).toContain(
+      '1200w',
+    );
+  });
 
   describe('audio player layout', () => {
     it.each([
@@ -243,25 +242,27 @@ describe('OnDemand Audio Page', () => {
         pathname: '/gahuza/podcasts/p07yh8hb/p094vs2n',
         message: 'Ibi ntibikiboneka.',
       },
-    ])(
-      'places the unavailable $type message below the heading and image row',
-      async ({ pageData, service, pathname, message }) => {
-        const { container, getByTestId, getByText } = await renderPage({
-          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
-          service,
-          pathname,
-        });
+    ])('places the unavailable $type message below the heading and image row', async ({
+      pageData,
+      service,
+      pathname,
+      message,
+    }) => {
+      const { container, getByTestId, getByText } = await renderPage({
+        pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+        service,
+        pathname,
+      });
 
-        const image = container.querySelector('[data-e2e="on-demand-image"]');
-        expect(image).toBeInTheDocument();
+      const image = container.querySelector('[data-e2e="on-demand-image"]');
+      expect(image).toBeInTheDocument();
 
-        const headingAndImageRow = image?.parentElement;
-        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
-        expect(headingAndImageRow?.nextElementSibling).toContainElement(
-          getByText(message),
-        );
-      },
-    );
+      const headingAndImageRow = image?.parentElement;
+      expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+      expect(headingAndImageRow?.nextElementSibling).toContainElement(
+        getByText(message),
+      );
+    });
 
     it.each([
       {
@@ -274,27 +275,27 @@ describe('OnDemand Audio Page', () => {
         pageData: gahuzaPodcastPage.data,
         pathname: '/gahuza/podcasts/p07yh8hb/p0k4x0jm',
       },
-    ])(
-      'keeps the available $type player in the heading and image row',
-      async ({ pageData, pathname }) => {
-        const { container, getByTestId } = await renderPage({
-          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
-          service: 'gahuza',
-          pathname,
-        });
+    ])('keeps the available $type player in the heading and image row', async ({
+      pageData,
+      pathname,
+    }) => {
+      const { container, getByTestId } = await renderPage({
+        pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+        service: 'gahuza',
+        pathname,
+      });
 
-        const image = container.querySelector('[data-e2e="on-demand-image"]');
-        const player = container.querySelector(
-          '[data-e2e="media-loader__container"]',
-        );
-        expect(image).toBeInTheDocument();
-        expect(player).toBeInTheDocument();
+      const image = container.querySelector('[data-e2e="on-demand-image"]');
+      const player = container.querySelector(
+        '[data-e2e="media-loader__container"]',
+      );
+      expect(image).toBeInTheDocument();
+      expect(player).toBeInTheDocument();
 
-        const headingAndImageRow = image?.parentElement;
-        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
-        expect(headingAndImageRow).toContainElement(player);
-      },
-    );
+      const headingAndImageRow = image?.parentElement;
+      expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+      expect(headingAndImageRow).toContainElement(player);
+    });
   });
 
   describe('Podcast pages', () => {

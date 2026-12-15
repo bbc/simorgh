@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import styles from './index.module.scss';
@@ -99,7 +100,7 @@ const renderWithLinks = (
     if (eventTrackingData) {
       return (
         <TrackedLink
-          // eslint-disable-next-line react/no-array-index-key
+          // biome-ignore lint/suspicious/noArrayIndexKey: Text fragments have no stable identifiers.
           key={i}
           href={href}
           text={part}
@@ -109,7 +110,7 @@ const renderWithLinks = (
     }
     return (
       <a
-        // eslint-disable-next-line react/no-array-index-key
+        // biome-ignore lint/suspicious/noArrayIndexKey: Text fragments have no stable identifiers.
         key={i}
         href={href}
         target="_blank"
@@ -192,7 +193,7 @@ const ChapterList = ({
             spaceIndex > -1 ? trimmedLine.slice(spaceIndex + 1).trim() : '';
           const isInteractive = Boolean(playerId);
           return (
-            // eslint-disable-next-line react/no-array-index-key
+            // biome-ignore lint/suspicious/noArrayIndexKey: Chapter lines have no stable identifiers.
             <li key={i} className={styles.chapterItem}>
               {isInteractive ? (
                 <ChapterTimestampButton
@@ -242,7 +243,7 @@ const EpisodeDescriptionFormatter = ({
         const lines = block.split('\n');
         if (isChapterBlock(lines)) {
           return (
-            // eslint-disable-next-line react/no-array-index-key
+            // biome-ignore lint/suspicious/noArrayIndexKey: Description blocks have no stable identifiers.
             <div key={i} className={styles.chapterBlock}>
               <ChapterList
                 lines={lines}
@@ -256,7 +257,7 @@ const EpisodeDescriptionFormatter = ({
         if (inlineTimecodes) {
           const { intro, chapterLines } = inlineTimecodes;
           return (
-            // eslint-disable-next-line react/no-array-index-key
+            // biome-ignore lint/suspicious/noArrayIndexKey: Description blocks have no stable identifiers.
             <div key={i}>
               {intro && (
                 <p className={styles.paragraph}>
@@ -274,7 +275,7 @@ const EpisodeDescriptionFormatter = ({
           );
         }
         return (
-          // eslint-disable-next-line react/no-array-index-key
+          // biome-ignore lint/suspicious/noArrayIndexKey: Description blocks have no stable identifiers.
           <p key={i} className={styles.paragraph}>
             {renderWithLinks(block.replace(/\n/g, ' '), eventTrackingData)}
           </p>

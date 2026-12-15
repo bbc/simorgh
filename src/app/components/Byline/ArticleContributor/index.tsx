@@ -1,13 +1,15 @@
-/* eslint-disable jsx-a11y/aria-role */
+// biome-ignore-all lint/a11y/useValidAriaRole: role="text" groups related byline fragments for screen readers.
 import { use } from 'react';
+
 import clsx from 'clsx';
+
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import BylineCss from './index.styles';
-import textStyles from './index.module.scss';
-import Text from '../../Text';
 import Image from '../../Image';
+import { LeftChevron, RightChevron } from '../../icons';
+import Text from '../../Text';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
-import { RightChevron, LeftChevron } from '../../icons';
+import textStyles from './index.module.scss';
+import BylineCss from './index.styles';
 
 const Comma = () => {
   return <span aria-hidden="true" css={BylineCss.comma} />;

@@ -1,6 +1,6 @@
 import {
-  Burmese,
   Bengali,
+  Burmese,
   EasternArabic,
   Nepali,
   WesternArabic,

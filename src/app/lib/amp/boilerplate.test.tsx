@@ -1,15 +1,17 @@
 import { createHash } from 'crypto';
+
 import { renderToStaticMarkup } from 'react-dom/server';
+
 import {
-  AMP_SCRIPT,
-  AMP_NO_SCRIPT,
-  AMP_JS,
   AMP_ACCESS_JS,
+  AMP_ADS_JS,
   AMP_ANALYTICS_JS,
   AMP_BIND_JS,
+  AMP_JS,
   AMP_LIST_JS,
   AMP_MUSTACHE_JS,
-  AMP_ADS_JS,
+  AMP_NO_SCRIPT,
+  AMP_SCRIPT,
   AMP_SCRIPT_JS,
 } from './boilerplate';
 
@@ -94,23 +96,20 @@ describe('AMP boilerplate output', () => {
       'https://cdn.ampproject.org/v0/amp-script-0.1.js',
       'amp-script',
     ],
-  ] as const)(
-    'renders the %s script with its version and AMP registration',
-    (_name, element, src, extension) => {
-      const document = new DOMParser().parseFromString(
-        renderToStaticMarkup(element),
-        'text/html',
-      );
-      const script = document.querySelector('script');
+  ] as const)('renders the %s script with its version and AMP registration', (_name, element, src, extension) => {
+    const document = new DOMParser().parseFromString(
+      renderToStaticMarkup(element),
+      'text/html',
+    );
+    const script = document.querySelector('script');
 
-      expect(script?.getAttribute('async')).toBe('');
-      expect(script?.getAttribute('src')).toBe(src);
-      expect(script?.getAttribute('custom-element')).toBe(
-        extension === 'amp-mustache' ? null : extension,
-      );
-      expect(script?.getAttribute('custom-template')).toBe(
-        extension === 'amp-mustache' ? extension : null,
-      );
-    },
-  );
+    expect(script?.getAttribute('async')).toBe('');
+    expect(script?.getAttribute('src')).toBe(src);
+    expect(script?.getAttribute('custom-element')).toBe(
+      extension === 'amp-mustache' ? null : extension,
+    );
+    expect(script?.getAttribute('custom-template')).toBe(
+      extension === 'amp-mustache' ? extension : null,
+    );
+  });
 });

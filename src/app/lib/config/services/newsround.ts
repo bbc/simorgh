@@ -1,9 +1,10 @@
 import latin from '../../../components/ThemeProvider/fontScripts/latin';
 import '#lib/locales/moment/en-gb';
 import '#psammead/moment-timezone-include/tz/Europe/London';
+
 import withContext from '../../../contexts/utils/withContext';
-import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 import { Services } from '../../../models/types/global';
+import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {
   default: {

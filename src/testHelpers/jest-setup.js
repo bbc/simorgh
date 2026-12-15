@@ -1,6 +1,8 @@
 /* eslint-disable max-classes-per-file */
-import { jest } from '@jest/globals';
+
 import path from 'path';
+
+import { jest } from '@jest/globals';
 
 global.jest = jest;
 

@@ -46,24 +46,26 @@ describe('AccountSignInModal', () => {
         'Acesse diretamente as notícias do seu interesse e não perca nenhuma matéria.',
       saveDescription: 'Salve matérias e leia quando você quiser',
     },
-  ])(
-    'uses distinct follow-topic and save-article copy for $service',
-    ({ service, title, description, saveDescription }) => {
-      const { rerender } = render(
-        <AccountSignInModal onClose={onClose} context="followTopic" />,
-        { service, idctaConfig: mockIdctaConfig },
-      );
+  ])('uses distinct follow-topic and save-article copy for $service', ({
+    service,
+    title,
+    description,
+    saveDescription,
+  }) => {
+    const { rerender } = render(
+      <AccountSignInModal onClose={onClose} context="followTopic" />,
+      { service, idctaConfig: mockIdctaConfig },
+    );
 
-      expect(screen.getByRole('dialog')).toHaveAccessibleName(title);
-      expect(screen.getByText(description)).toBeInTheDocument();
-      expect(screen.queryByText(saveDescription)).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(title);
+    expect(screen.getByText(description)).toBeInTheDocument();
+    expect(screen.queryByText(saveDescription)).not.toBeInTheDocument();
 
-      rerender(<AccountSignInModal onClose={onClose} />);
+    rerender(<AccountSignInModal onClose={onClose} />);
 
-      expect(screen.getByText(saveDescription)).toBeInTheDocument();
-      expect(screen.queryByText(description)).not.toBeInTheDocument();
-    },
-  );
+    expect(screen.getByText(saveDescription)).toBeInTheDocument();
+    expect(screen.queryByText(description)).not.toBeInTheDocument();
+  });
 
   it('renders as a dialog', () => {
     renderComponent();

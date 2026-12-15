@@ -1,12 +1,12 @@
+import filterForBlockType from '#app/lib/utilities/blockHandlers';
+import extractPromoImage from '#app/lib/utilities/extractPromoImage';
+import buildIChefURL from '#app/lib/utilities/ichefURL';
+import type { PageTypes } from '#app/models/types/global';
 import type {
   Article,
   OptimoBlock,
   OptimoRawImageBlock,
 } from '#app/models/types/optimo';
-import extractPromoImage from '#app/lib/utilities/extractPromoImage';
-import buildIChefURL from '#app/lib/utilities/ichefURL';
-import filterForBlockType from '#app/lib/utilities/blockHandlers';
-import type { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 
 /**

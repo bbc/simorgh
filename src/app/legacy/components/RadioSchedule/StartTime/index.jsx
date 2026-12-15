@@ -1,10 +1,12 @@
 import { use } from 'react';
+
 import styled from '@emotion/styled';
-import { GEL_SPACING_HLF } from '#psammead/gel-foundations/src/spacings';
+
 import { coreIcons } from '#app/components/icons/shared';
 import TimestampContainer from '#app/components/TimestampContainer';
-import timestampStyles from './index.module.scss';
+import { GEL_SPACING_HLF } from '#psammead/gel-foundations/src/spacings';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
+import timestampStyles from './index.module.scss';
 
 const Wrapper = styled.div`
   display: flex;

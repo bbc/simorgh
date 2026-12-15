@@ -1,4 +1,5 @@
-import { useEffect, type RefObject } from 'react';
+import { type RefObject, useEffect } from 'react';
+
 import { STICKY_NAV_TAB_STOP_SELECTOR } from '../config';
 
 type UseStickyAccessibilityProps = {

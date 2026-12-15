@@ -1,10 +1,11 @@
+import { RefObject } from 'react';
+
 import {
   act,
-  screen,
-  render,
   fireEvent,
+  render,
+  screen,
 } from '#app/components/react-testing-library-with-providers';
-import { RefObject } from 'react';
 import useCustomEventTracker from '#app/hooks/useCustomEventTracker';
 import LastestPostButton from '.';
 
@@ -58,31 +59,32 @@ describe('LatestPostButton', () => {
       hasPendingUpdate: true,
       shouldButtonBeVisible: false,
     },
-  ])(
-    '$title',
-    async ({ isFirstPostVisible, hasPendingUpdate, shouldButtonBeVisible }) => {
-      const { container } = await act(async () => {
-        return render(
-          <LastestPostButton
-            isFirstPostVisible={isFirstPostVisible}
-            hasPendingUpdate={hasPendingUpdate}
-            streamRef={null}
-            {...defaultProps}
-          />,
-        );
-      });
-
-      const button = container.querySelector(
-        'button[data-testid="latest-post-button"]',
+  ])('$title', async ({
+    isFirstPostVisible,
+    hasPendingUpdate,
+    shouldButtonBeVisible,
+  }) => {
+    const { container } = await act(async () => {
+      return render(
+        <LastestPostButton
+          isFirstPostVisible={isFirstPostVisible}
+          hasPendingUpdate={hasPendingUpdate}
+          streamRef={null}
+          {...defaultProps}
+        />,
       );
+    });
 
-      if (shouldButtonBeVisible) {
-        expect(button).not.toBeNull();
-      } else {
-        expect(button).toBeNull();
-      }
-    },
-  );
+    const button = container.querySelector(
+      'button[data-testid="latest-post-button"]',
+    );
+
+    if (shouldButtonBeVisible) {
+      expect(button).not.toBeNull();
+    } else {
+      expect(button).toBeNull();
+    }
+  });
 
   it('should clear after 10 seconds of being visible', async () => {
     const { container } = await act(async () => {

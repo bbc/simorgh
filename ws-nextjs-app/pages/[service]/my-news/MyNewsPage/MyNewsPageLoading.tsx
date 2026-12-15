@@ -1,6 +1,6 @@
 import Heading from '#app/components/Heading';
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import MyNewsSpinner from '#app/components/MyNewsSpinner';
+import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import styles from './styles';
 
 const MyNewsPageLoading = () => {

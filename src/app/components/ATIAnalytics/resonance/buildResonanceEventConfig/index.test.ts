@@ -1,8 +1,8 @@
-import {
-  VIEW_EVENT,
-  CLICK_EVENT,
-} from '#app/lib/analyticsUtils/analytics.const';
 import { isMobile } from '#app/contexts/AppOptimizelyProvider/userAttributes';
+import {
+  CLICK_EVENT,
+  VIEW_EVENT,
+} from '#app/lib/analyticsUtils/analytics.const';
 import { ATIEventTrackingProps } from '../../types';
 import buildResonanceEventConfig from '.';
 

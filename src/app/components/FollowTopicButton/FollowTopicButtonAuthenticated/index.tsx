@@ -1,21 +1,20 @@
+import ActionTooltip from '#app/components/ActionTooltip';
+import getActionTooltipContent from '#app/components/ActionTooltip/ActionTooltipContent';
+import getActionTooltipStatus from '#app/components/ActionTooltip/getActionTooltipStatus';
+import ErrorBoundary from '#app/components/ErrorBoundary';
+import SaveButton, { SAVE_BUTTON_VARIANTS } from '#app/components/SaveButton';
+import useActionTooltip from '#app/hooks/useActionTooltip';
+import useClickTracker from '#app/hooks/useClickTrackerHandler';
+import {
+  ERROR_TRACKING_FEATURES,
+  UAS_ERROR_ACTIONS,
+} from '#app/hooks/useErrorTracking/errorTracking.const';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useTopicFollowButton, {
   FollowAction,
 } from '#app/hooks/useTopicFollowButton';
 import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
-import {
-  ERROR_TRACKING_FEATURES,
-  UAS_ERROR_ACTIONS,
-} from '#app/hooks/useErrorTracking/errorTracking.const';
-import useClickTracker from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
-import useActionTooltip from '#app/hooks/useActionTooltip';
-import ErrorBoundary from '#app/components/ErrorBoundary';
-import SaveButton, { SAVE_BUTTON_VARIANTS } from '#app/components/SaveButton';
-import ActionTooltip from '#app/components/ActionTooltip';
-import getActionTooltipContent from '#app/components/ActionTooltip/ActionTooltipContent';
-import getActionTooltipStatus from '#app/components/ActionTooltip/getActionTooltipStatus';
-
 import type { FollowTopicButtonProps } from '../index';
 
 const FollowTopicButtonAuthenticatedInner = ({

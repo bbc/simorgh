@@ -1,9 +1,10 @@
 import { useContext } from 'react';
-import { RequestContext } from '#contexts/RequestContext';
+
 import { useActivatedExperiments } from '#app/lib/optimizelyDecisionStore';
+import { RequestContext } from '#contexts/RequestContext';
+import experimentsForPageMetrics from './experimentsForPageMetrics';
 import PageCompleteTracking from './PageCompleteTracking';
 import ScrollDepthTracking from './ScrollDepthTracking';
-import experimentsForPageMetrics from './experimentsForPageMetrics';
 
 type Props = {
   trackPageDepth?: boolean;

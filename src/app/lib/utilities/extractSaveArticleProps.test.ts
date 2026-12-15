@@ -129,23 +129,21 @@ describe('extractSaveArticleProps', () => {
     });
   });
 
-  it.each(['audio', 'video'])(
-    'extracts the nested %s image for media articles',
-    type => {
-      const article = buildArticle([
-        buildHeadlineBlock('Media article headline'),
-        buildNestedMediaImageBlock(IMAGE_LOCATOR, 'Nested alt text', type),
-      ]);
+  it.each([
+    'audio',
+    'video',
+  ])('extracts the nested %s image for media articles', type => {
+    const article = buildArticle([
+      buildHeadlineBlock('Media article headline'),
+      buildNestedMediaImageBlock(IMAGE_LOCATOR, 'Nested alt text', type),
+    ]);
 
-      expect(
-        extractSaveArticleProps(article, MEDIA_ARTICLE_PAGE),
-      ).toMatchObject({
-        promoImage: EXPECTED_PROMO_IMAGE,
-        promoImageAltText: 'Nested alt text',
-        headline: 'Media article headline',
-      });
-    },
-  );
+    expect(extractSaveArticleProps(article, MEDIA_ARTICLE_PAGE)).toMatchObject({
+      promoImage: EXPECTED_PROMO_IMAGE,
+      promoImageAltText: 'Nested alt text',
+      headline: 'Media article headline',
+    });
+  });
 
   it('prefers the nested media image over a later top-level image block', () => {
     const article = buildArticle([
@@ -164,25 +162,25 @@ describe('extractSaveArticleProps', () => {
     });
   });
 
-  it.each(['audio', 'video'])(
-    'uses the lead image for a normal article containing embedded %s',
-    type => {
-      const article = buildArticle([
-        buildHeadlineBlock('Normal article headline'),
-        buildImageBlock(IMAGE_LOCATOR, 'Lead image alt text'),
-        buildNestedMediaImageBlock(
-          'ichef.test.bbci.co.uk/images/ic/$widthxn/embedded-media.jpg',
-          'Embedded media alt text',
-          type,
-        ),
-      ]);
+  it.each([
+    'audio',
+    'video',
+  ])('uses the lead image for a normal article containing embedded %s', type => {
+    const article = buildArticle([
+      buildHeadlineBlock('Normal article headline'),
+      buildImageBlock(IMAGE_LOCATOR, 'Lead image alt text'),
+      buildNestedMediaImageBlock(
+        'ichef.test.bbci.co.uk/images/ic/$widthxn/embedded-media.jpg',
+        'Embedded media alt text',
+        type,
+      ),
+    ]);
 
-      expect(extractSaveArticleProps(article)).toMatchObject({
-        promoImage: EXPECTED_PROMO_IMAGE,
-        promoImageAltText: 'Lead image alt text',
-      });
-    },
-  );
+    expect(extractSaveArticleProps(article)).toMatchObject({
+      promoImage: EXPECTED_PROMO_IMAGE,
+      promoImageAltText: 'Lead image alt text',
+    });
+  });
 
   it('uses the top-level image when a media article has no nested image', () => {
     const article = buildArticle([

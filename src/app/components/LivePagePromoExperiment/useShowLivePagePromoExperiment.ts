@@ -1,21 +1,22 @@
 import { use, useCallback, useEffect, useState } from 'react';
-import useOptimizelyVariation, {
-  ExperimentType,
-} from '#app/hooks/useOptimizelyVariation';
-import useMediaQuery from '#app/hooks/useMediaQuery';
+
 import {
   isMobile,
   MOBILE_MEDIA_QUERY,
 } from '#app/contexts/AppOptimizelyProvider/userAttributes';
 import { RequestContext } from '#app/contexts/RequestContext';
+import useMediaQuery from '#app/hooks/useMediaQuery';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import { ARTICLE_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
-import { LivePagePromo } from './getLivePageBlock';
-import { hasEnrolled } from './engagementTracking';
-import useLivePromoDecisionTracking from './useLivePromoDecisionTracking';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
 } from './config';
+import { hasEnrolled } from './engagementTracking';
+import { LivePagePromo } from './getLivePageBlock';
+import useLivePromoDecisionTracking from './useLivePromoDecisionTracking';
 
 const useShowLivePagePromoExperiment = (livePage?: LivePagePromo | null) => {
   const { pageType, pathname, statusCode } = use(RequestContext);

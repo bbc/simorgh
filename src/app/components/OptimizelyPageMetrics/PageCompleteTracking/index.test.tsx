@@ -1,11 +1,12 @@
-/* eslint-disable no-console */
-import { PropsWithChildren } from 'react';
-import { render, act } from '@testing-library/react';
-import { OptimizelyProvider, ReactSDKClient } from '@optimizely/react-sdk';
-import { RequestContextProvider } from '#contexts/RequestContext';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { PageTypes, Services } from '#app/models/types/global';
+// biome-ignore-all lint/suspicious/noTsIgnore: this is fine
+import type { PropsWithChildren } from 'react';
 
+import { OptimizelyProvider, type ReactSDKClient } from '@optimizely/react-sdk';
+import { act, render } from '@testing-library/react';
+
+import type { PageTypes, Services } from '#app/models/types/global';
+import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
+import { RequestContextProvider } from '#contexts/RequestContext';
 import PageCompleteTracking from '.';
 
 const optimizely = {
@@ -38,13 +39,13 @@ const IntersectionObserver = jest.fn(cb => {
 
 const getObserverInstance = (element: HTMLElement) => {
   try {
-    // @ts-expect-error retrieve mock IntersectionObserver instances for testing purposes
-    const [instance] = Array.from(observers).find(([, item]) =>
+    const match = Array.from(observers).find(([, item]) =>
       item.elements.has(element),
     );
 
-    return instance;
-  } catch (e) {
+    if (!match) throw new Error('Observer not found.');
+    return match[0];
+  } catch (_e) {
     throw new Error('Failed to find IntersectionObserver for element.');
   }
 };

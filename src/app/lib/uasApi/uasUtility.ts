@@ -1,5 +1,5 @@
-import type { Services } from '#app/models/types/global';
 import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
+import type { Services } from '#app/models/types/global';
 import type { UasApiRequestBody } from './index';
 
 export interface SavedArticle {
@@ -142,17 +142,16 @@ const createFollowsPayload = (
   metaData: buildTopicMetadata(topicData, service),
 });
 
+export type { MetadataComparisonResult };
 export {
-  USER_ID_COOKIE_KEY,
-  FAVOURITES_CONFIG,
-  FOLLOWS_CONFIG,
+  buildCurrentMetadata,
   buildGlobalId,
+  buildTopicMetadata,
+  compareMetadataWithSaved,
   createFavouritesPayload,
   createFollowsPayload,
-  buildTopicMetadata,
-  buildCurrentMetadata,
-  compareMetadataWithSaved,
+  FAVOURITES_CONFIG,
+  FOLLOWS_CONFIG,
   sanitiseMetadataString,
+  USER_ID_COOKIE_KEY,
 };
-
-export type { MetadataComparisonResult };

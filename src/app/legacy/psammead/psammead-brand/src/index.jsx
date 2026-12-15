@@ -1,17 +1,19 @@
 import { forwardRef, use } from 'react';
+
 import styled from '@emotion/styled';
+
+import { RequestContext } from '#app/contexts/RequestContext';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import {
   GEL_GROUP_1_SCREEN_WIDTH_MIN,
   GEL_GROUP_2_SCREEN_WIDTH_MIN,
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
 } from '#psammead/gel-foundations/src/breakpoints';
 import {
-  GEL_SPACING_HLF,
   GEL_SPACING,
   GEL_SPACING_DBL,
+  GEL_SPACING_HLF,
 } from '#psammead/gel-foundations/src/spacings';
-import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import { RequestContext } from '#app/contexts/RequestContext';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import styles from './index.module.scss';
 

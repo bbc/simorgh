@@ -1,7 +1,9 @@
 import { PropsWithChildren, useContext } from 'react';
+
 import clsx from 'clsx';
-import styles from './index.module.scss';
+
 import CallToActionLinkContext from '../CallToActionLinkContext';
+import styles from './index.module.scss';
 
 type ButtonLikeWrapperProps = {
   className?: string;

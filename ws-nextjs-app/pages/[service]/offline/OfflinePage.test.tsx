@@ -1,10 +1,11 @@
+import { Helmet } from 'react-helmet';
+
 import {
+  act,
   render,
   screen,
-  act,
 } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import { Helmet } from 'react-helmet';
 import OfflinePage from './OfflinePage';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

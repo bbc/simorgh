@@ -1,14 +1,15 @@
 /* eslint-disable no-underscore-dangle */
-import { test, expect, type Page } from '@playwright/test';
-import { languagesPageSuites } from './suites';
+import { expect, type Page, test } from '@playwright/test';
+
+import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
 import {
+  type AppEnv,
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
-  type AppEnv,
 } from '../../utilities/env';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
 import assert200HtmlResponse from '../../utilities/response';
+import { languagesPageSuites } from './suites';
 
 const getContentIdFromWindow = (page: Page) =>
   page.evaluate(

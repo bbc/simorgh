@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router';
 import {
   createContext,
   FormEvent,
@@ -6,13 +7,12 @@ import {
   useState,
 } from 'react';
 
-import { useRouter } from 'next/router';
 import { AccountContext } from '#app/contexts/AccountContext';
-import { OK } from '#app/lib/statusCodes.const';
-import getEnvironment from '#app/routes/utils/getEnvironment';
-import getUUID from '#app/lib/utilities/getUUID';
-import { refreshTokensIfExpired } from '#app/lib/uasApi/tokenRefresh/tokenManager';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import { OK } from '#app/lib/statusCodes.const';
+import { refreshTokensIfExpired } from '#app/lib/uasApi/tokenRefresh/tokenManager';
+import getUUID from '#app/lib/utilities/getUUID';
+import getEnvironment from '#app/routes/utils/getEnvironment';
 import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import {
   Field,
@@ -26,8 +26,8 @@ import {
   ValidationError,
 } from '../types';
 import UGCSendError from '../UGCSendError';
-import validateFunctions from './utils/validateFunctions';
 import getValidationErrors from './utils/getValidationErrors';
+import validateFunctions from './utils/validateFunctions';
 
 type SubmissionError = {
   message: string;

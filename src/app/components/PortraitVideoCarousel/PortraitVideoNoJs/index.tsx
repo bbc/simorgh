@@ -1,9 +1,10 @@
 import { useContext } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import { Warning } from '#app/components/icons';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import { service as newsConfig } from '#lib/config/services/news';
-import styles from './index.module.scss';
 import Text from '../../Text';
+import styles from './index.module.scss';
 
 const DEFAULT_NO_JS_MESSAGE = newsConfig.default.translations.media.noJs;
 

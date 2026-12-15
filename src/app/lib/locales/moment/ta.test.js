@@ -120,11 +120,7 @@ test('meridiem invariant', () => {
     ' எற்பாடு',
     'during day',
   );
-  assert.equal(
-    moment([2011, 2, 23, 17, 30]).format('a'),
-    ' எற்பாடு',
-    'evening',
-  );
+  assert.equal(moment([2011, 2, 23, 17, 30]).format('a'), ' எற்பாடு', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('a'),
     ' மாலை',
@@ -147,11 +143,7 @@ test('meridiem invariant', () => {
     ' எற்பாடு',
     'during day',
   );
-  assert.equal(
-    moment([2011, 2, 23, 17, 30]).format('A'),
-    ' எற்பாடு',
-    'evening',
-  );
+  assert.equal(moment([2011, 2, 23, 17, 30]).format('A'), ' எற்பாடு', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('A'),
     ' மாலை',
@@ -357,27 +349,15 @@ test('fromNow', () => {
     'ஒரு சில விநாடிகள் இல்',
     'ஒரு சில விநாடிகள் இல்',
   );
-  assert.equal(
-    moment().add({ d: 5 }).fromNow(),
-    '5 நாட்கள் இல்',
-    '5 நாட்கள் இல்',
-  );
+  assert.equal(moment().add({ d: 5 }).fromNow(), '5 நாட்கள் இல்', '5 நாட்கள் இல்');
 });
 
 test('calendar day', () => {
   const a = moment().hours(12).minutes(0).seconds(0);
 
   assert.equal(moment(a).calendar(), 'இன்று 12:00', 'இன்று 12:00');
-  assert.equal(
-    moment(a).add({ m: 25 }).calendar(),
-    'இன்று 12:25',
-    'இன்று 12:25',
-  );
-  assert.equal(
-    moment(a).add({ h: 1 }).calendar(),
-    'இன்று 13:00',
-    'இன்று 13:00',
-  );
+  assert.equal(moment(a).add({ m: 25 }).calendar(), 'இன்று 12:25', 'இன்று 12:25');
+  assert.equal(moment(a).add({ h: 1 }).calendar(), 'இன்று 13:00', 'இன்று 13:00');
   assert.equal(moment(a).add({ d: 1 }).calendar(), 'நாளை 12:00', 'நாளை 12:00');
   assert.equal(
     moment(a).subtract({ h: 1 }).calendar(),

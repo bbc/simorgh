@@ -1,7 +1,8 @@
 import { Theme } from '@emotion/react';
+
 import buildIChefURL from '#app/lib/utilities/ichefURL';
-import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
+import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 
 const DEFAULT_RESOLUTIONS = [240, 320, 480, 624, 800];
 export const MULTILINE_SRCSET_SEPARATOR = ', \n                          ';

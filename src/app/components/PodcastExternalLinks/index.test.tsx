@@ -4,8 +4,8 @@ import {
   screen,
   within,
 } from '#app/components/react-testing-library-with-providers';
-import useViewTracker from '#app/hooks/useViewTracker';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 import PodcastExternalLinks from '.';
 
 jest.mock('#app/hooks/useViewTracker');

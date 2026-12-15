@@ -1,7 +1,7 @@
 import fragment from '#app/components/Fragment';
+import InlineSpan from '../../components/InlineSpan';
 import Blocks from '../Blocks';
 import InlineLink from '../InlineLink';
-import InlineSpan from '../../components/InlineSpan';
 
 const componentsToRender = { fragment, urlLink: InlineLink };
 

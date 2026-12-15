@@ -1,6 +1,7 @@
 import { MouseEvent } from 'react';
-import Link from '#app/components/Footer/Link';
+
 import { TooltipContent } from '#app/components/ActionTooltip';
+import Link from '#app/components/Footer/Link';
 import { Translations } from '#app/models/types/translations';
 
 export type ActionTooltipTranslations = NonNullable<

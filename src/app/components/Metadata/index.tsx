@@ -1,17 +1,19 @@
 import { use } from 'react';
+
 import { useTheme } from '@emotion/react';
 import { Helmet } from 'react-helmet';
+
 import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
+import defaultTranslations from '../LiteSiteSummary/defaultTranslations';
+import { IconSizes, MetadataProps, Tag } from './types';
 import {
+  getAppleTouchUrl,
   getIconAssetUrl,
   getIconLinks,
-  getAppleTouchUrl,
   renderAlternateLinks,
   renderAppleItunesApp,
 } from './utils';
-import { IconSizes, MetadataProps, Tag } from './types';
-import defaultTranslations from '../LiteSiteSummary/defaultTranslations';
 
 const ENGLISH_SERVICES = ['news', 'sport', 'ws'];
 const FACEBOOK_APP_ID = '1609039196070050';

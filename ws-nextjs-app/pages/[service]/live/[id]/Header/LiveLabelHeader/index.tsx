@@ -1,10 +1,12 @@
 import { PropsWithChildren } from 'react';
+
 import clsx from 'clsx';
+
 import { LiveLabelProps } from '#app/components/LiveLabel/types';
 import LivePulse from '#app/components/LivePulse';
 import LiveText from '#app/components/LiveText';
-import styles from './index.styles';
 import moduleStyles from './index.module.scss';
+import styles from './index.styles';
 
 interface LiveLabelPromoProps extends LiveLabelProps {
   isHeaderImage: boolean;

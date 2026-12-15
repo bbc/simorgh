@@ -1,6 +1,6 @@
-import { Article, OptimoBylineBlock } from '#app/models/types/optimo';
 import extractPromoImage from '#app/lib/utilities/extractPromoImage';
 import buildIChefURL from '#app/lib/utilities/ichefURL';
+import { Article, OptimoBylineBlock } from '#app/models/types/optimo';
 import blocksToMarkdown, { getBlockText } from '../blocksToMarkdown';
 
 export default function articleToMarkdown({

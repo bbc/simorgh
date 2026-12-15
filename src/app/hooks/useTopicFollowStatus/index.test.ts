@@ -1,9 +1,10 @@
 import { use } from 'react';
+
 import { renderHook } from '#app/components/react-testing-library-with-providers';
+import { AccountContext } from '#app/contexts/AccountContext';
 import uasApiRequest from '#app/lib/uasApi';
 import uasKeys from '#app/lib/uasApi/queryKeys';
 import { buildGlobalId, FOLLOWS_CONFIG } from '#app/lib/uasApi/uasUtility';
-import { AccountContext } from '#app/contexts/AccountContext';
 import useTopicFollowStatus from './index';
 
 jest.mock('#app/lib/uasApi');

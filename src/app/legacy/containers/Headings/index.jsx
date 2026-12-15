@@ -1,10 +1,11 @@
 import styled from '@emotion/styled';
-import { Headline, SubHeading } from '#psammead/psammead-headings/src';
-import idSanitiser from '#lib/utilities/idSanitiser';
-import { GridItemMedium, GridItemLarge } from '#components/Grid';
+
 import Fragment from '#app/components/Fragment';
-import InlineContainer from '../InlineContainer';
+import { GridItemLarge, GridItemMedium } from '#components/Grid';
+import idSanitiser from '#lib/utilities/idSanitiser';
+import { Headline, SubHeading } from '#psammead/psammead-headings/src';
 import Blocks from '../Blocks';
+import InlineContainer from '../InlineContainer';
 
 const StyledHeadline = styled(Headline)`
   :focus {

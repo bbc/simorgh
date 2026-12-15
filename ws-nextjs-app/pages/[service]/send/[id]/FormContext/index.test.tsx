@@ -5,9 +5,9 @@ import {
   screen,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import { refreshTokensIfExpired } from '#app/lib/uasApi/tokenRefresh/tokenManager';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { FormContextProvider, useFormContext } from '.';
 
 jest.mock('next/router', () => ({

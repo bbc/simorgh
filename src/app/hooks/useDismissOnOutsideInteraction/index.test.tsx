@@ -1,10 +1,11 @@
+import { useRef } from 'react';
+
 import {
   act,
   fireEvent,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
-import { useRef } from 'react';
 import useDismissOnOutsideInteraction from '.';
 
 const DEFAULT_GRACE_PERIOD_MS = 1000;

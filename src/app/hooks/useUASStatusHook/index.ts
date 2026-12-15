@@ -1,9 +1,11 @@
 import { use } from 'react';
-import { useQuery, type QueryKey } from '@tanstack/react-query';
-import uasApiRequest from '#app/lib/uasApi';
-import { buildGlobalId, type ActivityType } from '#app/lib/uasApi/uasUtility';
-import { HTTP_NO_CONTENT } from '#app/lib/statusCodes.const';
+
+import { type QueryKey, useQuery } from '@tanstack/react-query';
+
 import { AccountContext } from '#app/contexts/AccountContext';
+import { HTTP_NO_CONTENT } from '#app/lib/statusCodes.const';
+import uasApiRequest from '#app/lib/uasApi';
+import { type ActivityType, buildGlobalId } from '#app/lib/uasApi/uasUtility';
 
 interface UseUASStatusHookConfig {
   activityType: ActivityType;

@@ -1,4 +1,5 @@
 import { GetServerSidePropsContext } from 'next';
+
 import * as getPageDataModule from '#utilities/pageRequests/getPageData';
 import { getServerSideProps } from './[[...variant]].page';
 
@@ -65,22 +66,19 @@ describe('liveTvRoute getServerSideProps', () => {
       variant: ['cyr'],
     },
     { live: 'live', variant: ['cyr.app'] },
-  ])(
-    'returns expected props on valid extensions - $live $variant',
-    async params => {
-      const { live } = params;
-      const resolvedUrl = `/:service/watch/:id/${live}`;
+  ])('returns expected props on valid extensions - $live $variant', async params => {
+    const { live } = params;
+    const resolvedUrl = `/:service/watch/:id/${live}`;
 
-      const result = await getServerSideProps({
-        ...mockGetServerSidePropsContext,
-        params,
-        resolvedUrl,
-      });
+    const result = await getServerSideProps({
+      ...mockGetServerSidePropsContext,
+      params,
+      resolvedUrl,
+    });
 
-      expect(result.props.status).toEqual(200);
-      expect(result.props.pageType).toEqual('liveTV');
-    },
-  );
+    expect(result.props.status).toEqual(200);
+    expect(result.props.pageType).toEqual('liveTV');
+  });
 
   it.each([
     {
@@ -96,27 +94,24 @@ describe('liveTvRoute getServerSideProps', () => {
       live: 'live',
       variant: ['cyr123'],
     },
-  ])(
-    'returns error props for bad extensions - $live $variant ',
-    async params => {
-      const { live } = params;
-      const resolvedUrl = `/:service/watch/:id/${live}`;
+  ])('returns error props for bad extensions - $live $variant ', async params => {
+    const { live } = params;
+    const resolvedUrl = `/:service/watch/:id/${live}`;
 
-      const result = await getServerSideProps({
-        ...mockGetServerSidePropsContext,
-        params,
-        resolvedUrl,
-      });
+    const result = await getServerSideProps({
+      ...mockGetServerSidePropsContext,
+      params,
+      resolvedUrl,
+    });
 
-      expect(result).toEqual({
-        props: expect.objectContaining({
-          status: 404,
-          pageType: 'liveTV',
-          pathname: resolvedUrl,
-        }),
-      });
-    },
-  );
+    expect(result).toEqual({
+      props: expect.objectContaining({
+        status: 404,
+        pageType: 'liveTV',
+        pathname: resolvedUrl,
+      }),
+    });
+  });
 
   it('returns error props if data fetch returns 500', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValue({

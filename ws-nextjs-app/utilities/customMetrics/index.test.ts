@@ -1,5 +1,6 @@
 /* eslint-disable import/first */
 /* eslint-disable import/order */
+// biome-ignore-all lint/nursery/useImportsFirst: The mocked module is imported after registering the mock.
 import sendCustomMetric, { Params } from '.';
 
 const metricParams = {

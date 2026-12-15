@@ -1,21 +1,22 @@
 /* eslint-disable no-console */
 import { use } from 'react';
+
 import { ResonanceBeaconConfig } from '#app/components/ATIAnalytics/types';
 import {
   render,
   screen,
 } from '../../components/react-testing-library-with-providers';
+import { buildAnalyticsParams } from '../../lib/analyticsUtils/params/buildParams';
 import {
-  STORY_PAGE,
   HOME_PAGE,
-  TOPIC_PAGE,
   MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
   PHOTO_GALLERY_PAGE,
+  STORY_PAGE,
+  TOPIC_PAGE,
 } from '../../routes/utils/pageTypes';
-import { ReverbParamsContext, PageMetadata } from '.';
-import { buildAnalyticsParams } from '../../lib/analyticsUtils/params/buildParams';
+import { PageMetadata, ReverbParamsContext } from '.';
 
 jest.mock('../../lib/analyticsUtils/params/buildParams', () => {
   const actual = jest.requireActual(

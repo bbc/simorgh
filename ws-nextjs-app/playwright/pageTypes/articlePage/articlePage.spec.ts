@@ -1,13 +1,18 @@
 /* eslint-disable no-underscore-dangle */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+
+import { expect, type Page, test } from '@playwright/test';
 import type * as axeCore from 'axe-core';
+
+import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
 import type {
   AresMediaMetadataBlock,
   CaptionBlock,
 } from '#app/components/MediaLoader/types';
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import defaultToggles from '#app/lib/config/toggles';
 import type { Services } from '#app/models/types/global';
 import type {
   Article,
@@ -15,25 +20,11 @@ import type {
   OptimoBlock,
 } from '#app/models/types/optimo';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
-import defaultToggles from '#app/lib/config/toggles';
-import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
-import SERVICES_WITH_LITE_SWITCH from '#app/components/LiteSwitch/config';
-import appConfig from '../../../utilities/serviceConfigs';
 import envConfig, {
   type EnvironmentConfigType,
 } from '../../../cypress/support/config/envs';
-import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
-import {
-  articlePageSuites,
-  type ArticlePageAtiTestSuite,
-  type ArticlePageTestSuite,
-} from './suites';
-import {
-  appEnvFromProcess,
-  baseURL,
-  shouldRunForEnv,
-} from '../../utilities/env';
-import assert200HtmlResponse from '../../utilities/response';
+import appConfig from '../../../utilities/serviceConfigs';
+import type { AtiAssertionFnProps } from '../../specialFeatures/atiAnalytics/assertions';
 import {
   assertArticleLinksBlockComponentClick,
   assertArticleLinksBlockComponentView,
@@ -63,7 +54,18 @@ import {
   assertTopStoriesComponentClick,
   assertTopStoriesComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions';
-import type { AtiAssertionFnProps } from '../../specialFeatures/atiAnalytics/assertions';
+import { getATIUrls } from '../../specialFeatures/atiAnalytics/helpers';
+import {
+  appEnvFromProcess,
+  baseURL,
+  shouldRunForEnv,
+} from '../../utilities/env';
+import assert200HtmlResponse from '../../utilities/response';
+import {
+  type ArticlePageAtiTestSuite,
+  type ArticlePageTestSuite,
+  articlePageSuites,
+} from './suites';
 
 type ArticlePageWindow = Window & {
   axe?: typeof axeCore;

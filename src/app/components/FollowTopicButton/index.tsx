@@ -1,10 +1,11 @@
 import { use } from 'react';
-import { AccountContext } from '#contexts/AccountContext';
-import type { FollowTopicData } from '#app/lib/uasApi/uasUtility';
+
 import ErrorBoundary from '#app/components/ErrorBoundary';
-import styles from './index.module.scss';
+import type { FollowTopicData } from '#app/lib/uasApi/uasUtility';
+import { AccountContext } from '#contexts/AccountContext';
 import FollowTopicButtonAuthenticated from './FollowTopicButtonAuthenticated/lazy';
 import FollowTopicButtonGuest from './FollowTopicButtonGuest';
+import styles from './index.module.scss';
 
 export interface FollowTopicButtonProps {
   topicData: FollowTopicData;

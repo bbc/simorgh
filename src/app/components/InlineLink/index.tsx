@@ -1,8 +1,9 @@
-import { use, FC, HTMLAttributes, PropsWithChildren } from 'react';
+import { FC, HTMLAttributes, PropsWithChildren, use } from 'react';
+
 import clsx from 'clsx';
 
-import { FontVariant, GelFontSize } from '../../models/types/theming';
 import { ServiceContext } from '../../contexts/ServiceContext';
+import { FontVariant, GelFontSize } from '../../models/types/theming';
 import { getTypographyCustomProperties } from '../ThemeProviderSCSSModules/typography';
 import styles from './index.module.scss';
 

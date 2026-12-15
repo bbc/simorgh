@@ -1,11 +1,13 @@
 import React, { use } from 'react';
+
 import clsx from 'clsx';
-import Paragraph from '#app/components/Paragraph';
+
 import CallToActionLink from '#app/components/CallToActionLink';
 import { AccountIcon } from '#app/components/icons';
+import Paragraph from '#app/components/Paragraph';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
-import { AccountContext } from '#contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import { AccountContext } from '#contexts/AccountContext';
 import styles from './index.module.scss';
 
 interface AccountActionButtonsProps {

@@ -1,11 +1,12 @@
 /* eslint-disable camelcase */
 import type {
-  ResonanceProperties,
-  PageviewProperties,
   BaseProperties,
+  PageviewProperties,
+  ResonanceProperties,
 } from '@bbc/resonance';
-import { Platforms, Services } from '../../models/types/global';
+
 import { RequestContextProps } from '../../contexts/RequestContext';
+import { Platforms, Services } from '../../models/types/global';
 import { ServiceConfig } from '../../models/types/serviceConfig';
 
 export interface AMPAnalyticsData {

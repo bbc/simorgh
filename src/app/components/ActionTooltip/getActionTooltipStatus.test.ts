@@ -16,10 +16,11 @@ describe('getActionTooltipStatus', () => {
     },
     { status: 'success', action: UASAction.REMOVE, expectedStatus: 'removed' },
     { status: 'error', action: FollowAction.FOLLOW, expectedStatus: 'error' },
-  ] as const)(
-    'returns $expectedStatus for a $status $action action',
-    ({ status, action, expectedStatus }) => {
-      expect(getActionTooltipStatus({ status, action })).toBe(expectedStatus);
-    },
-  );
+  ] as const)('returns $expectedStatus for a $status $action action', ({
+    status,
+    action,
+    expectedStatus,
+  }) => {
+    expect(getActionTooltipStatus({ status, action })).toBe(expectedStatus);
+  });
 });

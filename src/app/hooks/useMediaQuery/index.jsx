@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+
 import subscribeToMediaQuery from './subscribeToMediaQuery';
 
 const useMediaQuery = (query, handler) => {

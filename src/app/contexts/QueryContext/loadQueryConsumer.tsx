@@ -1,6 +1,7 @@
-import { createElement, type ComponentType } from 'react';
-import nodeLogger from '#lib/logger.node';
+import { type ComponentType, createElement } from 'react';
+
 import { CLIENT_COMPONENT_RENDER_ERROR } from '#lib/logger.const';
+import nodeLogger from '#lib/logger.node';
 
 const logger = nodeLogger(__filename);
 

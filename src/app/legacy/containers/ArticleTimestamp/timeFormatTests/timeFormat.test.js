@@ -1,6 +1,7 @@
 import moment from 'moment-timezone';
-import services from '#utilities/serviceConfigs';
+
 import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
+import services from '#utilities/serviceConfigs';
 import expectedFormats from './expectedFormats.json';
 import { format, formatTimestamp, timestampsFixtures } from './testUtils';
 

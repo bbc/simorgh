@@ -1,4 +1,5 @@
 import { Resonance } from '@bbc/resonance';
+
 import { ResonanceBeaconConfig } from '../../types';
 import { markResonanceReady } from '../dispatchResonanceEvent';
 import initialiseResonance from '.';

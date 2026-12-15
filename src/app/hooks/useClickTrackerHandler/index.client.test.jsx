@@ -2,25 +2,26 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { createContext } from 'react';
+
 import { OptimizelyProvider } from '@optimizely/react-sdk';
 import userEvent from '@testing-library/user-event';
-import { STORY_PAGE } from '#app/routes/utils/pageTypes';
-import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
-import useOptimizelyVariation from '../useOptimizelyVariation';
-import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';
+import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
+import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import {
   AllTheProviders,
+  act,
+  createEvent,
+  fireEvent,
   render,
   renderHook,
-  act,
-  fireEvent,
-  createEvent,
   waitFor,
 } from '../../components/react-testing-library-with-providers';
-import pidginData from './fixtureData/tori-51745682.json';
+import useCombinedClickTrackerHandler from '../useCombinedClickTrackerHandler';
+import useOptimizelyVariation from '../useOptimizelyVariation';
 import useClickTrackerHandler from '.';
+import pidginData from './fixtureData/tori-51745682.json';
 
 let mockServiceContextValue = {
   atiAnalyticsProducerId: '70',
@@ -187,37 +188,37 @@ describe('useCombinedClickTrackerHandler', () => {
   it.each([
     { enabled: false, modifiers: { ctrlKey: true } },
     { enabled: true, modifiers: { shiftKey: true } },
-  ])(
-    'preserves native modified clicks with tracking enabled: $enabled',
-    async ({ enabled, modifiers }) => {
-      const { getByText } = render(<TestCombinedLink />, {
-        pageMetadata: {
-          atiAnalytics: pidginData.metadata.atiAnalytics,
-          type: pidginData.metadata.type,
-        },
-        pageData: pidginData,
-        pageType: STORY_PAGE,
-        pathname: '/pidgin',
-        service: 'pidgin',
-        toggles: { eventTracking: { enabled } },
-      });
-      const linkContent = getByText('Link');
-      const click = createEvent.click(linkContent, {
-        button: 0,
-        ...modifiers,
-      });
+  ])('preserves native modified clicks with tracking enabled: $enabled', async ({
+    enabled,
+    modifiers,
+  }) => {
+    const { getByText } = render(<TestCombinedLink />, {
+      pageMetadata: {
+        atiAnalytics: pidginData.metadata.atiAnalytics,
+        type: pidginData.metadata.type,
+      },
+      pageData: pidginData,
+      pageType: STORY_PAGE,
+      pathname: '/pidgin',
+      service: 'pidgin',
+      toggles: { eventTracking: { enabled } },
+    });
+    const linkContent = getByText('Link');
+    const click = createEvent.click(linkContent, {
+      button: 0,
+      ...modifiers,
+    });
 
-      await act(async () => {
-        fireEvent(linkContent, click);
-      });
+    await act(async () => {
+      fireEvent(linkContent, click);
+    });
 
-      expect(click.defaultPrevented).toBe(false);
-      expect(windowLocationAssignSpy).not.toHaveBeenCalled();
-      if (enabled) {
-        expect(reverbMock.userActionEvent).toHaveBeenCalled();
-      }
-    },
-  );
+    expect(click.defaultPrevented).toBe(false);
+    expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+    if (enabled) {
+      expect(reverbMock.userActionEvent).toHaveBeenCalled();
+    }
+  });
 
   it('navigates after an unmodified nested-link click', async () => {
     const { getByText } = render(<TestCombinedLink />, {

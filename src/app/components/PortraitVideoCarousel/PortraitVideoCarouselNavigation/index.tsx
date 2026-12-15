@@ -1,15 +1,16 @@
 import {
-  useCallback,
+  CSSProperties,
+  RefObject,
   use,
+  useCallback,
   useEffect,
   useState,
-  RefObject,
-  CSSProperties,
 } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import { Chevron, ChevronOrientation } from '#app/components/icons';
-import styles from './index.module.scss';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import { PROMO_ITEM_WIDTH_MIN } from '../utils/styleUtils';
+import styles from './index.module.scss';
 
 const DEFAULT_TRANSLATION = {
   previous: 'Scroll to previous item',

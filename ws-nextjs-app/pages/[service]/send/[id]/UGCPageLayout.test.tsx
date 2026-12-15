@@ -1,29 +1,30 @@
+import { matchers } from '@emotion/jest';
+
+import { sendEventBeacon } from '#app/components/ATIAnalytics/beacon';
 import {
   AllTheProviders,
   act,
   fireEvent,
   render,
-  within,
   waitFor,
+  within,
 } from '#app/components/react-testing-library-with-providers';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
-import { sendEventBeacon } from '#app/components/ATIAnalytics/beacon';
-import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
-import { UGC_PAGE } from '#app/routes/utils/pageTypes';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
+import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
-import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
-import hindiSignInRequiredFixture from '#data/hindi/send/u50853345.json';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import useViewTracker from '#app/hooks/useViewTracker';
+import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
 import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
 import { service as wsServiceConfig } from '#app/lib/config/services/ws';
-import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
-import { matchers } from '@emotion/jest';
+import { UGC_PAGE } from '#app/routes/utils/pageTypes';
+import hindiSignInRequiredFixture from '#data/hindi/send/u50853345.json';
+import mundoFixture from '#data/mundo/send/test2qq3x8vt.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { UGC_COMPONENT_NAMES } from './analytics.const';
-import UGCPageLayout from './UGCPageLayout';
-import { PageProps } from './types';
 import fallbackTranslations from './fallbackTranslations';
+import { PageProps } from './types';
+import UGCPageLayout from './UGCPageLayout';
 
 jest.mock('#app/hooks/useViewTracker');
 jest.mock('#app/hooks/useHydrationDetection');
@@ -408,46 +409,42 @@ describe('UGC Page Layout', () => {
     });
   });
 
-  describe.each([false, undefined])(
-    'Optional sign-in with signinRequired=%s',
-    signinRequired => {
-      it.each([
-        ['signed out', mockIdctaConfig],
-        ['missing Account configuration', null],
-        [
-          'Account unavailable',
-          { ...mockIdctaConfig, 'id-availability': 'RED' },
-        ],
-      ] as const)('Keeps the form accessible with %s', async (_, config) => {
-        const pageData =
-          hindiSignInRequiredFixture.data as PageProps['pageData'];
-        const { container: formContainer } = await act(() =>
-          render(
-            <UGCPageLayout
-              pageData={{
-                ...pageData,
-                settings: { ...pageData.settings, signinRequired },
-              }}
-            />,
-            { ...renderOptions, idctaConfig: config },
-          ),
-        );
+  describe.each([
+    false,
+    undefined,
+  ])('Optional sign-in with signinRequired=%s', signinRequired => {
+    it.each([
+      ['signed out', mockIdctaConfig],
+      ['missing Account configuration', null],
+      ['Account unavailable', { ...mockIdctaConfig, 'id-availability': 'RED' }],
+    ] as const)('Keeps the form accessible with %s', async (_, config) => {
+      const pageData = hindiSignInRequiredFixture.data as PageProps['pageData'];
+      const { container: formContainer } = await act(() =>
+        render(
+          <UGCPageLayout
+            pageData={{
+              ...pageData,
+              settings: { ...pageData.settings, signinRequired },
+            }}
+          />,
+          { ...renderOptions, idctaConfig: config },
+        ),
+      );
 
-        expect(formContainer.querySelector('form')).toBeInTheDocument();
-        expect(useViewTracker).toHaveBeenCalledWith({
-          componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
-        });
-        expect(useViewTracker).not.toHaveBeenCalledWith({
-          componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
-        });
-        expect(
-          within(formContainer).queryByRole('heading', {
-            name: signInRequiredHeading,
-          }),
-        ).not.toBeInTheDocument();
+      expect(formContainer.querySelector('form')).toBeInTheDocument();
+      expect(useViewTracker).toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
       });
-    },
-  );
+      expect(useViewTracker).not.toHaveBeenCalledWith({
+        componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+      });
+      expect(
+        within(formContainer).queryByRole('heading', {
+          name: signInRequiredHeading,
+        }),
+      ).not.toBeInTheDocument();
+    });
+  });
 
   describe('Default campaign', () => {
     beforeEach(async () => {

@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+
 import ImageAdapter from '#app/components/ImageAdapter';
 import { IMAGE_RESOLUTIONS } from '#app/legacy/components/Promo/image';
 

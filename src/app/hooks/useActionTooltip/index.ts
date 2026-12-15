@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import useClickTracker from '#app/hooks/useClickTrackerHandler';
-import useViewTracker from '#app/hooks/useViewTracker';
+
 import getActionTooltipStatus, {
   type ActionResult,
 } from '#app/components/ActionTooltip/getActionTooltipStatus';
+import useClickTracker from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 
 interface UseActionTooltipProps<TActionResult extends ActionResult> {
   actionResult: TActionResult | null;

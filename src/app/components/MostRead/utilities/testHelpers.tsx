@@ -1,11 +1,12 @@
 import { PropsWithChildren } from 'react';
+
+import Timestamp from '#app/components/Timestamp';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import TEXT_VARIANTS from '#storybook/withServicesDecorator/text-variants';
-import Timestamp from '#app/components/Timestamp';
 import { ServiceContextProvider } from '../../../contexts/ServiceContext';
+import { Direction, Services } from '../../../models/types/global';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
-import { Services, Direction } from '../../../models/types/global';
 import { MostReadBaseProps, MostReadData, Size } from '../types';
 
 const lastUpdated = () => (

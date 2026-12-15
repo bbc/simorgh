@@ -1,9 +1,9 @@
 import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
 import {
-  sanitiseMetadataString,
   buildCurrentMetadata,
   compareMetadataWithSaved,
   createFavouritesPayload,
+  sanitiseMetadataString,
 } from './uasUtility';
 
 const buildMockSaveArticlePageData = (

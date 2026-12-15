@@ -1,5 +1,5 @@
-import isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import { addSendStaticBeaconToWindow } from '#app/lib/analyticsUtils/staticATITracking/sendStaticBeacon';
+import isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import sendPageViewBeaconOperaMini from '.';
 
 let XMLHttpRequestSpy: jest.SpyInstance<XMLHttpRequest | undefined, []>;
@@ -7,7 +7,7 @@ let documentReferrerSpy: jest.SpyInstance;
 
 describe('sendPageViewBeaconOperaMini', () => {
   class OperaMiniMock {
-    // eslint-disable-next-line class-methods-use-this
+    // biome-ignore lint/nursery/useThisInClassMethods: The tag identifies the mock as Opera Mini.
     get [Symbol.toStringTag]() {
       return 'OperaMini';
     }

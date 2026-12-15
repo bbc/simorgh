@@ -1,4 +1,10 @@
 import {
+  ATIEventTrackingProps,
+  ATIPageTrackingProps,
+  ResonanceBeaconConfig,
+  ReverbBeaconConfig,
+} from '#app/components/ATIAnalytics/types';
+import {
   ACTIVATION_EVENT,
   ACTIVATION_EVENT_INTERACTION_TYPE,
   ACTIVATION_EVENT_SERVE_ACTION,
@@ -10,12 +16,6 @@ import {
 } from '#app/lib/analyticsUtils/analytics.const';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { Platforms } from '#app/models/types/global';
-import {
-  ATIEventTrackingProps,
-  ATIPageTrackingProps,
-  ReverbBeaconConfig,
-  ResonanceBeaconConfig,
-} from '#app/components/ATIAnalytics/types';
 import {
   getAppType,
   getHref,

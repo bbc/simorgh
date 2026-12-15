@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
-import Paragraph from '#app/components/Paragraph';
+
 import Image from '#app/components/Image';
+import Paragraph from '#app/components/Paragraph';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 
 export const ExampleParagraph = ({ identifier = '1' }) => (

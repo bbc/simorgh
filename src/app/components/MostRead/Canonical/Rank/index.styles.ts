@@ -1,15 +1,7 @@
 import { css, Theme } from '@emotion/react';
+
 import { GRID_SUPPORT_QUERY } from '#app/lib/cssFeatureQueries.const';
-import {
-  singleDigitDefault,
-  singleDigitMedium,
-  singleDigitSmall,
-  doubleDigitDefault,
-  doubleDigitMedium,
-  doubleDigitSmall,
-  smallFontServices,
-  mediumFontServices,
-} from '../../utilities/rankMinWidth';
+import { Services } from '../../../../models/types/global';
 import {
   GROUP_0_MAX_WIDTH,
   GROUP_1_ONLY,
@@ -17,8 +9,17 @@ import {
   GROUP_3_MIN_WIDTH,
   GROUP_5_MIN_WIDTH,
 } from '../../../ThemeProvider/mediaQueries';
-import { Services } from '../../../../models/types/global';
 import { Size } from '../../types';
+import {
+  doubleDigitDefault,
+  doubleDigitMedium,
+  doubleDigitSmall,
+  mediumFontServices,
+  singleDigitDefault,
+  singleDigitMedium,
+  singleDigitSmall,
+  smallFontServices,
+} from '../../utilities/rankMinWidth';
 
 /**
  * Interface Definitions
@@ -250,4 +251,4 @@ const getMultiColumnCss = ({
 };
 
 export default styles;
-export { getOneColumnCss, getTwoColumnCss, getMultiColumnCss };
+export { getMultiColumnCss, getOneColumnCss, getTwoColumnCss };

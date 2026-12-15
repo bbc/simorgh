@@ -1,10 +1,11 @@
 import { use } from 'react';
+
+import { AccountIconRounded } from '#app/components/icons';
+import Text from '#app/components/Text';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 import { AccountContext } from '#contexts/AccountContext';
 import { ServiceContext } from '#contexts/ServiceContext';
-import Text from '#app/components/Text';
-import { AccountIconRounded } from '#app/components/icons';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import styles from './index.module.scss';
 
 export type AccountHeaderVariant = 'legacy' | 'default';

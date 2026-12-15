@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+
 import useIsPWA from './index';
 
 describe('useIsPWA', () => {

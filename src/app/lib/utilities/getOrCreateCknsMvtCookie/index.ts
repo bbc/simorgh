@@ -1,6 +1,7 @@
 import Cookie from 'js-cookie';
-import setCookie from '#app/lib/utilities/setCookie';
+
 import getUUID from '#app/lib/utilities/getUUID';
+import setCookie from '#app/lib/utilities/setCookie';
 
 export const CKNS_MVT_COOKIE_NAME = 'ckns_mvt';
 

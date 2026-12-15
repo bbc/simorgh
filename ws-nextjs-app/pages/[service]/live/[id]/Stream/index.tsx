@@ -7,13 +7,14 @@ import {
   useRef,
   useState,
 } from 'react';
+
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
-import { StreamResponse } from '../Post/types';
 import Post from '../Post';
-import styles from './styles';
+import { StreamResponse } from '../Post/types';
 import textStyles from './index.module.scss';
+import styles from './styles';
 
 type Props = {
   streamData: StreamResponse['data'] | null;
@@ -78,7 +79,7 @@ const Stream = ({
     return () => {
       firstPostObserver.disconnect();
     };
-  }, [setIsFirstPostVisible, applyPendingUpdate, streamData]);
+  }, [setIsFirstPostVisible, applyPendingUpdate]);
 
   if (!streamData) return null;
 

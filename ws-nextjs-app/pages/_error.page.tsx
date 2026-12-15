@@ -1,9 +1,10 @@
-import { Component } from 'react';
-import { NextPageContext } from 'next/types';
 import NextError from 'next/error';
+import { NextPageContext } from 'next/types';
+import { Component } from 'react';
+
 import { NOT_FOUND } from '#app/lib/statusCodes.const';
 
-class Error extends Component<{ statusCode: number }> {
+class ErrorPage extends Component<{ statusCode: number }> {
   static async getInitialProps(ctx: NextPageContext) {
     const { res, err } = ctx;
     let statusCode = NOT_FOUND;
@@ -16,8 +17,9 @@ class Error extends Component<{ statusCode: number }> {
     }
 
     if (ctx.req && res) {
-      const { default: getRequestProps } =
-        await import('#utilities/pageRequests/getRequestProps');
+      const { default: getRequestProps } = await import(
+        '#utilities/pageRequests/getRequestProps'
+      );
       const requestProps = await getRequestProps(ctx);
       return { ...requestProps, status: statusCode, statusCode };
     }
@@ -31,4 +33,4 @@ class Error extends Component<{ statusCode: number }> {
   }
 }
 
-export default Error;
+export default ErrorPage;

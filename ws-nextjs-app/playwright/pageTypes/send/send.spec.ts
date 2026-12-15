@@ -1,11 +1,12 @@
-import { test, expect, type Page } from '@playwright/test';
-import { sendPageSuites } from './suites';
+import { expect, type Page, test } from '@playwright/test';
+
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
 import assert200HtmlResponse from '../../utilities/response';
+import { sendPageSuites } from './suites';
 
 const assertWebpImages = async (page: Page) => {
   const ichefImages = page.locator('img[src*="ichef."]');

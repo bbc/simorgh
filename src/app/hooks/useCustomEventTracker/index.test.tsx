@@ -1,18 +1,19 @@
 import { createContext, PropsWithChildren, ReactNode } from 'react';
+
+import { ATIData } from '#app/components/ATIAnalytics/types';
 import {
-  renderHook,
   act,
+  renderHook,
 } from '#app/components/react-testing-library-with-providers';
+import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
+import { Toggles } from '#app/models/types/global';
+import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { EventTrackingContextProvider } from '#contexts/EventTrackingContext';
 import { RequestContextProvider } from '#contexts/RequestContext';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
-import { STORY_PAGE } from '#app/routes/utils/pageTypes';
-import { ATIData } from '#app/components/ATIAnalytics/types';
-import { Toggles } from '#app/models/types/global';
-import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
-import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import useCustomEventTracker from '.';
 
 let mockServiceContextValue: {

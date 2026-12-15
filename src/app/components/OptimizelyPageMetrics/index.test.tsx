@@ -1,16 +1,18 @@
 import { act, PropsWithChildren } from 'react';
+
 import { screen, waitFor } from '@testing-library/react';
+
 import { RequestContextProvider } from '#app/contexts/RequestContext';
+import {
+  notifyDecision,
+  resetDecisionStore,
+} from '#app/lib/optimizelyDecisionStore';
 import { PageTypes, Services } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   HOME_PAGE,
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
-import {
-  notifyDecision,
-  resetDecisionStore,
-} from '#app/lib/optimizelyDecisionStore';
 import { render } from '../react-testing-library-with-providers';
 import OptimizelyPageMetrics from '.';
 import experimentsForPageMetrics from './experimentsForPageMetrics';
@@ -55,39 +57,37 @@ describe('OptimizelyPageMetrics', () => {
     resetDecisionStore();
   });
 
-  it.each([true, false])(
-    'tracks Hindi topic page metrics only after activation (activated: %s)',
-    activated => {
-      const actualExperiments = jest.requireActual<
-        typeof import('./experimentsForPageMetrics')
-      >('./experimentsForPageMetrics').default;
-      experimentsForPageMetrics.push(...actualExperiments);
+  it.each([
+    true,
+    false,
+  ])('tracks Hindi topic page metrics only after activation (activated: %s)', activated => {
+    const actualExperiments = jest.requireActual<
+      typeof import('./experimentsForPageMetrics')
+    >('./experimentsForPageMetrics').default;
+    experimentsForPageMetrics.push(...actualExperiments);
 
-      if (activated) {
-        notifyDecision('newswb_ws_hindi_editorial_picks_follow_promo');
-      }
+    if (activated) {
+      notifyDecision('newswb_ws_hindi_editorial_picks_follow_promo');
+    }
 
-      render(
-        <ContextWrap pageType={TOPIC_PAGE} service="hindi">
-          <OptimizelyPageMetrics trackPageComplete trackPageDepth />
-        </ContextWrap>,
-      );
+    render(
+      <ContextWrap pageType={TOPIC_PAGE} service="hindi">
+        <OptimizelyPageMetrics trackPageComplete trackPageDepth />
+      </ContextWrap>,
+    );
 
-      if (activated) {
-        expect(
-          screen.getByTestId('page-complete-tracking'),
-        ).toBeInTheDocument();
-        expect(screen.getByTestId('scroll-depth-tracking')).toBeInTheDocument();
-      } else {
-        expect(
-          screen.queryByTestId('page-complete-tracking'),
-        ).not.toBeInTheDocument();
-        expect(
-          screen.queryByTestId('scroll-depth-tracking'),
-        ).not.toBeInTheDocument();
-      }
-    },
-  );
+    if (activated) {
+      expect(screen.getByTestId('page-complete-tracking')).toBeInTheDocument();
+      expect(screen.getByTestId('scroll-depth-tracking')).toBeInTheDocument();
+    } else {
+      expect(
+        screen.queryByTestId('page-complete-tracking'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('scroll-depth-tracking'),
+      ).not.toBeInTheDocument();
+    }
+  });
 
   it('should not include tracking when isAmp is true', () => {
     experimentsForPageMetrics.push({

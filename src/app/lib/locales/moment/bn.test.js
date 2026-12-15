@@ -306,11 +306,7 @@ test('calendar all else', () => {
 test('meridiem', () => {
   assert.equal(moment([2011, 2, 23, 2, 30]).format('a'), 'রাত', 'before dawn');
   assert.equal(moment([2011, 2, 23, 9, 30]).format('a'), 'সকাল', 'morning');
-  assert.equal(
-    moment([2011, 2, 23, 14, 30]).format('a'),
-    'দুপুর',
-    'during day',
-  );
+  assert.equal(moment([2011, 2, 23, 14, 30]).format('a'), 'দুপুর', 'during day');
   assert.equal(moment([2011, 2, 23, 17, 30]).format('a'), 'বিকাল', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('a'),
@@ -321,11 +317,7 @@ test('meridiem', () => {
 
   assert.equal(moment([2011, 2, 23, 2, 30]).format('A'), 'রাত', 'before dawn');
   assert.equal(moment([2011, 2, 23, 9, 30]).format('A'), 'সকাল', 'morning');
-  assert.equal(
-    moment([2011, 2, 23, 14, 30]).format('A'),
-    'দুপুর',
-    ' during day',
-  );
+  assert.equal(moment([2011, 2, 23, 14, 30]).format('A'), 'দুপুর', ' during day');
   assert.equal(moment([2011, 2, 23, 17, 30]).format('A'), 'বিকাল', 'evening');
   assert.equal(
     moment([2011, 2, 23, 19, 30]).format('A'),

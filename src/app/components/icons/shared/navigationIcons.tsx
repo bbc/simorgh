@@ -1,4 +1,5 @@
 import type { SVGProps } from 'react';
+
 import styles from './index.module.scss';
 
 const defaultAttrs = {

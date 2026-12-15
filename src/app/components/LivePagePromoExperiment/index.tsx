@@ -1,6 +1,6 @@
-import Promo from '#components/OptimoPromos';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import Promo from '#components/OptimoPromos';
 import {
   LIVE_PAGE_PROMO_EXPERIMENT_NAME,
   LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,

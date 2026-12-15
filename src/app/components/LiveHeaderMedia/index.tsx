@@ -1,20 +1,22 @@
 import { memo, use, useState } from 'react';
+
 import clsx from 'clsx';
-import Text from '#app/components/Text';
-import { MediaCollection } from '#app/components/MediaLoader/types';
+
 import MediaLoader from '#app/components/MediaLoader';
-import filterForBlockType from '#app/lib/utilities/blockHandlers';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import { MediaCollection } from '#app/components/MediaLoader/types';
+import Text from '#app/components/Text';
 import { RequestContext } from '#app/contexts/RequestContext';
-import useViewTracker from '#app/hooks/useViewTracker';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import { EventTrackingMetadata } from '#app/models/types/eventTracking';
+import useViewTracker from '#app/hooks/useViewTracker';
+import filterForBlockType from '#app/lib/utilities/blockHandlers';
 import { regexPunctuationSymbols } from '#app/lib/utilities/idSanitiser';
+import { EventTrackingMetadata } from '#app/models/types/eventTracking';
 import { service as newsConfig } from '#lib/config/services/news';
-import styles from './index.module.scss';
+import { Close, Play } from '../icons';
 import WARNING_LEVELS from '../MediaLoader/configs/warningLevels';
 import VisuallyHiddenText from '../VisuallyHiddenText';
-import { Close, Play } from '../icons';
+import styles from './index.module.scss';
 
 type WarningItem = {
   // eslint-disable-next-line camelcase
@@ -28,7 +30,7 @@ type LiveHeaderMediaProps = {
   clickCallback?: () => void;
 };
 
-const DEFAULT_WATCH__NOW = 'Watch Live';
+const DEFAULT_WATCH_NOW = 'Watch Live';
 const DEFAULT_CLOSE_VIDEO = 'Close video';
 const DEFAULT_NO_JS_MESSAGE = newsConfig.default.translations.media.noJs;
 
@@ -58,7 +60,7 @@ const LiveHeaderMedia = ({
 
   const {
     media: {
-      watch = DEFAULT_WATCH__NOW,
+      watch = DEFAULT_WATCH_NOW,
       closeVideo = DEFAULT_CLOSE_VIDEO,
       noJs = DEFAULT_NO_JS_MESSAGE,
     },

@@ -1,7 +1,9 @@
 import { use, useEffect } from 'react';
-import { OptimizelyContext } from '@optimizely/react-sdk';
+
 import { enums, ListenerPayload } from '@optimizely/optimizely-sdk';
+import { OptimizelyContext } from '@optimizely/react-sdk';
 import Cookie from 'js-cookie';
+
 import { RequestContext } from '#app/contexts/RequestContext';
 import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from './config';

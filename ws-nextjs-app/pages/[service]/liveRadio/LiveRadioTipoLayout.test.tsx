@@ -1,10 +1,10 @@
 import {
+  act,
   render,
   screen,
-  act,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import liveRadioTipoFixture from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import LiveRadioTipoLayout from './LiveRadioTipoLayout';
 import { LiveRadioTipoPageData } from './types';
 

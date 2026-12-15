@@ -1,5 +1,6 @@
 import '#lib/locales/moment/pcm';
 import moment from 'moment-timezone';
+
 import { render, screen } from '../../../react-testing-library-with-providers';
 import LastUpdated from '.';
 

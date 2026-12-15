@@ -1,5 +1,7 @@
 import { createRef } from 'react';
+
 import userEvent from '@testing-library/user-event';
+
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import { act, render, screen } from '../react-testing-library-with-providers';
 import CallToActionLink, { GLOW_DELAY_MS } from '.';

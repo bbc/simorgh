@@ -1,12 +1,13 @@
+import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
+import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
 import { PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
-  MEDIA_ARTICLE_PAGE,
   HOME_PAGE,
+  MEDIA_ARTICLE_PAGE,
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { HOMEPAGE_ACCOUNT_PROMO_BANNER_EXPERIMENT_NAME } from '#app/components/Account/AccountPromotionalBannerHomePageExperiment';
-import { LIVE_PAGE_PROMO_EXPERIMENT_NAME } from '#app/components/LivePagePromoExperiment/config';
+
 // Any running serverside and client side experiments which collect Optimizely Page Metrics; page view, page complete, scroll depth
 // Includes PageType so that different experiments can be run on different pageTypes
 

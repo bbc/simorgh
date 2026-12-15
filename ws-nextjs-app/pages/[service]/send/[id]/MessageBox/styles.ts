@@ -1,5 +1,6 @@
+import { css, Theme } from '@emotion/react';
+
 import { focusIndicatorThickness } from '#app/components/ThemeProvider/focusIndicator';
-import { Theme, css } from '@emotion/react';
 
 export default {
   focusIndicatorErrorSummary: ({ palette }: Theme) =>

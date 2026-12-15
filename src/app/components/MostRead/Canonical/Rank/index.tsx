@@ -1,12 +1,11 @@
 import { Services } from '../../../../models/types/global';
 import { ColumnLayout, MostReadRankProps, Size } from '../../types';
+import serviceNumerals from '../../utilities/getServiceNumerals';
 import styles, {
+  getMultiColumnCss,
   getOneColumnCss,
   getTwoColumnCss,
-  getMultiColumnCss,
 } from './index.styles';
-
-import serviceNumerals from '../../utilities/getServiceNumerals';
 
 interface ColumnCssProps {
   listIndex: number | string;

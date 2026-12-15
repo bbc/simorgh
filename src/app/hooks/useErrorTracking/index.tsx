@@ -1,5 +1,7 @@
 import { useCallback, useRef } from 'react';
+
 import { onlineManager } from '@tanstack/react-query';
+
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import sendErrorEvent from '#app/lib/analyticsUtils/sendErrorEvent';

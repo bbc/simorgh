@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+
 import fetchPolledData from '#app/lib/utilities/fetchPolledData';
 
 export const POLLING_INTERVAL = 15000;

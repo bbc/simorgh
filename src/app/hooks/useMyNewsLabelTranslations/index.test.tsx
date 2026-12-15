@@ -1,11 +1,13 @@
 import { PropsWithChildren } from 'react';
+
 import { renderHook } from '@testing-library/react';
+
 import { RequestContextProvider } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import type { Services } from '#app/models/types/global';
-import { HOME_PAGE } from '#app/routes/utils/pageTypes';
-import { ServiceConfig } from '#app/models/types/serviceConfig';
 import useOptimizelyVariation from '#app/hooks/useOptimizelyVariation';
+import type { Services } from '#app/models/types/global';
+import { ServiceConfig } from '#app/models/types/serviceConfig';
+import { HOME_PAGE } from '#app/routes/utils/pageTypes';
 import useMyNewsLabelTranslations from '.';
 import {
   MY_BBC_GUEST_TITLE,

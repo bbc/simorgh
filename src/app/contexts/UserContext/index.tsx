@@ -1,14 +1,15 @@
 import {
   createContext,
-  PropsWithChildren,
-  useState,
   Dispatch,
+  PropsWithChildren,
   SetStateAction,
   useMemo,
+  useState,
 } from 'react';
-import onClient from '#app/lib/utilities/onClient';
-import isOperaProxy from '#app/lib/utilities/isOperaProxy';
+
 import getOrCreateCknsMvtCookie from '#app/lib/utilities/getOrCreateCknsMvtCookie';
+import isOperaProxy from '#app/lib/utilities/isOperaProxy';
+import onClient from '#app/lib/utilities/onClient';
 import { getCookiePolicy, personalisationEnabled } from './cookies';
 
 export type UserContextProps = {

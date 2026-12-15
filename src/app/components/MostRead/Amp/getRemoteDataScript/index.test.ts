@@ -1,7 +1,7 @@
-/* eslint-disable no-eval */
+// biome-ignore-all lint/security/noGlobalEval: The tests execute the generated AMP script.
 import { WesternArabic } from '#lib/locales/numerals';
-import { transformData } from '.';
 import { data as pidginMostRead } from '../../../../../../data/pidgin/mostRead/index.json';
+import { transformData } from '.';
 
 describe('getRemoteDataScript', () => {
   it('transformData should append rankTranslation to each item', async () => {

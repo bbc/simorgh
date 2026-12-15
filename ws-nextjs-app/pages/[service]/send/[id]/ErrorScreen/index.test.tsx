@@ -3,9 +3,9 @@ import {
   render,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
+import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import sendBeacon from '#app/lib/analyticsUtils/sendBeacon';
 import { UGC_PAGE } from '#app/routes/utils/pageTypes';
-import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { UGC_ERROR_TRACKING } from '../analytics.const';
 import type { ContextProps } from '../FormContext';

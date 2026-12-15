@@ -1,8 +1,10 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable import/no-unresolved */
+
+import { createHash } from 'crypto';
 import fs from 'fs';
 import { join, resolve } from 'path';
-import { createHash } from 'crypto';
+
 import { Request, Response } from 'undici';
 
 const serviceWorker = fs.readFileSync(join(__dirname, '..', 'public/sw.js'));
@@ -247,31 +249,30 @@ describe('Service Worker', () => {
     ];
 
     describe('when cache contains asset', () => {
-      it.each(cacheableAssets)(
-        `should return a cached response for %s`,
-        async assetUrl => {
-          ({ fetchEventHandler } = await import('./service-worker-test'));
+      it.each(
+        cacheableAssets,
+      )(`should return a cached response for %s`, async assetUrl => {
+        ({ fetchEventHandler } = await import('./service-worker-test'));
 
-          const event = {
-            request: new Request(assetUrl),
-            respondWith: jest.fn(),
-          };
+        const event = {
+          request: new Request(assetUrl),
+          respondWith: jest.fn(),
+        };
 
-          await fetchEventHandler(event);
+        await fetchEventHandler(event);
 
-          expect(event.respondWith).toHaveBeenCalled();
+        expect(event.respondWith).toHaveBeenCalled();
 
-          const [eventResponse] = event.respondWith.mock.calls[0];
+        const [eventResponse] = event.respondWith.mock.calls[0];
 
-          const response = await Promise.resolve(eventResponse);
+        const response = await Promise.resolve(eventResponse);
 
-          const responseBody = await response.text();
+        const responseBody = await response.text();
 
-          expect(responseBody).toBe(`${assetUrl}-cached`);
-          expect(global.fetch).not.toHaveBeenCalled();
-          expect(caches.open).toHaveBeenCalledWith('simorghCache_v4');
-        },
-      );
+        expect(responseBody).toBe(`${assetUrl}-cached`);
+        expect(global.fetch).not.toHaveBeenCalled();
+        expect(caches.open).toHaveBeenCalledWith('simorghCache_v4');
+      });
     });
 
     it('serves an SVG from cache when the network is unavailable', async () => {
@@ -338,32 +339,31 @@ describe('Service Worker', () => {
         expect(fetchedCache[url]).toBeUndefined();
       });
 
-      it.each(cacheableAssets)(
-        `should fetch %s and cache it`,
-        async assetUrl => {
-          ({ fetchEventHandler } = await import('./service-worker-test'));
+      it.each(
+        cacheableAssets,
+      )(`should fetch %s and cache it`, async assetUrl => {
+        ({ fetchEventHandler } = await import('./service-worker-test'));
 
-          const event = {
-            request: new Request(assetUrl, {
-              mode: 'same-origin',
-            }),
-            respondWith: jest.fn(),
-          };
+        const event = {
+          request: new Request(assetUrl, {
+            mode: 'same-origin',
+          }),
+          respondWith: jest.fn(),
+        };
 
-          const mockResponse = new Response(assetUrl);
-          global.fetch.mockResolvedValueOnce(mockResponse);
+        const mockResponse = new Response(assetUrl);
+        global.fetch.mockResolvedValueOnce(mockResponse);
 
-          await fetchEventHandler(event);
+        await fetchEventHandler(event);
 
-          expect(event.respondWith).toHaveBeenCalled();
+        expect(event.respondWith).toHaveBeenCalled();
 
-          const [eventResponse] = event.respondWith.mock.calls[0];
-          await Promise.resolve(eventResponse);
+        const [eventResponse] = event.respondWith.mock.calls[0];
+        await Promise.resolve(eventResponse);
 
-          expect(global.fetch).toHaveBeenCalledWith(assetUrl);
-          expect(fetchedCache[assetUrl]).toStrictEqual(mockResponse.clone());
-        },
-      );
+        expect(global.fetch).toHaveBeenCalledWith(assetUrl);
+        expect(fetchedCache[assetUrl]).toStrictEqual(mockResponse.clone());
+      });
     });
   });
 

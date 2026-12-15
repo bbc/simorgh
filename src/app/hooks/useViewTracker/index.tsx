@@ -1,24 +1,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable import/no-unresolved */
 /* eslint-disable react-hooks/rules-of-hooks */
-import { use, useEffect, useState, useRef, useCallback } from 'react';
-import { RequestContext } from '#app/contexts/RequestContext';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
+
+import { RequestContext } from '#app/contexts/RequestContext';
 import {
   STATIC_REVERB_VIEW_TRACKING,
   VIEW_EVENT,
 } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import useTrackingToggle from '../useTrackingToggle';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import dispatchTrackingRequests, {
   shouldDispatchEventBeacon,
 } from '../../lib/analyticsUtils/dispatchTrackingRequests';
+import useTrackingToggle from '../useTrackingToggle';
 import getIntersectionObserver from './getIntersectionObserver';
-import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
-import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
 const VIEWED_DURATION_MS = 1000;
 

@@ -1,5 +1,5 @@
-import sendBeacon from '../../../lib/analyticsUtils/sendBeacon';
 import { buildReverbEventModel } from '../../../lib/analyticsUtils/atiUrl';
+import sendBeacon from '../../../lib/analyticsUtils/sendBeacon';
 import { ATIEventTrackingProps } from '../types';
 
 export const sendEventBeacon = async ({
