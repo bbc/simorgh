@@ -78,7 +78,7 @@ export const service: DefaultServiceConfig = {
         dataDisputed: 'Disputed results',
         dataNotAvailable: 'The data is currently unavailable',
         tieCondition: 'No clear winner',
-        seeFullResults: "See full results",
+        seeFullResults: 'See full results',
       },
       and: 'da',
       readTime: {
