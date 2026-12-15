@@ -51,9 +51,9 @@ export const service: DefaultServiceConfig = {
     googleSiteVerification: 'D-aEHUiyVaMoUJXjVRbDVkxS0dLTMUZLD3dLPTnWO4Q',
     podcastPromo: {
       title: 'बीबीसी हिंदी मोबाइल ऐप',
-      brandTitle: 'आपके लिए नितिन श्रीवास्तव ने चुनी हैं ये ख़ास कहानियाँ',
+      brandTitle: 'आपके लिए नितिन श्रीवास्तव ने चुनी हैं ये ख़ास स्टोरीज़',
       brandDescription:
-        'बीबीसी हिन्दी के संपादक आपके लिए लेकर आए हैं स्पेशल स्टोरीज़',
+        'इन ख़ास वीडियोज़ में शामिल हैं ग्राउंड रिपोर्ट्स और फ़ीचर्स भी',
       image: {
         src: 'https://ichef.bbci.co.uk/images/ic/$recipe/p0pj9ylt.jpg',
         alt: 'नितिन श्रीवास्तव',
