@@ -9,7 +9,6 @@ const options = {
     'isarray',
     'jest-environment-jsdom',
     '@testing-library/dom',
-    '@storybook/addon-knobs',
     'next',
     '@emotion/cache',
     '@emotion/server',

@@ -4,7 +4,7 @@ import type {
   PageviewProperties,
   BaseProperties,
 } from '@bbc/resonance';
-import { PageTypes, Platforms, Services } from '../../models/types/global';
+import { Platforms, Services } from '../../models/types/global';
 import { RequestContextProps } from '../../contexts/RequestContext';
 import { ServiceConfig } from '../../models/types/serviceConfig';
 
@@ -42,52 +42,6 @@ export interface ATIData {
   ampExperimentName?: string;
   experimentName?: string | null;
   experimentVariant?: string | null;
-}
-
-export interface PageData {
-  metadata?: {
-    analyticsLabels?: {
-      counterName?: string;
-      contentId?: string;
-      // eslint-disable-next-line camelcase
-      nations_producer?: string;
-      pageIdentifier?: string;
-      pageTitle?: string;
-      producer?: string;
-    };
-    atiAnalytics?: ATIData;
-    locators?: { optimoUrn?: string; curie?: string };
-    passport?: {
-      category?: { categoryId?: string; categoryName?: string };
-      campaigns?: { campaignId?: string; campaignName?: string }[];
-      language?: string;
-    };
-    tags?: {
-      about?: {
-        thingId?: string;
-        thingLabel?: string;
-        thingEnglishLabel?: string;
-      }[];
-    };
-    id?: string;
-    title?: string;
-    language?: string;
-    firstPublished?: number;
-    lastPublished?: number;
-    type?: PageTypes;
-  };
-  promo?:
-    | { headlines?: { seoHeadline?: string } }
-    | { headlines?: { headline?: string } }
-    | { subType: string; name: string; uri: string; id: string; type: string };
-  id?: string;
-  language?: string;
-  pageIdentifier?: string;
-  pageTitle?: string;
-  firstRecordTimeStamp?: string;
-  lastRecordTimeStamp?: string;
-  contentType?: string;
-  title?: string;
 }
 
 export interface ATIDataWithContexts {
