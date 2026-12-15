@@ -22,6 +22,21 @@ describe('constructPageFetchUrl', () => {
     jest.clearAllMocks();
   });
 
+  it('should add useTipo to the query parameters when set', () => {
+    process.env.SIMORGH_APP_ENV = 'test';
+
+    const fetchUrl = constructPageFetchUrl({
+      pathname: '/afrique/bbc_afrique_radio/liveradio',
+      pageType: LIVE_RADIO_PAGE,
+      service: 'afrique',
+      useTipo: true,
+    });
+
+    expect(fetchUrl?.toString()).toEqual(
+      'https://mock-bff-path/?id=bbc_afrique_radio&service=afrique&pageType=liveRadio&useTipo=true&serviceEnv=test',
+    );
+  });
+
   it('should set all query parameters correctly on URL', async () => {
     process.env.SIMORGH_APP_ENV = 'live';
     const service = 'ukrainian';
