@@ -5,23 +5,25 @@ import { RequestContext } from '#contexts/RequestContext';
 import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
 import { ServiceContext } from '#contexts/ServiceContext';
 import Metadata from '#app/components/Metadata';
-import { Tag } from '#app/components/Metadata/types';
+import { MetadataProps } from '#app/components/Metadata/types';
 
-interface ArticleMetadataProps {
+interface ArticleMetadataProps extends Pick<
+  MetadataProps,
+  | 'title'
+  | 'twitterHandle'
+  | 'aboutTags'
+  | 'mentionsTags'
+  | 'lang'
+  | 'description'
+  | 'imageAltText'
+  | 'hasAmpPage'
+> {
   articleId?: string | null;
-  title: string;
   author: string;
-  twitterHandle?: string | null;
   firstPublished?: string | false | null;
   lastPublished?: string | false | null;
   section?: string | null;
-  aboutTags?: Tag[];
-  mentionsTags?: Tag[];
-  lang: string;
-  description?: string;
   imageLocator?: string | null;
-  imageAltText?: string;
-  hasAmpPage?: boolean;
 }
 
 const ArticleMetadata = ({
