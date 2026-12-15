@@ -1,5 +1,5 @@
 import { PropsWithChildren } from 'react';
-import { renderHook } from '@testing-library/react';
+import { renderHook } from '#app/components/react-testing-library-with-providers';
 import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import { VIEW_EVENT } from '../analytics.const';
 import extractATITrackingProps from '.';
