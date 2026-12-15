@@ -1,8 +1,8 @@
 import { use } from 'react';
 import { Helmet } from 'react-helmet';
-import { ServiceContext } from '../../../contexts/ServiceContext';
+import { ServiceContext } from '#contexts/ServiceContext';
 
-const ManifestContainer = () => {
+const Manifest = () => {
   const { manifestPath } = use(ServiceContext);
 
   if (!manifestPath) {
@@ -16,4 +16,4 @@ const ManifestContainer = () => {
   );
 };
 
-export default ManifestContainer;
+export default Manifest;
