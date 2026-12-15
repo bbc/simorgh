@@ -61,7 +61,7 @@ describe('WebVitals', () => {
     [undefined, 20],
   ])('uses the existing sample-rate fallback for %s', (value, sampleRate) => {
     Cookie.set('ckns_policy', '001');
-    render(<WebVitals pageType="live  radio" />, {
+    render(<WebVitals pageType="liveRadio" />, {
       toggles: { webVitalsMonitoring: { enabled: true, value } },
     });
 
@@ -69,7 +69,7 @@ describe('WebVitals', () => {
       enabled: true,
       reportingEndpoint: 'endpoint',
       sampleRate,
-      reportParams: { pageType: 'WS-LIVE-RADIO' },
+      reportParams: { pageType: 'WS-LIVERADIO' },
     });
   });
 

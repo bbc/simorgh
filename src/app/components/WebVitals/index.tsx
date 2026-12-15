@@ -3,9 +3,10 @@ import useWebVitals from '@bbc/web-vitals';
 import useToggle from '#hooks/useToggle';
 import { UserContext } from '#contexts/UserContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { PageTypes } from '#app/models/types/global';
 
 type Props = {
-  pageType?: string | null;
+  pageType?: PageTypes | null;
 };
 
 const WebVitals = ({ pageType }: Props) => {
