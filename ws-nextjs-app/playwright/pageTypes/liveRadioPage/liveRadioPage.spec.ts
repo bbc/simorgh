@@ -60,7 +60,8 @@ const getLiveRadioPageData = async (page: Page) =>
       ?.pageData;
   });
 
-// TODO: WS-3690 - Only read `curations` once all services use TIPO data
+// TODO: WS-3690 - Once all services use TIPO data, read the schedule
+// from `curations` only and remove the `radioScheduleData` check
 const getRadioScheduleData = (pageData?: LiveRadioPageData) =>
   pageData?.radioScheduleData ??
   pageData?.curations?.find(({ radioSchedule }) => radioSchedule)
