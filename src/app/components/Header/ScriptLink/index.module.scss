@@ -1,29 +1,6 @@
 @use '@scss/themeTokens' as theme;
 
 .link {
-  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
-  display: inline-block;
-  color: theme.$palette-white;
-  text-decoration: none;
-  height: 2.75rem;
-  border: 0.0625rem solid theme.$palette-white;
-  margin: theme.$spacings-full 0;
-  min-width: 2.75rem;
-  text-align: center;
-
-  &:focus span,
-  &:hover span {
-    margin: 0;
-    border: 0.1875rem solid theme.$palette-white;
-  }
-
-  @media #{theme.$mediaQueries-group-2-min-width} {
-    line-height: calc(2.25rem - #{theme.$spacings-full});
-    margin-inline-start: theme.$spacings-full;
-  }
-}
-
-.newNavLink {
   @include theme.typography-from-scale-and-variant(minion, 'sans-regular');
   position: relative;
   display: flex;
@@ -49,14 +26,6 @@
 }
 
 .container {
-  margin-top: 0.1875rem;
-  width: 100%;
-  display: inline-block;
-  height: 100%;
-  line-height: calc(2.75rem - #{theme.$spacings-full});
-}
-
-.newNavContainer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
