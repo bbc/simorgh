@@ -1,12 +1,13 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 import type { ReactNode } from 'react';
 
-import { PropsWithChildren, use, useEffect, useRef, useState } from 'react';
+import { PropsWithChildren, use } from 'react';
 import clsx from 'clsx';
 
 import IMAGE from '../Image';
 import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
+import useComponentView from '../../hooks/useComponentView';
 import { RequestContext } from '../../contexts/RequestContext';
 
 import FrostedGlassPanel from './FrostedGlassPanel';
@@ -51,34 +52,12 @@ const FrostedGlassPromo = ({
 }: PropsWithChildren<FrostedGlassPromoProps>) => {
   const { isAmp, isLite } = use(RequestContext);
   const isCanonical = !isAmp;
-  const [isPanelVisible, setIsPanelVisible] = useState(false);
-  const panelWrapperRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (isAmp || isLite || isPanelVisible) return undefined;
-
-    const element = panelWrapperRef.current;
-
-    if (!element || typeof IntersectionObserver === 'undefined') {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setIsPanelVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: `${PANEL_OFFSET}px 0px` },
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [isAmp, isLite, isPanelVisible]);
+  const { isInView: isPanelVisible, ref: panelWrapperRef } = useComponentView({
+    enabled: !isAmp && !isLite,
+    threshold: 0,
+    rootMargin: `${PANEL_OFFSET}px 0px`,
+    once: true,
+  });
   const relativeUrl = makeRelativeUrlPath(url);
   const {
     src,

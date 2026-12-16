@@ -79,7 +79,7 @@ describe('Frosted Glass Promo', () => {
 
     act(() => {
       callback(
-        [{ isIntersecting } as IntersectionObserverEntry],
+        [{ isIntersecting, intersectionRatio: 0 } as IntersectionObserverEntry],
         {} as IntersectionObserver,
       );
     });
@@ -194,7 +194,7 @@ describe('Frosted Glass Promo', () => {
 
     expect(global.IntersectionObserver).toHaveBeenCalledWith(
       expect.any(Function),
-      { rootMargin: '250px 0px' },
+      { threshold: [0], rootMargin: '250px 0px' },
     );
     expect(mockObserve).toHaveBeenCalledTimes(1);
 
@@ -206,7 +206,7 @@ describe('Frosted Glass Promo', () => {
 
     triggerIntersectionObserver(true);
 
-    expect(mockDisconnect).toHaveBeenCalled();
+    expect(mockDisconnect).toHaveBeenCalledTimes(1);
     expect(
       queryByTestId('frosted-glass-lazyload-placeholder'),
     ).not.toBeInTheDocument();
