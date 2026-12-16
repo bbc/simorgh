@@ -32,7 +32,7 @@ The initial batch, the revised early sequence and a parallel batch of three comp
 
 The shared SCSS setup is done: `ThemeProviderSCSSModules`, the shared tokens and mixins, and a theme for every service. The remaining work is converting components.
 
-The `CallToActionLink` migration also moved the CTA styles owned by `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary`, and `MessageBanner` into SCSS Modules. `AccountActionButtons` no longer uses Emotion directly, because its unused `index.styles.tsx` was removed as dead code; it still renders the Emotion-styled `Paragraph`. The other three still use Emotion for other elements. The `ArticleHeadline` and downloads page consumers were updated outside this programme's component scope.
+The `CallToActionLink` migration also moved the CTA styles owned by `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary`, and `MessageBanner` into SCSS Modules. `AccountActionButtons` no longer uses Emotion, because its unused `index.styles.tsx` was removed as dead code. `Embeds/Uploader` and `LiteSiteSummary` have since been fully migrated; `MessageBanner` still uses Emotion for its other elements. The `ArticleHeadline` and downloads page consumers were updated outside this programme's component scope.
 
 Counts of style files are an inventory rather than a count of fully migrated components: some components use both styling approaches, and Emotion can also be used without an `index.styles.*` file.
 
@@ -45,6 +45,10 @@ The parallel batch was merged on 27 November 2026:
 | `TopicTags` | [#14724](https://github.com/bbc/simorgh/pull/14724) | Responsive typography, interaction and dark UI states, RTL, and single/multiple-tag layouts. |
 
 All PR checks passed, and testers checked #14722 and #14724 on article and topic pages for several services. The batch-level checks have also been run; see [Parallel batch checks](#parallel-batch-checks).
+
+The next-steps batch, migrated in parallel on separate worktrees, was merged in early December 2026: `BulletedList` ([#14762](https://github.com/bbc/simorgh/pull/14762)), `LiveLabel` with `LivePulse` ([#14798](https://github.com/bbc/simorgh/pull/14798)), `LiteSiteSummary` ([#14801](https://github.com/bbc/simorgh/pull/14801)) and `Embeds/Uploader` ([#14799](https://github.com/bbc/simorgh/pull/14799)).
+
+The shared typography components are now SCSS Modules too: `Text` ([#14745](https://github.com/bbc/simorgh/pull/14745)), `Paragraph` ([#14807](https://github.com/bbc/simorgh/pull/14807)) and `Heading` ([#14820](https://github.com/bbc/simorgh/pull/14820)). Those PRs moved each consumer's typography overrides into a small `index.module.scss`, so `SocialLinks`, `PromotionalBanner`, `UsefulLinks`, `Disclaimer` and the `Byline` contributors now use SCSS for their text but Emotion for everything else. Passing styles into `Heading`, `Text` or `Paragraph` no longer blocks a migration.
 
 ### Parallel batch checks
 
@@ -226,21 +230,25 @@ The original batches grouped components by approximate size and cohesion. The fi
 
 ## Next steps
 
-1. **Finish partly migrated consumers.** `Embeds/Uploader`, `LiteSiteSummary` and `MessageBanner` use SCSS for some elements but still use Emotion for others. Each can be a small follow-up PR; keep the SCSS they already have. `LiteSiteSummary` and `Embeds/Uploader` are the smallest. [PR #14352](https://github.com/bbc/simorgh/pull/14352) also changes `MessageBanner`, so coordinate with it or wait for it to merge.
-2. **Plan `LiveLabel` and `LivePulse` together.** `LiveLabel` sets the pulse's size, and Billboard and the live-page header override it too, so they need checking as one piece of work. Keep reduced-motion behaviour, dark UI, translations and screen-reader text working.
-3. **Give `BulletedList` its own PR.** Check its legacy consumers first. It sets bullet shape and colour from props and has dark UI styles, and its class names, `ref` and list semantics must keep working.
-4. **Check `latest` and open PRs before picking the next components.** This list is a starting point, not a commitment, and doesn't cover every dependency.
+These four touch separate component files and don't share files with any open PR as of 16 December 2026, so they can be migrated in parallel, one worktree and PR each. Run integration suites in one worktree at a time.
+
+1. **`SocialLinks`.** 103 lines of Emotion styles remain; its heading override is already SCSS. It renders inside `Curation`, which [#14664](https://github.com/bbc/simorgh/pull/14664) and [#13516](https://github.com/bbc/simorgh/pull/13516) also change, so keep the migration inside `SocialLinks`. It has a separate Lite branch, so check canonical, AMP and Lite, including its image placeholder.
+2. **`PromotionalBanner`.** 142 lines of Emotion styles remain; its heading and paragraph overrides are already SCSS. Its consumer `Account/AccountPromotionalBanner` is changed by [#14661](https://github.com/bbc/simorgh/pull/14661) and [#14663](https://github.com/bbc/simorgh/pull/14663), so avoid editing that file. Check dark UI and focus states.
+3. **`ImageWithCaption`.** 13 lines of styles, but it has snapshots and renders on article, media article and live pages. It renders nothing on Lite and changes image `sizes` on AMP. [#14352](https://github.com/bbc/simorgh/pull/14352) changes `Image` and [#14796](https://github.com/bbc/simorgh/pull/14796) changes `ImageAdapter`, so don't change either. Review consumer snapshots for class-name-only changes.
+4. **`Header/ScriptLink`.** 75 lines of styles. It only renders for services with a script switch (`serbian`, `uzbek`, `ukchina`, `zhongwen`), from the legacy `Header` container. Check both variants of each service in canonical, AMP and Lite, and that the link still strips the page extension.
+5. **`MessageBanner` is still waiting** for [#14352](https://github.com/bbc/simorgh/pull/14352), which changes its `index.tsx`; [#14210](https://github.com/bbc/simorgh/pull/14210) also changes its `index.styles.tsx`. Coordinate with those PRs or wait for them to merge.
+6. **Check `latest` and open PRs before picking the next components.** This list is a starting point, not a commitment, and doesn't cover every dependency.
 
 ### Components for Louise
 
-Louise is picking these up in parallel with the next steps above. As of 27 November 2026, none of them share component files with those steps or with any open PR. Follow [Coordinating parallel migrations](#coordinating-parallel-migrations), and check open PRs again before starting each one.
+Louise is picking these up in parallel with the next steps above. As of 16 December 2026, none of them share component files with those steps or with any open PR. Follow [Coordinating parallel migrations](#coordinating-parallel-migrations), and check open PRs again before starting each one.
 
 1. **`Embeds/FlourishEmbed` and `Embeds/ClientSideRiddleEmbed`, in one PR.** Together they have 39 lines of styles, mostly for a single iframe each, with no snapshots or legacy imports. They only render on canonical pages: `OEmbed` renders nothing on Lite, and shows `AmpIframeEmbed` or `EmbedError` on AMP instead.
-2. **`UsefulLinks`.** 61 lines of styles, and its only consumer is the topics index page. It passes `css` overrides into the Emotion-styled `Heading`, so follow [Overrides across component boundaries](https://github.com/bbc/simorgh/blob/latest/.github/skills/migrate-component-to-scss-modules/SKILL.md#overrides-across-component-boundaries). Its list styles also depend on a runtime `layout` value.
-3. **`Pagination`, in its own PR.** 110 lines of styles, used on topic, topics index, live and My News pages. Check the dark UI focus indicator, chevron direction in RTL, which page numbers show at each breakpoint, and the extra margin on live pages. `LiveLabel` and `LivePulse` (step 2 above) also render on live pages, so check a live page with both changes once they've merged.
-4. **`Byline` with `ArticleContributor` and `PostContributor`, later and as dedicated work.** They have 234 lines of styles between them, so they will probably need more than one PR. `Byline` renders on article pages in canonical, AMP and Lite, and on live page posts. It also passes `css` overrides into the Emotion-styled `Text`.
+2. **`UsefulLinks`.** 55 lines of Emotion styles remain, and its only consumer is the topics index page. Its heading override is already SCSS. Its list styles depend on a runtime `layout` value.
+3. **`Pagination`, in its own PR.** 110 lines of styles, used on topic, topics index, live and My News pages. Check the dark UI focus indicator, chevron direction in RTL, which page numbers show at each breakpoint, and the extra margin on live pages. Also check a live page now that `LiveLabel`, `LivePulse` and `BulletedList` are SCSS there too.
+4. **`Byline` with `ArticleContributor` and `PostContributor`, later and as dedicated work.** They have 214 lines of Emotion styles between them, so they will probably need more than one PR. Their `Text` overrides are already SCSS. `Byline` renders on article pages in canonical, AMP and Lite, and on live page posts.
 
-Leave these for now, because open PRs already change their files: the `Account` components, `Curation` and its children, `TopicDiscovery`, `Billboard`, `Image`, `ImageWithCaption`, `TopBarOJs` and `Embeds/EmbedHtml`.
+Leave these for now, because open PRs already change their files: the `Account` components, `Curation` and its children, `TopicDiscovery`, `Billboard`, `Image`, `TopBarOJs`, `Footer`, `MediaLoader`, `PortraitVideoCarousel`, `PortraitVideoModal` and `Embeds/EmbedHtml`.
 
 ### Coordinating parallel migrations
 
