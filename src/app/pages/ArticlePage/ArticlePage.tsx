@@ -35,7 +35,7 @@ import {
 import extractPromoImage from '#lib/utilities/extractPromoImage';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import RelatedTopics from '#app/components/RelatedTopics';
-import NielsenAnalytics from '#containers/NielsenAnalytics';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
 import {
   Article,

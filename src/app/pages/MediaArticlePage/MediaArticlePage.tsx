@@ -17,6 +17,7 @@ import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -47,7 +48,6 @@ import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
-import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
 import ArticleMetadata from '../../components/ArticleMetadata';
 import EmbedImages from '../../components/Embeds/EmbedImages';
 import EmbedHtml from '../../components/Embeds/EmbedHtml';
