@@ -1,0 +1,59 @@
+// Fitted to Arabic fixture text on macOS; font metrics can vary by platform.
+@font-face {
+  font-family: 'Arabic Geeza fallback';
+  src: local('Geeza Pro Regular'), local('GeezaPro');
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 113.4%;
+}
+
+@font-face {
+  font-family: 'Arabic Geeza fallback';
+  src: local('Geeza Pro Bold'), local('GeezaPro-Bold');
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 100.4%;
+}
+
+@font-face {
+  font-family: 'Arabic Noto fallback';
+  src: local('Noto Naskh Arabic Regular'), local('NotoNaskhArabic-Regular');
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 112.6%;
+}
+
+@font-face {
+  font-family: 'Arabic Noto fallback';
+  src: local('Noto Naskh Arabic Bold'), local('NotoNaskhArabic-Bold');
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 111.9%;
+}
+
+@font-face {
+  font-family: 'Arabic Tahoma fallback';
+  src: local('Tahoma Regular'), local('Tahoma');
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 96.5%;
+}
+
+@font-face {
+  font-family: 'Arabic Tahoma fallback';
+  src: local('Tahoma Bold'), local('Tahoma-Bold');
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 87.5%;
+}
+
+:root {
+  --sans-regular-font-family:
+    'BBC Reith Qalam', 'Arabic Geeza fallback', 'Arabic Noto fallback',
+    'Arabic Tahoma fallback', 'Times New Roman', Arial, Verdana, Geneva,
+    Helvetica, sans-serif;
+  --sans-bold-font-family:
+    'BBC Reith Qalam', 'Arabic Geeza fallback', 'Arabic Noto fallback',
+    'Arabic Tahoma fallback', 'Times New Roman', Arial, Verdana, Geneva,
+    Helvetica, sans-serif;
+}
