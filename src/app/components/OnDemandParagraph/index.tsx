@@ -18,7 +18,7 @@ const OnDemandParagraph = ({
     <Paragraph
       legacy
       className={styles.paragraph}
-      id={idAttr ?? undefined}
+      {...(idAttr && { id: idAttr })}
       {...(testid && { 'data-testid': testid })}
     >
       {text}
