@@ -1040,6 +1040,172 @@ describe('Navigation - Canonical', () => {
         expect(navigationRowWheelEvent.defaultPrevented).toBe(false);
       });
 
+      describe('dropdown scrolling', () => {
+        const setDropdownHeights = (
+          dropdown: HTMLElement,
+          {
+            scrollHeight,
+            clientHeight,
+          }: { scrollHeight: number; clientHeight: number },
+        ) => {
+          Object.defineProperty(dropdown, 'scrollHeight', {
+            configurable: true,
+            value: scrollHeight,
+          });
+          Object.defineProperty(dropdown, 'clientHeight', {
+            configurable: true,
+            value: clientHeight,
+          });
+        };
+
+        const renderOpenDropdown = () => {
+          const { container, getByTestId } = render(
+            articleNavigation,
+            stickyOptions,
+          );
+          revealBar();
+          const menuButton = screen.getByRole('button', { name: 'menu' });
+          fireEvent.click(menuButton);
+          const scrollableDropdown = getByTestId(dropdownTestId)
+            .parentElement as HTMLElement;
+          return {
+            stickyNav: container.querySelector('[data-e2e="sticky-nav"]'),
+            menuButton,
+            scrollableDropdown,
+          };
+        };
+
+        const dispatchGesture = (
+          target: HTMLElement,
+          gesture: 'wheel' | 'touchmove',
+        ) => {
+          const event =
+            gesture === 'wheel'
+              ? new WheelEvent('wheel', {
+                  deltaY: 80,
+                  bubbles: true,
+                  cancelable: true,
+                })
+              : new TouchEvent('touchmove', {
+                  bubbles: true,
+                  cancelable: true,
+                });
+          target.dispatchEvent(event);
+          return event;
+        };
+
+        it.each(['wheel', 'touchmove'] as const)(
+          'allows %s events within an overflowing dropdown',
+          gesture => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 600,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, gesture).defaultPrevented,
+            ).toBe(false);
+          },
+        );
+
+        it.each(['wheel', 'touchmove'] as const)(
+          'prevents %s gestures within a non-overflowing dropdown',
+          gesture => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 400,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, gesture).defaultPrevented,
+            ).toBe(true);
+          },
+        );
+
+        it('reassesses dropdown overflow on each scroll gesture', () => {
+          const { scrollableDropdown } = renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(false);
+
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 400,
+            clientHeight: 400,
+          });
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(true);
+        });
+
+        it('allows wheel events after the dropdown closes', () => {
+          const { scrollableDropdown, menuButton } = renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 400,
+            clientHeight: 400,
+          });
+          fireEvent.click(menuButton);
+
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(false);
+        });
+
+        it('keeps the navigation visible and the dropdown open when a wheel gesture does not scroll the page', () => {
+          const { stickyNav, menuButton, scrollableDropdown } =
+            renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+
+          dispatchGesture(scrollableDropdown, 'wheel');
+          act(() => {
+            jest.advanceTimersByTime(100);
+          });
+
+          expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
+        });
+
+        it('closes the dropdown and hides the sticky nav when scrolling down outside the dropdown', () => {
+          const { stickyNav, menuButton, scrollableDropdown } =
+            renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+
+          fireEvent.wheel(window, { deltaY: 100 });
+          scrollTo(HIDE_Y);
+
+          expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
+        });
+
+        it('only applies the dropdown height constraint while the bar is pinned', () => {
+          const { container } = render(articleNavigation, stickyOptions);
+          const stickyNav = container.querySelector(
+            '[data-e2e="sticky-nav"]',
+          ) as HTMLElement;
+          const getMaxHeight = () =>
+            window
+              .getComputedStyle(stickyNav)
+              .getPropertyValue('--sticky-nav-dropdown-max-height');
+
+          expect(getMaxHeight()).toBe('');
+
+          revealBar();
+
+          expect(getMaxHeight()).toMatch(/calc\(100s?vh - 100% - [\d.]+rem\)/);
+        });
+      });
+
       it('closes the dropdown and hides the bar when downward scrolling reaches the hide threshold', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
