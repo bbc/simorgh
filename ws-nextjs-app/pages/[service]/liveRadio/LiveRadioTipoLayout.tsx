@@ -7,7 +7,7 @@ import LinkedData from '#app/components/LinkedData';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import { LiveRadioTipoPageData } from './types';
