@@ -3,7 +3,7 @@ import { useTheme } from '@emotion/react';
 
 import useToggle from '#hooks/useToggle';
 import SectionLabel from '#psammead/psammead-section-label/src';
-import SkipLinkWrapper from '#components/SkipLinkWrapper';
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 
 import { ServiceContext } from '#contexts/ServiceContext';
 import useViewTracker from '#app/hooks/useViewTracker';

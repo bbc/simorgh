@@ -1,7 +1,9 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import BylineCss from './index.styles';
+import textStyles from './index.module.scss';
 import Text from '../../Text';
 import Image from '../../Image';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
@@ -14,7 +16,7 @@ const Comma = () => {
 const And = ({ andTranslation }) => {
   return (
     <span aria-hidden="true">
-      <Text css={BylineCss.and}>{` ${andTranslation} `}</Text>
+      <Text className={textStyles.and}>{` ${andTranslation} `}</Text>
     </span>
   );
 };
@@ -52,7 +54,7 @@ const AuthorTopicUrl = ({
         className="focusIndicatorReducedWidth"
       >
         <Text
-          className="byline-link"
+          className={clsx('byline-link', textStyles.author)}
           size="bodyCopy"
           fontVariant="sansBold"
           css={[
@@ -84,6 +86,7 @@ const AuthorName = ({ author, authorName, isSingleContributor }) => {
     <span role="text">
       <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
       <Text
+        className={textStyles.author}
         css={[
           BylineCss.author,
           isSingleContributor && BylineCss.authorSingleContributor,
@@ -102,7 +105,7 @@ const AuthorRole = ({ jobRole, isSingleContributor, role }) => {
     <span role="text">
       <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
       <Text
-        css={BylineCss.jobRole}
+        className={textStyles.jobRole}
         {...(isSingleContributor ? { size: 'brevier' } : { size: 'bodyCopy' })}
       >
         {jobRole}
@@ -116,7 +119,7 @@ const AuthorLocation = ({ location, reportingFrom, isSingleContributor }) => {
     <span role="text">
       <VisuallyHiddenText>{`${reportingFrom}, `} </VisuallyHiddenText>
       <Text
-        css={[BylineCss.locationText]}
+        className={textStyles.locationText}
         {...(isSingleContributor ? { size: 'brevier' } : { size: 'bodyCopy' })}
       >
         {location}

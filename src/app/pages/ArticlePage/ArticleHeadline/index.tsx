@@ -1,4 +1,5 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import { RequestContext } from '#contexts/RequestContext';
 import useViewTracker from '#app/hooks/useViewTracker';
 import useToggle from '#hooks/useToggle';
@@ -6,7 +7,7 @@ import CallToActionLink from '#app/components/CallToActionLink';
 import { ServiceContext } from '#contexts/ServiceContext';
 import Headings from '#containers/Headings';
 import { ComponentToRenderProps } from '../types';
-import ctaStyles from './index.module.scss';
+import componentStyles from './index.module.scss';
 import styles from './index.styles';
 
 const ArticleHeadline = (props: ComponentToRenderProps) => {
@@ -30,11 +31,11 @@ const ArticleHeadline = (props: ComponentToRenderProps) => {
   return (
     <>
       <Headings
-        className="article-heading"
+        className={clsx(
+          'article-heading',
+          showArticleLiteSiteLink && componentStyles.reduceHeadingPadding,
+        )}
         {...props}
-        {...(showArticleLiteSiteLink && {
-          css: styles.reducePadding,
-        })}
       />
       {showArticleLiteSiteLink && (
         <div
@@ -45,7 +46,7 @@ const ArticleHeadline = (props: ComponentToRenderProps) => {
           <CallToActionLink
             url={`${pathname}.lite`}
             eventTrackingData={eventTrackingData}
-            className={ctaStyles.liteSiteLink}
+            className={componentStyles.liteSiteLink}
             alignWithMargin
             size="brevier"
           >

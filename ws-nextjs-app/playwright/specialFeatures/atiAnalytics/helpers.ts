@@ -27,10 +27,24 @@ export const getATIUrls = (env: AppEnv) => ({
 
 export const getResonanceBagUrl = (env: AppEnv) => resonanceBagUrlByEnv[env];
 
+export type ResonanceEventAction = 'view' | 'select';
+
 /* eslint-disable camelcase */
+export type ResonanceEvent = Record<string, unknown> & {
+  event?: {
+    action?: ResonanceEventAction;
+    grouping?: string;
+    subcategory?: string;
+  };
+  event_name?: string;
+  page_name?: string;
+};
+
 export type ResonancePayload = {
-  bag_metadata?: Record<string, unknown>;
-  events?: Array<Record<string, unknown>>;
+  bag_metadata?: {
+    event_category?: string;
+  };
+  events?: ResonanceEvent[];
 };
 /* eslint-enable camelcase */
 
@@ -51,15 +65,32 @@ export const captureResonanceRequests = async (page: Page) => {
   );
 
   await page.addInitScript(() => {
+    const report = (url: string, payload: string) =>
+      (window as unknown as WindowWithResonanceCapture).reportResonanceRequest(
+        url,
+        payload,
+      );
+
+    // Blob.text() is async and gets lost if the page unloads on click, so keep string parts to read synchronously
+    const textByBlob = new WeakMap<Blob, string>();
+    const OriginalBlob = window.Blob;
+    window.Blob = class extends OriginalBlob {
+      constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+        super(parts, options);
+        if (parts?.every(part => typeof part === 'string')) {
+          textByBlob.set(this, parts.join(''));
+        }
+      }
+    };
+
     const capture = (url: string, data: unknown) => {
-      if (data instanceof Blob) {
-        data
-          .text()
-          .then(payload =>
-            (
-              window as unknown as WindowWithResonanceCapture
-            ).reportResonanceRequest(url, payload),
-          );
+      if (!(data instanceof OriginalBlob)) return;
+
+      const text = textByBlob.get(data);
+      if (text !== undefined) {
+        report(url, text);
+      } else {
+        data.text().then(payload => report(url, payload));
       }
     };
 
@@ -129,6 +160,18 @@ export const getCapturedResonancePayloads = (
     .map(({ payload }) => parseResonancePayload(payload))
     .filter((payload): payload is ResonancePayload => payload !== null);
 
+export const isResonanceViewabilityPayload =
+  (component: string, action: ResonanceEventAction) =>
+  (payload: ResonancePayload): boolean =>
+    payload.bag_metadata?.event_category === 'viewability' &&
+    Boolean(
+      payload.events?.some(
+        event =>
+          event.event?.action === action &&
+          event.event?.subcategory === component,
+      ),
+    );
+
 export const getATIParamsFromURL = (url: string): Record<string, string> => {
   const parsedUrl = new URL(url);
   return Object.fromEntries(parsedUrl.searchParams);
@@ -171,6 +214,7 @@ export const COMPONENTS = {
   RECENT_AUDIO_EPISODES: 'episodes-audio',
   RADIO_SCHEDULE: 'radio-schedule',
   LITE_SITE_SUMMARY: 'lite-site-summary',
+  LITE_SITE_SWITCH_TO_CANONICAL: 'switch-to-canonical',
   MESSAGE_BANNER: 'message-banner',
   BILLBOARD: 'billboard',
   PORTRAIT_VIDEO_CAROUSEL: 'portrait-video-carousel',

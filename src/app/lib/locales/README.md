@@ -145,6 +145,7 @@ export default {
 ## Locales with Alternative Calendars
 
 Pashto & Persian use the Jalaali calendar to display dates according to both the Gregorian & Jalaali date formats.
+Promo timestamps with an alternative calendar retain the year in both dates.
 
 The following configuration is required:
 

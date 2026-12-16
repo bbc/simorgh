@@ -2,7 +2,7 @@ import { AUDIO_PAGE } from '#app/routes/utils/pageTypes';
 import runTestsForPage, {
   TestDataType,
 } from '#nextjs/cypress/support/helpers/runTestsForPage';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import {
   assertRadioScheduleComponentClick,
@@ -106,7 +106,7 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests: fullTests,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsPodcastComponentTests = [
   assertPageView,
@@ -194,7 +194,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'player-episode',
     tests: [...atiAnalyticsPodcastComponentTests],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const liteTestPaths = [
   '/afrique/bbc_afrique_radio/programmes/p030s6dq',
@@ -215,7 +215,9 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites
     );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+    liteSiteTests.push(
+      assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
+    );
 
     return {
       ...testSuite,

@@ -238,6 +238,17 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.Promo_compact__def{color:blue}');
   });
 
+  it('prunes the same selector list differently for different pages', () => {
+    const css = '.Promo_card__abc,.Promo_compact__def{color:red}';
+
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_card__abc"></div>'),
+    ).toBe('.Promo_card__abc{color:red}');
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_compact__def"></div>'),
+    ).toBe('.Promo_compact__def{color:red}');
+  });
+
   it('keeps a stylesheet with unused component chunks below the AMP byte limit', () => {
     const unusedRules = Array.from(
       { length: 1600 },
@@ -274,6 +285,8 @@ describe('treeshakeCssModuleRules', () => {
     const css = '.Promo_card__abc::{color:red}';
 
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(loggerMock.error).toHaveBeenCalledTimes(2);
     expect(loggerMock.error).toHaveBeenCalledWith(
       'amp_lite_css_tree_shake_error',
       expect.objectContaining({ message: expect.any(String) }),

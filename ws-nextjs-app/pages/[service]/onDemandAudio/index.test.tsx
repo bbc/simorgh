@@ -1,5 +1,6 @@
 import gahuzaOnDemandAudioEpisode from '#data/gahuza/bbc_gahuza_radio/p0k1qjp9.json';
 import gahuzaPodcastPage from '#data/gahuza/podcasts/p07yh8hb.json';
+import gahuzaExpiredPodcastEpisode from '#data/gahuza/podcasts/p07yh8hb/p094vs2n.json';
 import pashtoOnDemandAudio from '#data/pashto/bbc_pashto_radio/w3ct26m6.json';
 import indonesianOnDemandAudio from '#data/indonesia/bbc_indonesian_radio/w172xybnvm6718v.json';
 import swahiliExpiredOnDemandAudio from '#data/swahili/bbc_swahili_radio/w3ct1y1s.json';
@@ -200,6 +201,102 @@ describe('OnDemand Audio Page', () => {
     // @ts-expect-error requirejs global is not typed on window
     window.require = jest.fn();
   });
+
+  it.each([
+    ['radio', gahuzaOnDemandAudio.data, '/gahuza/bbc_gahuza_radio/p02pcb5c'],
+    ['podcast', gahuzaPodcastPage.data, '/gahuza/podcasts/p07yh8hb/p0k4x0jm'],
+  ])(
+    'composes the image override and retains the large source on %s pages',
+    async (_, pageData, pathname) => {
+      const result = await getRouteResult({
+        pathname,
+        pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+      });
+
+      const { container } = await renderPage({
+        pageData: result.props.pageData,
+        service: 'gahuza',
+        pathname,
+      });
+
+      const wrapper = container.querySelector('[data-e2e="on-demand-image"]');
+      expect(wrapper).toHaveClass('imageStyles', 'image');
+      expect(wrapper?.querySelector('img')?.getAttribute('srcset')).toContain(
+        '1200w',
+      );
+    },
+  );
+
+  describe('audio player layout', () => {
+    it.each([
+      {
+        type: 'radio',
+        pageData: swahiliExpiredOnDemandAudio.data,
+        service: 'swahili' as const,
+        pathname: '/swahili/bbc_swahili_radio/w3ct1y1s',
+        message: 'Taarifa hii haipatikani tena.',
+      },
+      {
+        type: 'podcast',
+        pageData: gahuzaExpiredPodcastEpisode.data,
+        service: 'gahuza' as const,
+        pathname: '/gahuza/podcasts/p07yh8hb/p094vs2n',
+        message: 'Ibi ntibikiboneka.',
+      },
+    ])(
+      'places the unavailable $type message below the heading and image row',
+      async ({ pageData, service, pathname, message }) => {
+        const { container, getByTestId, getByText } = await renderPage({
+          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+          service,
+          pathname,
+        });
+
+        const image = container.querySelector('[data-e2e="on-demand-image"]');
+        expect(image).toBeInTheDocument();
+
+        const headingAndImageRow = image?.parentElement;
+        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+        expect(headingAndImageRow?.nextElementSibling).toContainElement(
+          getByText(message),
+        );
+      },
+    );
+
+    it.each([
+      {
+        type: 'radio',
+        pageData: gahuzaOnDemandAudio.data,
+        pathname: '/gahuza/bbc_gahuza_radio/p02pcb5c',
+      },
+      {
+        type: 'podcast',
+        pageData: gahuzaPodcastPage.data,
+        pathname: '/gahuza/podcasts/p07yh8hb/p0k4x0jm',
+      },
+    ])(
+      'keeps the available $type player in the heading and image row',
+      async ({ pageData, pathname }) => {
+        const { container, getByTestId } = await renderPage({
+          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+          service: 'gahuza',
+          pathname,
+        });
+
+        const image = container.querySelector('[data-e2e="on-demand-image"]');
+        const player = container.querySelector(
+          '[data-e2e="media-loader__container"]',
+        );
+        expect(image).toBeInTheDocument();
+        expect(player).toBeInTheDocument();
+
+        const headingAndImageRow = image?.parentElement;
+        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+        expect(headingAndImageRow).toContainElement(player);
+      },
+    );
+  });
+
   describe('Podcast pages', () => {
     const podcastEpisodePathname = '/gahuza/podcasts/p07yh8hb/p0k4x0jm';
 
@@ -390,13 +487,16 @@ describe('OnDemand Audio Page', () => {
         pageData: pageData as unknown as OnDemandAudioProps['pageData'],
       });
 
-      const { getByTestId, queryByTestId } = await renderPage({
+      const { container, getByTestId, queryByTestId } = await renderPage({
         pageData: result.props.pageData,
         service: 'gahuza',
         pathname: podcastEpisodePathname,
         isLite: true,
       });
 
+      expect(
+        container.querySelector('[data-e2e="on-demand-image"]'),
+      ).not.toBeInTheDocument();
       expect(queryByTestId('continue-reading-button')).not.toBeInTheDocument();
 
       expect(getByTestId('synopsis')).toHaveTextContent(
@@ -587,7 +687,7 @@ describe('OnDemand Audio Page', () => {
         pathname,
       });
 
-      expect(getByText('۱۷ می ۲۰۲۱')).toBeInTheDocument();
+      expect(getByText('۱۷ می ۲۰۲۱')).toHaveAttribute('datetime', '۲۰۲۱-۰۵-۱۷');
     });
 
     it('should show the datestamp correctly for Korean OnDemand Radio Pages', async () => {
