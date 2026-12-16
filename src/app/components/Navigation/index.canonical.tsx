@@ -107,7 +107,15 @@ const CanonicalNavigationContainer = ({
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
     const preventPageScroll = (event: WheelEvent | TouchEvent) => {
-      event.preventDefault();
+      // Measured per event, as the available height changes with the
+      // viewport. A dropdown that overflows scrolls itself, and
+      // `overscroll-behavior` stops that scroll reaching the page. Rounding
+      // can leave a pixel of difference in a dropdown that fits.
+      const scrollable = dropdown.firstElementChild;
+      const canScrollItself =
+        scrollable instanceof HTMLElement &&
+        scrollable.scrollHeight - scrollable.clientHeight > 1;
+      if (!canScrollItself) event.preventDefault();
     };
 
     dropdown.addEventListener('wheel', preventPageScroll, {
@@ -329,7 +337,10 @@ const CanonicalNavigationContainer = ({
               )}
             </div>
             <div role="presentation" ref={dropDownNavRef}>
-              <CanonicalDropdown isOpen={isOpen} css={styles.dropdown}>
+              <CanonicalDropdown
+                isOpen={isOpen}
+                css={[styles.dropdown, styles.stickyDropdown]}
+              >
                 {stickyDropdownListItems}
               </CanonicalDropdown>
             </div>
