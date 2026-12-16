@@ -19,15 +19,87 @@ const tests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 
 const testSuites = [
   {
+    path: '/afaanoromoo/bbc_afaanoromoo_radio/liveradio',
+    service: 'afaanoromoo',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
     path: '/afrique/bbc_afrique_radio/liveradio',
     service: 'afrique',
     runforEnv: ['local', 'test', 'live'],
     tests,
   },
   {
+    path: '/amharic/bbc_amharic_radio/liveradio',
+    service: 'amharic',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/arabic/bbc_arabic_radio/liveradio',
+    service: 'arabic',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/burmese/bbc_burmese_radio/liveradio',
+    service: 'burmese',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/dari/bbc_dari_radio/liveradio',
+    service: 'dari',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/gahuza/bbc_gahuza_radio/liveradio',
+    service: 'gahuza',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
     path: '/hausa/bbc_hausa_radio/liveradio',
     service: 'hausa',
     runforEnv: ['local', 'test', 'live'],
+    tests,
+  },
+  {
+    path: '/korean/bbc_korean_radio/liveradio',
+    service: 'korean',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/nepali/bbc_nepali_radio/liveradio',
+    service: 'nepali',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/pashto/bbc_pashto_radio/liveradio',
+    service: 'pashto',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/somali/bbc_somali_radio/liveradio',
+    service: 'somali',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/swahili/bbc_swahili_radio/liveradio',
+    service: 'swahili',
+    runforEnv: ['local', 'live'],
+    tests,
+  },
+  {
+    path: '/tigrinya/bbc_tigrinya_radio/liveradio',
+    service: 'tigrinya',
+    runforEnv: ['local', 'live'],
     tests,
   },
 ] as TestDataType[];
