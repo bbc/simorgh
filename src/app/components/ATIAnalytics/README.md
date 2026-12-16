@@ -2,6 +2,18 @@
 
 This directory contains code for logging events to ATI (Piano) Analytics.
 
+## Opera Mini page views
+
+Canonical and Lite pages use a separate ES5-compatible inline beacon for Opera
+Mini. It runs without hydration or the modern Lite device-processing script.
+Lite skips its normal page-view handler on Opera Mini to avoid double-counting;
+the fallback retains the Lite page's attribution.
+
+AMP page views depend on the AMP runtime and `amp-analytics`. The Opera Mini
+inline script cannot be added to AMP pages without invalidating AMP. A
+`noscript` pixel would not cover a JavaScript-enabled browser whose AMP runtime
+fails, and an unconditional pixel would double-count supported browsers.
+
 ## Temporary article freshness tracking
 
 Articles temporarily repurpose `experience_presentation` on Reverb page views
