@@ -1124,6 +1124,24 @@ describe('Navigation - Canonical', () => {
           },
         );
 
+        it.each([
+          { outcome: 'prevents', heightDifference: 1, isPrevented: true },
+          { outcome: 'allows', heightDifference: 2, isPrevented: false },
+        ])(
+          '$$outcome wheel events when the dropdown overflows by $heightDifference px',
+          ({ heightDifference, isPrevented }) => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 400 + heightDifference,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+            ).toBe(isPrevented);
+          },
+        );
+
         it('reassesses dropdown overflow on each scroll gesture', () => {
           const { scrollableDropdown } = renderOpenDropdown();
           setDropdownHeights(scrollableDropdown, {
