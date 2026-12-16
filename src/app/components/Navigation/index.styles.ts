@@ -7,10 +7,13 @@ import {
 } from './config';
 
 export const HIDDEN_CLASS_NAME = 'si-nav-scrollable-hidden';
+export const STICKY_DROPDOWN_CLASS_NAME = 'si-nav-sticky-dropdown';
 
 export const MAX_NAV_ITEM_HEIGHT = 44;
 
 const DROPDOWN_BORDER_WIDTH = `${pixelsToRem(3)}rem`;
+
+const SHORT_VIEWPORT_QUERY = `(max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`;
 
 export default {
   stickyContainer: ({ palette }: Theme) =>
@@ -28,22 +31,23 @@ export default {
       // own compositor layer for the slide and drops the layer afterwards.
       willChange: 'transform',
 
-      // The dropdown reads these while the bar is pinned, so it can scroll
-      // within the viewport. The `100%` resolves against the dropdown's
-      // containing block, the top row, leaving the space below it. Without
-      // them, the dropdown keeps its standard styles.
-      //
-      // The dropdown's height is measured without its border, so a
-      // border-box would leave its content overflowing by the border width.
-      '--sticky-nav-dropdown-max-height': `calc(100vh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
-      '--sticky-nav-dropdown-box-sizing': 'content-box',
-      '--sticky-nav-dropdown-overflow-y': 'auto',
-      '--sticky-nav-dropdown-overscroll-behavior': 'contain',
+      // Allow the pinned dropdown to scroll within the available viewport height.
+      [`& .${STICKY_DROPDOWN_CLASS_NAME}`]: {
+        // Exclude short viewports using the inverse of the static navigation query.
+        [`@media not all and ${SHORT_VIEWPORT_QUERY}`]: {
+          // The measured dropdown height excludes its border.
+          boxSizing: 'content-box',
 
-      // The small viewport height keeps the dropdown clear of mobile browser
-      // toolbars that cover the bottom of the screen.
-      '@supports (height: 100svh)': {
-        '--sticky-nav-dropdown-max-height': `calc(100svh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
+          // Subtract the top row height (100%) and dropdown border.
+          maxHeight: `calc(100vh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+
+          // Keep the dropdown clear of mobile browser toolbars.
+          '@supports (height: 100svh)': {
+            maxHeight: `calc(100svh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
+          },
+        },
       },
 
       // When a user zooms in a lot (roughly 200% or more), the browser
@@ -60,14 +64,10 @@ export default {
       // for STICKY_MIN_VIEWPORT_HEIGHT) and avoid pinning the bar there too.
       // This CSS rule exists as a backup, in case there is ever a brief
       // moment where the JavaScript state has not updated yet.
-      [`@media (max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`]: {
+      [`@media ${SHORT_VIEWPORT_QUERY}`]: {
         position: 'static',
         transform: 'none',
         boxShadow: 'none',
-        '--sticky-nav-dropdown-max-height': 'initial',
-        '--sticky-nav-dropdown-box-sizing': 'initial',
-        '--sticky-nav-dropdown-overflow-y': 'initial',
-        '--sticky-nav-dropdown-overscroll-behavior': 'initial',
       },
     }),
   stickyVisible: css({
@@ -285,15 +285,6 @@ export default {
         },
       },
     }),
-  // Added to `dropdown` in the sticky tree only. The fallbacks are what the
-  // standard dropdown already uses, so it only changes while pinned.
-  stickyDropdown: css({
-    'box-sizing': 'var(--sticky-nav-dropdown-box-sizing, border-box)',
-    maxHeight: 'var(--sticky-nav-dropdown-max-height, none)',
-    'overflow-y': 'var(--sticky-nav-dropdown-overflow-y, hidden)',
-    'overscroll-behavior':
-      'var(--sticky-nav-dropdown-overscroll-behavior, auto)',
-  }),
   lowerNavWrapper: css({
     width: '100%',
     position: 'relative',
