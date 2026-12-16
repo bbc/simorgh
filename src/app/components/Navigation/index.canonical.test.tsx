@@ -7,6 +7,7 @@ import {
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
+import { matchers } from '@emotion/jest';
 import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import MockIntersectionObserver from '../intersection-observer-testing-library';
@@ -16,6 +17,7 @@ import {
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from './config';
+import { STICKY_DROPDOWN_CLASS_NAME } from './index.styles';
 import {
   dropdownTestId,
   scrollableTestId,
@@ -49,6 +51,8 @@ const showLivePagePromoExperimentMock = jest.mocked(
   useShowLivePagePromoExperiment,
 );
 const mockIntersectionObserver = new MockIntersectionObserver();
+
+expect.extend(matchers);
 
 const blocks = [{ id: '1', title: 'Story' }];
 
@@ -1095,7 +1099,7 @@ describe('Navigation - Canonical', () => {
         };
 
         it.each(['wheel', 'touchmove'] as const)(
-          'allows %s events within an overflowing dropdown',
+          'allows %s gestures within an overflowing dropdown',
           gesture => {
             const { scrollableDropdown } = renderOpenDropdown();
             setDropdownHeights(scrollableDropdown, {
@@ -1128,7 +1132,7 @@ describe('Navigation - Canonical', () => {
           { outcome: 'prevents', heightDifference: 1, isPrevented: true },
           { outcome: 'allows', heightDifference: 2, isPrevented: false },
         ])(
-          '$$outcome wheel events when the dropdown overflows by $heightDifference px',
+          '$outcome wheel events when the dropdown overflows by $heightDifference px',
           ({ heightDifference, isPrevented }) => {
             const { scrollableDropdown } = renderOpenDropdown();
             setDropdownHeights(scrollableDropdown, {
@@ -1161,7 +1165,7 @@ describe('Navigation - Canonical', () => {
           ).toBe(true);
         });
 
-        it('allows wheel events after the dropdown closes', () => {
+        it('allows wheel gestures after the dropdown closes', () => {
           const { scrollableDropdown, menuButton } = renderOpenDropdown();
           setDropdownHeights(scrollableDropdown, {
             scrollHeight: 400,
@@ -1206,25 +1210,46 @@ describe('Navigation - Canonical', () => {
           expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
         });
 
-        it('only applies the dropdown height constraint while the bar is pinned', () => {
-          const { container } = render(articleNavigation, stickyOptions);
+        it('only applies the dropdown scrolling styles while the navigation is pinned', () => {
+          const { container, getByTestId } = render(
+            articleNavigation,
+            stickyOptions,
+          );
           const stickyNav = container.querySelector(
             '[data-e2e="sticky-nav"]',
           ) as HTMLElement;
-          const getMaxHeight = () =>
-            window
-              .getComputedStyle(stickyNav)
-              .getPropertyValue('--sticky-nav-dropdown-max-height');
+          const dropdown = getByTestId(dropdownTestId)
+            .parentElement as HTMLElement;
+          const scrollingRule = {
+            target: ` .${STICKY_DROPDOWN_CLASS_NAME}`,
+            media: `not all and (max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`,
+          };
 
-          expect(getMaxHeight()).toBe('');
+          expect(dropdown).toHaveClass(STICKY_DROPDOWN_CLASS_NAME);
+          expect(stickyNav).not.toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
 
           revealBar();
+          expect(stickyNav).toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
 
-          expect(getMaxHeight()).toMatch(/calc\(100s?vh - 100% - [\d.]+rem\)/);
+          fireEvent.wheel(window, { deltaY: -100 });
+          scrollTo(SLOT_REACHED_Y);
+          expect(stickyNav).not.toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
         });
       });
 
-      it('closes the dropdown and hides the bar when downward scrolling reaches the hide threshold', () => {
+      it('closes the dropdown and hides the navigation when downward scrolling reaches the hide threshold', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
         revealBar();
@@ -1268,7 +1293,7 @@ describe('Navigation - Canonical', () => {
         expect(secondaryScroll.scrollLeft).toBe(0);
       });
 
-      it('resets the secondary scroll position each time the bar hides', () => {
+      it('resets the secondary scroll position each time the navigation hides', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const secondaryScroll = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',
