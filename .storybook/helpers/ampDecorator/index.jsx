@@ -5,7 +5,7 @@ import {
   AMP_JS,
   AMP_ANALYTICS_JS,
 } from '#app/lib/amp/boilerplate';
-import { AMP_GEO_SCRIPT } from '#app/legacy/components/AmpGeo';
+import { AMP_GEO_SCRIPT } from '#app/components/AmpGeo';
 
 /*
   Contains AMP required markup https://www.ampproject.org/docs/fundamentals/spec#required-markup
