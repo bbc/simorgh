@@ -1,7 +1,7 @@
 import type { Component } from 'react';
 import { use } from 'react';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
 import OnDemandParagraphContainer from '#containers/OnDemandParagraph';

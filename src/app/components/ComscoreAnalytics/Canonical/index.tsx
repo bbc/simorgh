@@ -4,7 +4,11 @@ import { Helmet } from 'react-helmet';
 import { UserContext } from '#contexts/UserContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 
-const CanonicalComscoreAnalytics = ({ nonce = null }) => {
+interface Props {
+  nonce?: string | null;
+}
+
+const CanonicalComscoreAnalytics = ({ nonce = null }: Props) => {
   const { personalisationEnabled } = use(UserContext);
   const staticAssetsPath = `${
     getEnvConfig().SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN
@@ -24,7 +28,7 @@ const CanonicalComscoreAnalytics = ({ nonce = null }) => {
         async
         type="text/javascript"
         src={`${staticAssetsPath}${comscoreScript}`}
-        nonce={nonce}
+        nonce={nonce ?? undefined}
       />
       <noscript>
         {`<img src="https://sb.scorecardresearch.com/p?c1=2&c2=17986528&cv=2.0&cj=1" />`}
