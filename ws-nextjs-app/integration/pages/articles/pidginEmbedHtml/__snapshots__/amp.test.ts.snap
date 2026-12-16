@@ -6,7 +6,8 @@ exports[`AMP Articles Embed HTML should match snapshot 1`] = `
   data-e2e="embed-error"
 >
   <strong
-    class="css-ayvsvz"
+    class="Text_text__ONxJc"
+    style="--gel-font-size:var(--font-size-long-primer, inherit);--gel-line-height:var(--line-height-long-primer, inherit)"
   >
     Sorry, we can’t display this part of the story on this lightweight mobile page.
   </strong>

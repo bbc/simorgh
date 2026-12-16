@@ -1,0 +1,12 @@
+@use '@scss/themeTokens' as theme;
+
+h1.title,
+span.description {
+  color: theme.$palette-ghost;
+}
+
+h1.title {
+  display: block;
+  padding-top: theme.$spacings-full;
+  padding-bottom: theme.$spacings-triple;
+}

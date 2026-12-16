@@ -3,7 +3,7 @@ import useViewTracker from '#hooks/useViewTracker';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { OptimoBlock } from '#app/models/types/optimo';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import SkipLinkWrapper from '#app/legacy/components/SkipLinkWrapper';
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import Promo from './Promo';
 import PromoList from './PromoList';

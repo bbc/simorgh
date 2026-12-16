@@ -12,6 +12,7 @@ import {
   MOST_READ_PAGE,
   LIVE_RADIO_PAGE,
   OFFLINE_PAGE,
+  MY_NEWS_PAGE,
 } from '#app/routes/utils/pageTypes';
 import derivePageType from '.';
 
@@ -157,6 +158,11 @@ describe('derivePageType', () => {
     const pathname = '/mundo/offline';
     const result = derivePageType(pathname);
     expect(result).toEqual(OFFLINE_PAGE);
+  });
+
+  it('should return MY_NEWS_PAGE for the my-news page', () => {
+    expect(derivePageType('/portuguese/my-news')).toEqual(MY_NEWS_PAGE);
+    expect(derivePageType('/portuguese/my-news?page=2')).toEqual(MY_NEWS_PAGE);
   });
 
   it('should return OFFLINE_PAGE for a service variant offline page', () => {

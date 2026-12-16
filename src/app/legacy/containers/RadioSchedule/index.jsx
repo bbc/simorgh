@@ -1,5 +1,4 @@
 import { use } from 'react';
-import pathOr from 'ramda/src/pathOr';
 import { RequestContext } from '#contexts/RequestContext';
 import useToggle from '#hooks/useToggle';
 import { ServiceContext } from '../../../contexts/ServiceContext';
@@ -15,7 +14,7 @@ const RadioSchedule = ({
   const { enabled } = useToggle(toggleName);
   const { isAmp } = use(RequestContext);
   const { radioSchedule } = use(ServiceContext);
-  const hasRadioSchedule = pathOr(null, ['hasRadioSchedule'], radioSchedule);
+  const hasRadioSchedule = radioSchedule?.hasRadioSchedule ?? null;
   const radioScheduleEnabled = !isAmp && enabled && hasRadioSchedule;
 
   if (!radioScheduleEnabled) {

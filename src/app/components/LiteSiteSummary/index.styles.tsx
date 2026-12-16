@@ -23,11 +23,4 @@ export default {
         margin: `0 auto`,
       },
     }),
-  message: ({ spacings, mq }: Theme) =>
-    css({
-      marginBottom: `${spacings.HALF}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        marginBottom: `${spacings.FULL}rem`,
-      },
-    }),
 };

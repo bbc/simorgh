@@ -6,7 +6,7 @@ import Grid, { GelPageGrid } from '#components/Grid';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
 import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
-import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
+import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
 import { PageTypes } from '#app/models/types/global';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
@@ -169,7 +169,6 @@ const OnDemandTvPage = ({
             releaseDateTimeStamp={releaseDateTimeStamp}
             episodeTitle={episodeTitle}
             ariaHidden
-            //  @ts-expect-error: pass prop to StyledTvHeadingContainer, but the styled component does not accept it
             isLite={isLite}
           />
         </Grid>

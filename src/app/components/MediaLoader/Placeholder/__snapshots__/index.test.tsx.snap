@@ -286,7 +286,7 @@ exports[`Media Player: Placeholder should render a video placeholder 1`] = `
           aria-hidden="true"
           class="icon media video external-svg mask emotion-5"
           data-is-lite="false"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -295,7 +295,7 @@ exports[`Media Player: Placeholder should render a video placeholder 1`] = `
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-video.svg"
+            src="http://localhost:7081/images/icons/media-video.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />
@@ -643,7 +643,7 @@ exports[`Media Player: Placeholder should render a video placeholder with guidan
           aria-hidden="true"
           class="icon media video external-svg mask emotion-6"
           data-is-lite="false"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -652,7 +652,7 @@ exports[`Media Player: Placeholder should render a video placeholder with guidan
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-video.svg"
+            src="http://localhost:7081/images/icons/media-video.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />
@@ -952,7 +952,7 @@ exports[`Media Player: Placeholder should render a video placeholder without dur
           aria-hidden="true"
           class="icon media video external-svg mask emotion-5"
           data-is-lite="false"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -961,7 +961,7 @@ exports[`Media Player: Placeholder should render a video placeholder without dur
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-video.svg"
+            src="http://localhost:7081/images/icons/media-video.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />
@@ -1269,7 +1269,7 @@ exports[`Media Player: Placeholder should render an audio placeholder 1`] = `
         <span
           aria-hidden="true"
           class="icon media audio external-svg mask emotion-5"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-audio.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-audio.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -1278,7 +1278,7 @@ exports[`Media Player: Placeholder should render an audio placeholder 1`] = `
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-audio.svg"
+            src="http://localhost:7081/images/icons/media-audio.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />
@@ -1577,7 +1577,7 @@ exports[`Media Player: Placeholder should render an audio placeholder without du
         <span
           aria-hidden="true"
           class="icon media audio external-svg mask emotion-5"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-audio.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-audio.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -1586,7 +1586,7 @@ exports[`Media Player: Placeholder should render an audio placeholder without du
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-audio.svg"
+            src="http://localhost:7081/images/icons/media-audio.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />
@@ -1927,7 +1927,7 @@ exports[`Media Player: Placeholder should render no-js styles when noJsClassName
           aria-hidden="true"
           class="icon media video external-svg mask emotion-6"
           data-is-lite="false"
-          style="--icon-source: url("http://localhost:7080/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
+          style="--icon-source: url("http://localhost:7081/images/icons/media-video.svg"); --icon-width: 12px; --icon-height: 12px;"
         >
           <img
             alt=""
@@ -1936,7 +1936,7 @@ exports[`Media Player: Placeholder should render no-js styles when noJsClassName
             crossorigin="anonymous"
             height="12"
             loading="eager"
-            src="http://localhost:7080/images/icons/media-video.svg"
+            src="http://localhost:7081/images/icons/media-video.svg"
             style="width: inherit; height: inherit;"
             width="12"
           />

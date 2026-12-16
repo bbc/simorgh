@@ -8,11 +8,10 @@ export default {
       paddingTop: `${spacings.TRIPLE}rem`,
       paddingBottom: `${spacings.TRIPLE}rem`,
     }),
-  mainText: ({ palette, spacings }: Theme) =>
+  mainText: ({ spacings }: Theme) =>
     css({
       display: 'block',
       paddingTop: `${spacings.TRIPLE}rem`,
       paddingBottom: `${spacings.FULL}rem`,
-      color: palette.WHITE,
     }),
 };

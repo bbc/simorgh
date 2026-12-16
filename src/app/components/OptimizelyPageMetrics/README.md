@@ -10,7 +10,7 @@ The `OptimizelyPageMetric` component:
 
 - Accesses the `Optimizely` client.
 - Uses `RequestContext` to determine the current page type (that the `OptimizelyPageMetrics` component is rendered on).
-- Finds experiments enabled on current page type in [`experimentsForPageMetrics`](./experimentsForPageMetrics.ts).
+- Finds experiments whose `pageTypesForMetrics` include the current page type in the [experiment registry](../Experiment/experiments.ts).
 - If there are enabled experiments and once Optimizely is ready:
   - Gets all Optimizely experiment decisions
   - For each enabled experiment, loop through Optimizely decisions and check if a user is in any variation.
@@ -24,37 +24,25 @@ The `OptimizelyPageMetric` component:
 | trackPageDepth    | boolean | false   | Enables tracking of scroll depth.   |
 | trackPageComplete | boolean | false   | Enables tracking of page completes. |
 
-> Page view (`page-views`) and visit (`visit`) events are not controlled by this component. They are tracked from the Optimizely `DECISION` notification listener in [`withOptimizelyProvider`](../../legacy/containers/PageHandlers/withOptimizelyProvider/index.tsx). See [Page views per visit ratio metric](#page-views-per-visit-ratio-metric) below.
+> Page view (`page-views`) and visit (`visit`) events are not controlled by this component. They are tracked from the Optimizely `DECISION` notification listener in [`AppOptimizelyProvider`](../../contexts/AppOptimizelyProvider/index.tsx). See [Page views per visit ratio metric](#page-views-per-visit-ratio-metric) below.
 
-## experimentsForPageMetrics Array
+## Choosing page types
 
-[`experimentsForPageMetrics`](./experimentsForPageMetrics.ts) is configured so that all Page Metrics are collected for any experiment listed.
+Page metrics are collected on the page types listed in an experiment's `pageTypesForMetrics` in the [experiment registry](../Experiment/experiments.ts). Leave it out to collect none.
 
-For example, say we have 4 experiments running that all want to collect Page Metrics:
-
-- Experiment1: Article and Homepages
-- Experiment2: Article and Homepages
-- Experiment3: Article and Live pages
-- Experiment4: Article pages
-
-The `experimentsForPageMetrics` array would look something like:
+For example, an experiment running on article and home pages that wants page metrics on both:
 
 ```ts
-import { ARTICLE_PAGE, HOME_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
-[
-    {
-        pageType: ARTICLE_PAGE
-        activeExperiments: [ Experiment1, Experiment2, Experiment3, Experiment4 ]
-    },
-    {
-        pageType: HOME_PAGE
-        activeExperiments: [ Experiment1, Experiment2 ]
-    },
-    {
-        pageType: LIVE_PAGE
-        activeExperiments: [ Experiment3 ]
-    },
-]
+import { ARTICLE_PAGE, HOME_PAGE } from '#app/routes/utils/pageTypes';
+
+export const EXPERIMENTS = {
+  // ...
+  newswb_ws_promo_test: {
+    variations: ['control', 'variant_1', 'variant_2'],
+    type: 'client',
+    pageTypesForMetrics: [ARTICLE_PAGE, HOME_PAGE],
+  },
+} as const satisfies Record<string, ExperimentConfig>;
 ```
 
 ## How to use
@@ -89,7 +77,7 @@ The page views per visit ratio metric is built from two Optimizely events:
 - numerator: `page-views`
 - denominator: `visit`
 
-Both events are tracked from the `DECISION` notification listener in [`withOptimizelyProvider`](../../legacy/containers/PageHandlers/withOptimizelyProvider/index.tsx), not from this component. Tracking them from the listener ensures the visit (denominator) is always sent before the page view (numerator) on the same page load, so the page view falls inside Optimizely's 48 hour attribution window for the denominator. Tracking from the listener also guarantees the events fire for every activated experiment, independent of this component's render lifecycle.
+Both events are tracked from the `DECISION` notification listener in [`AppOptimizelyProvider`](../../contexts/AppOptimizelyProvider/index.tsx), not from this component. Tracking them from the listener ensures the visit (denominator) is always sent before the page view (numerator) on the same page load, so the page view falls inside Optimizely's 48 hour attribution window for the denominator. Tracking from the listener also guarantees the events fire for every activated experiment, independent of this component's render lifecycle.
 
 Events are de-duplicated per navigation: while the current URL (pathname + query string) is unchanged, multiple `DECISION` notifications will only emit `page-views` (and `visit`) once; navigating to a different URL and later returning may emit `page-views` again, and `visit` will only emit when the 30-minute inactivity window has elapsed.
 

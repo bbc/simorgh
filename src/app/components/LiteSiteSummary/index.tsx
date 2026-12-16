@@ -36,12 +36,12 @@ const LiteSiteSummary = () => {
         {dataSaving}
       </Text>
       <div css={styles.container}>
-        <Paragraph size="brevier" css={styles.message}>
+        <Paragraph size="brevier" className={ctaStyles.message}>
           {onboardingMessage}
         </Paragraph>
         <Paragraph data-e2e="to-main-site">
           <CallToActionLink
-            id="go-back-to-canonical-link"
+            data-opt-out-lite
             url={canonicalLink}
             data-ignore-lite
             {...clickTrackerHandler}
