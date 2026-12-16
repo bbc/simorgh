@@ -52,11 +52,7 @@ const KeyPoints = ({
 
   return (
     <section role="region" aria-label={summary} data-e2e="key-points">
-      <Heading
-        level={2}
-        className={textStyles.heading}
-        css={styles.headingStyles}
-      >
+      <Heading level={2} className={textStyles.heading}>
         {summary}
       </Heading>
       <div css={styles.bodyStyles}>

@@ -6,6 +6,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import styles from './index.styles';
+import headingStyles from './index.module.scss';
 import TickSvg from './svgs';
 import { useFormContext } from '../FormContext';
 import fallbackTranslations from '../fallbackTranslations';
@@ -72,7 +73,7 @@ const SuccessScreen = ({
               id="content"
               tabIndex={-1}
               size="trafalgar"
-              css={styles.heading}
+              className={headingStyles.heading}
               {...(ref && { ref })}
             >
               {successHeading}

@@ -95,23 +95,23 @@ export default {
         paddingBottom: 0,
       },
     }),
-  heading: ({ mq, spacings }: Theme) =>
+  liveLabelPulse: ({ mq, palette, spacings }: Theme) =>
     css({
-      paddingBottom: `${spacings.FULL}rem`,
-      textDecoration: 'none',
+      width: `${spacings.HALF + spacings.DOUBLE}rem`,
+      height: `${spacings.HALF + spacings.DOUBLE}rem`,
+      color: palette.LIVE_LIGHT,
       [mq.GROUP_1_MIN_WIDTH]: {
-        paddingBottom: `${spacings.DOUBLE}rem`,
+        width: `${spacings.TRIPLE}rem`,
+        height: `${spacings.TRIPLE}rem`,
       },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        paddingBottom: `${spacings.FULL}rem`,
+      [mq.GROUP_3_MIN_WIDTH]: {
+        width: `${spacings.TRIPLE + spacings.HALF}rem`,
+        height: `${spacings.TRIPLE + spacings.HALF}rem`,
+      },
+      [mq.FORCED_COLOURS]: {
+        color: 'canvasText',
       },
     }),
-
-  billboardMoreOnThisHeading: ({ spacings }: Theme) =>
-    css({
-      marginBottom: `${spacings.DOUBLE}rem`,
-    }),
-
   liveLabelText: ({ mq, palette, spacings }: Theme) =>
     css({
       'span:first-of-type': {

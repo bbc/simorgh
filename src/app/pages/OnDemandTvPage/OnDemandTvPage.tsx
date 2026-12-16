@@ -169,7 +169,6 @@ const OnDemandTvPage = ({
             releaseDateTimeStamp={releaseDateTimeStamp}
             episodeTitle={episodeTitle}
             ariaHidden
-            //  @ts-expect-error: pass prop to StyledTvHeadingContainer, but the styled component does not accept it
             isLite={isLite}
           />
         </Grid>
