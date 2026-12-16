@@ -218,8 +218,7 @@ const postContentComponentsToRender = {
     <ImageWithCaption
       {...props}
       sizes="(min-width: 1008px) 760px, 100vw"
-      className="mediaStyles"
-      css={styles.bodyMedia}
+      className={clsx('mediaStyles', moduleStyles.bodyImage)}
       position={[9]}
     />
   ),
