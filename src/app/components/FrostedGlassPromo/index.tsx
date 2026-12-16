@@ -1,8 +1,7 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 import type { ReactNode } from 'react';
 
-import { PropsWithChildren, use } from 'react';
-import Lazyload from 'react-lazyload';
+import { PropsWithChildren, use, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import IMAGE from '../Image';
@@ -52,6 +51,34 @@ const FrostedGlassPromo = ({
 }: PropsWithChildren<FrostedGlassPromoProps>) => {
   const { isAmp, isLite } = use(RequestContext);
   const isCanonical = !isAmp;
+  const [isPanelVisible, setIsPanelVisible] = useState(false);
+  const panelWrapperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isAmp || isLite || isPanelVisible) return undefined;
+
+    const element = panelWrapperRef.current;
+
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setIsPanelVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: `${PANEL_OFFSET}px 0px` },
+    );
+
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isAmp, isLite, isPanelVisible]);
   const relativeUrl = makeRelativeUrlPath(url);
   const {
     src,
@@ -130,20 +157,19 @@ const FrostedGlassPromo = ({
       {isAmp || isLite ? (
         staticPanel
       ) : (
-        <Lazyload
-          className={styles.lazyloadWrapper}
-          offset={PANEL_OFFSET}
-          once
-          placeholder={staticPanel}
-        >
-          <FrostedGlassPanel
-            image={image.src}
-            minimumContrast={minimumContrast}
-            paletteSize={paletteSize}
-          >
-            {promoText}
-          </FrostedGlassPanel>
-        </Lazyload>
+        <div ref={panelWrapperRef} className={styles.lazyloadWrapper}>
+          {isPanelVisible ? (
+            <FrostedGlassPanel
+              image={image.src}
+              minimumContrast={minimumContrast}
+              paletteSize={paletteSize}
+            >
+              {promoText}
+            </FrostedGlassPanel>
+          ) : (
+            staticPanel
+          )}
+        </div>
       )}
     </div>
   );
