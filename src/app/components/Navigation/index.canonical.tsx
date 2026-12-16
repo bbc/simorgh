@@ -107,10 +107,9 @@ const CanonicalNavigationContainer = ({
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
     const preventPageScroll = (event: WheelEvent | TouchEvent) => {
-      // Measured per event, as the available height changes with the
-      // viewport. A dropdown that overflows scrolls itself, and
-      // `overscroll-behavior` stops that scroll reaching the page. Rounding
-      // can leave a pixel of difference in a dropdown that fits.
+      // Allow overflowing dropdowns to scroll independently.
+      // Measure on each event to account for viewport changes,
+      // allowing a 1px tolerance for rounding differences.
       const scrollable = dropdown.firstElementChild;
       const canScrollItself =
         scrollable instanceof HTMLElement &&
