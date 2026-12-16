@@ -4,7 +4,7 @@ import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
 import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
 import { PageTypes } from '#app/models/types/global';
@@ -179,7 +179,7 @@ const OnDemandTvPage = ({
           startOffset={getGroups(1, 1, 1, 1, 2, 5)}
           margins={getGroups(true, true, true, true, false, false)}
         >
-          <OnDemandParagraphContainer
+          <OnDemandParagraph
             text={episodeTitle ? mediumSynopsis : shortSynopsis}
           />
           {episodeTitle && (
