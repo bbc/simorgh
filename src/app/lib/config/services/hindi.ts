@@ -589,6 +589,7 @@ export const service: DefaultServiceConfig = {
           thirdPlaceFinal: 'तीसरा स्थान',
         },
       },
+      signinnew: 'लकड़ी का लट्ठा',
     },
     mostRead: {
       header: 'सबसे अधिक लोकप्रिय',
