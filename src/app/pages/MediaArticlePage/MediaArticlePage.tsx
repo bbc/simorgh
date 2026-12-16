@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import {
   MEDIA_ARTICLE_PAGE,
@@ -17,7 +18,6 @@ import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
-import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
