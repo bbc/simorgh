@@ -140,7 +140,7 @@ export const service: DefaultServiceConfig = {
       },
       accountSignInModal: {
         title: 'माई न्यूज़ में सेव करने के लिए साइन इन करें',
-        description: 'स्टोरीज़ सेव करें और अपनी सुविधा से पढ़ें',
+        description: 'followtest',
         closeLabel: 'बंद करें',
         followTopic: {
           title: 'टॉपिक्स फ़ॉलो करने के लिए साइन इन करें',
