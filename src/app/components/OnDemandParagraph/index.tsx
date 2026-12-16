@@ -1,14 +1,24 @@
 import Paragraph from '#app/components/Paragraph';
 import styles from './index.module.scss';
 
-const OnDemandParagraphContainer = ({ idAttr = null, text, testid = '' }) => {
+export interface OnDemandParagraphProps {
+  idAttr?: string | null;
+  text?: string | null;
+  testid?: string;
+}
+
+const OnDemandParagraph = ({
+  idAttr,
+  text,
+  testid = '',
+}: OnDemandParagraphProps) => {
   if (!text) return null;
 
   return (
     <Paragraph
       legacy
       className={styles.paragraph}
-      id={idAttr}
+      id={idAttr ?? undefined}
       {...(testid && { 'data-testid': testid })}
     >
       {text}
@@ -16,4 +26,4 @@ const OnDemandParagraphContainer = ({ idAttr = null, text, testid = '' }) => {
   );
 };
 
-export default OnDemandParagraphContainer;
+export default OnDemandParagraph;
