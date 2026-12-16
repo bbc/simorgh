@@ -29,7 +29,7 @@ import {
   NAVIGATION_TRACKING_COMPONENT,
 } from './config';
 import useStickyNavigation from './stickyNavigation/useStickyNavigation';
-import styles from './index.styles';
+import styles, { STICKY_DROPDOWN_CLASS_NAME } from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
 
@@ -338,7 +338,8 @@ const CanonicalNavigationContainer = ({
             <div role="presentation" ref={dropDownNavRef}>
               <CanonicalDropdown
                 isOpen={isOpen}
-                css={[styles.dropdown, styles.stickyDropdown]}
+                className={STICKY_DROPDOWN_CLASS_NAME}
+                css={styles.dropdown}
               >
                 {stickyDropdownListItems}
               </CanonicalDropdown>
