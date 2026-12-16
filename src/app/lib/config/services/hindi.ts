@@ -589,6 +589,7 @@ export const service: DefaultServiceConfig = {
           thirdPlaceFinal: 'तीसरा स्थान',
         },
       },
+      signinNew: 'लॉग इन करें',
     },
     mostRead: {
       header: 'सबसे अधिक लोकप्रिय',
