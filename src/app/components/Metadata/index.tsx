@@ -1,4 +1,4 @@
-import { use } from 'react';
+import { PropsWithChildren, use } from 'react';
 import { useTheme } from '@emotion/react';
 import { Helmet } from 'react-helmet';
 import { RequestContext } from '#contexts/RequestContext';
@@ -40,7 +40,7 @@ const MetadataContainer = ({
   imageHeight,
   children,
   hasAmpPage = true,
-}: MetadataProps) => {
+}: PropsWithChildren<MetadataProps>) => {
   const {
     isAmp,
     canonicalLink,

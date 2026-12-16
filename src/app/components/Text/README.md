@@ -30,6 +30,8 @@ The `Text` component is used to render the correct typography for the service. F
 
 A `style` prop is merged after those generated properties, and `className` is added alongside the component's own class.
 
+Pass `size={null}` to inherit the font size and line height or supply them through a consumer stylesheet instead of inline custom properties.
+
 The component's rule has a single-class specificity. To override its `color`, `font-size`, `line-height` or `font-family` from a consumer, pass a `className` and use a selector with higher specificity, for example `p.description` or `.card .title`, in the consumer's `.module.scss`.
 
 Element-qualified selectors such as `p.description` depend on the rendered tag. If you change `as` or a `Heading`'s `level`, update the selector too; otherwise the override will no longer match.

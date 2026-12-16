@@ -9,6 +9,7 @@ import { useFormContext } from '../FormContext';
 import { Section } from '../types';
 import FormField from '../FormField';
 import styles from './styles';
+import headingStyles from './index.module.scss';
 import Submit from '../SubmitButton';
 import fallbackTranslations from '../fallbackTranslations';
 import ErrorSummaryBox from '../MessageBox/ErrorSummaryBox';
@@ -110,7 +111,7 @@ export default function FormScreen({
         level={1}
         id="content"
         tabIndex={-1}
-        css={styles.heading}
+        className={headingStyles.heading}
         size="trafalgar"
       >
         {title}

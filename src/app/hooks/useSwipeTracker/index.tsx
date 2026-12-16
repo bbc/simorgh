@@ -8,6 +8,7 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import useTrackingToggle from '../useTrackingToggle';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { EventTrackingContext } from '../../contexts/EventTrackingContext';
+import { ExperimentContext } from '../../contexts/ExperimentContext';
 import dispatchTrackingRequests, {
   shouldDispatchEventBeacon,
 } from '../../lib/analyticsUtils/dispatchTrackingRequests';
@@ -15,9 +16,10 @@ import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/b
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 
 const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   const eventTrackingContext = use(EventTrackingContext);
+  const experimentContext = use(ExperimentContext);
 
   const { trackingIsEnabled } = useTrackingToggle(
     eventTrackingData?.componentName,
@@ -48,6 +50,7 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         eventTrackingData: swipeEventTrackingData,
         eventType: VIEW_EVENT,
         eventTrackingContextFromHook: eventTrackingContext,
+        experimentContextFromHook: experimentContext,
       });
 
       const swipeTrackingParameters = {
@@ -74,44 +77,41 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         },
       };
 
-      // Temporary Resonance dual-run, independent of the Reverb dispatch below (see ticket).
-      if (resonanceEnabled) {
-        const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-          campaignID,
-          componentName,
-          pageIdentifier,
-          platform,
-          producerId,
-          producerName,
-          service,
-          statsDestination,
-          trackingIsEnabled,
-          alwaysInView,
-        });
-        if (shouldSendResonanceEvent) {
-          dispatchViewabilityEvent(
-            buildResonanceEventConfig({
-              pageIdentifier,
-              campaignID,
-              componentName,
-              producerName,
-              type: VIEW_EVENT,
-              url,
-              experimentName,
-              experimentVariant,
-              itemTracker,
-              groupTracker,
-              viewThreshold,
-              platform,
-              isSignedIn,
-            }),
-          );
-        }
+      const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+        campaignID,
+        componentName,
+        pageIdentifier,
+        platform,
+        producerId,
+        producerName,
+        service,
+        statsDestination,
+        trackingIsEnabled,
+        alwaysInView,
+      });
+      if (shouldSendResonanceEvent) {
+        dispatchViewabilityEvent(
+          buildResonanceEventConfig({
+            pageIdentifier,
+            campaignID,
+            componentName,
+            producerName,
+            type: VIEW_EVENT,
+            url,
+            experimentName,
+            experimentVariant,
+            itemTracker,
+            groupTracker,
+            viewThreshold,
+            platform,
+            isSignedIn,
+          }),
+        );
       }
 
       await dispatchTrackingRequests(swipeTrackingParameters);
     },
-    [eventTrackingContext, service, resonanceEnabled, trackingIsEnabled],
+    [eventTrackingContext, experimentContext, service, trackingIsEnabled],
   );
 
   return swipeTracker;

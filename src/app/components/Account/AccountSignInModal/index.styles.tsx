@@ -85,29 +85,6 @@ export default {
       },
     }),
 
-  title: ({ spacings, mq }: Theme) =>
-    css({
-      margin: 0,
-      marginTop: `${pixelsToRem(30)}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        marginTop: `${pixelsToRem(20)}rem`,
-      },
-      [mq.GROUP_3_MIN_WIDTH]: {
-        marginTop: `${spacings.TRIPLE}rem`,
-      },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        marginTop: `${pixelsToRem(80)}rem`,
-      },
-    }),
-
-  description: ({ spacings, mq }: Theme) =>
-    css({
-      paddingTop: `${spacings.FULL}rem`,
-      [mq.GROUP_1_MIN_WIDTH]: {
-        paddingTop: `${spacings.DOUBLE}rem`,
-      },
-    }),
-
   actionsContainer: ({ spacings, mq }: Theme) =>
     css({
       display: 'flex',

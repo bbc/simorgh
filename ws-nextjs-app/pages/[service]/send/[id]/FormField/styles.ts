@@ -57,11 +57,6 @@ export default {
       display: 'flex',
       flexWrap: 'nowrap',
     }),
-  maxWordLabel: ({ palette }: Theme) =>
-    css({
-      marginBottom: `${pixelsToRem(6)}rem`,
-      color: palette.GREY_10,
-    }),
   textArea: () =>
     css({
       resize: 'none',
