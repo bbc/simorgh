@@ -4,6 +4,7 @@
 import { use, useEffect, useState, useRef, useCallback } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { OptimizelyContext } from '@optimizely/react-sdk';
+import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import {
   STATIC_REVERB_VIEW_TRACKING,
   VIEW_EVENT,
@@ -58,6 +59,12 @@ const getComponentViewTracker = (
     eventType: VIEW_EVENT,
   });
   const { optimizely } = use(OptimizelyContext);
+  const experiment = use(ExperimentContext);
+  // An <Experiment> activating after the view was sent re-arms the tracker,
+  // so the component still sends a view attributed to the experiment.
+  const attributedExperiment = experiment
+    ? `${experiment.experimentName}:${experiment.experimentVariant}`
+    : null;
 
   const observer = useRef(null);
   const timer = useRef(null);
@@ -66,12 +73,12 @@ const getComponentViewTracker = (
   const [eventSent, setEventSent] = useState(false);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   useEffect(() => {
     setComponentHasComeIntoView(alwaysInView);
     setEventSent(false);
-  }, [viewTrackerKey, alwaysInView]);
+  }, [viewTrackerKey, alwaysInView, attributedExperiment]);
 
   useEffect(() => {
     if (componentHasComeIntoView && !timer.current) {
@@ -117,40 +124,37 @@ const getComponentViewTracker = (
           },
         });
 
-        // Temporary Resonance dual-run, independent of the Reverb dispatch above (see ticket).
-        if (resonanceEnabled) {
-          const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-            campaignID,
-            componentName,
-            pageIdentifier,
-            platform,
-            producerId,
-            producerName,
-            service,
-            statsDestination,
-            trackingIsEnabled,
-            eventSent,
-            alwaysInView,
-          });
-          if (shouldSendResonanceEvent) {
-            dispatchViewabilityEvent(
-              buildResonanceEventConfig({
-                pageIdentifier,
-                campaignID,
-                componentName,
-                producerName,
-                type: VIEW_EVENT,
-                url,
-                experimentName,
-                experimentVariant,
-                itemTracker,
-                groupTracker,
-                viewThreshold,
-                platform,
-                isSignedIn,
-              }),
-            );
-          }
+        const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+          campaignID,
+          componentName,
+          pageIdentifier,
+          platform,
+          producerId,
+          producerName,
+          service,
+          statsDestination,
+          trackingIsEnabled,
+          eventSent,
+          alwaysInView,
+        });
+        if (shouldSendResonanceEvent) {
+          dispatchViewabilityEvent(
+            buildResonanceEventConfig({
+              pageIdentifier,
+              campaignID,
+              componentName,
+              producerName,
+              type: VIEW_EVENT,
+              url,
+              experimentName,
+              experimentVariant,
+              itemTracker,
+              groupTracker,
+              viewThreshold,
+              platform,
+              isSignedIn,
+            }),
+          );
         }
 
         if (!alwaysInView) {
@@ -183,7 +187,6 @@ const getComponentViewTracker = (
     producerId,
     producerName,
     service,
-    resonanceEnabled,
     statsDestination,
     trackingIsEnabled,
     eventSent,
@@ -228,7 +231,14 @@ const getComponentViewTracker = (
     },
     // The ref callback must change with the key so React reattaches tracked elements.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trackingIsEnabled, eventSent, viewThreshold, alwaysInView, viewTrackerKey],
+    [
+      trackingIsEnabled,
+      eventSent,
+      viewThreshold,
+      alwaysInView,
+      viewTrackerKey,
+      attributedExperiment,
+    ],
   );
 
   return viewTracker;

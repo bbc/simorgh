@@ -55,6 +55,14 @@ describe('Text', () => {
     );
   });
 
+  it('inherits the font size when size is null', () => {
+    render(<Text size={null}>Hello World!</Text>);
+
+    const { style } = screen.getByText('Hello World!');
+    expect(style.getPropertyValue('--gel-font-size')).toBe('');
+    expect(style.getPropertyValue('--gel-line-height')).toBe('');
+  });
+
   it('should not write font variant properties inline for the default sansRegular variant', () => {
     render(<Text fontVariant="sansRegular">Hello World!</Text>);
 

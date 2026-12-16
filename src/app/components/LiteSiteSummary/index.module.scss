@@ -24,7 +24,7 @@
   }
 }
 
-// Element-qualified to beat Paragraph's single-class Emotion `margin: 0`.
+// Element-qualified to beat Paragraph's single-class `.paragraph { margin: 0 }`.
 p.message {
   margin-bottom: theme.$spacings-half;
 

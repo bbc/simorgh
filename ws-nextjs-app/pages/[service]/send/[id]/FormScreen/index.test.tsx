@@ -3,7 +3,9 @@ import {
   render,
   fireEvent,
 } from '#app/components/react-testing-library-with-providers';
+import useViewTracker from '#app/hooks/useViewTracker';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
+import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import {
   title,
   description,
@@ -20,6 +22,11 @@ jest.mock('next/router', () => ({
   useRouter: () => ({
     query: { id: '123' },
   }),
+}));
+
+jest.mock('#app/hooks/useViewTracker', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ ref: jest.fn() })),
 }));
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
@@ -58,13 +65,14 @@ const sections: Section[] = [
 
 describe('Form', () => {
   beforeEach(() => {
+    jest.restoreAllMocks();
     mockMatchMedia();
   });
 
   it('should render a form with title and fields', async () => {
     jest
       .spyOn(FormContextModule, 'useFormContext')
-      .mockImplementationOnce(() => mockContextValue);
+      .mockImplementation(() => mockContextValue);
 
     const { container } = await act(() => {
       return render(
@@ -79,6 +87,34 @@ describe('Form', () => {
     const form = container.querySelector('form');
     expect(form).toBeInTheDocument();
   });
+
+  it('tracks only the form screen view', async () => {
+    const viewRef = jest.fn();
+    jest.mocked(useViewTracker).mockReturnValueOnce({ ref: viewRef });
+    jest
+      .spyOn(FormContextModule, 'useFormContext')
+      .mockImplementation(() => mockContextValue);
+
+    const { container } = await act(() =>
+      render(
+        <Form
+          title={title}
+          description={description}
+          privacyNotice={privacyNotice}
+          sections={sections}
+        />,
+      ),
+    );
+
+    expect(useViewTracker).toHaveBeenCalledWith({
+      componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
+    });
+    expect(useViewTracker).not.toHaveBeenCalledWith({
+      componentName: UGC_COMPONENT_NAMES.FORM_ACCESS,
+    });
+    expect(viewRef).toHaveBeenCalledWith(container.querySelector('h1'));
+  });
+
   it('should handle submit', async () => {
     const handleSubmit = jest.fn(e => e.preventDefault());
     const handleChange = jest.fn();
@@ -115,36 +151,20 @@ describe('Form', () => {
     expect(handleSubmit).toHaveBeenCalled();
   });
   it('should render an error summary box on an invalid form', async () => {
-    jest
-      .spyOn(FormContextModule, 'useFormContext')
-      .mockImplementationOnce(() => ({
-        ...mockContextValue,
-        validationErrors: [
-          {
-            id: 'txt49018765',
-            messageCode: InvalidMessageCodes.FieldRequired,
-          },
-          {
-            id: 'txt49018835',
-            messageCode: InvalidMessageCodes.FieldRequired,
-          },
-        ],
-        attemptedSubmitCount: 1,
-      }))
-      .mockImplementationOnce(() => ({
-        ...mockContextValue,
-        validationErrors: [
-          {
-            id: 'txt49018765',
-            messageCode: InvalidMessageCodes.FieldRequired,
-          },
-          {
-            id: 'txt49018835',
-            messageCode: InvalidMessageCodes.FieldRequired,
-          },
-        ],
-        attemptedSubmitCount: 1,
-      }));
+    jest.spyOn(FormContextModule, 'useFormContext').mockImplementation(() => ({
+      ...mockContextValue,
+      validationErrors: [
+        {
+          id: 'txt49018765',
+          messageCode: InvalidMessageCodes.FieldRequired,
+        },
+        {
+          id: 'txt49018835',
+          messageCode: InvalidMessageCodes.FieldRequired,
+        },
+      ],
+      attemptedSubmitCount: 1,
+    }));
     const { container } = await act(() => {
       return render(
         <Form
@@ -159,16 +179,10 @@ describe('Form', () => {
     expect(errorSummary).toBeInTheDocument();
   });
   it('should render no error summary box on a valid form', async () => {
-    jest
-      .spyOn(FormContextModule, 'useFormContext')
-      .mockImplementationOnce(() => ({
-        ...mockContextValue,
-        attemptedSubmitCount: 1,
-      }))
-      .mockImplementationOnce(() => ({
-        ...mockContextValue,
-        attemptedSubmitCount: 1,
-      }));
+    jest.spyOn(FormContextModule, 'useFormContext').mockImplementation(() => ({
+      ...mockContextValue,
+      attemptedSubmitCount: 1,
+    }));
     const { container } = await act(() => {
       return render(
         <Form
@@ -186,7 +200,7 @@ describe('Form', () => {
   it('should render every section and its fields', async () => {
     jest
       .spyOn(FormContextModule, 'useFormContext')
-      .mockImplementationOnce(() => mockContextValue);
+      .mockImplementation(() => mockContextValue);
 
     const secondSectionField = {
       id: 'secondSectionField',

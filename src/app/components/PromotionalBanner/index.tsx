@@ -31,19 +31,10 @@ const PromotionalBanner = ({
       <div css={styles.innerContainer}>
         <div css={styles.content}>
           <div css={styles.textContainer}>
-            <Heading
-              level={2}
-              className={textStyles.title}
-              css={styles.title}
-              size="paragon"
-            >
+            <Heading level={2} className={textStyles.title} size="paragon">
               {title}
             </Heading>
-            <Paragraph
-              className={textStyles.description}
-              css={styles.description}
-              size="longPrimer"
-            >
+            <Paragraph className={textStyles.description} size="longPrimer">
               {description}
             </Paragraph>
           </div>

@@ -194,7 +194,7 @@ const ConsentBanner = ({
       >
         {consentTranslations.heading}
       </Text>
-      <Paragraph data-testid="banner-body" css={consentBannerCss.textBody}>
+      <Paragraph data-testid="banner-body" className={textStyles.textBody}>
         {consentTranslations.body}
       </Paragraph>
       <Text
