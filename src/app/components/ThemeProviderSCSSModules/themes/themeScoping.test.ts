@@ -13,6 +13,16 @@ const themes = fs
   .map(file => file.replace('.module.scss', ''));
 
 describe('SCSS theme scoping', () => {
+  it('declares typography aliases for every theme', () => {
+    const { css } = sass.compile(
+      path.join(themesPath, '../typographyAliases.module.scss'),
+    );
+
+    expect(new Set(css.match(/:root[^{]*(?= \{)/g))).toEqual(
+      new Set([':root:not(.unscoped)']),
+    );
+  });
+
   it('gives every theme a unique name', () => {
     const names = themes.map(
       theme =>
@@ -35,7 +45,7 @@ describe('SCSS theme scoping', () => {
 
     expect(rootSelectors.length).toBeGreaterThan(0);
     expect(new Set(rootSelectors)).toEqual(
-      new Set([`:root[data-theme=${name}]:where(:not(.unscoped))`]),
+      new Set([`:root[data-theme=${name}]:not(.unscoped)`]),
     );
   });
 });

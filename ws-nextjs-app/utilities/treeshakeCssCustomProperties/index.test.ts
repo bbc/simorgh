@@ -20,7 +20,7 @@ describe('treeshakeCssCustomProperties', () => {
 
   it('prunes theme-scoped blocks and keeps their data-theme selector', () => {
     const css =
-      ":root[data-theme='news']:where(:not(.news_unscoped__abc)){--used:#111;--unused:#222}.a{color:var(--used)}";
+      ":root[data-theme='news']:not(.news_unscoped__abc){--used:#111;--unused:#222}.a{color:var(--used)}";
 
     expect(treeshakeCssCustomProperties(css)).toBe(
       ":root[data-theme='news']{--used:#111;}.a{color:var(--used)}",

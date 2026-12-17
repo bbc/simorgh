@@ -5,7 +5,8 @@ $theme: null !default;
 $selector: ':root' !default;
 
 @if $theme {
-  // CSS Modules reject selectors without a local class. `.unscoped` is never
-  // applied to an element, and :where() keeps it from adding specificity.
-  $selector: ":root[data-theme='#{$theme}']:where(:not(.unscoped))";
+  // CSS Modules reject selectors without a local class, so this adds one that is
+  // never applied to an element. Don't wrap it in :where(), as browsers we support
+  // (e.g. Chrome before 88) would ignore the whole rule.
+  $selector: ":root[data-theme='#{$theme}']:not(.unscoped)";
 }
