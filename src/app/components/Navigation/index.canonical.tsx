@@ -33,6 +33,8 @@ import styles, { STICKY_DROPDOWN_CLASS_NAME } from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
 
+const SCROLL_ROUNDING_TOLERANCE_PX = 1;
+
 // Walks the document forwards from the navigation and stops at the first
 // focusable element outside it, rather than collecting every focusable
 // element on what may be a very long article.
@@ -106,15 +108,59 @@ const CanonicalNavigationContainer = ({
     const dropdown = dropDownNavRef.current;
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
+    // Browsers without `overscroll-behavior` chain the dropdown's scroll to
+    // the page at its boundaries, so those gestures are prevented here.
+    const supportsOverscrollContain = window.CSS?.supports?.(
+      'overscroll-behavior',
+      'contain',
+    );
+
+    let previousTouchY: number | undefined;
+    const trackTouchStart = ({ touches }: TouchEvent) => {
+      previousTouchY = touches[0]?.clientY;
+    };
+
+    // A positive direction indicates scrolling towards the bottom of the
+    // dropdown.
+    const getScrollDirection = (event: WheelEvent | TouchEvent) => {
+      if ('deltaY' in event) return event.deltaY;
+      const touchY = event.touches[0]?.clientY;
+      const direction =
+        touchY === undefined || previousTouchY === undefined
+          ? 0
+          : previousTouchY - touchY;
+      previousTouchY = touchY;
+      return direction;
+    };
+
     const preventPageScroll = (event: WheelEvent | TouchEvent) => {
-      // Allow overflowing dropdowns to scroll independently.
-      // Measure on each event to account for viewport changes,
-      // allowing a 1px tolerance for rounding differences.
+      // Read first so touch positions are tracked even while the dropdown fits.
+      const direction = supportsOverscrollContain
+        ? 0
+        : getScrollDirection(event);
+
+      // Measured once per event to account for viewport changes, allowing a
+      // tolerance for rounding differences. A dropdown that overflows scrolls
+      // itself.
       const scrollable = dropdown.firstElementChild;
-      const canScrollItself =
-        scrollable instanceof HTMLElement &&
-        scrollable.scrollHeight - scrollable.clientHeight > 1;
-      if (!canScrollItself) event.preventDefault();
+      if (!(scrollable instanceof HTMLElement)) {
+        event.preventDefault();
+        return;
+      }
+
+      const overflow = scrollable.scrollHeight - scrollable.clientHeight;
+      if (overflow <= SCROLL_ROUNDING_TOLERANCE_PX) {
+        event.preventDefault();
+        return;
+      }
+      if (supportsOverscrollContain) return;
+
+      const { scrollTop } = scrollable;
+      const isAtTop = scrollTop <= SCROLL_ROUNDING_TOLERANCE_PX;
+      const isAtBottom = overflow - scrollTop <= SCROLL_ROUNDING_TOLERANCE_PX;
+      if ((direction < 0 && isAtTop) || (direction > 0 && isAtBottom)) {
+        event.preventDefault();
+      }
     };
 
     dropdown.addEventListener('wheel', preventPageScroll, {
@@ -123,10 +169,16 @@ const CanonicalNavigationContainer = ({
     dropdown.addEventListener('touchmove', preventPageScroll, {
       passive: false,
     });
+    if (!supportsOverscrollContain) {
+      dropdown.addEventListener('touchstart', trackTouchStart, {
+        passive: true,
+      });
+    }
 
     return () => {
       dropdown.removeEventListener('wheel', preventPageScroll);
       dropdown.removeEventListener('touchmove', preventPageScroll);
+      dropdown.removeEventListener('touchstart', trackTouchStart);
     };
   }, [isOpen, sticky.isVisible, dropDownNavRef]);
 
