@@ -94,7 +94,10 @@ export const getServerSideProps = withRequestProps(async context => {
       page: page || null,
       pageData: {
         ...data.pageData,
-        electionBanner: getElectionBanner(data.pageData.electionBanner),
+        electionBanner: getElectionBanner({
+          electionBanner: data.pageData.electionBanner,
+          service,
+        }),
         metadata: {
           ...data.pageData.metadata,
           type: TOPIC_PAGE,

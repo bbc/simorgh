@@ -92,7 +92,10 @@ export default async (context: GetServerSidePropsContext) => {
         curations: pageData.curations ?? null,
         description: pageData.description ?? null,
         seoDescription: pageData.seoDescription ?? null,
-        electionBanner: getElectionBanner(pageData.electionBanner),
+        electionBanner: getElectionBanner({
+          electionBanner: pageData.electionBanner,
+          service,
+        }),
       },
       pageType: HOME_PAGE,
       pathname: resolvedUrlWithoutQuery,
