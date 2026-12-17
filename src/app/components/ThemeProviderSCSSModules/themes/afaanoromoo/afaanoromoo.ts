@@ -1,7 +1,4 @@
-import '../../fontVariants/helmet.scss';
-import './palette.scss';
-import '../../fontScripts/latin.scss';
-import '../../pwaTypography/reith.scss';
+import './afaanoromoo.module.scss';
 import withThemeProvider from '#app/components/ThemeProviderSCSSModules/withThemeProvider';
 import brandSVG from '../../chameleonLogos/afaanoromoo';
 
@@ -9,4 +6,4 @@ const afaanoromooTheme = {
   brandSVG,
 };
 
-export default withThemeProvider(afaanoromooTheme);
+export default withThemeProvider(afaanoromooTheme, 'afaanoromoo');

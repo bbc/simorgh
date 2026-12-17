@@ -1,6 +1,7 @@
 @use './fontVariantAliases.scss';
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family: Arial, Verdana, Geneva, Helvetica, sans-serif;
   --sans-regular-font-style: normal;
   --sans-regular-font-weight: 400;

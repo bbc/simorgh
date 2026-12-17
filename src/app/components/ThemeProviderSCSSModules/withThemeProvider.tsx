@@ -14,7 +14,7 @@ type Props = {
   children: ReactNode;
 };
 
-const withThemeProvider = (theme: Theme) => {
+const withThemeProvider = (theme: Theme, name: string) => {
   const ThemeProvider: FC<Props> = ({ children }) => {
     const { pageType, primaryMediaType } = use(RequestContext);
     const isDarkUi = isDarkUiPage({ pageType, primaryMediaType });
@@ -22,7 +22,12 @@ const withThemeProvider = (theme: Theme) => {
     // eslint-disable-next-line react/jsx-no-constructed-context-values
     return (
       <ThemeContext.Provider value={theme}>
-        <Helmet htmlAttributes={{ 'data-is-dark-ui': isDarkUi.toString() }} />
+        <Helmet
+          htmlAttributes={{
+            'data-is-dark-ui': isDarkUi.toString(),
+            'data-theme': name,
+          }}
+        />
         {children}
       </ThemeContext.Provider>
     );

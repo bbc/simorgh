@@ -1,7 +1,4 @@
-import '../../fontVariants/helmet.scss';
-import './palette.scss';
-import '../../fontScripts/latinWithDiacritics.scss';
-import '../../pwaTypography/reith.scss';
+import './lat.module.scss';
 import withThemeProvider from '#app/components/ThemeProviderSCSSModules/withThemeProvider';
 import brandSVG from '../../chameleonLogos/serbian';
 
@@ -9,4 +6,4 @@ const serbianlatTheme = {
   brandSVG,
 };
 
-export default withThemeProvider(serbianlatTheme);
+export default withThemeProvider(serbianlatTheme, 'serbian-lat');

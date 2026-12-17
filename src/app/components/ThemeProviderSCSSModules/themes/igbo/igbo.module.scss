@@ -1,0 +1,7 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'igbo'
+);
+@use '../../fontVariants/helmet.scss';
+@use './palette.scss';
+@use '../../fontScripts/latin.scss';
+@use '../../pwaTypography/reith.scss';
