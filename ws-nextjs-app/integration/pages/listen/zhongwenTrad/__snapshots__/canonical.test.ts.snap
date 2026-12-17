@@ -163,7 +163,7 @@ exports[`Canonical Listen Media Loader renders a valid container 1`] = `
     </div>
   </div>
   <figcaption
-    class="Text_text__ONxJc Caption_caption__jUOPR css-f9lg1i"
+    class="elcbkG_text gVVYJW_caption css-f9lg1i"
     dir="ltr"
     style="--gel-font-size:var(--font-size-long-primer, inherit);--gel-line-height:var(--line-height-long-primer, inherit)"
   >
@@ -171,7 +171,7 @@ exports[`Canonical Listen Media Loader renders a valid container 1`] = `
       role="text"
     >
       <span
-        class="VisuallyHiddenText_visuallyHiddenText__NazL3"
+        class="PKD5WG_visuallyHiddenText"
       >
         音频加注文字，
       </span>

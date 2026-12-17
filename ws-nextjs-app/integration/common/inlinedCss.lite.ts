@@ -22,7 +22,8 @@ export default () => {
       expect(
         document.querySelector('[data-testid="latest-post-button"]'),
       ).toBeNull();
-      expect(getInlinedCss()).not.toContain('.LatestPostButton_');
+      // Only LatestPostButton uses this border radius
+      expect(getInlinedCss()).not.toContain('border-radius:500px');
     });
 
     it('should inline CSS custom properties from the SCSS module font variants (--sans-regular-font-family)', () => {
@@ -39,9 +40,9 @@ export default () => {
     it('should inline CSS module component rules (hashed class names)', () => {
       const css = getInlinedCss();
 
-      // CSS module class names follow the pattern: ComponentName_localName__hash
+      // CSS module class names follow the pattern: hash_localName
       // This confirms CSS module extraction is working, not just global SCSS
-      expect(css).toMatch(/\.[A-Za-z]+_[a-zA-Z]+__[A-Za-z0-9]+/);
+      expect(css).toMatch(/\._?[\w-]{6}_[a-zA-Z]+/);
     });
 
     it('should strip unnecessary vendor prefixes left in by Emotion', () => {

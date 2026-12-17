@@ -37,7 +37,8 @@ export default () => {
       expect(
         document.querySelector('[data-testid="latest-post-button"]'),
       ).toBeNull();
-      expect(css).not.toContain('.LatestPostButton_');
+      // Only LatestPostButton uses this border radius
+      expect(css).not.toContain('border-radius:500px');
     });
 
     runAmpCssSizeTest();
@@ -58,9 +59,9 @@ export default () => {
     it('should inline CSS module component rules (hashed class names)', () => {
       const css = getAmpCustomStyle()?.textContent ?? '';
 
-      // CSS module class names follow the pattern: ComponentName_localName__hash
+      // CSS module class names follow the pattern: hash_localName
       // This confirms CSS module extraction is working, not just global SCSS
-      expect(css).toMatch(/\.[A-Za-z]+_[a-zA-Z]+__[A-Za-z0-9]+/);
+      expect(css).toMatch(/\._?[\w-]{6}_[a-zA-Z]+/);
     });
 
     it('should retain the visually hidden brand label and logo sizing rules', () => {
@@ -69,7 +70,7 @@ export default () => {
       const labelClass = label?.className;
 
       expect(label).toBeInTheDocument();
-      expect(labelClass).toMatch(/VisuallyHiddenText_visuallyHiddenText__/);
+      expect(labelClass).toMatch(/^_?[\w-]{6}_visuallyHiddenText$/);
       expect(css).toContain(`.${labelClass}{`);
       expect(css).toContain('clip:rect(1px,1px,1px,1px)');
       expect(css).toContain(

@@ -298,7 +298,8 @@ describe('getAmpLiteCss utilities', () => {
   describe('getDynamicImportCss', () => {
     // react-loadable-manifest.json structure:
     // { 'path/to/Component': { id: 456, files: ['static/css/component.css', 'static/js/component.js'] } }
-    const manifestPath = '/app/build/react-loadable-manifest.json';
+    const manifestPath =
+      '/app/build/server/pages/_app/react-loadable-manifest.json';
 
     it('returns empty string for an empty dynamicIds array without reading the manifest', () => {
       expect(getDynamicImportCss([])).toBe('');
@@ -336,7 +337,7 @@ describe('getAmpLiteCss utilities', () => {
       );
     });
 
-    it('reads the _app and page manifests when there is no root manifest', () => {
+    it('reads the _app and page manifests', () => {
       const pagesPath = '/app/build/server/pages';
       const files: Record<string, string> = {
         [`${pagesPath}/_app/react-loadable-manifest.json`]: JSON.stringify({
@@ -417,7 +418,9 @@ describe('getAmpLiteCss utilities', () => {
     });
 
     it('ignores non-CSS files in the chunk manifest', () => {
-      existsSyncMock.mockReturnValue(true);
+      existsSyncMock.mockImplementation(
+        (p: string) => p === manifestPath || p.includes('component'),
+      );
       readFileSyncMock.mockImplementation((p: string) => {
         if (p === manifestPath) {
           return JSON.stringify({
@@ -481,7 +484,7 @@ describe('getAmpLiteCss utilities', () => {
   describe('getAmpLiteCss', () => {
     const devCssPath = '/app/build/dev-css-modules.css';
 
-    it('development: reads the page CSS from build/dev when dev-css-modules.css does not exist', () => {
+    it('development: reads the page CSS from build/dev', () => {
       (process.env as { [key: string]: string | undefined }).NODE_ENV =
         'development';
       const pagePath = '/app/build/dev/server/pages/[service]/articles';
@@ -557,16 +560,16 @@ describe('getAmpLiteCss utilities', () => {
           'development';
       });
 
-      it('returns the full dev CSS when dev-css-modules.css exists', () => {
+      it('ignores a dev-css-modules.css file left over from webpack', () => {
         existsSyncMock.mockImplementation((p: string) => p === devCssPath);
         readFileSyncMock.mockReturnValue('.dev-styles{color:pink}');
 
         expect(getAmpLiteCss({ page: '/articles/page', dynamicIds: [] })).toBe(
-          '.dev-styles{color:pink}',
+          '',
         );
       });
 
-      it('returns empty string when dev-css-modules.css does not exist', () => {
+      it('returns empty string when there is no dev CSS', () => {
         existsSyncMock.mockReturnValue(false);
 
         expect(getAmpLiteCss({ page: '/articles/page', dynamicIds: [] })).toBe(
@@ -574,7 +577,7 @@ describe('getAmpLiteCss utilities', () => {
         );
       });
 
-      it('logs a warning when dev-css-modules.css does not exist', () => {
+      it('logs a warning when there is no dev CSS', () => {
         existsSyncMock.mockReturnValue(false);
 
         getAmpLiteCss({ page: '/articles/page', dynamicIds: [] });
@@ -582,7 +585,9 @@ describe('getAmpLiteCss utilities', () => {
         expect(loggerMock.warn).toHaveBeenCalledWith(
           expect.any(String),
           expect.objectContaining({
-            path: devCssPath,
+            message: expect.stringContaining(
+              'No dev CSS found for /articles/page',
+            ),
           }),
         );
       });
@@ -596,7 +601,8 @@ describe('getAmpLiteCss utilities', () => {
 
       it('returns combined build manifest CSS and dynamic import CSS', () => {
         const buildManifestPath = '/app/build/build-manifest.json';
-        const loadableManifestPath = '/app/build/react-loadable-manifest.json';
+        const loadableManifestPath =
+          '/app/build/server/pages/articles/page/react-loadable-manifest.json';
 
         existsSyncMock.mockReturnValue(true);
         readFileSyncMock.mockImplementation((p: string) => {
@@ -633,7 +639,8 @@ describe('getAmpLiteCss utilities', () => {
 
       it('returns only dynamic CSS when the build manifest has no CSS', () => {
         const buildManifestPath = '/app/build/build-manifest.json';
-        const loadableManifestPath = '/app/build/react-loadable-manifest.json';
+        const loadableManifestPath =
+          '/app/build/server/pages/articles/page/react-loadable-manifest.json';
 
         existsSyncMock.mockReturnValue(true);
         readFileSyncMock.mockImplementation((p: string) => {
