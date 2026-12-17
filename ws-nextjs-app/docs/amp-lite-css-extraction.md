@@ -108,6 +108,9 @@ Selectors in a comma-separated list are checked independently. Classes
 referenced by AMP actions or bindings are retained, even if they are absent from
 the initial `class` attributes. Canonical CSS is unchanged.
 
+Themes that don't match the page's `data-theme` are also removed. Bundled chunks,
+and the development CSS file in particular, can contain every service's theme.
+
 Unused custom properties are removed after selector pruning, then font sources
 and vendor prefixes are optimised. AMP regression fixtures include the large
 Hindi and Russian articles and check the combined byte size of `amp-custom`

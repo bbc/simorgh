@@ -10,6 +10,7 @@ const CSS_MODULE_CLASS =
 // Only tokens containing "_" can match CSS_MODULE_CLASS. The lookbehind anchors
 // matches to token starts so long tokens without "_" are scanned in linear time.
 const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*_[\w-]*/g;
+const THEME_SELECTOR = /^:root\[data-theme=["']?([^\]"']+)/;
 const MAX_CACHED_SELECTORS = 20000;
 const logger = nodeLogger(__filename);
 
@@ -78,7 +79,11 @@ const removeDuplicateNodes = (root: Root) => {
   });
 };
 
-const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
+const treeshakeCssModuleRules = (
+  css: string,
+  renderedHtml: string,
+  activeTheme?: string,
+): string => {
   // Include all HTML tokens, not just class attributes, to retain classes used
   // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
   const renderedTokens = new Set(renderedHtml.match(MODULE_CLASS_TOKEN));
@@ -87,6 +92,12 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     const root = postcss.parse(css);
 
     root.walkRules(rule => {
+      const theme = rule.selector.match(THEME_SELECTOR)?.[1];
+      if (activeTheme && theme && theme !== activeTheme) {
+        rule.remove();
+        return;
+      }
+
       if (!rule.selector.includes('_')) return;
 
       const selectors = getCandidateSelectors(rule.selector);

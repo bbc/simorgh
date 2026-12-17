@@ -21,6 +21,25 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.CjMLHW_link{color:green}');
   });
 
+  describe('themes', () => {
+    const css =
+      ':root[data-theme=news]:not(.news_unscoped__a){--brand:red}' +
+      '@media print{:root[data-theme=news]:not(.news_unscoped__a){--brand:black}}' +
+      ":root[data-theme='serbian-cyr']:not(.cyr_unscoped__b){--brand:blue}" +
+      ':root:not(.aliases_unscoped__c){--size:1rem}';
+
+    it('removes themes that are not active on the page', () => {
+      expect(treeshakeCssModuleRules(css, '', 'serbian-cyr')).toBe(
+        ":root[data-theme='serbian-cyr']:not(.cyr_unscoped__b){--brand:blue}" +
+          ':root:not(.aliases_unscoped__c){--size:1rem}',
+      );
+    });
+
+    it('keeps every theme when the active theme is unknown', () => {
+      expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    });
+  });
+
   it('keeps only the last copy of a repeated rule', () => {
     expect(
       treeshakeCssModuleRules(
