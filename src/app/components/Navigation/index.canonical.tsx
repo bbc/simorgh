@@ -108,11 +108,10 @@ const CanonicalNavigationContainer = ({
     const dropdown = dropDownNavRef.current;
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
-    // The dropdown keeps its scroll position while closed, so it opens at the top.
+    // Reset the scroll position on opening so the first item is visible.
     if (dropdown.firstElementChild) dropdown.firstElementChild.scrollTop = 0;
 
-    // Browsers without `overscroll-behavior` chain the dropdown's scroll to
-    // the page at its boundaries, so those gestures are prevented here.
+    // Use a fallback to prevent scroll chaining in unsupported browsers.
     const supportsOverscrollContain = window.CSS?.supports?.(
       'overscroll-behavior',
       'contain',
@@ -123,8 +122,7 @@ const CanonicalNavigationContainer = ({
       previousTouchY = touches[0]?.clientY;
     };
 
-    // A positive direction indicates scrolling towards the bottom of the
-    // dropdown.
+    // A positive direction indicates scrolling down the dropdown.
     const getScrollDirection = (event: WheelEvent | TouchEvent) => {
       if ('deltaY' in event) return event.deltaY;
       const touchY = event.touches[0]?.clientY;
@@ -137,20 +135,18 @@ const CanonicalNavigationContainer = ({
     };
 
     const preventPageScroll = (event: WheelEvent | TouchEvent) => {
-      // Read first so touch positions are tracked even while the dropdown fits.
+      // Track touch movement before checking for overflow.
       const direction = supportsOverscrollContain
         ? 0
         : getScrollDirection(event);
 
-      // Measured once per event to account for viewport changes, allowing a
-      // tolerance for rounding differences. A dropdown that overflows scrolls
-      // itself.
       const scrollable = dropdown.firstElementChild;
       if (!(scrollable instanceof HTMLElement)) {
         event.preventDefault();
         return;
       }
 
+      // Recalculate overflow on each gesture to account for viewport changes.
       const overflow = scrollable.scrollHeight - scrollable.clientHeight;
       if (overflow <= SCROLL_ROUNDING_TOLERANCE_PX) {
         event.preventDefault();
