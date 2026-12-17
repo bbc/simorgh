@@ -3,10 +3,13 @@ import selectorParser from 'postcss-selector-parser';
 import nodeLogger from '#lib/logger.node';
 import logCodes from '#app/lib/logger.const';
 
-const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
-// Only tokens containing "__" can match CSS_MODULE_CLASS. The lookbehind anchors
-// matches to token starts so long tokens without "__" are scanned in linear time.
-const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
+// webpack names classes `Card_link__a1B2c`. Turbopack production builds name them
+// `a1B2c3_link`, with an extra leading underscore when the hash starts with a digit.
+const CSS_MODULE_CLASS =
+  /^(?:[A-Za-z_][\w-]*_[\w-]+__[\w-]+|_?[\w-]{6}_[\w-]+)$/;
+// Only tokens containing "_" can match CSS_MODULE_CLASS. The lookbehind anchors
+// matches to token starts so long tokens without "_" are scanned in linear time.
+const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*_[\w-]*/g;
 const MAX_CACHED_SELECTORS = 20000;
 const logger = nodeLogger(__filename);
 
@@ -64,6 +67,17 @@ const removeEmptyConditionalAtRules = (root: Root) => {
   });
 };
 
+// Turbopack repeats a module's CSS in every chunk that needs it. The last copy
+// already wins the cascade, so earlier identical copies are redundant.
+const removeDuplicateNodes = (root: Root) => {
+  const seen = new Set<string>();
+  [...root.nodes].reverse().forEach(node => {
+    const text = node.toString();
+    if (seen.has(text)) node.remove();
+    seen.add(text);
+  });
+};
+
 const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
   // Include all HTML tokens, not just class attributes, to retain classes used
   // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
@@ -73,7 +87,7 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     const root = postcss.parse(css);
 
     root.walkRules(rule => {
-      if (!rule.selector.includes('__')) return;
+      if (!rule.selector.includes('_')) return;
 
       const selectors = getCandidateSelectors(rule.selector);
       const usedSelectors = selectors.filter(({ requiredClasses }) =>
@@ -90,6 +104,7 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     });
 
     removeEmptyConditionalAtRules(root);
+    removeDuplicateNodes(root);
 
     return root.toString();
   } catch (e) {

@@ -12,6 +12,24 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.icons_mask__def{display:block}');
   });
 
+  it('removes unused rules with Turbopack class names', () => {
+    expect(
+      treeshakeCssModuleRules(
+        '.AZcVDW_brand{color:red}._4mQeNq_promo{color:blue}.CjMLHW_link{color:green}',
+        '<a class="CjMLHW_link">Link</a>',
+      ),
+    ).toBe('.CjMLHW_link{color:green}');
+  });
+
+  it('keeps only the last copy of a repeated rule', () => {
+    expect(
+      treeshakeCssModuleRules(
+        '.Card_link__abc{color:red}a{color:blue}.Card_link__abc{color:red}',
+        '<a class="Card_link__abc">Link</a>',
+      ),
+    ).toBe('a{color:blue}.Card_link__abc{color:red}');
+  });
+
   it('keeps element-qualified classes and their interactive states when present', () => {
     const css =
       'a.Link_link__abc:hover{color:red}.Link_link__abc:focus{color:blue}';

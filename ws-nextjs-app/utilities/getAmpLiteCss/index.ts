@@ -145,32 +145,51 @@ const getBuildManifestCss = (page: string): string => {
  * player only rendered when an article contains video), so they cannot be statically
  * known from the page route alone and are not captured in build-manifest.json.
  */
-const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
+const getDynamicImportCss = (
+  dynamicIds: Array<string | number>,
+  page = '',
+): string => {
   if (!dynamicIds.length) return '';
 
-  const manifestPath = join(
+  // webpack writes one root manifest; Turbopack writes one per page entry.
+  const rootManifestPath = join(
     process.cwd(),
     'build/react-loadable-manifest.json',
   );
+  const manifestPaths = existsSync(rootManifestPath)
+    ? [rootManifestPath]
+    : ['/_app', page]
+        .map(entry =>
+          join(
+            process.cwd(),
+            'build/server/pages',
+            entry,
+            'react-loadable-manifest.json',
+          ),
+        )
+        .filter(existsSync);
 
-  if (!existsSync(manifestPath)) {
+  if (!manifestPaths.length) {
     logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
-      message: `React loadable manifest not found at ${manifestPath}; returning no dynamic CSS for AMP/Lite render`,
+      message: `React loadable manifest not found for ${page}; returning no dynamic CSS for AMP/Lite render`,
     });
     return '';
   }
 
-  const manifest = loadManifest<LoadableManifest>(
-    manifestPath,
-    logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+  const manifestEntries = manifestPaths.flatMap(manifestPath =>
+    Object.entries(
+      loadManifest<LoadableManifest>(
+        manifestPath,
+        logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+      ) ?? {},
+    ),
   );
-  if (!manifest) return '';
 
   const dynamicIdSet = new Set(dynamicIds.map(String));
 
   const cssFiles = [
     ...new Set(
-      Object.entries(manifest)
+      manifestEntries
         .filter(
           ([chunkKey, chunk]) =>
             dynamicIdSet.has(chunkKey) || dynamicIdSet.has(String(chunk.id)),
@@ -180,6 +199,40 @@ const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
   ];
 
   return readCssFiles(cssFiles, logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR);
+};
+
+// Turbopack has no loader hook to write dev-css-modules.css, but keeps per-page
+// manifests up to date in build/dev. They change on every edit, so are not cached.
+const getTurbopackDevCss = (
+  page: string,
+  dynamicIds: Array<string | number>,
+): string => {
+  const distDir = join(process.cwd(), 'build/dev');
+  const readManifest = (entry: string, name: string) => {
+    const path = join(distDir, 'server/pages', entry, name);
+    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null;
+  };
+  const ids = new Set(dynamicIds.map(String));
+
+  const files = ['/_app', page].flatMap(entry => {
+    const build: BuildManifest | null = readManifest(
+      entry,
+      'build-manifest.json',
+    );
+    const loadable: LoadableManifest =
+      readManifest(entry, 'react-loadable-manifest.json') ?? {};
+    return [
+      ...Object.values(build?.pages ?? {}).flat(),
+      ...Object.entries(loadable)
+        .filter(([key]) => ids.has(key))
+        .flatMap(([, chunk]) => chunk.files),
+    ];
+  });
+
+  return [...new Set(files)]
+    .filter(file => file.endsWith('.css'))
+    .map(file => readFileSync(join(distDir, file), 'utf-8'))
+    .join('\n');
 };
 
 /**
@@ -204,6 +257,9 @@ const getAmpLiteCss = ({
 
   if (!isProd) {
     if (!existsSync(devCssPath)) {
+      const turbopackCss = getTurbopackDevCss(page, dynamicIds);
+      if (turbopackCss) return turbopackCss;
+
       logger.warn(logCodes.BUILD_MANIFEST_CSS_READ_ERROR, {
         message:
           'Dev CSS file not found. AMP/Lite pages may be missing styles. Try deleting the build directory and restarting your dev server.',
@@ -216,7 +272,7 @@ const getAmpLiteCss = ({
     );
   }
 
-  return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds);
+  return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds, page);
 };
 
 export default getAmpLiteCss;
