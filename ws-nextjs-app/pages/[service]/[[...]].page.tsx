@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import ArticlePage from '#app/pages/ArticlePage/lazy';
+import '#app/pages/ArticlePage/dynamicComponents';
 import { IncomingHttpHeaders } from 'node:http';
 
 import SERVICES from '#app/lib/config/services';
@@ -52,6 +52,7 @@ import handleOfflineRoute from './offline/handleOfflineRoute';
 const AvEmbedsPageLayout = dynamic(
   () => import('./av-embeds/AvEmbedsPageLayout'),
 );
+const ArticlePage = dynamic(() => import('#app/pages/ArticlePage/ArticlePage'));
 const MediaArticlePage = dynamic(
   () => import('#app/pages/MediaArticlePage/MediaArticlePage'),
 );

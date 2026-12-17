@@ -1,5 +1,8 @@
 import dynamic from 'next/dynamic';
 
+// Turbopack only preloads nested dynamic components that the page entry imports statically,
+// and they fail to hydrate otherwise. Pages that render ArticlePage must import this file,
+// which is listed in `sideEffects` in package.json so that the import isn't dropped.
 export const SocialEmbedContainer = dynamic(
   () => import('#containers/SocialEmbed'),
 );
