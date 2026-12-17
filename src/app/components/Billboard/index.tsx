@@ -144,7 +144,6 @@ export default ({
                 level={2}
                 size="paragon"
                 className={textStyles.heading}
-                css={styles.heading}
                 id={id}
               >
                 <a href={link} css={styles.link} {...clickTrackerHandler}>
@@ -153,7 +152,7 @@ export default ({
                       <LivePulse
                         width="24"
                         height="24"
-                        css={styles.liveLabelPulse}
+                        className={textStyles.liveLabelPulse}
                       />
                       <LiveText css={styles.liveLabelText}>
                         <div>{heading}</div>
@@ -182,7 +181,6 @@ export default ({
                   level={2}
                   size="greatPrimer"
                   className={textStyles.moreOnThisHeading}
-                  css={[styles.billboardMoreOnThisHeading]}
                 >
                   {showMoreOnThisTitle}
                 </Heading>

@@ -14,10 +14,6 @@ const styles = {
       marginTop: `${spacings.QUADRUPLE}rem`,
       marginBottom: `${spacings.TRIPLE}rem`,
     }),
-  heading: ({ spacings }: Theme) =>
-    css({
-      marginBottom: `${spacings.TRIPLE}rem`,
-    }),
   unorderedList: ({ spacings, mq }: Theme) =>
     css({
       padding: 0,

@@ -1,5 +1,6 @@
 import gahuzaOnDemandAudioEpisode from '#data/gahuza/bbc_gahuza_radio/p0k1qjp9.json';
 import gahuzaPodcastPage from '#data/gahuza/podcasts/p07yh8hb.json';
+import gahuzaExpiredPodcastEpisode from '#data/gahuza/podcasts/p07yh8hb/p094vs2n.json';
 import pashtoOnDemandAudio from '#data/pashto/bbc_pashto_radio/w3ct26m6.json';
 import indonesianOnDemandAudio from '#data/indonesia/bbc_indonesian_radio/w172xybnvm6718v.json';
 import swahiliExpiredOnDemandAudio from '#data/swahili/bbc_swahili_radio/w3ct1y1s.json';
@@ -225,6 +226,76 @@ describe('OnDemand Audio Page', () => {
       );
     },
   );
+
+  describe('audio player layout', () => {
+    it.each([
+      {
+        type: 'radio',
+        pageData: swahiliExpiredOnDemandAudio.data,
+        service: 'swahili' as const,
+        pathname: '/swahili/bbc_swahili_radio/w3ct1y1s',
+        message: 'Taarifa hii haipatikani tena.',
+      },
+      {
+        type: 'podcast',
+        pageData: gahuzaExpiredPodcastEpisode.data,
+        service: 'gahuza' as const,
+        pathname: '/gahuza/podcasts/p07yh8hb/p094vs2n',
+        message: 'Ibi ntibikiboneka.',
+      },
+    ])(
+      'places the unavailable $type message below the heading and image row',
+      async ({ pageData, service, pathname, message }) => {
+        const { container, getByTestId, getByText } = await renderPage({
+          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+          service,
+          pathname,
+        });
+
+        const image = container.querySelector('[data-e2e="on-demand-image"]');
+        expect(image).toBeInTheDocument();
+
+        const headingAndImageRow = image?.parentElement;
+        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+        expect(headingAndImageRow?.nextElementSibling).toContainElement(
+          getByText(message),
+        );
+      },
+    );
+
+    it.each([
+      {
+        type: 'radio',
+        pageData: gahuzaOnDemandAudio.data,
+        pathname: '/gahuza/bbc_gahuza_radio/p02pcb5c',
+      },
+      {
+        type: 'podcast',
+        pageData: gahuzaPodcastPage.data,
+        pathname: '/gahuza/podcasts/p07yh8hb/p0k4x0jm',
+      },
+    ])(
+      'keeps the available $type player in the heading and image row',
+      async ({ pageData, pathname }) => {
+        const { container, getByTestId } = await renderPage({
+          pageData: pageData as unknown as OnDemandAudioProps['pageData'],
+          service: 'gahuza',
+          pathname,
+        });
+
+        const image = container.querySelector('[data-e2e="on-demand-image"]');
+        const player = container.querySelector(
+          '[data-e2e="media-loader__container"]',
+        );
+        expect(image).toBeInTheDocument();
+        expect(player).toBeInTheDocument();
+
+        const headingAndImageRow = image?.parentElement;
+        expect(headingAndImageRow).toContainElement(getByTestId('brand-title'));
+        expect(headingAndImageRow).toContainElement(player);
+      },
+    );
+  });
 
   describe('Podcast pages', () => {
     const podcastEpisodePathname = '/gahuza/podcasts/p07yh8hb/p0k4x0jm';

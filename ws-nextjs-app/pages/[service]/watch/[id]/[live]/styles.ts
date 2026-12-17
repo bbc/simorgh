@@ -29,12 +29,6 @@ const styles = {
         marginInline: `-${spacings.DOUBLE}rem`,
       },
     }),
-  title: ({ spacings }: Theme) =>
-    css({
-      paddingTop: `${spacings.FULL}rem`,
-      paddingBottom: `${spacings.TRIPLE}rem`,
-      display: 'block',
-    }),
   description: ({ spacings }: Theme) =>
     css({
       paddingBottom: `${spacings.TRIPLE}rem`,

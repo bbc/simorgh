@@ -960,7 +960,7 @@ describe('ATI Analytics Container', () => {
   });
 
   describe('Resonance', () => {
-    it('should pass resonanceParams to CanonicalATIAnalytics for services with resonanceEnabled', () => {
+    it('should pass resonanceParams to CanonicalATIAnalytics', () => {
       const mockCanonical = jest.fn().mockReturnValue('canonical-return-value');
       // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
       canonical.default = mockCanonical;
@@ -1003,29 +1003,6 @@ describe('ATI Analytics Container', () => {
           mode: 'test',
         },
       });
-    });
-
-    it('should pass null resonanceParams to CanonicalATIAnalytics for services without resonanceEnabled', () => {
-      const mockCanonical = jest.fn().mockReturnValue('canonical-return-value');
-      // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
-      canonical.default = mockCanonical;
-
-      const {
-        metadata: { atiAnalytics, type },
-      } = articleDataNews;
-
-      render(<ATIAnalytics />, {
-        ...defaultRenderProps,
-        pageMetadata: { atiAnalytics, type },
-        isAmp: false,
-        pageData: articleDataNews,
-        pageType: ARTICLE_PAGE,
-        service: 'news',
-      });
-
-      const { resonanceParams } = mockCanonical.mock.calls[0][0];
-
-      expect(resonanceParams).toBeNull();
     });
 
     it('should not pass resonanceParams to AmpATIAnalytics', () => {
