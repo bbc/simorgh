@@ -40,6 +40,7 @@ import {
   screen,
   waitFor,
   act,
+  within,
 } from '../../components/react-testing-library-with-providers';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import ArticlePage from './ArticlePage';
@@ -1574,6 +1575,11 @@ describe('Article Page', () => {
 
       expect(queryByTestId('election-banner')).not.toBeInTheDocument();
       expect(queryByTestId('election-results-wireframe')).toBeInTheDocument();
+      expect(
+        within(
+          queryByTestId('election-results-wireframe') as HTMLElement,
+        ).queryByRole('link'),
+      ).not.toBeInTheDocument();
     });
 
     it('does not render the iframe when its toggle is off', () => {

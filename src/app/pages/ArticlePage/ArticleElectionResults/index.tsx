@@ -1,4 +1,4 @@
-import { use, useState, CSSProperties } from 'react';
+import { use, useId, useState, CSSProperties } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
   ElectionCandidate,
@@ -14,7 +14,8 @@ import styles from './index.module.scss';
 
 type Props = {
   results: ElectionResultsData | null;
-  variant?: 'article' | 'live';
+  variant?: 'article' | 'live' | 'topic';
+  showCtas?: boolean;
 };
 
 const show = (value: unknown) =>
@@ -42,6 +43,35 @@ const formatTime = (epoch?: number | null) =>
         timeZone: RESULTS_TIME_ZONE,
       })
     : '';
+
+const DATE_PLACEHOLDER = /\{\{date\}\}/;
+const TIME_PATTERN = /\d{1,2}:\d{2}/;
+const RTL_CHARACTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const ENDS_WITH_COLON = /[:：፦]\s*$/;
+
+const withTime = (template: string, time: string) => {
+  if (DATE_PLACEHOLDER.test(template) || TIME_PATTERN.test(template) || !time)
+    return fill(template, { date: time });
+  const separator = ENDS_WITH_COLON.test(template) ? ' ' : ': ';
+  return `${template.trimEnd()}${separator}${time}`;
+};
+
+// the time and any Latin text after it, e.g. "15:30 (GMT+1)", is isolated as one LTR run so RTL bidi can't reorder it
+const splitTimestamp = (text: string) => {
+  const match = TIME_PATTERN.exec(text);
+  if (!match) return null;
+  const fromTime = text.slice(match.index);
+  const rtlIndex = fromTime.search(RTL_CHARACTER);
+  const timestamp = (
+    rtlIndex === -1 ? fromTime : fromTime.slice(0, rtlIndex)
+  ).trimEnd();
+  const label = text.slice(0, match.index).trimEnd();
+  return {
+    label: label ? `${label} ` : '',
+    timestamp,
+    after: text.slice(match.index + timestamp.length),
+  };
+};
 
 const statusMessages = {
   [ElectionStatus.DATA_DISPUTED]: {
@@ -123,7 +153,11 @@ const mergeTranslations = ({
   ),
 });
 
-const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
+const ArticleElectionResults = ({
+  results,
+  variant = 'article',
+  showCtas = true,
+}: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
   const t = mergeTranslations({
@@ -131,6 +165,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     service: translations?.electionResultsBanner,
   });
   const [explainerOpen, setExplainerOpen] = useState(false);
+  const titleId = useId();
 
   if (!results) return null;
 
@@ -138,10 +173,11 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     results;
 
   const isLive = variant === 'live';
+  const isTopic = variant === 'topic';
   const resultsLink = CTA?.link?.trim();
   const liveLink = results.translations?.liveResultsLink?.trim();
-  const hasResultsLink = hasText(resultsLink);
-  const hasLiveLink = hasText(liveLink);
+  const hasResultsLink = showCtas && hasText(resultsLink);
+  const hasLiveLink = showCtas && hasText(liveLink);
 
   const rows = (candidates ?? []).map(candidate => {
     const vote = candidate.result?.conditions?.find(
@@ -185,10 +221,11 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     isPreResults ? styles.percentAwaiting : ''
   }`;
 
-  const subtitle = fill(
+  const subtitle = withTime(
     t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)',
-    { date: formatTime(lastUpdated) },
+    formatTime(lastUpdated),
   );
+  const subtitleParts = splitTimestamp(subtitle);
 
   const describeCandidate = ({
     candidate,
@@ -206,9 +243,13 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
       isWinner && (t?.winner ?? 'Winner'),
       `${t?.votes ?? 'Votes'}: ${show(votesPercentage)}%`,
       !isFinal &&
-        `${t?.spread ?? 'Spread'}: ${show(
-          spread?.achievedAreas ?? reporting?.returned,
-        )}/${show(reporting?.total)}`,
+        `${t?.spread ?? 'Spread'}: ${fill(
+          t?.spreadDescription ?? '{achieved} of {total} states',
+          {
+            achieved: spread?.achievedAreas ?? reporting?.returned,
+            total: reporting?.total,
+          },
+        )}`,
     ]
       .filter(Boolean)
       .join(', ');
@@ -238,21 +279,48 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     </button>
   );
 
+  const lastUpdatedLine = !isPreResults && (
+    <p className={styles.subtitle}>
+      {subtitleParts ? (
+        <>
+          {subtitleParts.label}
+          <bdi dir="ltr">{subtitleParts.timestamp}</bdi>
+          {subtitleParts.after}
+        </>
+      ) : (
+        subtitle
+      )}
+    </p>
+  );
+
+  // the topic design starts with the candidates, so the plain "Results" label is only for screen readers
+  const isPlainResultsHeading =
+    !isPreResults && currentStatus !== ElectionStatus.TIE_CONDITION;
+
   const banner = (
     <section
+      aria-labelledby={titleId}
       className={`${styles.wrapper} ${isLive ? styles.wrapperLive : ''}`}
       data-testid="election-results-wireframe"
     >
-      <header className={styles.header}>
-        {isLive && (
-          <p className={styles.liveLabel}>
-            <LiveIcon />
-            <strong>{t?.live ?? 'LIVE'}</strong>
-          </p>
-        )}
-        <h2 className={styles.title}>{show(title)}</h2>
-        {!isPreResults && <p className={styles.subtitle}>{subtitle}</p>}
-      </header>
+      {isTopic ? (
+        <VisuallyHiddenText as="h2" id={titleId}>
+          {show(title)}
+        </VisuallyHiddenText>
+      ) : (
+        <header className={styles.header}>
+          {isLive && (
+            <p className={styles.liveLabel}>
+              <LiveIcon />
+              <strong>{t?.live ?? 'LIVE'}</strong>
+            </p>
+          )}
+          <h2 id={titleId} className={styles.title}>
+            {show(title)}
+          </h2>
+          {lastUpdatedLine}
+        </header>
+      )}
 
       {statusMessage ? (
         <p className={styles.resultsHeading}>{statusMessage}</p>
@@ -280,7 +348,15 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
             </div>
           )}
 
-          <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
+          {isTopic && isPlainResultsHeading ? (
+            <VisuallyHiddenText as="h3">{resultsHeading}</VisuallyHiddenText>
+          ) : (
+            <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
+          )}
+
+          {explainer && !explainerOpen && (
+            <VisuallyHiddenText as="p">{explainer}</VisuallyHiddenText>
+          )}
 
           <ul className={styles.candidates}>
             {rows.map(({ candidate, spread, votesPercentage, percent }) => (
@@ -345,7 +421,11 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
                 </div>
               )
             : (hasLiveLink || hasResultsLink || Boolean(explainerToggle)) && (
-                <div className={styles.actions}>
+                <div
+                  className={`${styles.actions} ${
+                    isTopic ? styles.actionsTopic : ''
+                  }`}
+                >
                   {hasLiveLink && (
                     <a
                       className={`${styles.button} ${styles.live}`}
@@ -373,6 +453,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
           )}
         </>
       )}
+      {isTopic && lastUpdatedLine}
     </section>
   );
 

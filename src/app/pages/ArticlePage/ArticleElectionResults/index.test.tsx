@@ -49,6 +49,11 @@ const hausaTranslations = {
   },
 };
 
+// the time sits in its own <bdi>, so match the whole paragraph text
+const lastUpdatedText =
+  (text: string) => (_: string, element: Element | null) =>
+    element?.tagName === 'P' && element.textContent === text;
+
 const renderWithConfig = ({
   aboutTags = electionAboutTags,
   articleTaggings = taggings,
@@ -65,7 +70,7 @@ const renderWithConfig = ({
   toggleEnabled?: boolean;
   isLite?: boolean;
   isAmp?: boolean;
-  variant?: 'article' | 'live';
+  variant?: 'article' | 'live' | 'topic';
   translations?: object;
 } = {}) =>
   render(
@@ -237,6 +242,20 @@ describe('ArticleElectionResults', () => {
         ).toHaveTextContent(/states counted/);
       });
 
+      it('hides the links but keeps the explainer when showCtas is false', () => {
+        render(
+          <ArticleElectionResults
+            results={electionResultsFixture}
+            showCtas={false}
+          />,
+        );
+
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(
+          screen.getByRole('button', { name: 'How this election works' }),
+        ).toBeInTheDocument();
+      });
+
       it('shows both links when a link is provided', () => {
         renderWithConfig();
 
@@ -355,12 +374,24 @@ describe('ArticleElectionResults', () => {
         name: 'How this election works',
       });
       expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.queryByText(/To win in the first round/)).toBeNull();
+      expect(screen.getByText(/To win in the first round/)).toHaveClass(
+        'visuallyHiddenText',
+      );
 
       fireEvent.click(toggle);
 
       expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByText(/To win in the first round/)).toBeInTheDocument();
+      const explainers = screen.getAllByText(/To win in the first round/);
+      expect(explainers).toHaveLength(1);
+      expect(explainers[0]).not.toHaveClass('visuallyHiddenText');
+    });
+
+    it('should give screen readers the explainer before the candidates', () => {
+      renderWithConfig();
+
+      const hiddenExplainer = screen.getByText(/To win in the first round/);
+
+      expect(hiddenExplainer.nextElementSibling).toBe(screen.getByRole('list'));
     });
 
     it('should not render the explainer toggle without explainer text', () => {
@@ -375,7 +406,58 @@ describe('ArticleElectionResults', () => {
       renderWithConfig();
 
       expect(
-        screen.getByText('Last updated: 15:30 local time (GMT+1)'),
+        screen.getByText(
+          lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('should isolate the time as one LTR run without changing LTR text', () => {
+      const { container } = renderWithConfig();
+
+      expect(container.querySelector('bdi[dir="ltr"]')).toHaveTextContent(
+        /^15:30 local time \(GMT\+1\)$/,
+      );
+    });
+
+    it.each([
+      ['an interpolated template', 'آخر تحديث:{{date}} (GMT+1)'],
+      ['a pre-filled template', 'آخر تحديث: 15:30 (GMT+1)'],
+    ])(
+      'should keep the RTL label, colon and space before the time for %s',
+      (_, lastUpdated) => {
+        const { container } = renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            translations: {
+              ...electionResultsFixture.translations,
+              lastUpdated,
+            },
+          },
+        });
+
+        expect(
+          screen.getByText(lastUpdatedText('آخر تحديث: 15:30 (GMT+1)')),
+        ).toBeInTheDocument();
+        expect(container.querySelector('bdi[dir="ltr"]')).toHaveTextContent(
+          /^15:30 \(GMT\+1\)$/,
+        );
+      },
+    );
+
+    it('should add the time after a label-only template', () => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          translations: {
+            ...electionResultsFixture.translations,
+            lastUpdated: 'آخر تحديث',
+          },
+        },
+      });
+
+      expect(
+        screen.getByText(lastUpdatedText('آخر تحديث: 15:30')),
       ).toBeInTheDocument();
     });
 
@@ -383,7 +465,9 @@ describe('ArticleElectionResults', () => {
       renderWithConfig({ translations: hausaTranslations });
 
       expect(
-        screen.getByText('Lokacin da aka sabunta bayani 15:30 lokaci (GMT+1)'),
+        screen.getByText(
+          lastUpdatedText('Lokacin da aka sabunta bayani 15:30 lokaci (GMT+1)'),
+        ),
       ).toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: 'Results' }),
@@ -510,6 +594,41 @@ describe('ArticleElectionResults', () => {
     });
   });
 
+  describe('topic variant', () => {
+    it('should name the region by a visually hidden title', () => {
+      renderWithConfig({ variant: 'topic' });
+
+      const title = screen.getByRole('heading', {
+        level: 2,
+        name: 'Presidential election 2027',
+      });
+
+      expect(title).toHaveClass('visuallyHiddenText');
+      expect(
+        screen.getByRole('region', { name: 'Presidential election 2027' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    });
+
+    it('should visually hide the results heading', () => {
+      renderWithConfig({ variant: 'topic' });
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'Results' }),
+      ).toHaveClass('visuallyHiddenText');
+    });
+
+    it('should keep the links, explainer and last updated line', () => {
+      renderWithConfig({ variant: 'topic' });
+
+      expect(screen.getByRole('link', { name: /Full results/ })).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'How this election works' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Last updated/)).toBeInTheDocument();
+    });
+  });
+
   describe('accessibility', () => {
     it('should render the title as a level 2 heading', () => {
       renderWithConfig();
@@ -521,6 +640,22 @@ describe('ArticleElectionResults', () => {
         }),
       ).toBeInTheDocument();
     });
+
+    it.each(['article', 'live'] as const)(
+      'should be a single region named by the title in the %s variant',
+      variant => {
+        renderWithConfig({ variant });
+
+        const regions = screen.getAllByRole('region');
+
+        expect(regions).toHaveLength(1);
+        expect(regions[0]).toHaveAccessibleName('Presidential election 2027');
+        expect(regions[0]).toHaveAttribute(
+          'aria-labelledby',
+          screen.getByRole('heading', { level: 2 }).id,
+        );
+      },
+    );
 
     it('should present the candidates as a list', () => {
       renderWithConfig();
@@ -552,7 +687,7 @@ describe('ArticleElectionResults', () => {
 
         expect(
           within(firstRow).getByText(
-            'Amina Example (APX), Votes: 34%, Spread: 18/36',
+            'Amina Example (APX), Votes: 34%, Spread: 18 of 36 states',
           ),
         ).toBeInTheDocument();
         expect(
@@ -568,7 +703,7 @@ describe('ArticleElectionResults', () => {
 
         expect(
           within(getRows()[1]).getByText(
-            'Bayo Sample (NDX), Votes: 29%, Spread: 18/36',
+            'Bayo Sample (NDX), Votes: 29%, Spread: 18 of 36 states',
           ),
         ).toBeInTheDocument();
       });
@@ -607,13 +742,37 @@ describe('ArticleElectionResults', () => {
           translations: hausaTranslations,
           results: {
             ...electionResultsFixture,
-            translations: { votes: 'Ƙuri’u' },
+            translations: {
+              votes: 'Ƙuri’u',
+              spreadDescription: '{achieved} cikin {total}',
+            },
           },
         });
 
         expect(
           within(getRows()[0]).getByText(
-            'Amina Example (APX), Ƙuri’u: 34%, Yaɗuwa: 18/36',
+            'Amina Example (APX), Ƙuri’u: 34%, Yaɗuwa: 18 cikin 36',
+          ),
+        ).toBeInTheDocument();
+      });
+
+      it('falls back to the service spread template when the config one is empty', () => {
+        renderWithConfig({
+          translations: {
+            electionResultsBanner: {
+              ...hausaTranslations.electionResultsBanner,
+              spreadDescription: '{achieved} out of {total} states',
+            },
+          },
+          results: {
+            ...electionResultsFixture,
+            translations: { spreadDescription: '' },
+          },
+        });
+
+        expect(
+          within(getRows()[0]).getByText(
+            'Amina Example (APX), Votes: 34%, Yaɗuwa: 18 out of 36 states',
           ),
         ).toBeInTheDocument();
       });
@@ -690,7 +849,9 @@ describe('ArticleElectionResults', () => {
       });
 
       expect(
-        screen.getByText('Last updated: 15:30 local time (GMT+1)'),
+        screen.getByText(
+          lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+        ),
       ).toBeInTheDocument();
 
       expect(
@@ -708,7 +869,9 @@ describe('ArticleElectionResults', () => {
 
         expect(screen.getByText(message)).toBeInTheDocument();
         expect(
-          screen.getByText('Last updated: 15:30 local time (GMT+1)'),
+          screen.getByText(
+            lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+          ),
         ).toBeInTheDocument();
         expect(screen.queryByRole('list')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();

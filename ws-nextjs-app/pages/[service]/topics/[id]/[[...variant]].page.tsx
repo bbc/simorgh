@@ -9,6 +9,7 @@ import PageDataParams from '#app/models/types/pageDataParams';
 import deriveVariant from '#utilities/deriveVariant';
 import isTest from '#app/lib/utilities/isTest';
 import handleError from '#app/routes/utils/handleError';
+import getElectionBanner from '#utilities/getElectionBanner';
 import getPageData from '../../../../utilities/pageRequests/getPageData';
 
 const TopicPage = dynamic(() => import('#app/pages/TopicPage/TopicPage'));
@@ -93,6 +94,7 @@ export const getServerSideProps = withRequestProps(async context => {
       page: page || null,
       pageData: {
         ...data.pageData,
+        electionBanner: getElectionBanner(data.pageData.electionBanner),
         metadata: {
           ...data.pageData.metadata,
           type: TOPIC_PAGE,

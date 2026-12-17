@@ -6,6 +6,7 @@ import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
 import { ROUTING_INFORMATION } from '#app/lib/logger.const';
 import PageDataParams from '#app/models/types/pageDataParams';
 import handleError from '#app/routes/utils/handleError';
+import getElectionBanner from '#utilities/getElectionBanner';
 import getPageData from '../../../utilities/pageRequests/getPageData';
 
 const logger = nodeLogger(__filename);
@@ -91,6 +92,7 @@ export default async (context: GetServerSidePropsContext) => {
         curations: pageData.curations ?? null,
         description: pageData.description ?? null,
         seoDescription: pageData.seoDescription ?? null,
+        electionBanner: getElectionBanner(pageData.electionBanner),
       },
       pageType: HOME_PAGE,
       pathname: resolvedUrlWithoutQuery,

@@ -61,6 +61,7 @@ export const service: DefaultServiceConfig = {
         dataNotAvailable: 'The data is currently unavailable',
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
+        spreadDescription: '{achieved} out of {total} states',
         votes: 'Votes',
       },
       and: 'and',

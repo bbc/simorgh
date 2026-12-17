@@ -1,4 +1,5 @@
 import { render } from '#app/components/react-testing-library-with-providers';
+import electionResultsFixture from '#app/pages/ArticlePage/ArticleElectionResults/fixtures';
 import TopicPageElectionBanner from '.';
 
 const ELEMENT_ID = 'election-banner';
@@ -62,5 +63,42 @@ describe('TopicPageElectionBanner', () => {
     );
 
     expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
+  });
+
+  describe('with election results', () => {
+    it('renders the results banner instead of the iframe', () => {
+      const { getByRole, queryByTestId } = render(
+        <TopicPageElectionBanner
+          curationIds={[]}
+          results={electionResultsFixture}
+        />,
+        {
+          service: 'pidgin',
+          pageType: 'topic',
+          toggles: { electionBanner: { enabled: true } },
+        },
+      );
+
+      expect(
+        getByRole('region', { name: electionResultsFixture.title }),
+      ).toBeInTheDocument();
+      expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
+    });
+
+    it('does not render when the toggle is disabled', () => {
+      const { queryByRole } = render(
+        <TopicPageElectionBanner
+          curationIds={[]}
+          results={electionResultsFixture}
+        />,
+        {
+          service: 'pidgin',
+          pageType: 'topic',
+          toggles: { electionBanner: { enabled: false } },
+        },
+      );
+
+      expect(queryByRole('region')).not.toBeInTheDocument();
+    });
   });
 });

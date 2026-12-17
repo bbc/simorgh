@@ -4,23 +4,20 @@ The `ArticleElectionResults` component is the election results banner shown abov
 
 ## Props
 
-| Argument  | Type                  | Required | Default     | Example                      |
-| --------- | --------------------- | -------- | ----------- | ---------------------------- |
-| results   | `ElectionResults`     | Yes      | -           | `pageData.electionBanner`    |
-| aboutTags | `Tag[]`               | No       | -           | `metadata.tags.about`        |
-| taggings  | `MetadataTaggings`    | No       | -           | `metadata.passport.taggings` |
-| variant   | `'article' \| 'live'` | No       | `'article'` | `'live'`                     |
+| Argument | Type                             | Required | Default     | Example                   |
+| -------- | -------------------------------- | -------- | ----------- | ------------------------- |
+| results  | `ElectionResults \| null`        | Yes      | -           | `pageData.electionBanner` |
+| variant  | `'article' \| 'live' \| 'topic'` | No       | `'article'` | `'live'`                  |
+| showCtas | `boolean`                        | No       | `true`      | `false`                   |
 
 The `ElectionResults` data type is in `src/app/models/types/elections.ts`.
+
+`showCtas={false}` hides the LIVE and results links. The explainer toggle still shows. `ArticlePage` passes `false`; the homepage keeps the links.
 
 ## Usage
 
 ```tsx
-<ArticleElectionResults
-  results={pageData.electionBanner}
-  aboutTags={aboutTags}
-  taggings={taggings}
-/>
+<ArticleElectionResults results={pageData.electionBanner} showCtas={false} />
 ```
 
 The layout uses logical CSS properties, so it flips for right-to-left services without extra props:
@@ -31,9 +28,13 @@ The layout uses logical CSS properties, so it flips for right-to-left services w
 </ServiceContextProvider>
 ```
 
+On the homepage, `HomePageElectionBanner` renders this component, with the links, when the `electionBanner` toggle is on and `pageData.electionBanner` is set. Otherwise it keeps the Associated Press iframe. simorgh-bff doesn't send homepage election data yet, so `handleHomepageRoute` uses `fixtures.ts` when running locally (`SIMORGH_APP_ENV=local`), for example on http://localhost:7081/hausa. Homepage data from simorgh-bff replaces the fixture, and test and live get no fixture.
+
+On topic pages, `TopicPageElectionBanner` renders this component with `variant="topic"` when the toggle is on and `pageData.electionBanner` is set; otherwise it keeps the curation-matched iframe. The topic route uses the same local-only fallback (`getElectionBanner`), for example on http://localhost:7081/pidgin/topics/c95y35941vrt.
+
 ### When to use this component
 
-On article pages, when simorgh-bff returns election data for the service.
+On article, live and home pages, when there is election data for the service.
 
 ### When not to use this component
 
@@ -41,31 +42,34 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 
 ### Accessibility notes
 
+- The banner is a `section` labelled by its title (`aria-labelledby` with a `useId` id), so screen readers list it as a region named after the election.
 - The title is a level 2 heading.
-- Candidates are a list. Each item has one visually hidden sentence, e.g. "Amina Example (APX), Winner, Votes: 34%, Spread: 18/36". The visual name, bar, percentage and spread are `aria-hidden`, so screen readers don't read the fragments twice. "Winner" is only added for the declared winner, and spread is left out of final results, as on screen.
+- Candidates are a list. Each item has one visually hidden sentence, e.g. "Amina Example (APX), Winner, Votes: 34%, Spread: 18 of 36 states". The visual name, bar, percentage and spread are `aria-hidden`, so screen readers don't read the fragments twice. "Winner" is only added for the declared winner, and spread is left out of final results, as on screen.
 - The live dot and the arrow on the explainer toggle are decorative and hidden from screen readers with `aria-hidden`.
+- In "last updated", the time and the Latin text after it (e.g. "15:30 (GMT+1)") are wrapped in `<bdi dir="ltr">`, so right-to-left services read the label, colon, space, then the time in order. If the template has no `{{date}}` and no time, the time is added after the label, e.g. "آخر تحديث: 15:30".
 - The explainer toggle is a `button` with `type="button"` and `aria-expanded`.
+- While the explainer is collapsed, its text is also in visually hidden text before the candidate list, so screen readers hear the winning rule with the results. Once expanded, the hidden copy is removed and only the visible detail is read, so it isn't announced twice.
 
 ## Data source
 
-| Part           | Source                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| Title          | `title`                                                                                                      |
-| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                            |
-| Bar            | Width relative to the leading candidate, `party.colour`                                                      |
-| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                 |
-| Spread         | `spread` translation                                                                                         |
-| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                    |
-| LIVE button    | `liveResults` translation, then `live`, then "LIVE results"; link from config `translations.liveResultsLink` |
-| Results button | `CTA.text`, `CTA.link`                                                                                       |
-| Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1  |
-| Subheader      | `resultsAwaiting` before counting starts, `tieCondition` for a tie, otherwise `results`                      |
-| Status message | `dataDisputed` or `dataNotAvailable` translation, in place of the subheader and results                      |
-| Winner         | `winner` translation and the winning candidate's `name`                                                      |
-| Screen reader  | Optional `votes` label (English fallback "Votes") and the `spread` label                                     |
-| Explainer      | `explainer`, toggled by the `howItWorks` translation                                                         |
+| Part           | Source                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Title          | `title`                                                                                                                              |
+| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                                                    |
+| Bar            | Width relative to the leading candidate, `party.colour`                                                                              |
+| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                                         |
+| Spread         | `spread` translation                                                                                                                 |
+| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                                            |
+| LIVE button    | `liveResults` translation, then `live`, then "LIVE results"; link from config `translations.liveResultsLink`                         |
+| Results button | `CTA.text`, `CTA.link`                                                                                                               |
+| Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1                          |
+| Subheader      | `resultsAwaiting` before counting starts, `tieCondition` for a tie, otherwise `results`                                              |
+| Status message | `dataDisputed` or `dataNotAvailable` translation, in place of the subheader and results                                              |
+| Winner         | `winner` translation and the winning candidate's `name`                                                                              |
+| Screen reader  | Optional `votes` label (English fallback "Votes"), the `spread` label and the `spreadDescription` template (`{achieved}`, `{total}`) |
+| Explainer      | `explainer`, toggled by the `howItWorks` translation                                                                                 |
 
-Each translation is read from the results data's `translations` first. These come from the per-service election config (`1606-nigeria-election/<service>/config.json`) and use the same keys and placeholders. If a key is missing, `null` or blank, the banner uses the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), then English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. The LIVE button only shows when config `translations.liveResultsLink` is a non-blank URL, and the results button only when `CTA.link` is. Other missing values show as `null`. Amharic and Tigrinya have no `votes` translation yet, so they fall back to "Votes".
+Each translation is read from the results data's `translations` first. These come from the per-service election config (`1606-nigeria-election/<service>/config.json`) and use the same keys and placeholders. If a key is missing, `null` or blank, the banner uses the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), then English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. The LIVE button only shows when config `translations.liveResultsLink` is a non-blank URL, and the results button only when `CTA.link` is. Other missing values show as `null`. Amharic and Tigrinya have no `votes` translation yet, so they fall back to "Votes". Only Pidgin has its own `spreadDescription`; the other services use the English template until VJ supplies translations.
 
 ## Behaviour
 
@@ -86,10 +90,11 @@ If the two candidates with the most votes (`totalVotes`, not counting the Others
 
 The `live` variant is used by the live page `LiveElectionBanner`. It shows a LIVE label above the title, drops the LIVE and results links, centres the explainer toggle and draws the background edge to edge. `LiveElectionBanner` uses it when the live page data has `electionResults`; otherwise it falls back to the iframe `ElectionBanner`.
 
+The `topic` variant follows the topic page design: the title and subtitle are visually hidden but still name the region, the plain "Results" heading is visually hidden (awaiting and tie headings stay visible), the links stack full width below 400px, and the last updated line sits at the bottom.
+
 Not done yet:
 
 - **Spread:** shows `reporting.returned/total` as a placeholder. simorgh-bff always sends `achievedAreas: null` for now.
-- **LIVE updates:** uses `CTA.link` until there is a live page link.
 
 The service config will need:
 

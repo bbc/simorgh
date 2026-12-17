@@ -547,7 +547,10 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
       {pageData?.electionBanner && (
-        <ArticleElectionResults results={pageData.electionBanner} />
+        <ArticleElectionResults
+          results={pageData.electionBanner}
+          showCtas={false}
+        />
       )}
       {!pageData?.electionBanner && shouldShowElectionBanner && (
         <ElectionBanner aboutTags={aboutTags} />

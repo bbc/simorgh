@@ -1,5 +1,6 @@
 import { GetServerSidePropsContext } from 'next';
 import pidginTopicFixtureData from '#data/pidgin/topics/c95y35941vrt.json';
+import localElectionResults from '#app/pages/ArticlePage/ArticleElectionResults/fixtures';
 import * as getPageDataModule from '../../../../utilities/pageRequests/getPageData';
 import { getServerSideProps as handleTopicRoute } from './[[...variant]].page';
 
@@ -103,5 +104,47 @@ describe('handleTopicRoute', () => {
       'Cache-Control',
       expect.stringContaining('max-age=240'),
     );
+  });
+
+  describe('election banner', () => {
+    const originalEnvironment = process.env.SIMORGH_APP_ENV;
+
+    afterEach(() => {
+      process.env.SIMORGH_APP_ENV = originalEnvironment;
+    });
+
+    it.each(['test', 'live'])(
+      'does not add local election results in %s',
+      async environment => {
+        process.env.SIMORGH_APP_ENV = environment;
+
+        const result = await handleTopicRoute(mockGetServerSidePropsContext);
+
+        expect(result.props.pageData?.electionBanner).toBeNull();
+      },
+    );
+
+    it('adds the local election results fixture when running locally', async () => {
+      process.env.SIMORGH_APP_ENV = 'local';
+
+      const result = await handleTopicRoute(mockGetServerSidePropsContext);
+
+      expect(result.props.pageData?.electionBanner).toBe(localElectionResults);
+    });
+
+    it('prefers election results sent by the BFF', async () => {
+      process.env.SIMORGH_APP_ENV = 'local';
+      const electionBanner = { ...localElectionResults, title: 'From the BFF' };
+      jest.spyOn(getPageDataModule, 'default').mockResolvedValue({
+        data: {
+          pageData: { ...pidginTopicFixtureData.data, electionBanner },
+          status: 200,
+        },
+      });
+
+      const result = await handleTopicRoute(mockGetServerSidePropsContext);
+
+      expect(result.props.pageData?.electionBanner).toBe(electionBanner);
+    });
   });
 });

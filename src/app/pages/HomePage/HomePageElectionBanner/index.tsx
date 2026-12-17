@@ -2,14 +2,24 @@ import { use } from 'react';
 import ElectionBanner from '#app/components/ElectionBanner';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
+import { ElectionResults } from '#app/models/types/elections';
+import ArticleElectionResults from '#app/pages/ArticlePage/ArticleElectionResults';
 import './index.scss';
 
 // The homepage isn't tied to specific content, so unlike Article/Topic pages
 // it doesn't need isElectionBannerVisible's tag-matching: it's eligible
-// whenever the toggle is on and the service has an Associated Press banner.
-const HomePageElectionBanner = () => {
+// whenever the toggle is on and there are BFF results or an Associated Press banner.
+type Props = {
+  results?: ElectionResults | null;
+};
+
+const HomePageElectionBanner = ({ results }: Props) => {
   const { electionBanner } = use(ServiceContext);
   const { enabled: electionBannerEnabled } = useToggle('electionBanner');
+
+  if (electionBannerEnabled && results) {
+    return <ArticleElectionResults results={results} />;
+  }
 
   const shouldShowElectionBanner = Boolean(
     electionBannerEnabled && electionBanner?.assocPressIframeSrc,
