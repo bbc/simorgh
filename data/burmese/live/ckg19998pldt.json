@@ -51,9 +51,7 @@
       "keyHighlight":{
         "id":null
       },
-      "electionBanner":{
-        "id":null
-      },
+      "electionBanner":null,
       "supportingLinks":{
         "id":null
       },

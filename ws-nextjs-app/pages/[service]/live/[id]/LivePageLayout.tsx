@@ -69,7 +69,7 @@ export type ComponentProps = {
       title: string;
     } | null;
     taggings?: { predicate: string; value: string }[]; // TODO
-    electionResults?: ElectionResults | null;
+    electionBanner?: ElectionResults | null;
   };
 };
 
@@ -108,7 +108,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
     portraitVideoItems,
     sportDataEventContent,
     taggings,
-    electionResults,
+    electionBanner,
   } = pageData;
 
   const initialStreamData = liveTextStream?.content?.data ?? null;
@@ -250,7 +250,7 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
           mediaCollections={mediaCollections}
           showSportData={showSportData}
           taggings={taggings}
-          electionResults={electionResults}
+          electionResults={electionBanner}
         />
         {showSportData && (
           <HeadToHeadV2

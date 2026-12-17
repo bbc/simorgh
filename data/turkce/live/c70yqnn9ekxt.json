@@ -181,9 +181,7 @@
     },
     "mediaCollections": null,
     "keyHighlight": null,
-    "electionBanner": {
-      "id": null
-    },
+    "electionBanner": null,
     "supportingLinks": {
       "id": null,
       "position": null
