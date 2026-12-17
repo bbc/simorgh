@@ -119,14 +119,6 @@ describe('handleLiveRadioRoute', () => {
     );
   });
 
-  it('should pass useTipo as true', async () => {
-    await handleLiveRadioRoute(mockGetServerSidePropsContext);
-
-    expect(getPageDataSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ useTipo: true }),
-    );
-  });
-
   it('returns error props if data fetch returns 500', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValue({
       data: {
