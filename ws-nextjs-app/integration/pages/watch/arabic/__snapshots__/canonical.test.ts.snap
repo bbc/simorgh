@@ -127,7 +127,7 @@ exports[`Canonical Watch Image should match snapshot 1`] = `
 <noscript>
   <div>
     <div
-      class="css-1086ww5"
+      class="css-pflhn3"
     >
       <strong
         class="css-pow7hy"
@@ -157,7 +157,7 @@ exports[`Canonical Watch Media Loader renders a valid container 1`] = `
       <noscript>
         <div>
           <div
-            class="css-1086ww5"
+            class="css-pflhn3"
           >
             <strong
               class="css-pow7hy"
