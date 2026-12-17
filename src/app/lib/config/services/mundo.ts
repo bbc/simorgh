@@ -615,6 +615,7 @@ export const service: DefaultServiceConfig = {
           thirdPlaceFinal: 'Tercer puesto',
         },
       },
+      readMoreNew: 'Más información',
     },
     mostRead: {
       header: 'Lecturas más populares',
