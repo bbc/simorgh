@@ -22,7 +22,11 @@ const HomePageElectionBanner = ({ results }: Props) => {
   if (isLite) return null;
 
   if (electionBannerEnabled && results) {
-    return <ArticleElectionResults results={results} />;
+    return (
+      <div className="home-page-election-results">
+        <ArticleElectionResults results={results} />
+      </div>
+    );
   }
 
   const shouldShowElectionBanner = Boolean(

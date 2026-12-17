@@ -39,3 +39,21 @@
     margin-inline: auto;
   }
 }
+
+// Matches the curations' vertical margins so the native banner doesn't sit
+// flush against the nav or the account sign in banner.
+.home-page-election-results {
+  margin-top: theme.$spacings-triple;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    margin-top: theme.$spacings-quadruple;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-sextuple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    margin-top: theme.$spacings-quintuple;
+  }
+}

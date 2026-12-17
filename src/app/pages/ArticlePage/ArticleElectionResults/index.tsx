@@ -432,11 +432,7 @@ const ArticleElectionResults = ({
                 </div>
               )
             : (hasLiveLink || hasResultsLink || Boolean(explainerToggle)) && (
-                <div
-                  className={`${styles.actions} ${
-                    isTopic ? styles.actionsTopic : ''
-                  }`}
-                >
+                <div className={styles.actions}>
                   {hasLiveLink && (
                     <a
                       className={`${styles.button} ${styles.live}`}

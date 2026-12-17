@@ -319,11 +319,7 @@ $others-colour: #9e9e9e;
 .actions {
   display: grid;
   gap: rem(12);
-  grid-template-columns: 1fr; // group 0: stacked
-
-  @include from($group-1) {
-    grid-template-columns: 1fr 1fr; // group 1: two equal columns
-  }
+  grid-template-columns: 1fr; // groups 0-1: stacked full width
 
   // groups 2-4: buttons hug their labels and wrap when they don't fit
   @include from($group-2) {
@@ -336,13 +332,6 @@ $others-colour: #9e9e9e;
   @include from($group-3) {
     justify-content: flex-start;
     gap: rem(16);
-  }
-}
-
-// Topic page: links stay stacked full width until group 2
-.actionsTopic {
-  @include from($group-1) {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -431,10 +420,10 @@ $others-colour: #9e9e9e;
     line-height: rem(22);
   }
   @include from($group-2) {
-    flex-basis: 100%; // group 2: own row, centred
+    flex-basis: 100%; // groups 2-3: own row, centred
   }
-  @include from($group-3) {
-    flex-basis: auto; // groups 3-4: same row as buttons, right aligned
+  @include from($group-4) {
+    flex-basis: auto; // group 4: same row as buttons, right aligned
     margin-inline-start: auto;
   }
 }
