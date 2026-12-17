@@ -80,22 +80,17 @@ const readCssFiles = (files: string[], logCode: string): string =>
     return css;
   }, '');
 
-const loadManifest = <T extends BuildManifest | LoadableManifest>(
+const readManifest = <T extends BuildManifest | LoadableManifest>(
   manifestPath: string,
   errorCode: string,
 ): T | null => {
-  if (manifestCache.has(manifestPath))
-    return manifestCache.get(manifestPath) as T;
-
   if (!existsSync(manifestPath)) return null;
 
   const content = safeReadFile(manifestPath, errorCode);
   if (content === null) return null;
 
   try {
-    const parsed: T = JSON.parse(content);
-    manifestCache.set(manifestPath, parsed);
-    return parsed;
+    return JSON.parse(content);
   } catch (e) {
     logger.error(errorCode, {
       event: errorCode,
@@ -104,6 +99,18 @@ const loadManifest = <T extends BuildManifest | LoadableManifest>(
     });
     return null;
   }
+};
+
+const loadManifest = <T extends BuildManifest | LoadableManifest>(
+  manifestPath: string,
+  errorCode: string,
+): T | null => {
+  if (manifestCache.has(manifestPath))
+    return manifestCache.get(manifestPath) as T;
+
+  const manifest = readManifest<T>(manifestPath, errorCode);
+  if (manifest) manifestCache.set(manifestPath, manifest);
+  return manifest;
 };
 
 /**
@@ -208,30 +215,35 @@ const getTurbopackDevCss = (
   dynamicIds: Array<string | number>,
 ): string => {
   const distDir = join(process.cwd(), 'build/dev');
-  const readManifest = (entry: string, name: string) => {
-    const path = join(distDir, 'server/pages', entry, name);
-    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null;
-  };
   const ids = new Set(dynamicIds.map(String));
 
   const files = ['/_app', page].flatMap(entry => {
-    const build: BuildManifest | null = readManifest(
-      entry,
-      'build-manifest.json',
+    const entryDir = join(distDir, 'server/pages', entry);
+    const build = readManifest<BuildManifest>(
+      join(entryDir, 'build-manifest.json'),
+      logCodes.BUILD_MANIFEST_CSS_READ_ERROR,
     );
-    const loadable: LoadableManifest =
-      readManifest(entry, 'react-loadable-manifest.json') ?? {};
+    const loadable = readManifest<LoadableManifest>(
+      join(entryDir, 'react-loadable-manifest.json'),
+      logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+    );
     return [
       ...Object.values(build?.pages ?? {}).flat(),
-      ...Object.entries(loadable)
-        .filter(([key]) => ids.has(key))
+      ...Object.entries(loadable ?? {})
+        .filter(([key, chunk]) => ids.has(key) || ids.has(String(chunk.id)))
         .flatMap(([, chunk]) => chunk.files),
     ];
   });
 
   return [...new Set(files)]
     .filter(file => file.endsWith('.css'))
-    .map(file => readFileSync(join(distDir, file), 'utf-8'))
+    .map(
+      file =>
+        safeReadFile(
+          join(distDir, file),
+          logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+        ) ?? '',
+    )
     .join('\n');
 };
 

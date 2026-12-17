@@ -508,6 +508,49 @@ describe('getAmpLiteCss utilities', () => {
       expect(loggerMock.warn).not.toHaveBeenCalled();
     });
 
+    it('development: matches build/dev dynamic CSS by chunk id', () => {
+      (process.env as { [key: string]: string | undefined }).NODE_ENV =
+        'development';
+      const files: Record<string, string> = {
+        '/app/build/dev/server/pages/[service]/articles/react-loadable-manifest.json':
+          JSON.stringify({ theme: { id: 7, files: ['static/theme.css'] } }),
+        '/app/build/dev/static/theme.css': '.theme{}',
+      };
+      existsSyncMock.mockImplementation((p: string) => p in files);
+      readFileSyncMock.mockImplementation((p: string) => files[p]);
+
+      expect(
+        getAmpLiteCss({ page: '/[service]/articles', dynamicIds: [7] }),
+      ).toBe('.theme{}');
+    });
+
+    it('development: logs unreadable build/dev files and returns the remaining CSS', () => {
+      (process.env as { [key: string]: string | undefined }).NODE_ENV =
+        'development';
+      const pagesPath = '/app/build/dev/server/pages';
+      const files: Record<string, string> = {
+        [`${pagesPath}/_app/react-loadable-manifest.json`]: '{"theme":',
+        [`${pagesPath}/[service]/articles/react-loadable-manifest.json`]:
+          JSON.stringify({
+            article: {
+              id: 'article',
+              files: ['static/missing.css', 'static/article.css'],
+            },
+          }),
+        '/app/build/dev/static/article.css': '.article{}',
+      };
+      existsSyncMock.mockImplementation((p: string) => p in files);
+      readFileSyncMock.mockImplementation((p: string) => {
+        if (!(p in files)) throw new Error(`ENOENT: ${p}`);
+        return files[p];
+      });
+
+      expect(
+        getAmpLiteCss({ page: '/[service]/articles', dynamicIds: ['article'] }),
+      ).toContain('.article{}');
+      expect(loggerMock.error).toHaveBeenCalledTimes(2);
+    });
+
     describe('in development', () => {
       beforeEach(() => {
         (process.env as { [key: string]: string | undefined }).NODE_ENV =
