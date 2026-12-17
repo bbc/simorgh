@@ -376,7 +376,10 @@ describe('handleArticleRoute', () => {
 
     const result = await handleArticleRoute(mockGetServerSidePropsContext);
 
-    expect(result.props.status).toEqual(200);
+    expect(result.props).toMatchObject({
+      status: 200,
+      articleFreshnessReferenceTime: 1234567890000,
+    });
   });
 
   it('uses the public watch path for canonical metadata after rewriting', async () => {

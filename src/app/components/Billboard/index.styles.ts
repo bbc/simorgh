@@ -95,23 +95,6 @@ export default {
         paddingBottom: 0,
       },
     }),
-  heading: ({ mq, spacings }: Theme) =>
-    css({
-      paddingBottom: `${spacings.FULL}rem`,
-      textDecoration: 'none',
-      [mq.GROUP_1_MIN_WIDTH]: {
-        paddingBottom: `${spacings.DOUBLE}rem`,
-      },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        paddingBottom: `${spacings.FULL}rem`,
-      },
-    }),
-
-  billboardMoreOnThisHeading: ({ spacings }: Theme) =>
-    css({
-      marginBottom: `${spacings.DOUBLE}rem`,
-    }),
-
   liveLabelPulse: ({ mq, palette, spacings }: Theme) =>
     css({
       width: `${spacings.HALF + spacings.DOUBLE}rem`,

@@ -32,6 +32,23 @@ const translateBengaliNumerals = makeNumeralTranslator(Bengali);
 const translateBurmeseNumerals = makeNumeralTranslator(Burmese);
 const translateNepaliNumerals = makeNumeralTranslator(Nepali);
 
+const ISO_DURATION_PATTERN =
+  /^\+?P(?:(0+)Y)?(?:(0+)M)?(?:(0+)W)?(?:(\d+)D)?(?:T(?:(\d+(?:[.,]\d{1,9})?)H)?(?:(\d+(?:[.,]\d{1,9})?)M)?(?:(\d+(?:[.,]\d{1,9})?)S)?)?$/i;
+
+const durationPartToSeconds = (
+  value: string | undefined,
+  secondsPerUnit: number,
+) => {
+  if (!value) return 0;
+
+  const [integer, fraction = ''] = value.replace(',', '.').split('.');
+  const integerSeconds = Number(integer) * secondsPerUnit;
+  const fractionalSeconds =
+    (Number(fraction) * secondsPerUnit) / 10 ** fraction.length;
+
+  return integerSeconds + fractionalSeconds;
+};
+
 // Mirrors the digit conversion done by each Moment locale's postformat
 const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
   string,
@@ -65,29 +82,31 @@ const LOCALE_NUMBERING_SYSTEM_OVERRIDES: Record<
   ta: { locale: 'ta-u-nu-latn', numberingSystem: 'latn' },
 };
 
-export const sanitiseDuration = (duration: ISODuration) => {
-  const durationApi = globalThis.Temporal?.Duration;
+export const getDurationInSeconds = (duration: ISODuration) => {
+  const match = ISO_DURATION_PATTERN.exec(duration);
+  const [, years, months, weeks, days, hours, minutes, seconds] = match ?? [];
+  const hasDuration = [
+    years,
+    months,
+    weeks,
+    days,
+    hours,
+    minutes,
+    seconds,
+  ].some(Boolean);
+  const hasInvalidFraction =
+    (Boolean(hours?.match(/[.,]/)) && [minutes, seconds].some(Boolean)) ||
+    (Boolean(minutes?.match(/[.,]/)) && Boolean(seconds));
 
-  if (!durationApi) {
-    return { total: () => 0 };
-  }
+  const totalSeconds =
+    hasDuration && !hasInvalidFraction
+      ? durationPartToSeconds(days, 86400) +
+        durationPartToSeconds(hours, 3600) +
+        durationPartToSeconds(minutes, 60) +
+        durationPartToSeconds(seconds, 1)
+      : 0;
 
-  try {
-    const parsedDuration = durationApi.from(duration);
-
-    if (
-      parsedDuration.sign === -1 ||
-      parsedDuration.years ||
-      parsedDuration.months ||
-      parsedDuration.weeks
-    ) {
-      return durationApi.from('PT0S');
-    }
-
-    return parsedDuration;
-  } catch {
-    return durationApi.from('PT0S');
-  }
+  return Number.isFinite(totalSeconds) ? totalSeconds : 0;
 };
 
 export const sanitiseLocale = (locale: Locale): string => {

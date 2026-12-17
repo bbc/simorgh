@@ -45,19 +45,6 @@ const styles = {
       display: 'flex',
       flexDirection: 'column',
     }),
-  title: () =>
-    css({
-      margin: 0,
-    }),
-
-  description: ({ spacings, mq }: Theme) =>
-    css({
-      marginTop: `${spacings.FULL}rem`,
-      [mq.GROUP_0_MAX_WIDTH]: {
-        display: 'none',
-      },
-    }),
-
   actionsContainer: ({ mq, spacings }: Theme) =>
     css({
       display: 'flex',

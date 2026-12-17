@@ -17,7 +17,6 @@ import {
 import {
   ARTICLE_PAGE,
   CORRESPONDENT_STORY_PAGE,
-  HOME_PAGE,
   MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
@@ -26,10 +25,10 @@ import {
 } from '#app/routes/utils/pageTypes';
 import { ComponentExperimentProps, PageTypes } from '#app/models/types/global';
 import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
+import getArticleFreshness from '#app/lib/analyticsUtils/getArticleFreshness';
 import getEnrichedArticleATIData from './getEnrichedArticleATIData';
 import getEnrichedMostReadATIData from './getEnrichedMostReadATIData';
 import getEnrichedMediaArticleATIData from './getEnrichedMediaArticleATIData';
-import getEnrichedHomePageATIData from './getEnrichedHomePageATIData';
 
 type ReverbParamsContextProps = {
   reverbParams: ReverbBeaconConfig;
@@ -48,6 +47,7 @@ export type PageMetadata = {
 
 type ReverbParamsProviderProps = {
   metadata?: PageMetadata;
+  referenceTime?: number;
 };
 
 const getPageTypeHandler = pageType => {
@@ -62,8 +62,6 @@ const getPageTypeHandler = pageType => {
       return getEnrichedMediaArticleATIData;
     case MOST_READ_PAGE:
       return getEnrichedMostReadATIData;
-    case HOME_PAGE:
-      return getEnrichedHomePageATIData;
     default:
       return null;
   }
@@ -80,6 +78,7 @@ const getEnrichedATIData = ({ pageMetadata, serviceContext, pageType }) => {
 export const ReverbParamsContextProvider = ({
   children,
   metadata,
+  referenceTime,
 }: PropsWithChildren<ReverbParamsProviderProps>) => {
   const requestContext = use(RequestContext);
   const serviceContext = use(ServiceContext);
@@ -95,10 +94,32 @@ export const ReverbParamsContextProvider = ({
     pageType: requestContext?.pageType,
   });
 
+  const { contentType, timeUpdated, pageIdentifier } = enrichedAtiData;
+  const isArticlePage =
+    requestContext?.pageType === ARTICLE_PAGE ||
+    requestContext?.pageType === STORY_PAGE ||
+    requestContext?.pageType === CORRESPONDENT_STORY_PAGE;
+  const articleCohort = useMemo(
+    () => ({
+      pageIdentifier,
+      freshness: isArticlePage
+        ? getArticleFreshness({
+            contentType,
+            timeUpdated,
+            referenceTime,
+          })
+        : undefined,
+    }),
+    [contentType, timeUpdated, pageIdentifier, referenceTime, isArticlePage],
+  );
+
   const { reverbParams, resonanceParams } = buildAnalyticsParams({
     requestContext,
     serviceContext,
-    atiData: enrichedAtiData,
+    atiData: {
+      ...enrichedAtiData,
+      articleFreshness: articleCohort.freshness,
+    },
     isSignedIn,
     hashedId,
     isPersonalisationOn,

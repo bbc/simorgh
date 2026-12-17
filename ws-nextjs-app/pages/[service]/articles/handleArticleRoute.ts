@@ -222,6 +222,7 @@ export default async (
 
   return {
     props: {
+      articleFreshnessReferenceTime: Date.now(),
       country,
       id: resolvedUrlWithoutQuery,
       pageData: {

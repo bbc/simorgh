@@ -88,7 +88,6 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
             <Heading
               id="content"
               level={1}
-              css={styles.title}
               className={clsx('title', textStyles.title)}
             >
               {title}

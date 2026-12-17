@@ -6,6 +6,7 @@ import {
 } from '../../components/react-testing-library-with-providers';
 
 import { STORY_PAGE, HOME_PAGE, LIVE_PAGE } from '../../routes/utils/pageTypes';
+import { PageTypes } from '../../models/types/global';
 import { EventTrackingContext } from '.';
 import fixtureData from './fixtureData.json';
 
@@ -43,7 +44,7 @@ describe('Expected use', () => {
     } = fixtureData;
 
     render(<TestComponent />, {
-      pageMetadata: { atiAnalytics, type },
+      pageMetadata: { atiAnalytics, type: type as PageTypes },
       service: 'pidgin',
       toggles: defaultToggles,
       pageType: STORY_PAGE,

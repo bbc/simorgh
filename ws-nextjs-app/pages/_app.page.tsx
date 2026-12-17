@@ -1,4 +1,3 @@
-import 'temporal-polyfill/global';
 import { AppProps } from 'next/app';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import ThemeProvider from '#app/components/ThemeProvider';
@@ -21,10 +20,12 @@ import { UserContextProvider } from '#app/contexts/UserContext';
 import { AccountProvider } from '#app/contexts/AccountContext';
 import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
 import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
+import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
   pageProps: {
+    articleFreshnessReferenceTime?: number;
     bbcOrigin?: string;
     cspHeader?: string | null;
     id?: string;
@@ -60,12 +61,14 @@ interface Props {
 export default function CustomApp({
   Component,
   pageProps,
+  router,
 }: AppProps<Props['pageProps']>) {
   if (!pageProps.service) {
     return <Component {...pageProps} />;
   }
 
   const {
+    articleFreshnessReferenceTime,
     bbcOrigin,
     cspHeader = null,
     id,
@@ -131,13 +134,27 @@ export default function CustomApp({
           primaryMediaType={primaryMediaType}
         >
           <AppOptimizelyProvider>
+            {status === 200 && (
+              <ReturnVisitTracking
+                pageType={pageType}
+                url={router.asPath?.split('#')[0] ?? pathname}
+              />
+            )}
             <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider metadata={pageData?.metadata}>
+              <ReverbParamsContextProvider
+                metadata={pageData?.metadata}
+                referenceTime={articleFreshnessReferenceTime}
+              >
                 <EventTrackingContextProvider atiData={atiAnalytics}>
                   {isAvEmbeds ? (
-                    <ThemeProvider service={service} variant={variant}>
-                      {RenderChildrenOrError}
-                    </ThemeProvider>
+                    <ThemeProviderSCSSModules
+                      service={service}
+                      variant={variant}
+                    >
+                      <ThemeProvider service={service} variant={variant}>
+                        {RenderChildrenOrError}
+                      </ThemeProvider>
+                    </ThemeProviderSCSSModules>
                   ) : (
                     <UserContextProvider>
                       <ThemeProviderSCSSModules

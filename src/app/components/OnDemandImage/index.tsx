@@ -6,7 +6,7 @@ import { getMimeType } from '#app/utilities/imageSrcSets';
 import Image from '#app/components/Image';
 import styles from './index.module.scss';
 
-interface Props {
+export interface Props {
   imageUrl: string;
   alt?: string | null;
   className?: string;
