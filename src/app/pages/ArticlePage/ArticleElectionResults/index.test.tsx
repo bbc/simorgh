@@ -544,14 +544,31 @@ describe('ArticleElectionResults', () => {
   });
 
   describe('live variant', () => {
-    it('should render a LIVE label above the title', () => {
+    it('should render the LIVE label and last updated line above the title', () => {
       renderWithConfig({ variant: 'live' });
 
       const header = screen.getByRole('banner');
-      const [liveLabel, title] = Array.from(header.children);
+      const [liveRow, title] = Array.from(header.children);
+      const [liveLabel, lastUpdated] = Array.from(liveRow.children);
 
       expect(liveLabel).toHaveTextContent('LIVE');
+      expect(lastUpdated).toHaveTextContent(/^Last updated/);
       expect(title).toHaveTextContent('Presidential election 2027');
+      expect(header.children).toHaveLength(2);
+    });
+
+    it('should visually hide the results heading', () => {
+      renderWithConfig({ variant: 'live' });
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: 'Results' }),
+      ).toHaveClass('visuallyHiddenText');
+    });
+
+    it('should render the last updated line once', () => {
+      renderWithConfig({ variant: 'live' });
+
+      expect(screen.getAllByText(/Last updated/)).toHaveLength(1);
     });
 
     it('should not render the LIVE and full results links', () => {

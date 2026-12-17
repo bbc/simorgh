@@ -78,15 +78,38 @@ $others-colour: #9e9e9e;
   }
 }
 
+// Live page: LIVE and last updated sit above the title
+.headerLive {
+  row-gap: theme.$spacings-full;
+
+  @include from($group-3) {
+    grid-template-columns: 1fr;
+    row-gap: theme.$spacings-double;
+  }
+}
+
+.liveRow {
+  display: grid;
+  gap: rem(4);
+
+  @include from($group-3) {
+    grid-template-columns: 1fr auto; // LIVE left, last updated right
+    align-items: center;
+    column-gap: rem(16);
+  }
+}
+
 .liveLabel {
   display: flex;
   align-items: center;
   margin: 0;
-  font-size: rem(14);
+  font-size: rem(20);
+  line-height: rem(24);
   color: $live-colour;
 
   @include from($group-3) {
-    grid-column: 1 / -1; // own row above the title and last updated
+    font-size: rem(24);
+    line-height: rem(28);
   }
 }
 
@@ -362,6 +385,7 @@ $others-colour: #9e9e9e;
 .buttonLabel,
 .liveLabel strong {
   text-box: trim-both cap alphabetic;
+  text-transform: uppercase;
 }
 
 .liveIcon {

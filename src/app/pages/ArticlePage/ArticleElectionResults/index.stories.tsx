@@ -24,3 +24,9 @@ export const RightToLeft = () => (
     <ArticleElectionResults results={electionResultsFixture} />
   </ServiceContextProvider>
 );
+
+export const Live = () => (
+  <ServiceContextProvider service="hausa">
+    <ArticleElectionResults results={electionResultsFixture} variant="live" />
+  </ServiceContextProvider>
+);

@@ -293,7 +293,7 @@ const ArticleElectionResults = ({
     </p>
   );
 
-  // the topic design starts with the candidates, so the plain "Results" label is only for screen readers
+  // the topic and live designs start with the candidates, so the plain "Results" label is only for screen readers
   const isPlainResultsHeading =
     !isPreResults && currentStatus !== ElectionStatus.TIE_CONDITION;
 
@@ -308,17 +308,22 @@ const ArticleElectionResults = ({
           {show(title)}
         </VisuallyHiddenText>
       ) : (
-        <header className={styles.header}>
+        <header
+          className={`${styles.header} ${isLive ? styles.headerLive : ''}`}
+        >
           {isLive && (
-            <p className={styles.liveLabel}>
-              <LiveIcon />
-              <strong>{t?.live ?? 'LIVE'}</strong>
-            </p>
+            <div className={styles.liveRow}>
+              <p className={styles.liveLabel}>
+                <LiveIcon />
+                <strong>{t?.live ?? 'LIVE'}</strong>
+              </p>
+              {lastUpdatedLine}
+            </div>
           )}
           <h2 id={titleId} className={styles.title}>
             {show(title)}
           </h2>
-          {lastUpdatedLine}
+          {!isLive && lastUpdatedLine}
         </header>
       )}
 
@@ -348,7 +353,7 @@ const ArticleElectionResults = ({
             </div>
           )}
 
-          {isTopic && isPlainResultsHeading ? (
+          {(isTopic || isLive) && isPlainResultsHeading ? (
             <VisuallyHiddenText as="h3">{resultsHeading}</VisuallyHiddenText>
           ) : (
             <h3 className={styles.resultsHeading}>{resultsHeading}</h3>

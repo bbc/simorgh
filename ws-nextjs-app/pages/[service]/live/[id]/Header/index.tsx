@@ -72,10 +72,13 @@ const Header = ({
     isElectionBannerVisible({
       electionBannerEnabled,
       electionThingIds: electionBanner?.electionThingIds,
+      hasElectionResults: Boolean(electionResults),
       taggings,
     }) &&
     !hasLiveMediaStream;
 
+  const hasBannerLiveLabel =
+    shouldShowElectionBanner && Boolean(electionResults);
   const isHeaderImage = !isLite && hasHeaderImage && !shouldShowElectionBanner;
   const shouldShowLiveMedia = !isLite && hasLiveMediaStream;
   const isWithImageLayout = isHeaderImage || shouldShowLiveMedia;
@@ -137,7 +140,7 @@ const Header = ({
                   showSportData && styles.sportTitleRow,
                 ]}
               >
-                {showLiveLabel && (
+                {showLiveLabel && !hasBannerLiveLabel && (
                   <LiveLabelHeader
                     isHeaderImage={isWithImageLayout}
                     showSportData={showSportData || shouldShowElectionBanner}

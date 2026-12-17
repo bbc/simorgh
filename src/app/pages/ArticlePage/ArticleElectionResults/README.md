@@ -88,7 +88,7 @@ simorgh-bff only sends `FINISHED` or `null` so far. When `status` is `null` or `
 
 If the two candidates with the most votes (`totalVotes`, not counting the Others row) have the same number of votes, above 0, the banner shows `TIE_CONDITION` even when `status` is `null`, `COUNTING` or `FINISHED`. A sent `DATA_DISPUTED`, `DATA_NOT_AVAILABLE` or `NOT_YET_STARTED` status still takes priority.
 
-The `live` variant is used by the live page `LiveElectionBanner`. It shows a LIVE label above the title, drops the LIVE and results links, centres the explainer toggle and draws the background edge to edge. `LiveElectionBanner` uses it when the live page data has `electionResults`; otherwise it falls back to the iframe `ElectionBanner`.
+The `live` variant is used by the live page `LiveElectionBanner`. It shows a LIVE label with the last updated line beside it (below it on narrow screens) above the title, visually hides the plain "Results" heading, drops the LIVE and results links, centres the explainer toggle and draws the background edge to edge. `LiveElectionBanner` uses it when the live page data has `electionResults`; otherwise it falls back to the iframe `ElectionBanner`.
 
 The `topic` variant follows the topic page design: the title and subtitle are visually hidden but still name the region, the plain "Results" heading is visually hidden (awaiting and tie headings stay visible), the links stack full width below 400px, and the last updated line sits at the bottom.
 
