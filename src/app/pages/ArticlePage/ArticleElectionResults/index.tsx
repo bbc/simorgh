@@ -9,6 +9,7 @@ import {
   ElectionTranslations,
 } from '#app/models/types/elections';
 import { TriangleDown } from '#app/components/icons';
+import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import styles from './index.module.scss';
 
 type Props = {
@@ -138,7 +139,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
 
   const isLive = variant === 'live';
   const resultsLink = CTA?.link?.trim();
-  const liveLink = resultsLink;
+  const liveLink = results.translations?.liveResultsLink?.trim();
   const hasResultsLink = hasText(resultsLink);
   const hasLiveLink = hasText(liveLink);
 
@@ -188,6 +189,29 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
     t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)',
     { date: formatTime(lastUpdated) },
   );
+
+  const describeCandidate = ({
+    candidate,
+    spread,
+    votesPercentage,
+    isWinner,
+  }: {
+    candidate: ElectionCandidate;
+    spread?: (typeof rows)[number]['spread'];
+    votesPercentage?: number | null;
+    isWinner: boolean;
+  }) =>
+    [
+      show(candidateLabel(candidate)),
+      isWinner && (t?.winner ?? 'Winner'),
+      `${t?.votes ?? 'Votes'}: ${show(votesPercentage)}%`,
+      !isFinal &&
+        `${t?.spread ?? 'Spread'}: ${show(
+          spread?.achievedAreas ?? reporting?.returned,
+        )}/${show(reporting?.total)}`,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   const getResultsHeading = () => {
     if (isPreResults) return t?.resultsAwaiting ?? 'Awaiting results';
@@ -266,10 +290,19 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
                   candidate.isOthers ? styles.others : ''
                 }`}
               >
-                <span className={styles.name}>
+                <VisuallyHiddenText>
+                  {describeCandidate({
+                    candidate,
+                    spread,
+                    votesPercentage,
+                    isWinner: winner?.candidate.id === candidate.id,
+                  })}
+                </VisuallyHiddenText>
+                <span className={styles.name} aria-hidden="true">
                   {show(candidateLabel(candidate))}
                 </span>
                 <div
+                  aria-hidden="true"
                   className={styles.barRow}
                   style={
                     {
@@ -313,7 +346,6 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
               )
             : (hasLiveLink || hasResultsLink || Boolean(explainerToggle)) && (
                 <div className={styles.actions}>
-                  {/* TODO: separate "link to live page" field once the BFF sends one */}
                   {hasLiveLink && (
                     <a
                       className={`${styles.button} ${styles.live}`}
@@ -321,7 +353,7 @@ const ArticleElectionResults = ({ results, variant = 'article' }: Props) => {
                     >
                       <LiveIcon />
                       <strong className={styles.buttonLabel}>
-                        {t?.live ?? 'LIVE'}
+                        {t?.liveResults ?? t?.live ?? 'LIVE results'}
                       </strong>
                     </a>
                   )}

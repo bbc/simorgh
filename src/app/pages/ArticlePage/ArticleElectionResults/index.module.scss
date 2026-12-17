@@ -181,6 +181,7 @@ $others-colour: #9e9e9e;
 }
 
 .candidate {
+  position: relative;
   display: grid;
   gap: rem(4);
 }

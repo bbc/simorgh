@@ -154,7 +154,7 @@ describe('ArticleElectionResults', () => {
         ['null', null],
         ['empty', ''],
         ['blank', '   '],
-      ])('hides the LIVE and results links when the link is %s', (_, link) => {
+      ])('hides only the results link when CTA.link is %s', (_, link) => {
         renderWithConfig({
           results: {
             ...electionResultsFixture,
@@ -162,9 +162,61 @@ describe('ArticleElectionResults', () => {
           },
         });
 
-        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(screen.getAllByRole('link')).toHaveLength(1);
         expect(
-          screen.getByRole('button', { name: 'How this election works' }),
+          screen.getByRole('link', { name: 'LIVE results' }),
+        ).toHaveAttribute(
+          'href',
+          'https://www.bbc.com/news/live/election-results',
+        );
+      });
+
+      it.each([
+        ['missing', undefined],
+        ['null', null],
+        ['empty', ''],
+        ['blank', '   '],
+      ])(
+        'hides only the LIVE link when liveResultsLink is %s',
+        (_, liveResultsLink) => {
+          renderWithConfig({
+            results: {
+              ...electionResultsFixture,
+              translations: { liveResultsLink },
+            },
+          });
+
+          expect(screen.getAllByRole('link')).toHaveLength(1);
+          expect(
+            screen.getByRole('link', { name: 'Full results' }),
+          ).toHaveAttribute(
+            'href',
+            'https://www.bbc.com/news/election-results',
+          );
+        },
+      );
+
+      it('labels the LIVE link from config, then the live translation', () => {
+        const { unmount } = renderWithConfig({
+          translations: hausaTranslations,
+          results: {
+            ...electionResultsFixture,
+            translations: {
+              ...electionResultsFixture.translations,
+              liveResults: 'Sakamako kai tsaye',
+            },
+          },
+        });
+
+        expect(
+          screen.getByRole('link', { name: 'Sakamako kai tsaye' }),
+        ).toBeInTheDocument();
+
+        unmount();
+        renderWithConfig({ translations: hausaTranslations });
+
+        expect(
+          screen.getByRole('link', { name: 'Kai tsaye' }),
         ).toBeInTheDocument();
       });
 
@@ -173,6 +225,7 @@ describe('ArticleElectionResults', () => {
           results: {
             ...electionResultsFixture,
             explainer: null,
+            translations: null,
             CTA: { text: 'See full results', link: '' },
           },
         });
@@ -350,6 +403,7 @@ describe('ArticleElectionResults', () => {
         results: {
           ...electionResultsFixture,
           translations: {
+            ...electionResultsFixture.translations,
             results: 'Sakamako',
             statesCounted: '{returned}/{total} jihohi',
           },
@@ -376,7 +430,11 @@ describe('ArticleElectionResults', () => {
           translations: hausaTranslations,
           results: {
             ...electionResultsFixture,
-            translations: { live: value, spread: value },
+            translations: {
+              ...electionResultsFixture.translations,
+              live: value,
+              spread: value,
+            },
           },
         });
 
@@ -475,10 +533,90 @@ describe('ArticleElectionResults', () => {
     it('should give each link an accessible name', () => {
       renderWithConfig();
 
-      expect(screen.getByRole('link', { name: 'LIVE' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'LIVE results' }),
+      ).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: 'Full results' }),
       ).toBeInTheDocument();
+    });
+
+    describe('candidate screen reader sentences', () => {
+      const getRows = () =>
+        within(screen.getByRole('list')).getAllByRole('listitem');
+
+      it('reads each candidate as one sentence and hides the visual fragments', () => {
+        renderWithConfig();
+
+        const [firstRow] = getRows();
+
+        expect(
+          within(firstRow).getByText(
+            'Amina Example (APX), Votes: 34%, Spread: 18/36',
+          ),
+        ).toBeInTheDocument();
+        expect(
+          within(firstRow).getByText('Amina Example (APX)'),
+        ).toHaveAttribute('aria-hidden', 'true');
+        expect(
+          within(firstRow).getByText('34%').closest('[aria-hidden="true"]'),
+        ).toBeInTheDocument();
+      });
+
+      it('reads the same sentences in the live variant', () => {
+        renderWithConfig({ variant: 'live' });
+
+        expect(
+          within(getRows()[1]).getByText(
+            'Bayo Sample (NDX), Votes: 29%, Spread: 18/36',
+          ),
+        ).toBeInTheDocument();
+      });
+
+      it('includes the winner and leaves out spread for final results', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            status: ElectionStatus.FINISHED,
+            candidates: electionResultsFixture.candidates.map(
+              (candidate, index) =>
+                index === 0
+                  ? {
+                      ...candidate,
+                      result: { ...candidate.result, outcome: true },
+                    }
+                  : candidate,
+            ),
+          },
+        });
+
+        const [winnerRow, secondRow] = getRows();
+
+        expect(
+          within(winnerRow).getByText(
+            'Amina Example (APX), Winner, Votes: 34%',
+          ),
+        ).toBeInTheDocument();
+        expect(
+          within(secondRow).getByText('Bayo Sample (NDX), Votes: 29%'),
+        ).toBeInTheDocument();
+      });
+
+      it('uses the translated votes and spread labels', () => {
+        renderWithConfig({
+          translations: hausaTranslations,
+          results: {
+            ...electionResultsFixture,
+            translations: { votes: 'Ƙuri’u' },
+          },
+        });
+
+        expect(
+          within(getRows()[0]).getByText(
+            'Amina Example (APX), Ƙuri’u: 34%, Yaɗuwa: 18/36',
+          ),
+        ).toBeInTheDocument();
+      });
     });
 
     it('should hide the decorative live dot and arrow from screen readers', () => {
@@ -723,6 +861,7 @@ describe('ArticleElectionResults', () => {
         results: {
           ...electionResultsFixture,
           CTA: { text: 'Full results', link: null },
+          translations: null,
         },
       });
 

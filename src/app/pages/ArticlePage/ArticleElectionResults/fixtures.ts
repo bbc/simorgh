@@ -54,6 +54,9 @@ const electionResultsFixture: ElectionResults = {
     text: 'Full results',
     link: 'https://www.bbc.com/news/election-results',
   },
+  translations: {
+    liveResultsLink: 'https://www.bbc.com/news/live/election-results',
+  },
   candidates: [
     candidate({
       id: 1,

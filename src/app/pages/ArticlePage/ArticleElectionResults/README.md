@@ -42,29 +42,30 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 ### Accessibility notes
 
 - The title is a level 2 heading.
-- Candidates are a list. Each item reads the candidate name, party and vote percentage as text, so the bars carry no information that is only visual.
+- Candidates are a list. Each item has one visually hidden sentence, e.g. "Amina Example (APX), Winner, Votes: 34%, Spread: 18/36". The visual name, bar, percentage and spread are `aria-hidden`, so screen readers don't read the fragments twice. "Winner" is only added for the declared winner, and spread is left out of final results, as on screen.
 - The live dot and the arrow on the explainer toggle are decorative and hidden from screen readers with `aria-hidden`.
 - The explainer toggle is a `button` with `type="button"` and `aria-expanded`.
 
 ## Data source
 
-| Part           | Source                                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| Title          | `title`                                                                                                     |
-| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                           |
-| Bar            | Width relative to the leading candidate, `party.colour`                                                     |
-| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                |
-| Spread         | `spread` translation                                                                                        |
-| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                   |
-| LIVE button    | `live` translation                                                                                          |
-| Results button | `CTA.text`, `CTA.link`                                                                                      |
-| Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1 |
-| Subheader      | `resultsAwaiting` before counting starts, `tieCondition` for a tie, otherwise `results`                     |
-| Status message | `dataDisputed` or `dataNotAvailable` translation, in place of the subheader and results                     |
-| Winner         | `winner` translation and the winning candidate's `name`                                                     |
-| Explainer      | `explainer`, toggled by the `howItWorks` translation                                                        |
+| Part           | Source                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Title          | `title`                                                                                                      |
+| Candidate row  | `name`, `party.shortName`, vote `votesPercentage`                                                            |
+| Bar            | Width relative to the leading candidate, `party.colour`                                                      |
+| Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                 |
+| Spread         | `spread` translation                                                                                         |
+| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                    |
+| LIVE button    | `liveResults` translation, then `live`, then "LIVE results"; link from config `translations.liveResultsLink` |
+| Results button | `CTA.text`, `CTA.link`                                                                                       |
+| Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1  |
+| Subheader      | `resultsAwaiting` before counting starts, `tieCondition` for a tie, otherwise `results`                      |
+| Status message | `dataDisputed` or `dataNotAvailable` translation, in place of the subheader and results                      |
+| Winner         | `winner` translation and the winning candidate's `name`                                                      |
+| Screen reader  | Optional `votes` label (English fallback "Votes") and the `spread` label                                     |
+| Explainer      | `explainer`, toggled by the `howItWorks` translation                                                         |
 
-Each translation is read from the results data's `translations` first. These come from the per-service election config (`1606-nigeria-election/<service>/config.json`) and use the same keys and placeholders. If a key is missing, `null` or blank, the banner uses the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), then English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. The LIVE and results buttons only show when `CTA.link` is a non-blank URL. Other missing values show as `null`.
+Each translation is read from the results data's `translations` first. These come from the per-service election config (`1606-nigeria-election/<service>/config.json`) and use the same keys and placeholders. If a key is missing, `null` or blank, the banner uses the service config's `electionResultsBanner` (`src/app/lib/config/services/<service>.ts`), then English. Text that changes between elections, `CTA.text` and `explainer`, comes with the results data. The explainer toggle only shows when `explainer` is sent. The LIVE button only shows when config `translations.liveResultsLink` is a non-blank URL, and the results button only when `CTA.link` is. Other missing values show as `null`. Amharic and Tigrinya have no `votes` translation yet, so they fall back to "Votes".
 
 ## Behaviour
 
