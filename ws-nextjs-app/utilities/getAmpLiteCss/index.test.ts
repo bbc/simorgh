@@ -360,6 +360,32 @@ describe('getAmpLiteCss utilities', () => {
       );
     });
 
+    it.each([
+      { missing: '[service]/articles', available: '_app' },
+      { missing: '_app', available: '[service]/articles' },
+    ])(
+      'logs which manifest is missing when only $available has one',
+      ({ missing, available }) => {
+        const pagesPath = '/app/build/server/pages';
+        const files: Record<string, string> = {
+          [`${pagesPath}/${available}/react-loadable-manifest.json`]:
+            JSON.stringify({ 1: { id: 1, files: ['static/chunks/a.css'] } }),
+          '/app/build/static/chunks/a.css': '.a{}',
+        };
+        existsSyncMock.mockImplementation((p: string) => p in files);
+        readFileSyncMock.mockImplementation((p: string) => files[p]);
+
+        expect(getDynamicImportCss([1], '/[service]/articles')).toBe('.a{}');
+        expect(loggerMock.warn).toHaveBeenCalledTimes(1);
+        expect(loggerMock.warn).toHaveBeenCalledWith(
+          'dynamic_import_css_read_error',
+          expect.objectContaining({
+            path: `${pagesPath}/${missing}/react-loadable-manifest.json`,
+          }),
+        );
+      },
+    );
+
     it('matches chunks by numeric id', () => {
       existsSyncMock.mockReturnValue(true);
       readFileSyncMock.mockImplementation((p: string) => {

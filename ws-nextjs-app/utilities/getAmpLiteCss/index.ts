@@ -167,14 +167,15 @@ const getDynamicImportCss = (
         'react-loadable-manifest.json',
       ),
     )
-    .filter(existsSync);
+    .filter(manifestPath => {
+      if (existsSync(manifestPath)) return true;
 
-  if (!manifestPaths.length) {
-    logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
-      message: `React loadable manifest not found for ${page}; returning no dynamic CSS for AMP/Lite render`,
+      logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
+        message: `React loadable manifest not found for ${page}; AMP/Lite pages may be missing styles`,
+        path: manifestPath,
+      });
+      return false;
     });
-    return '';
-  }
 
   const manifestEntries = manifestPaths.flatMap(manifestPath =>
     Object.entries(
