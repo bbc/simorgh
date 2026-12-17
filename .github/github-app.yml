@@ -1,4 +1,4 @@
-server_ready_pattern: '(https?://(?:localhost|127\.0\.0\.1):7081)'
+server_ready_pattern: '(https?://(?:localhost|127\.0\.0\.1):(?:7081|9001))\b'
 auto_open_in_browser: true
 
 scripts:
@@ -14,5 +14,5 @@ scripts:
     command: cd ws-nextjs-app && yarn dev:toggles:test
   - name: Start dev server (live toggles)
     command: cd ws-nextjs-app && yarn dev:toggles:live
-  - name: Stop server on port 7081
-    command: cd ws-nextjs-app && yarn stop
+  - name: Start Storybook
+    command: yarn storybook --no-open
