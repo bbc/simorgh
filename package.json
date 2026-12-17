@@ -5,6 +5,7 @@
   "sideEffects": [
     "./src/app/legacy/psammead/moment-timezone-include/**/*.*",
     "./src/app/lib/locales/**/*.*",
+    "./src/app/pages/ArticlePage/dynamicComponents.ts",
     "**/*.scss",
     "**/*.css"
   ],
