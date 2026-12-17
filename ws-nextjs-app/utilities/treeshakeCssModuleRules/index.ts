@@ -10,11 +10,14 @@ const CSS_MODULE_CLASS =
 // Only tokens containing "_" can match CSS_MODULE_CLASS. The lookbehind anchors
 // matches to token starts so long tokens without "_" are scanned in linear time.
 const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*_[\w-]*/g;
-const THEME_SELECTOR = /^:root\[data-theme=["']?([^\]"']+)/;
 const MAX_CACHED_SELECTORS = 20000;
 const logger = nodeLogger(__filename);
 
-type CandidateSelector = { text: string; requiredClasses: string[] };
+type CandidateSelector = {
+  text: string;
+  requiredClasses: string[];
+  theme?: string;
+};
 
 // Selectors come from static build chunks, so parse each one once rather than
 // on every AMP/Lite request.
@@ -35,6 +38,13 @@ const toCandidateSelectors = (selectorList: string) => {
             ? [node.value]
             : [],
         ),
+        theme: selector.nodes.flatMap(node =>
+          node.type === 'attribute' &&
+          node.attribute === 'data-theme' &&
+          node.prev()?.toString().trim() === ':root'
+            ? [node.value]
+            : [],
+        )[0],
       });
     });
 
@@ -92,17 +102,13 @@ const treeshakeCssModuleRules = (
     const root = postcss.parse(css);
 
     root.walkRules(rule => {
-      const theme = rule.selector.match(THEME_SELECTOR)?.[1];
-      if (activeTheme && theme && theme !== activeTheme) {
-        rule.remove();
-        return;
-      }
-
-      if (!rule.selector.includes('_')) return;
+      if (!/_|data-theme/.test(rule.selector)) return;
 
       const selectors = getCandidateSelectors(rule.selector);
-      const usedSelectors = selectors.filter(({ requiredClasses }) =>
-        requiredClasses.every(className => renderedTokens.has(className)),
+      const usedSelectors = selectors.filter(
+        ({ requiredClasses, theme }) =>
+          (!activeTheme || !theme || theme === activeTheme) &&
+          requiredClasses.every(className => renderedTokens.has(className)),
       );
 
       if (!usedSelectors.length) {

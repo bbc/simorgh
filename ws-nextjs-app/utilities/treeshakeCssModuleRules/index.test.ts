@@ -35,6 +35,23 @@ describe('treeshakeCssModuleRules', () => {
       );
     });
 
+    it.each(['news', 'mundo'])(
+      'keeps only the %s selector when a rule is shared by several themes',
+      theme => {
+        expect(
+          treeshakeCssModuleRules(
+            ':root[data-theme=news]:not(.news_unscoped__a),:root[data-theme=mundo]:not(.mundo_unscoped__b){--brand:red}',
+            '',
+            theme,
+          ),
+        ).toMatch(
+          new RegExp(
+            `^:root\\[data-theme=${theme}\\]:not\\(\\.${theme}_unscoped__[ab]\\)\\{--brand:red\\}$`,
+          ),
+        );
+      },
+    );
+
     it('keeps every theme when the active theme is unknown', () => {
       expect(treeshakeCssModuleRules(css, '')).toBe(css);
     });

@@ -1,8 +1,8 @@
 const CUSTOM_PROPERTY_USAGE = /var\(\s*(--[\w-]+)/g;
-// Themes are scoped with data-theme. The :not() part only satisfies CSS Modules
+// Themes are scoped with data-theme. The :not(.unscoped) part only satisfies CSS Modules
 // (see themeRoot.scss), so it is dropped from the output.
 const ROOT_BLOCK =
-  /(:root(?:\[data-theme=[^\]]*\])?)(?::not\([^()]*\))?\s*\{([^{}]*)\}/g;
+  /(:root(?:\[data-theme=[^\]]*\])?)(?::not\(\.[\w-]*unscoped[\w-]*\))?\s*\{([^{}]*)\}/g;
 const CUSTOM_PROPERTY_DECLARATION = /(--[\w-]+)\s*:\s*[^;}]+;?/g;
 
 const matchNames = (input: string, pattern: RegExp): string[] =>
