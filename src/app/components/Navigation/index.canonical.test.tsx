@@ -1191,7 +1191,7 @@ describe('Navigation - Canonical', () => {
           ).toBe(true);
         });
 
-        it('allows wheel gestures after the dropdown closes', () => {
+        it('stops preventing wheel gestures when the dropdown closes', () => {
           const { scrollableDropdown, menuButton } = renderOpenDropdown();
           setDropdownHeights(scrollableDropdown, {
             scrollHeight: 400,
@@ -1285,7 +1285,7 @@ describe('Navigation - Canonical', () => {
             close: () => fireEvent.keyDown(document, { key: 'Escape' }),
           },
           {
-            route: 'scrolling the navigation away',
+            route: 'scrolling the sticky navigation out of view',
             close: () => {
               fireEvent.wheel(window, { deltaY: 100 });
               scrollTo(HIDE_Y);
@@ -1293,7 +1293,7 @@ describe('Navigation - Canonical', () => {
             },
           },
         ])(
-          'opens the dropdown at the top after it is closed by $route',
+          'resets the dropdown scroll position on reopening after closing via $route',
           ({ close }) => {
             const { scrollableDropdown } = renderOpenDropdown();
             setScrollTop(scrollableDropdown, 120);
@@ -1355,46 +1355,64 @@ describe('Navigation - Canonical', () => {
           });
 
           it.each([
-            { position: 'top', scrollTop: 0, deltaY: -50, isPrevented: true },
-            { position: 'top', scrollTop: 0, deltaY: 50, isPrevented: false },
             {
+              outcome: 'prevents',
+              position: 'top',
+              scrollTop: 0,
+              deltaY: -50,
+              isPrevented: true,
+            },
+            {
+              outcome: 'allows',
+              position: 'top',
+              scrollTop: 0,
+              deltaY: 50,
+              isPrevented: false,
+            },
+            {
+              outcome: 'prevents',
               position: 'bottom',
               scrollTop: MAX_SCROLL_TOP,
               deltaY: 50,
               isPrevented: true,
             },
             {
+              outcome: 'allows',
               position: 'bottom',
               scrollTop: MAX_SCROLL_TOP,
               deltaY: -50,
               isPrevented: false,
             },
             {
+              outcome: 'allows',
               position: 'middle',
               scrollTop: 100,
               deltaY: -50,
               isPrevented: false,
             },
             {
+              outcome: 'allows',
               position: 'middle',
               scrollTop: 100,
               deltaY: 50,
               isPrevented: false,
             },
             {
+              outcome: 'prevents',
               position: 'fractional top',
               scrollTop: 0.6,
               deltaY: -50,
               isPrevented: true,
             },
             {
+              outcome: 'prevents',
               position: 'fractional bottom',
               scrollTop: MAX_SCROLL_TOP - 0.6,
               deltaY: 50,
               isPrevented: true,
             },
           ])(
-            'handles wheel events with deltaY $deltaY at the $position of the dropdown',
+            '$outcome wheel scrolling with deltaY $deltaY at the $position of the dropdown',
             ({ scrollTop, deltaY, isPrevented }) => {
               const { scrollableDropdown } =
                 renderOverflowingDropdown(scrollTop);
@@ -1445,7 +1463,7 @@ describe('Navigation - Canonical', () => {
               isPrevented: true,
             },
           ])(
-            'handles a touch moving from 100 to $endY at the $position of the dropdown',
+            '$outcome touch movement from 100 to $endY at the $position of the dropdown',
             ({ scrollTop, endY, isPrevented }) => {
               const { scrollableDropdown } =
                 renderOverflowingDropdown(scrollTop);
@@ -1458,7 +1476,7 @@ describe('Navigation - Canonical', () => {
             },
           );
 
-          it('uses the latest direction when a touch reverses', () => {
+          it('uses the latest scroll direction when a touch gesture changes direction', () => {
             const { scrollableDropdown } = renderOverflowingDropdown(100);
 
             touchStart(scrollableDropdown, 100);
@@ -1469,7 +1487,7 @@ describe('Navigation - Canonical', () => {
             expect(isTouchMovePrevented(scrollableDropdown, 160)).toBe(true);
           });
 
-          it('does not prevent a touch without a known direction', () => {
+          it('allows touch movement when the scroll direction cannot be determined', () => {
             const { scrollableDropdown } = renderOverflowingDropdown(0);
 
             expect(isTouchMovePrevented(scrollableDropdown, 150)).toBe(false);
@@ -1478,7 +1496,7 @@ describe('Navigation - Canonical', () => {
             ).toBe(false);
           });
 
-          it('tracks touch movement while the dropdown fits', () => {
+          it('continues tracking touch movement when the dropdown content fits within the available space', () => {
             const { scrollableDropdown } = renderOpenDropdown();
             setScrollTop(scrollableDropdown, 0);
             setDropdownHeights(scrollableDropdown, {
@@ -1512,16 +1530,13 @@ describe('Navigation - Canonical', () => {
         });
 
         describe('with overscroll-behavior support', () => {
-          it('leaves the boundaries to the browser', () => {
+          it('does not prevent boundary scroll gestures when native scroll containment is supported', () => {
             const { scrollableDropdown } = renderOpenDropdown();
             setDropdownHeights(scrollableDropdown, {
               scrollHeight: 600,
               clientHeight: 400,
             });
-            Object.defineProperty(scrollableDropdown, 'scrollTop', {
-              configurable: true,
-              value: 0,
-            });
+            setScrollTop(scrollableDropdown, 0);
 
             expect(window.CSS.supports).toHaveBeenCalledWith(
               'overscroll-behavior',
