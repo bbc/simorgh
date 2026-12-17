@@ -349,12 +349,17 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const taggings = pageData?.metadata?.passport?.taggings ?? [];
   const formats = pageData?.metadata?.passport?.predicates?.formats ?? [];
 
-  const shouldShowElectionBanner = isElectionBannerVisible({
-    aboutTags,
-    electionBannerEnabled,
-    electionThingIds: electionBanner?.electionThingIds,
-    taggings,
-  });
+  const electionResults = pageData?.electionBanner;
+
+  const shouldShowElectionBanner =
+    !isLite &&
+    isElectionBannerVisible({
+      aboutTags,
+      electionBannerEnabled,
+      electionThingIds: electionBanner?.electionThingIds,
+      hasElectionResults: Boolean(electionResults),
+      taggings,
+    });
 
   const isPGL = pageData?.metadata?.type === PHOTO_GALLERY_PAGE;
   const isTC2Asset = pageData?.metadata?.analyticsLabels?.contentId
@@ -546,15 +551,12 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
       {allowAdvertising && (
         <AdContainer slotType="leaderboard" adcampaign={adcampaign} />
       )}
-      {pageData?.electionBanner && (
-        <ArticleElectionResults
-          results={pageData.electionBanner}
-          showCtas={false}
-        />
-      )}
-      {!pageData?.electionBanner && shouldShowElectionBanner && (
-        <ElectionBanner aboutTags={aboutTags} />
-      )}
+      {shouldShowElectionBanner &&
+        (electionResults ? (
+          <ArticleElectionResults results={electionResults} showCtas={false} />
+        ) : (
+          <ElectionBanner aboutTags={aboutTags} />
+        ))}
       <ArticleMessageBanner aboutTags={aboutTags} taggings={taggings} />
       <div css={styles.grid}>
         <div

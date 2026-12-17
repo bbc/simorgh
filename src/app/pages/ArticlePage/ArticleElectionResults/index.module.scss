@@ -464,6 +464,17 @@ $others-colour: #9e9e9e;
   }
 }
 
+.explainerHeading {
+  margin: 0;
+  font-size: rem(15);
+  line-height: rem(20);
+
+  @include from($group-1) {
+    font-size: rem(18);
+    line-height: rem(22);
+  }
+}
+
 .explainerDetail {
   margin: 0;
   font-size: rem(13);

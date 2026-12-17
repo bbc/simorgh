@@ -1,5 +1,6 @@
 import { use } from 'react';
 import ElectionBanner from '#app/components/ElectionBanner';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
 import { ElectionResults } from '#app/models/types/elections';
@@ -15,7 +16,10 @@ type Props = {
 
 const HomePageElectionBanner = ({ results }: Props) => {
   const { electionBanner } = use(ServiceContext);
+  const { isLite } = use(RequestContext);
   const { enabled: electionBannerEnabled } = useToggle('electionBanner');
+
+  if (isLite) return null;
 
   if (electionBannerEnabled && results) {
     return <ArticleElectionResults results={results} />;

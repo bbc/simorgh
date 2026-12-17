@@ -65,5 +65,21 @@ describe('HomePageElectionBanner', () => {
         queryByTestId('election-results-wireframe'),
       ).not.toBeInTheDocument();
     });
+
+    it('does not render the results on Lite', () => {
+      const { queryByTestId } = render(
+        <HomePageElectionBanner results={electionResults} />,
+        {
+          service: 'pidgin',
+          pageType: 'home',
+          isLite: true,
+          toggles: { electionBanner: { enabled: true } },
+        },
+      );
+
+      expect(
+        queryByTestId('election-results-wireframe'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

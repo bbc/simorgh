@@ -1,4 +1,5 @@
 import { use, useId, useState, CSSProperties } from 'react';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
   ElectionCandidate,
@@ -160,6 +161,7 @@ const ArticleElectionResults = ({
 }: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
+  const { isAmp } = use(RequestContext);
   const t = mergeTranslations({
     config: results?.translations,
     service: translations?.electionResultsBanner,
@@ -263,14 +265,18 @@ const ArticleElectionResults = ({
   };
   const resultsHeading = getResultsHeading();
 
-  const explainerToggle = explainer && (
+  const howItWorksLabel = t?.howItWorks ?? 'How this election works';
+  // AMP has no JS to toggle the explainer, so it is always shown there
+  const isExplainerVisible = Boolean(explainer) && (isAmp || explainerOpen);
+
+  const explainerToggle = explainer && !isAmp && (
     <button
       type="button"
       className={styles.howItWorks}
       aria-expanded={explainerOpen}
       onClick={() => setExplainerOpen(open => !open)}
     >
-      {t?.howItWorks ?? 'How this election works'}
+      {howItWorksLabel}
       <TriangleDown
         className={`${styles.toggleIcon} ${
           explainerOpen ? styles.toggleIconOpen : ''
@@ -359,7 +365,7 @@ const ArticleElectionResults = ({
             <h3 className={styles.resultsHeading}>{resultsHeading}</h3>
           )}
 
-          {explainer && !explainerOpen && (
+          {explainer && !isExplainerVisible && (
             <VisuallyHiddenText as="p">{explainer}</VisuallyHiddenText>
           )}
 
@@ -453,7 +459,10 @@ const ArticleElectionResults = ({
                 </div>
               )}
 
-          {explainer && explainerOpen && (
+          {isAmp && isExplainerVisible && (
+            <h3 className={styles.explainerHeading}>{howItWorksLabel}</h3>
+          )}
+          {isExplainerVisible && (
             <p className={styles.explainerDetail}>{explainer}</p>
           )}
         </>

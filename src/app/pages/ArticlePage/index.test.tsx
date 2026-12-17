@@ -1590,6 +1590,76 @@ describe('Article Page', () => {
 
       expect(screen.queryByTestId('election-banner')).not.toBeInTheDocument();
     });
+
+    const electionResultsData = {
+      ...electionTaggedData,
+      electionBanner: electionResultsFixture,
+    } as Article;
+
+    it('should render the results banner for a service without election thing ids', () => {
+      render(<ArticlePage pageData={electionResultsData} />, {
+        service: 'pidgin',
+        toggles: { electionBanner: { enabled: true } },
+      });
+
+      expect(
+        screen.getByTestId('election-results-wireframe'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should not render the results banner when the toggle is off', () => {
+      render(<ArticlePage pageData={electionResultsData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: false } },
+      });
+
+      expect(
+        screen.queryByTestId('election-results-wireframe'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should not render any election banner when the article is editorially sensitive', () => {
+      const sensitiveData = {
+        ...electionResultsData,
+        metadata: {
+          ...electionResultsData.metadata,
+          passport: {
+            ...electionResultsData.metadata.passport,
+            taggings: [
+              {
+                predicate:
+                  'http://www.bbc.co.uk/ontologies/creativework/editorialSensitivity',
+                value:
+                  'http://www.bbc.co.uk/things/f2b5dd0e-dda0-454c-893d-792d46ff48c3#id',
+              },
+            ],
+          },
+        },
+      } as Article;
+
+      render(<ArticlePage pageData={sensitiveData} />, {
+        service: 'mundo',
+        toggles: { electionBanner: { enabled: true } },
+      });
+
+      expect(
+        screen.queryByTestId('election-results-wireframe'),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should not render the results banner on Lite', () => {
+      render(<ArticlePage pageData={electionResultsData} />, {
+        service: 'mundo',
+        isLite: true,
+        toggles: { electionBanner: { enabled: true } },
+      });
+
+      expect(
+        screen.queryByTestId('election-results-wireframe'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('TopicDiscovery', () => {

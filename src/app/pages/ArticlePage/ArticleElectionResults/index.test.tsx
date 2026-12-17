@@ -386,6 +386,18 @@ describe('ArticleElectionResults', () => {
       expect(explainers[0]).not.toHaveClass('visuallyHiddenText');
     });
 
+    it('should show the explainer expanded without a toggle on AMP', () => {
+      renderWithConfig({ isAmp: true });
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'How this election works' }),
+      ).toBeInTheDocument();
+      const explainers = screen.getAllByText(/To win in the first round/);
+      expect(explainers).toHaveLength(1);
+      expect(explainers[0]).not.toHaveClass('visuallyHiddenText');
+    });
+
     it('should give screen readers the explainer before the candidates', () => {
       renderWithConfig();
 

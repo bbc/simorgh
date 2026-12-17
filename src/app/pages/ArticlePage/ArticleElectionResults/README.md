@@ -49,6 +49,7 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 - In "last updated", the time and the Latin text after it (e.g. "15:30 (GMT+1)") are wrapped in `<bdi dir="ltr">`, so right-to-left services read the label, colon, space, then the time in order. If the template has no `{{date}}` and no time, the time is added after the label, e.g. "آخر تحديث: 15:30".
 - The explainer toggle is a `button` with `type="button"` and `aria-expanded`.
 - While the explainer is collapsed, its text is also in visually hidden text before the candidate list, so screen readers hear the winning rule with the results. Once expanded, the hidden copy is removed and only the visible detail is read, so it isn't announced twice.
+- AMP has no JavaScript for the toggle, so there the explainer is always expanded under a "How this election works" heading, with no button and no hidden copy.
 
 ## Data source
 

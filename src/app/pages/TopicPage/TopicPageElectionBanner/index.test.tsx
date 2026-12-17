@@ -100,5 +100,22 @@ describe('TopicPageElectionBanner', () => {
 
       expect(queryByRole('region')).not.toBeInTheDocument();
     });
+
+    it('does not render on Lite', () => {
+      const { queryByRole } = render(
+        <TopicPageElectionBanner
+          curationIds={[]}
+          results={electionResultsFixture}
+        />,
+        {
+          service: 'pidgin',
+          pageType: 'topic',
+          isLite: true,
+          toggles: { electionBanner: { enabled: true } },
+        },
+      );
+
+      expect(queryByRole('region')).not.toBeInTheDocument();
+    });
   });
 });
