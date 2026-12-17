@@ -115,7 +115,7 @@
     "@typescript-eslint/eslint-plugin": "5.62.0",
     "@typescript-eslint/parser": "8.74.0",
     "amphtml-validator": "1.0.38",
-    "chromatic": "18.12.2",
+    "chromatic": "18.18.0",
     "colors": "^1.4.0",
     "css-loader": "7.1.4",
     "depcheck": "1.4.7",

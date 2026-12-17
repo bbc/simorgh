@@ -6138,9 +6138,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chromatic@npm:18.12.2":
-  version: 18.12.2
-  resolution: "chromatic@npm:18.12.2"
+"chromatic@npm:18.18.0":
+  version: 18.18.0
+  resolution: "chromatic@npm:18.18.0"
   dependencies:
     semver: "npm:^7.3.5"
   peerDependencies:
@@ -6163,7 +6163,7 @@ __metadata:
     chroma: dist/bin.cjs
     chromatic: dist/bin.cjs
     chromatic-cli: dist/bin.cjs
-  checksum: 10/9320882c2b13ded5aed57122ead1a4030cf66c1ed62c0898ffd9bc07f1fba63e116bc9ea7a14bd9dc64669f96584b340383caacfca8e5179df52caf0478b081b
+  checksum: 10/e34b6404ac5d41f9926dbbe08e2d7874117196fdd9bc4cabbd13a219831db3c726623bf3b54ce2b7aee5985ecb17a5c59c47390598ed58dd962fadfae036d566
   languageName: node
   linkType: hard
 
@@ -14479,7 +14479,7 @@ __metadata:
     "@typescript-eslint/parser": "npm:8.74.0"
     amphtml-validator: "npm:1.0.38"
     aws-embedded-metrics: "npm:4.2.0"
-    chromatic: "npm:18.12.2"
+    chromatic: "npm:18.18.0"
     clsx: "npm:2.1.1"
     colors: "npm:^1.4.0"
     css-loader: "npm:7.1.4"
