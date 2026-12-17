@@ -80,6 +80,14 @@ export default () => {
       expect(css).toContain('background:var(--brand-source)');
     });
 
+    it('should keep the prefixed logical properties that Chrome 53–68 needs', () => {
+      const css = getAmpCustomStyle()?.textContent ?? '';
+      const unprefixed = css.match(/[{;]margin-inline-start:/g) ?? [];
+      const prefixed = css.match(/[{;]-webkit-margin-start:/g) ?? [];
+
+      expect(prefixed).toHaveLength(unprefixed.length);
+    });
+
     it('should strip unnecessary vendor prefixes left in by Emotion', () => {
       const css = getAmpCustomStyle()?.textContent ?? '';
 
