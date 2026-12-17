@@ -1080,8 +1080,15 @@ describe('Navigation - Canonical', () => {
           });
         };
 
+        const setScrollTop = (dropdown: HTMLElement, scrollTop: number) =>
+          Object.defineProperty(dropdown, 'scrollTop', {
+            configurable: true,
+            writable: true,
+            value: scrollTop,
+          });
+
         const renderOpenDropdown = () => {
-          const { container, getByTestId } = render(
+          const { container, getByTestId, rerender } = render(
             articleNavigation,
             stickyOptions,
           );
@@ -1094,6 +1101,7 @@ describe('Navigation - Canonical', () => {
             stickyNav: container.querySelector('[data-e2e="sticky-nav"]'),
             menuButton,
             scrollableDropdown,
+            rerender,
           };
         };
 
@@ -1266,15 +1274,63 @@ describe('Navigation - Canonical', () => {
           );
         });
 
+        it.each([
+          {
+            route: 'the menu button',
+            close: () =>
+              fireEvent.click(screen.getByRole('button', { name: 'menu' })),
+          },
+          {
+            route: 'Escape',
+            close: () => fireEvent.keyDown(document, { key: 'Escape' }),
+          },
+          {
+            route: 'scrolling the navigation away',
+            close: () => {
+              fireEvent.wheel(window, { deltaY: 100 });
+              scrollTo(HIDE_Y);
+              revealBar();
+            },
+          },
+        ])(
+          'opens the dropdown at the top after it is closed by $route',
+          ({ close }) => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setScrollTop(scrollableDropdown, 120);
+
+            close();
+            expect(scrollableDropdown.scrollTop).toBe(120);
+
+            fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+
+            expect(scrollableDropdown.scrollTop).toBe(0);
+          },
+        );
+
+        it('keeps the scroll position when the navigation re-renders while the dropdown is open', () => {
+          const { scrollableDropdown, rerender } = renderOpenDropdown();
+          setScrollTop(scrollableDropdown, 120);
+
+          rerender(
+            <>
+              <CanonicalNavigation {...navigationProps} />
+              <main>
+                <h1>Article headline</h1>
+                <p>Image caption before the article body</p>
+                <p data-sticky-nav-anchor>First line of article body text</p>
+              </main>
+            </>,
+          );
+
+          expect(screen.getByTestId(dropdownTestId).parentElement).toBe(
+            scrollableDropdown,
+          );
+          expect(scrollableDropdown.scrollTop).toBe(120);
+        });
+
         describe('without overscroll-behavior support', () => {
           const OVERFLOW = { scrollHeight: 600, clientHeight: 400 };
           const MAX_SCROLL_TOP = OVERFLOW.scrollHeight - OVERFLOW.clientHeight;
-
-          const setScrollTop = (dropdown: HTMLElement, scrollTop: number) =>
-            Object.defineProperty(dropdown, 'scrollTop', {
-              configurable: true,
-              value: scrollTop,
-            });
 
           const renderOverflowingDropdown = (scrollTop: number) => {
             const rendered = renderOpenDropdown();

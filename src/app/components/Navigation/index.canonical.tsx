@@ -108,6 +108,9 @@ const CanonicalNavigationContainer = ({
     const dropdown = dropDownNavRef.current;
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
+    // The dropdown keeps its scroll position while closed, so it opens at the top.
+    if (dropdown.firstElementChild) dropdown.firstElementChild.scrollTop = 0;
+
     // Browsers without `overscroll-behavior` chain the dropdown's scroll to
     // the page at its boundaries, so those gestures are prevented here.
     const supportsOverscrollContain = window.CSS?.supports?.(
