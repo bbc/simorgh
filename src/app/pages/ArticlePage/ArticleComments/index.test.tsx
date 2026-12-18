@@ -3,7 +3,7 @@ import {
   screen,
 } from '#app/components/react-testing-library-with-providers';
 import useNearViewport from '#app/hooks/useNearViewport';
-import { Article } from '#app/models/types/optimo';
+import { Article, ArticleMetadata } from '#app/models/types/optimo';
 import ArticleComments from '.';
 
 const mockComments = jest.fn();
@@ -28,14 +28,12 @@ const COMMENTS_ENABLED_TOGGLES = { comments: { enabled: true } };
 
 type RenderOptions = NonNullable<Parameters<typeof render>[1]>;
 
-const createPageData = ({
-  includeComments = true,
-  optimoUrn = OPTIMO_URN as string | undefined,
-} = {}) =>
+const createPageData = (metadata: Partial<ArticleMetadata> = {}) =>
   ({
     metadata: {
-      includeComments,
-      locators: { optimoUrn, canonicalUrl: CANONICAL_URL },
+      includeComments: true,
+      locators: { optimoUrn: OPTIMO_URN, canonicalUrl: CANONICAL_URL },
+      ...metadata,
     },
   }) as unknown as Article;
 
@@ -127,7 +125,7 @@ describe('ArticleComments', () => {
 
     it('renders nothing when the article has no optimo URN', () => {
       renderArticleComments({
-        pageData: createPageData({ optimoUrn: undefined }),
+        pageData: createPageData({ locators: { canonicalUrl: CANONICAL_URL } }),
       });
 
       expect(getCommentsSection()).not.toBeInTheDocument();
