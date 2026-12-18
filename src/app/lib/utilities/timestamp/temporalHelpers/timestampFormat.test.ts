@@ -28,7 +28,6 @@ import '#app/lib/locales/timestamp/yo';
 import {
   formatTimestampToken,
   resolveTimeZoneLabel,
-  TimestampFormat,
   toZonedDateTime,
 } from './timestampFormat';
 
@@ -130,7 +129,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual('००:०५');
     });
 
-    it.each<[TimestampFormat, string]>([
+    it.each<[string, string]>([
       ['YYYY年M月D日', '2024年11月1日'],
       ['YYYY年M月DD日', '2024年11月01日'],
     ])('formats Zhongwen compatibility token %s', (format, expected) => {
@@ -144,7 +143,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual(expected);
     });
 
-    it.each<[TimestampFormat, string]>([
+    it.each<[string, string]>([
       ['LL, LT z', '19 October 2018, 17:10 GMT'],
       ['LL', '19 October 2018'],
       ['LLL', '19 October 2018 17:10'],
@@ -265,7 +264,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual('۲۱ نومبر ۲۰۲۴');
     });
 
-    it.each<[TimestampFormat, string]>([
+    it.each<[string, string]>([
       ['LL', '24th March 2026'],
       ['LL, LT z', '24th March 2026, 00:00 GMT'],
     ])('uses Pidgin ordinal days for %s', (format, expected) => {

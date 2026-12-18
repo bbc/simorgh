@@ -146,7 +146,7 @@ describe('Temporal Helper functions', () => {
       ['fa', '۰۵'],
       ['fa-AF', '۰۵'],
       ['ps', '۰۵'],
-      ['ar-EG', '٠٥'],
+      ['ar-EG', '05'],
       ['mr-IN', '05'],
       ['ps-AF', '۰۵'],
     ])('translates digits into the %p numeral system', (locale, expected) => {

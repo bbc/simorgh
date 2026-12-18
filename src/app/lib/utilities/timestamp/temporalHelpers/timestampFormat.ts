@@ -3,18 +3,6 @@ import { sanitiseLocale, withArabicComma } from '.';
 
 type Locale = string;
 
-export type TimestampFormat =
-  | 'LL, LT z'
-  | 'LL'
-  | 'LLL'
-  | 'D MMMM YYYY, HH:mm z'
-  | 'D MMMM YYYY'
-  | 'HH:mm'
-  | 'YYYY-MM-DD'
-  | 'DD MMMM YYYY'
-  | 'YYYY年M月D日'
-  | 'YYYY年M月DD日';
-
 const ARABIC_SCRIPT_LOCALES = new Set(['ar', 'fa', 'ps', 'ur']);
 
 const DEFAULT_LONG_DATE_PATTERN = 'D MMMM YYYY';
@@ -255,12 +243,20 @@ const formatTime = ({
   timestamp,
   timezone,
   sanitisedLocale,
-}: Omit<Parameters<typeof formatDatePart>[0], 'options'>) =>
+  includeSeconds = false,
+}: Omit<Parameters<typeof formatDatePart>[0], 'options'> & {
+  includeSeconds?: boolean;
+}) =>
   formatDatePart({
     timestamp,
     timezone,
     sanitisedLocale,
-    options: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+    options: {
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(includeSeconds ? { second: '2-digit' } : {}),
+      hourCycle: 'h23',
+    },
   });
 
 const applyLongDatePattern = (
@@ -403,7 +399,7 @@ export const formatTimestampToken = ({
   timezone,
   locale = 'en-gb',
 }: {
-  format: TimestampFormat;
+  format: string;
   timestamp: number;
   timezone?: string;
   locale?: Locale;
@@ -477,10 +473,30 @@ export const formatTimestampToken = ({
         return `${formatDay(dateParts)} ${formatMonth(dateParts)} ${formatYear(
           dateParts,
         )}, ${formatTime(dateParts)} ${timezoneLabel()}`;
+      case 'D MMMM YYYY, HH:mm':
+        return `${formatDay(dateParts)} ${formatMonth(dateParts)} ${formatYear(
+          dateParts,
+        )}, ${formatTime(dateParts)}`;
       case 'D MMMM YYYY':
         return `${formatDay(dateParts)} ${formatMonth(dateParts)} ${formatYear(
           dateParts,
         )}`;
+      case 'D MMMM':
+        return `${formatDay(dateParts)} ${formatMonth(dateParts)}`;
+      case 'Do MMMM':
+        return `${
+          getTimestampLocaleRules(sanitisedLocale)?.ordinalDay?.(
+            getDayNumber(dateParts),
+          ) ?? formatDay(dateParts)
+        } ${formatMonth(dateParts)}`;
+      case 'MMMM D':
+        return `${formatMonth(dateParts)} ${formatDay(dateParts)}`;
+      case 'MMMM D.':
+        return `${formatMonth(dateParts)} ${formatDay(dateParts)}.`;
+      case 'M月D日':
+        return `${formatMonthNumber(dateParts)}月${formatDay(dateParts)}日`;
+      case 'M월 D일':
+        return `${formatMonthNumber(dateParts)}월 ${formatDay(dateParts)}일`;
       case 'DD MMMM YYYY':
         return `${formatNumericDay(dateParts)} ${formatMonth(
           dateParts,
@@ -491,6 +507,13 @@ export const formatTimestampToken = ({
         return `${formatYear(dateParts)}-${formatNumericMonth(
           dateParts,
         )}-${formatNumericDay(dateParts)}`;
+      case 'YYYY-MM-DD HH:mm:ss':
+        return `${formatYear(dateParts)}-${formatNumericMonth(
+          dateParts,
+        )}-${formatNumericDay(dateParts)} ${formatTime({
+          ...dateParts,
+          includeSeconds: true,
+        })}`;
       case 'YYYY年M月D日':
         return `${formatYear(dateParts)}年${formatMonthNumber(
           dateParts,

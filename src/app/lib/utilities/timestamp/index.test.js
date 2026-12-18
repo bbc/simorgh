@@ -171,6 +171,27 @@ describe('Timestamp utility functions', () => {
       ).toBe('2018-10-19 17:10:06');
       expect(formatUnixTimestamp({ ...options, timestamp: 0 })).toBeUndefined();
     });
+
+    it('uses the default format when the format is an empty string', () => {
+      expect(
+        formatUnixTimestamp({
+          timestamp: 1539969006000,
+          format: '',
+          locale: 'en-gb',
+          timezone: 'GMT',
+        }),
+      ).toBe('19 October 2018, 17:10 GMT');
+    });
+
+    it('uses the daylight-saving timezone label for an ISO timestamp', () => {
+      expect(
+        formatUnixTimestamp({
+          timestamp: '2021-06-15T12:00:00.000Z',
+          locale: 'en-gb',
+          timezone: 'Europe/London',
+        }),
+      ).toBe('15 June 2021, 13:00 BST');
+    });
     const GMTTimestamp = 1483275600000; // 1 January 2017 GMT
     const BSTTimestamp = 1496235600000; // 31 May 2017 BST
     const isRelative = false;
