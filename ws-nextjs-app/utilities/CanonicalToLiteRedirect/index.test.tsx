@@ -75,7 +75,7 @@ describe('LiteRedirect', () => {
     expect(setItemCallStack).toStrictEqual(['isOptedIntoLiteRedirect', 'true']);
   });
 
-  it('should set the isOptedIntoLiteRedirect cache value to false on when the user clicks on the go-back-to-canonical-link link', () => {
+  it('should set the isOptedIntoLiteRedirect cache value to false on when the user clicks on the data-opt-out-lite link', () => {
     const mockWindow = {
       localStorage: {
         setItem: jest.fn(),

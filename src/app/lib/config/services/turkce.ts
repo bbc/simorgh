@@ -46,6 +46,24 @@ export const service: DefaultServiceConfig = {
     homePageTitle: 'Haberler',
     showAdPlaceholder: true,
     showRelatedTopics: true,
+    podcastPromo: {
+      title: 'BBC Türkçe mobil uygulama reklamı',
+      brandTitle: 'Yeni uygulamamızı indirin',
+      brandDescription:
+        'Tüm haberlerimiz ve videolarımız BBC World Service uygulamasında.',
+      image: {
+        src: 'https://ichef.bbc.co.uk/images/ic/$recipe/p0pqt6k7.jpg',
+        alt: `BBC Türkçe'nin yeni uygulamasını gösteren bir cep telefonu görseli.`,
+      },
+      linkLabel: {
+        text: 'İndirmek için tıklayın',
+        href: 'https://www.bbc.com/turkce/articles/cmd94g775317o',
+      },
+      skipLink: {
+        text: 'Atla ve okumaya devam et',
+        endTextVisuallyHidden: 'BBC Türkçe mobil uygulama reklamının sonu',
+      },
+    },
     translations: {
       and: 've',
       readTime: {

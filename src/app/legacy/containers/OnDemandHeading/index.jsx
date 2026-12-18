@@ -1,47 +1,11 @@
 import { Fragment, use } from 'react';
-import styled from '@emotion/styled';
-import { Headline } from '#psammead/psammead-headings/src';
-import {
-  MEDIA_QUERY_TYPOGRAPHY,
-  GEL_GROUP_2_SCREEN_WIDTH_MAX,
-  GEL_GROUP_1_SCREEN_WIDTH_MIN,
-} from '#psammead/gel-foundations/src/breakpoints';
-import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
+import clsx from 'clsx';
+import Heading from '#app/components/Heading';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import VisuallyHiddenText from '../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-
-const BrandTitle = styled.span`
-  display: block;
-  line-height: 1;
-  width: 100%;
-  padding-bottom: ${({ theme }) => `${theme.spacings.FULL}rem`};
-  word-break: break-word;
-  ${({ theme }) => (theme.isDarkUi ? '' : theme.fontSizes.paragon)};
-  ${MEDIA_QUERY_TYPOGRAPHY.LAPTOP_AND_LARGER} {
-    padding-bottom: ${({ theme }) => `${theme.spacings.DOUBLE}rem`};
-    word-break: break-word;
-    line-height: 1.09;
-  }
-`;
-
-const Subheading = styled.span`
-  display: inline-block;
-  margin: 0;
-  ${({ theme: { fontSizes } }) => fontSizes.doublePica};
-  ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
-  @media (max-width: 22.5rem) and (min-width: ${GEL_GROUP_1_SCREEN_WIDTH_MIN}) {
-    font-size: 1.125rem;
-    line-height: 1.375rem;
-  }
-  @media (max-width: ${GEL_GROUP_2_SCREEN_WIDTH_MAX}) {
-    font-size: 1.25rem;
-    line-height: ${({ theme }) => `${theme.spacings.TRIPLE}rem`};
-  }
-  ${MEDIA_QUERY_TYPOGRAPHY.LAPTOP_AND_LARGER} {
-    font-size: ${({ theme }) => `${theme.spacings.TRIPLE}rem`};
-    line-height: 1.75rem;
-  }
-`;
+import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
+import styles from './index.module.scss';
 
 const OnDemandHeadingContainer = ({
   idAttr = '',
@@ -50,6 +14,8 @@ const OnDemandHeadingContainer = ({
   episodeTitle = '',
   ariaHidden = false,
   className = '',
+  headingVariant,
+  isLite = false,
 }) => {
   const { timezone, datetimeLocale } = use(ServiceContext);
 
@@ -64,20 +30,31 @@ const OnDemandHeadingContainer = ({
   const TextWrapper = ariaHidden ? Fragment : 'span';
 
   return (
-    <Headline
+    <Heading
+      level={1}
+      fontVariant="serifMedium"
+      size="canon"
       {...(idAttr && { id: idAttr })}
-      {...(className ? { className } : undefined)}
+      className={clsx(
+        legacyHeadingStyles.headline,
+        headingVariant === 'radio' && legacyHeadingStyles.onDemandRadio,
+        headingVariant === 'tv' && legacyHeadingStyles.onDemandTv,
+        headingVariant === 'tv' && isLite && legacyHeadingStyles.onDemandTvLite,
+        className,
+      )}
       {...(idAttr === 'content' && { tabIndex: '-1' })}
       {...(ariaHidden && { as: 'strong', 'aria-hidden': 'true' })}
     >
       <TextWrapper {...(ariaHidden ? {} : { role: 'text' })}>
-        <BrandTitle data-testid="brand-title">{brandTitle}</BrandTitle>
+        <span className={styles.brandTitle} data-testid="brand-title">
+          {brandTitle}
+        </span>
         <VisuallyHiddenText>, </VisuallyHiddenText>
-        <Subheading data-testid="sub-heading">
+        <span className={styles.subheading} data-testid="sub-heading">
           {episodeTitle || formattedTimestamp}
-        </Subheading>
+        </span>
       </TextWrapper>
-    </Headline>
+    </Heading>
   );
 };
 

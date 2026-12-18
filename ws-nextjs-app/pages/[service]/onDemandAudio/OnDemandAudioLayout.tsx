@@ -1,14 +1,14 @@
 import { use, useState } from 'react';
-import path from 'ramda/src/path';
 import is from 'ramda/src/is';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import clsx from 'clsx';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
-import EpisodeImage from '#containers/OnDemandImage';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
+import EpisodeImage from '#app/components/OnDemandImage';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
-import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
-import PodcastExternalLinks from '#containers/PodcastExternalLinks';
+import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
+import PodcastExternalLinks from '#app/components/PodcastExternalLinks';
 import MediaLoader from '#app/components/MediaLoader';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
@@ -21,6 +21,7 @@ import { RequestContext } from '#app/contexts/RequestContext';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import ContinueReadingButton from '#app/components/ContinueReadingButton';
 import styles from './index.styles';
+import layoutStyles from './OnDemandAudioLayout.module.scss';
 import { OnDemandAudioProps } from './types';
 
 const SKIP_LINK_ANCHOR_ID = 'content';
@@ -59,7 +60,7 @@ const OnDemandAudioPage = ({
 
   const PLAYER_ID = 'on-demand-audio-player';
 
-  const pageType = path(['metadata', 'type'], pageData);
+  const pageType = pageData?.metadata?.type;
 
   const { serviceName } = use(ServiceContext);
   const { isLite, pathname, canonicalNonUkLink } = use(RequestContext);
@@ -160,24 +161,24 @@ const OnDemandAudioPage = ({
                     />
                   </div>
                 )}
-                {mediaIsAvailable ? (
+                {mediaIsAvailable && (
                   <MediaLoader
                     blocks={pageData?.mediaBlocks}
                     uniqueId={PLAYER_ID}
                   />
-                ) : (
-                  //  @ts-expect-error allow rendering of MediaError component when media is not available
-                  <MediaError skin="audio" />
                 )}
               </div>
               <EpisodeImage
                 imageUrl={imageUrl}
                 alt={imageAltText}
-                css={styles.image}
-                className="imageStyles"
+                className={clsx('imageStyles', layoutStyles.image)}
                 isPodcastEpisodePage
               />
             </div>
+            {!mediaIsAvailable && (
+              //  @ts-expect-error allow rendering of MediaError component when media is not available
+              <MediaError skin="audio" />
+            )}
             <div css={summaryStyles}>
               {isPodcastEpisodePage ? (
                 <EpisodeDescriptionFormatter
@@ -189,12 +190,12 @@ const OnDemandAudioPage = ({
                   }}
                 />
               ) : (
-                <OnDemandParagraphContainer testid="summary" text={summary} />
+                <OnDemandParagraph testid="summary" text={summary} />
               )}
             </div>
             {shouldShowContinueReadingButton && (
               <ContinueReadingButton
-                css={styles.continueReadingButton}
+                className={layoutStyles.podcastContinueReadingButton}
                 showAllContent={showAllContent}
                 setShowAllContent={setShowAllContent}
               />

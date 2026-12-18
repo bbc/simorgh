@@ -1,14 +1,15 @@
 import { StoryArgs, StoryProps } from '#app/models/types/storybook';
 import koreanAudioResponse from '#data/korean/bbc_korean_radio/w3ct1vk5.json';
 import gahuzaAudioResponse from '#data/gahuza/bbc_gahuza_radio/p02pcb5c.json';
+import gahuzaExpiredPodcastResponse from '#data/gahuza/podcasts/p07yh8hb/p094vs2n.json';
 import portugueseAudioResponse from '#data/portuguese/podcasts/p07r3r3t.json';
 import russianAudioResponse from '#data/russian/podcasts/p076qqzl.json';
-import _OnDemandAudioPage from './OnDemandAudioLayout';
 import withMediaError from '#app/lib/utilities/episodeAvailability/withMediaError';
 import PageLayoutWrapper from '#app/components/PageLayoutWrapper';
 import { RequestContextProvider } from '#app/contexts/RequestContext';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import ThemeProvider from '#app/components/ThemeProvider';
+import _OnDemandAudioPage from './OnDemandAudioLayout';
 
 const OnDemandAudioPage = withMediaError(_OnDemandAudioPage);
 
@@ -61,14 +62,18 @@ const onDemandAudioFixtures = {
   russian,
 };
 
-const Component = ({ service, variant }: StoryProps) => {
-  const pageData = onDemandAudioFixtures[service] || gahuza;
+const Component = ({
+  service,
+  variant,
+  fixture,
+}: StoryProps & { fixture?: typeof gahuzaExpiredPodcastResponse.data }) => {
+  const pageData = fixture || onDemandAudioFixtures[service] || gahuza;
   const isPodcast = pageData?.metadata?.type === 'Podcast';
-  
+
   // Use a simple pathname that triggers the right code path
   // isPodcastEpisodePage regex requires /podcasts/ to match
-  const pathname = isPodcast 
-    ? `/${service}/podcasts/episode/test-id` 
+  const pathname = isPodcast
+    ? `/${service}/podcasts/episode/test-id`
     : `/${service}/radio`;
 
   return (
@@ -148,6 +153,25 @@ export const TestPodcast = {
         399, // Group 1
         899, // Group 3
       ],
+    },
+  },
+};
+
+export const TestUnavailablePodcast = {
+  globals: {
+    service: { service: 'gahuza', variant: 'default' },
+  },
+  render: (_: StoryArgs, { variant }: StoryProps) => (
+    <Component
+      service="gahuza"
+      variant={variant}
+      fixture={gahuzaExpiredPodcastResponse.data}
+    />
+  ),
+  tags: ['!dev'],
+  parameters: {
+    chromatic: {
+      viewports: [399, 1008],
     },
   },
 };

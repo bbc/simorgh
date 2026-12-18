@@ -12,6 +12,10 @@ export const ATI_PAGE_VIEW = 'ati-page-view';
 
 export const ATI_PAGE_VIEW_REVERB = 'ati-page-view-reverb';
 
+export const RESONANCE_PAGE_VIEW = 'resonance-page-view';
+
+export const RESONANCE_EVENTS = 'resonance-events';
+
 const SCROLLABLE_NAVIGATION = 'scrollable-navigation';
 const DROPDOWN_NAVIGATION = 'dropdown-navigation';
 const TOP_STORIES = 'top-stories';
@@ -23,6 +27,7 @@ const RELATED_CONTENT = 'related-content';
 const RELATED_TOPICS = 'topics';
 const PODCAST_PROMO = 'promo-podcast';
 const LITE_SITE_SUMMARY = 'lite-site-summary';
+const LITE_SITE_SWITCH_TO_CANONICAL = 'switch-to-canonical';
 const ARTICLE_LITE_SITE_LINK = 'article-lite-site-link';
 const RECENT_AUDIO_EPISODES = 'episodes-audio';
 const PODCAST_LINKS = 'third-party';
@@ -46,6 +51,7 @@ export const COMPONENTS = {
   FEATURES,
   LATEST_MEDIA,
   LITE_SITE_SUMMARY,
+  LITE_SITE_SWITCH_TO_CANONICAL,
   LIVE_MEDIA,
   MESSAGE_BANNER,
   MOST_READ,
@@ -66,6 +72,114 @@ export const COMPONENTS = {
   TOP_BAR_OJ,
   CONTINUE_READING_BUTTON,
   STREAM,
+};
+
+export type ResonanceEventAction = 'view' | 'select';
+
+/* eslint-disable camelcase */
+type ResonanceEvent = {
+  event?: {
+    action?: ResonanceEventAction;
+    grouping?: string;
+    subcategory?: string;
+  };
+  event_name?: string;
+  page_name?: string;
+  site_id?: number;
+};
+
+type ResonanceRequestBody = {
+  bag_metadata?: {
+    event_category?: string;
+  };
+  events?: ResonanceEvent[];
+};
+/* eslint-enable camelcase */
+
+export const parseResonanceRequestBody = (
+  body: unknown,
+): ResonanceRequestBody => {
+  if (typeof body === 'string') {
+    try {
+      const parsedBody: unknown = JSON.parse(body);
+
+      return parsedBody && typeof parsedBody === 'object'
+        ? (parsedBody as ResonanceRequestBody)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return body && typeof body === 'object' ? (body as ResonanceRequestBody) : {};
+};
+
+export const findResonancePageViewEvent = (body: unknown) =>
+  parseResonanceRequestBody(body).events?.find(
+    event => event.event_name === 'page.display',
+  );
+
+export const interceptResonancePageViewBeacons = () => {
+  const receivedRequests: {
+    category?: string;
+    eventNames: (string | undefined)[];
+  }[] = [];
+  const resonanceBagBaseUrl = new URL(
+    (envs as EnvironmentConfigType).resonanceBagUrl,
+  ).origin;
+  const resonanceBagEventUrlPattern = new RegExp(
+    `${resonanceBagBaseUrl}/v[0-9]+/event`,
+  );
+
+  cy.on('fail', error => {
+    throw Object.assign(error, {
+      message: `${error.message}\nResonance requests received (category/event names): ${JSON.stringify(receivedRequests)}`,
+    });
+  });
+
+  cy.intercept('POST', resonanceBagEventUrlPattern, request => {
+    const body = parseResonanceRequestBody(request.body);
+
+    receivedRequests.push({
+      category: body.bag_metadata?.event_category,
+      eventNames: (body.events ?? []).map(event => event.event_name),
+    });
+
+    if (findResonancePageViewEvent(body)) {
+      request.alias = RESONANCE_PAGE_VIEW;
+    }
+
+    request.reply({ statusCode: 200 });
+  }).as(RESONANCE_EVENTS);
+};
+
+export const interceptResonanceAnalyticsBeacons = ({
+  component,
+  action: expectedAction,
+}: {
+  component: string;
+  action: ResonanceEventAction;
+}) => {
+  const resonanceBagBaseUrl = new URL(
+    (envs as EnvironmentConfigType).resonanceBagUrl,
+  ).origin;
+  const resonanceBagEventUrlPattern = new RegExp(
+    `${resonanceBagBaseUrl}/v[0-9]+/event`,
+  );
+
+  cy.intercept('POST', resonanceBagEventUrlPattern, request => {
+    const { events = [] } = parseResonanceRequestBody(request.body);
+    const hasExpectedEvent = events.some(
+      ({ event }) =>
+        event?.subcategory === component && event?.action === expectedAction,
+    );
+
+    if (hasExpectedEvent) {
+      request.alias = `${component}-resonance-${expectedAction}`;
+    }
+
+    request.reply({ statusCode: 200 });
+  });
 };
 
 export const interceptATIAnalyticsBeacons = () => {

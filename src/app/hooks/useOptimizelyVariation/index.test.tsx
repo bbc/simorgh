@@ -2,7 +2,6 @@ import {
   act,
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
 import useOptimizelyVariation, { ExperimentType } from '.';
 import useServerSide from './useServerSide';
 import useClientSide from './useClientSide';
@@ -29,21 +28,15 @@ describe('useOptimizelyVariation custom hook', () => {
   const renderUseOptimizelyVariation = async ({
     experimentName,
     experimentType,
-    isServerSide,
   }: {
     experimentName: string;
     experimentType: ExperimentType;
-    isServerSide?: boolean;
   }) => {
-    const renderFunction = isServerSide ? renderSSRHook : renderHook;
-    const { result } = await act(async () => {
-      // The renderFunction type changes from its client-side variant its server-side variant when isServerSide is specified.
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-expect-error
-      return renderFunction(() =>
+    const { result } = await act(async () =>
+      renderHook(() =>
         useOptimizelyVariation({ experimentName, experimentType }),
-      );
-    });
+      ),
+    );
 
     return result.current;
   };
@@ -63,7 +56,6 @@ describe('useOptimizelyVariation custom hook', () => {
     const result = await renderUseOptimizelyVariation({
       experimentName: 'correct_experiment_id',
       experimentType: ExperimentType.SERVER_SIDE,
-      isServerSide: true,
     });
 
     expect(result).toEqual('someServerSideVariation');

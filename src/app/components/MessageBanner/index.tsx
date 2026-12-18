@@ -6,15 +6,27 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import {
   createResponsiveSrcSet,
   MULTILINE_SRCSET_SEPARATOR,
+  removeMediaQueryPrefix,
 } from '#app/utilities/imageSrcSets';
-import isLive from '#app/lib/utilities/isLive';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
+import useOptimizelyVariation, {
+  ExperimentType,
+} from '#app/hooks/useOptimizelyVariation';
 import CallToActionLink from '../CallToActionLink';
 import Paragraph from '../Paragraph';
 import Image from '../Image';
-import ctaStyles from './index.module.scss';
+import layoutStyles from './index.module.scss';
 import styles from './index.styles';
+
+// TODO(WS-3530): Remove the service exclusions after the message banner experiment ends on 23 December 2026.
+const DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES = [
+  'hausa',
+  'urdu',
+  'arabic',
+  'russian',
+  'gahuza',
+];
 
 interface MessageBannerProps {
   description?: string;
@@ -32,6 +44,35 @@ const MessageBanner = ({
   children,
   eventTrackingData,
 }: MessageBannerProps) => {
+  const { pageType, service, isLite } = use(RequestContext);
+
+  const { mq: themeMq } = useTheme();
+
+  const hasDesktopImageLayout =
+    Boolean(image) &&
+    !isLite &&
+    !DESKTOP_LARGER_IMAGE_LAYOUT_EXCLUDED_SERVICES.includes(service);
+
+  let shouldEnableGlow = false;
+  let optimizelyAttributes = {};
+  if (pageType === HOME_PAGE) {
+    const experimentName = 'newswb_ws_message_banner_cta_glow';
+    // pageType is a constant throughout this component's lifecycle, so this condition is guaranteed to be a constant.
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const variant = useOptimizelyVariation({
+      experimentName,
+      experimentType: ExperimentType.CLIENT_SIDE,
+    });
+
+    shouldEnableGlow = variant === 'variant';
+    optimizelyAttributes = {
+      experimentName,
+      sendOptimizelyEvents: true,
+      experimentVariant: variant,
+      optimizelyComponentName: 'cta',
+    };
+  }
+
   // Remove itemCount from groupTracker as it's not needed for MessageBanner
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { itemCount, ...groupTrackerRest } =
@@ -40,49 +81,76 @@ const MessageBanner = ({
   const eventTrackingDataWithoutItemCount = eventTrackingData && {
     ...eventTrackingData,
     groupTracker: groupTrackerRest,
+    ...optimizelyAttributes,
   };
 
   const viewTracker = useViewTracker(eventTrackingDataWithoutItemCount);
-
-  const { pageType } = use(RequestContext);
-
-  const { mq } = useTheme();
 
   const imgSrcLarge = image?.replace(
     '{width}',
     `${styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH}`,
   );
 
-  const responsiveImage = createResponsiveSrcSet({
+  const baseResponsiveImageConfig = {
     imageUrlTemplate: image,
-    mq,
-    imageWidthSmall: styles.IMAGE_WIDTH,
-    imageWidthLarge: styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+    mq: themeMq,
     srcSetSeparator: MULTILINE_SRCSET_SEPARATOR,
-  });
+  };
 
-  // EXPERIMENT: CTA Glow - remove this flag and place behind Optimizely check
-  const shouldEnableGlow = !isLive() && pageType === HOME_PAGE;
+  const responsiveImage = hasDesktopImageLayout
+    ? createResponsiveSrcSet({
+        ...baseResponsiveImageConfig,
+        // mobile 1x/2x, tablet 1x/2x, desktop 1x/2x
+        widths: [
+          styles.IMAGE_WIDTH,
+          styles.IMAGE_WIDTH * 2,
+          styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+          styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH * 2,
+          styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH,
+          styles.IMAGE_WIDTH_GROUP_4_MIN_WIDTH * 2,
+        ],
+        sizesBuilder: ({ widths, mq }) =>
+          `${removeMediaQueryPrefix(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${removeMediaQueryPrefix(mq.GROUP_3_MAX_WIDTH)} ${widths[2]}px, ${widths[4]}px`,
+      })
+    : createResponsiveSrcSet({
+        ...baseResponsiveImageConfig,
+        imageWidthSmall: styles.IMAGE_WIDTH,
+        imageWidthLarge: styles.IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
+      });
 
   return (
-    <div {...viewTracker} css={styles.card}>
-      <div css={styles.textWrap}>
+    <div
+      {...viewTracker}
+      css={styles.card}
+      className={clsx(hasDesktopImageLayout && layoutStyles.cardDesktop)}
+    >
+      <div
+        css={styles.textWrap}
+        className={clsx(hasDesktopImageLayout && layoutStyles.textWrapDesktop)}
+      >
         {children}
-        <Paragraph size="longPrimer" css={styles.paragraph}>
+        <Paragraph size="longPrimer" className={layoutStyles.paragraph}>
           {description}
         </Paragraph>
       </div>
-      <div css={styles.flex}>
+      <div
+        css={styles.flex}
+        className={clsx(hasDesktopImageLayout && layoutStyles.flexDesktop)}
+      >
         <CallToActionLink
           url={link}
-          className={clsx('focusIndicatorInvert', ctaStyles.callToActionLink)}
+          className={clsx(
+            'focusIndicatorInvert',
+            layoutStyles.callToActionLink,
+            hasDesktopImageLayout && layoutStyles.callToActionLinkDesktop,
+          )}
           enableGlow={shouldEnableGlow}
           eventTrackingData={eventTrackingDataWithoutItemCount}
         >
           <CallToActionLink.ButtonLikeWrapper>
             <CallToActionLink.Text
               shouldUnderlineOnHoverFocus
-              className={ctaStyles.callToActionLinkText}
+              className={layoutStyles.callToActionLinkText}
             >
               {linkText}
               <CallToActionLink.Chevron />
@@ -90,7 +158,10 @@ const MessageBanner = ({
           </CallToActionLink.ButtonLikeWrapper>
         </CallToActionLink>
         {image && (
-          <div css={styles.image}>
+          <div
+            css={styles.image}
+            className={clsx(hasDesktopImageLayout && layoutStyles.imageDesktop)}
+          >
             <Image
               alt=""
               src={imgSrcLarge as string}
@@ -98,6 +169,7 @@ const MessageBanner = ({
               sizes={responsiveImage?.sizes}
               placeholder={false}
               aspectRatio={[16, 9]}
+              fillParentAtDesktop={hasDesktopImageLayout}
             />
           </div>
         )}

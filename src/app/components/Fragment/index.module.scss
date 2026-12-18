@@ -1,0 +1,7 @@
+@use '@scss/themeTokens' as theme;
+
+.italic {
+  @include theme.fontVariants-gel-font-variant('sans-regular-italic');
+  font-family: inherit;
+  font-weight: inherit;
+}

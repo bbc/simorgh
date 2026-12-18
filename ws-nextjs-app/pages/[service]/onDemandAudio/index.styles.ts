@@ -1,8 +1,6 @@
 import { css, Theme } from '@emotion/react';
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
-const showOnDemandImage = '22.4375rem';
-
 export default {
   footerTimeStampWrapper: () =>
     css({
@@ -36,20 +34,6 @@ export default {
         '&::after': {
           content: 'none',
         },
-      },
-    }),
-  continueReadingButton: ({ mq, palette }: Theme) =>
-    css({
-      borderBottom: 'none',
-      backgroundColor: `${palette.GREY_1}`,
-      display: 'block',
-      width: '100%',
-      '&&': {
-        margin: '0',
-      },
-
-      [mq.GROUP_4_MIN_WIDTH]: {
-        display: 'none',
       },
     }),
   grid: ({ mq, gridWidths, spacings }: Theme) =>
@@ -105,18 +89,6 @@ export default {
       ...(isLite && {
         paddingBottom: `${spacings.TRIPLE}rem`,
       }),
-    }),
-  image: ({ mq, spacings }: Theme) =>
-    css({
-      display: 'none',
-      [`@media (min-width: ${showOnDemandImage})`]: {
-        display: 'unset',
-        flex: '3 1 0',
-        marginInlineEnd: `${spacings.FULL}rem`,
-      },
-      [mq.GROUP_3_MIN_WIDTH]: {
-        marginInlineEnd: `${spacings.DOUBLE}rem`,
-      },
     }),
   aside: () =>
     css({

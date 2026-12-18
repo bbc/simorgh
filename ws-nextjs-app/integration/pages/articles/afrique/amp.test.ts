@@ -4,9 +4,9 @@
  */
 
 import runGistTests from '../gistTests';
-import runMediaPlayerCaptionTests from '../mediaPlayerCaption';
-import runMediaPlayerPlaceholderTests from '../mediaPlayerPlaceholderTestsAmp';
-import runImageCopyrightBBC from '../imageCopyrightBBC';
+import runMediaPlayerCaptionTests from '../../../common/mediaPlayerCaption';
+import runMediaPlayerPlaceholderTests from '../../../common/mediaPlayerPlaceholderTestsAmp';
+import runImageCopyrightBBC from '../../../common/imageCopyrightBBC';
 
 describe('AMP', () => {
   describe(pageType, () => {

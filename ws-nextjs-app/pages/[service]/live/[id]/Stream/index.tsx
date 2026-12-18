@@ -13,6 +13,7 @@ import { ServiceContext } from '#contexts/ServiceContext';
 import { StreamResponse } from '../Post/types';
 import Post from '../Post';
 import styles from './styles';
+import textStyles from './index.module.scss';
 
 type Props = {
   streamData: StreamResponse['data'] | null;
@@ -91,6 +92,7 @@ const Stream = ({
   return (
     <div id="stream-container" ref={streamRef}>
       <Heading
+        className={textStyles.heading}
         css={[
           styles.heading,
           !contributors && styles.headingNoContributorsPadding,
@@ -100,7 +102,10 @@ const Stream = ({
         {liveCoverage}
       </Heading>
       {contributors && (
-        <Paragraph data-testid="live-contributors" css={styles.subHeading}>
+        <Paragraph
+          data-testid="live-contributors"
+          className={textStyles.subHeading}
+        >
           {contributors}
         </Paragraph>
       )}

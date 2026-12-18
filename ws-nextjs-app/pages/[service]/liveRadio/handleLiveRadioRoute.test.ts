@@ -1,5 +1,6 @@
 import { GetServerSidePropsContext } from 'next';
 import liveRadioJson from '#data/korean/bbc_korean_radio/liveradio.json';
+import liveRadioTipoJson from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import * as getTogglesModule from '#app/lib/utilities/fetchToggles';
 import * as getPageDataModule from '../../../utilities/pageRequests/getPageData';
@@ -66,6 +67,21 @@ describe('handleLiveRadioRoute', () => {
     expect(pageData.masterBrand).toEqual('bbc_korean_radio');
   });
 
+  it('should set the page type on TIPO data, which has no metadata.type', async () => {
+    getPageDataSpy.mockResolvedValue({
+      data: { pageData: liveRadioTipoJson.data, status: 200 },
+    });
+
+    const {
+      props: { pageData },
+    } = await handleLiveRadioRoute(mockGetServerSidePropsContext);
+
+    expect(pageData.metadata).toEqual({
+      ...liveRadioTipoJson.data.metadata,
+      type: 'Live Radio',
+    });
+  });
+
   it('should call getPageData with the correct arguments', async () => {
     await handleLiveRadioRoute(mockGetServerSidePropsContext);
 
@@ -100,6 +116,14 @@ describe('handleLiveRadioRoute', () => {
       expect.objectContaining({
         disableRadioSchedule: false,
       }),
+    );
+  });
+
+  it('should pass useTipo as true', async () => {
+    await handleLiveRadioRoute(mockGetServerSidePropsContext);
+
+    expect(getPageDataSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ useTipo: true }),
     );
   });
 
