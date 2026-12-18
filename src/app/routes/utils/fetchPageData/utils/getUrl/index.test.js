@@ -67,15 +67,17 @@ describe('getUrl', () => {
         );
       });
 
-      it('should remove .amp from url with params', () => {});
-      expect(getUrl('/test/article.amp?param=test')).toEqual(
-        'http://localhost/test/article.json?param=test',
-      );
+      it('should remove .amp from url with params', () => {
+        expect(getUrl('/test/article.amp?param=test')).toEqual(
+          'http://localhost/test/article.json?param=test',
+        );
+      });
 
-      it('should remove .app from url with params', () => {});
-      expect(getUrl('/test/article.app?param=test')).toEqual(
-        'http://localhost/test/article.json?param=test',
-      );
+      it('should remove .app from url with params', () => {
+        expect(getUrl('/test/article.app?param=test')).toEqual(
+          'http://localhost/test/article.json?param=test',
+        );
+      });
     });
 
     describe('is live', () => {

@@ -1,5 +1,9 @@
+import { matchers } from '@emotion/jest';
 import { shouldMatchSnapshot } from '#psammead/psammead-test-helpers/src';
-import Grid, { CPSPageGrid } from '.';
+import { render } from '#app/components/react-testing-library-with-providers';
+import Grid, { CPSPageGrid, GridItemMedium } from '.';
+
+expect.extend(matchers);
 
 const outerGridProps = {
   columns: {
@@ -25,6 +29,21 @@ const gridItemProps = {
 };
 
 describe('Grid', () => {
+  it('uses the medium grid item defaults and accepts explicit wide-screen placement', () => {
+    const { getByTestId, rerender } = render(
+      <GridItemMedium data-testid="item" />,
+    );
+    expect(getByTestId('item')).toHaveStyleRule('margin-left', '40%', {
+      media: '(min-width: 80rem)',
+    });
+
+    rerender(
+      <GridItemMedium data-testid="item" gridColumnStart={2} gridSpan={4} />,
+    );
+    expect(getByTestId('item')).toHaveStyleRule('margin-left', '25%', {
+      media: '(min-width: 80rem)',
+    });
+  });
   shouldMatchSnapshot(
     'should render Grid with columns',
     <Grid {...outerGridProps}>
