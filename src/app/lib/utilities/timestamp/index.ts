@@ -1,4 +1,5 @@
 import moment from 'moment-timezone';
+import { Temporal } from 'temporal-polyfill';
 import {
   getDurationInSeconds,
   sanitiseLocale,
@@ -96,19 +97,21 @@ export const isTimestampInCurrentYear = ({
   timestamp: number | string;
   timezone?: string;
 }): boolean | undefined => {
-  if (!isValidDateTime(new Date(timestamp))) return undefined;
+  let epochMilliseconds: number;
+  try {
+    epochMilliseconds = toEpochMilliseconds(timestamp);
+  } catch (error) {
+    if (error instanceof RangeError) return undefined;
+    throw error;
+  }
 
-  const publicationMoment = moment(timestamp);
+  if (!timezone) return false;
 
-  if (!publicationMoment.isValid()) return undefined;
-
-  const temporal = globalThis.Temporal;
-  if (!timezone || !temporal?.Instant || !temporal?.Now) return false;
-
-  const publicationYear = temporal.Instant.fromEpochMilliseconds(
-    publicationMoment.valueOf(),
-  ).toZonedDateTimeISO(timezone).year;
-  const currentYear = temporal.Now.instant().toZonedDateTimeISO(timezone).year;
+  const publicationYear =
+    Temporal.Instant.fromEpochMilliseconds(
+      epochMilliseconds,
+    ).toZonedDateTimeISO(timezone).year;
+  const currentYear = Temporal.Now.instant().toZonedDateTimeISO(timezone).year;
 
   return publicationYear === currentYear;
 };

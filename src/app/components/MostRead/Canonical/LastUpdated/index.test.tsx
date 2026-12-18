@@ -1,4 +1,5 @@
 import '#lib/locales/moment/pcm';
+import '#lib/locales/timestamp/pcm';
 import moment from 'moment-timezone';
 import { Temporal } from 'temporal-polyfill';
 import { render, screen } from '../../../react-testing-library-with-providers';
@@ -62,7 +63,7 @@ describe('MostReadCanonical - LastUpdated', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the full date when Temporal is unavailable', () => {
+  it('omits the year using the Temporal polyfill when global Temporal is unavailable', () => {
     jest.setSystemTime(new Date('2026-11-12T12:00:00Z'));
     const originalTemporal = globalThis.Temporal;
 
@@ -78,9 +79,7 @@ describe('MostReadCanonical - LastUpdated', () => {
         />,
       );
 
-      expect(
-        screen.getByText('Last Updated: 3 November 2026'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('Last Updated: 3 November')).toBeInTheDocument();
     } finally {
       globalThis.Temporal = originalTemporal;
     }

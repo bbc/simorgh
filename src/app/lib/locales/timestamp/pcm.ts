@@ -33,5 +33,6 @@ registerTimestampLocale('pcm', {
     'December',
   ],
   ordinalDay: day => `${day}${getEnglishOrdinalSuffix(day)}`,
+  dayMonthFormat: 'Do MMMM',
   timezoneLabels: { 'Africa/Lagos': 'WAT' },
 });

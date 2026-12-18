@@ -99,13 +99,31 @@ describe('Timestamp utility functions', () => {
       ).toBeUndefined();
     });
 
+    it.each(['2026-001', '2026-W01-4'])(
+      'uses absolute timestamp parsing for %s',
+      value => {
+        expect(
+          isTimestampInCurrentYear({ timestamp: value, timezone: 'GMT' }),
+        ).toBe(true);
+      },
+    );
+
+    it.each(['2026-366', '2026-01-01T00:00:00+26:00'])(
+      'rejects invalid ISO timestamps such as %s',
+      value => {
+        expect(
+          isTimestampInCurrentYear({ timestamp: value, timezone: 'GMT' }),
+        ).toBeUndefined();
+      },
+    );
+
     it('returns false when the timezone is missing', () => {
       expect(
         isTimestampInCurrentYear({ timestamp: '2026-01-01T00:00:00Z' }),
       ).toBe(false);
     });
 
-    it('returns false when Temporal is unavailable', () => {
+    it('uses the Temporal polyfill when global Temporal is unavailable', () => {
       const originalTemporal = globalThis.Temporal;
 
       try {
@@ -115,7 +133,7 @@ describe('Timestamp utility functions', () => {
             timestamp: '2026-01-01T00:00:00Z',
             timezone: 'GMT',
           }),
-        ).toBe(false);
+        ).toBe(true);
         expect(
           isTimestampInCurrentYear({ timestamp: 'invalid', timezone: 'GMT' }),
         ).toBeUndefined();

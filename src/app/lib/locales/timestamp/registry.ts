@@ -11,6 +11,7 @@ export type TimestampLocaleRules = {
   // Moment-style tokens: D, MMMM, YYYY and [literal]
   longDate?: string;
   ordinalDay?: (day: number) => string;
+  dayMonthFormat?: 'D MMMM' | 'Do MMMM';
   numbering?: NumberingSystemRule;
   timezoneLabels?: Readonly<Record<string, TimezoneLabel>>;
 };

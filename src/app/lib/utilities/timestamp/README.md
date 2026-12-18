@@ -29,10 +29,10 @@ this existing contract. `isValidDateTime(dateTime)` retains the existing
 coercion-based date validation.
 
 `isTimestampInCurrentYear({ timestamp, timezone })` accepts milliseconds
-or an ISO date string, parses it consistently with Moment-based date formatting,
-and compares its Gregorian year with the current year in the given timezone using
-Temporal. Invalid timestamps return `undefined`. If Temporal or the timezone is
-unavailable, it returns `false` so callers can display the full date.
+or an ISO date string, uses the same Temporal parsing as absolute formatting,
+and compares its Gregorian year with the current year in the given timezone.
+Invalid timestamps return `undefined`. If no timezone is provided, it returns
+`false` so callers can display the full date.
 
 ## Localised ISO durations
 

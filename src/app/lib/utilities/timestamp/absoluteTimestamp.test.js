@@ -1,6 +1,8 @@
 import moment from 'moment-timezone';
 import { Temporal } from 'temporal-polyfill';
-import { formatUnixTimestamp } from '.';
+import '#app/lib/locales/timestamp/pcm';
+import getDayAndMonthFormat from '../getDayAndMonthFormat';
+import { formatUnixTimestamp, isTimestampInCurrentYear } from '.';
 import toEpochMilliseconds from './parseAbsoluteTimestamp';
 
 jest.mock('moment-timezone', () => {
@@ -97,6 +99,33 @@ describe('absolute timestamp formatting', () => {
     expect(toEpochMilliseconds('1969-12-31T23:59:59.9998Z')).toBe(-1);
     expect(toEpochMilliseconds(-123.9)).toBe(-123);
     expect(moment).not.toHaveBeenCalled();
+  });
+
+  it('uses the same host-local date for the year check and formatting', () => {
+    jest.spyOn(Temporal.Now, 'timeZoneId').mockReturnValue('Asia/Tokyo');
+    jest
+      .spyOn(Temporal.Now, 'instant')
+      .mockReturnValue(Temporal.Instant.from('2026-01-02T12:00:00Z'));
+    moment.tz.setDefault('America/Los_Angeles');
+
+    try {
+      expect(
+        isTimestampInCurrentYear({
+          timestamp: '2026-01-01',
+          timezone: 'Europe/London',
+        }),
+      ).toBe(false);
+      expect(moment).not.toHaveBeenCalled();
+    } finally {
+      moment.tz.setDefault();
+    }
+  });
+
+  it('chooses the Pidgin day format without looking up Moment locale data', () => {
+    const localeData = jest.spyOn(moment, 'localeData');
+
+    expect(getDayAndMonthFormat('pcm')).toBe('Do MMMM');
+    expect(localeData).not.toHaveBeenCalled();
   });
 
   it.each([
