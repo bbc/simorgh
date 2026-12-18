@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import {
   MEDIA_ARTICLE_PAGE,
@@ -47,7 +48,6 @@ import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
-import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
 import ArticleMetadata from '../../components/ArticleMetadata';
 import EmbedImages from '../../components/Embeds/EmbedImages';
 import EmbedHtml from '../../components/Embeds/EmbedHtml';
