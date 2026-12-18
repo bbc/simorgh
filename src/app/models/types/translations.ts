@@ -1,4 +1,6 @@
 /* eslint-disable camelcase */
+import type { TimestampFormat } from '#app/lib/utilities/timestamp';
+
 export interface Translations {
   and?: string;
   pagination?: {
@@ -37,8 +39,8 @@ export interface Translations {
     postedAt: string;
     summary: string;
     shareButtonText: string;
-    postDateTimeFormat?: string;
-    postDateFormat?: string;
+    postDateTimeFormat?: TimestampFormat;
+    postDateFormat?: TimestampFormat;
     refreshButtonText?: string;
     visuallyHiddenButtonText?: string;
   };

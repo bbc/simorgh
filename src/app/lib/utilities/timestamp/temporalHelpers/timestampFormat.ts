@@ -3,6 +3,26 @@ import { sanitiseLocale, withArabicComma } from '.';
 
 type Locale = string;
 
+export type TimestampFormat =
+  | 'LL, LT z'
+  | 'LL'
+  | 'LLL'
+  | 'D MMMM YYYY, HH:mm z'
+  | 'D MMMM YYYY, HH:mm'
+  | 'D MMMM YYYY'
+  | 'D MMMM'
+  | 'Do MMMM'
+  | 'MMMM D'
+  | 'MMMM D.'
+  | 'M月D日'
+  | 'M월 D일'
+  | 'DD MMMM YYYY'
+  | 'HH:mm'
+  | 'YYYY-MM-DD'
+  | 'YYYY-MM-DD HH:mm:ss'
+  | 'YYYY年M月D日'
+  | 'YYYY年M月DD日';
+
 const ARABIC_SCRIPT_LOCALES = new Set(['ar', 'fa', 'ps', 'ur']);
 
 const DEFAULT_LONG_DATE_PATTERN = 'D MMMM YYYY';
@@ -399,7 +419,7 @@ export const formatTimestampToken = ({
   timezone,
   locale = 'en-gb',
 }: {
-  format: string;
+  format: TimestampFormat;
   timestamp: number;
   timezone?: string;
   locale?: Locale;
@@ -522,8 +542,10 @@ export const formatTimestampToken = ({
         return `${formatYear(dateParts)}年${formatMonthNumber(
           dateParts,
         )}月${formatNumericDay(dateParts)}日`;
-      default:
-        throw new Error(`Unsupported timestamp format: ${format}`);
+      default: {
+        const unsupportedFormat: never = format;
+        throw new Error(`Unsupported timestamp format: ${unsupportedFormat}`);
+      }
     }
   })();
 

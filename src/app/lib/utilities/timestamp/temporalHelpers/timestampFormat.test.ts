@@ -30,6 +30,7 @@ import {
   resolveTimeZoneLabel,
   toZonedDateTime,
 } from './timestampFormat';
+import type { TimestampFormat } from './timestampFormat';
 
 const timestamp = 1539969006000;
 
@@ -107,6 +108,16 @@ describe('Timestamp formatting Temporal helpers', () => {
   });
 
   describe('formatTimestampToken', () => {
+    it('rejects unsupported formats from untyped callers', () => {
+      expect(() =>
+        formatTimestampToken({
+          // @ts-expect-error Unsupported formats must also fail type-checking.
+          format: 'D MMM',
+          timestamp,
+        }),
+      ).toThrow('Unsupported timestamp format: D MMM');
+    });
+
     it('formats Nepali numeric timestamps with Devanagari numerals', () => {
       const timestampValue = Date.UTC(2024, 10, 21, 0, 5);
 
@@ -129,7 +140,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual('००:०५');
     });
 
-    it.each<[string, string]>([
+    it.each<[TimestampFormat, string]>([
       ['YYYY年M月D日', '2024年11月1日'],
       ['YYYY年M月DD日', '2024年11月01日'],
     ])('formats Zhongwen compatibility token %s', (format, expected) => {
@@ -143,7 +154,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual(expected);
     });
 
-    it.each<[string, string]>([
+    it.each<[TimestampFormat, string]>([
       ['LL, LT z', '19 October 2018, 17:10 GMT'],
       ['LL', '19 October 2018'],
       ['LLL', '19 October 2018 17:10'],
@@ -264,7 +275,7 @@ describe('Timestamp formatting Temporal helpers', () => {
       ).toEqual('۲۱ نومبر ۲۰۲۴');
     });
 
-    it.each<[string, string]>([
+    it.each<[TimestampFormat, string]>([
       ['LL', '24th March 2026'],
       ['LL, LT z', '24th March 2026, 00:00 GMT'],
     ])('uses Pidgin ordinal days for %s', (format, expected) => {

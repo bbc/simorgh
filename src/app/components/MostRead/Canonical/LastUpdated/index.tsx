@@ -1,11 +1,12 @@
 import Timestamp from '#app/components/TimestampContainer';
+import type { TimestampFormat } from '#app/lib/utilities/timestamp';
 
 interface LastUpdatedProps {
   locale: string;
   prefix: string;
   timestamp: number | string;
   timezone?: string;
-  datetimeMonthDayFormat?: string;
+  datetimeMonthDayFormat?: TimestampFormat;
 }
 
 const LastUpdated = ({

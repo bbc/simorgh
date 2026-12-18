@@ -1,5 +1,6 @@
 import { CollapsibleNavigationSection } from '#app/components/CollapsibleNavigation/types';
 import { PromotionalBannerConfig } from '#app/components/PromotionalBanner/index.types';
+import type { TimestampFormat } from '#app/lib/utilities/timestamp';
 import {
   Services,
   ServicesWithNoVariants,
@@ -69,7 +70,7 @@ export type ServiceConfig = {
   isoLang?: string | null;
   datetimeLocale: string;
   serviceDatetimeLocale?: string;
-  datetimeMonthDayFormat?: string;
+  datetimeMonthDayFormat?: TimestampFormat;
   service: Services;
   serviceName: string;
   serviceLang?: string;

@@ -7,6 +7,9 @@ import {
   DurationFormat,
 } from './temporalHelpers';
 import { formatTimestampToken } from './temporalHelpers/timestampFormat';
+import type { TimestampFormat } from './temporalHelpers/timestampFormat';
+
+export type { TimestampFormat } from './temporalHelpers/timestampFormat';
 
 type Locale = string;
 type ISODuration = string;
@@ -116,7 +119,7 @@ export const formatUnixTimestamp = ({
   timestamp,
   timezone,
 }: {
-  format?: string | null;
+  format?: TimestampFormat | '' | null;
   isRelative?: boolean;
   locale?: Locale;
   timestamp?: number | string;

@@ -7,13 +7,14 @@ import {
   isTimestampInCurrentYear,
   localisedMoment,
 } from '#app/lib/utilities/timestamp';
+import type { TimestampFormat } from '#app/lib/utilities/timestamp';
 
 export interface TimestampContainerProps {
   timestamp?: number | string;
-  dateTimeFormat?: string;
-  format?: string;
+  dateTimeFormat?: TimestampFormat | '';
+  format?: TimestampFormat | '';
   omitCurrentYear?: boolean;
-  monthDayFormat?: string;
+  monthDayFormat?: TimestampFormat | '';
   isRelative?: boolean;
   padding?: boolean;
   prefix?: string;
