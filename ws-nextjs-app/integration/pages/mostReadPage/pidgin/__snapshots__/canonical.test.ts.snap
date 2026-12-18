@@ -135,35 +135,35 @@ exports[`Canonical Most Read Page Main heading should match text 1`] = `"Di one 
 exports[`Canonical Most Read Page Most Read has item with rank 1`] = `
 {
   "text": "Iran reject US peace plan, give five conditions to end di war - State media",
-  "url": "https://www.bbc.com/pidgin/articles/c4gx3ww7p0do",
+  "url": "http://localhost:7081/pidgin/articles/c4gx3ww7p0do?renderer_env=test",
 }
 `;
 
 exports[`Canonical Most Read Page Most Read has item with rank 2`] = `
 {
   "text": "How two Nigerians chop prison sentences for US sake of multimillion-dollar wire fraud",
-  "url": "https://www.bbc.com/pidgin/articles/ckgr30e262eo",
+  "url": "http://localhost:7081/pidgin/articles/ckgr30e262eo?renderer_env=test",
 }
 `;
 
 exports[`Canonical Most Read Page Most Read has item with rank 3`] = `
 {
   "text": "Canada 2026-2027 immigration plan go reduce international workers and students, set new target for temporary residents",
-  "url": "https://www.bbc.com/pidgin/articles/c4g4ld6lp38o",
+  "url": "http://localhost:7081/pidgin/articles/c4g4ld6lp38o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Most Read Page Most Read has item with rank 4`] = `
 {
   "text": "'If to say I listen to my mama dat day, I for no go jail' – Victim of EndSars protest regret afta six years in jail",
-  "url": "https://www.bbc.com/pidgin/articles/c4gdjx5614no",
+  "url": "http://localhost:7081/pidgin/articles/c4gdjx5614no?renderer_env=test",
 }
 `;
 
 exports[`Canonical Most Read Page Most Read has item with rank 5`] = `
 {
   "text": "No girl don come out say dem rape am – Police update on 'Ozoro festival'",
-  "url": "https://www.bbc.com/pidgin/articles/cq8wv01v737o",
+  "url": "http://localhost:7081/pidgin/articles/cq8wv01v737o?renderer_env=test",
 }
 `;
 

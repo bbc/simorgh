@@ -129,7 +129,7 @@ exports[`Canonical Media Asset Page Header Navigation link should match text and
 
 exports[`Canonical Media Asset Page I can see a bulleted list item 1`] = `"this is the link text"`;
 
-exports[`Canonical Media Asset Page I can see a bulleted list item with link 1`] = `"/afrique/23248423"`;
+exports[`Canonical Media Asset Page I can see a bulleted list item with link 1`] = `"http://localhost:7081/afrique/23248423?renderer_env=test"`;
 
 exports[`Canonical Media Asset Page Main heading should match text 1`] = `"DO NOT EDIT THIS IS AN AUTOMATED TEST dolor sit amet, consectetur Lorem 'ipsum' dolor sit amet, consectetur Lorem ipsum dolor sitamet, consectetur"`;
 

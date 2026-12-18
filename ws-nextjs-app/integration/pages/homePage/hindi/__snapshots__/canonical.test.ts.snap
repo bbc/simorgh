@@ -122,70 +122,70 @@ exports[`Canonical Home Page Main heading should match text 1`] = `"BBC News, �
 exports[`Canonical Home Page Most Read has item with rank 1`] = `
 {
   "text": "पाकिस्तान भारत के मिसाइल हमलों को क्यों नहीं रोक पाया?",
-  "url": "https://www.bbc.com/hindi/articles/cx2jgwp0je1o",
+  "url": "http://localhost:7081/hindi/articles/cx2jgwp0je1o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 2`] = `
 {
   "text": "लाहौर का एयर डिफ़ेंस सिस्टम तबाह करने का भारत का दावा, पाकिस्तान ने 25 भारतीय ड्रोन गिराने का दावा किया",
-  "url": "https://www.bbc.com/hindi/articles/c365nejek65o",
+  "url": "http://localhost:7081/hindi/articles/c365nejek65o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 3`] = `
 {
   "text": "भारत-पाकिस्तान के बीच बढ़े तनाव की दुनिया भर में चर्चा, क्या कह रहा है अंतरराष्ट्रीय मीडिया?",
-  "url": "https://www.bbc.com/hindi/articles/cz703jn7y2wo",
+  "url": "http://localhost:7081/hindi/articles/cz703jn7y2wo?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 4`] = `
 {
   "text": "चीन क्यों नहीं चाहेगा कि भारत और पाकिस्तान के बीच युद्ध हो?",
-  "url": "https://www.bbc.com/hindi/articles/cddedl5vdq4o",
+  "url": "http://localhost:7081/hindi/articles/cddedl5vdq4o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 5`] = `
 {
   "text": "भारत का हवाई हमला: अमेरिका, इसराइल,  चीन, रूस और तुर्की  क्या बोले?",
-  "url": "https://www.bbc.com/hindi/articles/c3r8rzpz881o",
+  "url": "http://localhost:7081/hindi/articles/c3r8rzpz881o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 6`] = `
 {
   "text": "भारत ने बहावलपुर को निशाना क्यों बनाया?",
-  "url": "https://www.bbc.com/hindi/articles/cgjljw6xq4jo",
+  "url": "http://localhost:7081/hindi/articles/cgjljw6xq4jo?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 7`] = `
 {
   "text": "कौन है द रेज़िस्टेंस फ़्रंट ग्रुप जिसका नाम पहलगाम हमले में आ रहा है?",
-  "url": "https://www.bbc.com/hindi/articles/c5yq871757po",
+  "url": "http://localhost:7081/hindi/articles/c5yq871757po?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 8`] = `
 {
   "text": "पाकिस्तान क्या भारतीय हवाई हमले का जवाब देगा? चार बड़े सवाल",
-  "url": "https://www.bbc.com/hindi/articles/cly2ypjrkp2o",
+  "url": "http://localhost:7081/hindi/articles/cly2ypjrkp2o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 9`] = `
 {
   "text": "भारत का मिसाइल और एयर डिफ़ेंस सिस्टम पाकिस्तान की तुलना में कैसा है?",
-  "url": "https://www.bbc.com/hindi/articles/c9343dq12z4o",
+  "url": "http://localhost:7081/hindi/articles/c9343dq12z4o?renderer_env=test",
 }
 `;
 
 exports[`Canonical Home Page Most Read has item with rank 10`] = `
 {
   "text": "भारत के 'ऑपरेशन सिंदूर' पर मीडिया को जानकारी देने वाली दो महिला अधिकारी कौन हैं?",
-  "url": "https://www.bbc.com/hindi/articles/c77n7zz1zg2o",
+  "url": "http://localhost:7081/hindi/articles/c77n7zz1zg2o?renderer_env=test",
 }
 `;
 
@@ -290,115 +290,115 @@ exports[`Canonical Home Page SEO Linked data should match text 1`] = `
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 1,
-          "url": "https://www.bbc.com/hindi/articles/c365nejek65o",
+          "url": "http://localhost:7081/hindi/articles/c365nejek65o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 2,
-          "url": "https://www.bbc.com/hindi/articles/c5yq871757po",
+          "url": "http://localhost:7081/hindi/articles/c5yq871757po?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 3,
-          "url": "https://www.bbc.com/hindi/articles/cx2jgwp0je1o",
+          "url": "http://localhost:7081/hindi/articles/cx2jgwp0je1o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 4,
-          "url": "https://www.bbc.com/hindi/live/c1memd40vk5t",
+          "url": "http://localhost:7081/hindi/live/c1memd40vk5t?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 5,
-          "url": "https://www.bbc.com/hindi/articles/cgjljw6xq4jo",
+          "url": "http://localhost:7081/hindi/articles/cgjljw6xq4jo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 6,
-          "url": "https://www.bbc.com/hindi/articles/cz703jn7y2wo",
+          "url": "http://localhost:7081/hindi/articles/cz703jn7y2wo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 7,
-          "url": "https://www.bbc.com/hindi/articles/cddedl5vdq4o",
+          "url": "http://localhost:7081/hindi/articles/cddedl5vdq4o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 8,
-          "url": "https://www.bbc.com/hindi/articles/cly2ypjrkp2o",
+          "url": "http://localhost:7081/hindi/articles/cly2ypjrkp2o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 9,
-          "url": "https://www.bbc.com/hindi/articles/c5ygyg8j794o",
+          "url": "http://localhost:7081/hindi/articles/c5ygyg8j794o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 10,
-          "url": "https://www.bbc.com/hindi/articles/cj6860krekgo",
+          "url": "http://localhost:7081/hindi/articles/cj6860krekgo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 11,
-          "url": "https://www.bbc.com/hindi/articles/c3r8rzpz881o",
+          "url": "http://localhost:7081/hindi/articles/c3r8rzpz881o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 12,
-          "url": "https://www.bbc.com/hindi/articles/c77n7zz1zg2o",
+          "url": "http://localhost:7081/hindi/articles/c77n7zz1zg2o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 13,
-          "url": "https://www.bbc.com/hindi/articles/c0l0lk2r0r4o",
+          "url": "http://localhost:7081/hindi/articles/c0l0lk2r0r4o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 14,
-          "url": "https://www.bbc.com/hindi/articles/creqevwwrqeo",
+          "url": "http://localhost:7081/hindi/articles/creqevwwrqeo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 15,
-          "url": "https://www.bbc.com/hindi/articles/c9343dq12z4o",
+          "url": "http://localhost:7081/hindi/articles/c9343dq12z4o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 16,
-          "url": "https://www.bbc.com/hindi/articles/cx2y278l8v0o",
+          "url": "http://localhost:7081/hindi/articles/cx2y278l8v0o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 17,
-          "url": "https://www.bbc.com/hindi/articles/cx2v2v8mldeo",
+          "url": "http://localhost:7081/hindi/articles/cx2v2v8mldeo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 18,
-          "url": "https://www.bbc.com/hindi/articles/cy5r5wn2n7wo",
+          "url": "http://localhost:7081/hindi/articles/cy5r5wn2n7wo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 19,
-          "url": "https://www.bbc.com/hindi/articles/cy9vzq3pg0no",
+          "url": "http://localhost:7081/hindi/articles/cy9vzq3pg0no?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
@@ -410,109 +410,109 @@ exports[`Canonical Home Page SEO Linked data should match text 1`] = `
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 21,
-          "url": "https://www.bbc.com/hindi/articles/cm2xp04glj3o",
+          "url": "http://localhost:7081/hindi/articles/cm2xp04glj3o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 22,
-          "url": "https://www.bbc.com/hindi/articles/ce8g5z7x85yo",
+          "url": "http://localhost:7081/hindi/articles/ce8g5z7x85yo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 23,
-          "url": "https://www.bbc.com/hindi/articles/cedyq5y6zg3o",
+          "url": "http://localhost:7081/hindi/articles/cedyq5y6zg3o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 24,
-          "url": "https://www.bbc.com/hindi/articles/cze1ee3w4xeo",
+          "url": "http://localhost:7081/hindi/articles/cze1ee3w4xeo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 25,
-          "url": "https://www.bbc.com/hindi/articles/cgjl384z5z5o",
+          "url": "http://localhost:7081/hindi/articles/cgjl384z5z5o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 26,
-          "url": "https://www.bbc.com/hindi/articles/ce8gkn4dkg6o",
+          "url": "http://localhost:7081/hindi/articles/ce8gkn4dkg6o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 27,
-          "url": "https://www.bbc.com/hindi/articles/c209rrnl5rqo",
+          "url": "http://localhost:7081/hindi/articles/c209rrnl5rqo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 28,
-          "url": "https://www.bbc.com/hindi/articles/c8dgzvd2rvgo",
+          "url": "http://localhost:7081/hindi/articles/c8dgzvd2rvgo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 29,
-          "url": "https://www.bbc.com/hindi/articles/cx20vvrkprzo",
+          "url": "http://localhost:7081/hindi/articles/cx20vvrkprzo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 30,
-          "url": "https://www.bbc.com/hindi/articles/c628392j6zeo",
+          "url": "http://localhost:7081/hindi/articles/c628392j6zeo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 31,
-          "url": "https://www.bbc.com/hindi/articles/c2kvkx0y0d9o",
+          "url": "http://localhost:7081/hindi/articles/c2kvkx0y0d9o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 32,
-          "url": "https://www.bbc.com/hindi/articles/c9djd6d2e79o",
+          "url": "http://localhost:7081/hindi/articles/c9djd6d2e79o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 33,
-          "url": "https://www.bbc.com/hindi/articles/c0jzjqx8w3jo",
+          "url": "http://localhost:7081/hindi/articles/c0jzjqx8w3jo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 34,
-          "url": "https://www.bbc.com/hindi/articles/c8x8xrkx9x1o",
+          "url": "http://localhost:7081/hindi/articles/c8x8xrkx9x1o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 35,
-          "url": "https://www.bbc.com/hindi/articles/c2dedprnw75o",
+          "url": "http://localhost:7081/hindi/articles/c2dedprnw75o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 36,
-          "url": "https://www.bbc.com/hindi/articles/c89g9l0157wo",
+          "url": "http://localhost:7081/hindi/articles/c89g9l0157wo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 37,
-          "url": "https://www.bbc.com/hindi/articles/cpdzw61lpxjo",
+          "url": "http://localhost:7081/hindi/articles/cpdzw61lpxjo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 38,
-          "url": "https://www.bbc.com/hindi/bbc_hindi_tv/tv_programmes/w13xttlw",
+          "url": "http://localhost:7081/hindi/bbc_hindi_tv/tv_programmes/w13xttlw?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
@@ -524,25 +524,25 @@ exports[`Canonical Home Page SEO Linked data should match text 1`] = `
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 40,
-          "url": "https://www.bbc.com/hindi/podcasts/p05525mc",
+          "url": "http://localhost:7081/hindi/podcasts/p05525mc?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 41,
-          "url": "https://www.bbc.com/hindi/podcasts/p0552909",
+          "url": "http://localhost:7081/hindi/podcasts/p0552909?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 42,
-          "url": "https://www.bbc.com/hindi/podcasts/p0kjf03y",
+          "url": "http://localhost:7081/hindi/podcasts/p0kjf03y?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 43,
-          "url": "https://www.bbc.com/hindi/podcasts/p09ds7zx",
+          "url": "http://localhost:7081/hindi/podcasts/p09ds7zx?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
@@ -554,97 +554,97 @@ exports[`Canonical Home Page SEO Linked data should match text 1`] = `
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 45,
-          "url": "https://www.bbc.com/hindi/articles/ce9p7dy1qd1o",
+          "url": "http://localhost:7081/hindi/articles/ce9p7dy1qd1o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 46,
-          "url": "https://www.bbc.com/hindi/articles/c9djz01093po",
+          "url": "http://localhost:7081/hindi/articles/c9djz01093po?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 47,
-          "url": "https://www.bbc.com/hindi/articles/c93g38p51pzo",
+          "url": "http://localhost:7081/hindi/articles/c93g38p51pzo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 48,
-          "url": "https://www.bbc.com/hindi/articles/cevdvjkl2jro",
+          "url": "http://localhost:7081/hindi/articles/cevdvjkl2jro?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 49,
-          "url": "https://www.bbc.com/hindi/articles/cgkgl6k4pxzo",
+          "url": "http://localhost:7081/hindi/articles/cgkgl6k4pxzo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 50,
-          "url": "https://www.bbc.com/hindi/articles/c4grnx2kwrpo",
+          "url": "http://localhost:7081/hindi/articles/c4grnx2kwrpo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 51,
-          "url": "https://www.bbc.com/hindi/articles/cgqvwgvenxno",
+          "url": "http://localhost:7081/hindi/articles/cgqvwgvenxno?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 52,
-          "url": "https://www.bbc.com/hindi/articles/cedy31d9192o",
+          "url": "http://localhost:7081/hindi/articles/cedy31d9192o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 53,
-          "url": "https://www.bbc.com/hindi/articles/c33zg0lk31xo",
+          "url": "http://localhost:7081/hindi/articles/c33zg0lk31xo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 54,
-          "url": "https://www.bbc.com/hindi/articles/c62xy96wy0eo",
+          "url": "http://localhost:7081/hindi/articles/c62xy96wy0eo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 55,
-          "url": "https://www.bbc.com/hindi/articles/c9qwrjp8zpgo",
+          "url": "http://localhost:7081/hindi/articles/c9qwrjp8zpgo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 56,
-          "url": "https://www.bbc.com/hindi/articles/cpq73gnr8r1o",
+          "url": "http://localhost:7081/hindi/articles/cpq73gnr8r1o?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 57,
-          "url": "https://www.bbc.com/hindi/articles/czrvz25yx4ko",
+          "url": "http://localhost:7081/hindi/articles/czrvz25yx4ko?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 58,
-          "url": "https://www.bbc.com/hindi/articles/ce8grxyd18ro",
+          "url": "http://localhost:7081/hindi/articles/ce8grxyd18ro?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 59,
-          "url": "https://www.bbc.com/hindi/articles/ckgevrd222ko",
+          "url": "http://localhost:7081/hindi/articles/ckgevrd222ko?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
           "@type": "ListItem",
           "position": 60,
-          "url": "https://www.bbc.com/hindi/articles/cy5r0dg461zo",
+          "url": "http://localhost:7081/hindi/articles/cy5r0dg461zo?renderer_env=test",
         },
         {
           "@context": "http://schema.org",
