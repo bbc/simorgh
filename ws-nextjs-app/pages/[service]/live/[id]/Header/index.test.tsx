@@ -10,6 +10,7 @@ import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { MediaCollection } from '#app/components/MediaLoader/types';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import mundoLiveFixture from '#data/mundo/live/c7dkx155e626t.json';
+import electionResultsFixture from '#app/pages/ArticlePage/ArticleElectionResults/fixtures';
 import Header from './index';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
@@ -147,6 +148,32 @@ describe('Live Page Header', () => {
       });
 
       expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+    });
+
+    it('should render election results when election taggings do not match', async () => {
+      const { getByRole } = await renderElectionHeader({
+        taggings: [],
+        electionResults: electionResultsFixture,
+      });
+
+      expect(
+        getByRole('region', { name: 'Presidential election 2027' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should only render the results banner live label when election results are shown', async () => {
+      const { queryByTestId, getAllByText } = await renderElectionHeader({
+        electionResults: electionResultsFixture,
+      });
+
+      expect(queryByTestId('live-label')).not.toBeInTheDocument();
+      expect(getAllByText(/^live$/i)).toHaveLength(1);
+    });
+
+    it('should keep the header live label when the iframe banner is shown', async () => {
+      const { getByTestId } = await renderElectionHeader();
+
+      expect(getByTestId('live-label')).toBeInTheDocument();
     });
 
     it('should not render for editorially sensitive content', async () => {

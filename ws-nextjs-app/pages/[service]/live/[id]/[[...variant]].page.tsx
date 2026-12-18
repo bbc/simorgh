@@ -8,6 +8,7 @@ import { OK } from '#app/lib/statusCodes.const';
 import sendCustomMetric from '#utilities/customMetrics';
 import { NON_200_RESPONSE } from '#utilities/customMetrics/metrics.const';
 import PageDataParams from '#app/models/types/pageDataParams';
+import getElectionBanner from '#utilities/getElectionBanner';
 import deriveVariant from '#utilities/deriveVariant';
 import isValidPageNumber from '#utilities/pageQueryValidator';
 import getPageData from '#utilities/pageRequests/getPageData';
@@ -101,6 +102,10 @@ export const getServerSideProps = withRequestProps(async context => {
               ...data.pageData.metadata,
               type: LIVE_PAGE,
             },
+            electionBanner: getElectionBanner({
+              electionBanner: data.pageData.electionBanner,
+              service,
+            }),
           }
         : null,
       assetId: assetIdForTestEnv || null,

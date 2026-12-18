@@ -188,7 +188,7 @@
     "article": { "id": null },
     "mediaCollections": null,
     "keyHighlight": null,
-    "electionBanner": { "id": null },
+    "electionBanner": null,
     "supportingLinks": { "id": null },
     "riddle": { "id": null, "isPredictor": false },
     "ugcCampaign": { "id": null },

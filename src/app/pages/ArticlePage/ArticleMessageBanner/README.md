@@ -6,10 +6,10 @@ This component is service-aware: the set of banners that can appear, and the tag
 
 ## Props
 
-| Name        | Type                | Required | Description                                                                  |
-| ----------- | ------------------- | -------- | ---------------------------------------------------------------------------- |
-| `aboutTags` | `Tag[]`             | Yes      | The article's about-tags used to match against configured banner `thingIds`  |
-| `taggings`  | `MetadataTaggings`  | Yes      | Editorial taggings; presence of the sensitive article ID prevents rendering  |
+| Name        | Type               | Required | Description                                                                 |
+| ----------- | ------------------ | -------- | --------------------------------------------------------------------------- |
+| `aboutTags` | `Tag[]`            | Yes      | The article's about-tags used to match against configured banner `thingIds` |
+| `taggings`  | `MetadataTaggings` | Yes      | Editorial taggings; presence of the sensitive article ID prevents rendering |
 
 ## Rendering conditions
 
@@ -22,17 +22,14 @@ The banner is **not** rendered when any of the following are true:
 
 ## A11y notes
 
- - Unlike `CurationMessageBanner`, `ArticleMessageBanner` does not wrap `MessageBanner` in a `role="region"` landmark.
- - The heading is rendered as `<strong>` styled to look like a paragon heading rather than an `<h2>`, as `ArticleMessageBanner` sits above the article `<h1>` and heading hierarchy is managed by the surrounding page.
+- Unlike `CurationMessageBanner`, `ArticleMessageBanner` does not wrap `MessageBanner` in a `role="region"` landmark.
+- The heading is rendered as `<strong>` styled to look like a paragon heading rather than an `<h2>`, as `ArticleMessageBanner` sits above the article `<h1>` and heading hierarchy is managed by the surrounding page.
 - The banner image is decorative (`alt=""`).
 
 ## Usage
 
 ```tsx
-<ArticleMessageBanner
-  aboutTags={aboutTags}
-  taggings={taggings}
-/>
+<ArticleMessageBanner aboutTags={aboutTags} taggings={taggings} />
 ```
 
 The banner content (heading, description, link, image) is sourced entirely from the service configuration — no content props are passed directly.

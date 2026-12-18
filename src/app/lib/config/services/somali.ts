@@ -65,6 +65,25 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        statesCounted: '{returned} ka mid ah {total} gobol ayaa la tiriyay',
+        spread: 'Baahsanaan',
+        live: 'Toos',
+        liveUpdates: 'warar cusub',
+        howItWorks: 'Sida doorashadani u shaqeyso',
+        lastUpdated:
+          'Markii ugu dambeysay la cusbooneysiiyay: {{date}} (GMT+1)',
+        resultsAwaiting: 'Natiijooyin la sugayo',
+        results: 'Results',
+        winner: 'Guuleystaha',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
+        seeFullResults: 'See full results',
+        spreadDescription: '{achieved} of {total} states',
+        title: 'Natiijooyinka doorashada madaxtinimada Nigeria 2027',
+        votes: 'Codadka',
+      },
       and: 'iyo',
       readTime: {
         readTimePrefix: 'Waqtiga akhriska',

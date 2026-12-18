@@ -35,6 +35,7 @@ const TopicPage = ({ pageData }) => {
     curations,
     pageCount,
     activePage,
+    electionBanner,
   } = pageData;
 
   const { assetId: topicId } = parseRoute(pathname);
@@ -109,6 +110,7 @@ const TopicPage = ({ pageData }) => {
           </div>
           <TopicPageElectionBanner
             curationIds={curations.map(({ curationId }) => curationId)}
+            results={electionBanner}
           />
           {curations.map(
             ({
