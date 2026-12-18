@@ -7,7 +7,7 @@ import withThemeProvider from '../withThemeProvider';
 import brandSVG from '../chameleonLogos/arabic';
 
 const arabicFontFamily =
-  '"BBC Reith Qalam", "Arabic Geeza fallback", "Arabic Noto fallback", "Arabic Tahoma fallback", "Times New Roman", Arial, Verdana, Geneva, Helvetica, sans-serif';
+  '"BBC Reith Qalam", "Arabic Geeza fallback", "Arabic Noto fallback", sans-serif';
 
 export const theme: ServiceTheme = {
   palette: {

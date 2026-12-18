@@ -31,29 +31,11 @@
   size-adjust: 111.9%;
 }
 
-@font-face {
-  font-family: 'Arabic Tahoma fallback';
-  src: local('Tahoma Regular'), local('Tahoma');
-  font-style: normal;
-  font-weight: 400;
-  size-adjust: 96.5%;
-}
-
-@font-face {
-  font-family: 'Arabic Tahoma fallback';
-  src: local('Tahoma Bold'), local('Tahoma-Bold');
-  font-style: normal;
-  font-weight: 700;
-  size-adjust: 87.5%;
-}
-
 :root {
   --sans-regular-font-family:
     'BBC Reith Qalam', 'Arabic Geeza fallback', 'Arabic Noto fallback',
-    'Arabic Tahoma fallback', 'Times New Roman', Arial, Verdana, Geneva,
-    Helvetica, sans-serif;
+    sans-serif;
   --sans-bold-font-family:
     'BBC Reith Qalam', 'Arabic Geeza fallback', 'Arabic Noto fallback',
-    'Arabic Tahoma fallback', 'Times New Roman', Arial, Verdana, Geneva,
-    Helvetica, sans-serif;
+    sans-serif;
 }

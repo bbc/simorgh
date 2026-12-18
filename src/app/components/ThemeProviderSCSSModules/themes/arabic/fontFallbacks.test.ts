@@ -8,11 +8,7 @@ describe('Arabic font fallbacks', () => {
     const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(
       ([, declarations]) => declarations,
     );
-    const fontFamilies = [
-      'Arabic Geeza fallback',
-      'Arabic Noto fallback',
-      'Arabic Tahoma fallback',
-    ];
+    const fontFamilies = ['Arabic Geeza fallback', 'Arabic Noto fallback'];
 
     (['regular', 'bold'] as const).forEach(weight => {
       const scssFontFamily = css.match(
