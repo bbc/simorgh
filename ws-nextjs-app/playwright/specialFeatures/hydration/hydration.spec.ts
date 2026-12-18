@@ -55,14 +55,12 @@ test.describe('Hydration of nested dynamic components', () => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
 
-      await page.waitForFunction(() =>
-        Object.keys(document.getElementById('__next') ?? {}).some(key =>
-          key.startsWith('__reactContainer'),
-        ),
-      );
-      await page.waitForLoadState('networkidle');
-
-      expect(hydrationErrors).toEqual([]);
+      // The promo only swaps its static panel for the frosted one once the page has hydrated
+      const promo = page.locator(COMPONENTS.featuresPromos).first();
+      await promo.scrollIntoViewIfNeeded();
+      await expect(
+        promo.getByTestId('frosted-glass-lazyload-placeholder'),
+      ).toHaveCount(0);
 
       await Promise.all(
         components.map(component =>
@@ -73,12 +71,7 @@ test.describe('Hydration of nested dynamic components', () => {
         ),
       );
 
-      // The promo only swaps its static panel for the frosted one on the client
-      const promo = page.locator(COMPONENTS.featuresPromos).first();
-      await promo.scrollIntoViewIfNeeded();
-      await expect(
-        promo.getByTestId('frosted-glass-lazyload-placeholder'),
-      ).toHaveCount(0);
+      expect(hydrationErrors).toEqual([]);
     });
   });
 });
