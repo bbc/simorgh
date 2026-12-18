@@ -1,6 +1,5 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import {
   GEL_SPACING_HLF,
   GEL_SPACING,
@@ -19,8 +18,8 @@ import useViewTracker from '#hooks/useViewTracker';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 
 import Image from '#app/components/Image';
-import SkipLinkWrapper from '#components/SkipLinkWrapper';
-import { mediaIcons } from '#psammead/psammead-assets/src/svgs';
+import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
+import { mediaIcons } from '#app/components/icons/shared';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { FORCED_COLOURS } from '#app/components/ThemeProvider/mediaQueries';
@@ -210,14 +209,10 @@ const Promo = () => {
   if (isLite) return null;
   if (!showPromo) return null;
 
-  const { text, endTextVisuallyHidden } = pathOr(
-    {
-      text: 'Skip podcast promotion and continue reading',
-      endTextVisuallyHidden: 'End of podcast promotion',
-    },
-    ['skipLink'],
-    podcastPromo,
-  );
+  const { text, endTextVisuallyHidden } = podcastPromo?.skipLink ?? {
+    text: 'Skip podcast promotion and continue reading',
+    endTextVisuallyHidden: 'End of podcast promotion',
+  };
 
   // Skip podcast promotion
   const terms = {

@@ -550,7 +550,6 @@ export const service: DefaultServiceConfig = {
         url: '/arabic',
       },
     ],
-    resonanceEnabled: true,
   },
 };
 

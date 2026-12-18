@@ -1,4 +1,3 @@
-import pathOr from 'ramda/src/pathOr';
 import getAuthorTwitterHandle from '.';
 import {
   contentBlockWithByline,
@@ -13,88 +12,63 @@ import {
 
 describe('getAuthorTwitterHandle', () => {
   it('should get the twitter handle from the byline block', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithByline,
-    );
+    const contentBlocks = contentBlockWithByline?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual('@mary_harper');
   });
 
   it('should resolve the twitter handle to null where the text from the fragment block is empty', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithEmptyLinkFragment,
-    );
+    const contentBlocks =
+      contentBlockWithEmptyLinkFragment?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual(null);
   });
 
   it('should resolve the twitter handle to null where the content blocks contains multiple bylines', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithMultipleBylines,
-    );
+    const contentBlocks =
+      contentBlockWithMultipleBylines?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual(null);
   });
 
   it('should resolve the twitter handle to null where the byline contains multiple contributors', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithMultipleContributors,
-    );
+    const contentBlocks =
+      contentBlockWithMultipleContributors?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual(null);
   });
 
   it('should resolve the twitter handle to null where there is no byline in the content blocks', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithNoByline,
-    );
+    const contentBlocks =
+      contentBlockWithNoByline?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual(null);
   });
 
   it('should resolve the twitter handle to null where there is no link in the byline block', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithNoBylineLink,
-    );
+    const contentBlocks =
+      contentBlockWithNoBylineLink?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual(null);
   });
 
   it('should resolve the twitter handle to a single @ prefix where there are multiple @ symbols in the fragment text', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithMultipleHandlePrefixes,
-    );
+    const contentBlocks =
+      contentBlockWithMultipleHandlePrefixes?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual('@mary_harper');
   });
 
   it('should resolve the twitter handle to a single @ prefix where the @ symbol is missing in the fragment text', () => {
-    const contentBlocks = pathOr(
-      [],
-      ['content', 'model', 'blocks'],
-      contentBlockWithNoHandlePrefixes,
-    );
+    const contentBlocks =
+      contentBlockWithNoHandlePrefixes?.content?.model?.blocks ?? [];
     const twitterHandle = getAuthorTwitterHandle(contentBlocks);
 
     expect(twitterHandle).toEqual('@mary_harper');

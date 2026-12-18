@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+figcaption.caption {
+  color: theme.$palette-grey-6;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-3;
+  }
+}

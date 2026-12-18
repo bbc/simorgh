@@ -11,12 +11,6 @@ export default {
       padding: '1rem',
       margin: '1rem 0',
     }),
-  heading: () =>
-    css({
-      '&:focus': {
-        outline: 'none',
-      },
-    }),
   fieldset: ({ spacings, palette, mq }: Theme) =>
     css({
       border: 0,

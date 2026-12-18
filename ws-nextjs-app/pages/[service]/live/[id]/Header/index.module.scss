@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+p.description {
+  color: theme.$palette-grey-2;
+}
+
+h1.heading:focus {
+  outline: none;
+}

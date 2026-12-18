@@ -1,4 +1,3 @@
-import path from 'ramda/src/path';
 import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
 import { getMimeType } from '#app/utilities/imageSrcSets';
 
@@ -15,13 +14,13 @@ const getPromo = podcastPromo => {
     return {};
   }
 
-  const podcastPromoTitle = path(['title'], podcastPromo);
-  const podcastBrandTitle = path(['brandTitle'], podcastPromo);
-  const description = path(['brandDescription'], podcastPromo);
-  const img = path(['image', 'src'], podcastPromo);
-  const alt = path(['image', 'alt'], podcastPromo);
-  const url = makeRelativeUrlPath(path(['linkLabel', 'href'], podcastPromo));
-  const label = path(['linkLabel', 'text'], podcastPromo);
+  const podcastPromoTitle = podcastPromo?.title;
+  const podcastBrandTitle = podcastPromo?.brandTitle;
+  const description = podcastPromo?.brandDescription;
+  const img = podcastPromo?.image?.src;
+  const alt = podcastPromo?.image?.alt;
+  const url = makeRelativeUrlPath(podcastPromo?.linkLabel?.href);
+  const label = podcastPromo?.linkLabel?.text;
 
   const showPromo = [
     podcastBrandTitle,
