@@ -1,0 +1,51 @@
+@use '@scss/themeTokens' as theme;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+  color: theme.$palette-grey-10;
+}
+
+.heading {
+  margin: 0;
+  scroll-margin-top: theme.$spacings-quintuple;
+  @include theme.typography-from-scale-and-variant(doublePica, 'sans-bold');
+}
+
+.title {
+  margin: 0;
+  @include theme.typography-from-scale-and-variant(greatPrimer, 'sans-bold');
+}
+
+.text,
+.rules,
+.count {
+  margin: 0;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.rules {
+  color: theme.$palette-grey-6;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}
+
+.link {
+  color: theme.$palette-service-neutral-dark;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: theme.$spacings-double;
+}
+
+.count {
+  font-weight: bold;
+}

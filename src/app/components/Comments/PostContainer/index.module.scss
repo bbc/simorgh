@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+  padding: theme.$spacings-double;
+  background-color: theme.$palette-grey-2;
+}

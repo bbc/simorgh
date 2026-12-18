@@ -1,0 +1,62 @@
+@use '@scss/themeTokens' as theme;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: theme.$spacings-full;
+  min-height: theme.pixelsToRem-px-to-rem(44);
+  margin: 0;
+  padding: theme.$spacings-full theme.$spacings-double;
+  border: 0;
+  border-radius: theme.pixelsToRem-px-to-rem(2);
+  cursor: pointer;
+  text-align: start;
+  text-decoration: none;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+.high {
+  background-color: theme.$palette-grey-10;
+  color: theme.$palette-white;
+
+  &:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: theme.$palette-grey-7;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    background-color: theme.$palette-grey-3;
+    color: theme.$palette-grey-6;
+  }
+
+  @media (forced-colors: active) {
+    border: theme.pixelsToRem-px-to-rem(1) solid ButtonText;
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      border-color: GrayText;
+    }
+  }
+}
+
+.low {
+  padding-inline-start: 0;
+  padding-inline-end: 0;
+  background-color: transparent;
+  color: theme.$palette-grey-10;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    color: theme.$palette-grey-6;
+  }
+}

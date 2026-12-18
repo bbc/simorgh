@@ -1,0 +1,11 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-full;
+}
+
+.button {
+  align-self: flex-start;
+}

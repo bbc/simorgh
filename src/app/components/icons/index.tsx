@@ -380,6 +380,82 @@ export const Spinner = ({ className }: { className?: string }) => (
   />
 );
 
+export const CommentsIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="comments"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const ThumbsUpIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="thumbs-up"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const FilledThumbsUpIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="thumbs-up-filled"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const ThumbsDownIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="thumbs-down"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const FilledThumbsDownIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="thumbs-down-filled"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const ChevronDownIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="chevron-down"
+    className={className}
+    width="12"
+    height="12"
+  />
+);
+
+export const EllipsisVerticalIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="ellipsis-vertical"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
+export const ReloadIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg name="reload" className={className} width="20" height="20" />
+);
+
+export const SuccessIcon = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="success"
+    className={className}
+    width="20"
+    height="20"
+  />
+);
+
 export const RedCardSVG = ({ className }: { className?: string }) => (
   <ExternalSvg
     name="red-card"

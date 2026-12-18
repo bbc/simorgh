@@ -1,0 +1,68 @@
+@use '@scss/themeTokens' as theme;
+
+$warning-colour: #9a5b00;
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: theme.$spacings-double;
+  padding: theme.$spacings-double;
+  background-color: theme.$palette-grey-2;
+  color: theme.$palette-grey-10;
+}
+
+.icon {
+  margin-top: theme.pixelsToRem-px-to-rem(2);
+}
+
+.title {
+  margin: 0;
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
+}
+
+.message {
+  margin: 0;
+  color: theme.$palette-grey-6;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}
+
+.error {
+  .icon {
+    color: theme.$palette-error-core;
+  }
+
+  .title {
+    color: theme.$palette-postbox;
+  }
+}
+
+.warning .icon {
+  color: $warning-colour;
+}
+
+.info .icon {
+  color: theme.$palette-service-neutral-core;
+}
+
+.loading .icon {
+  color: theme.$palette-grey-6;
+}
+
+.success .icon {
+  color: theme.$palette-success-core;
+}
+
+@media (forced-colors: active) {
+  .notice {
+    border: theme.pixelsToRem-px-to-rem(1) solid CanvasText;
+  }
+
+  .icon,
+  .error .icon,
+  .warning .icon,
+  .info .icon,
+  .loading .icon,
+  .success .icon {
+    color: CanvasText;
+  }
+}
