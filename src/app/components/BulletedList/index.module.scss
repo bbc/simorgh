@@ -1,0 +1,48 @@
+@use '@scss/themeTokens' as theme;
+
+.bulletListItem {
+  margin-bottom: theme.$spacings-double;
+}
+
+// Consumers such as legacy Gist can override item colour with `.wrapper ul >
+// li`. Keep the dark UI text colour on the list so items inherit it and direct
+// consumer overrides still win. The bullet colour remains a list custom property.
+.bulletedList {
+  --bulleted-list-bullet-colour: var(
+    --bullet-point-colour,
+    #{theme.$palette-shadow}
+  );
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-regular');
+  margin-top: 0;
+  list-style-type: none;
+
+  :global([data-is-dark-ui='true']) & {
+    --bulleted-list-bullet-colour: #{theme.$palette-grey-4};
+    color: theme.$palette-grey-2;
+  }
+
+  > li {
+    position: relative;
+    color: inherit;
+  }
+
+  > li::before {
+    top: 0.5rem;
+    content: '';
+    position: absolute;
+    inset-inline-start: -1rem;
+  }
+}
+
+// Opera Mini doesn't support custom properties, so bullets inherit the item colour.
+.showBulletPoints > li::before {
+  border: theme.pixelsToRem-px-to-rem(3) solid currentColor;
+  border: theme.pixelsToRem-px-to-rem(3) solid
+    var(--bulleted-list-bullet-colour);
+  background-color: currentColor;
+  background-color: var(--bulleted-list-bullet-colour);
+}
+
+.roundBulletPoints > li::before {
+  border-radius: 50%;
+}

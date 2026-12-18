@@ -372,7 +372,7 @@ describe('Metadata', () => {
 
     const expected = [
       {
-        href: 'http://localhost:7080/news/images/icons/icon-192x192.png',
+        href: 'http://localhost:7081/news/images/icons/icon-192x192.png',
         sizes: null,
       },
       {

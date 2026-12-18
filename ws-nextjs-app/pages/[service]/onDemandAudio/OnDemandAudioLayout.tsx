@@ -1,14 +1,14 @@
 import { use, useState } from 'react';
 import is from 'ramda/src/is';
 import clsx from 'clsx';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import EpisodeImage from '#app/components/OnDemandImage';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
-import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
-import PodcastExternalLinks from '#containers/PodcastExternalLinks';
+import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
+import PodcastExternalLinks from '#app/components/PodcastExternalLinks';
 import MediaLoader from '#app/components/MediaLoader';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
@@ -161,14 +161,11 @@ const OnDemandAudioPage = ({
                     />
                   </div>
                 )}
-                {mediaIsAvailable ? (
+                {mediaIsAvailable && (
                   <MediaLoader
                     blocks={pageData?.mediaBlocks}
                     uniqueId={PLAYER_ID}
                   />
-                ) : (
-                  //  @ts-expect-error allow rendering of MediaError component when media is not available
-                  <MediaError skin="audio" />
                 )}
               </div>
               <EpisodeImage
@@ -178,6 +175,10 @@ const OnDemandAudioPage = ({
                 isPodcastEpisodePage
               />
             </div>
+            {!mediaIsAvailable && (
+              //  @ts-expect-error allow rendering of MediaError component when media is not available
+              <MediaError skin="audio" />
+            )}
             <div css={summaryStyles}>
               {isPodcastEpisodePage ? (
                 <EpisodeDescriptionFormatter
@@ -189,7 +190,7 @@ const OnDemandAudioPage = ({
                   }}
                 />
               ) : (
-                <OnDemandParagraphContainer testid="summary" text={summary} />
+                <OnDemandParagraph testid="summary" text={summary} />
               )}
             </div>
             {shouldShowContinueReadingButton && (

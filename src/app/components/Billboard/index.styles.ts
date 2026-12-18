@@ -95,25 +95,6 @@ export default {
         paddingBottom: 0,
       },
     }),
-  heading: ({ mq, palette, spacings }: Theme) =>
-    css({
-      paddingBottom: `${spacings.FULL}rem`,
-      color: palette.WHITE,
-      textDecoration: 'none',
-      [mq.GROUP_1_MIN_WIDTH]: {
-        paddingBottom: `${spacings.DOUBLE}rem`,
-      },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        paddingBottom: `${spacings.FULL}rem`,
-      },
-    }),
-
-  billboardMoreOnThisHeading: ({ palette, spacings }: Theme) =>
-    css({
-      color: palette.WHITE,
-      marginBottom: `${spacings.DOUBLE}rem`,
-    }),
-
   liveLabelPulse: ({ mq, palette, spacings }: Theme) =>
     css({
       width: `${spacings.HALF + spacings.DOUBLE}rem`,
@@ -179,9 +160,8 @@ export default {
         width: '50%',
       },
     }),
-  description: ({ palette }: Theme) =>
+  description: () =>
     css({
-      color: palette.GREY_2,
       margin: 0,
     }),
   curationGridSection: ({ mq, spacings }: Theme) =>

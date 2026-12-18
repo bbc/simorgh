@@ -34,14 +34,13 @@ export type ArticlePageAtiTest =
   | 'assertSocialEmbedComponentView'
   | 'assertArticleLinksBlockComponentClick'
   | 'assertArticleLinksBlockComponentView'
-  | 'assertLiteSiteSummaryComponentToMainSiteClick';
+  | 'assertLiteSiteToMainSiteClick';
 
 export type ArticlePageAtiTestSuite = ArticlePageTestSuite & {
   pageIdentifier: string;
   siteId: number;
   applicationType: string;
   contentType: string;
-  expectsResonanceEvents?: boolean;
   tests: ArticlePageAtiTest[];
 };
 
@@ -123,7 +122,6 @@ const atiAnalyticsTestSuites: ArticlePageAtiTestSuite[] = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
-    expectsResonanceEvents: false,
     tests: [
       'assertPageView',
       'assertResonancePageView',
@@ -292,7 +290,7 @@ export const articlePageSuites = {
             !atiLiteExcludedTests.includes(testName) &&
             !testName.toLowerCase().includes('click'),
         ),
-        'assertLiteSiteSummaryComponentToMainSiteClick',
-      ] as ArticlePageAtiTest[],
+        'assertLiteSiteToMainSiteClick',
+      ] satisfies ArticlePageAtiTest[],
     })),
 };

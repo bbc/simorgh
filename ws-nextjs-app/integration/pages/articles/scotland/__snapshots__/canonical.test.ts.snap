@@ -44,6 +44,9 @@ exports[`Canonical Articles Analytics ATI tracking pixel search params 1`] = `
   {
     "x12": "[2019-09-13T12:36:29.124Z]",
   },
+  {
+    "experience_presentation": "stale",
+  },
 ]
 `;
 

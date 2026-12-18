@@ -8,6 +8,7 @@ import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import MaskedImage from '../MaskedImage';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import Text from '../Text';
 import LivePulse from '../LivePulse';
 import LiveText from '../LiveText';
@@ -139,14 +140,19 @@ export default ({
                 isHighProminence && styles.textContainerHighProminence,
               ]}
             >
-              <Heading level={2} size="paragon" css={styles.heading} id={id}>
+              <Heading
+                level={2}
+                size="paragon"
+                className={textStyles.heading}
+                id={id}
+              >
                 <a href={link} css={styles.link} {...clickTrackerHandler}>
                   {showLiveLabel ? (
                     <div data-testid="billboard-live-label">
                       <LivePulse
                         width="24"
                         height="24"
-                        css={styles.liveLabelPulse}
+                        className={textStyles.liveLabelPulse}
                       />
                       <LiveText css={styles.liveLabelText}>
                         <div>{heading}</div>
@@ -158,7 +164,11 @@ export default ({
                 </a>
               </Heading>
               {description && (
-                <Text as="p" css={styles.description}>
+                <Text
+                  as="p"
+                  className={textStyles.description}
+                  css={styles.description}
+                >
                   {description}
                 </Text>
               )}
@@ -170,7 +180,7 @@ export default ({
                 <Heading
                   level={2}
                   size="greatPrimer"
-                  css={[styles.billboardMoreOnThisHeading]}
+                  className={textStyles.moreOnThisHeading}
                 >
                   {showMoreOnThisTitle}
                 </Heading>

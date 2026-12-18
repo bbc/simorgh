@@ -24,7 +24,6 @@ export type RequestContextProps = {
   isAmp: boolean;
   isApp: boolean;
   isLite: boolean;
-  isNextJs: boolean;
   isUK: boolean;
   serverSideExperiments?: ServerSideExperiment[] | null;
   origin: string;
@@ -57,7 +56,6 @@ type RequestProviderProps = {
   isAmp?: boolean;
   isApp?: boolean;
   isLite?: boolean;
-  isNextJs?: boolean;
   pageType: PageTypes;
   pathname: string;
   service: Services;
@@ -80,7 +78,6 @@ export const RequestContextProvider = ({
   isAmp = false,
   isApp = false,
   isLite = false,
-  isNextJs = false,
   serverSideExperiments = null,
   pageType,
   pathname,
@@ -95,9 +92,8 @@ export const RequestContextProvider = ({
   isUK = null,
   primaryMediaType = null,
 }: PropsWithChildren<RequestProviderProps>) => {
-  let { origin } = getOriginContext(bbcOrigin);
+  const { origin } = getOriginContext(bbcOrigin);
   const env: Environments = getEnv(origin);
-  if (isNextJs && env === 'local') origin = 'http://localhost:7081';
   const formattedIsUK = isUK ?? false;
 
   const getPlatform = (): Platforms => {
@@ -133,7 +129,6 @@ export const RequestContextProvider = ({
       isAmp,
       isApp,
       isLite,
-      isNextJs,
       platform,
       statsDestination,
       destinationSiteId,
@@ -158,7 +153,6 @@ export const RequestContextProvider = ({
       isAmp,
       isApp,
       isLite,
-      isNextJs,
       serverSideExperiments,
       origin,
       pageType,

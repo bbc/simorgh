@@ -6,7 +6,7 @@ import {
   ServiceContext,
   ServiceContextProvider,
 } from '#contexts/ServiceContext';
-import services from '#utilities/serviceConfigs';
+import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
 import ThemeProvider from '../ThemeProvider';
 import RelatedContentSection from '.';
 import {
@@ -95,7 +95,7 @@ describe('Optimo Related Content Promo', () => {
   });
 
   it('should preserve an empty translated title', () => {
-    const serviceConfig = services.mundo.default;
+    const serviceConfig = mundoServiceConfig.default;
     render(
       <ThemeProvider service="mundo" variant="default">
         <ServiceContext.Provider
