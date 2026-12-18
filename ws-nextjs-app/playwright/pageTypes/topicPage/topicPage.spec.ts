@@ -76,9 +76,11 @@ type TopicPageWindow = Window & {
 };
 
 const SERVICES_PATTERN = SERVICES.join('|');
+const appOrigin = new URL(baseURL).origin;
+const escapedAppOrigin = appOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const VALID_HREF_REGEX = new RegExp(
-  `^https://www\\.bbc\\.com/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
+  `^(?:https://www\\.bbc\\.com|${escapedAppOrigin})/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
 );
 
 const twoTierNavServices: Record<string, string[] | null> = {
@@ -149,7 +151,9 @@ const gotoTopicPage = async ({
 
 const assertUrlValidation = async (page: Page) => {
   const hrefs = await page
-    .locator('main a[href^="https://www.bbc.com"]')
+    .locator(
+      `main a[href^="https://www.bbc.com"], main a[href^="${appOrigin}"]`,
+    )
     .evaluateAll(links => links.map(link => link.getAttribute('href')));
 
   hrefs.forEach(href => {

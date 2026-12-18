@@ -98,10 +98,15 @@ describe('getPageData', () => {
     const originalAppEnv = process.env.SIMORGH_APP_ENV;
     const articleUrl = 'https://www.bbc.com/mundo/articles/c0000000000o';
 
-    const getPageDataWithLink = (rendererEnv?: string) => {
+    const getPageDataWithLink = (
+      rendererEnv?: string,
+      json: { data?: Record<string, unknown> } = {
+        data: { link: articleUrl },
+      },
+    ) => {
       jest.spyOn(fetchPageData, 'default').mockResolvedValue({
         status: 200,
-        json: { data: { link: articleUrl } },
+        json,
       });
 
       return getPageData({
@@ -143,6 +148,14 @@ describe('getPageData', () => {
       expect(data.pageData).toEqual({
         link: 'http://localhost:7081/mundo/articles/c0000000000o?renderer_env=live',
       });
+    });
+
+    it('preserves responses without page data', async () => {
+      process.env.SIMORGH_APP_ENV = 'local';
+
+      const { data } = await getPageDataWithLink(undefined, {});
+
+      expect(data).toEqual({ pageData: undefined, status: 200 });
     });
 
     it.each(['live', undefined])(

@@ -82,7 +82,7 @@ const getPageData = async ({
   const data = json
     ? {
         pageData:
-          shouldRewriteUrls && SIMORGH_BASE_URL
+          json.data && shouldRewriteUrls && SIMORGH_BASE_URL
             ? rewriteBbcUrls({
                 data: json.data,
                 baseUrl: SIMORGH_BASE_URL,
