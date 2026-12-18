@@ -12,8 +12,23 @@ const forum = {
 };
 
 describe('createCommentsService', () => {
+  afterEach(() => {
+    delete process.env.STORYBOOK;
+  });
+
   it('serves mock comments when running locally', async () => {
     mockIsLocal.mockReturnValue(true);
+
+    const { comments } = await createCommentsService(forum).getComments({
+      sortOrder: 'NewestFirst',
+    });
+
+    expect(comments.length).toBeGreaterThan(0);
+  });
+
+  it('serves mock comments in Storybook', async () => {
+    mockIsLocal.mockReturnValue(false);
+    process.env.STORYBOOK = 'true';
 
     const { comments } = await createCommentsService(forum).getComments({
       sortOrder: 'NewestFirst',

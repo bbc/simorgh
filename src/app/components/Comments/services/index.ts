@@ -74,8 +74,10 @@ const loadMockService = async () => {
   });
 };
 
+const shouldUseMockService = () => isLocal() || Boolean(process.env.STORYBOOK);
+
 const createCommentsService = (forum: ForumParams): CommentsService =>
-  isLocal()
+  shouldUseMockService()
     ? createLazyService(loadMockService)
     : createUnavailableService(forum);
 

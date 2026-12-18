@@ -38,7 +38,7 @@ Signed in readers who are banned are told so and cannot post.
 
 `CommentsService` (`types.ts`) is the only seam to the backend. `createCommentsService` picks the implementation:
 
-- **Local** (`SIMORGH_APP_ENV=local`): an in memory mock (`services/mock`) seeded with every kind of comment the UI has to handle.
+- **Local** (`SIMORGH_APP_ENV=local`) **and Storybook**: an in memory mock (`services/mock`) seeded with every kind of comment the UI has to handle.
 - **Everywhere else**: an "unavailable" service whose methods reject with `CommentsUnavailableError`. The module then shows "Sorry, comments are temporarily unavailable" instead of the "View comments" button.
 
 To enable comments in test or live, implement `CommentsService` and return it from `createCommentsService`:
@@ -57,6 +57,8 @@ The response shapes in `types.ts` are inferred from the `web` module and have no
 2. Scroll to the bottom of the article and press "View comments".
 
 Full participation also needs a signed in IDCTA session (the account toggle, a service in `hindi|mundo|portuguese`, and access to the test network). Without that you will see the read only and signed out experiences. Storybook (`Components/Comments`) covers signed in and signed out without an account, plus these states: no comments, closed forum, pre moderated, banned reader, account error, slow requests, a load failure that recovers, and unavailable.
+
+To see the comments in place on an article page, run `yarn storybook` and open `Pages/Article Page`, then "Article Page With Comments" (signed out) or "Article Page With Comments Signed In". Scroll to the end of the article: the comments load as they near the viewport.
 
 The mock service reacts to what you type, so every outcome can be tried:
 
