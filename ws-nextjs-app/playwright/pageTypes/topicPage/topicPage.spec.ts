@@ -80,7 +80,7 @@ const appOrigin = new URL(baseURL).origin;
 const escapedAppOrigin = appOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const VALID_HREF_REGEX = new RegExp(
-  `^(?:https://www\\.bbc\\.com|${escapedAppOrigin})/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
+  `^(?:https://www\\.bbc\\.com|${escapedAppOrigin})/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?(?:[?#].*)?$`,
 );
 
 const twoTierNavServices: Record<string, string[] | null> = {
