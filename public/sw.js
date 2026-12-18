@@ -6,7 +6,7 @@
 
 const version = 'v0.3.11';
 // Update cache name when changing caching logic / changes in offlinepage.tsx
-const cacheName = 'simorghCache_v4';
+const cacheName = 'simorghCache_v5';
 const pwaClients = new Map();
 let isPWADeviceOffline = false;
 
