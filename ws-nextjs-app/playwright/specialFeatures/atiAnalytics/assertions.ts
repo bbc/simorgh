@@ -13,6 +13,7 @@ import {
   COMPONENTS,
   type AppEnv,
 } from './helpers';
+import interceptLocalTestRendererPages from '../../utilities/interceptLocalTestRendererPages';
 
 export type AtiAssertionFnProps = {
   page: Page;
@@ -726,6 +727,7 @@ export const assertMessageBannerComponentClick = async ({
     applicationType,
   });
 
+  await interceptLocalTestRendererPages(page);
   await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
   await pageViewPromise;
   await page

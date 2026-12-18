@@ -14,6 +14,7 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import interceptLocalTestRendererPages from '../../utilities/interceptLocalTestRendererPages';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
@@ -374,6 +375,7 @@ test.describe('topicPage', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
+            await interceptLocalTestRendererPages(page);
             await openTopicPage({ page });
             const firstItemLink = await page
               .locator('[data-testid="topic-promos"]')
@@ -406,6 +408,7 @@ test.describe('topicPage', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
+            await interceptLocalTestRendererPages(page);
             const topicPageState = await openTopicPageAndGetState({
               page,
             });
