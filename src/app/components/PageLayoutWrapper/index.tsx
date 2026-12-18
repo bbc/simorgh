@@ -12,8 +12,7 @@ import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePag
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import WebVitals from '../WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
-import ManifestContainer from '../../legacy/containers/Manifest';
-import FooterContainer from '../../legacy/containers/Footer';
+import Manifest from '../Manifest';
 import ServiceWorker from '../ServiceWorker';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { RequestContext } from '../../contexts/RequestContext';
