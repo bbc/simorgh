@@ -1,0 +1,127 @@
+@use '@scss/themeTokens' as theme;
+@use '../ThemeProviderSCSSModules/fontFamilies' as fontFamilies;
+
+.main {
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-bottom: theme.pixelsToRem-px-to-rem(64);
+}
+
+.content {
+  width: 100%;
+  margin: 0;
+  padding: 0 theme.$spacings-full;
+}
+
+.statusCode {
+  @include theme.fontSizes-gel-font-size(paragon);
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+
+  display: block;
+  padding: theme.$spacings-quintuple 0 theme.$spacings-full;
+  font-family: fontFamilies.$reith-sans;
+  color: theme.$palette-postbox;
+  font-weight: 600;
+}
+
+.heading {
+  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
+
+  margin-top: 0;
+  color: theme.$palette-shadow;
+}
+
+.paragraph {
+  padding-top: theme.pixelsToRem-px-to-rem(3.2);
+}
+
+@media #{theme.$mediaQueries-group-2-min-width} {
+  .content {
+    padding: 0 theme.$spacings-double;
+  }
+}
+
+@media #{theme.$mediaQueries-group-4-min-width} {
+  .main {
+    max-width: 63rem;
+  }
+
+  .content {
+    width: 83.333333%;
+    margin-inline-start: 16.666667%;
+    padding: 0;
+
+    :global(.is-opera-mini) & {
+      margin-left: 16.666667%;
+    }
+
+    :global(.is-opera-mini[dir='rtl']) & {
+      margin-left: 0;
+      margin-right: 16.666667%;
+    }
+  }
+}
+
+@media #{theme.$mediaQueries-group-5-min-width} {
+  .main {
+    max-width: 80rem;
+  }
+
+  .content {
+    width: 66.666667%;
+    margin-inline-start: 33.333333%;
+
+    :global(.is-opera-mini) & {
+      margin-left: 33.333333%;
+    }
+
+    :global(.is-opera-mini[dir='rtl']) & {
+      margin-left: 0;
+      margin-right: 33.333333%;
+    }
+  }
+}
+
+@supports (display: grid) {
+  .main {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: theme.$spacings-full;
+  }
+
+  .content {
+    width: auto;
+    margin: 0;
+    grid-column: 1 / -1;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    .main {
+      column-gap: theme.$spacings-double;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    .main {
+      max-width: 63rem;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .content {
+      grid-column: 2 / span 6;
+      padding: 0;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    .main {
+      max-width: 80rem;
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+    }
+
+    .content {
+      grid-column: 5 / span 12;
+    }
+  }
+}
