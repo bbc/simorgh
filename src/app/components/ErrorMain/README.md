@@ -4,8 +4,8 @@ Renders the main content for canonical error pages and the offline page,
 including an optional status code, a title, guidance and a call-to-action link.
 Its responsive layout is local to this page component and supports right-to-left
 services. Browsers without CSS Grid retain the original responsive gutters and
-start offsets in normal flow, with explicit Opera Mini offsets for both
-directions.
+start offsets in normal flow, with direction-aware physical offsets for older
+browsers.
 
 ## Props
 
