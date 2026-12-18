@@ -1712,7 +1712,7 @@ exports[`PageLayoutWrapper should render fonts for amharic 1`] = `
 
 exports[`PageLayoutWrapper should render fonts for arabic 1`] = `
 {
-  "font-family": ""BBC Reith Qalam", "Times New Roman", Arial, Verdana, Geneva, Helvetica, sans-serif",
+  "font-family": ""BBC Reith Qalam", "Arabic Geeza fallback", "Arabic Noto fallback", sans-serif",
   "font-style": "normal",
   "font-weight": "400",
 }
