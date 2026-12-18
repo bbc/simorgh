@@ -4,6 +4,7 @@ import {
   OnDemandAudioBlock,
   OnDemandTVBlock,
   LiveRadioBlock,
+  LiveRadioTipoBlock,
   MediaOverrides,
 } from '#app/models/types/media';
 import { OptimoImageBlock } from '#app/models/types/optimo';
@@ -366,6 +367,7 @@ export type MediaBlock =
   | PortraitClipMediaBlock
   | LegacyMediaBlock
   | LiveRadioBlock
+  | LiveRadioTipoBlock
   | OnDemandTVBlock
   | OnDemandAudioBlock
   | CaptionBlock

@@ -1,5 +1,4 @@
 import { use } from 'react';
-import pathOr from 'ramda/src/pathOr';
 import styled from '@emotion/styled';
 import { useTheme } from '@emotion/react';
 import {
@@ -107,7 +106,7 @@ const Gist = ({ blocks }) => {
   const {
     palette: { GREY_6: bulletPointColour },
   } = useTheme();
-  const gistTitle = pathOr('At a glance', ['gist'], translations);
+  const gistTitle = translations?.gist ?? 'At a glance';
   return (
     <GridItemLarge role="region" aria-labelledby="gist-title">
       <GistWrapper dir={dir}>

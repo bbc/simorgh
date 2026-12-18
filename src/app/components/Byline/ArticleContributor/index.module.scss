@@ -1,0 +1,19 @@
+@use '@scss/themeTokens' as theme;
+
+span.author {
+  color: theme.$palette-grey-10;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}
+
+span.jobRole,
+span.and,
+span.locationText {
+  color: theme.$palette-grey-6;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}

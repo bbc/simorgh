@@ -2,15 +2,6 @@ import { Theme, css } from '@emotion/react';
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
 export default {
-  timeStamp: ({ palette, fontSizes, fontVariants, spacings }: Theme) =>
-    css({
-      color: palette.WHITE,
-      ...fontSizes.brevier,
-      ...fontVariants.sansRegular,
-      padding: `${spacings.HALF}rem ${pixelsToRem(12)}rem`,
-      backgroundColor: palette.BRAND_BACKGROUND,
-      display: 'inline-block',
-    }),
   postHeaderBanner: ({ palette, mq }: Theme) =>
     css({
       borderTop: `solid ${pixelsToRem(2)}rem ${palette.BRAND_BACKGROUND}`,
@@ -26,34 +17,23 @@ export default {
     }),
   breakingNewsLabel: ({ palette, spacings }: Theme) =>
     css({
-      color: palette.WHITE,
       backgroundColor: palette.BRAND_BACKGROUND,
       padding: `${spacings.HALF}rem  ${pixelsToRem(12)}rem`,
       display: 'inline-block',
     }),
-  postHeadings: ({ palette }: Theme) =>
+  postHeadings: () =>
     css({
-      color: palette.BLACK,
       display: `inline-block`,
       width: '100%',
       margin: 0 /* Reset */,
-    }),
-  heading: ({ mq }: Theme) =>
-    css({
-      [mq.GROUP_1_MIN_WIDTH]: {
-        lineHeight: '0', // required to prevent the background colour appearing above red top border
-      },
     }),
   postHeadline: ({ spacings }: Theme) =>
     css({
       padding: `${spacings.TRIPLE}rem ${spacings.DOUBLE}rem 0`,
     }),
-  postSubHeadline: ({ mq, fontSizes, spacings }: Theme) =>
+  postSubHeadline: ({ spacings }: Theme) =>
     css({
       padding: `${spacings.HALF}rem ${spacings.DOUBLE}rem 0`,
-      [mq.GROUP_3_MIN_WIDTH]: {
-        ...fontSizes.longPrimer,
-      },
     }),
   postContainer: ({ palette, spacings, mq }: Theme) =>
     css({

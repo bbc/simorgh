@@ -51,9 +51,9 @@ export const service: DefaultServiceConfig = {
     googleSiteVerification: 'D-aEHUiyVaMoUJXjVRbDVkxS0dLTMUZLD3dLPTnWO4Q',
     podcastPromo: {
       title: 'बीबीसी हिंदी मोबाइल ऐप',
-      brandTitle: 'आपके लिए चुनी गईं खास कहानियाँ, नितिन श्रीवास्तव द्वारा',
+      brandTitle: 'आपके लिए नितिन श्रीवास्तव ने चुनी हैं ये ख़ास स्टोरीज़',
       brandDescription:
-        'आपके लिए नितिन श्रीवास्तव द्वारा चुनी गईं खास कहानियाँ',
+        'इन ख़ास वीडियोज़ में शामिल हैं ग्राउंड रिपोर्ट्स और फ़ीचर्स भी',
       image: {
         src: 'https://ichef.bbci.co.uk/images/ic/$recipe/p0pj9ylt.jpg',
         alt: 'नितिन श्रीवास्तव',
@@ -475,6 +475,11 @@ export const service: DefaultServiceConfig = {
         emailToHtml:
           'ई-मेल {{emailLink}} अगर आप अपना विचार बदलते हैं, तो बस अपने रेफरेंस नंबर के साथ हमें ई-मेल करें कि आप अपनी भेजी सामग्री इस्तेमाल नहीं होने देना चाहते हैं',
         removalGuidelineText: undefined,
+
+        // Sign in required gate
+        signInRequiredHeading: 'जारी रखने के लिए साइन इन या रजिस्टर करें',
+        signInRequiredDescription:
+          'आपके फ़्री बीबीसी अकाउंट से साइन इन करना जल्द और आसान है',
 
         // Form Screen
         dataPolicyHeading: undefined,

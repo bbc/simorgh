@@ -1,40 +1,24 @@
-import pathOr from 'ramda/src/pathOr';
-
 const createTranslations = ({ translations, index }) => {
-  const skipLinkText = pathOr(
-    'Skip %provider_name% content',
-    ['socialEmbed', 'skipLink', 'text'],
-    translations,
+  const skipLinkText = (
+    translations?.socialEmbed?.skipLink?.text ?? 'Skip %provider_name% content'
   ).concat(index > 0 ? `, ${index}` : '');
 
-  const skipLinkEndTextVisuallyHidden = pathOr(
-    'End of %provider_name% content',
-    ['socialEmbed', 'skipLink', 'endTextVisuallyHidden'],
-    translations,
+  const skipLinkEndTextVisuallyHidden = (
+    translations?.socialEmbed?.skipLink?.endTextVisuallyHidden ??
+    'End of %provider_name% content'
   ).concat(index > 0 ? `, ${index}` : '');
 
   return {
     fallback: {
-      text: pathOr(
-        'Content is not available',
-        ['socialEmbed', 'fallback', 'text'],
-        translations,
-      ),
-      linkText: pathOr(
+      text:
+        translations?.socialEmbed?.fallback?.text ?? 'Content is not available',
+      linkText:
+        translations?.socialEmbed?.fallback?.linkText ??
         'View content on %provider_name%',
-        ['socialEmbed', 'fallback', 'linkText'],
-        translations,
-      ),
-      linkTextSuffixVisuallyHidden: pathOr(
+      linkTextSuffixVisuallyHidden:
+        translations?.socialEmbed?.fallback?.linkTextSuffixVisuallyHidden ??
         ', external',
-        ['socialEmbed', 'fallback', 'linkTextSuffixVisuallyHidden'],
-        translations,
-      ),
-      warningText: pathOr(
-        null,
-        ['socialEmbed', 'fallback', 'warningText'],
-        translations,
-      ),
+      warningText: translations?.socialEmbed?.fallback?.warningText ?? null,
     },
 
     skipLink: {
@@ -43,26 +27,18 @@ const createTranslations = ({ translations, index }) => {
     },
 
     caption: {
-      textPrefixVisuallyHidden: pathOr(
+      textPrefixVisuallyHidden:
+        translations?.socialEmbed?.caption?.textPrefixVisuallyHidden ??
         'Video caption, ',
-        ['socialEmbed', 'caption', 'textPrefixVisuallyHidden'],
-        translations,
-      ),
-      text: pathOr(
+      text:
+        translations?.socialEmbed?.caption?.text ??
         'Warning: Third party content may contain adverts',
-        ['socialEmbed', 'caption', 'text'],
-        translations,
-      ),
-      articleText: pathOr(
+      articleText:
+        translations?.socialEmbed?.caption?.articleText ??
         'Warning: The BBC is not responsible for the content of external sites.',
-        ['socialEmbed', 'caption', 'articleText'],
-        translations,
-      ),
-      articleAdditionalText: pathOr(
+      articleAdditionalText:
+        translations?.socialEmbed?.caption?.articleAdditionalText ??
         '%provider_name% content may contain adverts',
-        ['socialEmbed', 'caption', 'articleAdditionalText'],
-        translations,
-      ),
     },
   };
 };

@@ -1,0 +1,8 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading,
+h3.heading,
+h4.heading,
+h1.heading {
+  margin-bottom: #{theme.pixelsToRem-px-to-rem(12)};
+}

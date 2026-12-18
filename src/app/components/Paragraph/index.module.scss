@@ -1,0 +1,19 @@
+@use '@scss/themeTokens' as theme;
+
+.paragraph {
+  margin: 0;
+}
+
+.legacy {
+  padding-bottom: theme.$spacings-triple;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}
+
+p.legacy,
+li.legacy {
+  --gel-font-size: var(--font-size-body-copy, inherit);
+  --gel-line-height: var(--line-height-body-copy, inherit);
+}

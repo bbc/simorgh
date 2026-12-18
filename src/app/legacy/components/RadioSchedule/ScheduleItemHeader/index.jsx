@@ -1,8 +1,7 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import moment from 'moment';
-import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import detokenise from '#app/lib/utilities/detokenise';
 import LiveLabel from '#app/components/LiveLabel';
 import { Link } from '#psammead/psammead-story-promo/src';
@@ -57,21 +56,13 @@ const ScheduleItemHeader = ({
   } = props;
 
   const { locale, timezone, dir, translations } = use(ServiceContext);
-  const nextLabel = pathOr('NEXT', ['media', 'nextLabel'], translations);
+  const nextLabel = translations?.media?.nextLabel ?? 'NEXT';
   const isLive = state === 'live';
   const isNext = state === 'next';
 
-  const listenLive = pathOr(
-    'Listen Live',
-    ['media', 'listenLive'],
-    translations,
-  );
-  const listen = pathOr('Listen', ['media', 'listen'], translations);
-  const listenNext = pathOr(
-    'Listen Next',
-    ['media', 'listenNext'],
-    translations,
-  );
+  const listenLive = translations?.media?.listenLive ?? 'Listen Live';
+  const listen = translations?.media?.listen ?? 'Listen';
+  const listenNext = translations?.media?.listenNext ?? 'Listen Next';
 
   // The visible live label is read out after "Listen Live" rather than being
   // replaced by it, so it stays in the accessible name (WCAG 2.5.3)

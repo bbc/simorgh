@@ -25,6 +25,7 @@ export type ImageProps = {
   fetchPriority?: 'high';
   hasCaption?: boolean;
   isPortraitOrientation?: boolean;
+  fillParentAtDesktop?: boolean;
   style?: React.CSSProperties;
   imageRef?: React.Ref<HTMLImageElement>;
 };
@@ -56,6 +57,7 @@ const Image = ({
   fetchPriority,
   hasCaption,
   isPortraitOrientation,
+  fillParentAtDesktop = false,
   style,
   imageRef,
 }: PropsWithChildren<ImageProps>) => {
@@ -73,6 +75,7 @@ const Image = ({
     aspectRatioX as number,
     aspectRatioY as number,
   );
+  const paddingBottom = hasFixedAspectRatio ? legacyBrowserAspectRatio : 0;
 
   const hasFallback = srcSet && fallbackSrcSet && pageType === HOME_PAGE;
   const ImageWrapper = hasFallback ? 'picture' : Fragment;
@@ -114,6 +117,17 @@ const Image = ({
           hasFixedAspectRatio
             ? styles.wrapperFixedAspectRatio
             : styles.wrapperResponsiveRatio,
+          ...(fillParentAtDesktop
+            ? [
+                {
+                  paddingBottom,
+                  [theme.mq.GROUP_4_MIN_WIDTH]: {
+                    height: '100%',
+                    paddingBottom: 0,
+                  },
+                },
+              ]
+            : []),
           isPortraitOrientation && styles.portraitOrientation,
           showPlaceholder && [
             styles.placeholder,
@@ -125,7 +139,9 @@ const Image = ({
           ],
         ]}
         style={{
-          paddingBottom: hasFixedAspectRatio ? legacyBrowserAspectRatio : 0,
+          ...(!fillParentAtDesktop && {
+            paddingBottom,
+          }),
           ...(!hasCaption && { overflow: 'hidden' }),
         }}
       >

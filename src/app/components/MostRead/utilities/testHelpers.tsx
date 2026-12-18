@@ -1,7 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import TEXT_VARIANTS from '#storybook/withServicesDecorator/text-variants';
-import Timestamp from '../../../legacy/psammead/psammead-timestamp/src';
+import Timestamp from '#app/components/Timestamp';
 import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
@@ -117,13 +117,6 @@ export const setFreshPromoTimestamp = (mostReadData: MostReadData) => {
   for (let i = 0; i < 10; i += 1) {
     items[i].timestamp = freshDate.getTime();
   }
-
-  return updatedMostReadData;
-};
-
-export const setStaleLastRecordTimeStamp = (mostReadData: MostReadData) => {
-  const updatedMostReadData = { ...mostReadData };
-  updatedMostReadData.lastRecordTimeStamp = '2019-11-06T16:28:00Z';
 
   return updatedMostReadData;
 };
