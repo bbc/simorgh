@@ -1,4 +1,13 @@
 import { defineConfig, type ReporterDescription } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
+if (!process.env.SIMORGH_PLAYWRIGHT_TIMEZONES_PREPARED) {
+  execFileSync(process.execPath, [
+    path.join(__dirname, 'scripts/generateMomentTimezoneData.js'),
+  ]);
+  process.env.SIMORGH_PLAYWRIGHT_TIMEZONES_PREPARED = 'true';
+}
 
 const appEnv = process.env.APP_ENV || 'local';
 const playwrightChannel = process.env.PLAYWRIGHT_CHANNEL;
