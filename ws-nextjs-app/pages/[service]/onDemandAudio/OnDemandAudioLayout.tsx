@@ -10,6 +10,8 @@ import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
 import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
 import PodcastExternalLinks from '#app/components/PodcastExternalLinks';
 import MediaLoader from '#app/components/MediaLoader';
+import AudioWaveformDiagnostic from '#app/components/AudioWaveformDiagnostic';
+import AudioWaveform from '#app/components/AudioWaveform';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import MetadataContainer from '#app/components/Metadata';
@@ -174,6 +176,12 @@ const OnDemandAudioPage = ({
                 className={clsx('imageStyles', layoutStyles.image)}
                 isPodcastEpisodePage
               />
+              {isPodcast && mediaIsAvailable && !isLite && (
+                <>
+                  <AudioWaveformDiagnostic playerId={PLAYER_ID} />
+                  <AudioWaveform />
+                </>
+              )}
             </div>
             {!mediaIsAvailable && (
               //  @ts-expect-error allow rendering of MediaError component when media is not available
