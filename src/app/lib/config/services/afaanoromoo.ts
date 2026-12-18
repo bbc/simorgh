@@ -81,6 +81,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: "Bu'aa Filannoo Pirezidantummaa Naayijeeriyaa 2027",
         votes: 'Sagalee',
       },
       and: 'fi',

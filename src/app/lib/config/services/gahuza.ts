@@ -75,6 +75,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Ibyavuye mu matora ya Nigeria 2027',
         votes: 'Amajwi',
       },
       and: 'na',

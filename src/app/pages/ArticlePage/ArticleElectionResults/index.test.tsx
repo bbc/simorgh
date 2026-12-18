@@ -294,6 +294,67 @@ describe('ArticleElectionResults', () => {
       expect(screen.queryByText(/\(null\)/)).not.toBeInTheDocument();
     });
 
+    describe('missing BFF values', () => {
+      const [firstCandidate, ...otherCandidates] =
+        electionResultsFixture.candidates;
+
+      const resultsWithNulls = {
+        ...electionResultsFixture,
+        title: null,
+        candidates: [
+          {
+            ...firstCandidate,
+            name: null,
+            result: {
+              ...firstCandidate.result,
+              conditions: firstCandidate.result.conditions.map(condition => ({
+                ...condition,
+                votesPercentage: null,
+              })),
+            },
+          },
+          ...otherCandidates,
+        ],
+      } as unknown as typeof electionResultsFixture;
+
+      it('uses placeholders instead of rendering "null"', () => {
+        const { container } = renderWithConfig({
+          results: resultsWithNulls,
+          translations: {
+            electionResultsBanner: {
+              ...hausaTranslations.electionResultsBanner,
+              title: 'Sakamakon zaɓen shugaban ƙasar Najeriya na 2027',
+            },
+          },
+        });
+
+        const [firstRow] = within(screen.getByRole('list')).getAllByRole(
+          'listitem',
+        );
+
+        expect(
+          screen.getByRole('heading', {
+            level: 2,
+            name: 'Sakamakon zaɓen shugaban ƙasar Najeriya na 2027',
+          }),
+        ).toBeInTheDocument();
+        expect(within(firstRow).getByText('APX')).toBeInTheDocument();
+        expect(within(firstRow).getByText('–')).toBeInTheDocument();
+        expect(
+          within(firstRow).getByText('APX, Yaɗuwa: 18 of 36 states'),
+        ).toBeInTheDocument();
+        expect(container).not.toHaveTextContent(/null/);
+      });
+
+      it('keeps the region named with a hidden heading when there is no title', () => {
+        renderWithConfig({ results: resultsWithNulls });
+
+        expect(
+          screen.getByRole('region', { name: 'Election results' }),
+        ).toBeInTheDocument();
+      });
+    });
+
     describe('others row', () => {
       const resultsWithOthers = {
         ...electionResultsFixture,

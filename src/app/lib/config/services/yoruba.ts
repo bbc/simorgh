@@ -75,6 +75,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Esi ibo Aarẹ ọdun 2027',
         votes: 'Iye ibo',
       },
       and: 'ati',

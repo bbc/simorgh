@@ -19,15 +19,23 @@ type Props = {
   showCtas?: boolean;
 };
 
-const show = (value: unknown) =>
-  value === null || value === undefined || value === ''
-    ? 'null'
-    : String(value);
+const MISSING_NUMBER = '–';
+
+const isMissing = (value: unknown): value is null | undefined | '' =>
+  value === null || value === undefined || value === '';
+
+const showText = (value: unknown) => (isMissing(value) ? '' : String(value));
+
+const showNumber = (value: unknown) =>
+  isMissing(value) ? MISSING_NUMBER : String(value);
+
+const showPercent = (value: unknown) =>
+  isMissing(value) ? MISSING_NUMBER : `${value}%`;
 
 // lastUpdated uses the election config's {{key}} style, other strings use {key}
 const fill = (template: string, values: Record<string, unknown>) =>
   template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (_, doubleKey, key) =>
-    show(values[doubleKey ?? key]),
+    showNumber(values[doubleKey ?? key]),
   );
 
 // BFF has sent both seconds and milliseconds, so accept either
@@ -120,8 +128,12 @@ const checkTopTwoTied = (votes: number[]) => {
   return first > 0 && first === second;
 };
 
-const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) =>
-  !isOthers && party?.shortName ? `${name} (${party.shortName})` : name;
+const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) => {
+  const candidateName = showText(name);
+  const partyName = isOthers ? '' : showText(party?.shortName);
+  if (!partyName) return candidateName;
+  return candidateName ? `${candidateName} (${partyName})` : partyName;
+};
 
 const LiveIcon = () => (
   <svg
@@ -171,8 +183,10 @@ const ArticleElectionResults = ({
 
   if (!results) return null;
 
-  const { title, status, lastUpdated, reporting, CTA, candidates, explainer } =
+  const { status, lastUpdated, reporting, CTA, candidates, explainer } =
     results;
+
+  const title = [results.title, t?.title].find(hasText) ?? '';
 
   const isLive = variant === 'live';
   const isTopic = variant === 'topic';
@@ -241,10 +255,13 @@ const ArticleElectionResults = ({
     isWinner: boolean;
   }) =>
     [
-      show(candidateLabel(candidate)),
+      candidateLabel(candidate),
       isWinner && (t?.winner ?? 'Winner'),
-      `${t?.votes ?? 'Votes'}: ${show(votesPercentage)}%`,
+      !isMissing(votesPercentage) &&
+        `${t?.votes ?? 'Votes'}: ${showPercent(votesPercentage)}`,
       !isFinal &&
+        !isMissing(spread?.achievedAreas ?? reporting?.returned) &&
+        !isMissing(reporting?.total) &&
         `${t?.spread ?? 'Spread'}: ${fill(
           t?.spreadDescription ?? '{achieved} of {total} states',
           {
@@ -299,6 +316,13 @@ const ArticleElectionResults = ({
     </p>
   );
 
+  // keeps the region named when there's no title to show
+  const hiddenTitle = (
+    <VisuallyHiddenText as="h2" id={titleId}>
+      {title || 'Election results'}
+    </VisuallyHiddenText>
+  );
+
   // the topic and live designs start with the candidates, so the plain "Results" label is only for screen readers
   const isPlainResultsHeading =
     !isPreResults && currentStatus !== ElectionStatus.TIE_CONDITION;
@@ -310,9 +334,7 @@ const ArticleElectionResults = ({
       data-testid="election-results-wireframe"
     >
       {isTopic ? (
-        <VisuallyHiddenText as="h2" id={titleId}>
-          {show(title)}
-        </VisuallyHiddenText>
+        hiddenTitle
       ) : (
         <header
           className={`${styles.header} ${isLive ? styles.headerLive : ''}`}
@@ -326,9 +348,13 @@ const ArticleElectionResults = ({
               {lastUpdatedLine}
             </div>
           )}
-          <h2 id={titleId} className={styles.title}>
-            {show(title)}
-          </h2>
+          {title ? (
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+          ) : (
+            hiddenTitle
+          )}
           {!isLive && lastUpdatedLine}
         </header>
       )}
@@ -354,7 +380,7 @@ const ArticleElectionResults = ({
                 <span className={styles.winnerLabel}>
                   {t?.winner ?? 'Winner'}
                 </span>{' '}
-                <strong>{show(winner.candidate.name)}</strong>
+                <strong>{showText(winner.candidate.name)}</strong>
               </p>
             </div>
           )}
@@ -386,7 +412,7 @@ const ArticleElectionResults = ({
                   })}
                 </VisuallyHiddenText>
                 <span className={styles.name} aria-hidden="true">
-                  {show(candidateLabel(candidate))}
+                  {candidateLabel(candidate)}
                 </span>
                 <div
                   aria-hidden="true"
@@ -403,14 +429,14 @@ const ArticleElectionResults = ({
                   <div className={styles.result}>
                     {!isPreResults && <div className={styles.bar} />}
                     <span className={percentClass}>
-                      {show(votesPercentage)}%
+                      {showPercent(votesPercentage)}
                     </span>
                   </div>
                   {!isFinal && (
                     <span className={styles.spread}>
                       {t?.spread ?? 'Spread'}{' '}
-                      {show(spread?.achievedAreas ?? reporting?.returned)}/
-                      {show(reporting?.total)}
+                      {showNumber(spread?.achievedAreas ?? reporting?.returned)}
+                      /{showNumber(reporting?.total)}
                     </span>
                   )}
                 </div>

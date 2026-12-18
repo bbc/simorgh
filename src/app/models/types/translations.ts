@@ -87,6 +87,7 @@ export interface Translations {
     tieCondition: string;
     seeFullResults: string;
     spreadDescription: string;
+    title?: string;
     votes?: string;
     liveResults?: string;
     liveResultsLink?: string;

@@ -80,6 +80,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Sakamakon zaɓen shugaban ƙasar Najeriya na 2027',
         votes: "Ƙuri'u",
       },
       and: 'da',

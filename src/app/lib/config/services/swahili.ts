@@ -81,6 +81,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Matokeo ya urais Nigeria 2027',
         votes: 'Kura',
       },
       and: 'na',

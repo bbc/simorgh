@@ -79,6 +79,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Nigeria presidential election results 2027',
       },
       and: 'እና',
       readTime: {

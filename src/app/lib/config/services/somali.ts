@@ -81,6 +81,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Natiijooyinka doorashada madaxtinimada Nigeria 2027',
         votes: 'Codadka',
       },
       and: 'iyo',

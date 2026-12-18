@@ -89,6 +89,7 @@ export const service: DefaultServiceConfig = {
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
+        title: 'Résultats de la présidentielle nigériane 2027',
         votes: 'Votes',
       },
       and: 'et',
