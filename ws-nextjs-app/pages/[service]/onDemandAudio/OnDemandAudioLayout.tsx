@@ -1,9 +1,9 @@
 import { use, useState } from 'react';
 import is from 'ramda/src/is';
 import clsx from 'clsx';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import EpisodeImage from '#app/components/OnDemandImage';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
@@ -190,7 +190,7 @@ const OnDemandAudioPage = ({
                   }}
                 />
               ) : (
-                <OnDemandParagraphContainer testid="summary" text={summary} />
+                <OnDemandParagraph testid="summary" text={summary} />
               )}
             </div>
             {shouldShowContinueReadingButton && (

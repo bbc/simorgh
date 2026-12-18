@@ -46,7 +46,8 @@ than imposing either aggregation on all metrics.
   a tracked view. Optimizely events and Piano/Reverb events are separate.
 - `AppOptimizelyProvider` currently handles decision-driven `page-views`,
   `visit` and signed-in page views. `OptimizelyPageMetrics` handles optional
-  page completion and scroll depth, gated by `experimentsForPageMetrics.ts`.
+  page completion and scroll depth, gated by each experiment's
+  `pageTypesForMetrics` in `src/app/components/Experiment/experiments.ts`.
   Inspect both before adding duplicate page events. Its current props are
   `trackPageComplete` and `trackPageDepth`, not `trackPageView`. For a page-views
   per visit ratio, verify the existing visit-before-page-view ordering and

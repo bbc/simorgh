@@ -8,13 +8,8 @@ import { NOT_FOUND, OK } from '#app/lib/statusCodes.const';
 import getPageData from '#utilities/pageRequests/getPageData';
 import handleError from '#app/routes/utils/handleError';
 import fetchToggles from '#app/lib/utilities/fetchToggles';
-import { Services } from '#app/models/types/global';
 
 const logger = nodeLogger(__filename);
-
-// TODO: `useTipo` is temporary. Remove it, this list and the legacy Live Radio
-// layout once WS-3690 makes the TIPO response the default in the BFF.
-const TIPO_LIVE_RADIO_SERVICES: Services[] = ['afrique', 'hausa'];
 
 export default async (context: GetServerSidePropsContext) => {
   const { resolvedUrl } = context;
@@ -42,8 +37,6 @@ export default async (context: GetServerSidePropsContext) => {
   const { enabled: scheduleIsEnabled } = toggles.liveRadioSchedule;
   const disableRadioSchedule = !scheduleIsEnabled;
 
-  const useTipo = TIPO_LIVE_RADIO_SERVICES.includes(service);
-
   const { data } = await getPageData({
     id: resolvedUrlWithoutQuery,
     service,
@@ -52,7 +45,9 @@ export default async (context: GetServerSidePropsContext) => {
     resolvedUrl: resolvedUrlWithoutQuery,
     pageType: LIVE_RADIO_PAGE,
     disableRadioSchedule,
-    useTipo,
+    // TODO: `useTipo` is temporary. Remove it and the legacy Live Radio layout
+    // once WS-3690 makes the TIPO response the default in the BFF.
+    useTipo: true,
   });
 
   const { pageData, status } = data;

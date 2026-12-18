@@ -1,7 +1,8 @@
-import { Headline } from '#psammead/psammead-headings/src';
+import Heading from '#app/components/Heading';
+import legacyHeadingStyles from '#app/components/Heading/legacy.module.scss';
 import Paragraph from '#app/components/Paragraph';
 import RadioScheduleContainer from '#containers/RadioSchedule';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
 import MediaLoader from '#app/components/MediaLoader';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
@@ -77,9 +78,16 @@ const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {
           }}
           margins={{ group0: true, group1: true, group2: true, group3: true }}
         >
-          <Headline id="content" tabIndex={-1}>
+          <Heading
+            id="content"
+            tabIndex={-1}
+            level={1}
+            size="canon"
+            fontVariant="serifMedium"
+            className={legacyHeadingStyles.headline}
+          >
             {heading}
-          </Headline>
+          </Heading>
           <Paragraph legacy>{bodySummary}</Paragraph>
           <MediaLoader blocks={mediaBlock} />
         </Grid>

@@ -4,6 +4,7 @@ import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { EventTrackingMetadata } from '#app/models/types/eventTracking';
 import Heading from '../Heading';
 import styles from './index.styles';
+import headingStyles from './index.module.scss';
 
 export type UsefulLinksLayout = 'single' | 'double';
 
@@ -54,7 +55,7 @@ const UsefulLinks = ({
         level={headingLevel}
         size="doublePica"
         id={id}
-        css={styles.heading}
+        className={headingStyles.heading}
       >
         {title}
       </Heading>
