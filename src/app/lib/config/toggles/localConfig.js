@@ -17,6 +17,9 @@ export default {
   articlePortraitVideo: {
     enabled: true,
   },
+  comments: {
+    enabled: true,
+  },
   comscoreAnalytics: {
     enabled: true,
   },

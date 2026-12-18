@@ -1,0 +1,52 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-full;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: theme.$spacings-full;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.recipient {
+  max-width: 33%;
+  overflow: hidden;
+  color: theme.$palette-grey-6;
+  font-style: italic;
+  text-overflow: ellipsis;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}
+
+.toggle {
+  max-width: 50%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background-color: transparent;
+  color: theme.$palette-grey-6;
+  cursor: pointer;
+  text-align: start;
+  text-overflow: ellipsis;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.fullText {
+  margin: 0;
+  padding: theme.$spacings-double;
+  background-color: theme.$palette-white;
+  color: theme.$palette-grey-10;
+  overflow-wrap: break-word;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}

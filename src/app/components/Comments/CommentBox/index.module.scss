@@ -1,0 +1,45 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-full;
+}
+
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: theme.pixelsToRem-px-to-rem(44);
+  max-height: theme.pixelsToRem-px-to-rem(200);
+  margin: 0;
+  padding: theme.$spacings-full;
+  overflow-y: auto;
+  border: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-4;
+  border-radius: theme.pixelsToRem-px-to-rem(2);
+  background-color: theme.$palette-white;
+  color: theme.$palette-grey-10;
+  resize: none;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+
+  &::placeholder {
+    color: theme.$palette-grey-6;
+    opacity: 1;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: theme.$spacings-double;
+}
+
+.counter {
+  margin-inline-start: auto;
+  color: theme.$palette-grey-6;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}
+
+.overLimit {
+  color: theme.$palette-postbox;
+}

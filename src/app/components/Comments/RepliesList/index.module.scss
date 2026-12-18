@@ -1,0 +1,15 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+  padding-inline-start: theme.$spacings-double;
+  border-inline-start: theme.pixelsToRem-px-to-rem(2) solid
+    theme.$palette-grey-4;
+}
+
+.loader {
+  padding: theme.$spacings-full;
+  background-color: theme.$palette-grey-2;
+}
