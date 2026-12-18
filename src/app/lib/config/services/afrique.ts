@@ -121,10 +121,6 @@ export const service: DefaultServiceConfig = {
         dataSaving: 'Lire uniquement le texte pour utiliser moins de données',
         articleDataSavingLinkText:
           'Lire uniquement le texte pour utiliser moins de données',
-        switch: {
-          textOnly: 'Site texte uniquement',
-          fullSite: 'Version complète',
-        },
       },
       mediaAssetPage: {
         mediaPlayer: 'Lecteur média',

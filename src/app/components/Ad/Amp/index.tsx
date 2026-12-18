@@ -1,7 +1,11 @@
 import { use } from 'react';
 import { Helmet } from 'react-helmet';
+import pathOr from 'ramda/src/pathOr';
 import { RequestContext } from '#contexts/RequestContext';
-import { AMP_ACCESS_JS, AMP_ADS_JS } from '#app/lib/amp/boilerplate';
+import {
+  AMP_ACCESS_JS,
+  AMP_ADS_JS,
+} from '#psammead/psammead-assets/src/amp-boilerplate';
 import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTogglesEndpoint';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
@@ -152,7 +156,11 @@ const AmpAd = ({ slotType }: AdProps) => {
   const { translations, dir, service, showAdPlaceholder } = use(ServiceContext);
 
   const { pageType } = use(RequestContext);
-  const label = translations?.ads?.advertisementLabel ?? 'Advertisement';
+  const label = pathOr(
+    'Advertisement',
+    ['ads', 'advertisementLabel'],
+    translations,
+  );
 
   const ariaLabel = getAdsAriaLabel({ label, dir, slotType });
 

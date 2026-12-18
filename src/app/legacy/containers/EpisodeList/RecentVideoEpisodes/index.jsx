@@ -2,11 +2,12 @@
 import { use } from 'react';
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
-import Timestamp from '#app/components/TimestampContainer';
+import pathOr from 'ramda/src/pathOr';
+import Timestamp from '#psammead/psammead-timestamp-container/src';
 import {
   formatDuration,
   formatUnixTimestamp,
-} from '#app/lib/utilities/timestamp';
+} from '#psammead/psammead-timestamp-container/src/utilities';
 import SectionLabel from '#psammead/psammead-section-label/src';
 import {
   GEL_SPACING_DBL,
@@ -56,10 +57,13 @@ const RecentVideoEpisodes = ({ masterBrand, episodes }) => {
       isRelative: false,
     });
 
-  const recentEpisodesTranslation =
-    translations?.media?.recentEpisodes ?? 'Recent Episodes';
-  const durationLabel = translations?.media?.duration ?? 'Duration';
-  const videoLabel = translations?.media?.video ?? 'Video';
+  const recentEpisodesTranslation = pathOr(
+    'Recent Episodes',
+    ['media', 'recentEpisodes'],
+    translations,
+  );
+  const durationLabel = pathOr('Duration', ['media', 'duration'], translations);
+  const videoLabel = pathOr('Video', ['media', 'video'], translations);
   const getUrl = episodeId =>
     '/'.concat(
       [service, variant, masterBrand, 'tv', episodeId]

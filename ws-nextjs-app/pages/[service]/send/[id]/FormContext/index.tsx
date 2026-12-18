@@ -7,13 +7,9 @@ import {
 } from 'react';
 
 import { useRouter } from 'next/router';
-import { AccountContext } from '#app/contexts/AccountContext';
 import { OK } from '#app/lib/statusCodes.const';
 import getEnvironment from '#app/routes/utils/getEnvironment';
 import getUUID from '#app/lib/utilities/getUUID';
-import { refreshTokensIfExpired } from '#app/lib/uasApi/tokenRefresh/tokenManager';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import {
   Field,
   FieldData,
@@ -90,23 +86,12 @@ const validateFormStateOnSubmit = (
 export const FormContextProvider = ({
   initialScreen = 'form',
   fields,
-  signinRequired = false,
   children,
-}: PropsWithChildren<{
-  initialScreen?: FormScreen;
-  fields: Field[];
-  signinRequired?: boolean;
-}>) => {
+}: PropsWithChildren<{ initialScreen?: FormScreen; fields: Field[] }>) => {
   const {
     query: { id },
     asPath,
   } = useRouter();
-  const { isRefreshAvailable } = use(AccountContext);
-  const { onClick: trackSubmit } = useClickTrackerHandler({
-    componentName: UGC_COMPONENT_NAMES.FORM_SUBMIT,
-    // Submit events aren't mouse clicks, so skip the click-type check.
-    isDismissal: true,
-  });
 
   const [formState, setFormState] = useState(getInitialFormState(fields));
   const [submitted, setSubmitted] = useState(false);
@@ -173,7 +158,6 @@ export const FormContextProvider = ({
       return;
     }
 
-    trackSubmit?.(event);
     setSubmitted(true);
 
     const formData = new FormData();
@@ -202,11 +186,6 @@ export const FormContextProvider = ({
       formData.append(key, fieldValue as string);
     });
     try {
-      if (signinRequired) {
-        // Validate the session is active before submission ,
-        // if signinRequired campaign is active;
-        await refreshTokensIfExpired(isRefreshAvailable);
-      }
       const environment = getEnvironment(asPath);
       const domain = `https://www.${environment === 'test' ? 'test.' : ''}bbc.com`;
       const url = `${domain}/ugc/send/${id}?said=${getUUID()}`;
@@ -214,7 +193,6 @@ export const FormContextProvider = ({
       const req = new XMLHttpRequest();
       req.responseType = 'json';
       req.open('POST', url, true);
-      req.withCredentials = true; // required only for cross-origin requests with credentials (eg., from localhost)
 
       req.upload.onloadstart = () => {
         setScreen('uploading');
@@ -253,7 +231,6 @@ export const FormContextProvider = ({
     } catch (error) {
       const { message, status } = error as UGCSendError;
 
-      setSubmitted(false);
       setSubmissionError({ message, status });
       setTimeout(() => {
         setScreen('error');
@@ -263,7 +240,6 @@ export const FormContextProvider = ({
 
   return (
     <FormContext.Provider
-      // eslint-disable-next-line react/jsx-no-constructed-context-values
       value={{
         formState,
         handleChange,

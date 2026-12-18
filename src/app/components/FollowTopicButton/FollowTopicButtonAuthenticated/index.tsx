@@ -1,4 +1,5 @@
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import { use } from 'react';
+import { ServiceContext } from '#contexts/ServiceContext';
 import useTopicFollowButton, {
   FollowAction,
 } from '#app/hooks/useTopicFollowButton';
@@ -21,7 +22,7 @@ import type { FollowTopicButtonProps } from '../index';
 const FollowTopicButtonAuthenticatedInner = ({
   topicData,
 }: FollowTopicButtonProps) => {
-  const translations = useMyNewsLabelTranslations();
+  const { translations } = use(ServiceContext);
   const { followTopicButton, followTopicTooltip } = translations || {};
   const { topicId } = topicData;
 

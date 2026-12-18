@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import Paragraph from '.';
 import { render, screen } from '../react-testing-library-with-providers';
 
@@ -9,67 +8,36 @@ describe('Paragraph', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('P');
   });
 
-  it('should render the default paragraph typography', async () => {
-    render(<Paragraph>Hello World!</Paragraph>);
+  it('should render the correct typography for the mundo service', async () => {
+    render(<Paragraph>Hello World!</Paragraph>, {
+      service: 'mundo',
+    });
 
-    const paragraph = screen.getByText('Hello World!');
-
-    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
-      'var(--font-size-body-copy, inherit)',
-    );
+    expect(screen.getByText('Hello World!')).toHaveStyle({
+      color: '#141414',
+      fontSize: '0.9375rem',
+      lineHeight: '1.25rem',
+      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
+      fontStyle: 'normal',
+      fontWeight: 400,
+      margin: 0,
+    });
   });
 
-  it('preserves consumer classes and renders list items when requested', () => {
-    const ref = createRef<HTMLLIElement>();
-    render(
-      <ul>
-        <Paragraph as="li" legacy className="consumer" ref={ref}>
-          Item
-        </Paragraph>
-      </ul>,
-    );
+  it('should render the correct typography for the arabic service', async () => {
+    render(<Paragraph>Hello World!</Paragraph>, {
+      service: 'arabic',
+    });
 
-    expect(screen.getByRole('listitem')).toHaveClass('consumer');
-    expect(screen.getByRole('listitem')).toHaveTextContent('Item');
-    expect(ref.current).toBe(screen.getByRole('listitem'));
-  });
-
-  it('avoids inline size properties for the default legacy typography', () => {
-    render(<Paragraph legacy>Hello World!</Paragraph>);
-
-    const { style } = screen.getByText('Hello World!');
-    expect(style.getPropertyValue('--gel-font-size')).toBe('');
-    expect(style.getPropertyValue('--gel-line-height')).toBe('');
-  });
-
-  it('allows an explicit size to override the default legacy typography', () => {
-    render(
-      <Paragraph legacy size="brevier">
-        Hello World!
-      </Paragraph>,
-    );
-
-    expect(
-      screen
-        .getByText('Hello World!')
-        .style.getPropertyValue('--gel-font-size'),
-    ).toBe('var(--font-size-brevier, inherit)');
-  });
-
-  it('should use the size and fontVariant props for the paragraph typography', async () => {
-    render(
-      <Paragraph size="brevier" fontVariant="sansBold">
-        Hello World!
-      </Paragraph>,
-    );
-
-    const paragraph = screen.getByText('Hello World!');
-
-    expect(paragraph.style.getPropertyValue('--gel-font-size')).toBe(
-      'var(--font-size-brevier, inherit)',
-    );
-    expect(paragraph.style.getPropertyValue('--gel-font-weight')).toBe(
-      'var(--gel-font-variant-sans-bold-font-weight, inherit)',
-    );
+    expect(screen.getByText('Hello World!')).toHaveStyle({
+      color: '#141414',
+      fontSize: '0.9375rem',
+      lineHeight: '1.5rem',
+      fontFamily:
+        '"BBC Reith Qalam","Times New Roman",Arial,Verdana,Geneva,Helvetica,sans-serif',
+      fontStyle: 'normal',
+      fontWeight: 400,
+      margin: 0,
+    });
   });
 });

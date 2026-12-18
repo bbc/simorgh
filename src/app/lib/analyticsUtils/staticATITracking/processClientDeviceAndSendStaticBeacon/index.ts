@@ -103,14 +103,8 @@ export const addProcessClientDeviceAndSendStaticBeaconToWindow = () => {
   };
 };
 
-// Keep this entry point ES5-compatible so Opera Mini can skip the modern tracker.
-// eslint-disable-next-line func-names
-export default function (reverbUrl: string, isOperaProxyFn: () => boolean) {
-  if (isOperaProxyFn()) return;
-
-  // eslint-disable-next-line func-names
-  window.addEventListener('load', function () {
-    // eslint-disable-next-line object-shorthand
-    window.processClientDeviceAndSendStaticBeacon({ reverbUrl: reverbUrl });
+export default (reverbUrl: string) => {
+  window.addEventListener('load', () => {
+    window.processClientDeviceAndSendStaticBeacon({ reverbUrl });
   });
-}
+};

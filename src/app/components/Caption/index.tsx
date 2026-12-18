@@ -1,13 +1,12 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
-import clsx from 'clsx';
+import pathOr from 'ramda/src/pathOr';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Blocks from '#app/legacy/containers/Blocks';
 import { OptimoBlock } from '#app/models/types/optimo';
 import DecoratedInline from '../DecoratedInline';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import styles from './index.style';
-import textStyles from './index.module.scss';
 import Fragment from '../Fragment';
 import Text from '../Text';
 import DecoratedInlineLink from '../DecoratedInlineLink';
@@ -17,8 +16,6 @@ const componentsToRender = {
   urlLink: DecoratedInlineLink,
   inline: DecoratedInline,
 };
-
-type BlockModel = { blocks?: OptimoBlock[] };
 
 const chooseOffscreenText = (
   mediaType: string,
@@ -40,12 +37,15 @@ const chooseOffscreenText = (
 };
 
 const renderParagraph = (block: OptimoBlock) => {
-  const paragraphBlock = (block?.model as BlockModel)?.blocks ?? null;
+  const paragraphBlock = pathOr(null, ['model', 'blocks'], block);
 
   if (!paragraphBlock) return null;
 
   return (
-    <span data-testid="caption-paragraph" key={paragraphBlock?.[0]?.id ?? null}>
+    <span
+      data-testid="caption-paragraph"
+      key={pathOr(null, ['0', 'id'], paragraphBlock)}
+    >
       <Blocks blocks={paragraphBlock} componentsToRender={componentsToRender} />
     </span>
   );
@@ -58,7 +58,7 @@ const renderCaption = (
   className?: string,
 ) => (
   <Text
-    className={clsx(textStyles.caption, className)}
+    className={className}
     css={styles.captionStyles}
     size="longPrimer"
     fontVariant="sansRegular"
@@ -91,11 +91,11 @@ const CaptionContainer = ({ block, type, className }: Props) => {
     defaultCaptionOffscreenText,
   );
 
-  const paragraphBlocks = (
-    block?.model as {
-      blocks?: { model?: BlockModel }[];
-    }
-  )?.blocks?.[0]?.model?.blocks;
+  const paragraphBlocks = pathOr(
+    null,
+    ['model', 'blocks', 0, 'model', 'blocks'],
+    block,
+  );
 
   if (!paragraphBlocks) return null;
 

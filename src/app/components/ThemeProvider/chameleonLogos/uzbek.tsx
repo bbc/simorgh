@@ -1,6 +1,6 @@
 const brandSVG = {
-  path: '/uzbek/images/brand.svg?v=2',
-  ratio: 6.355555555555555,
+  path: '/uzbek/images/brand.svg',
+  ratio: 6.607407407407408,
 };
 
 export default brandSVG;

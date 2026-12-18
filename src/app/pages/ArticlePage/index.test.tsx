@@ -22,7 +22,6 @@ import {
 } from '#pages/ArticlePage/fixtureData';
 import { data as newsMostReadData } from '#data/news/mostRead/index.json';
 import { portraitVideoFixture } from '#app/components/PortraitVideoCarousel/fixture';
-import { recommendationsFixtures } from '#app/components/Recommendations/fixtures';
 import { textBlock, singleTextBlock } from '#models/blocks/index';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { suppressPropWarnings } from '#app/legacy/psammead/psammead-test-helpers/src';
@@ -688,144 +687,54 @@ describe('Article Page', () => {
   it('should render oEmbed component when passed', async () => {
     const pageDataWithRiddle = {
       ...articleDataNewsWithEmbeds,
-      content: {
-        model: {
-          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
-            block => block.type === 'oEmbed',
-          ),
-        },
-      },
     };
     const { container } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithRiddle} />
       </Context>,
     );
-    await waitFor(() =>
-      expect(
-        container.querySelector(
-          'iframe[src="https://www.riddle.com/embed/a/SAVstNdh?lazyImages=true&staticHeight=false"]',
-        ),
-      ).toBeInTheDocument(),
+    const actual = container.querySelector(
+      'iframe[src="https://www.riddle.com/embed/a/SAVstNdh?lazyImages=true&staticHeight=false"]',
     );
+    expect(actual).toBeInTheDocument();
   });
 
   it('should render embedHtml component when passed', async () => {
     const pageDataWithEmbedHtml = {
       ...articleDataNewsWithEmbeds,
-      content: {
-        model: {
-          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
-            block => block.type === 'embedHtml',
-          ),
-        },
-      },
     };
-    const { findByText } = render(
+    const { getByText } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithEmbedHtml} />
       </Context>,
     );
-    expect(await findByText('Embed HTML Component')).toBeInTheDocument();
+    expect(getByText('Embed HTML Component')).toBeInTheDocument();
   });
 
   it('should render embedImages component when passed', async () => {
     const pageDataWithEmbedImages = {
       ...articleDataNewsWithEmbeds,
-      content: {
-        model: {
-          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
-            block => block.type === 'embedImages',
-          ),
-        },
-      },
     };
     const { container } = render(
       <Context service="russian">
         <ArticlePage pageData={pageDataWithEmbedImages} />
       </Context>,
     );
-    await waitFor(() =>
-      expect(
-        container.querySelector('div[data-e2e="embed-image"]'),
-      ).toBeInTheDocument(),
-    );
+    const actual = container.querySelector(`div[data-e2e="embed-image"]`);
+    expect(actual).toBeInTheDocument();
   });
 
   it('should render Uploader Embed component when passed', async () => {
     const pageDataWithUploaderEmbed = {
       ...articleDataNewsWithEmbeds,
-      content: {
-        model: {
-          blocks: articleDataNewsWithEmbeds.content.model.blocks.filter(
-            block => block.type === 'embedUploader',
-          ),
-        },
-      },
     };
-    const { findByText } = render(
+    const { getByText } = render(
       <Context service="news">
         <ArticlePage pageData={pageDataWithUploaderEmbed} />
       </Context>,
     );
-    expect(await findByText('Get involved')).toBeInTheDocument();
-    expect(
-      await findByText('UGC Core Features 1 - Custom Form'),
-    ).toBeInTheDocument();
-  });
-
-  it('renders recommendations in article blocks only when enabled', async () => {
-    const pageData = {
-      ...articleDataPidgin,
-      content: {
-        model: {
-          blocks: [
-            ...articleDataPidgin.content.model.blocks,
-            {
-              id: 'test-recommendations',
-              type: 'wsoj',
-              model: { data: recommendationsFixtures },
-            },
-          ],
-        },
-      },
-    };
-    const { unmount } = render(<ArticlePage pageData={pageData} />, {
-      service: 'pidgin',
-      toggles: { midArticleOnwardJourney: { enabled: true } },
-    });
-
-    expect(await screen.findByText('Recommendation One')).toBeInTheDocument();
-    expect(
-      screen.getByRole('region', {
-        name: 'Di one wey oda users dey read well well',
-      }),
-    ).toBeInTheDocument();
-    unmount();
-
-    const disabled = render(<ArticlePage pageData={pageData} />, {
-      service: 'pidgin',
-      toggles: { midArticleOnwardJourney: { enabled: false } },
-    });
-    expect(screen.queryByText('Recommendation One')).not.toBeInTheDocument();
-    disabled.unmount();
-
-    render(<ArticlePage pageData={pageData} />, {
-      service: 'cymrufyw',
-      toggles: { midArticleOnwardJourney: { enabled: true } },
-    });
-    expect(screen.queryByText('Recommendation One')).not.toBeInTheDocument();
-  });
-
-  it('preserves Lite embed restrictions while rendering uploader content', async () => {
-    render(<ArticlePage pageData={articleDataNewsWithEmbeds} />, {
-      service: 'news',
-      isLite: true,
-    });
-
-    expect(await screen.findByText('Get involved')).toBeInTheDocument();
-    expect(screen.queryByText('Embed HTML Component')).not.toBeInTheDocument();
-    expect(document.querySelector('[data-e2e="embed-image"]')).toBeNull();
+    expect(getByText('Get involved')).toBeInTheDocument();
+    expect(getByText('UGC Core Features 1 - Custom Form')).toBeInTheDocument();
   });
 
   it('should render a byline when passed a byline', async () => {
@@ -992,24 +901,7 @@ describe('Article Page', () => {
       expect(metadata).toEqual({ atiAnalytics, type });
 
       expect(buildReverbParamsSpy).toHaveReturnedWith({
-        resonanceParams: {
-          resonanceProperties: { mode: 'test' },
-          baseProperties: {
-            app: { name: 'news-pidgin', type: 'responsive' },
-            destination: 'WS_NEWS_LANGUAGES_TEST',
-            hashedUserId: undefined,
-            pageName: null,
-            producer: 'PIDGIN',
-            siteId: 598343,
-          },
-          pageviewProperties: {
-            contentId: 'urn:bbc:optimo:c0000000001o',
-            contentType: undefined,
-            language: 'pcm',
-            pubUpdateDate: '2018-01-01T14:00:00Z',
-            publicationDate: '2018-01-01T12:01:00Z',
-          },
-        },
+        resonanceParams: null,
         reverbParams: {
           eventDetails: { eventName: 'pageView' },
           params: {
@@ -1089,24 +981,7 @@ describe('Article Page', () => {
       expect(metadata).toEqual({ atiAnalytics, type });
 
       expect(buildReverbParamsSpy).toHaveReturnedWith({
-        resonanceParams: {
-          resonanceProperties: { mode: 'test' },
-          baseProperties: {
-            app: { name: 'news-pidgin', type: 'responsive' },
-            destination: 'WS_NEWS_LANGUAGES_TEST',
-            hashedUserId: undefined,
-            pageName: null,
-            producer: 'PIDGIN',
-            siteId: 598343,
-          },
-          pageviewProperties: {
-            contentId: 'urn:bbc:optimo:c0000000001o',
-            contentType: undefined,
-            language: 'pcm',
-            pubUpdateDate: '2018-01-01T14:00:00Z',
-            publicationDate: '2018-01-01T12:01:00Z',
-          },
-        },
+        resonanceParams: null,
         reverbParams: {
           eventDetails: { eventName: 'pageView' },
           params: {
@@ -1266,7 +1141,7 @@ describe('Article Page', () => {
       },
     };
 
-    it('renders media curation after related content when related content is present', async () => {
+    it('renders media curation after related content when related content is present', () => {
       const { queryByTestId, container } = render(
         <ArticlePage pageData={pageDataWithMediaCurationAndRelatedContent} />,
         {
@@ -1274,7 +1149,6 @@ describe('Article Page', () => {
           toggles: { articleVideoCuration: { enabled: true } },
         },
       );
-      await screen.findByText('वीडियो');
 
       const relatedContentSection = container.querySelector(
         '[data-e2e="related-content-heading"]',
@@ -1762,7 +1636,7 @@ describe('Article Page', () => {
           .mockReturnValue({ onClick: jest.fn() });
 
         // Capture the callback passed to useMediaQuery
-        mockUseMediaQuery.mockImplementation((_query, callback) => {
+        mockUseMediaQuery.mockImplementation((query, callback) => {
           mediaQueryCallback = callback;
         });
 

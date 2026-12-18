@@ -36,9 +36,6 @@ const Component = ({
 export default {
   title: 'Components/FormFields',
   Component,
-  globals: {
-    service: { service: 'pidgin', variant: 'default' },
-  },
 };
 
 export const Text = () => (

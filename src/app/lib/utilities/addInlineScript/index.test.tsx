@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-import { ReactElement } from 'react';
 import addInlineScript from '.';
 
 describe('addInlineScript', () => {
@@ -71,7 +70,7 @@ describe('addInlineScript', () => {
 
   it('should inject callable functions as script parameters', () => {
     const script = (callback: () => void) => callback();
-    const callback = () => true;
+    const callback = () => 'Foo bar';
 
     const inlineScript = addInlineScript({
       script,
@@ -110,8 +109,7 @@ describe('addInlineScript', () => {
       parameters: [config],
     });
 
-    const scriptContents = (inlineScript as ReactElement<{ children: string }>)
-      .props.children;
+    const scriptContents = (inlineScript as JSX.Element).props.children;
 
     expect(scriptContents).not.toContain('</script>');
     expect(scriptContents).toContain(
@@ -148,8 +146,7 @@ describe('addInlineScript', () => {
       parameters: [{ toJSON: () => undefined }, 'next'],
     });
 
-    const scriptContents = (inlineScript as ReactElement<{ children: string }>)
-      .props.children;
+    const scriptContents = (inlineScript as JSX.Element).props.children;
 
     expect(scriptContents).toBe(`(${script.toString()})(, "next")`);
   });

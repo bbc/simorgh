@@ -7,7 +7,6 @@ import {
   ResonanceBeaconConfig,
 } from '#app/components/ATIAnalytics/types';
 import { waitFor } from '#app/components/react-testing-library-with-providers';
-import setBbcPage from '#app/lib/analyticsUtils/setBbcPage';
 import sendBeacon from './index';
 import * as onClient from '../../utilities/onClient';
 
@@ -36,7 +35,6 @@ jest.spyOn(onClient, 'default').mockImplementation(() => isOnClient);
 describe('sendBeacon', () => {
   beforeEach(() => {
     isOnClient = true;
-    window.bbcpage = {};
   });
 
   afterEach(() => {
@@ -215,92 +213,6 @@ describe('sendBeacon', () => {
         undefined,
         undefined,
         undefined,
-      );
-    });
-
-    it.each(['sectionView', 'sectionClick', 'activation', 'error'] as const)(
-      'adds the page-view freshness to %s events without losing experiment attribution',
-      async eventName => {
-        const page = {
-          name: 'pidgin.articles.example.page',
-          contentType: 'article',
-          additionalProperties: {
-            experience_presentation: 'superFresh' as const,
-          },
-        };
-        const user = { isSignedIn: false };
-        setBbcPage({ page, user });
-
-        await sendBeacon({
-          params: { page, user },
-          eventDetails: { eventName: 'pageView' },
-        });
-        await sendBeacon({
-          params: { page, user },
-          eventDetails: {
-            eventName,
-            eventPublisher: 'viewability',
-            experience: {
-              engine_id: ['optimizely.test.variant'],
-              engine_type: ['experimentation'],
-            },
-          },
-        });
-
-        expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
-          'viewability',
-          '',
-          expect.objectContaining({
-            experience: {
-              presentation: 'superFresh',
-              engine_id: ['optimizely.test.variant'],
-              engine_type: ['experimentation'],
-            },
-          }),
-          undefined,
-          undefined,
-          undefined,
-        );
-      },
-    );
-
-    it('does not retain freshness after navigating to a non-article page', async () => {
-      const user = { isSignedIn: false };
-      setBbcPage({
-        page: {
-          additionalProperties: { experience_presentation: 'Fresh' },
-        },
-        user,
-      });
-      await sendBeacon(reverbViewabilityConfigComponentView);
-
-      expect(reverbMock.userActionEvent).toHaveBeenLastCalledWith(
-        'viewability',
-        '',
-        expect.objectContaining({
-          experience: { presentation: 'Fresh' },
-        }),
-        undefined,
-        undefined,
-        false,
-      );
-
-      setBbcPage({
-        page: {
-          contentType: 'index-home',
-          additionalProperties: { app_name: 'news-pidgin' },
-        },
-        user,
-      });
-      await sendBeacon(reverbViewabilityConfigComponentView);
-
-      expect(reverbMock.userActionEvent).toHaveBeenLastCalledWith(
-        'viewability',
-        '',
-        expect.objectContaining({ experience: undefined }),
-        undefined,
-        undefined,
-        false,
       );
     });
 

@@ -12,3 +12,9 @@ export type TopicDiscoveryItem = {
   description: string;
   isPortraitImage: boolean;
 };
+
+export type TopicDiscoveryData = {
+  data: {
+    items: TopicDiscoveryItem[];
+  };
+};

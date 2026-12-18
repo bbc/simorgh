@@ -7,15 +7,22 @@ import {
 } from '../../components/react-testing-library-with-providers';
 import {
   STORY_PAGE,
-  HOME_PAGE,
-  TOPIC_PAGE,
-  MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
   MOST_READ_PAGE,
-  PHOTO_GALLERY_PAGE,
 } from '../../routes/utils/pageTypes';
 import { ReverbParamsContext, PageMetadata } from '.';
+import useOptimizelyVariation from '../../hooks/useOptimizelyVariation';
 import { buildAnalyticsParams } from '../../lib/analyticsUtils/params/buildParams';
+
+jest.mock('../../hooks/useOptimizelyVariation', () => {
+  const actual = jest.requireActual('../../hooks/useOptimizelyVariation');
+
+  return {
+    __esModule: true,
+    ...actual,
+    default: jest.fn(actual.default),
+  };
+});
 
 jest.mock('../../lib/analyticsUtils/params/buildParams', () => {
   const actual = jest.requireActual(
@@ -29,6 +36,7 @@ jest.mock('../../lib/analyticsUtils/params/buildParams', () => {
   };
 });
 
+const mockUseOptimizelyVariation = jest.mocked(useOptimizelyVariation);
 const mockBuildAnalyticsParams = jest.mocked(buildAnalyticsParams);
 const originalSimorghAppEnv = process.env.SIMORGH_APP_ENV;
 
@@ -60,26 +68,6 @@ const pageMetadata = {
   },
   type: 'article',
 } as PageMetadata;
-
-const expectedResonanceParams = {
-  resonanceProperties: { mode: 'test' },
-  baseProperties: {
-    app: { name: 'news-pidgin', type: 'responsive' },
-    destination: 'WS_NEWS_LANGUAGES_TEST',
-    pageName: 'news::pidgin.news.story.51745682.page',
-    producer: 'PIDGIN',
-    siteId: 598343,
-  },
-  pageviewProperties: {
-    contentId: 'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
-    contentType: 'article',
-    language: 'pcm',
-    ldpIds:
-      '3d5d5e30-dd50-4041-96d5-c970b20005b9~7d65828a-85c1-41f4-96cf-c758da75e401',
-    pubUpdateDate: '2020-03-04T19:26:11Z',
-    publicationDate: '2020-03-04T18:58:43Z',
-  },
-};
 
 beforeEach(() => {
   delete process.env.SIMORGH_APP_ENV;
@@ -121,7 +109,6 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
-              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -149,7 +136,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: expectedResonanceParams,
+      resonanceParams: null,
     });
   });
 
@@ -175,7 +162,6 @@ describe('ReverbParamsContext', () => {
               app_name: 'news-pidgin',
               app_type: 'responsive',
               content_language: 'pcm',
-              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x11: '2020-03-04T18:58:43.000Z',
@@ -203,7 +189,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: expectedResonanceParams,
+      resonanceParams: null,
     });
   });
 
@@ -256,7 +242,7 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: expectedResonanceParams,
+      resonanceParams: null,
     });
   });
 
@@ -309,56 +295,71 @@ describe('ReverbParamsContext', () => {
           },
         },
       },
-      resonanceParams: expectedResonanceParams,
+      resonanceParams: null,
     });
   });
 
-  it.each([
-    HOME_PAGE,
-    TOPIC_PAGE,
-    MOST_READ_PAGE,
-    MEDIA_ASSET_PAGE,
-    MEDIA_ARTICLE_PAGE,
-    PHOTO_GALLERY_PAGE,
-  ])('omits article freshness on %s pages', pageType => {
+  it('should include experiment details when present', () => {
+    mockUseOptimizelyVariation.mockImplementation(() => 'experimentVariant');
+
     render(<TestComponent />, {
       pageMetadata,
-      pageType,
       service: 'pidgin',
     });
 
-    expect(screen.getByTestId('test-component')).not.toHaveTextContent(
-      '"experience_presentation"',
-    );
+    const testEl = screen.getByTestId('test-component');
+    const reverbParams = JSON.parse(testEl.textContent as string);
+
+    expect(reverbParams).toEqual({
+      reverbParams: {
+        eventDetails: {
+          eventName: 'pageView',
+        },
+        params: {
+          page: {
+            additionalProperties: {
+              app_name: 'news-pidgin',
+              app_type: 'responsive',
+              content_language: 'pcm',
+              mv_creation: 'experimentVariant',
+              mv_test: 'test_page_views_aa_3',
+              product_platform: null,
+              referrer_url: null,
+              x11: '2020-03-04T18:58:43.000Z',
+              x12: '2020-03-04T19:26:11.000Z',
+              x13: null,
+              x14: '3d5d5e30-dd50-4041-96d5-c970b20005b9~7d65828a-85c1-41f4-96cf-c758da75e401',
+              x16: 'WS - Keep me on trend~WS - Update me',
+              x17: 'News',
+              x18: false,
+              x5: 'http%3A%2F%2Flocalhost%2F',
+              x8: 'simorgh',
+              x9: "Adams%20Oshiomhole%20say%20'I%20still%20be%20APC%20National%20Chairman'",
+            },
+            contentId:
+              'urn:bbc:cps:curie:asset:53870d86-88c5-6f4d-a260-f97c68606458',
+            contentType: 'article',
+            destination: 'WS_NEWS_LANGUAGES_TEST',
+            name: 'news::pidgin.news.story.51745682.page',
+            producer: 'PIDGIN',
+          },
+          user: {
+            hashedId: null,
+            isSignedIn: false,
+            isPersonalisationOn: false,
+          },
+        },
+      },
+      resonanceParams: null,
+      experimentProps: {
+        experimentName: 'test_page_views_aa_3',
+        experimentVariant: 'experimentVariant',
+        sendOptimizelyEvents: true,
+      },
+    });
   });
 
-  it('keeps the article cohort when re-rendering across an age boundary', () => {
-    const now = jest
-      .spyOn(Date, 'now')
-      .mockReturnValue(Date.parse('2020-03-05T19:26:10.999Z'));
-
-    try {
-      const { rerender } = render(<TestComponent />, {
-        pageMetadata,
-        service: 'pidgin',
-      });
-
-      expect(screen.getByTestId('test-component')).toHaveTextContent(
-        '"experience_presentation":"superFresh"',
-      );
-
-      now.mockReturnValue(Date.parse('2020-03-05T19:26:11.000Z'));
-      rerender(<TestComponent />);
-
-      expect(screen.getByTestId('test-component')).toHaveTextContent(
-        '"experience_presentation":"superFresh"',
-      );
-    } finally {
-      now.mockRestore();
-    }
-  });
-
-  it('should provide resonanceParams to child components', () => {
+  it('should provide resonanceParams to child components when resonanceEnabled is enabled', () => {
     const mockResonanceParams = {
       resonanceProperties: { mode: 'test' },
       baseProperties: {

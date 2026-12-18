@@ -32,6 +32,7 @@ describe('withRequestProps', () => {
       isApp: false,
       isAmp: false,
       isLite: false,
+      isNextJs: true,
       serverSideExperiments: [],
       idctaConfig: null,
       navItems: null,

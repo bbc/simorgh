@@ -10,7 +10,6 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { use } from 'react';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { RequestContext } from '#app/contexts/RequestContext';
-import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import CurationGrid from './CurationGrid';
 import HierarchicalGrid from './HierarchicalGrid';
@@ -190,11 +189,7 @@ export default ({
       return (
         <RadioSchedule
           initialData={radioSchedule}
-          toggleName={
-            pageType === LIVE_RADIO_PAGE
-              ? 'liveRadioSchedule'
-              : 'homePageRadioSchedule'
-          }
+          toggleName="homePageRadioSchedule"
           eventTrackingData={eventTrackingData}
         />
       );

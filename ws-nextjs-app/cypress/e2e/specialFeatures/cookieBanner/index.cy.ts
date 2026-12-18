@@ -88,7 +88,7 @@ const nonSmokeTestSuites = [
   {
     path: '/pashto/bbc_pashto_radio/liveradio', // Live Radio,
     service: 'pashto',
-    runforEnv: ['local', 'live'],
+    runforEnv: ['local', 'test', 'live'],
     tests: canonicalTests,
   },
   {

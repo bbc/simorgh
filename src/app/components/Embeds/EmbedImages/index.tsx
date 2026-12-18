@@ -1,7 +1,7 @@
 import { PropsWithChildren, use } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import styles from './index.module.scss';
+import styles from './index.styles';
 import Image from '../../Image';
 
 type Props = {
@@ -34,7 +34,7 @@ const EmbedImages = ({ blocks: embedImages }: PropsWithChildren<Props>) => {
   if (!locator || !alt || !width || !height) return null;
 
   return (
-    <div className={styles.embedDiv} data-e2e="embed-image">
+    <div css={styles.embedDiv} data-e2e="embed-image">
       <Image src={src} alt={alt} width={width} height={height} lazyLoad />
     </div>
   );

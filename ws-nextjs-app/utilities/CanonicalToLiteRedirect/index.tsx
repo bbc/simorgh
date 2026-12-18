@@ -31,15 +31,13 @@ export const OptOutOfLiteRedirect = () => {
   return (
     <script>
       {`
-          window.addEventListener('DOMContentLoaded', () => {
-            document
-              .querySelectorAll('[data-opt-out-lite]')
-              .forEach(element => {
-                element.addEventListener('click', event => {
-                  (${optOutScript.toString()})(window);
-                });
-              });
-          });
+      window.addEventListener('DOMContentLoaded', () => {
+        document
+            .getElementById('go-back-to-canonical-link')
+            .addEventListener('click', (event) => {
+                          (${optOutScript.toString()})(window)
+                        });
+        });
       `}
     </script>
   );

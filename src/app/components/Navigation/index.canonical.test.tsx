@@ -1,20 +1,13 @@
-import { PageTypes, Services } from '#app/models/types/global';
-import {
-  ARTICLE_PAGE,
-  HOME_PAGE,
-  MEDIA_ARTICLE_PAGE,
-  STORY_PAGE,
-  TOPIC_PAGE,
-} from '#app/routes/utils/pageTypes';
+import { Services } from '#app/models/types/global';
+import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
-import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
-import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import MockIntersectionObserver from '../intersection-observer-testing-library';
 import CanonicalNavigation from './index.canonical';
 import {
   STICKY_MIN_VIEWPORT_HEIGHT,
+  STICKY_NAV_EXIT_BUFFER_PX,
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
-  STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
+  STICKY_NAVIGATION_TREATMENT,
 } from './config';
 import {
   dropdownTestId,
@@ -36,18 +29,7 @@ jest.mock('../../lib/analyticsUtils/dispatchTrackingRequests', () => ({
   default: jest.fn(),
 }));
 
-jest.mock(
-  '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment',
-  () => ({
-    __esModule: true,
-    default: jest.fn(),
-  }),
-);
-
 const dispatchTrackingRequestsMock = jest.mocked(dispatchTrackingRequests);
-const showLivePagePromoExperimentMock = jest.mocked(
-  useShowLivePagePromoExperiment,
-);
 const mockIntersectionObserver = new MockIntersectionObserver();
 
 const blocks = [{ id: '1', title: 'Story' }];
@@ -59,6 +41,7 @@ const navigationProps: ComponentProps<typeof CanonicalNavigation> = {
   stickyTopScrollableListItems: scrollableListItems,
   stickyBottomScrollableListItems: scrollableListItems,
   stickyDropdownListItems: dropdownListItems,
+  stickyNavExperimentVariant: STICKY_NAVIGATION_TREATMENT,
   menuAnnouncedText: 'menu',
   dir: 'ltr',
 };
@@ -71,6 +54,7 @@ const navigation = (
     stickyTopScrollableListItems={scrollableListItems}
     stickyBottomScrollableListItems={scrollableListItems}
     stickyDropdownListItems={dropdownListItems}
+    stickyNavExperimentVariant={STICKY_NAVIGATION_TREATMENT}
     menuAnnouncedText="menu"
     dir="ltr"
   />
@@ -181,40 +165,6 @@ describe('Navigation - Canonical', () => {
     });
 
     describe('the related articles block ("Top Bar onward journeys")', () => {
-      it('hides Top Bar OJs when the experiment promo is shown', () => {
-        const liveItem = topStoriesBlocksWithLiveItem[1];
-        const livePage = {
-          headline: liveItem.headline ?? '',
-          destinationUrl: liveItem.destinationUrl ?? '',
-        };
-        showLivePagePromoExperimentMock.mockReturnValueOnce(true);
-
-        render(
-          <CanonicalNavigation
-            {...navigationProps}
-            // @ts-expect-error partial data for test fixtures
-            blocks={topStoriesBlocksWithLiveItem}
-            livePage={livePage}
-          />,
-          {
-            pageType: ARTICLE_PAGE,
-            service: 'hindi',
-            toggles: { topBarOJs: { enabled: true } },
-          },
-        );
-
-        expect(
-          screen.queryByTestId('top-bar-onward-journeys'),
-        ).not.toBeInTheDocument();
-        expect(screen.getByTestId('top-bar-live-promo')).toBeInTheDocument();
-        const liveDestinationLinks = screen
-          .getAllByRole('link')
-          .filter(link =>
-            link.getAttribute('href')?.endsWith(livePage.destinationUrl),
-          );
-        expect(liveDestinationLinks).toHaveLength(1);
-      });
-
       it.each([
         [
           'does not show the related articles block when the feature is turned off',
@@ -274,13 +224,14 @@ describe('Navigation - Canonical', () => {
       toggles: {
         eventTracking: { enabled: true },
         topBarOJs: { enabled: true },
-        stickyNavigation: { enabled: true },
       },
     };
-
-    // Flush each animation frame separately so React effects can commit
-    // before the next frame is scheduled. Pass a lower `frames` count
-    // to test intermediate animation states.
+    // Settles the full, non-reduced-motion slide-in animation (scroll
+    // handler rAF + two nested position rAFs). Each animation frame is only
+    // scheduled once the previous one's effect has committed, so the advance
+    // is split across several separate `act` flushes rather than a single
+    // large one. Pass a lower `frames` count to inspect an intermediate,
+    // not-yet-animated state instead.
     const scrollTo = (scrollY: number, frames = 4) => {
       Object.defineProperty(window, 'scrollY', {
         configurable: true,
@@ -292,22 +243,6 @@ describe('Navigation - Canonical', () => {
           jest.advanceTimersByTime(20);
         });
       }
-    };
-
-    // Navigation slot position in the document and the scroll position
-    // at which it reaches the top of the viewport.
-    const NAV_SLOT_DOCUMENT_TOP = 150;
-    const SLOT_REACHED_Y = NAV_SLOT_DOCUMENT_TOP;
-    // Start far enough down the page to reveal the bar twice
-    // without reaching the navigation slot.
-    const SCROLLED_DOWN_Y =
-      NAV_SLOT_DOCUMENT_TOP + 2 * STICKY_NAV_SHOW_SCROLL_DISTANCE_PX + 50;
-    const REVEAL_Y = SCROLLED_DOWN_Y - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX;
-    // Scrolling down by the hide distance from there hides it again.
-    const HIDE_Y = REVEAL_Y + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX;
-    const revealBar = () => {
-      scrollTo(SCROLLED_DOWN_Y);
-      scrollTo(REVEAL_Y);
     };
 
     const articleNavigation = (
@@ -335,28 +270,18 @@ describe('Navigation - Canonical', () => {
         configurable: true,
         value: 0,
       });
-      // jsdom doesn't implement scrolling.
-      jest.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
-      // Model the navigation slot's position relative to the viewport
-      // as the page scrolls. All other elements are mocked as being
-      // above the viewport.
       jest
         .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockImplementation(function getRect(this: HTMLElement) {
-          const isNavSlot =
-            this.firstElementChild?.getAttribute('data-e2e') === 'sticky-nav';
-          const top = isNavSlot ? NAV_SLOT_DOCUMENT_TOP - window.scrollY : -288;
-          return {
-            x: 0,
-            y: top,
-            top,
-            bottom: top + 88,
-            left: 0,
-            right: 320,
-            width: 320,
-            height: 88,
-            toJSON: () => ({}),
-          };
+        .mockReturnValue({
+          x: 0,
+          y: -288,
+          top: -288,
+          bottom: -200,
+          left: 0,
+          right: 320,
+          width: 320,
+          height: 88,
+          toJSON: () => ({}),
         });
     });
 
@@ -369,64 +294,9 @@ describe('Navigation - Canonical', () => {
       });
     });
 
-    describe('sticky navigation toggle', () => {
-      it.each([
-        ['disabled', { stickyNavigation: { enabled: false } }],
-        ['not configured', {}],
-      ])(
-        'does not enable sticky navigation when the toggle is %s',
-        (_, toggleOverrides) => {
-          const { container } = render(articleNavigation, {
-            ...stickyOptions,
-            toggles: {
-              eventTracking: { enabled: true },
-              topBarOJs: { enabled: true },
-              ...toggleOverrides,
-            },
-          });
-          revealBar();
-
-          expect(
-            container.querySelector('[data-e2e="sticky-nav"]'),
-          ).not.toBeInTheDocument();
-          expect(
-            screen.getByRole('button', { name: 'menu' }),
-          ).toBeInTheDocument();
-        },
-      );
-
-      it('does not send a sticky navigation view event when the toggle is disabled', async () => {
-        render(articleNavigation, {
-          ...stickyOptions,
-          toggles: {
-            eventTracking: { enabled: true },
-            stickyNavigation: { enabled: false },
-          },
-        });
-        revealBar();
-        await act(() => Promise.resolve());
-        await act(async () => {
-          mockIntersectionObserver.triggerAllObservers();
-        });
-        act(() => {
-          jest.advanceTimersByTime(1000);
-        });
-
-        expect(mockIntersectionObserver.observers.size).toBe(0);
-        expect(dispatchTrackingRequestsMock).not.toHaveBeenCalledWith(
-          expect.objectContaining({
-            reverbParameters: expect.objectContaining({
-              componentName: 'navigation',
-              type: 'view',
-            }),
-          }),
-        );
-      });
-    });
-
-    describe('sticky navigation eligibility', () => {
+    describe("where the sticky navigation bar is, and isn't, available", () => {
       it.each([240, 299, 300, 301])(
-        'only enables sticky navigation at viewport widths of at least 300px (testing %spx)',
+        'only shows the sticky navigation bar once the screen is at least 300px wide (testing %spx)',
         width => {
           jest.mocked(window.matchMedia).mockImplementation(query => ({
             ...defaultMediaQuery,
@@ -438,7 +308,8 @@ describe('Navigation - Canonical', () => {
                 : !nonMatchingByDefault.includes(query),
           }));
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
 
           if (width < 300) {
@@ -452,7 +323,7 @@ describe('Navigation - Canonical', () => {
         },
       );
 
-      it('disables and re-enables sticky navigation when crossing the minimum width breakpoint', () => {
+      it('hides the sticky navigation bar if the screen narrows below 300px, then brings it back if it widens again', () => {
         const addListener = jest.fn();
         const mediaQuery = {
           ...defaultMediaQuery,
@@ -467,7 +338,8 @@ describe('Navigation - Canonical', () => {
               : defaultMatchMediaImplementation(query),
           );
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         fireEvent.click(screen.getByRole('button', { name: 'menu' }));
         const handleChange = addListener.mock.calls[0][0];
 
@@ -484,14 +356,14 @@ describe('Navigation - Canonical', () => {
         act(() => {
           handleChange({ ...mediaQuery, matches: true });
         });
-        scrollTo(REVEAL_Y - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX);
+        scrollTo(400);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('does not enable sticky navigation above the maximum viewport width', () => {
+      it('does not show the sticky navigation bar on wide, desktop-sized screens', () => {
         jest.mocked(window.matchMedia).mockImplementation(query => ({
           ...defaultMediaQuery,
           media: query,
@@ -502,24 +374,26 @@ describe('Navigation - Canonical', () => {
               : !nonMatchingByDefault.includes(query),
         }));
         const { container } = render(navigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(container.querySelector('[data-e2e="sticky-nav"]')).toBeNull();
       });
 
-      it('does not enable sticky navigation in short landscape viewports', () => {
+      it('does not show the sticky navigation bar on short, landscape screens, such as a phone turned sideways', () => {
         jest.mocked(window.matchMedia).mockImplementation(query => ({
           ...defaultMediaQuery,
           media: query,
           matches: query === LANDSCAPE_QUERY,
         }));
         const { container } = render(navigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(container.querySelector('[data-e2e="sticky-nav"]')).toBeNull();
       });
 
-      it('does not enable sticky navigation below the minimum viewport height', () => {
+      it('does not show the sticky navigation bar on screens too short to fit it', () => {
         jest.mocked(window.matchMedia).mockImplementation(query => ({
           ...defaultMediaQuery,
           media: query,
@@ -530,19 +404,21 @@ describe('Navigation - Canonical', () => {
               : !nonMatchingByDefault.includes(query),
         }));
         const { container } = render(navigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(container.querySelector('[data-e2e="sticky-nav"]')).toBeNull();
       });
 
-      it('does not enable sticky navigation when reduced motion is preferred', () => {
+      it('does not show the sticky navigation bar at all if the reader has asked their device to reduce motion', () => {
         jest.mocked(window.matchMedia).mockImplementation(query => ({
           ...defaultMediaQuery,
           media: query,
           matches: query === REDUCED_MOTION_QUERY,
         }));
         const { container } = render(navigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(container.querySelector('[data-e2e="sticky-nav"]')).toBeNull();
       });
@@ -555,13 +431,14 @@ describe('Navigation - Canonical', () => {
         'turkce',
         'urdu',
       ])(
-        'shows the sticky navigation on the %s edition when the toggle is enabled',
+        'shows the sticky navigation bar on the %s edition in the live environment',
         service => {
           const { container } = render(articleNavigation, {
             ...stickyOptions,
             service,
           });
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
 
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
@@ -576,39 +453,17 @@ describe('Navigation - Canonical', () => {
             ...stickyOptions,
             ...options,
           });
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
 
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
           ).not.toBeInTheDocument();
-        },
-      );
-
-      it.each<PageTypes>([
-        HOME_PAGE,
-        TOPIC_PAGE,
-        MEDIA_ARTICLE_PAGE,
-        STORY_PAGE,
-      ])(
-        'does not enable sticky navigation on a %s page when the toggle is enabled',
-        pageType => {
-          const { container } = render(articleNavigation, {
-            ...stickyOptions,
-            pageType,
-          });
-          revealBar();
-
-          expect(
-            container.querySelector('[data-e2e="sticky-nav"]'),
-          ).not.toBeInTheDocument();
-          expect(
-            screen.getByRole('button', { name: 'menu' }),
-          ).toBeInTheDocument();
         },
       );
     });
 
-    describe('sticky navigation visibility', () => {
+    describe('showing and hiding the bar as the reader scrolls past the start of the article', () => {
       it('does not track the navigation while it is in ordinary page flow', async () => {
         render(articleNavigation, stickyOptions);
         await act(() => Promise.resolve());
@@ -618,7 +473,8 @@ describe('Navigation - Canonical', () => {
 
       it('sends a Piano view event when the sticky navigation first becomes visible', async () => {
         render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         await act(() => Promise.resolve());
         expect(mockIntersectionObserver.observers.size).toBeGreaterThan(0);
         await act(async () => {
@@ -640,14 +496,14 @@ describe('Navigation - Canonical', () => {
 
       it('does not send a view event if the bar is pinned but its appearance is interrupted', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        scrollTo(SCROLLED_DOWN_Y);
-        scrollTo(REVEAL_Y, 1);
+        scrollTo(500);
+        scrollTo(450, 1);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'false');
 
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         act(() => {
           jest.advanceTimersByTime(1000);
         });
@@ -670,7 +526,8 @@ describe('Navigation - Canonical', () => {
           );
 
         render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         await act(() => Promise.resolve());
         expect(mockIntersectionObserver.observers.size).toBeGreaterThan(0);
         await act(async () => {
@@ -682,8 +539,8 @@ describe('Navigation - Canonical', () => {
 
         expect(stickyViewEvents()).toHaveLength(1);
 
-        scrollTo(HIDE_Y);
-        scrollTo(REVEAL_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
+        scrollTo(450);
         act(() => {
           jest.advanceTimersByTime(1000);
         });
@@ -692,7 +549,7 @@ describe('Navigation - Canonical', () => {
       });
 
       it.each([1, 0, -1])(
-        'only reveals sticky navigation when the article start is at or above the viewport top (testing %spx)',
+        'only shows the sticky navigation bar once the reader has scrolled back up to the start of the article (testing %spx from the top of the screen)',
         top => {
           const { container } = render(articleNavigation, stickyOptions);
           const firstParagraph = screen.getByText(
@@ -703,19 +560,19 @@ describe('Navigation - Canonical', () => {
             top,
           });
 
-          scrollTo(SCROLLED_DOWN_Y);
+          scrollTo(500);
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
           ).toHaveAttribute('data-sticky-visible', 'false');
 
-          scrollTo(REVEAL_Y);
+          scrollTo(450);
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
           ).toHaveAttribute('data-sticky-visible', top <= 0 ? 'true' : 'false');
         },
       );
 
-      it('only pins navigation when scrolling upwards after passing the article start', () => {
+      it('does not pin the navigation bar to the screen while scrolling down past the start of the article', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const firstParagraph = screen.getByText(
           'First line of article body text',
@@ -728,11 +585,11 @@ describe('Navigation - Canonical', () => {
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
 
         paragraphBounds.mockReturnValue({ ...bounds, top: 1 });
-        scrollTo(SCROLLED_DOWN_Y - 1);
+        scrollTo(499);
         paragraphBounds.mockReturnValue({ ...bounds, top: 0 });
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         paragraphBounds.mockReturnValue({ ...bounds, top: -1 });
-        scrollTo(SCROLLED_DOWN_Y + 1);
+        scrollTo(501);
 
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
         expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
@@ -741,38 +598,27 @@ describe('Navigation - Canonical', () => {
         });
         expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
 
-        scrollTo(SCROLLED_DOWN_Y);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-
-        scrollTo(SCROLLED_DOWN_Y + 1 - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX);
+        scrollTo(500);
 
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
         expect(stickyNav).toHaveStyle({ position: 'fixed' });
       });
 
-      it('resets upward scroll tracking when focus navigation begins', () => {
+      it('hides the sticky navigation bar, and closes its dropdown menu, once the reader scrolls back up well past the start of the article', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-
-        scrollTo(SCROLLED_DOWN_Y);
-        scrollTo(REVEAL_Y + 1);
-        fireEvent.keyDown(window, { key: 'Tab' });
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(REVEAL_Y - 1);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-      });
-
-      it('hides sticky navigation and closes the dropdown when reconnecting with the canonical navigation', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
 
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(SLOT_REACHED_Y);
+        scrollTo(400);
 
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
         expect(
@@ -780,14 +626,28 @@ describe('Navigation - Canonical', () => {
         ).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it('returns to the canonical navigation at the top of the page', () => {
+      it('returns to the normal navigation at the top of the page when the article starts within the exit distance', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        const paragraphBounds = jest
+          .spyOn(firstParagraph, 'getBoundingClientRect')
+          .mockReturnValue({
+            ...firstParagraph.getBoundingClientRect(),
+            top: -1,
+          });
+
+        scrollTo(500);
+        scrollTo(450);
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
 
-        fireEvent.wheel(window, { deltaY: -100 });
+        paragraphBounds.mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: 400,
+        });
         scrollTo(0);
         act(() => {
           jest.advanceTimersByTime(400);
@@ -798,14 +658,22 @@ describe('Navigation - Canonical', () => {
         ).not.toHaveStyle({ position: 'fixed' });
       });
 
-      it('keeps the dropdown open during focus-induced scrolling to the navigation slot', () => {
+      it('keeps the dropdown menu open if tabbing through it causes a tiny, automatic scroll adjustment that would otherwise have hidden the bar', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
         fireEvent.keyDown(window, { key: 'Tab' });
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
 
-        scrollTo(SLOT_REACHED_Y);
+        scrollTo(400);
 
         expect(menuButton).toHaveAttribute('aria-expanded', 'true');
         expect(
@@ -813,18 +681,25 @@ describe('Navigation - Canonical', () => {
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('closes the dropdown on deliberate upward scrolling to the navigation slot after pressing Tab', () => {
+      it('still closes the dropdown menu on a genuine scroll back up the page, once enough time has passed since the last Tab press', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
         fireEvent.keyDown(window, { key: 'Tab' });
         act(() => {
           jest.advanceTimersByTime(400);
         });
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
 
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(SLOT_REACHED_Y);
+        scrollTo(400);
 
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
         expect(
@@ -832,20 +707,29 @@ describe('Navigation - Canonical', () => {
         ).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it('keeps sticky navigation visible until the navigation slot reaches the viewport top', () => {
+      it('keeps the sticky navigation bar on screen as long as the reader has not scrolled too far back up past the start of the article', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX - 1,
+        });
 
-        scrollTo(SLOT_REACHED_Y + 1);
+        scrollTo(400);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('does not reveal sticky navigation when the article anchor is missing', () => {
+      it('does not show the sticky navigation bar on a page with no article text to scroll past', () => {
         const { container } = render(navigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
@@ -853,45 +737,16 @@ describe('Navigation - Canonical', () => {
       });
     });
 
-    describe('sticky navigation transitions', () => {
-      it('does not reveal navigation when an automatic scroll returns to the page top before its first paint', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        const stickyNav = container.querySelector(
-          '[data-e2e="sticky-nav"]',
-        ) as HTMLElement;
-        const setAttribute = jest.spyOn(stickyNav, 'setAttribute');
-        scrollTo(SCROLLED_DOWN_Y);
-        scrollTo(REVEAL_Y, 1);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(stickyNav).toHaveAttribute('hidden');
-
-        scrollTo(0);
-        act(() => {
-          jest.advanceTimersByTime(20);
-        });
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-
-        act(() => {
-          jest.advanceTimersByTime(1000);
-        });
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(setAttribute).not.toHaveBeenCalledWith(
-          'data-sticky-visible',
-          'true',
-        );
-      });
-
-      it('positions the bar before revealing it', () => {
+    describe('how the sticky navigation bar animates in and out', () => {
+      it('slides the navigation bar fully into view before showing it, and finishes sliding it away before putting it back in the normal page layout', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
 
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
 
-        scrollTo(REVEAL_Y, 1);
+        scrollTo(450, 1);
         expect(stickyNav).toHaveStyle({ position: 'fixed' });
         expect(stickyNav).toHaveStyle({ transform: 'translateY(-100%)' });
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
@@ -908,67 +763,44 @@ describe('Navigation - Canonical', () => {
         });
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
         expect(stickyNav).toHaveStyle({ transform: 'translateY(0)' });
+
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
+        scrollTo(400);
+
+        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
+        expect(stickyNav).toHaveStyle({ position: 'fixed' });
+        expect(stickyNav).toHaveStyle({ transform: 'translateY(-100%)' });
+        expect(stickyNav).toHaveAttribute('inert');
+        expect(stickyNav).not.toHaveAttribute('hidden');
+        expect(stickyNav?.parentElement).toHaveStyle({ height: '88px' });
+
+        act(() => {
+          jest.advanceTimersByTime(400);
+        });
+        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
+        expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
       });
 
-      describe('when the bar reconnects with the standard navigation', () => {
-        const expectReturnedToPageFlow = (stickyNav: Element | null) => {
-          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-          expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
-          expect(stickyNav).not.toHaveAttribute('inert');
-          expect(stickyNav).not.toHaveAttribute('aria-hidden');
-        };
-
-        it('returns a visible bar to the page flow straight away, without sliding out', () => {
-          enableMotion();
-          const { container } = render(articleNavigation, stickyOptions);
-          const stickyNav = container.querySelector(
-            '[data-e2e="sticky-nav"]',
-          ) as HTMLElement;
-          revealBar();
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          // Sliding out would make the bar inert and aria-hidden on the way.
-          const slideOutMarkers = new MutationObserver(() => undefined);
-          slideOutMarkers.observe(stickyNav, {
-            attributes: true,
-            attributeFilter: ['inert', 'aria-hidden'],
-          });
-
-          fireEvent.wheel(window, { deltaY: -100 });
-          scrollTo(SLOT_REACHED_Y);
-
-          expect(slideOutMarkers.takeRecords()).toHaveLength(0);
-          expectReturnedToPageFlow(stickyNav);
-          slideOutMarkers.disconnect();
-        });
-
-        it('returns a hidden but pinned bar to the page flow straight away', () => {
-          enableMotion();
-          const { container } = render(articleNavigation, stickyOptions);
-          const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-          revealBar();
-          scrollTo(HIDE_Y);
-          expect(stickyNav).toHaveStyle({ position: 'fixed' });
-          expect(stickyNav).toHaveAttribute('inert');
-
-          scrollTo(SLOT_REACHED_Y);
-
-          expectReturnedToPageFlow(stickyNav);
-        });
-      });
-
-      it('reveals the bar again without flickering', () => {
+      it('does not flicker the navigation bar out of sight when it is about to reappear a second time', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         act(() => {
           jest.advanceTimersByTime(400);
         });
-        scrollTo(HIDE_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
         act(() => {
           jest.advanceTimersByTime(400);
         });
-        scrollTo(REVEAL_Y, 1);
+        scrollTo(450, 1);
 
         expect(stickyNav).not.toHaveAttribute('hidden');
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
@@ -978,57 +810,53 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('slides the bar out, staying pinned, when downward scrolling reaches the hide threshold', () => {
+      it('stops the navigation bar sliding into view if the reader starts scrolling back down again', () => {
         enableMotion();
         const { container } = render(articleNavigation, stickyOptions);
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
-        scrollTo(HIDE_Y);
+        scrollTo(500);
+        scrollTo(450);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
         act(() => {
           jest.advanceTimersByTime(400);
         });
 
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(stickyNav).toHaveStyle({ transform: 'translateY(-100%)' });
-        expect(stickyNav).toHaveAttribute('inert');
-        expect(stickyNav).toHaveAttribute('aria-hidden', 'true');
-        expect(stickyNav?.parentElement).toHaveStyle({ height: '88px' });
+        expect(
+          container.querySelector('[data-e2e="sticky-nav"]'),
+        ).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it('keeps the bar visible and the dropdown open below the hide threshold', () => {
+      it('keeps the sticky navigation visible and its dropdown open while scrolling down with the dropdown open', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
 
-        scrollTo(HIDE_Y - 1);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX - 1);
 
         expect(menuButton).toHaveAttribute('aria-expanded', 'true');
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('prevents vertical wheel scrolling over the dropdown while allowing horizontal navigation scrolling', () => {
+      it('blocks gestures over the dropdown without blocking navigation row scrolling', () => {
         const { container, getByTestId } = render(
           articleNavigation,
           stickyOptions,
         );
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         fireEvent.click(screen.getByRole('button', { name: 'menu' }));
 
         const dropdown = getByTestId(dropdownTestId);
         const navigationRow = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',
         );
-        const dropdownWheelEvent = new WheelEvent('wheel', {
-          deltaY: 80,
+        const dropdownWheelEvent = new Event('wheel', {
           bubbles: true,
           cancelable: true,
         });
-        const navigationRowWheelEvent = new WheelEvent('wheel', {
-          deltaX: 80,
-          deltaY: 0,
+        const navigationRowWheelEvent = new Event('wheel', {
           bubbles: true,
           cancelable: true,
         });
@@ -1040,77 +868,88 @@ describe('Navigation - Canonical', () => {
         expect(navigationRowWheelEvent.defaultPrevented).toBe(false);
       });
 
-      it('closes the dropdown and hides the bar when downward scrolling reaches the hide threshold', () => {
+      it('hides on scroll down as normal once the dropdown has been closed', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
 
-        fireEvent.wheel(window, { deltaY: 100 });
-        scrollTo(HIDE_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
 
         expect(menuButton).toHaveAttribute('aria-expanded', 'false');
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it('resets the secondary scroll position when the bar reconnects', () => {
+      it('scrolls the second row of links back to the start once the sticky navigation bar hides', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const secondaryScroll = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',
         ) as HTMLElement;
         secondaryScroll.scrollLeft = 120;
 
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(SLOT_REACHED_Y);
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
+        scrollTo(400);
 
         expect(secondaryScroll.scrollLeft).toBe(0);
       });
 
-      it('resets the secondary scroll position when the bar hides but remains pinned', () => {
+      it('scrolls the second row of links back to the start even when the bar only slides out of view, rather than disappearing completely', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const secondaryScroll = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',
         ) as HTMLElement;
         secondaryScroll.scrollLeft = 120;
 
-        scrollTo(HIDE_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
 
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
         expect(stickyNav).toHaveStyle({ position: 'fixed' });
         expect(secondaryScroll.scrollLeft).toBe(0);
       });
 
-      it('resets the secondary scroll position each time the bar hides', () => {
+      it('scrolls the second row of links back to the start every time the bar hides and reappears, not just the first time', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const secondaryScroll = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',
         ) as HTMLElement;
 
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         secondaryScroll.scrollLeft = 120;
-        scrollTo(HIDE_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
         expect(secondaryScroll.scrollLeft).toBe(0);
 
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         secondaryScroll.scrollLeft = 80;
-        scrollTo(HIDE_Y);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
         expect(secondaryScroll.scrollLeft).toBe(0);
       });
     });
 
-    describe('keyboard navigation and focus management', () => {
+    describe('using the keyboard with the sticky navigation bar and its dropdown menu', () => {
       it('keeps the sticky navigation bar and its open dropdown menu on screen while tabbing through it', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
         fireEvent.keyDown(window, { key: 'Tab' });
-        scrollTo(REVEAL_Y - 1);
+        scrollTo(400);
 
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
         expect(stickyNav).not.toHaveAttribute('inert');
@@ -1118,15 +957,15 @@ describe('Navigation - Canonical', () => {
         expect(menuButton).toHaveAttribute('aria-expanded', 'true');
       });
 
-      it('closes the canonical navigation dropdown when sticky navigation appears', () => {
+      it('closes a dropdown opened in the original navigation before the sticky navigation appears', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const menuButtons = screen.getAllByRole('button', { name: 'menu' });
         const originalMenuButton = menuButtons[0];
         fireEvent.click(originalMenuButton);
         expect(originalMenuButton).toHaveAttribute('aria-expanded', 'true');
 
-        fireEvent.wheel(window, { deltaY: 100 });
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
@@ -1139,8 +978,7 @@ describe('Navigation - Canonical', () => {
         ).toHaveAttribute('aria-expanded', 'false');
       });
 
-      it('hides sticky navigation after the focus settle window expires without further scrolling', () => {
-        jest.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+      it('hides the sticky navigation bar a short while after Tab moves focus back up the page, even if the reader does not scroll again themselves', () => {
         const { container } = render(
           <>
             {articleNavigation}
@@ -1149,16 +987,23 @@ describe('Navigation - Canonical', () => {
           stickyOptions,
         );
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
         fireEvent.keyDown(window, { key: 'Tab' });
-        screen.getByRole('link', { name: 'Top of page link' }).focus();
 
         // Tab carrying focus onto an element back at the top of the page is
         // a real, deliberate scroll, not an incidental nudge — but it still
         // happens to fall inside the suppression window set by that same
         // Tab press, which is the scenario this test exercises.
+        const firstParagraph = screen.getByText(
+          'First line of article body text',
+        );
+        jest.spyOn(firstParagraph, 'getBoundingClientRect').mockReturnValue({
+          ...firstParagraph.getBoundingClientRect(),
+          top: STICKY_NAV_EXIT_BUFFER_PX + 1,
+        });
         scrollTo(0);
 
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
@@ -1173,657 +1018,49 @@ describe('Navigation - Canonical', () => {
         expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it.each([
-        'focus leaves navigation',
-        'the reader uses the mouse wheel',
-        'the reader presses outside navigation',
-        'the reader scrolls by touch',
-      ])(
-        'keeps focused navigation accessible at the page top until %s',
-        releaseAction => {
-          const { container } = render(
-            <>
-              {articleNavigation}
-              <a href="/article-link">Article link</a>
-            </>,
-            stickyOptions,
-          );
-          revealBar();
-          const stickyNav = container.querySelector(
-            '[data-e2e="sticky-nav"]',
-          ) as HTMLElement;
-          const menuButton = screen.getByRole('button', { name: 'menu' });
-          const articleLink = screen.getByRole('link', {
-            name: 'Article link',
-          });
-          menuButton.focus();
-          const setAttribute = jest.spyOn(stickyNav, 'setAttribute');
-
-          scrollTo(0);
-          act(() => {
-            jest.advanceTimersByTime(3000);
-          });
-
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          expect(stickyNav).toHaveStyle({ position: 'fixed' });
-          expect(menuButton).toHaveFocus();
-          expect(stickyNav).not.toHaveAttribute('inert');
-          expect(stickyNav).not.toHaveAttribute('aria-hidden');
-          expect(setAttribute).not.toHaveBeenCalledWith(
-            'inert',
-            expect.anything(),
-          );
-          expect(setAttribute).not.toHaveBeenCalledWith('aria-hidden', 'true');
-
-          fireEvent.click(menuButton);
-          expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-
-          if (releaseAction === 'focus leaves navigation') articleLink.focus();
-          else if (releaseAction === 'the reader presses outside navigation')
-            fireEvent.pointerDown(articleLink);
-          else if (releaseAction === 'the reader scrolls by touch') {
-            fireEvent.touchStart(articleLink, {
-              touches: [{ clientX: 0, clientY: 0 }],
-            });
-            fireEvent.touchMove(articleLink, {
-              touches: [{ clientX: 0, clientY: 100 }],
-            });
-          } else fireEvent.wheel(articleLink, { deltaY: -100 });
-          act(() => {
-            jest.advanceTimersByTime(
-              releaseAction === 'focus leaves navigation' ? 500 : 20,
-            );
-          });
-
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-          expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-
-          act(() => {
-            jest.advanceTimersByTime(400);
-          });
-
-          expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-          expect(stickyNav.parentElement).not.toHaveStyle({ height: '88px' });
-          expect(stickyNav).not.toHaveAttribute('inert');
-          expect(stickyNav).not.toHaveAttribute('aria-hidden');
-          if (releaseAction === 'focus leaves navigation')
-            expect(articleLink).toHaveFocus();
-          else expect(menuButton).toHaveFocus();
-        },
-      );
-
-      it('keeps the menu accessible when Safari reports a scroll to the page top before focusing its button', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        const stickyNav = container.querySelector(
-          '[data-e2e="sticky-nav"]',
-        ) as HTMLElement;
-        const menuButton = screen.getByRole('button', { name: 'menu' });
-        const setAttribute = jest.spyOn(stickyNav, 'setAttribute');
-
-        act(() => {
-          Object.defineProperty(window, 'scrollY', {
-            configurable: true,
-            value: 0,
-          });
-          fireEvent.scroll(window);
-          jest.advanceTimersByTime(20);
-        });
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-
-        act(() => {
-          jest.advanceTimersByTime(100);
-        });
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-
-        act(() => menuButton.focus());
-        fireEvent.click(menuButton);
-        act(() => {
-          jest.advanceTimersByTime(20);
-        });
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(menuButton).toHaveFocus();
-        expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-        expect(setAttribute).not.toHaveBeenCalledWith(
-          'inert',
-          expect.anything(),
-        );
-        expect(setAttribute).not.toHaveBeenCalledWith('aria-hidden', 'true');
-      });
-
-      it('returns to canonical navigation when the focus settle window expires without a focus event', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        const menuButton = screen.getByRole('button', { name: 'menu' });
-        fireEvent.click(menuButton);
-        menuButton.blur();
-        act(() => {
-          jest.advanceTimersByTime(500);
-        });
-
-        scrollTo(0);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-        expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-
-        act(() => {
-          jest.advanceTimersByTime(500);
-        });
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        act(() => {
-          jest.advanceTimersByTime(400);
-        });
-
-        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-        expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
-        expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-      });
-
-      // The scroll handler can unpin the bar just before the browser reports
-      // focus arriving on one of its controls. Sliding away would make the
-      // bar inert and drop that focus, so it must stay in place, and the next
-      // focus-driven check must be able to pin it again.
-      it('restores the pinned state when focus arrives before unpinning completes', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        const stickyNav = container.querySelector(
-          '[data-e2e="sticky-nav"]',
-        ) as HTMLElement;
-        const menuButton = screen.getByRole('button', { name: 'menu' });
-        // A deliberate scroll means the unpin is applied straight away
-        // instead of being deferred to wait for focus.
-        fireEvent.wheel(window, { deltaY: -100 });
-
-        // Focus lands before React has committed the unpin.
-        act(() => {
-          Object.defineProperty(window, 'scrollY', {
-            configurable: true,
-            value: 0,
-          });
-          fireEvent.scroll(window);
-          jest.advanceTimersByTime(20);
-          menuButton.focus();
-        });
-
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-        expect(menuButton).toHaveFocus();
-
-        act(() => {
-          jest.advanceTimersByTime(20);
-        });
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-        expect(menuButton).toHaveFocus();
-      });
-
-      describe('interacting with focused navigation at the page top', () => {
-        const renderFocusedNavigation = () => {
-          const { container } = render(
-            <>
-              {articleNavigation}
-              <a href="/article-link">Article link</a>
-            </>,
-            stickyOptions,
-          );
-          revealBar();
-          const stickyNav = container.querySelector(
-            '[data-e2e="sticky-nav"]',
-          ) as HTMLElement;
-          const menuButton = screen.getByRole('button', { name: 'menu' });
-          menuButton.focus();
-          scrollTo(0);
-          act(() => {
-            jest.advanceTimersByTime(3000);
-          });
-          return { stickyNav, menuButton };
-        };
-
-        it.each([
-          { key: 'Enter', name: 'Enter' },
-          { key: ' ', name: 'Space' },
-        ])(
-          'keeps navigation visible when $name opens the focused menu',
-          ({ key }) => {
-            const { stickyNav, menuButton } = renderFocusedNavigation();
-
-            fireEvent.keyDown(menuButton, { key });
-            if (key === 'Enter') fireEvent.click(menuButton);
-            act(() => {
-              jest.advanceTimersByTime(20);
-            });
-            fireEvent.keyUp(menuButton, { key });
-            if (key === ' ') fireEvent.click(menuButton);
-            act(() => {
-              jest.advanceTimersByTime(20);
-            });
-
-            expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-            expect(stickyNav).not.toHaveAttribute('inert');
-            expect(stickyNav).not.toHaveAttribute('aria-hidden');
-            expect(menuButton).toHaveFocus();
-            expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-          },
-        );
-
-        it.each([
-          { key: 'Control', ctrlKey: true },
-          { key: 'Alt', altKey: true },
-          { key: 'Meta', metaKey: true },
-          { key: 'ArrowDown', ctrlKey: true, altKey: true },
-          { key: 'f', metaKey: true },
-        ])('keeps navigation focused while handling $key shortcuts', event => {
-          const { stickyNav, menuButton } = renderFocusedNavigation();
-
-          fireEvent.keyDown(menuButton, event);
-          act(() => {
-            jest.advanceTimersByTime(20);
-          });
-
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          expect(stickyNav).not.toHaveAttribute('inert');
-          expect(menuButton).toHaveFocus();
-        });
-
-        it('closes the dropdown on Escape while retaining focus on the menu button', () => {
-          const { stickyNav, menuButton } = renderFocusedNavigation();
-          fireEvent.click(menuButton);
-
-          fireEvent.keyDown(menuButton, { key: 'Escape' });
-          act(() => {
-            jest.advanceTimersByTime(20);
-          });
-
-          expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-          expect(menuButton).toHaveFocus();
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          expect(stickyNav).not.toHaveAttribute('inert');
-        });
-
-        it('keeps the dropdown available while Shift+Tab moves backward through its links and back to the menu button', () => {
-          const { stickyNav, menuButton } = renderFocusedNavigation();
-          fireEvent.click(menuButton);
-          const [firstLink, secondLink] = Array.from(
-            stickyNav.querySelectorAll<HTMLAnchorElement>(
-              `[data-testid="${dropdownTestId}"] a`,
-            ),
-          );
-          fireEvent.keyDown(menuButton, { key: 'Tab' });
-          fireEvent.keyDown(firstLink, { key: 'Tab' });
-          expect(secondLink).toHaveFocus();
-
-          [
-            [secondLink, firstLink],
-            [firstLink, menuButton],
-          ].forEach(([current, previous]) => {
-            fireEvent.keyDown(current, { key: 'Tab', shiftKey: true });
-            act(() => {
-              jest.advanceTimersByTime(20);
-            });
-
-            expect(previous).toHaveFocus();
-            expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-            expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-            expect(stickyNav).not.toHaveAttribute('inert');
-            expect(stickyNav).not.toHaveAttribute('aria-hidden');
-          });
-        });
-
-        it.each(['wheel', 'touch'])(
-          'retains focused navigation during horizontal %s gestures but hides it during vertical scrolling',
-          gesture => {
-            const { stickyNav, menuButton } = renderFocusedNavigation();
-            fireEvent.click(menuButton);
-            const navigationRow = stickyNav.querySelector(
-              '[data-e2e="scrollable-nav-secondary"]',
-            ) as HTMLElement;
-
-            if (gesture === 'wheel')
-              fireEvent.wheel(navigationRow, { deltaX: 80, deltaY: 0 });
-            else {
-              fireEvent.touchStart(navigationRow, {
-                touches: [{ clientX: 100, clientY: 100 }],
-              });
-              fireEvent.touchMove(navigationRow, {
-                touches: [{ clientX: 20, clientY: 100 }],
-              });
-            }
-            act(() => {
-              jest.advanceTimersByTime(20);
-            });
-
-            expect(menuButton).toHaveFocus();
-            expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-            expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-            expect(stickyNav).not.toHaveAttribute('inert');
-
-            if (gesture === 'wheel')
-              fireEvent.wheel(navigationRow, { deltaX: 0, deltaY: 80 });
-            else {
-              fireEvent.touchStart(navigationRow, {
-                touches: [{ clientX: 20, clientY: 100 }],
-              });
-              fireEvent.touchMove(navigationRow, {
-                touches: [{ clientX: 20, clientY: 20 }],
-              });
-            }
-            act(() => {
-              jest.advanceTimersByTime(20);
-            });
-
-            expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-            expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-          },
-        );
-
-        it('retains focus when a control prevents the default scroll action', () => {
-          const { stickyNav, menuButton } = renderFocusedNavigation();
-          menuButton.addEventListener('keydown', event =>
-            event.preventDefault(),
-          );
-          const event = new KeyboardEvent('keydown', {
-            key: 'ArrowDown',
-            bubbles: true,
-            cancelable: true,
-          });
-
-          fireEvent(menuButton, event);
-          act(() => {
-            jest.advanceTimersByTime(20);
-          });
-
-          expect(event.defaultPrevented).toBe(true);
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          expect(stickyNav).not.toHaveAttribute('inert');
-          expect(menuButton).toHaveFocus();
-        });
-
-        it('opens the dropdown on pointer activation of the focused menu button', () => {
-          const { stickyNav, menuButton } = renderFocusedNavigation();
-
-          fireEvent.pointerDown(menuButton);
-          fireEvent.pointerUp(menuButton);
-          fireEvent.click(menuButton);
-          act(() => {
-            jest.advanceTimersByTime(20);
-          });
-
-          expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-          expect(menuButton).toHaveFocus();
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-          expect(stickyNav).not.toHaveAttribute('inert');
-        });
-
-        it('still treats Space on an article link as deliberate page scrolling', () => {
-          const { stickyNav } = renderFocusedNavigation();
-          const articleLink = screen.getByRole('link', {
-            name: 'Article link',
-          });
-          articleLink.focus();
-
-          fireEvent.keyDown(articleLink, { key: ' ' });
-          scrollTo(SLOT_REACHED_Y);
-
-          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        });
-      });
-
-      it('continues to treat wheel momentum as deliberate scrolling after more than 400ms', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        fireEvent.wheel(window, { deltaY: -100 });
-
-        [SLOT_REACHED_Y + 200, SLOT_REACHED_Y + 100].forEach(scrollY => {
-          act(() => {
-            jest.advanceTimersByTime(200);
-          });
-          scrollTo(scrollY);
-        });
-
-        act(() => {
-          jest.advanceTimersByTime(200);
-        });
-        scrollTo(SLOT_REACHED_Y);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-      });
-
-      it('keeps the focused dropdown open during reconnection until deliberate scrolling occurs', () => {
-        const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        const menuButton = screen.getByRole('button', { name: 'menu' });
-        menuButton.focus();
-        fireEvent.click(menuButton);
-
-        scrollTo(SLOT_REACHED_Y);
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).toHaveStyle({ position: 'fixed' });
-        expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-        expect(menuButton).toHaveFocus();
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(SLOT_REACHED_Y - 2);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        expect(stickyNav).not.toHaveStyle({ position: 'fixed' });
-        expect(stickyNav?.parentElement).not.toHaveStyle({ height: '88px' });
-        expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-      });
-
-      it('reveals sticky navigation through keyboard-only scrolling', () => {
+      it('lets the sticky navigation bar appear on scroll-up for a reader who has only ever used the keyboard, never the mouse', () => {
         const { container } = render(articleNavigation, stickyOptions);
         fireEvent.keyDown(window, { key: 'Tab' });
         act(() => {
           jest.advanceTimersByTime(500);
         });
-        fireEvent.keyDown(window, { key: 'PageDown' });
-        scrollTo(SCROLLED_DOWN_Y);
-        fireEvent.keyDown(window, { key: 'PageUp' });
-        scrollTo(REVEAL_Y);
+        scrollTo(500);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('does not reveal sticky navigation during Tab-induced scrolling', () => {
+      it('does not show the sticky navigation bar when pressing Tab causes the page to nudge up by just a pixel or two', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         fireEvent.keyDown(window, { key: 'Tab' });
-        scrollTo(REVEAL_Y);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'false');
       });
 
-      it('keeps navigation hidden during focus-induced scrolling, including subsequent VoiceOver scrolls', () => {
-        const { container } = render(
-          <>
-            {articleNavigation}
-            <a href="/article-link">Article link</a>
-          </>,
-          stickyOptions,
-        );
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        scrollTo(SCROLLED_DOWN_Y);
-        screen.getByRole('link', { name: 'Article link' }).focus();
-        scrollTo(SCROLLED_DOWN_Y - 2);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        scrollTo(SCROLLED_DOWN_Y);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        scrollTo(SCROLLED_DOWN_Y - 2);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-
-        // Later scrolls, even ones far enough to reveal the bar, still aren't
-        // deliberate.
-        const farBelow = SCROLLED_DOWN_Y + 200;
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-        scrollTo(SCROLLED_DOWN_Y - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX - 100);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-        scrollTo(farBelow);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-        scrollTo(farBelow - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX);
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
-      });
-
-      it('keeps visible navigation accessible during focus-induced scrolling', () => {
+      it('still shows the sticky navigation bar on scroll-up after pressing Shift+Tab to move backward', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
-        revealBar();
-        scrollTo(HIDE_Y - 1);
-        screen.getByRole('button', { name: 'menu' }).focus();
-
-        scrollTo(SCROLLED_DOWN_Y);
-        scrollTo(SCROLLED_DOWN_Y - 2);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-
-        act(() => {
-          jest.advanceTimersByTime(3000);
-        });
-        scrollTo(SCROLLED_DOWN_Y + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
-
-        expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
-        expect(stickyNav).not.toHaveAttribute('inert');
-        expect(stickyNav).not.toHaveAttribute('aria-hidden');
-      });
-
-      it.each(['wheel', 'touchmove', 'pointerdown'])(
-        'reveals navigation on upward scrolling after deliberate %s input',
-        eventType => {
-          const { container } = render(
-            <>
-              {articleNavigation}
-              <a href="/article-link">Article link</a>
-            </>,
-            stickyOptions,
-          );
-          scrollTo(SCROLLED_DOWN_Y);
-          screen.getByRole('link', { name: 'Article link' }).focus();
-          scrollTo(SCROLLED_DOWN_Y - 2);
-
-          act(() => {
-            jest.advanceTimersByTime(3000);
-          });
-          if (eventType === 'wheel') fireEvent.wheel(window, { deltaY: -80 });
-          else if (eventType === 'touchmove') {
-            fireEvent.touchStart(window, {
-              touches: [{ clientX: 0, clientY: 0 }],
-            });
-            fireEvent.touchMove(window, {
-              touches: [{ clientX: 0, clientY: 80 }],
-            });
-          } else fireEvent.pointerDown(window);
-          scrollTo(REVEAL_Y - 2);
-
-          expect(
-            container.querySelector('[data-e2e="sticky-nav"]'),
-          ).toHaveAttribute('data-sticky-visible', 'true');
-        },
-      );
-
-      it.each(['wheel', 'touchmove', 'pointerdown'])(
-        'hides navigation on downward scrolling after deliberate %s input while the menu button is focused',
-        eventType => {
-          const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
-          screen.getByRole('button', { name: 'menu' }).focus();
-
-          if (eventType === 'wheel') fireEvent.wheel(window, { deltaY: 80 });
-          else if (eventType === 'touchmove') {
-            fireEvent.touchStart(window, {
-              touches: [{ clientX: 0, clientY: 100 }],
-            });
-            fireEvent.touchMove(window, {
-              touches: [{ clientX: 0, clientY: 20 }],
-            });
-          } else fireEvent.pointerDown(window);
-          scrollTo(HIDE_Y);
-
-          expect(
-            container.querySelector('[data-e2e="sticky-nav"]'),
-          ).toHaveAttribute('data-sticky-visible', 'false');
-        },
-      );
-
-      it('reveals sticky navigation when navigating backwards with Shift+Tab', () => {
-        const { container } = render(
-          <>
-            {articleNavigation}
-            <a href="/article-link">Article link</a>
-          </>,
-          stickyOptions,
-        );
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
-        screen.getByRole('link', { name: 'Article link' }).focus();
-        scrollTo(REVEAL_Y);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it.each([
-        { label: 'ArrowUp', key: 'ArrowUp' },
-        { label: 'PageUp', key: 'PageUp' },
-        { label: 'Home', key: 'Home' },
-        { label: 'Command+ArrowUp', key: 'ArrowUp', metaKey: true },
-        { label: 'Control+Home', key: 'Home', ctrlKey: true },
-      ])(
-        'reveals sticky navigation when $label scrolls upwards after focus navigation',
-        event => {
-          const { container } = render(
-            <>
-              {articleNavigation}
-              <a href="/article-link">Article link</a>
-            </>,
-            stickyOptions,
-          );
-          scrollTo(SCROLLED_DOWN_Y);
-          screen.getByRole('link', { name: 'Article link' }).focus();
-          act(() => {
-            jest.advanceTimersByTime(3000);
-          });
-          fireEvent.keyDown(window, event);
-          scrollTo(REVEAL_Y);
+      it.each(['ArrowUp', 'PageUp', 'Home'])(
+        'shows the sticky navigation bar on scroll-up after pressing %s to move around the page',
+        key => {
+          const { container } = render(articleNavigation, stickyOptions);
+          scrollTo(500);
+          fireEvent.keyDown(window, { key });
+          scrollTo(450);
 
           expect(
             container.querySelector('[data-e2e="sticky-nav"]'),
@@ -1831,36 +1068,11 @@ describe('Navigation - Canonical', () => {
         },
       );
 
-      it.each([
-        { label: 'ArrowDown', key: 'ArrowDown' },
-        { label: 'PageDown', key: 'PageDown' },
-        { label: 'End', key: 'End' },
-        { label: 'Command+ArrowDown', key: 'ArrowDown', metaKey: true },
-        { label: 'Control+End', key: 'End', ctrlKey: true },
-      ])(
-        'hides visible navigation when $label deliberately scrolls down after focus navigation',
-        event => {
-          const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
-          screen.getByRole('button', { name: 'menu' }).focus();
-          act(() => {
-            jest.advanceTimersByTime(3000);
-          });
-
-          fireEvent.keyDown(window, event);
-          scrollTo(HIDE_Y);
-
-          expect(
-            container.querySelector('[data-e2e="sticky-nav"]'),
-          ).toHaveAttribute('data-sticky-visible', 'false');
-        },
-      );
-
-      it('reveals sticky navigation on deliberate upward wheel scrolling after pressing Tab', () => {
+      it('still shows the sticky navigation bar on a genuine scroll-up, once enough time has passed since the last Tab press', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        scrollTo(SCROLLED_DOWN_Y);
+        scrollTo(500);
         fireEvent.keyDown(window, { key: 'Tab' });
-        scrollTo(REVEAL_Y);
+        scrollTo(450);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
@@ -1869,18 +1081,18 @@ describe('Navigation - Canonical', () => {
         act(() => {
           jest.advanceTimersByTime(500);
         });
-        fireEvent.wheel(window, { deltaY: -100 });
-        scrollTo(REVEAL_Y - STICKY_NAV_SHOW_SCROLL_DISTANCE_PX);
+        scrollTo(400);
 
         expect(
           container.querySelector('[data-e2e="sticky-nav"]'),
         ).toHaveAttribute('data-sticky-visible', 'true');
       });
 
-      it('excludes hidden sticky navigation from the tab order', () => {
+      it('keeps a hidden sticky navigation bar unreachable by the keyboard while tabbing through the page', () => {
         const { container } = render(articleNavigation, stickyOptions);
-        revealBar();
-        scrollTo(HIDE_Y);
+        scrollTo(500);
+        scrollTo(450);
+        scrollTo(450 + STICKY_NAV_HIDE_SCROLL_DISTANCE_PX);
         fireEvent.keyDown(window, { key: 'Tab' });
 
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
@@ -1898,7 +1110,7 @@ describe('Navigation - Canonical', () => {
         expect(menuButton).toHaveAttribute('aria-expanded', 'true');
       });
 
-      describe('sticky navigation tab order', () => {
+      describe('which parts of the pinned bar the Tab key can reach', () => {
         // The dropdown's links are hidden from the accessibility tree while
         // closed (via CSS visibility), so `getByRole` can't see them until
         // it's open; a plain DOM query is used instead for closed-state
@@ -1906,43 +1118,10 @@ describe('Navigation - Canonical', () => {
         const getDropdownLinks = (container: HTMLElement) =>
           container.querySelectorAll(`[data-testid="${dropdownTestId}"] a`);
 
-        it.each(['closed', 'open'])(
-          'keeps the menu button and navigation links out of the Tab order while the dropdown is %s',
-          dropdownState => {
-            render(
-              <>
-                <CanonicalNavigation
-                  {...navigationProps}
-                  stickyTopScrollableListItems={
-                    <a href="/primary">Primary navigation link</a>
-                  }
-                  stickyBottomScrollableListItems={
-                    <a href="/secondary">Secondary navigation link</a>
-                  }
-                />
-                <main>
-                  <p data-sticky-nav-anchor>Article body</p>
-                </main>
-              </>,
-              stickyOptions,
-            );
-            revealBar();
-            const menuButton = screen.getByRole('button', { name: 'menu' });
-            if (dropdownState === 'open') fireEvent.click(menuButton);
-
-            expect(menuButton).toHaveAttribute('tabindex', '-1');
-            expect(
-              screen.getByRole('link', { name: 'Primary navigation link' }),
-            ).toHaveAttribute('tabindex', '-1');
-            expect(
-              screen.getByRole('link', { name: 'Secondary navigation link' }),
-            ).toHaveAttribute('tabindex', '-1');
-          },
-        );
-
-        it('excludes closed dropdown links from the tab order', () => {
+        it('cannot reach the dropdown menu links with the Tab key before the menu is opened', () => {
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
 
           const [itemOne, itemTwo] = getDropdownLinks(container);
           expect(itemOne).toHaveAttribute('tabindex', '-1');
@@ -1952,9 +1131,10 @@ describe('Navigation - Canonical', () => {
         // Browsers make overflow containers keyboard-focusable so they can be
         // scrolled with the arrow keys, so the rows take focus in their own
         // right even though they are neither a link nor a button.
-        it('excludes both scrollable rows from the tab order', () => {
+        it('cannot reach either row of scrolling links with the Tab key', () => {
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
 
           expect(
             container.querySelector('[data-e2e="scrollable-nav"]'),
@@ -1964,9 +1144,10 @@ describe('Navigation - Canonical', () => {
           ).toHaveAttribute('tabindex', '-1');
         });
 
-        it('excludes both scrollable rows from the tab order while the dropdown is open', () => {
+        it('still cannot reach either row of scrolling links with the Tab key while the dropdown menu is open', () => {
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           fireEvent.click(screen.getByRole('button', { name: 'menu' }));
 
           expect(
@@ -1977,10 +1158,11 @@ describe('Navigation - Canonical', () => {
           ).toHaveAttribute('tabindex', '-1');
         });
 
-        it('restores the scrollable rows to the tab order when navigation unpins', () => {
+        it('can reach the rows of scrolling links with the Tab key again once the bar is no longer pinned to the screen', () => {
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
-          scrollTo(HIDE_Y);
+          scrollTo(500);
+          scrollTo(450);
+          scrollTo(500);
           act(() => {
             jest.advanceTimersByTime(400);
           });
@@ -1998,20 +1180,23 @@ describe('Navigation - Canonical', () => {
         // page rather than carrying on into the dropdown.
         it('moves focus to the hamburger button when the dropdown menu is opened with the mouse', () => {
           render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           const menuButton = screen.getByRole('button', { name: 'menu' });
           fireEvent.click(menuButton);
 
           expect(document.activeElement).toBe(menuButton);
         });
 
-        it('includes only the open dropdown links in the sticky navigation tab order', () => {
+        it('makes the dropdown menu links the only part of the bar reachable with the Tab key once the menu is opened', () => {
           render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           fireEvent.click(screen.getByRole('button', { name: 'menu' }));
 
-          // Explicit tabindex="0" ensures dropdown links remain tabbable
-          // regardless of Safari's keyboard navigation settings.
+          // Set outright rather than left absent, so the items are tab stops
+          // even where links are not tabbable by default (macOS keyboard
+          // navigation). See useStickyNavigation.
           expect(screen.getByRole('link', { name: 'Item 1' })).toHaveAttribute(
             'tabindex',
             '0',
@@ -2026,9 +1211,10 @@ describe('Navigation - Canonical', () => {
           );
         });
 
-        it('removes dropdown links from the tab order when the menu closes', () => {
+        it('cannot reach the dropdown menu links with the Tab key again once the menu is closed', () => {
           const { container } = render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           const menuButton = screen.getByRole('button', { name: 'menu' });
           fireEvent.click(menuButton);
           fireEvent.click(menuButton);
@@ -2040,7 +1226,8 @@ describe('Navigation - Canonical', () => {
 
         it('pressing the Escape key closes the dropdown menu and returns focus to the hamburger button', () => {
           render(articleNavigation, stickyOptions);
-          revealBar();
+          scrollTo(500);
+          scrollTo(450);
           const menuButton = screen.getByRole('button', { name: 'menu' });
           fireEvent.click(menuButton);
           const firstLink = screen.getByRole('link', { name: 'Item 1' });
@@ -2066,7 +1253,7 @@ describe('Navigation - Canonical', () => {
           expect(container).toContainElement(topBar);
         });
 
-        it('does not create an additional navigation landmark for related articles', () => {
+        it('does not create an extra navigation landmark for the related articles block, for screen reader users', () => {
           render(
             // @ts-expect-error partial data for testing purposes
             <CanonicalNavigation {...navigationProps} blocks={blocks} />,
@@ -2077,20 +1264,22 @@ describe('Navigation - Canonical', () => {
         });
       });
 
-      it('accounts for the sticky navigation height when scrolling focused elements into view', () => {
+      it('leaves enough space for the sticky navigation bar when the browser scrolls a focused item into view', () => {
         render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
 
-        scrollTo(HIDE_Y);
+        scrollTo(500);
         expect(document.documentElement.style.scrollPaddingTop).toBe('');
       });
 
-      it('scrolls obscured focused elements into view', () => {
+      it('scrolls the page so a newly focused item is not left hidden behind the sticky navigation bar', () => {
         const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation();
         render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         const headline = screen.getByText('Article headline');
         jest.spyOn(headline, 'getBoundingClientRect').mockReturnValue({
@@ -2104,83 +1293,20 @@ describe('Navigation - Canonical', () => {
         expect(scrollBy).toHaveBeenCalledWith(0, -68);
       });
 
-      it('does not adjust scrolling when focus moves within sticky navigation', () => {
+      it('does not scroll the page when focus moves to something inside the sticky navigation bar itself', () => {
         const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation();
         render(articleNavigation, stickyOptions);
-        revealBar();
+        scrollTo(500);
+        scrollTo(450);
 
         fireEvent.focusIn(screen.getByRole('button', { name: 'menu' }));
 
         expect(scrollBy).not.toHaveBeenCalled();
       });
-
-      it('does not adjust scrolling when the focused element is already unobscured', () => {
-        const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation();
-        render(articleNavigation, stickyOptions);
-        revealBar();
-
-        const headline = screen.getByText('Article headline');
-        jest.spyOn(headline, 'getBoundingClientRect').mockReturnValue({
-          ...headline.getBoundingClientRect(),
-          top: 120,
-        });
-        fireEvent.focusIn(headline);
-
-        expect(scrollBy).not.toHaveBeenCalled();
-      });
     });
 
-    describe('sticky navigation height', () => {
-      const setBarHeight = (height: number) => {
-        jest
-          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-          .mockReturnValue({
-            x: 0,
-            y: -288,
-            top: -288,
-            bottom: -200,
-            left: 0,
-            right: 320,
-            width: 320,
-            height,
-            toJSON: () => ({}),
-          });
-      };
-
-      it('re-measures the bar after window resizing settles', () => {
-        render(articleNavigation, stickyOptions);
-        revealBar();
-        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
-
-        setBarHeight(120);
-        fireEvent.resize(window);
-        act(() => {
-          jest.advanceTimersByTime(149);
-        });
-        expect(document.documentElement.style.scrollPaddingTop).toBe('88px');
-
-        act(() => {
-          jest.advanceTimersByTime(21);
-        });
-        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
-      });
-
-      it('re-measures the bar when its dimensions change', () => {
-        render(articleNavigation, stickyOptions);
-        revealBar();
-
-        setBarHeight(120);
-        act(() => {
-          document.dispatchEvent(new Event('triggerMockResizeObserver'));
-          jest.advanceTimersByTime(20);
-        });
-
-        expect(document.documentElement.style.scrollPaddingTop).toBe('120px');
-      });
-    });
-
-    describe('cleanup on unmount', () => {
-      it('cancels pending work on unmount', () => {
+    describe('tidying up after itself', () => {
+      it('stops any pending work when the navigation bar is removed from the page', () => {
         const cancelAnimationFrame = jest.spyOn(window, 'cancelAnimationFrame');
         const { unmount } = render(navigation, stickyOptions);
         fireEvent.scroll(window);

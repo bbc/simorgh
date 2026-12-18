@@ -21,6 +21,27 @@ export default {
       border: `${pixelsToRem(1)}rem solid transparent`,
     }),
 
+  textBody: ({ spacings, palette }: Theme) =>
+    css({
+      margin: `${spacings.DOUBLE}rem 0`,
+
+      a: {
+        color: 'inherit',
+        textDecoration: 'none',
+        borderBottom: `${pixelsToRem(1)}rem solid ${palette.GREY_10}`,
+
+        '&:visited': {
+          color: palette.GREY_6,
+          borderBottom: `${pixelsToRem(1)}rem solid ${palette.GREY_6}`,
+        },
+
+        '&:hover, &:focus': {
+          color: palette.POSTBOX,
+          borderBottom: `${pixelsToRem(2)}rem solid ${palette.POSTBOX}`,
+        },
+      },
+    }),
+
   button: ({ spacings, palette, isDarkUi, mq }: Theme) =>
     css({
       backgroundColor: isDarkUi ? palette.GREY_3 : palette.WHITE,
@@ -30,6 +51,7 @@ export default {
       borderRadius: 0,
       padding: `${spacings.FULL}rem`,
       cursor: 'pointer',
+      color: palette.BLACK,
 
       '&:hover, &:focus': {
         backgroundColor: palette.POSTBOX,
@@ -40,6 +62,7 @@ export default {
 
       [mq.FORCED_COLOURS]: {
         backgroundColor: 'canvas',
+        color: 'canvasText',
         border: `${pixelsToRem(1)}rem solid canvasText`,
         '&:hover, &:focus': {
           backgroundColor: 'canvas',

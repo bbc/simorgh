@@ -45,9 +45,6 @@ export default async (context: GetServerSidePropsContext) => {
     resolvedUrl: resolvedUrlWithoutQuery,
     pageType: LIVE_RADIO_PAGE,
     disableRadioSchedule,
-    // TODO: `useTipo` is temporary. Remove it and the legacy Live Radio layout
-    // once WS-3690 makes the TIPO response the default in the BFF.
-    useTipo: true,
   });
 
   const { pageData, status } = data;
@@ -94,10 +91,7 @@ export default async (context: GetServerSidePropsContext) => {
   return {
     props: {
       id: resolvedUrlWithoutQuery,
-      pageData: {
-        ...pageData,
-        metadata: { ...pageData.metadata, type: 'Live Radio' },
-      },
+      pageData,
       pageType: LIVE_RADIO_PAGE,
       pathname: resolvedUrlWithoutQuery,
       service,

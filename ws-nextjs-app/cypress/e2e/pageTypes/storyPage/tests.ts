@@ -1,3 +1,4 @@
+import path from 'ramda/src/path';
 import { ServiceParametersType } from '../../../types';
 import getAppEnv from '../../../support/helpers/getAppEnv';
 
@@ -22,7 +23,7 @@ export default ({ service, pageType, isAmp }: ServiceParametersType) => {
           if (runRecommendationTests) {
             cy.fetchToggles(service);
             cy.fixture(`toggles/${service}.json`).then(toggles => {
-              const mostReadEnabled = toggles?.mostRead?.enabled;
+              const mostReadEnabled = path(['mostRead', 'enabled'], toggles);
 
               if (mostReadEnabled) {
                 cy.get(`[data-e2e=recommendations-heading]`).scrollIntoView();
@@ -59,7 +60,7 @@ export default ({ service, pageType, isAmp }: ServiceParametersType) => {
           if (runRecommendationTests) {
             cy.fetchToggles(service);
             cy.fixture(`toggles/${service}.json`).then(toggles => {
-              const mostReadEnabled = toggles?.mostRead?.enabled;
+              const mostReadEnabled = path(['mostRead', 'enabled'], toggles);
 
               if (mostReadEnabled) {
                 cy.get(`[data-e2e=recommendations-heading]`).scrollIntoView();

@@ -10,21 +10,15 @@ interface Props {
   offScreenText?: string;
   text?: string;
   className?: string;
-  pulseVariant?: 'standard' | 'firstPromo';
 }
 
 const Component = ({
   offScreenText,
   children,
   className,
-  pulseVariant,
 }: PropsWithChildren<Props>) => {
   return (
-    <LiveLabel
-      offScreenText={offScreenText}
-      className={className}
-      pulseVariant={pulseVariant}
-    >
+    <LiveLabel offScreenText={offScreenText} className={className}>
       {children}
     </LiveLabel>
   );
@@ -80,7 +74,7 @@ export const WithCustomOffscreenText = () => (
 export const WithChildren = ({ text: headline }: Props) => (
   <Heading level={3}>
     <Promo.A href="https://www.bbc.co.uk/ws/languages">
-      <Component pulseVariant="firstPromo">{headline}</Component>
+      <Component className="first-promo">{headline}</Component>
     </Promo.A>
   </Heading>
 );

@@ -3,7 +3,6 @@ import { render, RenderOptions } from '@testing-library/react';
 
 import { AccountProvider } from '#app/contexts/AccountContext';
 import { IdctaConfig } from '#app/models/types/account';
-import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
 import { ServiceContextProvider } from '../contexts/ServiceContext';
 import { RequestContextProvider } from '../contexts/RequestContext';
 import { ToggleContextProvider } from '../contexts/ToggleContext';
@@ -46,6 +45,7 @@ interface Props extends PropsWithChildren {
   showCookieBannerBasedOnCountry?: boolean;
   statusCode?: number | null;
   variant?: Variants;
+  isNextJs?: boolean;
   pageLang?: string;
   isUK?: boolean | null;
   idctaConfig?: IdctaConfig | null;
@@ -70,6 +70,7 @@ const AllTheProviders: FC<Props> = ({
   showAdsBasedOnLocation = false,
   showCookieBannerBasedOnCountry = true,
   statusCode = null,
+  isNextJs = false,
   isUK = null,
   idctaConfig = null,
   serverSideExperiments = null,
@@ -88,6 +89,7 @@ const AllTheProviders: FC<Props> = ({
           isAmp={isAmp}
           isApp={isApp}
           isLite={isLite}
+          isNextJs={isNextJs}
           service={service}
           variant={variant}
           pathname={pathname}
@@ -98,21 +100,19 @@ const AllTheProviders: FC<Props> = ({
           isUK={isUK}
           serverSideExperiments={serverSideExperiments}
         >
-          <AppOptimizelyProvider>
-            <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider metadata={pageMetadata}>
-                <EventTrackingContextProvider
-                  atiData={pageMetadata?.atiAnalytics}
-                >
-                  <UserContextProvider>
-                    <ThemeProvider service={service} variant={variant}>
-                      {children}
-                    </ThemeProvider>
-                  </UserContextProvider>
-                </EventTrackingContextProvider>
-              </ReverbParamsContextProvider>
-            </AccountProvider>
-          </AppOptimizelyProvider>
+          <AccountProvider initialConfig={idctaConfig}>
+            <ReverbParamsContextProvider metadata={pageMetadata}>
+              <EventTrackingContextProvider
+                atiData={pageMetadata?.atiAnalytics}
+              >
+                <UserContextProvider>
+                  <ThemeProvider service={service} variant={variant}>
+                    {children}
+                  </ThemeProvider>
+                </UserContextProvider>
+              </EventTrackingContextProvider>
+            </ReverbParamsContextProvider>
+          </AccountProvider>
         </RequestContextProvider>
       </ServiceContextProvider>
     </ToggleContextProvider>
@@ -140,6 +140,7 @@ const customRender = (
     showAdsBasedOnLocation,
     showCookieBannerBasedOnCountry,
     statusCode,
+    isNextJs,
     pageLang,
     isUK,
     idctaConfig,
@@ -165,6 +166,7 @@ const customRender = (
         showAdsBasedOnLocation={showAdsBasedOnLocation}
         showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
         statusCode={statusCode}
+        isNextJs={isNextJs}
         pageLang={pageLang}
         isUK={isUK}
         idctaConfig={idctaConfig}

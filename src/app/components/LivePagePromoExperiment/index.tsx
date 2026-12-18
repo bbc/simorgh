@@ -1,33 +1,28 @@
 import Promo from '#components/OptimoPromos';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import useViewTracker from '#app/hooks/useViewTracker';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import {
-  LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-  LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
-} from './config';
-import { LivePagePromo } from './getLivePageBlock';
+import { EventTrackingMetadata } from '#app/models/types/eventTracking';
 import styles from './index.module.scss';
 
 interface LivePagePromoExperimentProps {
-  livePage: LivePagePromo | null;
+  blocks: TopStoryItem[];
 }
 
-const eventTrackingData: EventTrackingData = {
+const eventTrackingData: EventTrackingMetadata = {
   componentName: 'top-bar-live-promo',
-  experimentName: LIVE_PAGE_PROMO_EXPERIMENT_NAME,
-  experimentVariant: LIVE_PAGE_PROMO_EXPERIMENT_VARIANT,
-  sendOptimizelyEvents: true,
-  optimizelyComponentName: 'live-promo',
 };
 
 const ariaLabelledBy = 'live-page-promo-experiment';
 
-const LivePagePromoExperiment = ({
-  livePage,
-}: LivePagePromoExperimentProps) => {
+const getLivePageBlock = (blocks: TopStoryItem[] = []) =>
+  blocks.find(block => block?.type === 'tipo-live' && block?.isLive);
+
+const LivePagePromoExperiment = ({ blocks }: LivePagePromoExperimentProps) => {
   const viewTracker = useViewTracker(eventTrackingData);
 
-  if (!livePage) {
+  const livePageBlock = getLivePageBlock(blocks);
+
+  if (!livePageBlock) {
     return null;
   }
 
@@ -39,13 +34,13 @@ const LivePagePromoExperiment = ({
     >
       <Promo
         className={styles.promo}
-        to={livePage.destinationUrl}
+        to={livePageBlock.destinationUrl}
         ariaLabelledBy={ariaLabelledBy}
         eventTrackingData={{ block: eventTrackingData }}
       >
-        <Promo.Link className={styles.link}>
+        <Promo.Link>
           <Promo.LiveLabel id={ariaLabelledBy}>
-            <Promo.Content headline={livePage.headline} isLive />
+            <Promo.Content headline={livePageBlock.headline} isLive />
           </Promo.LiveLabel>
         </Promo.Link>
       </Promo>

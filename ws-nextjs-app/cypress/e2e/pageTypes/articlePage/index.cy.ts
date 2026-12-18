@@ -50,8 +50,6 @@ import {
 import {
   assertMostReadComponentClick,
   assertMostReadComponentView,
-  assertMostReadResonanceComponentClick,
-  assertMostReadResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/mostRead';
 import {
   assertLatestMediaComponentClick,
@@ -66,26 +64,7 @@ import {
   assertArticleLinksBlockComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/articleLinksBlock';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
-import type { AtiAssertionFnProps } from '../../specialFeatures/atiAnalytics/assertions/type';
-
-type AtiTestParams = AtiAssertionFnProps & {
-  contentType: string;
-  expectsResonanceEvents?: boolean;
-};
-
-type AtiTestDataType = Omit<
-  TestDataType,
-  | 'service'
-  | 'siteId'
-  | 'pageIdentifier'
-  | 'applicationType'
-  | 'contentType'
-  | 'tests'
-> &
-  AtiTestParams & {
-    tests: ((props: AtiTestParams) => void)[];
-  };
+import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 
 const canonicalTests = [
   testsForAllPages,
@@ -334,7 +313,7 @@ const nonSmokeCanonicalTestSuites = [
   },
 ];
 
-const atiAnalyticsTestSuites: AtiTestDataType[] = [
+const atiAnalyticsTestSuites = [
   {
     path: '/arabic/articles/c8j91j2ljppo',
     runforEnv: ['local', 'live'],
@@ -343,11 +322,7 @@ const atiAnalyticsTestSuites: AtiTestDataType[] = [
     siteId: 5,
     applicationType: 'responsive',
     contentType: 'article',
-    tests: [
-      assertResonancePageView,
-      assertMostReadResonanceComponentView,
-      assertMostReadResonanceComponentClick,
-    ],
+    tests: [assertResonancePageView],
   },
   {
     path: '/hausa/articles/cw43vy8zdjvo',
@@ -357,6 +332,7 @@ const atiAnalyticsTestSuites: AtiTestDataType[] = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
+    expectsResonanceEvents: false,
     tests: [
       assertPageView,
       assertResonancePageView,
@@ -502,7 +478,7 @@ const atiAnalyticsTestSuites: AtiTestDataType[] = [
     contentType: 'article',
     tests: [assertPageView],
   },
-];
+] as unknown as TestDataType[];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? smokeCanonicalTestSuites
@@ -538,7 +514,7 @@ const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 const atiLiteTestSuites = atiAnalyticsTestSuites
   .filter(({ path, service }) => path !== '/ws/languages' && service !== 'news')
   .map(testSuite => {
-    const excludedLiteTests: AtiTestDataType['tests'] = [
+    const excludedLiteTests = [
       assertPodcastPromoComponentView, // Podcast promo removed from lite article pages
       assertPodcastPromoComponentClick, // Podcast promo removed from lite article pages
       assertSocialEmbedComponentView, // Social embeds removed from lite article pages
@@ -546,7 +522,6 @@ const atiLiteTestSuites = atiAnalyticsTestSuites
       assertArticleLiteSiteLinkComponentView, // Lite Site Link only displayed on canonical article pages
       assertArticleLiteSiteLinkComponentClick, // Lite Site Link only displayed on canonical article pages
       assertFeaturesAnalysisComponentClick, // Features & Analysis component click event test not working on lite pages
-      assertMostReadResonanceComponentView, // Resonance events are not sent on Lite pages
     ];
 
     const liteSiteTests = testSuite.tests
@@ -558,7 +533,7 @@ const atiLiteTestSuites = atiAnalyticsTestSuites
       );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteToMainSiteClick);
+    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
 
     return {
       ...testSuite,
@@ -575,7 +550,7 @@ runTestsForPage({
     ...atiAmpTestSuites,
     ...atiAnalyticsTestSuites.filter(({ service }) => service !== 'news'),
     ...atiLiteTestSuites,
-  ] as TestDataType[],
+  ] as unknown as TestDataType[],
 });
 
 runTestsForPage({

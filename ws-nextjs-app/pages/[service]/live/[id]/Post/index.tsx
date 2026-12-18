@@ -1,4 +1,5 @@
 import { use } from 'react';
+import pathOr from 'ramda/src/pathOr';
 import { OptimoBlock } from '#models/types/optimo';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
@@ -12,12 +13,10 @@ import Byline from '#app/components/Byline';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import isTenHoursAgo from '#app/lib/utilities/isTenHoursAgo';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
-import TimeStampContainer from '#app/components/TimestampContainer';
+import TimeStampContainer from '#app/legacy/psammead/psammead-timestamp-container/src';
 import SocialEmbedContainer from '#app/legacy/containers/SocialEmbed';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import dynamic from 'next/dynamic';
-import clsx from 'clsx';
-import moduleStyles from './index.module.scss';
 import StreamVideoPost from './StreamVideoPost';
 import styles from './styles';
 import {
@@ -67,7 +66,6 @@ const PostBreakingNewsLabel = ({
     <>
       <Text
         css={styles.breakingNewsLabel}
-        className={moduleStyles.breakingNewsLabel}
         size="brevier"
         fontVariant="sansBold"
         data-testid="breaking-news-label"
@@ -103,12 +101,9 @@ const PostHeaderBanner = ({
   const locale = serviceDatetimeLocale || datetimeLocale;
   const isRelative = isTenHoursAgo(new Date(curated).getTime());
   return (
-    <span
-      className={moduleStyles.postHeaderBanner}
-      css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}
-    >
+    <span css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}>
       <TimeStampContainer
-        className={moduleStyles.timeStamp}
+        css={styles.timeStamp}
         timestamp={curated}
         dateTimeFormat={postDateTimeFormat || 'DD MMMM YYYY'}
         format={postDateFormat || 'D MMMM YYYY'}
@@ -136,7 +131,7 @@ const postHeadingComponentsToRender = {
       <Text
         fontVariant="sansBold"
         size="greatPrimer"
-        className={clsx('headingStyling', moduleStyles.postHeadings)}
+        className="headingStyling"
         css={[styles.postHeadings, styles.postHeadline]}
       >
         {headingText}
@@ -154,11 +149,7 @@ const postHeadingComponentsToRender = {
         <Text
           fontVariant="sansRegular"
           size="brevier"
-          className={clsx(
-            'headingStyling',
-            moduleStyles.postHeadings,
-            moduleStyles.postSubHeadline,
-          )}
+          className="headingStyling"
           css={[styles.postHeadings, styles.postSubHeadline]}
         >
           {headingText}
@@ -193,7 +184,8 @@ const postContentComponentsToRender = {
   paragraph: (props: ComponentToRenderProps) => (
     <Paragraph
       blocks={props.blocks}
-      className={clsx('postStyles', moduleStyles.paragraph)}
+      className="postStyles"
+      css={styles.bodyText}
     />
   ),
   unorderedList: (props: ComponentToRenderProps) => (
@@ -247,8 +239,11 @@ const Post = ({
   post: PostType;
   hasShareApi?: boolean;
 }) => {
-  const headerBlocks = (post?.header?.model?.blocks ??
-    []) as PostHeadingBlock[];
+  const headerBlocks = pathOr<PostHeadingBlock[]>(
+    [],
+    ['header', 'model', 'blocks'],
+    post,
+  );
   const enrichedHeaderBlocks = enrichHeaderBlocksWithId({ headerBlocks });
 
   const postHeadline = filterForBlockType(
@@ -263,20 +258,19 @@ const Post = ({
     'contributor',
   );
 
-  const contentBlocks: OptimoBlock[] = post?.content?.model?.blocks ?? [];
+  const contentBlocks = pathOr<OptimoBlock[]>(
+    [],
+    ['content', 'model', 'blocks'],
+    post,
+  );
   const { urn } = post;
 
-  const isBreakingNews = post?.options?.isBreakingNews ?? false;
+  const isBreakingNews = pathOr(false, ['options', 'isBreakingNews'], post);
   const timestamp = post?.dates?.curated ?? '';
 
   return (
     <article css={styles.postContainer}>
-      <Heading
-        id={urn}
-        tabIndex={-1}
-        level={3}
-        className={moduleStyles.heading}
-      >
+      <Heading id={urn} tabIndex={-1} level={3} css={styles.heading}>
         {/* eslint-disable-next-line jsx-a11y/aria-role */}
         <span role="text">
           <PostHeaderBanner
@@ -289,7 +283,7 @@ const Post = ({
       {postContributorBlocks && (
         <PostByline postContributorBlocks={postContributorBlocks} />
       )}
-      <div css={styles.postContent} className={moduleStyles.postContent}>
+      <div css={styles.postContent}>
         <PostContent contentBlocks={contentBlocks} />
       </div>
       {hasShareApi && firstHeadingText && (

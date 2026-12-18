@@ -4,7 +4,6 @@
 import { use, useEffect, useState, useRef, useCallback } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { OptimizelyContext } from '@optimizely/react-sdk';
-import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import {
   STATIC_REVERB_VIEW_TRACKING,
   VIEW_EVENT,
@@ -44,7 +43,6 @@ const getComponentViewTracker = (
     campaignID,
     detailedPlacement,
     sendOptimizelyEvents,
-    optimizelyComponentName,
     experimentName,
     experimentVariant,
     groupTracker,
@@ -59,12 +57,6 @@ const getComponentViewTracker = (
     eventType: VIEW_EVENT,
   });
   const { optimizely } = use(OptimizelyContext);
-  const experiment = use(ExperimentContext);
-  // An <Experiment> activating after the view was sent re-arms the tracker,
-  // so the component still sends a view attributed to the experiment.
-  const attributedExperiment = experiment
-    ? `${experiment.experimentName}:${experiment.experimentVariant}`
-    : null;
 
   const observer = useRef(null);
   const timer = useRef(null);
@@ -73,12 +65,12 @@ const getComponentViewTracker = (
   const [eventSent, setEventSent] = useState(false);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
-  const { service } = use(ServiceContext);
+  const { service, resonanceEnabled } = use(ServiceContext);
 
   useEffect(() => {
     setComponentHasComeIntoView(alwaysInView);
     setEventSent(false);
-  }, [viewTrackerKey, alwaysInView, attributedExperiment]);
+  }, [viewTrackerKey, alwaysInView]);
 
   useEffect(() => {
     if (componentHasComeIntoView && !timer.current) {
@@ -90,7 +82,6 @@ const getComponentViewTracker = (
             sendOptimizelyEvents,
             experimentVariant,
             componentName,
-            optimizelyComponentName,
           },
           reverbParameters: {
             campaignID,
@@ -124,37 +115,40 @@ const getComponentViewTracker = (
           },
         });
 
-        const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-          campaignID,
-          componentName,
-          pageIdentifier,
-          platform,
-          producerId,
-          producerName,
-          service,
-          statsDestination,
-          trackingIsEnabled,
-          eventSent,
-          alwaysInView,
-        });
-        if (shouldSendResonanceEvent) {
-          dispatchViewabilityEvent(
-            buildResonanceEventConfig({
-              pageIdentifier,
-              campaignID,
-              componentName,
-              producerName,
-              type: VIEW_EVENT,
-              url,
-              experimentName,
-              experimentVariant,
-              itemTracker,
-              groupTracker,
-              viewThreshold,
-              platform,
-              isSignedIn,
-            }),
-          );
+        // Temporary Resonance dual-run, independent of the Reverb dispatch above (see ticket).
+        if (resonanceEnabled) {
+          const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+            campaignID,
+            componentName,
+            pageIdentifier,
+            platform,
+            producerId,
+            producerName,
+            service,
+            statsDestination,
+            trackingIsEnabled,
+            eventSent,
+            alwaysInView,
+          });
+          if (shouldSendResonanceEvent) {
+            dispatchViewabilityEvent(
+              buildResonanceEventConfig({
+                pageIdentifier,
+                campaignID,
+                componentName,
+                producerName,
+                type: VIEW_EVENT,
+                url,
+                experimentName,
+                experimentVariant,
+                itemTracker,
+                groupTracker,
+                viewThreshold,
+                platform,
+                isSignedIn,
+              }),
+            );
+          }
         }
 
         if (!alwaysInView) {
@@ -175,7 +169,6 @@ const getComponentViewTracker = (
     return () => {
       // @ts-expect-error current timer will not be null
       clearTimeout(timer.current);
-      timer.current = null;
     };
   }, [
     campaignID,
@@ -187,6 +180,7 @@ const getComponentViewTracker = (
     producerId,
     producerName,
     service,
+    resonanceEnabled,
     statsDestination,
     trackingIsEnabled,
     eventSent,
@@ -204,7 +198,6 @@ const getComponentViewTracker = (
     hashedId,
     isPersonalisationOn,
     viewThreshold,
-    optimizelyComponentName,
   ]);
   const viewTracker = useCallback(
     async (element: HTMLElement | null) => {
@@ -231,14 +224,7 @@ const getComponentViewTracker = (
     },
     // The ref callback must change with the key so React reattaches tracked elements.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      trackingIsEnabled,
-      eventSent,
-      viewThreshold,
-      alwaysInView,
-      viewTrackerKey,
-      attributedExperiment,
-    ],
+    [trackingIsEnabled, eventSent, viewThreshold, alwaysInView, viewTrackerKey],
   );
 
   return viewTracker;

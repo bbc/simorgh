@@ -1,3 +1,4 @@
+import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import SERVICES from '#app/lib/config/services';
 import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import {
@@ -6,7 +7,6 @@ import {
   type Page,
   type APIRequestContext,
 } from '@playwright/test';
-import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import { topicPageSuites, type TopicPageTestSuite } from './suites';
 import {
@@ -14,12 +14,11 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
-import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteToMainSiteClick,
+  assertLiteSiteSummaryComponentToMainSiteClick,
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
   assertPageView,
@@ -885,10 +884,6 @@ test.describe('topicPage ATI Analytics', () => {
           appEnv: appEnvFromProcess,
         };
 
-        test.beforeEach(async ({ page }) => {
-          await addConsentBannerHandlers(page);
-        });
-
         test('should send a page view event', async ({ page }) => {
           test.skip(
             !shouldRunForEnv(testSuite.runForEnv),
@@ -1073,7 +1068,7 @@ test.describe('topicPage ATI Analytics Lite', () => {
             `Skipped for APP_ENV=${appEnvFromProcess}`,
           );
 
-          await assertLiteSiteToMainSiteClick({
+          await assertLiteSiteSummaryComponentToMainSiteClick({
             page,
             ...atiProps,
           });

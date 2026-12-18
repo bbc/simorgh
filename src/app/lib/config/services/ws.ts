@@ -690,9 +690,9 @@ export const service: DefaultServiceConfig = {
           {
             id: 'uzbek',
             href: 'https://www.bbc.com/uzbek',
-            label: 'BBC News Özbek',
+            label: "BBC News O'zbek",
             lang: 'uz-latn',
-            latinTransliteration: 'Özbek tilidagi yangiliklar',
+            latinTransliteration: "O'zbek tilidagi yangiliklar",
           },
         ],
       },

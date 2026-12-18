@@ -1,12 +1,23 @@
-import clsx from 'clsx';
-import Heading from '#app/components/Heading';
+import pathOr from 'ramda/src/pathOr';
+import styled from '@emotion/styled';
+import { Headline, SubHeading } from '#psammead/psammead-headings/src';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { GridItemMedium, GridItemLarge } from '#components/Grid';
-import Fragment from '#app/components/Fragment';
+import Fragment from '../Fragment';
 import InlineContainer from '../InlineContainer';
 import Blocks from '../Blocks';
-import styles from './index.module.scss';
-import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
+
+const StyledHeadline = styled(Headline)`
+  :focus {
+    outline: none;
+  }
+  overflow-wrap: anywhere;
+`;
+
+const Headings = {
+  headline: StyledHeadline,
+  subheadline: SubHeading,
+};
 
 const GridItems = {
   headline: GridItemLarge,
@@ -35,10 +46,11 @@ const HeadingsContainer = ({
   type,
   className,
 }) => {
+  const Heading = Headings[type];
   const GridItem = GridItems[type];
 
   const arrayOfFragments = blocks[0].model.blocks[0].model.blocks;
-  const isFirstBlock = (blocks[0]?.position?.[0] ?? 1) === 1;
+  const isFirstBlock = pathOr(1, ['position', 0])(blocks[0]) === 1;
 
   if (!arrayOfFragments || !Array.isArray(arrayOfFragments)) {
     return null;
@@ -59,17 +71,8 @@ const HeadingsContainer = ({
     ...(isHeading && isFirstBlock && { tabIndex: '-1' }),
     ...(isSubHeading && { tabIndex: '-1' }),
     id: isHeading ? headingId : subHeadingId,
-    as: isHeading && !isFirstBlock ? 'strong' : undefined,
-    level: isSubHeading ? 2 : 1,
-    fontVariant: isSubHeading ? 'sansBold' : 'serifMedium',
-    size: isSubHeading ? 'trafalgar' : 'canon',
-    className: clsx(
-      isSubHeading
-        ? legacyHeadingStyles.subheading
-        : legacyHeadingStyles.headline,
-      isHeading && styles.headline,
-      className,
-    ),
+    as: isHeading && !isFirstBlock ? 'strong' : null,
+    className,
   };
 
   return (

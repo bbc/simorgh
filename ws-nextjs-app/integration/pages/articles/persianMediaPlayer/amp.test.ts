@@ -4,8 +4,8 @@
  */
 
 import runAmpTests from '../ampTests';
-import runMediaPlayerCaptionTests from '../../../common/mediaPlayerCaption';
-import runMediaPlayerPlaceholderTests from '../../../common/mediaPlayerPlaceholderTestsAmp';
+import runMediaPlayerCaptionTests from '../mediaPlayerCaption';
+import runMediaPlayerPlaceholderTests from '../mediaPlayerPlaceholderTestsAmp';
 import runInlineLinkTests from '../inlineLink';
 
 describe('AMP', () => {

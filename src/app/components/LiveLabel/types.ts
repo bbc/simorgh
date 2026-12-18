@@ -1,6 +1,5 @@
 export interface LiveLabelProps extends TextProps {
   className?: string;
-  pulseVariant?: 'standard' | 'firstPromo';
 }
 
 export interface TextProps {

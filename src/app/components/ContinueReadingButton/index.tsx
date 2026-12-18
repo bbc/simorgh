@@ -6,8 +6,7 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import useViewTracker from '#app/hooks/useViewTracker';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ComponentExperimentProps } from '#app/models/types/global';
-import clsx from 'clsx';
-import styles from './index.module.scss';
+import styles from './index.styles';
 
 export type ContinueReadingButtonProps = {
   showAllContent: boolean;
@@ -72,9 +71,10 @@ const ContinueReadingButton = ({
   return (
     <button
       id="continue-reading-button"
-      className={clsx(styles.continueReadingButton, className)}
+      css={styles.continueReadingButton}
       type="button"
       onClick={handleEvent}
+      className={className}
       data-testid="continue-reading-button"
       {...viewRef}
     >

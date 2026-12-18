@@ -1,9 +1,9 @@
 import { use } from 'react';
 import { RequestContext } from '#contexts/RequestContext';
 import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
-import AmpGeo from '#app/components/AmpGeo';
 import CanonicalATIAnalytics from './canonical';
 import AmpATIAnalytics from './amp';
+import AmpGeo from '../../legacy/components/AmpGeo';
 
 const ATIAnalytics = () => {
   const { isAmp } = use(RequestContext);

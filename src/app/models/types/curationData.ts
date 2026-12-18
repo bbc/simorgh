@@ -5,7 +5,6 @@ import {
   PortraitClipMediaBlock,
 } from '#app/components/MediaLoader/types';
 import { RadioScheduleData } from '#app/models/types/radioSchedule';
-import { LiveRadioTipoBlock } from '#app/models/types/media';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import { MostReadData } from '../../components/MostRead/types';
 
@@ -98,7 +97,7 @@ export interface BaseCuration {
   };
   contentType?: string;
   pageTitle?: string;
-  mediaCollection?: (MediaCollection | LiveRadioTipoBlock)[];
+  mediaCollection?: MediaCollection[];
   associatedContent?: {
     uri?: string;
   };

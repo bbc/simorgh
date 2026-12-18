@@ -1,3 +1,5 @@
+import { TopicDiscoveryData } from './types';
+
 export const topicTagsFixture = [
   {
     topicId: 'c2lemz0vkm8t',
@@ -312,6 +314,79 @@ export const multipleTopicsFixture = {
       ],
     },
     contentType: 'application/json; charset=utf-8',
+  },
+};
+
+export const topicDiscoveryFixture: TopicDiscoveryData = {
+  data: {
+    items: [
+      {
+        type: 'article',
+        isLive: false,
+        title:
+          'Bolsonaro é internado para passar por cirurgia no ombro; entenda quadro',
+        firstPublished: '2026-05-01T14:03:47.258Z',
+        lastPublished: '2026-05-01T14:03:47.258Z',
+        link: 'https://www.bbc.com/portuguese/articles/c87qxd14w02o',
+        imageUrl:
+          'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/09f7/live/9949c950-4561-11f1-b7db-f51258e69c9a.jpg.webp',
+        description:
+          'Segundo decisão judicial, a necessidade da cirurgia foi comprovada por relatórios médicos que apontam dores recorrentes e intermitentes no ombro.',
+        imageAlt: 'Jair Bolsonaro',
+        isPortraitImage: false,
+        id: 'c87qxd14w02o',
+      },
+      {
+        type: 'article',
+        isLive: false,
+        title:
+          'Em nova derrota para o governo, Congresso derruba veto de Lula e abre caminho para redução de pena de Bolsonaro ',
+        firstPublished: '2026-04-30T18:47:30.000Z',
+        lastPublished: '2026-04-30T18:47:30.000Z',
+        link: 'https://www.bbc.com/portuguese/articles/cwy29k5z29yo',
+        imageUrl:
+          'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/e6d0/live/a16796d0-44c6-11f1-9e0b-03e26e181ce8.jpg.webp',
+        description:
+          'Parlamentares mantêm aprovado projeto de lei que reduz as punições aos condenados pelos atos golpistas e pelo 8 de Janeiro, e abre caminho para que ex-presidente Jair Bolsonaro fique menos tempo em regime fechado',
+        imageAlt:
+          'Davi Alcolumbre diate do painel do Senado em sessão conjunta do Congresso que derrubou veto de Lula à dosimetria ',
+        isPortraitImage: false,
+        id: 'cwy29k5z29yo',
+      },
+      {
+        type: 'article',
+        isLive: false,
+        title:
+          'Família de Alexandre de Moraes quer me constranger com processo baseado em alegação falsa, diz senador Alessandro Vieira',
+        firstPublished: '2026-04-30T16:51:26.506Z',
+        lastPublished: '2026-04-30T17:29:50.284Z',
+        link: 'https://www.bbc.com/portuguese/articles/cn5pz7w0qk2o',
+        imageUrl:
+          'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/d681/live/06470410-4417-11f1-9fe7-21f79f0ffc75.jpg.webp',
+        description:
+          "Em entrevista à BBC News Brasil, relator da CPI do Crime Organizado, que pediu o indiciamento de ministros do Supremo e de Paulo Gonet, defende reforma do judiciário: 'Ninguém pode achar normal um ministro voando de carona com dono de bet'.",
+        imageAlt:
+          'Alessandro Vieira está sentado em uma cadeira em seu gabinete. Ele usa um terno azul com uma gravata cinza a blusa branca, além de óculos de grau.',
+        isPortraitImage: false,
+        id: 'cn5pz7w0qk2o',
+      },
+      {
+        type: 'article',
+        isLive: false,
+        title:
+          "Lula não se pronuncia sobre rejeição de Messias e Haddad lamenta: 'Gosto amargo'",
+        firstPublished: '2026-04-30T14:03:06.962Z',
+        lastPublished: '2026-04-30T14:03:06.962Z',
+        link: 'https://www.bbc.com/portuguese/articles/cvgzdpvn729o',
+        imageUrl:
+          'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/7c56/live/de9ee8b0-4498-11f1-b4a4-6ff2bccf200b.jpg.webp',
+        description:
+          "Ex-ministro da Fazenda e pré-candidato ao governo de São Paulo afirma que não há vencedores após a rejeição de Messias pelo Senado. 'O combate à corrupção e ao crime organizado perdeu um aliado no Supremo'.",
+        imageAlt: 'Lula e Haddad sentados olhando para baixo em silêncio.',
+        isPortraitImage: false,
+        id: 'cvgzdpvn729o',
+      },
+    ],
   },
 };
 

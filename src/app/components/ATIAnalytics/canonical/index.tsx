@@ -14,7 +14,6 @@ import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import useConnectionBackOnlineTracker from '#app/hooks/useConnectionBackOnlineTracker';
 import useConnectionTypeTracker from '#app/hooks/useConnectionTypeTracker';
 import usePWAOfflineTracking from '#app/hooks/usePWAOfflineTracking';
-import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import { ATIAnalyticsProps } from '../types';
 import getNoScriptTrackingPixelUrl from './getNoScriptTrackingPixelUrl';
 import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
@@ -60,23 +59,15 @@ const CanonicalATIAnalytics = ({
   const hasSentBeacon = useRef(false);
 
   useEffect(() => {
-    if (hasSentBeacon.current || !isHydrated || !reverbParams || isOperaProxy())
-      return;
+    if (hasSentBeacon.current || !isHydrated || isOperaProxy()) return;
 
     hasSentBeacon.current = true;
     sendBeacon(reverbParams, resonanceParams);
   }, [isHydrated, reverbParams, resonanceParams]);
 
-  const freshness =
-    reverbParams?.params.page.additionalProperties?.experience_presentation;
-  const liteSiteReverbURL = addArticleFreshnessToUrl({
-    url: reverbUrlHelper.getLitePageViewUrl(reverbParams),
-    freshness,
-  });
-  const operaMiniPageViewReverbURL = addArticleFreshnessToUrl({
-    url: reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams),
-    freshness,
-  });
+  const liteSiteReverbURL = reverbUrlHelper.getLitePageViewUrl(reverbParams);
+  const operaMiniPageViewReverbURL =
+    reverbUrlHelper.getOperaMiniPageViewUrl(reverbParams);
 
   return (
     <>
@@ -84,14 +75,15 @@ const CanonicalATIAnalytics = ({
       {isLite &&
         addScript({
           script: sendPageViewBeaconLite,
-          parameters: [liteSiteReverbURL, isOperaProxy],
+          parameters: [liteSiteReverbURL],
           nonce,
         })}
-      {addScript({
-        script: sendPageViewBeaconOperaMini,
-        parameters: [operaMiniPageViewReverbURL, isOperaProxy],
-        nonce,
-      })}
+      {!isLite &&
+        addScript({
+          script: sendPageViewBeaconOperaMini,
+          parameters: [operaMiniPageViewReverbURL, isOperaProxy],
+          nonce,
+        })}
       {renderNoScriptTrackingPixel({ reverbParams })}
     </>
   );

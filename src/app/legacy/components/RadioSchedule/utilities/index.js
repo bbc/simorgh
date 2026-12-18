@@ -1,4 +1,4 @@
-import { formatDuration } from '#app/lib/utilities/timestamp';
+import { formatDuration } from '#psammead/psammead-timestamp-container/src/utilities';
 import {
   EBON,
   SHADOW,

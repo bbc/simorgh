@@ -29,16 +29,12 @@ export default {
     }),
   textWrapper: ({ spacings, mq, isLite }: Theme) =>
     css({
-      width: '100%',
+      width: isLite ? '100%' : 'calc(100% - 7.5rem)',
       padding: `0 ${spacings.FULL}rem`,
 
-      ...(!isLite && {
-        width: 'calc(100% - 7.5rem)',
-
-        [mq.GROUP_1_MAX_WIDTH]: {
-          width: 'calc(100% - 5rem)',
-        },
-      }),
+      [mq.GROUP_1_MAX_WIDTH]: {
+        width: 'calc(100% - 5rem)',
+      },
 
       [mq.GROUP_3_MIN_WIDTH]: {
         padding: `0 ${spacings.DOUBLE}rem`,

@@ -1,12 +1,12 @@
+import { use } from 'react';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
-import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import styles from './styles';
-import headingStyles from '../headings.module.scss';
 
 const MyNewsPageGuest = () => {
-  const translations = useMyNewsLabelTranslations();
+  const { translations } = use(ServiceContext);
 
   return (
     <>
@@ -14,7 +14,7 @@ const MyNewsPageGuest = () => {
         id="content"
         tabIndex={-1}
         level={1}
-        className={headingStyles.guestHeading}
+        css={styles.heading}
         size="paragon"
       >
         {translations?.myNews?.guestTitle}

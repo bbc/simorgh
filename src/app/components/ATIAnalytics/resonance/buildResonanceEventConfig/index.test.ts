@@ -2,13 +2,16 @@ import {
   VIEW_EVENT,
   CLICK_EVENT,
 } from '#app/lib/analyticsUtils/analytics.const';
-import { isMobile } from '#app/contexts/AppOptimizelyProvider/userAttributes';
+import { isMobile } from '#app/legacy/containers/PageHandlers/withOptimizelyProvider/userAttributes';
 import { ATIEventTrackingProps } from '../../types';
 import buildResonanceEventConfig from '.';
 
-jest.mock('#app/contexts/AppOptimizelyProvider/userAttributes', () => ({
-  isMobile: jest.fn(),
-}));
+jest.mock(
+  '#app/legacy/containers/PageHandlers/withOptimizelyProvider/userAttributes',
+  () => ({
+    isMobile: jest.fn(),
+  }),
+);
 
 describe('buildResonanceEventConfig', () => {
   afterEach(() => {

@@ -1,4 +1,4 @@
-import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
 import {
   render,
   getByText,

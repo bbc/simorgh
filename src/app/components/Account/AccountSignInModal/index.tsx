@@ -10,7 +10,6 @@ import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import useViewTracker from '#app/hooks/useViewTracker';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import styles from './index.styles';
-import textStyles from './index.module.scss';
 
 type AccountSignInModalProps = {
   onClose: () => void;
@@ -77,11 +76,11 @@ const AccountSignInModal = ({
               id="account-sign-in-modal-title"
               level={2}
               size="trafalgar"
-              className={textStyles.title}
+              css={styles.title}
             >
               {title}
             </Heading>
-            <Paragraph size="bodyCopy" className={textStyles.description}>
+            <Paragraph size="bodyCopy" css={styles.description}>
               {description}
             </Paragraph>
             <div css={styles.actionsContainer}>

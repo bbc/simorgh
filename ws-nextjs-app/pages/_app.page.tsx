@@ -1,3 +1,4 @@
+import 'temporal-polyfill/global';
 import { AppProps } from 'next/app';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import ThemeProvider from '#app/components/ThemeProvider';
@@ -19,19 +20,17 @@ import { EventTrackingContextProvider } from '#app/contexts/EventTrackingContext
 import { UserContextProvider } from '#app/contexts/UserContext';
 import { AccountProvider } from '#app/contexts/AccountContext';
 import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
-import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
-import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import { IdctaConfig } from '#app/models/types/account';
 
 interface Props {
   pageProps: {
-    articleFreshnessReferenceTime?: number;
     bbcOrigin?: string;
     cspHeader?: string | null;
     id?: string;
     isAmp: boolean;
     isApp?: boolean;
     isLite?: boolean;
+    isNextJs: boolean;
     isAvEmbeds?: boolean;
     nonce?: string | null;
     serverSideExperiments: ServerSideExperiment[] | null;
@@ -61,20 +60,19 @@ interface Props {
 export default function CustomApp({
   Component,
   pageProps,
-  router,
 }: AppProps<Props['pageProps']>) {
   if (!pageProps.service) {
     return <Component {...pageProps} />;
   }
 
   const {
-    articleFreshnessReferenceTime,
     bbcOrigin,
     cspHeader = null,
     id,
     isAmp,
     isApp = false,
     isLite = false,
+    isNextJs = true,
     isAvEmbeds = false,
     nonce = null,
     serverSideExperiments = null,
@@ -130,53 +128,38 @@ export default function CustomApp({
           showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}
           serverSideExperiments={serverSideExperiments}
           country={country}
+          isNextJs={isNextJs}
           isUK={isUK ?? false}
           primaryMediaType={primaryMediaType}
         >
-          <AppOptimizelyProvider>
-            {status === 200 && (
-              <ReturnVisitTracking
-                pageType={pageType}
-                url={router.asPath?.split('#')[0] ?? pathname}
-              />
-            )}
-            <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider
-                metadata={pageData?.metadata}
-                referenceTime={articleFreshnessReferenceTime}
-              >
-                <EventTrackingContextProvider atiData={atiAnalytics}>
-                  {isAvEmbeds ? (
+          <AccountProvider initialConfig={idctaConfig}>
+            <ReverbParamsContextProvider metadata={pageData?.metadata}>
+              <EventTrackingContextProvider atiData={atiAnalytics}>
+                {isAvEmbeds ? (
+                  <ThemeProvider service={service} variant={variant}>
+                    {RenderChildrenOrError}
+                  </ThemeProvider>
+                ) : (
+                  <UserContextProvider>
                     <ThemeProviderSCSSModules
                       service={service}
                       variant={variant}
                     >
                       <ThemeProvider service={service} variant={variant}>
-                        {RenderChildrenOrError}
+                        <PageWrapper
+                          navItems={navItems}
+                          pageData={pageData}
+                          status={status}
+                        >
+                          {RenderChildrenOrError}
+                        </PageWrapper>
                       </ThemeProvider>
                     </ThemeProviderSCSSModules>
-                  ) : (
-                    <UserContextProvider>
-                      <ThemeProviderSCSSModules
-                        service={service}
-                        variant={variant}
-                      >
-                        <ThemeProvider service={service} variant={variant}>
-                          <PageWrapper
-                            navItems={navItems}
-                            pageData={pageData}
-                            status={status}
-                          >
-                            {RenderChildrenOrError}
-                          </PageWrapper>
-                        </ThemeProvider>
-                      </ThemeProviderSCSSModules>
-                    </UserContextProvider>
-                  )}
-                </EventTrackingContextProvider>
-              </ReverbParamsContextProvider>
-            </AccountProvider>
-          </AppOptimizelyProvider>
+                  </UserContextProvider>
+                )}
+              </EventTrackingContextProvider>
+            </ReverbParamsContextProvider>
+          </AccountProvider>
         </RequestContextProvider>
       </ServiceContextProvider>
     </ToggleContextProvider>

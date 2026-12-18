@@ -32,7 +32,7 @@ export interface OnDemandAudioProps {
     episodeId: string;
     releaseDateTimeStamp: number;
     imageUrl: string;
-    imageAltText: string | null;
+    imageAltText: string;
     promoBrandTitle?: string | null;
     promoSeriesTitle?: string | null;
     durationISO8601: string;

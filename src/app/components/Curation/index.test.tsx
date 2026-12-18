@@ -25,7 +25,6 @@ import { MostReadData } from '../MostRead/types';
 import { RadioScheduleData } from '../../models/types/radioSchedule';
 import { MediaCollection, PortraitClipMediaBlock } from '../MediaLoader/types';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
-import { HOME_PAGE, LIVE_RADIO_PAGE } from '../../routes/utils/pageTypes';
 
 jest.mock('#app/lib/utilities/getEnvConfig', () => ({
   getEnvConfig: jest.fn(() => ({ SIMORGH_APP_ENV: 'test' })),
@@ -210,35 +209,6 @@ describe('Curation', () => {
       );
 
       expect(getByTestId(testId)).toBeInTheDocument();
-    },
-  );
-
-  it.each`
-    pageType           | enabledToggle              | disabledToggle
-    ${LIVE_RADIO_PAGE} | ${'liveRadioSchedule'}     | ${'homePageRadioSchedule'}
-    ${HOME_PAGE}       | ${'homePageRadioSchedule'} | ${'liveRadioSchedule'}
-  `(
-    'should use the $enabledToggle toggle for the radio schedule on $pageType',
-    ({ pageType, enabledToggle, disabledToggle }) => {
-      const { getByTestId } = render(
-        <Curation
-          position={0}
-          visualStyle={NONE}
-          visualProminence={NORMAL}
-          summaries={[]}
-          radioSchedule={afriqueHomePage.data.curations[4].radioSchedule}
-          pageType={pageType}
-        />,
-        {
-          toggles: {
-            [enabledToggle]: { enabled: true },
-            [disabledToggle]: { enabled: false },
-          },
-          service: 'afrique',
-        },
-      );
-
-      expect(getByTestId('radio-schedule')).toBeInTheDocument();
     },
   );
 

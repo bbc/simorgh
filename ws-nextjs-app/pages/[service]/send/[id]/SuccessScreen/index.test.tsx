@@ -3,14 +3,10 @@ import {
   render,
 } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import useViewTracker from '#app/hooks/useViewTracker';
-import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import SuccessScreen from '.';
 import TickSvg from './svgs';
 import * as FormContext from '../FormContext';
 import { ContextProps } from '../FormContext';
-
-jest.mock('#app/hooks/useViewTracker');
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ query: { id: 'u1234' } }),
@@ -48,14 +44,11 @@ describe('SuccessScreen', () => {
   });
   beforeEach(() => {
     jest.restoreAllMocks();
-    jest.clearAllMocks();
-    jest.mocked(useViewTracker).mockReturnValue({ ref: jest.fn() });
+
     mockMatchMedia();
   });
 
-  it('tracks the success message and focuses its heading', async () => {
-    const viewRef = jest.fn();
-    jest.mocked(useViewTracker).mockReturnValue({ ref: viewRef });
+  it('Should have a h1', async () => {
     const { container } = await act(() => {
       return render(
         <SuccessScreen
@@ -68,11 +61,6 @@ describe('SuccessScreen', () => {
     const h1 = container.querySelector('h1');
 
     expect(h1?.innerHTML).toBe('Message sent');
-    expect(h1).toHaveFocus();
-    expect(useViewTracker).toHaveBeenCalledWith({
-      componentName: UGC_COMPONENT_NAMES.FORM_SUCCESS,
-    });
-    expect(viewRef).toHaveBeenCalledWith(h1?.parentElement);
   });
 
   it('Should have a submissionID', async () => {

@@ -1,5 +1,8 @@
+import { useEffect } from 'react';
 import 'temporal-polyfill/global';
 import { Global } from '@emotion/react';
+import isChromatic from 'chromatic/isChromatic';
+import { forceVisible } from 'react-lazyload';
 import { Preview } from '@storybook/react-webpack5';
 import GlobalStyles from '#app/components/GlobalStyles';
 import DocsDecorator from './DocsDecorator';
@@ -173,6 +176,12 @@ const preview: Preview = {
     // @ts-expect-error services decorator required for Storybook
     withServicesDecorator(),
     story => {
+      useEffect(() => {
+        if (isChromatic()) {
+          forceVisible();
+        }
+      }, []);
+
       return (
         <>
           <Global

@@ -17,12 +17,10 @@ To send view events to ATI or Optimizely use [`useViewTracker`](?path=/docs/hook
 
 ### Options
 
-| Option     | Type    | Required | Default   | Description                                                                                                                    |
-| ---------- | ------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| enabled    | boolean | no       | `true`    | Set to `false` to stop observing and disconnect the observer, e.g. once the element has been seen and no longer needs tracking |
-| threshold  | number  | no       | `0.5`     | The proportion of the element, between 0 and 1, that must be visible for `isInView` to be `true`                               |
-| rootMargin | string  | no       | undefined | Margin around the viewport root (passed to `IntersectionObserver`), e.g. `'250px 0px'` to trigger before entering the viewport |
-| once       | boolean | no       | `false`   | Set to `true` to disconnect the observer after the element first meets the visibility threshold and keep `isInView` as `true`  |
+| Option    | Type    | Required | Default | Description                                                                                                                    |
+| --------- | ------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| enabled   | boolean | no       | `true`  | Set to `false` to stop observing and disconnect the observer, e.g. once the element has been seen and no longer needs tracking |
+| threshold | number  | no       | `0.5`   | The proportion of the element, between 0 and 1, that must be visible for `isInView` to be `true`                               |
 
 ### Usage
 

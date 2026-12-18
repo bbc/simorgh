@@ -2,13 +2,10 @@ import { css, Theme } from '@emotion/react';
 
 const IMAGE_WIDTH = 184;
 const IMAGE_WIDTH_GROUP_3_MIN_WIDTH = 224;
-// Keep in sync with $image-width-group-4-min-width in index.module.scss.
-const IMAGE_WIDTH_GROUP_4_MIN_WIDTH = 420;
 
 const styles = {
   IMAGE_WIDTH,
   IMAGE_WIDTH_GROUP_3_MIN_WIDTH,
-  IMAGE_WIDTH_GROUP_4_MIN_WIDTH,
   card: ({ mq }: Theme) =>
     css({
       height: 'auto',
@@ -32,6 +29,11 @@ const styles = {
       [mq.GROUP_4_MIN_WIDTH]: {
         width: '75%',
       },
+    }),
+  paragraph: ({ palette }: Theme) =>
+    css({
+      paddingBottom: '1rem',
+      color: palette.WHITE,
     }),
   image: ({ mq }: Theme) =>
     css({

@@ -29,10 +29,18 @@ const styles = {
         marginInline: `-${spacings.DOUBLE}rem`,
       },
     }),
-  description: ({ spacings }: Theme) =>
+  title: ({ palette, spacings }: Theme) =>
+    css({
+      paddingTop: `${spacings.FULL}rem`,
+      paddingBottom: `${spacings.TRIPLE}rem`,
+      display: 'block',
+      color: palette.GHOST,
+    }),
+  description: ({ palette, spacings }: Theme) =>
     css({
       paddingBottom: `${spacings.TRIPLE}rem`,
       display: 'block',
+      color: palette.GHOST,
     }),
   curationStyles: ({ palette }: Theme) =>
     css({

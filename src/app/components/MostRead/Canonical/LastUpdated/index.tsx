@@ -1,11 +1,10 @@
-import Timestamp from '#app/components/TimestampContainer';
+import Timestamp from '../../../../legacy/psammead/psammead-timestamp-container/src';
 
 interface LastUpdatedProps {
   locale: string;
   prefix: string;
   timestamp: number | string;
-  timezone?: string;
-  datetimeMonthDayFormat?: string;
+  timezone: string;
 }
 
 const LastUpdated = ({
@@ -13,15 +12,12 @@ const LastUpdated = ({
   prefix,
   timestamp,
   timezone,
-  datetimeMonthDayFormat,
 }: LastUpdatedProps) => (
   <Timestamp
     timestamp={timestamp}
     dateTimeFormat="YYYY-MM-DD"
     prefix={prefix}
     format="LL"
-    monthDayFormat={datetimeMonthDayFormat}
-    omitCurrentYear
     locale={locale}
     timezone={timezone}
     padding={false}

@@ -16,7 +16,7 @@ const testSuites = [
     runforEnv: ['local', 'test'],
     tests: [assertLiveTvPage],
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 const atiAnalyticsTestSuites = [
   {
@@ -29,7 +29,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'player-live',
     tests: [assertPageView, assertResonancePageView],
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 runTestsForPage({
   testSuites,

@@ -2,6 +2,7 @@
 import { use } from 'react';
 import { css, Theme } from '@emotion/react';
 import moment from 'moment';
+import path from 'ramda/src/path';
 import isMediaType from '#app/lib/utilities/isMedia';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
@@ -51,10 +52,10 @@ const HiearchicalGrid = ({
 }: CurationGridProps) => {
   const { isAmp } = use(RequestContext);
   const { translations } = use(ServiceContext);
-  const audioTranslation = translations?.media?.audio;
-  const videoTranslation = translations?.media?.video;
-  const photoGalleryTranslation = translations?.media?.photogallery;
-  const durationTranslation = translations?.media?.duration;
+  const audioTranslation = path(['media', 'audio'], translations);
+  const videoTranslation = path(['media', 'video'], translations);
+  const photoGalleryTranslation = path(['media', 'photogallery'], translations);
+  const durationTranslation = path(['media', 'duration'], translations);
   if (!summaries || summaries.length < 3) return null;
 
   const promoItems = summaries.slice(0, 12);
@@ -86,6 +87,10 @@ const HiearchicalGrid = ({
         data-testid="topic-promos"
       >
         {promoItems.map((promo, i) => {
+          const duration = moment.duration(promo.duration, 'seconds');
+          const separator = ',';
+          const formattedDuration = formatDuration({ duration, separator });
+          const durationString = `, ${durationTranslation} ${formattedDuration}`;
           const useLargeImages = i === 0 && promoItems.length >= 3;
           const isFirstPromo = i === 0;
           const lazyLoadImages = !(isFirstPromo && isFirstCuration);
@@ -133,12 +138,6 @@ const HiearchicalGrid = ({
             !showLiveLabel &&
             promo.duration &&
             ['video', 'audio'].includes(promo.type);
-          const durationString = showDuration
-            ? `, ${durationTranslation} ${formatDuration({
-                duration: moment.duration(promo.duration, 'seconds'),
-                separator: ',',
-              })}`
-            : '';
           const linkCss = inSituMediaBlocks ? styles.headlineLink : undefined;
           const mediaHeadline = (
             <>
@@ -175,7 +174,7 @@ const HiearchicalGrid = ({
                     {showLiveLabel ? (
                       <LiveLabel
                         id={promo.id}
-                        pulseVariant={isFirstPromo ? 'firstPromo' : 'standard'}
+                        className={isFirstPromo ? 'first-promo' : undefined}
                       >
                         {mediaHeadline}
                       </LiveLabel>
@@ -193,7 +192,11 @@ const HiearchicalGrid = ({
                   >
                     {showLiveLabel ? (
                       <LiveLabel
-                        pulseVariant={isFirstPromo ? 'firstPromo' : 'standard'}
+                        {...(isFirstPromo
+                          ? {
+                              className: 'first-promo',
+                            }
+                          : undefined)}
                       >
                         {promo.title}
                       </LiveLabel>

@@ -73,7 +73,7 @@ const useScrollDepthTracker = (
   getBounds: GetTrackingBounds = getArticleBounds,
 ) => {
   const { isAmp, isLite } = use(RequestContext);
-  const { service } = use(ServiceContext);
+  const { service, resonanceEnabled } = use(ServiceContext);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
   const {
@@ -140,31 +140,34 @@ const useScrollDepthTracker = (
             },
           });
 
-          const shouldSendResonanceEvent = shouldDispatchEventBeacon({
-            campaignID,
-            componentName: `${componentName}-${threshold}`,
-            pageIdentifier,
-            platform,
-            producerId,
-            producerName,
-            service,
-            statsDestination,
-            trackingIsEnabled,
-            eventSent: false,
-            alwaysInView: false,
-          });
-          if (shouldSendResonanceEvent) {
-            dispatchViewabilityEvent(
-              buildResonanceEventConfig({
-                pageIdentifier,
-                campaignID,
-                componentName: `${componentName}-${threshold}`,
-                producerName,
-                type: VIEW_EVENT,
-                platform,
-                isSignedIn,
-              }),
-            );
+          // Temporary Resonance dual-run, independent of the Reverb dispatch above (see ticket).
+          if (resonanceEnabled) {
+            const shouldSendResonanceEvent = shouldDispatchEventBeacon({
+              campaignID,
+              componentName: `${componentName}-${threshold}`,
+              pageIdentifier,
+              platform,
+              producerId,
+              producerName,
+              service,
+              statsDestination,
+              trackingIsEnabled,
+              eventSent: false,
+              alwaysInView: false,
+            });
+            if (shouldSendResonanceEvent) {
+              dispatchViewabilityEvent(
+                buildResonanceEventConfig({
+                  pageIdentifier,
+                  campaignID,
+                  componentName: `${componentName}-${threshold}`,
+                  producerName,
+                  type: VIEW_EVENT,
+                  platform,
+                  isSignedIn,
+                }),
+              );
+            }
           }
         }
       });
@@ -191,6 +194,7 @@ const useScrollDepthTracker = (
     producerId,
     producerName,
     service,
+    resonanceEnabled,
     shouldTrack,
     statsDestination,
     trackingIsEnabled,

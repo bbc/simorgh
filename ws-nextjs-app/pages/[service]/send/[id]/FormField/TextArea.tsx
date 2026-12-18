@@ -1,11 +1,9 @@
 import { use } from 'react';
-import clsx from 'clsx';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
 import Label from './FieldLabel';
 import styles from './styles';
-import textStyles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -51,10 +49,10 @@ export default ({
       />
       {hasWordLimit && (
         <Paragraph
-          className={clsx(
-            textStyles.maxWordLabel,
-            useErrorTheme && textStyles.erroredMaxWordLabel,
-          )}
+          css={[
+            styles.maxWordLabel,
+            useErrorTheme && styles.erroredMaxWordLabel,
+          ]}
           fontVariant="sansRegular"
           size="brevier"
           id={describedByWordLimit}

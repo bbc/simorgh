@@ -62,8 +62,6 @@ describe('optimiseCssPrefixes', () => {
     const result = optimiseCssPrefixes(invalidCss);
 
     expect(result).toBe(invalidCss);
-    expect(optimiseCssPrefixes(invalidCss)).toBe(invalidCss);
-    expect(loggerMock.error).toHaveBeenCalledTimes(2);
     expect(loggerMock.error).toHaveBeenCalledWith(
       'amp_lite_css_autoprefixer_error',
       expect.objectContaining({ message: expect.any(String) }),

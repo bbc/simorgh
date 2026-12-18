@@ -51,20 +51,8 @@ const styles = {
               backgroundColor: palette.BLACK,
               color: palette.WHITE,
 
-              '.external-svg': {
+              svg: {
                 color: palette.WHITE,
-                "@supports not ((mask-image: url('')) or (-webkit-mask-image: url('')))":
-                  { filter: 'invert(1)' },
-                [mq.FORCED_COLOURS]: {
-                  color: 'CanvasText',
-                  filter: 'none',
-                  "@supports not ((mask-image: url('')) or (-webkit-mask-image: url('')))":
-                    {
-                      '@media (prefers-color-scheme: dark)': {
-                        filter: 'invert(1)',
-                      },
-                    },
-                },
               },
             },
           }),
@@ -75,7 +63,7 @@ const styles = {
               position: 'absolute',
               bottom: 0,
 
-              '.external-svg': {
+              svg: {
                 width: `${spacings.DOUBLE}rem`,
                 height: `${spacings.DOUBLE}rem`,
               },

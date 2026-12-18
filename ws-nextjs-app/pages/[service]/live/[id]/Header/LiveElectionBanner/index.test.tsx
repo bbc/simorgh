@@ -5,7 +5,7 @@ import LiveElectionBanner from '.';
 
 const ELEMENT_ID = 'election-banner';
 
-// Rendered through the test provider tree, which includes AppOptimizelyProvider;
+// Rendered through the Next.js provider tree, which lazy-loads withOptimizelyProvider;
 // await act so that resolves before assertions run.
 const renderLiveElectionBanner = async (
   options?: Parameters<typeof render>[1],

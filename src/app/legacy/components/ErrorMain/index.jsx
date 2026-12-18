@@ -1,10 +1,9 @@
 import styled from '@emotion/styled';
 import InlineLink from '#app/components/InlineLink';
-import Paragraph from '#app/components/Paragraph';
+import Paragraph from '#psammead/psammead-paragraph/src';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import Grid, { GelPageGrid } from '#components/Grid';
 import { REITH_SANS } from '#app/components/ThemeProvider/fontFamilies';
-import styles from './index.module.scss';
 
 const StatusCode = styled.span`
   ${({ theme: { fontSizes } }) => fontSizes.paragon};
@@ -24,6 +23,10 @@ const Heading = styled.h1`
 
 const StyledGelPageGrid = styled(GelPageGrid)`
   padding-bottom: 4rem;
+`;
+
+const CustomParagraph = styled(Paragraph)`
+  padding-top: 0.2rem;
 `;
 
 const ErrorMain = ({
@@ -73,26 +76,19 @@ const ErrorMain = ({
       <Heading id="content" tabIndex="-1">
         {title}
       </Heading>
-      <Paragraph legacy className={styles.paragraph}>
-        {message}
-      </Paragraph>
+      <CustomParagraph>{message}</CustomParagraph>
       <ul>
         {solutions.map(text => (
-          <Paragraph
-            legacy
-            className={styles.paragraph}
-            as="li"
-            key={idSanitiser(text)}
-          >
+          <CustomParagraph as="li" key={idSanitiser(text)}>
             {text}
-          </Paragraph>
+          </CustomParagraph>
         ))}
       </ul>
-      <Paragraph legacy className={styles.paragraph}>
+      <CustomParagraph>
         {callToActionFirst}
         <InlineLink to={callToActionLinkUrl} text={callToActionLinkText} />
         {callToActionLast}
-      </Paragraph>
+      </CustomParagraph>
     </Grid>
   </StyledGelPageGrid>
 );

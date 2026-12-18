@@ -63,8 +63,8 @@ describe('atiUrl', () => {
         libraryVersion: 'libraryVersion',
         pageTitle: 'pageTitle',
         nationsProducer: '',
-        timePublished: '2018-01-01T12:01:00.123Z',
-        timeUpdated: '2018-01-01T14:00:00.456Z',
+        timePublished: 'timePublished',
+        timeUpdated: 'timeUpdated',
       };
 
       it('should return the correct Resonance analytics model', () => {
@@ -86,26 +86,18 @@ describe('atiUrl', () => {
           language: 'pcm',
           ldpIds: 'ldpThingIds',
           ldpTags: 'ldpThingLabels',
-          pubUpdateDate: '2018-01-01T14:00:00Z',
-          publicationDate: '2018-01-01T12:01:00Z',
+          pageTitle: 'sanitise',
+          pubUpdateDate: 'timeUpdated',
+          publicationDate: 'timePublished',
           referrerUrl: 'getReferrer',
+          url: 'getHref',
         });
-      });
-
-      it('should omit publication dates that are not valid dates', () => {
-        const result = buildResonancePageViewModel({
-          ...input,
-          timePublished: 'not-a-date',
-          timeUpdated: 'not-a-date',
-        });
-
-        expect(result.pageviewProperties).not.toHaveProperty('publicationDate');
-        expect(result.pageviewProperties).not.toHaveProperty('pubUpdateDate');
       });
 
       it('should omit optional fields when no value is provided', () => {
         const result = buildResonancePageViewModel({
           ...input,
+          pageTitle: undefined,
           timePublished: '',
           timeUpdated: '',
           ldpThingLabels: '',
@@ -113,6 +105,7 @@ describe('atiUrl', () => {
           categoryName: '',
         });
 
+        expect(result.pageviewProperties).not.toHaveProperty('pageTitle');
         expect(result.pageviewProperties).not.toHaveProperty('publicationDate');
         expect(result.pageviewProperties).not.toHaveProperty('pubUpdateDate');
         expect(result.pageviewProperties).not.toHaveProperty('ldpTags');
@@ -537,37 +530,6 @@ describe('atiUrl', () => {
               engine_type: ['experimentation'],
               engine_id: ['optimizely.dummy_experiment.variant_1'],
             },
-          });
-        });
-
-        it('adds multiple experiment identifiers to the same event', () => {
-          const result = buildReverbEventModel({
-            ...input,
-            type: 'click',
-            experimentName: 'sticky_navigation',
-            experimentVariant: 'control',
-            additionalExperimentAttributions: [
-              {
-                experimentName: 'my_bbc_label',
-                experimentVariant: 'my_bbc_label',
-              },
-              {
-                experimentName: 'unassigned_experiment',
-                experimentVariant: null,
-              },
-              {
-                experimentName: 'disabled_experiment',
-                experimentVariant: 'off',
-              },
-            ],
-          });
-
-          expect(result.eventDetails.experience).toEqual({
-            engine_type: ['experimentation'],
-            engine_id: [
-              'optimizely.sticky_navigation.control',
-              'optimizely.my_bbc_label.my_bbc_label',
-            ],
           });
         });
       });

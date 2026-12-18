@@ -55,6 +55,11 @@ const styles = {
       marginLeft: '0',
     }),
 
+  sidebarText: (theme: Theme) =>
+    css({
+      color: theme.palette.SHADOW,
+    }),
+
   documentationLink: () =>
     css({
       margin: `${pixelsToRem(4)}rem`,

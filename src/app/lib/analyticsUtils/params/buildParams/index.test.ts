@@ -706,11 +706,32 @@ describe('buildAnalyticsParams', () => {
     pageTitle: 'Donald Trump',
   };
 
-  it('should return resonanceParams', () => {
+  it('should return null for resonanceParams when resonanceEnabled is not set', () => {
     const { resonanceParams } = buildAnalyticsParams({
       atiData,
       requestContext,
-      serviceContext,
+      // @ts-expect-error - invalid type required for testing purposes
+      serviceContext: { ...serviceContext, resonanceEnabled: null },
+    });
+
+    expect(resonanceParams).toBeNull();
+  });
+
+  it('should return null for resonanceParams when resonanceEnabled is false', () => {
+    const { resonanceParams } = buildAnalyticsParams({
+      atiData,
+      requestContext,
+      serviceContext: { ...serviceContext, resonanceEnabled: false },
+    });
+
+    expect(resonanceParams).toBeNull();
+  });
+
+  it('should return resonanceParams when resonanceEnabled is true', () => {
+    const { resonanceParams } = buildAnalyticsParams({
+      atiData,
+      requestContext,
+      serviceContext: { ...serviceContext, resonanceEnabled: true },
     });
 
     expect(resonanceParams).not.toBeNull();
@@ -725,12 +746,12 @@ describe('buildAnalyticsParams', () => {
     { platform: 'amp', shouldReturnResonanceParams: false },
     { platform: 'lite', shouldReturnResonanceParams: false },
   ])(
-    'should return resonanceParams: $shouldReturnResonanceParams when platform is $platform',
+    'should return resonanceParams: $shouldReturnResonanceParams when resonanceEnabled is true and platform is $platform',
     ({ platform, shouldReturnResonanceParams }) => {
       const { resonanceParams } = buildAnalyticsParams({
         atiData,
         requestContext: { ...requestContext, platform: platform as Platforms },
-        serviceContext,
+        serviceContext: { ...serviceContext, resonanceEnabled: true },
       });
 
       if (shouldReturnResonanceParams) {
@@ -740,4 +761,20 @@ describe('buildAnalyticsParams', () => {
       }
     },
   );
+
+  it('should always return reverbParams regardless of resonanceEnabled', () => {
+    const withResonance = buildAnalyticsParams({
+      atiData,
+      requestContext,
+      serviceContext: { ...serviceContext, resonanceEnabled: true },
+    });
+    const withoutResonance = buildAnalyticsParams({
+      atiData,
+      requestContext,
+      serviceContext: { ...serviceContext, resonanceEnabled: false },
+    });
+
+    expect(withResonance.reverbParams).toBeDefined();
+    expect(withoutResonance.reverbParams).toBeDefined();
+  });
 });

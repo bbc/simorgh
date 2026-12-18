@@ -1,5 +1,6 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
+import pathOr from 'ramda/src/pathOr';
 import {
   StoryPromoLi,
   StoryPromoUl,
@@ -132,7 +133,11 @@ const FeaturesAnalysis = ({
 }) => {
   const { translations } = use(ServiceContext);
 
-  const title = translations?.featuresAnalysisTitle ?? 'Features & Analysis';
+  const title = pathOr(
+    'Features & Analysis',
+    ['featuresAnalysisTitle'],
+    translations,
+  );
 
   return (
     <CpsOnwardJourney

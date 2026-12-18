@@ -1,3 +1,4 @@
+import pathOr from 'ramda/src/pathOr';
 import isEmpty from 'ramda/src/isEmpty';
 
 const getAuthorTwitterHandle = articleContentBlocks => {
@@ -7,18 +8,38 @@ const getAuthorTwitterHandle = articleContentBlocks => {
 
   if (!firstByline) return null;
 
-  const [firstContributor, ...otherContributors] =
-    firstByline?.model?.blocks ?? null;
+  const [firstContributor, ...otherContributors] = pathOr(
+    null,
+    ['model', 'blocks'],
+    firstByline,
+  );
 
   if (!isEmpty(otherBylines) || !isEmpty(otherContributors)) return null;
 
-  const contributorBlocks = firstContributor?.model?.blocks ?? null;
+  const contributorBlocks = pathOr(null, ['model', 'blocks'], firstContributor);
   const contributorLink = contributorBlocks.find(
     block => block.type === 'link',
   );
-  const contributorHandle =
-    contributorLink?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]
-      ?.model?.blocks?.[0]?.model?.text ?? null;
+  const contributorHandle = pathOr(
+    null,
+    [
+      'model',
+      'blocks',
+      0,
+      'model',
+      'blocks',
+      0,
+      'model',
+      'blocks',
+      0,
+      'model',
+      'blocks',
+      0,
+      'model',
+      'text',
+    ],
+    contributorLink,
+  );
   const sanitizedcontributorHandle = contributorHandle
     ? contributorHandle.replace(/^@*/, '@')
     : null;

@@ -7,10 +7,7 @@ type OptimizelyParameters =
   | (Pick<OptimizelyContextInterface, 'optimizely'> &
       Pick<
         EventTrackingData,
-        | 'sendOptimizelyEvents'
-        | 'experimentVariant'
-        | 'componentName'
-        | 'optimizelyComponentName'
+        'sendOptimizelyEvents' | 'experimentVariant' | 'componentName'
       >)
   | undefined;
 
@@ -72,13 +69,8 @@ const trackComponentInOptimizely = (
 ) => {
   if (!optimizelyParameters) return;
 
-  const {
-    optimizely,
-    sendOptimizelyEvents,
-    experimentVariant,
-    componentName,
-    optimizelyComponentName,
-  } = optimizelyParameters;
+  const { optimizely, sendOptimizelyEvents, experimentVariant, componentName } =
+    optimizelyParameters;
 
   if (
     optimizely &&
@@ -89,7 +81,7 @@ const trackComponentInOptimizely = (
     const overrideAttributes = optimizely.user.attributes;
 
     optimizely.track(
-      `${optimizelyComponentName || componentName}-views`,
+      `${componentName}-views`,
       optimizely.user.id as string,
       overrideAttributes,
     );

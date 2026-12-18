@@ -113,10 +113,6 @@ export const service: DefaultServiceConfig = {
         dataSaving: 'کم ڈیٹا استعمال کرنے کے لیے صرف تحریر پڑھیں',
         articleDataSavingLinkText:
           'کم ڈیٹا استعمال کرنے کے لیے صرف تحریر پڑھیں',
-        switch: {
-          textOnly: 'صرف متن والی سائٹ',
-          fullSite: 'مکمل ورژن',
-        },
       },
       mediaAssetPage: {
         mediaPlayer: 'Media player',

@@ -3,13 +3,10 @@ import Heading from '#app/components/Heading';
 import { LiveRegionContextProvider } from '#app/components/LiveRegion/LiveRegionContext';
 import LiveRegion from '#app/components/LiveRegion';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import useViewTracker from '#app/hooks/useViewTracker';
-import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import { useFormContext } from '../FormContext';
 import { Section } from '../types';
 import FormField from '../FormField';
 import styles from './styles';
-import headingStyles from './index.module.scss';
 import Submit from '../SubmitButton';
 import fallbackTranslations from '../fallbackTranslations';
 import ErrorSummaryBox from '../MessageBox/ErrorSummaryBox';
@@ -29,10 +26,6 @@ export default function FormScreen({
 }: Props) {
   const { handleSubmit, submitted, validationErrors, attemptedSubmitCount } =
     useFormContext();
-
-  const formViewTracker = useViewTracker({
-    componentName: UGC_COMPONENT_NAMES.FORM_SCREEN,
-  });
 
   const {
     translations: {
@@ -107,11 +100,10 @@ export default function FormScreen({
   return (
     <>
       <Heading
-        {...formViewTracker}
         level={1}
         id="content"
         tabIndex={-1}
-        className={headingStyles.heading}
+        css={styles.heading}
         size="trafalgar"
       >
         {title}

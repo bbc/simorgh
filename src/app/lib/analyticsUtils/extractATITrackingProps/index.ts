@@ -1,23 +1,14 @@
 import { use } from 'react';
 import { EventTrackingContext } from '#app/contexts/EventTrackingContext';
-import {
-  ExperimentContext,
-  getExperimentAttribution,
-} from '#app/contexts/ExperimentContext';
 import { EventTrackingData, EventTrackingProps } from '../types';
 
 export default ({
   eventTrackingData,
   eventType,
   eventTrackingContextFromHook,
-  experimentContextFromHook,
 }: EventTrackingProps): EventTrackingData => {
   const eventTrackingContext =
     eventTrackingContextFromHook || use(EventTrackingContext);
-  const experimentContext =
-    experimentContextFromHook !== undefined || eventTrackingContextFromHook
-      ? (experimentContextFromHook ?? null)
-      : use(ExperimentContext);
 
   const {
     componentName = '',
@@ -26,20 +17,15 @@ export default ({
     format,
     detailedPlacement,
     preventNavigation,
+    sendOptimizelyEvents,
     optimizelyComponentName,
-    additionalExperimentAttributions,
+    experimentName,
+    experimentVariant,
     itemTracker,
     groupTracker,
     viewThreshold,
     alwaysInView,
   } = eventTrackingData || {};
-
-  const { experimentName, experimentVariant, sendOptimizelyEvents } =
-    getExperimentAttribution(experimentContext, {
-      experimentName: eventTrackingData?.experimentName,
-      experimentVariant: eventTrackingData?.experimentVariant,
-      sendOptimizelyEvents: eventTrackingData?.sendOptimizelyEvents,
-    });
 
   const {
     pageIdentifier,
@@ -73,9 +59,6 @@ export default ({
     optimizelyComponentName,
     experimentName,
     experimentVariant,
-    ...(additionalExperimentAttributions && {
-      additionalExperimentAttributions,
-    }),
     itemTracker,
     groupTracker,
     viewThreshold,

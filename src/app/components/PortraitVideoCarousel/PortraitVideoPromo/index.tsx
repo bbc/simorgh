@@ -18,7 +18,6 @@ import {
 import { PortraitClipMediaBlock } from '#app/components/MediaLoader/types';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import styles from './index.styles';
-import textStyles from './index.module.scss';
 
 const DEFAULT_TRANSLATION = {
   video: 'video',
@@ -150,11 +149,7 @@ export default ({
               <div css={styles.durationContainer} aria-hidden="true">
                 <Play css={styles.playIcon} isInverted />
                 <time dateTime={mediaISO8601Duration}>
-                  <Text
-                    size="brevier"
-                    className={textStyles.duration}
-                    css={styles.duration}
-                  >
+                  <Text size="brevier" css={styles.duration}>
                     {durationString}
                   </Text>
                 </time>
@@ -163,7 +158,6 @@ export default ({
             <Text
               size="pica"
               fontVariant="sansBold"
-              className={textStyles.title}
               css={styles.title}
               data-testid="text-contents"
             >

@@ -4,7 +4,7 @@ import type {
   PageviewProperties,
   BaseProperties,
 } from '@bbc/resonance';
-import { Platforms, Services } from '../../models/types/global';
+import { PageTypes, Platforms, Services } from '../../models/types/global';
 import { RequestContextProps } from '../../contexts/RequestContext';
 import { ServiceConfig } from '../../models/types/serviceConfig';
 
@@ -21,10 +21,7 @@ export interface AMPAnalyticsData {
   triggers: { trackPageview: { on: string; request: string } };
 }
 
-export type ArticleFreshness = 'superFresh' | 'Fresh' | 'stale';
-
 export interface ATIData {
-  articleFreshness?: ArticleFreshness;
   campaigns?: { campaignId?: string; campaignName?: string }[] | null;
   categoryName?: string | null;
   contentId?: string | null;
@@ -44,7 +41,65 @@ export interface ATIData {
   experimentVariant?: string | null;
 }
 
+export interface PageData {
+  metadata?: {
+    analyticsLabels?: {
+      counterName?: string;
+      contentId?: string;
+      // eslint-disable-next-line camelcase
+      nations_producer?: string;
+      pageIdentifier?: string;
+      pageTitle?: string;
+      producer?: string;
+    };
+    atiAnalytics?: ATIData;
+    locators?: { optimoUrn?: string; curie?: string };
+    passport?: {
+      category?: { categoryId?: string; categoryName?: string };
+      campaigns?: { campaignId?: string; campaignName?: string }[];
+      language?: string;
+    };
+    tags?: {
+      about?: {
+        thingId?: string;
+        thingLabel?: string;
+        thingEnglishLabel?: string;
+      }[];
+    };
+    id?: string;
+    title?: string;
+    language?: string;
+    firstPublished?: number;
+    lastPublished?: number;
+    type?: PageTypes;
+  };
+  promo?:
+    | { headlines?: { seoHeadline?: string } }
+    | { headlines?: { headline?: string } }
+    | { subType: string; name: string; uri: string; id: string; type: string };
+  id?: string;
+  language?: string;
+  pageIdentifier?: string;
+  pageTitle?: string;
+  firstRecordTimeStamp?: string;
+  lastRecordTimeStamp?: string;
+  contentType?: string;
+  title?: string;
+}
+
 export interface ATIDataWithContexts {
+  requestContext: RequestContextProps;
+  serviceContext: ServiceConfig;
+  atiData: ATIData;
+}
+
+export interface ATIConfigurationDetailsProviders {
+  requestContext: RequestContextProps;
+  serviceContext: ServiceConfig;
+  atiData: ATIData;
+}
+
+export interface ReverbDetailsProviders {
   requestContext: RequestContextProps;
   serviceContext: ServiceConfig;
   atiData: ATIData;
@@ -56,7 +111,6 @@ export type ReverbPageVars = {
     app_name?: string | null;
     app_type?: string | null;
     content_language?: string | null;
-    experience_presentation?: ArticleFreshness;
     type?: string | null;
   };
   destination?: string | null;
@@ -78,8 +132,7 @@ export type ReverbEventDetails = {
   container?: string;
   experience?: {
     engine_type?: Array<string>;
-    engine_id?: Array<string>;
-    presentation?: string;
+    engine_id: Array<string>;
   };
   event?: {
     category: string;
@@ -124,7 +177,7 @@ export type ReverbBeaconConfig = {
 };
 
 export interface ATIAnalyticsProps {
-  reverbParams?: ReverbBeaconConfig;
+  reverbParams: ReverbBeaconConfig;
   resonanceParams?: ResonanceBeaconConfig | null;
 }
 
@@ -144,10 +197,6 @@ export interface ATIEventTrackingProps {
   detailedPlacement?: string;
   experimentName?: string;
   experimentVariant?: string | null;
-  additionalExperimentAttributions?: {
-    experimentName: string;
-    experimentVariant: string | null;
-  }[];
   ampExperimentName?: string;
   preventNavigation?: boolean;
   itemTracker?: ItemTracker;
@@ -179,7 +228,6 @@ export interface GroupTracker {
 }
 
 export interface ATIPageTrackingProps {
-  articleFreshness?: ArticleFreshness;
   appName?: string;
   contentId?: string | null;
   contentType?: string | null;
@@ -205,4 +253,8 @@ export interface ATIPageTrackingProps {
   isSignedIn?: boolean;
   hashedId?: string | null;
   isPersonalisationOn?: boolean;
+}
+
+export interface ATIProps {
+  atiData?: ATIData;
 }

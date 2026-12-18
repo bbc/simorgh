@@ -1,6 +1,11 @@
 import { css, Theme } from '@emotion/react';
 
 const styles = {
+  heading: ({ spacings }: Theme) =>
+    css({
+      marginTop: `${spacings.TRIPLE}rem`,
+      marginBottom: `${spacings.TRIPLE}rem`,
+    }),
   actionButtonsContainer: ({ spacings, mq }: Theme) =>
     css({
       display: 'flex',

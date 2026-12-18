@@ -1,4 +1,4 @@
-import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
+import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import getAppEnv from '../support/helpers/getAppEnv';
 import envConfig, { EnvironmentConfigType } from '../support/config/envs';
 import config from '../support/config/services';
@@ -29,10 +29,13 @@ export default ({ service, pageType }: ServiceParametersType) => {
   describe('Header Tests', () => {
     const serviceName = config[service]?.name || service;
 
+    // As of 13/07/2026, Magyarul and Romania do not have enough content for the new nav to be rendered
+    const excludedNavServices = ['magyarul', 'romania'];
+
     const twoTierNavServices = {
       local: null, // Don't test two tier nav locally as the local environment can't fetch config
       test: ['arabic', 'tamil'], // Test env isn't guaranteed to have the new nav config, so only run tests for services we know have it
-      live: SERVICES_WITH_NEW_NAV,
+      live: SERVICES_WITH_NEW_NAV.filter(s => !excludedNavServices.includes(s)),
     };
 
     const cypressAppEnv = getAppEnv();
@@ -103,22 +106,15 @@ export default ({ service, pageType }: ServiceParametersType) => {
               this.skip();
             }
             cy.location('pathname').then(previousUrl => {
+              cy.wrap($items).eq(1).find('a').click();
+              cy.location('pathname').should('not.eq', previousUrl);
               cy.get('[data-e2e="scrollable-nav-secondary"] li a').then(
-                $currentLinks => {
-                  const textsBeforeClick = $currentLinks
+                $links => {
+                  const newTexts = $links
                     .toArray()
                     .map(link => link.textContent || '');
-
-                  cy.wrap($items).eq(1).find('a').click();
-                  cy.location('pathname').should('not.eq', previousUrl);
-
-                  cy.get('[data-e2e="scrollable-nav-secondary"] li a').should(
-                    $links => {
-                      const newTexts = $links
-                        .toArray()
-                        .map(link => link.textContent || '');
-                      expect(newTexts).to.not.deep.equal(textsBeforeClick);
-                    },
+                  expect(newTexts).to.not.deep.equal(
+                    initialSecondaryNavItemLinkTexts,
                   );
                 },
               );

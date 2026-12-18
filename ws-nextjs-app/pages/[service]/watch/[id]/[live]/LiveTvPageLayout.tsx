@@ -1,5 +1,4 @@
 import { use, Fragment } from 'react';
-import clsx from 'clsx';
 import { Curation as CurationType } from '#app/models/types/curationData';
 import Curation from '#app/components/Curation';
 import Heading from '#app/components/Heading';
@@ -11,7 +10,6 @@ import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import LinkedData from '#app/components/LinkedData';
 import { LiveTVPageProps } from './types';
 import styles from './styles';
-import textStyles from './LiveTvPageLayout.module.scss';
 
 const renderCuration = ({
   curation,
@@ -88,14 +86,12 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
             <Heading
               id="content"
               level={1}
-              className={clsx('title', textStyles.title)}
+              css={styles.title}
+              className="title"
             >
               {title}
             </Heading>
-            <Text
-              css={styles.description}
-              className={clsx('description', textStyles.description)}
-            >
+            <Text css={styles.description} className="description">
               {description}
             </Text>
             {mediaCollectionCuration && (

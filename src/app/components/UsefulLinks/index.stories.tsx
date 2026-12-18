@@ -53,9 +53,6 @@ const Component = ({
 export default {
   Component,
   title: 'Components/UsefulLinks',
-  globals: {
-    service: { service: 'mundo', variant: 'default' },
-  },
   parameters: {
     metadata,
     docs: { readme },

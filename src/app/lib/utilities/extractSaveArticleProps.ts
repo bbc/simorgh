@@ -1,8 +1,4 @@
-import type {
-  Article,
-  OptimoBlock,
-  OptimoRawImageBlock,
-} from '#app/models/types/optimo';
+import type { Article, OptimoBlock } from '#app/models/types/optimo';
 import extractPromoImage from '#app/lib/utilities/extractPromoImage';
 import buildIChefURL from '#app/lib/utilities/ichefURL';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
@@ -31,7 +27,6 @@ export interface SaveArticlePageData {
 // MediaArticle pages nest their promo image inside an audio/video block's
 // aresMedia block, rather than as a top-level content block.
 const MEDIA_BLOCK_TYPES = ['audio', 'video'];
-const MEDIA_IMAGE_ORIGIN_CODES = ['mpv', 'pips'];
 
 type OptimoContainerBlock = OptimoBlock & {
   model: { blocks?: OptimoBlock[] };
@@ -63,35 +58,15 @@ const findPromoImageBlocks = (
   return filterForBlockType(contentBlocks, 'image');
 };
 
-const isFilenameOnlyMediaImage = (rawBlock?: OptimoRawImageBlock) =>
-  MEDIA_IMAGE_ORIGIN_CODES.includes(rawBlock?.model?.originCode ?? '') &&
-  !rawBlock?.model?.locator?.includes('/');
-
 const extractSaveArticleProps = (
   articlePageData: Article,
   pageType: PageTypes = ARTICLE_PAGE,
 ): SaveArticlePageData => {
   const contentBlocks = articlePageData?.content?.model?.blocks;
   const promoImageBlocks = findPromoImageBlocks(contentBlocks, pageType);
-
-  // Image block from default promo image
-  const defaultPromoImageBlocks =
-    articlePageData?.promo?.images?.defaultPromoImage?.blocks;
-  // Image block from content promo image
-  const contentPromoImageBlocks = promoImageBlocks?.model?.blocks;
-
-  const defaultPromoImage = extractPromoImage(defaultPromoImageBlocks ?? []);
-  const contentPromoImage = extractPromoImage(contentPromoImageBlocks ?? []);
-
-  const hasDefaultPromoImageBlocks = Boolean(defaultPromoImageBlocks?.length);
-  const selectedPromoImage =
-    hasDefaultPromoImageBlocks &&
-    !isFilenameOnlyMediaImage(defaultPromoImage.rawBlock)
-      ? defaultPromoImage
-      : contentPromoImage;
-
-  const { altText, rawBlock } = selectedPromoImage;
-
+  const { altText, rawBlock } = extractPromoImage(
+    promoImageBlocks?.model?.blocks ?? [],
+  );
   const promoImageUrl =
     rawBlock?.model?.locator && rawBlock?.model?.originCode
       ? buildIChefURL({

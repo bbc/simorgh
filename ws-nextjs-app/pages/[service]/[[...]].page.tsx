@@ -18,6 +18,7 @@ import {
 import { PageTypes } from '#app/models/types/global';
 import PageDataParams from '#app/models/types/pageDataParams';
 import deriveVariant from '#utilities/deriveVariant';
+import withOptimizelyProvider from '#app/legacy/containers/PageHandlers/withOptimizelyProvider';
 import { HomePageProps } from '#app/pages/HomePage/HomePage';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import derivePageType from '#utilities/derivePageType';
@@ -43,7 +44,6 @@ import { OnDemandAudioProps } from './onDemandAudio/types';
 import handleOnDemandTvRoute from './onDemandTv/handleOnDemandTvRoute';
 // Live Radio
 import handleLiveRadioRoute from './liveRadio/handleLiveRadioRoute';
-import { isTipoLiveRadioData } from './liveRadio/types';
 // Offline
 import handleOfflineRoute from './offline/handleOfflineRoute';
 
@@ -65,9 +65,6 @@ const OnDemandTvPage = dynamic(
 
 const LiveRadioPage = dynamic(
   () => import('#app/pages/LiveRadioPage/LiveRadioPage'),
-);
-const LiveRadioTipoLayout = dynamic(
-  () => import('./liveRadio/LiveRadioTipoLayout'),
 );
 
 const OfflinePage = dynamic(() => import('./offline/OfflinePage'));
@@ -165,7 +162,7 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
     case STORY_PAGE:
     case CORRESPONDENT_STORY_PAGE:
     case PHOTO_GALLERY_PAGE:
-      return <ArticlePage {...props} />;
+      return withOptimizelyProvider(ArticlePage)({ ...props });
     // Media Article Pages (CPS + Legacy TC2 assets)
     case MEDIA_ASSET_PAGE:
       return <MediaArticlePage {...props} />;
@@ -174,13 +171,10 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
     case TV_PAGE:
       return withMediaError(OnDemandTvPage)({ ...props });
     case LIVE_RADIO_PAGE:
-      if (isTipoLiveRadioData(props.pageData)) {
-        return <LiveRadioTipoLayout {...props} />;
-      }
       return withMediaError(LiveRadioPage)({ ...props });
     // Home Page
     case HOME_PAGE:
-      return <HomePage {...props} />;
+      return withOptimizelyProvider(HomePage)({ ...props });
     // Offline Page
     case OFFLINE_PAGE:
       return <OfflinePage />;

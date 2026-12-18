@@ -1,10 +1,8 @@
 import { use } from 'react';
-import clsx from 'clsx';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
 import styles from './styles';
-import textStyles from './index.module.scss';
 import fallbackTranslations from '../fallbackTranslations';
 
 type Props = {
@@ -31,9 +29,9 @@ export default ({
   return (
     <Text
       as="label"
-      className={clsx(className, useErrorTheme && textStyles.fieldLabelError)}
+      className={className}
       htmlFor={forId}
-      css={styles.fieldLabel}
+      css={[styles.fieldLabel, useErrorTheme && styles.fieldLabelError]}
       dangerouslySetInnerHTML={{
         __html: required ? labelText : `${labelText} (${optional})`,
       }}

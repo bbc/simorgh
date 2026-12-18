@@ -6,7 +6,7 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import SkipLinkWrapper from '#app/components/SkipLinkWrapper';
+import SkipLinkWrapper from '#components/SkipLinkWrapper';
 import styles from './index.styles';
 import PortraitVideoModal from '../PortraitVideoModal';
 import { BumpLoader } from '../MediaLoader';
@@ -16,7 +16,6 @@ import Heading from '../Heading';
 import PortraitVideoNoJs from './PortraitVideoNoJs';
 import { PortraitClipMediaBlock } from '../MediaLoader/types';
 import Subheading from '../Curation/Subhead';
-import headingStyles from './index.module.scss';
 
 type PortraitVideoCarouselProps = {
   title?: string;
@@ -107,7 +106,7 @@ const PortraitVideoCarousel = ({
                 level={2}
                 size="doublePica"
                 fontVariant="sansBold"
-                className={headingStyles.heading}
+                css={styles.heading}
               >
                 {title}
               </Heading>

@@ -20,15 +20,15 @@ import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
 import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
 import useToggle from '#app/hooks/useToggle';
 import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
 import { Direction } from '#app/models/types/global';
-import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import useViewTracker from '#app/hooks/useViewTracker';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
+  STICKY_NAVIGATION_EXPERIMENT,
+  STICKY_NAVIGATION_TREATMENT,
 } from './config';
-import useStickyNavigation from './stickyNavigation/useStickyNavigation';
+import useStickyNavigation from './useStickyNavigation';
 import styles from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
@@ -65,9 +65,8 @@ type CanonicalNavigationContainerProps = {
   stickyTopScrollableListItems: React.ReactNode;
   stickyBottomScrollableListItems: React.ReactNode;
   stickyDropdownListItems: React.ReactNode;
-  myNewsMastheadViewTracker?: ReturnType<typeof useViewTracker>;
+  stickyNavExperimentVariant: string | null;
   blocks?: TopStoryItem[];
-  livePage?: LivePagePromo | null;
 };
 
 const CanonicalNavigationContainer = ({
@@ -79,13 +78,12 @@ const CanonicalNavigationContainer = ({
   stickyTopScrollableListItems,
   stickyBottomScrollableListItems,
   stickyDropdownListItems,
-  myNewsMastheadViewTracker,
+  stickyNavExperimentVariant,
   blocks,
-  livePage,
 }: CanonicalNavigationContainerProps) => {
-  const { isLite, pageType } = use(RequestContext);
+  const { isLite } = use(RequestContext);
   const { enabled: topBarOJsEnabled } = useToggle('topBarOJs');
-  const showLivePagePromo = useShowLivePagePromoExperiment(livePage);
+  const showLivePagePromo = useShowLivePagePromoExperiment();
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
@@ -94,13 +92,17 @@ const CanonicalNavigationContainer = ({
   const sticky = useStickyNavigation({
     isOpen,
     closeMenu,
+    isExperimentEnabled:
+      stickyNavExperimentVariant === STICKY_NAVIGATION_TREATMENT,
   });
   const stickyNavViewTracker = useViewTracker({
     componentName: NAVIGATION_TRACKING_COMPONENT,
+    sendOptimizelyEvents: true,
+    experimentName: STICKY_NAVIGATION_EXPERIMENT,
+    experimentVariant: stickyNavExperimentVariant,
   });
   const { navRef, navSlotRef, secondaryScrollRef, dropDownNavRef } = sticky;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const livePagePromoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const dropdown = dropDownNavRef.current;
@@ -201,10 +203,9 @@ const CanonicalNavigationContainer = ({
         return;
       }
 
-      const nextPageItem =
-        livePagePromoRef.current?.querySelector<HTMLElement>(
-          FOCUSABLE_ITEMS_SELECTOR,
-        ) ?? findFirstFocusableAfter(nav);
+      // Past the last item, carry on into the page content rather than
+      // repeating the links already shown in the bar below it.
+      const nextPageItem = findFirstFocusableAfter(nav);
       if (!nextPageItem) return;
       event.preventDefault();
       closeMenu();
@@ -216,20 +217,13 @@ const CanonicalNavigationContainer = ({
   }, [isOpen, dropDownNavRef, navRef, closeMenu]);
 
   const topBarOJs = useMemo(
-    () =>
-      topBarOJsEnabled &&
-      !showLivePagePromo && <TopBarOJs blocks={blocks ?? []} />,
-    [topBarOJsEnabled, showLivePagePromo, blocks],
+    () => topBarOJsEnabled && <TopBarOJs blocks={blocks ?? []} />,
+    [topBarOJsEnabled, blocks],
   );
   const livePagePromo = useMemo(
     () =>
-      showLivePagePromo &&
-      pageType !== LIVE_PAGE && (
-        <div ref={livePagePromoRef}>
-          <LivePagePromoExperiment livePage={livePage ?? null} />
-        </div>
-      ),
-    [showLivePagePromo, pageType, livePage],
+      showLivePagePromo && <LivePagePromoExperiment blocks={blocks ?? []} />,
+    [showLivePagePromo, blocks],
   );
   // Scrolling updates the sticky state several times a second. Nothing in
   // this subtree depends on that state, so it is rebuilt only when something
@@ -238,7 +232,7 @@ const CanonicalNavigationContainer = ({
     () => (
       <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
+          <div css={styles.navRowWrapper}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -276,8 +270,8 @@ const CanonicalNavigationContainer = ({
           </div>
         </div>
         <div css={styles.bottomDivider} />
-        {livePagePromo}
-        {!livePagePromo && topBarOJs}
+        {!sticky.isEnabled && livePagePromo}
+        {!sticky.isEnabled && topBarOJs}
       </Navigation>
     ),
     [
@@ -288,6 +282,7 @@ const CanonicalNavigationContainer = ({
       topScrollableListItems,
       bottomScrollableListItems,
       dropdownListItems,
+      sticky.isEnabled,
       livePagePromo,
       topBarOJs,
       toggleMenu,
@@ -295,20 +290,15 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
-      myNewsMastheadViewTracker,
     ],
   );
 
+  // Experiment Sticky Nav
   const stickyNavigation = useMemo(
     () => (
-      <Navigation
-        dir={dir}
-        isOpen={isOpen}
-        ref={navRef}
-        {...(livePagePromo && { role: 'presentation' })}
-      >
+      <Navigation dir={dir} isOpen={isOpen} ref={navRef}>
         <div css={styles.navStack}>
-          <div css={styles.navRowWrapper} {...myNewsMastheadViewTracker}>
+          <div css={styles.navRowWrapper}>
             <div css={styles.topRow}>
               <ScrollableNavigation
                 dir={dir}
@@ -361,25 +351,12 @@ const CanonicalNavigationContainer = ({
       dropDownNavRef,
       secondaryScrollRef,
       menuButtonRef,
-      livePagePromo,
-      myNewsMastheadViewTracker,
     ],
   );
 
-  if (!sticky.isEnabled) {
-    return (
-      <>
-        {navigation}
-        {livePagePromo && topBarOJs && (
-          <Navigation dir={dir} role="presentation">
-            {topBarOJs}
-          </Navigation>
-        )}
-      </>
-    );
-  }
+  if (!sticky.isEnabled) return navigation;
 
-  const stickyNavigationContent = (
+  return (
     <>
       <div
         ref={navSlotRef}
@@ -394,6 +371,7 @@ const CanonicalNavigationContainer = ({
             sticky.isPinned && styles.stickyContainer,
             sticky.isVisible && styles.stickyVisible,
           ]}
+          onTransitionEnd={sticky.onTransitionEnd}
           aria-hidden={sticky.isOffScreen || undefined}
           inert={sticky.isOffScreen || undefined}
         >
@@ -403,19 +381,6 @@ const CanonicalNavigationContainer = ({
       {(livePagePromo || topBarOJs) && (
         <Navigation dir={dir} role="presentation">
           {livePagePromo}
-          {!livePagePromo && topBarOJs}
-        </Navigation>
-      )}
-    </>
-  );
-
-  if (!livePagePromo) return stickyNavigationContent;
-
-  return (
-    <>
-      <nav dir={dir}>{stickyNavigationContent}</nav>
-      {topBarOJs && (
-        <Navigation dir={dir} role="presentation">
           {topBarOJs}
         </Navigation>
       )}

@@ -45,6 +45,21 @@ const styles = {
       display: 'flex',
       flexDirection: 'column',
     }),
+  title: ({ palette }: Theme) =>
+    css({
+      color: palette.WHITE,
+      margin: 0,
+    }),
+
+  description: ({ spacings, mq, palette }: Theme) =>
+    css({
+      color: palette.GREY_2,
+      marginTop: `${spacings.FULL}rem`,
+      [mq.GROUP_0_MAX_WIDTH]: {
+        display: 'none',
+      },
+    }),
+
   actionsContainer: ({ mq, spacings }: Theme) =>
     css({
       display: 'flex',
@@ -59,6 +74,7 @@ const styles = {
 
   primaryButton: ({ mq, spacings, palette }: Theme) =>
     css({
+      color: palette.BLACK,
       backgroundColor: palette.WHITE,
       border: 'none',
       height: `${pixelsToRem(44)}rem`,
@@ -86,8 +102,14 @@ const styles = {
       },
     }),
 
+  dividerText: ({ palette }: Theme) =>
+    css({
+      color: palette.WHITE,
+    }),
+
   secondaryButton: ({ spacings, palette }: Theme) =>
     css({
+      color: palette.WHITE,
       backgroundColor: 'transparent',
       border: 'none',
       textDecoration: 'underline',
@@ -115,6 +137,7 @@ const styles = {
       justifyContent: 'center',
       width: `${pixelsToRem(44)}rem`,
       height: `${pixelsToRem(44)}rem`,
+      color: palette.WHITE,
       '&:hover, &:focus': {
         outlineOffset: `${pixelsToRem(2)}rem`,
         backgroundColor: palette.POSTBOX,

@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 import { use } from 'react';
+import pathOr from 'ramda/src/pathOr';
 import { RequestContext } from '../../../contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import EmbedError from '../EmbedError';
@@ -9,13 +10,17 @@ const UnsupportedEmbed = () => {
   const { translations } = use(ServiceContext);
 
   if (isAmp) {
-    const errorMessage =
-      translations?.include?.errorMessage ??
-      'Sorry, we can’t display this part of the story on this lightweight mobile page.';
+    const errorMessage = pathOr(
+      'Sorry, we can’t display this part of the story on this lightweight mobile page.',
+      ['include', 'errorMessage'],
+      translations,
+    );
 
-    const linkText =
-      translations?.include?.linkText ??
-      'View the full version of the page to see all the content.';
+    const linkText = pathOr(
+      'View the full version of the page to see all the content.',
+      ['include', 'linkText'],
+      translations,
+    );
 
     return (
       <EmbedError

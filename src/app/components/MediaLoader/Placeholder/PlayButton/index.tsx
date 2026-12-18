@@ -1,4 +1,4 @@
-import { mediaIcons } from '#app/components/icons/shared';
+import { mediaIcons } from '#psammead/psammead-assets/src/svgs';
 import styles from './index.styles';
 import VisuallyHiddenText from '../../../VisuallyHiddenText';
 

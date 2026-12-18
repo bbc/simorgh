@@ -50,9 +50,6 @@ exports[`Canonical Story Page Analytics ATI tracking pixel search params 1`] = `
   {
     "x17": "[Explainer]",
   },
-  {
-    "experience_presentation": "stale",
-  },
 ]
 `;
 

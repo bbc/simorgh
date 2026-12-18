@@ -114,6 +114,7 @@ export default defineConfig({
       APP_ENV: 'local',
       SMOKE: true,
       UK: false,
+      isNextJs: true,
       live: {
         baseUrl: 'https://www.bbc.com',
       },

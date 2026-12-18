@@ -10,10 +10,11 @@ export default {
       marginBlock: 0,
       paddingInline: 0,
     }),
-  heading: ({ mq, spacings }: Theme) =>
+  heading: ({ mq, spacings, fontSizes }: Theme) =>
     css({
       padding: `${spacings.DOUBLE}rem 0 ${spacings.DOUBLE}rem`,
       [mq.GROUP_3_MIN_WIDTH]: {
+        ...fontSizes.doublePica,
         paddingTop: `${spacings.TRIPLE}rem`,
       },
       [mq.GROUP_4_MIN_WIDTH]: {
@@ -22,6 +23,13 @@ export default {
     }),
   headingNoContributorsPadding: ({ mq, spacings }: Theme) =>
     css({
+      [mq.GROUP_3_MIN_WIDTH]: {
+        paddingBottom: `${spacings.TRIPLE}rem`,
+      },
+    }),
+  subHeading: ({ mq, spacings }: Theme) =>
+    css({
+      paddingBottom: `${spacings.DOUBLE}rem`,
       [mq.GROUP_3_MIN_WIDTH]: {
         paddingBottom: `${spacings.TRIPLE}rem`,
       },

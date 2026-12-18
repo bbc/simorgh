@@ -8,7 +8,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-video.svg"]'),
+      container.querySelector('svg[viewBox="0 0 12 12"]'),
     ).toBeInTheDocument();
   });
 
@@ -18,7 +18,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-video.svg"]'),
+      container.querySelector('svg[viewBox="0 0 12 12"]'),
     ).toBeInTheDocument();
   });
 
@@ -28,7 +28,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-video.svg"]'),
+      container.querySelector('svg[viewBox="0 0 12 12"]'),
     ).toBeInTheDocument();
   });
 
@@ -41,7 +41,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"][dir="rtl"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-video.svg"]'),
+      container.querySelector('svg[viewBox="0 0 12 12"]'),
     ).toBeInTheDocument();
   });
 
@@ -51,7 +51,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-audio.svg"]'),
+      container.querySelector('svg[viewBox="0 0 13 12"]'),
     ).toBeInTheDocument();
   });
 
@@ -61,7 +61,7 @@ describe('MediaIndicator', () => {
       container.querySelector('[data-e2e="media-indicator"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src$="/media-photogallery.svg"]'),
+      container.querySelector('svg[viewBox="0 0 32 26"]'),
     ).toBeInTheDocument();
   });
 });

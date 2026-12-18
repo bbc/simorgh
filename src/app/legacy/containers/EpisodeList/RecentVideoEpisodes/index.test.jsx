@@ -186,10 +186,9 @@ describe('Recent Video Episodes', () => {
         { service: 'afrique' },
       ));
     });
-    const icons = container.querySelectorAll('.external-svg');
+    const svgs = container.querySelectorAll('svg');
 
-    expect(icons).toHaveLength(3);
-    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    expect(svgs).toHaveLength(3);
   });
 
   it('should include the data-e2e attribute if passed', () => {

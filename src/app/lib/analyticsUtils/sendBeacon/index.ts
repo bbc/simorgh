@@ -44,19 +44,11 @@ const reverbComponentTracking = async ({
     type,
   } = eventDetails;
 
-  const pageProperties =
-    window.bbcpage &&
-    'getAdditionalProperties' in window.bbcpage &&
-    typeof window.bbcpage.getAdditionalProperties === 'function'
-      ? await window.bbcpage.getAdditionalProperties()
-      : undefined;
-  const presentation = pageProperties?.experience_presentation;
-
   const actionAdditionalLabels = {
     event,
     group,
     item,
-    experience: presentation ? { ...experience, presentation } : experience,
+    experience,
     ...(error && { error }),
     ...(type && { type }),
     ...(background !== undefined && { background }),

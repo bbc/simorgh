@@ -4,7 +4,8 @@ import {
   AMP_LIST_JS,
   AMP_MUSTACHE_JS,
   AMP_SCRIPT_JS,
-} from '#app/lib/amp/boilerplate';
+} from '#psammead/psammead-assets/src/amp-boilerplate';
+import pathOr from 'ramda/src/pathOr';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { MostReadItemWrapper, MostReadLink } from '../Canonical/Item';
 import MostReadRank from '../Canonical/Rank';
@@ -29,8 +30,11 @@ const AmpMostRead = ({ endpoint, size = 'default' }: AmpMostReadProps) => {
 
   const onlyinnerscript = getRemoteDataScript({ endpoint, service });
 
-  const fallbackText =
-    translations?.socialEmbed?.fallback?.text ?? 'Content is not available';
+  const fallbackText = pathOr(
+    'Content is not available',
+    ['socialEmbed', 'fallback', 'text'],
+    translations,
+  );
 
   const direction = dir as Direction;
 

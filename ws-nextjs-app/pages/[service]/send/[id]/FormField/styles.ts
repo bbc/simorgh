@@ -28,6 +28,10 @@ export default {
       color: palette.GREY_10,
       a: { ...getInlineLinkStyles(palette), ...fontVariants.sansBold },
     }),
+  fieldLabelError: ({ palette }: Theme) =>
+    css({
+      color: palette.ERROR_CORE,
+    }),
   focusIndicatorInput: ({ palette }: Theme) =>
     css({
       '&:focus': {
@@ -56,6 +60,15 @@ export default {
     css({
       display: 'flex',
       flexWrap: 'nowrap',
+    }),
+  maxWordLabel: ({ palette }: Theme) =>
+    css({
+      marginBottom: `${pixelsToRem(6)}rem`,
+      color: palette.GREY_10,
+    }),
+  erroredMaxWordLabel: ({ palette }: Theme) =>
+    css({
+      color: palette.ERROR_CORE,
     }),
   textArea: () =>
     css({

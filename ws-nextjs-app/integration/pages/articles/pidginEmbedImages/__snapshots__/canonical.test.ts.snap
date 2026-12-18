@@ -2,7 +2,7 @@
 
 exports[`Canonical Articles Embed Images should match snapshot 1`] = `
 <div
-  class="EmbedImages_embedDiv__pOMCP"
+  class="css-1oz17mt"
   data-e2e="embed-image"
 >
   <div

@@ -2,7 +2,6 @@
 import { use } from 'react';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import BylineCss from './index.styles';
-import textStyles from './index.module.scss';
 import Text from '../../Text';
 import Image from '../../Image';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
@@ -53,7 +52,7 @@ const Contributors = ({ contributorValues }) => {
               <span role="text">
                 <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
                 <Text
-                  className={textStyles.author}
+                  css={[BylineCss.author]}
                   fontVariant="sansBold"
                   size="bodyCopy"
                 >
@@ -70,7 +69,7 @@ const Contributors = ({ contributorValues }) => {
               >
                 <span role="text">
                   <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
-                  <Text className={textStyles.jobRole} size="brevier">
+                  <Text css={BylineCss.jobRole} size="brevier">
                     {jobRole}
                   </Text>
                 </span>

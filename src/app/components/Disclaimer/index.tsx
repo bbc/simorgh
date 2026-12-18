@@ -8,7 +8,6 @@ import { ARTICLE_PAGE } from '../../routes/utils/pageTypes';
 import Text from '../Text';
 import InlineLink from '../InlineLink';
 import styles from './index.styles';
-import textStyles from './index.module.scss';
 
 type Props = {
   increasePaddingOnDesktop?: boolean;
@@ -45,7 +44,6 @@ const DisclaimerComponent = ({
         aria-label={infoBannerLabelTranslation}
       >
         <Text
-          className={textStyles.inner}
           css={[
             styles.inner,
             pageType === ARTICLE_PAGE && styles.increaseTopMargin,

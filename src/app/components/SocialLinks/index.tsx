@@ -10,7 +10,6 @@ import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import Heading from '../Heading';
 import Image from '../Image';
 import styles from './index.styles';
-import headingStyles from './index.module.scss';
 
 interface SocialLinksProps {
   id?: string;
@@ -130,12 +129,7 @@ const SocialLinks = ({
       css={styles.container}
       {...viewTracker}
     >
-      <Heading
-        level={2}
-        size="doublePica"
-        id={id}
-        className={headingStyles.heading}
-      >
+      <Heading level={2} id={id} css={styles.heading}>
         {title}
       </Heading>
       {hasMultipleItems ? (

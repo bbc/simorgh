@@ -9,7 +9,7 @@ import {
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
@@ -205,7 +205,7 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests,
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 const atiAnalyticsTestSuites = [
   {
@@ -238,7 +238,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'player-episode',
     tests: [assertResonancePageView],
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 const liteTestSuites = testSuites.map(testSuite => {
   return {
@@ -259,9 +259,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(
-    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
-  );
+  liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
 
   return {
     ...testSuite,
@@ -274,7 +272,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
 runTestsForPage({
   pageType,
-  testSuites: [...testSuites, ...liteTestSuites] as TestDataType[],
+  testSuites: [...testSuites, ...liteTestSuites] as unknown as TestDataType[],
 });
 
 runTestsForPage({

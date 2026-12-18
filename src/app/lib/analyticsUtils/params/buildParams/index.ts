@@ -27,7 +27,6 @@ export const buildPageATIParams = ({
     service,
   } = serviceContext;
   const {
-    articleFreshness,
     campaigns,
     categoryName,
     contentId,
@@ -47,7 +46,6 @@ export const buildPageATIParams = ({
   } = atiData;
 
   return {
-    ...(articleFreshness && { articleFreshness }),
     appName: atiAnalyticsAppName,
     campaigns,
     categoryName,
@@ -128,9 +126,11 @@ export const buildAnalyticsParams = ({
   hashedId,
   isPersonalisationOn,
 }: BuildPageParamsArgs) => {
+  const { resonanceEnabled } = serviceContext;
   const { platform } = requestContext;
 
-  const sendResonanceEvents = platform === 'canonical' || platform === 'app';
+  const sendResonanceEvents =
+    resonanceEnabled && (platform === 'canonical' || platform === 'app');
 
   return {
     reverbParams: buildPageReverbParams({

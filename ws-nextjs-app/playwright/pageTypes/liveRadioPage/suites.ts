@@ -27,7 +27,7 @@ const canonicalTestSuites: LiveRadioPageTestSuite[] = [
   {
     path: '/afaanoromoo/bbc_afaanoromoo_radio/liveradio',
     service: 'afaanoromoo',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/afrique/bbc_afrique_radio/liveradio',
@@ -37,27 +37,27 @@ const canonicalTestSuites: LiveRadioPageTestSuite[] = [
   {
     path: '/amharic/bbc_amharic_radio/liveradio',
     service: 'amharic',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/arabic/bbc_arabic_radio/liveradio',
     service: 'arabic',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/burmese/bbc_burmese_radio/liveradio',
     service: 'burmese',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/dari/bbc_dari_radio/liveradio',
     service: 'dari',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['test'],
   },
   {
     path: '/gahuza/bbc_gahuza_radio/liveradio',
     service: 'gahuza',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/hausa/bbc_hausa_radio/liveradio',
@@ -67,32 +67,37 @@ const canonicalTestSuites: LiveRadioPageTestSuite[] = [
   {
     path: '/korean/bbc_korean_radio/liveradio',
     service: 'korean',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/nepali/bbc_nepali_radio/liveradio',
     service: 'nepali',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/pashto/bbc_pashto_radio/liveradio',
     service: 'pashto',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/somali/bbc_somali_radio/liveradio',
     service: 'somali',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/swahili/bbc_swahili_radio/liveradio',
     service: 'swahili',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
   },
   {
     path: '/tigrinya/bbc_tigrinya_radio/liveradio',
     service: 'tigrinya',
-    runForEnv: ['local', 'live'],
+    runForEnv: ['local', 'test', 'live'],
+  },
+  {
+    path: '/uzbek/bbc_uzbek_radio/liveradio',
+    service: 'uzbek',
+    runForEnv: ['local', 'test', 'live'],
   },
 ];
 

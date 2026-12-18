@@ -1,5 +1,11 @@
+import pathOr from 'ramda/src/pathOr';
+
 export const getPassportHome = pageData => {
-  const homeServiceUrl = pageData?.metadata?.passport?.home ?? null;
+  const homeServiceUrl = pathOr(
+    null,
+    ['metadata', 'passport', 'home'],
+    pageData,
+  );
   return pageData && homeServiceUrl
     ? homeServiceUrl.split('/').pop().toLowerCase()
     : null;
@@ -24,7 +30,11 @@ export const isValidPassportHome = (
 };
 
 export const getCanonicalUrl = pageData => {
-  const canonicalUrl = pageData?.metadata?.locators?.canonicalUrl ?? null;
+  const canonicalUrl = pathOr(
+    null,
+    ['metadata', 'locators', 'canonicalUrl'],
+    pageData,
+  );
   return canonicalUrl
     ? canonicalUrl.replace(/.*(bbc\.com|bbc\.co\.uk|localhost:\d*)/, '')
     : null;

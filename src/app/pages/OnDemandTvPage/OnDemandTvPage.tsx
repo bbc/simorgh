@@ -1,12 +1,12 @@
 import type { Component } from 'react';
 import { use } from 'react';
-import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import { formatUnixTimestamp } from '#psammead/psammead-timestamp-container/src/utilities';
+import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
-import OnDemandParagraph from '#app/components/OnDemandParagraph';
+import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
-import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
+import FooterTimestamp from '#containers/OnDemandFooterTimestamp';
 import { PageTypes } from '#app/models/types/global';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import MediaLoader from '#app/components/MediaLoader';
@@ -169,6 +169,7 @@ const OnDemandTvPage = ({
             releaseDateTimeStamp={releaseDateTimeStamp}
             episodeTitle={episodeTitle}
             ariaHidden
+            //  @ts-expect-error: pass prop to StyledTvHeadingContainer, but the styled component does not accept it
             isLite={isLite}
           />
         </Grid>
@@ -179,7 +180,7 @@ const OnDemandTvPage = ({
           startOffset={getGroups(1, 1, 1, 1, 2, 5)}
           margins={getGroups(true, true, true, true, false, false)}
         >
-          <OnDemandParagraph
+          <OnDemandParagraphContainer
             text={episodeTitle ? mediumSynopsis : shortSynopsis}
           />
           {episodeTitle && (

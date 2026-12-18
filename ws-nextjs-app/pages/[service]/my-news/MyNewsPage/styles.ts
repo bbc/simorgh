@@ -30,6 +30,14 @@ const styles = {
       },
     }),
 
+  subheading: ({ spacings, mq }: Theme) =>
+    css({
+      marginBottom: `${spacings.DOUBLE}rem`,
+      [mq.GROUP_3_MIN_WIDTH]: {
+        marginBottom: `${pixelsToRem(20)}rem`,
+      },
+    }),
+
   section: ({ spacings, mq }: Theme) =>
     css({
       marginTop: `${spacings.QUADRUPLE}rem`,

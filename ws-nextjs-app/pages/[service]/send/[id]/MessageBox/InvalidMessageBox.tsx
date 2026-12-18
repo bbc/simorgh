@@ -88,7 +88,7 @@ const InvalidMessageBox = forwardRef(
             <ErrorSymbol />
             <Text
               id={id}
-              className={iconStyles.errorText}
+              css={styles.errorText}
               fontVariant="sansBold"
               size="minion"
               as="strong"

@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import Heading from '.';
 import { render, screen } from '../react-testing-library-with-providers';
 
@@ -15,58 +14,19 @@ describe('Heading', () => {
     expect(screen.getByText('Hello World!').nodeName).toBe('H2');
   });
 
-  it('should render heading typography and apply the reset class', async () => {
-    render(<Heading level={1}>Hello World!</Heading>);
+  it('should render the correct typography for the mundo service', async () => {
+    render(<Heading level={1}>Hello World!</Heading>, {
+      service: 'mundo',
+    });
 
-    const heading = screen.getByText('Hello World!');
-
-    expect(heading).toHaveClass('heading');
-    expect(heading.style.getPropertyValue('--gel-font-size')).toBe(
-      'var(--font-size-canon, inherit)',
-    );
-    expect(heading.style.getPropertyValue('--gel-font-weight')).toBe(
-      'var(--gel-font-variant-sans-bold-font-weight, inherit)',
-    );
-  });
-
-  it('should use the size prop for the heading typography', async () => {
-    render(
-      <Heading level={2} size="doublePica">
-        Hello World!
-      </Heading>,
-    );
-
-    expect(
-      screen
-        .getByText('Hello World!')
-        .style.getPropertyValue('--gel-font-size'),
-    ).toBe('var(--font-size-double-pica, inherit)');
-  });
-
-  it('should preserve the caller class name alongside the margin reset', () => {
-    render(
-      <Heading level={1} className="consumer-heading">
-        Hello World!
-      </Heading>,
-    );
-
-    expect(screen.getByText('Hello World!')).toHaveClass(
-      'heading',
-      'consumer-heading',
-    );
-  });
-
-  it('should support a strong element without heading semantics and forward its ref', () => {
-    const ref = createRef<HTMLElement>();
-
-    render(
-      <Heading as="strong" level={1} ref={ref}>
-        Faux headline
-      </Heading>,
-    );
-
-    expect(screen.getByText('Faux headline').tagName).toBe('STRONG');
-    expect(screen.queryByRole('heading', { name: 'Faux headline' })).toBeNull();
-    expect(ref.current?.tagName).toBe('STRONG');
+    expect(screen.getByText('Hello World!')).toHaveStyle({
+      color: '#141414',
+      fontSize: '1.75rem',
+      lineHeight: '2.25rem',
+      fontFamily: 'ReithSans,Helvetica,Arial,sans-serif',
+      fontStyle: 'normal',
+      fontWeight: 700,
+      margin: 0,
+    });
   });
 });

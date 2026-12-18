@@ -31,14 +31,15 @@ export interface MetadataProps {
   title: string;
   socialHeadline?: string;
   lang: string;
-  twitterHandle?: string | null;
+  twitterHandle?: string;
   description?: string;
   openGraphType: string;
   aboutTags?: Tag[];
   mentionsTags?: Tag[];
-  image?: string | null;
+  image?: string;
   imageAltText?: string;
   imageWidth?: number;
   imageHeight?: number;
+  children?: string[];
   hasAmpPage?: boolean;
 }

@@ -1,7 +1,0 @@
-@use '@scss/themeTokens' as theme;
-
-strong.inner {
-  @media #{theme.$mediaQueries-group-3-max-width} {
-    line-height: 1.4;
-  }
-}

@@ -3,13 +3,12 @@ import { TV_PAGE } from '#app/routes/utils/pageTypes';
 import { StoryArgs, StoryProps } from '#app/models/types/storybook';
 import { data as afrique } from '#data/afrique/bbc_afrique_tv/tv_programmes/w13xttmz.json';
 import { data as pashto } from '#data/pashto/bbc_pashto_tv/tv_programmes/w13xttn4.json';
+import _OnDemandTvPage, { OnDemandTVProps } from './OnDemandTvPage';
 import PageLayoutWrapper from '#app/components/PageLayoutWrapper';
-import ThemeProviderSCSSModules from '#app/components/ThemeProviderSCSSModules';
 import withMediaError from '#app/lib/utilities/episodeAvailability/withMediaError';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import { RequestContextProvider } from '#app/contexts/RequestContext';
 import ThemeProvider from '#app/components/ThemeProvider';
-import _OnDemandTvPage, { OnDemandTVProps } from './OnDemandTvPage';
 
 const OnDemandTvPage = withMediaError(_OnDemandTvPage);
 
@@ -23,7 +22,7 @@ const onDemandTvFixtures: {
   afrique,
 };
 
-const Component = ({ service, variant, isLite }: StoryProps) => {
+const Component = ({ service, isLite }: StoryProps) => {
   const pageData = onDemandTvFixtures[service] || afrique;
 
   return (
@@ -34,20 +33,18 @@ const Component = ({ service, variant, isLite }: StoryProps) => {
         pageType={TV_PAGE}
         pathname={`/${service}/tv`}
       >
-        <ThemeProviderSCSSModules service={service} variant={variant}>
-          <ThemeProvider service={service}>
-            <PageLayoutWrapper pageData={pageData} status={200}>
-              <OnDemandTvPage
-                pageData={pageData}
-                service={service}
-                loading={false}
-                error=""
-                pageType={TV_PAGE}
-                isLite={isLite}
-              />
-            </PageLayoutWrapper>
-          </ThemeProvider>
-        </ThemeProviderSCSSModules>
+        <ThemeProvider service={service}>
+          <PageLayoutWrapper pageData={pageData} status={200}>
+            <OnDemandTvPage
+              pageData={pageData}
+              service={service}
+              loading={false}
+              error=""
+              pageType={TV_PAGE}
+              isLite={isLite}
+            />
+          </PageLayoutWrapper>
+        </ThemeProvider>
       </RequestContextProvider>
     </ServiceContextProvider>
   );

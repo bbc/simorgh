@@ -1,15 +1,15 @@
-import { LivePagePromo } from './getLivePageBlock';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
 import pidginLivePageBlock from './fixtureData';
 import metadata from './metadata.json';
 import readme from './README.md';
 import LivePagePromoExperiment from '.';
 
 interface Props {
-  livePage: LivePagePromo;
+  blocks: TopStoryItem[];
 }
 
-const Component = ({ livePage }: Props) => (
-  <LivePagePromoExperiment livePage={livePage} />
+const Component = ({ blocks }: Props) => (
+  <LivePagePromoExperiment blocks={blocks} />
 );
 
 export default {
@@ -29,7 +29,10 @@ export default {
   },
 };
 
-export const WithLivePage = () => <Component livePage={pidginLivePageBlock} />;
+export const WithLivePage = () => (
+  // @ts-expect-error partial data for storybook
+  <Component blocks={[pidginLivePageBlock]} />
+);
 
 WithLivePage.globals = {
   service: { service: 'pidgin', variant: 'default' },

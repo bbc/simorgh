@@ -72,9 +72,6 @@ exports[`AMP Story Page Analytics ATI 1`] = `
       {
         "ref": "\${documentReferrer}",
       },
-      {
-        "experience_presentation": "stale",
-      },
     ],
   },
   "transport": {

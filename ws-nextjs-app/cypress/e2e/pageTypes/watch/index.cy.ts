@@ -7,15 +7,8 @@ import runTestsForPage, {
 import e2eTests from './tests';
 import testsForAllPages from '../../testsForAllPages';
 import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
-import testsForAllAMPPages from '../../testsForAllAMPPages';
-import ampE2ETests from './testsForAMPOnly';
-import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
-
-const appTests = [e2eTests, testsForAllPages];
-
-const ampTests = [ampE2ETests, testsForAllPages, testsForAllAMPPages];
 
 if (Cypress.env('APP_ENV') === 'local') {
   Cypress.config('baseUrl', 'http://localhost.bbc.com:7081');
@@ -29,8 +22,21 @@ const testSuites = [
     tests: [...canonicalTests],
   },
   {
+    path: '/arabic/watch/c7vxryk46w0qo.app',
+    runforEnv: ['local'],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+  {
     path: '/arabic/watch/c3x2wy0879d9o',
     runforEnv: ['live'],
+    service: 'arabic',
+    tests: [...canonicalTests],
+  },
+  {
+    path: '/arabic/watch/cr78p48yy7qeo.app',
+    // Re-enable on live once this .app route is available in Belfrage.
+    runforEnv: [],
     service: 'arabic',
     tests: [...canonicalTests],
   },
@@ -60,48 +66,6 @@ const testSuites = [
   },
 ];
 
-const ampSuites = [
-  {
-    path: '/arabic/watch/c7vxryk46w0qo',
-    runforEnv: ['local'],
-    service: 'arabic',
-    tests: [...ampTests],
-  },
-];
-
-const appSuites = [
-  {
-    path: '/arabic/watch/c7vxryk46w0qo',
-    runforEnv: ['local'],
-    service: 'arabic',
-    tests: [...appTests],
-  },
-  {
-    path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['live'],
-    service: 'arabic',
-    tests: [...appTests],
-  },
-  {
-    path: '/tamil/watch/c36l16ny6klo',
-    runforEnv: ['local', 'live'],
-    service: 'tamil',
-    tests: [...appTests],
-  },
-  {
-    path: '/zhongwen/watch/cr93zl51k0z9o/trad',
-    runforEnv: ['local', 'live'],
-    service: 'zhongwen',
-    tests: [...appTests],
-  },
-  {
-    path: '/zhongwen/watch/cr93zl51k0z9o/simp',
-    runforEnv: ['local', 'live'],
-    service: 'zhongwen',
-    tests: [...appTests],
-  },
-];
-
 const atiAnalyticsTestSuites = [
   {
     path: '/arabic/watch/c7vxryk46w0qo',
@@ -114,12 +78,12 @@ const atiAnalyticsTestSuites = [
     tests: [assertPageView],
   },
   {
-    path: '/arabic/watch/c7vxryk46w0qo',
+    path: '/arabic/watch/c7vxryk46w0qo.app',
     runforEnv: ['local'],
     service: 'arabic',
     pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
     siteId: 5,
-    applicationType: 'responsive',
+    applicationType: 'mobile-app',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -130,6 +94,17 @@ const atiAnalyticsTestSuites = [
     pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
     siteId: 5,
     applicationType: 'responsive',
+    contentType: 'article-sfv',
+    tests: [assertPageView],
+  },
+  {
+    path: '/arabic/watch/cr78p48yy7qeo.app',
+    // Re-enable on live once this .app route is available in Belfrage.
+    runforEnv: [],
+    service: 'arabic',
+    pageIdentifier: 'arabic.articles.cr78p48yy7qeo.page',
+    siteId: 5,
+    applicationType: 'mobile-app',
     contentType: 'article-sfv',
     tests: [assertPageView],
   },
@@ -156,73 +131,7 @@ const atiAnalyticsTestSuites = [
   },
   {
     path: '/zhongwen/watch/cr93zl51k0z9o/trad',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
-    service: 'zhongwen',
-    pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.trad.page',
-    siteId: 38,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/zhongwen/watch/cr93zl51k0z9o/simp',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
-    service: 'zhongwen',
-    pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.simp.page',
-    siteId: 38,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-] as TestDataType[];
-
-const appATIAnalyticsTestSuites = [
-  {
-    path: '/arabic/watch/c7vxryk46w0qo',
-    runforEnv: ['local'],
-    service: 'arabic',
-    pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
-    siteId: 5,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/arabic/watch/c7vxryk46w0qo',
-    runforEnv: ['local'],
-    service: 'arabic',
-    pageIdentifier: 'arabic.watch.c7vxryk46w0qo.page',
-    siteId: 5,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/arabic/watch/c3x2wy0879d9o',
-    runforEnv: ['live'],
-    service: 'arabic',
-    pageIdentifier: 'arabic.articles.c3x2wy0879d9o.page',
-    siteId: 5,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/tamil/watch/c36l16ny6klo',
     runforEnv: ['local', 'live'],
-    service: 'tamil',
-    pageIdentifier: 'tamil.watch.c36l16ny6klo.page',
-    siteId: 87,
-    applicationType: 'responsive',
-    contentType: 'article-sfv',
-    tests: [assertPageView],
-  },
-  {
-    path: '/zhongwen/watch/cr93zl51k0z9o/trad',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
     service: 'zhongwen',
     pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.trad.page',
     siteId: 38,
@@ -232,8 +141,7 @@ const appATIAnalyticsTestSuites = [
   },
   {
     path: '/zhongwen/watch/cr93zl51k0z9o/simp',
-    // Re-enable on live once this .amp route is available in Belfrage
-    runforEnv: ['local'],
+    runforEnv: ['local', 'live'],
     service: 'zhongwen',
     pageIdentifier: 'zhongwen.articles.cr93zl51k0z9o.simp.page',
     siteId: 38,
@@ -245,53 +153,15 @@ const appATIAnalyticsTestSuites = [
 
 const canonicalTestSuites = testSuites;
 
-const ampTestSuites = ampSuites.map(testSuite => {
-  return {
-    ...testSuite,
-    path: `${testSuite.path}.amp`,
-  };
-});
-
-const appTestSuites = appSuites.map(testSuite => {
-  return {
-    ...testSuite,
-    path: `${testSuite.path}.app`,
-  };
-});
-
-const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
-  return {
-    ...testSuite,
-    path: getPathWithSuffix({ path: testSuite.path, suffix: '.amp' }),
-    applicationType: 'amp',
-  };
-});
-
-const atiAppTestSuites = appATIAnalyticsTestSuites.map(testSuite => {
-  return {
-    ...testSuite,
-    path: getPathWithSuffix({ path: testSuite.path, suffix: '.app' }),
-    applicationType: 'mobile-app',
-  };
+runTestsForPage({
+  pageType: ARTICLE_PAGE,
+  beforeEachFns: [],
+  testSuites: [...atiAnalyticsTestSuites] as unknown as TestDataType[],
 });
 
 runTestsForPage({
   pageType: ARTICLE_PAGE,
   beforeEachFns: [],
-  testSuites: [
-    ...atiAnalyticsTestSuites,
-    ...atiAmpTestSuites,
-    ...atiAppTestSuites,
-  ] as unknown as TestDataType[],
-});
-
-runTestsForPage({
-  pageType: ARTICLE_PAGE,
-  beforeEachFns: [],
-  testSuites: [
-    ...canonicalTestSuites,
-    ...ampTestSuites,
-    ...appTestSuites,
-  ] as unknown as TestDataType[],
+  testSuites: [...canonicalTestSuites],
   deleteServiceWorker: true,
 });

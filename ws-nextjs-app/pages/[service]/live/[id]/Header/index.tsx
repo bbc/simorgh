@@ -14,7 +14,6 @@ import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
 import { MetadataTaggings } from '#app/models/types/metadata';
 import styles from './styles';
-import textStyles from './index.module.scss';
 import LiveLabelHeader from './LiveLabelHeader';
 import LiveElectionBanner from './LiveElectionBanner';
 
@@ -73,9 +72,8 @@ const Header = ({
     }) &&
     !hasLiveMediaStream;
 
-  const isHeaderImage = !isLite && hasHeaderImage && !shouldShowElectionBanner;
-  const shouldShowLiveMedia = !isLite && hasLiveMediaStream;
-  const isWithImageLayout = isHeaderImage || shouldShowLiveMedia;
+  const isHeaderImage = hasHeaderImage && !shouldShowElectionBanner;
+  const isWithImageLayout = isHeaderImage || hasLiveMediaStream;
 
   const {
     src: srcWebp,
@@ -126,7 +124,7 @@ const Header = ({
               level={1}
               id="content"
               tabIndex={-1}
-              className={textStyles.heading}
+              css={styles.heading}
             >
               <div
                 css={[
@@ -187,7 +185,7 @@ const Header = ({
 
         <div
           css={[
-            shouldShowLiveMedia && styles.liveMediaAndTextContainer,
+            hasLiveMediaStream && styles.liveMediaAndTextContainer,
             isWithImageLayout && !isMediaOpen && styles.textWrapper,
           ]}
         >
@@ -196,7 +194,7 @@ const Header = ({
               isWithImageLayout
                 ? styles.textContainerWithImage
                 : styles.textContainerWithoutImage,
-              shouldShowLiveMedia && [styles.fixedHeight, { width: '100%' }],
+              hasLiveMediaStream && [styles.fixedHeight, { width: '100%' }],
             ]}
           >
             <Heading
@@ -204,7 +202,7 @@ const Header = ({
               level={1}
               id="content"
               tabIndex={-1}
-              className={textStyles.heading}
+              css={styles.heading}
             >
               {showLiveLabel ? (
                 <LiveLabelHeader
@@ -220,7 +218,6 @@ const Header = ({
             {description && (
               <Text
                 as="p"
-                className={textStyles.description}
                 css={[
                   styles.description,
                   showLiveLabel &&
@@ -232,7 +229,7 @@ const Header = ({
               </Text>
             )}
           </div>
-          {shouldShowLiveMedia && (
+          {hasLiveMediaStream && (
             <div css={[styles.liveMedia, isMediaOpen && styles.liveMediaOpen]}>
               <LiveHeaderMedia
                 mediaCollection={mediaCollections ?? null}

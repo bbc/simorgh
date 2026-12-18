@@ -6,7 +6,6 @@ import {
 } from '../../components/react-testing-library-with-providers';
 
 import { STORY_PAGE, HOME_PAGE, LIVE_PAGE } from '../../routes/utils/pageTypes';
-import { PageTypes } from '../../models/types/global';
 import { EventTrackingContext } from '.';
 import fixtureData from './fixtureData.json';
 
@@ -44,7 +43,7 @@ describe('Expected use', () => {
     } = fixtureData;
 
     render(<TestComponent />, {
-      pageMetadata: { atiAnalytics, type: type as PageTypes },
+      pageMetadata: { atiAnalytics, type },
       service: 'pidgin',
       toggles: defaultToggles,
       pageType: STORY_PAGE,
@@ -130,7 +129,9 @@ describe('Expected use', () => {
   });
 
   it('should provide an empty object for NextJS pages if atiData is missing', () => {
-    render(<TestComponent />);
+    render(<TestComponent />, {
+      isNextJs: true,
+    });
 
     const testEl = screen.getByTestId('test-component');
     const trackingData = JSON.parse(testEl.textContent as string);
@@ -140,6 +141,7 @@ describe('Expected use', () => {
 
   it('should provide an empty object for NextJS pages if atiData is provided', () => {
     render(<TestComponent />, {
+      isNextJs: true,
       pageMetadata: { atiAnalytics: defaultATIData, type: LIVE_PAGE },
       pageType: LIVE_PAGE,
       pathname: '/kyrgyz/live/c000000000o',

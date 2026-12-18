@@ -3,13 +3,18 @@ import {
   LiveRadioBlock,
   LiveRadioHeadingBlock,
   LiveRadioParagraphBlock,
-  LiveRadioTipoBlock,
   LiveRadioVersionBlock,
 } from '#app/models/types/media';
 import { ConfigBuilderProps, ConfigBuilderReturnProps } from '../types';
 import AUDIO_UI_CONFIG from './constants';
 
-const getAresPlaylistDetails = (liveRadioBlocks: LiveRadioBlock['model']) => {
+export default ({
+  blocks,
+  basePlayerConfig,
+}: ConfigBuilderProps): ConfigBuilderReturnProps => {
+  const { model: liveRadioBlocks }: LiveRadioBlock =
+    filterForBlockType(blocks, 'liveRadio') ?? {};
+
   const headingBlock: LiveRadioHeadingBlock =
     filterForBlockType(liveRadioBlocks, 'heading') ?? {};
 
@@ -20,45 +25,21 @@ const getAresPlaylistDetails = (liveRadioBlocks: LiveRadioBlock['model']) => {
     filterForBlockType(liveRadioBlocks, 'version') ?? {};
 
   return {
-    title: headingBlock?.text ?? '',
-    summary: paragraphBlock?.text ?? '',
-    serviceID: liveRadioMetadataBlock?.externalId,
-  };
-};
-
-const getTipoPlaylistDetails = (model?: LiveRadioTipoBlock['model']) => ({
-  title: model?.overtypedTitle ?? model?.title ?? '',
-  summary: model?.synopses?.short ?? '',
-  serviceID: model?.version?.serviceId,
-});
-
-export default ({
-  blocks,
-  basePlayerConfig,
-}: ConfigBuilderProps): ConfigBuilderReturnProps => {
-  const { model }: LiveRadioBlock | LiveRadioTipoBlock =
-    filterForBlockType(blocks, 'liveRadio') ?? {};
-
-  const { title, summary, serviceID } = Array.isArray(model)
-    ? getAresPlaylistDetails(model)
-    : getTipoPlaylistDetails(model);
-
-  return {
     playerConfig: {
       ...basePlayerConfig,
       autoplay: false,
       playlistObject: {
-        title,
+        title: headingBlock?.text ?? '',
         items: [
           {
             kind: 'radioProgramme',
             live: true,
-            serviceID,
+            serviceID: liveRadioMetadataBlock?.externalId,
           },
         ],
         liveRewind: true,
         simulcast: true,
-        summary,
+        summary: paragraphBlock?.text ?? '',
       },
       ui: {
         ...basePlayerConfig.ui,

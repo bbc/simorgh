@@ -4,8 +4,8 @@ import {
   AMP_NO_SCRIPT,
   AMP_JS,
   AMP_ANALYTICS_JS,
-} from '#app/lib/amp/boilerplate';
-import { AMP_GEO_SCRIPT } from '#app/components/AmpGeo';
+} from '#psammead/psammead-assets/src/amp-boilerplate';
+import { AMP_GEO_SCRIPT } from '#app/legacy/components/AmpGeo';
 
 /*
   Contains AMP required markup https://www.ampproject.org/docs/fundamentals/spec#required-markup

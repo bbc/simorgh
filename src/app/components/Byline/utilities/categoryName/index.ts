@@ -1,3 +1,4 @@
+import pathOr from 'ramda/src/pathOr';
 import isEmpty from 'ramda/src/isEmpty';
 import {
   MetadataFormats,
@@ -42,7 +43,7 @@ export default (
       'ReportageNewsArticle',
   };
 
-  const formatValue = formats[0]?.value ?? '';
+  const formatValue = pathOr('', [0, 'value'], formats);
 
   return typeMapping[formatValue] ?? 'NewsArticle';
 };

@@ -5,8 +5,6 @@ import runTestsForPage, {
 import {
   assertMostReadComponentClick,
   assertMostReadComponentView,
-  assertMostReadResonanceComponentClick,
-  assertMostReadResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/mostRead';
 import {
   assertDropdownNavigationComponentClick,
@@ -14,7 +12,7 @@ import {
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
-import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import {
   assertPageView,
@@ -58,7 +56,7 @@ const testSuites = [
     runforEnv: ['test', 'live'],
     tests,
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 const liteTestSuites = testSuites.map(testSuite => {
   return {
@@ -95,20 +93,14 @@ const atiAnalyticsTestSuites = [
     siteId: 59,
     applicationType: 'responsive',
     contentType: 'list-datadriven',
-    tests: [
-      assertResonancePageView,
-      assertMostReadResonanceComponentView,
-      assertMostReadResonanceComponentClick,
-    ],
+    tests: [assertResonancePageView],
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   const excludedLiteTests = [
     assertDropdownNavigationComponentView, // Dropdown navigation removed from all pages, as it requires JS
     assertDropdownNavigationComponentClick, // Dropdown navigation removed from all pages, as it requires JS
-    assertMostReadResonanceComponentView, // Resonance events are not sent on Lite pages
-    assertMostReadResonanceComponentClick,
   ];
 
   const liteSiteTests = testSuite.tests.filter(
@@ -116,9 +108,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(
-    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
-  );
+  liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
 
   return {
     ...testSuite,
@@ -130,7 +120,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 
 runTestsForPage({
   pageType: MOST_READ_PAGE,
-  testSuites: [...testSuites, ...liteTestSuites] as TestDataType[],
+  testSuites: [...testSuites, ...liteTestSuites] as unknown as TestDataType[],
 });
 
 runTestsForPage({

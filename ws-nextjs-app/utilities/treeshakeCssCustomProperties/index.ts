@@ -12,12 +12,7 @@ const collectUsedProperties = (
   usageSource: string,
 ): Set<string> => {
   const used = new Set<string>([
-    ...matchNames(
-      css.replace(ROOT_BLOCK, (_match, body: string) =>
-        body.replace(CUSTOM_PROPERTY_DECLARATION, ''),
-      ),
-      CUSTOM_PROPERTY_USAGE,
-    ),
+    ...matchNames(css, CUSTOM_PROPERTY_USAGE),
     ...matchNames(usageSource, CUSTOM_PROPERTY_USAGE),
   ]);
 
@@ -25,10 +20,10 @@ const collectUsedProperties = (
   [...css.matchAll(ROOT_BLOCK)].forEach(([, body]) => {
     [...body.matchAll(CUSTOM_PROPERTY_DECLARATION)].forEach(([declaration]) => {
       const [name] = matchNames(declaration, CUSTOM_PROPERTY_DECLARATION);
-      declarationDependencies.set(name, [
-        ...(declarationDependencies.get(name) ?? []),
-        ...matchNames(declaration, CUSTOM_PROPERTY_USAGE),
-      ]);
+      declarationDependencies.set(
+        name,
+        matchNames(declaration, CUSTOM_PROPERTY_USAGE),
+      );
     });
   });
 

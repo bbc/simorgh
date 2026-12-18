@@ -13,6 +13,15 @@ const styles = {
         marginBottom: 0,
       },
     }),
+  heading: ({ palette, mq, spacings }: Theme) =>
+    css({
+      display: 'inline-block',
+      color: palette.GREY_10,
+      margin: `0`,
+      [mq.GROUP_3_MIN_WIDTH]: {
+        margin: `${spacings.DOUBLE}rem 0 0 0`,
+      },
+    }),
   carouselContainer: () =>
     css({
       position: 'relative',

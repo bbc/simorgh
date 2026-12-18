@@ -13,7 +13,7 @@ import {
   assertBillboardComponentView,
   assertBillboardComponentClick,
 } from '../../specialFeatures/atiAnalytics/assertions/billboard';
-import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
 import {
   assertMessageBannerComponentClick,
   assertMessageBannerComponentView,
@@ -25,12 +25,8 @@ import {
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertDropdownNavigationResonanceComponentClick,
-  assertDropdownNavigationResonanceComponentView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
-  assertScrollableNavigationResonanceComponentClick,
-  assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
 import { assertPortraitVideoCarouselComponentView } from '../../specialFeatures/atiAnalytics/assertions/portraitVideoCarousel';
 import { assertPortraitVideoModalComponentView } from '../../specialFeatures/atiAnalytics/assertions/portraitVideoModal';
@@ -190,13 +186,7 @@ const atiAnalyticsTestSuites = [
     siteId: 59,
     applicationType: 'responsive',
     contentType: 'index-home',
-    tests: [
-      assertResonancePageView,
-      assertScrollableNavigationResonanceComponentView,
-      assertScrollableNavigationResonanceComponentClick,
-      assertDropdownNavigationResonanceComponentView,
-      assertDropdownNavigationResonanceComponentClick,
-    ],
+    tests: [assertResonancePageView],
   },
   {
     path: '/pashto',
@@ -265,7 +255,7 @@ const atiAnalyticsTestSuites = [
       assertMostReadComponentView,
     ],
   },
-] as TestDataType[];
+] as unknown as TestDataType[];
 
 let smokeTests: typeof testSuites = [];
 
@@ -283,10 +273,6 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   const excludedLiteTests = [
     assertDropdownNavigationComponentView, // Dropdown navigation removed from all pages, as it requires JS
     assertDropdownNavigationComponentClick, // Dropdown navigation removed from all pages, as it requires JS
-    assertScrollableNavigationResonanceComponentView, // Resonance events are not sent on Lite pages
-    assertScrollableNavigationResonanceComponentClick,
-    assertDropdownNavigationResonanceComponentView,
-    assertDropdownNavigationResonanceComponentClick,
   ];
 
   const liteSiteTests = testSuite.tests.filter(
@@ -294,9 +280,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
   );
 
   // All lite enabled pages should have the Lite Site Summary component
-  liteSiteTests.push(
-    assertLiteSiteToMainSiteClick as TestDataType['tests'][number],
-  );
+  liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
 
   return {
     ...testSuite,
@@ -305,7 +289,7 @@ const atiAnalyticsLiteTestSuites = atiAnalyticsTestSuites.map(testSuite => {
     siteId: testSuite.service === 'magyarul' ? 134 : testSuite.siteId,
     tests: [...liteSiteTests],
   };
-}) as TestDataType[];
+}) as unknown as TestDataType[];
 
 runTestsForPage({
   pageType: HOME_PAGE,

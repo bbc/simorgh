@@ -1,10 +1,11 @@
+import path from 'ramda/src/path';
+
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import { STATIC_ATI_CLICK_TRACKING } from '#app/lib/analyticsUtils/analytics.const';
-import { isNotModifiedLeftClick } from '../useClickTrackerHandler/clickTypes';
 
 const useCombinedClickTrackerHandler = eventTrackingData => {
-  const blockData = eventTrackingData?.block;
-  const optimizely = eventTrackingData?.block?.optimizely;
+  const blockData = path(['block'], eventTrackingData);
+  const optimizely = path(['block', 'optimizely'], eventTrackingData);
 
   const {
     onClick: handleBlockLevelClick,
@@ -17,23 +18,15 @@ const useCombinedClickTrackerHandler = eventTrackingData => {
   });
 
   const combinedClickTacker = async event => {
-    const shouldNavigate = isNotModifiedLeftClick(event);
     const nextPageUrl =
-      event?.currentTarget?.href ||
-      event?.target?.href ||
-      eventTrackingData?.url;
+      path(['target', 'href'], event) || path(['url'], eventTrackingData);
 
-    let trackedOptimizely;
     if (blockData && handleBlockLevelClick) {
-      trackedOptimizely = await handleBlockLevelClick(event);
+      await handleBlockLevelClick(event);
     }
-    if (nextPageUrl && shouldNavigate) {
-      try {
-        if (trackedOptimizely) await trackedOptimizely.close();
-        else if (optimizely) optimizely.close();
-      } finally {
-        window.location.assign(nextPageUrl);
-      }
+    if (nextPageUrl) {
+      if (optimizely) optimizely.close();
+      window.location.assign(nextPageUrl);
     }
   };
 

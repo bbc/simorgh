@@ -6,13 +6,12 @@ import { MetadataTaggings } from '#app/models/types/metadata';
 import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeader';
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
-import { ARTICLE_PAGE, OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
-import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
+import { OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import WebVitals from '../WebVitals';
+import WebVitals from '../../legacy/containers/WebVitals';
 import HeaderContainer from '../../legacy/containers/Header';
 import FooterContainer from '../../legacy/containers/Footer';
-import Manifest from '../Manifest';
+import ManifestContainer from '../../legacy/containers/Manifest';
 import ServiceWorker from '../ServiceWorker';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import { RequestContext } from '../../contexts/RequestContext';
@@ -22,11 +21,13 @@ import { OptimoMostReadRecord, CPSMostReadRecord } from '../MostRead/types';
 import setPageWrapperInlineJs from './setPageWrapperInlineJs';
 
 type ModelType = {
-  blocks?: {
-    type: string;
-    text?: string;
-    model?: ModelType;
-  }[];
+  blocks?: [
+    {
+      type: string;
+      text?: string;
+      model?: ModelType;
+    },
+  ];
   text?: string;
 };
 
@@ -41,7 +42,7 @@ type Props = {
     };
     blockTypes?: string[];
     content?: { model?: ModelType };
-    secondaryColumn?: { topStories?: TopStoryItem[] | null };
+    secondaryColumn?: { topStories: TopStoryItem[] };
     mostRead?: { items: (OptimoMostReadRecord | CPSMostReadRecord)[] };
   };
   status: number;
@@ -61,9 +62,6 @@ const PageLayoutWrapper = ({
 
   const isErrorPage = ![200].includes(status) || !status;
   const pageType = pageData?.metadata?.type;
-  const topStories = pageData?.secondaryColumn?.topStories;
-  const livePage =
-    pageType === ARTICLE_PAGE ? getLivePageBlock(topStories) : null;
 
   const primaryMediaType = getPrimaryMediaType(
     pageData?.metadata?.passport?.taggings,
@@ -132,7 +130,7 @@ const PageLayoutWrapper = ({
         </Helmet>
       )}
       <ServiceWorker />
-      <Manifest />
+      <ManifestContainer />
       {shouldRenderWebVitals && <WebVitals pageType={pageType} />}
       <GlobalStyles />
       <div id="main-wrapper" css={styles.wrapper}>
@@ -140,8 +138,7 @@ const PageLayoutWrapper = ({
           navItems={navItems}
           primaryMediaType={primaryMediaType}
           propsForTopBarOJComponent={{
-            blocks: topStories || [],
-            livePage,
+            blocks: pageData?.secondaryColumn?.topStories || [],
           }}
         />
         <div css={styles.content}>{children}</div>

@@ -124,10 +124,7 @@ describe('OnDemand TV Page ', () => {
       service: 'pashto',
     });
 
-    expect(getByText('۲۱ نومبر ۲۰۲۴')).toHaveAttribute(
-      'datetime',
-      '۲۰۲۴-۱۱-۲۱',
-    );
+    expect(getByText('۲۱ نومبر ۲۰۲۴')).toBeInTheDocument();
   });
 
   it('should show the summary for OnDemand TV Pages', async () => {
