@@ -1,5 +1,6 @@
 import latin from '../../../components/ThemeProvider/fontScripts/latin';
 import '#lib/locales/moment/yo';
+import '#lib/locales/timestamp/yo';
 import '#psammead/moment-timezone-include/tz/Africa/Lagos';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';

@@ -1,5 +1,5 @@
-import moment from 'moment-timezone';
-import '#lib/locales/moment/pcm';
+import formatAbsoluteTimestamp from '#lib/utilities/timestamp/formatAbsoluteTimestamp';
+import '#lib/locales/timestamp/pcm';
 import getDayAndMonthFormat from '.';
 
 describe('getDayAndMonthFormat', () => {
@@ -13,7 +13,12 @@ describe('getDayAndMonthFormat', () => {
 
   it('renders the ordinal suffix for pcm', () => {
     expect(
-      moment('2026-03-25').locale('pcm').format(getDayAndMonthFormat('pcm')),
+      formatAbsoluteTimestamp({
+        timestamp: Date.UTC(2026, 2, 25),
+        format: getDayAndMonthFormat('pcm'),
+        locale: 'pcm',
+        timezone: 'GMT',
+      }),
     ).toBe('25th March');
   });
 });

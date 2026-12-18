@@ -3,6 +3,8 @@ import cyrillic from '../../../components/ThemeProvider/fontScripts/cyrillic';
 import '#psammead/moment-timezone-include/tz/GMT';
 import '#lib/locales/moment/sr-cyrl';
 import '#lib/locales/moment/sr';
+import '#lib/locales/timestamp/sr';
+import '#lib/locales/timestamp/sr-cyrl';
 import withContext from '../../../contexts/utils/withContext';
 import { SerbianConfig } from '../../../models/types/serviceConfig';
 import { Direction, Services } from '../../../models/types/global';

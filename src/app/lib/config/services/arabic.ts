@@ -1,5 +1,6 @@
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import '#lib/locales/moment/ar';
+import '#lib/locales/timestamp/ar';
 import '#psammead/moment-timezone-include/tz/GMT';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';

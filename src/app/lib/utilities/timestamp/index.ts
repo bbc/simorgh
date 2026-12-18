@@ -6,6 +6,7 @@ import {
   withArabicComma,
   DurationFormat,
 } from './temporalHelpers';
+import formatAbsoluteTimestamp from './formatAbsoluteTimestamp';
 
 type Locale = string;
 type ISODuration = string;
@@ -84,6 +85,13 @@ export const localisedMoment = ({
   return moment(timestamp).locale(locale);
 };
 
+const getYearInTimezone = (timestamp: number, timezone: string) =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone,
+    calendar: 'gregory',
+    year: 'numeric',
+  }).format(timestamp);
+
 export const isTimestampInCurrentYear = ({
   timestamp,
   timezone,
@@ -91,21 +99,15 @@ export const isTimestampInCurrentYear = ({
   timestamp: number | string;
   timezone?: string;
 }): boolean | undefined => {
-  if (!isValidDateTime(new Date(timestamp))) return undefined;
+  const publicationDate = new Date(timestamp);
 
-  const publicationMoment = moment(timestamp);
+  if (!isValidDateTime(publicationDate)) return undefined;
+  if (!timezone) return false;
 
-  if (!publicationMoment.isValid()) return undefined;
-
-  const temporal = globalThis.Temporal;
-  if (!timezone || !temporal?.Instant || !temporal?.Now) return false;
-
-  const publicationYear = temporal.Instant.fromEpochMilliseconds(
-    publicationMoment.valueOf(),
-  ).toZonedDateTimeISO(timezone).year;
-  const currentYear = temporal.Now.instant().toZonedDateTimeISO(timezone).year;
-
-  return publicationYear === currentYear;
+  return (
+    getYearInTimezone(publicationDate.getTime(), timezone) ===
+    getYearInTimezone(Date.now(), timezone)
+  );
 };
 
 export const formatUnixTimestamp = ({
@@ -123,13 +125,17 @@ export const formatUnixTimestamp = ({
 }): string | undefined => {
   if (!timestamp) return undefined;
 
-  const momentObj = moment(timestamp)
-    .locale(locale ?? '')
-    .tz(timezone ?? '');
-
   if (isRelative) {
-    return momentObj.fromNow();
+    return moment(timestamp)
+      .locale(locale ?? '')
+      .tz(timezone ?? '')
+      .fromNow();
   }
 
-  return momentObj.format(format || 'LL, LT z');
+  return formatAbsoluteTimestamp({
+    timestamp: new Date(timestamp).getTime(),
+    format: format || 'LL, LT z',
+    locale: locale ?? 'en-gb',
+    timezone: timezone ?? 'Europe/London',
+  });
 };

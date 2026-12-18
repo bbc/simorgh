@@ -1,6 +1,8 @@
 import cyrillic from '../../../components/ThemeProvider/fontScripts/cyrillic';
 import '#psammead/moment-timezone-include/tz/GMT';
 import '#lib/locales/moment/uk';
+import '#lib/locales/timestamp/ru';
+import '#lib/locales/timestamp/uk';
 import withContext from '../../../contexts/utils/withContext';
 import { UkrainianConfig } from '../../../models/types/serviceConfig';
 import { Direction, Services } from '../../../models/types/global';

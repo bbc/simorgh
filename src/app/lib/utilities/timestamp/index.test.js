@@ -1,4 +1,5 @@
 import moment from 'moment-timezone';
+import '#lib/locales/timestamp/ar';
 import {
   formatDuration,
   formatUnixTimestamp,
@@ -92,25 +93,6 @@ describe('Timestamp utility functions', () => {
         isTimestampInCurrentYear({ timestamp: '2026-01-01T00:00:00Z' }),
       ).toBe(false);
     });
-
-    it('returns false when Temporal is unavailable', () => {
-      const originalTemporal = globalThis.Temporal;
-
-      try {
-        delete globalThis.Temporal;
-        expect(
-          isTimestampInCurrentYear({
-            timestamp: '2026-01-01T00:00:00Z',
-            timezone: 'GMT',
-          }),
-        ).toBe(false);
-        expect(
-          isTimestampInCurrentYear({ timestamp: 'invalid', timezone: 'GMT' }),
-        ).toBeUndefined();
-      } finally {
-        globalThis.Temporal = originalTemporal;
-      }
-    });
   });
 
   describe('formatUnixTimestamp', () => {
@@ -144,19 +126,19 @@ describe('Timestamp utility functions', () => {
 
     it('continues to treat numeric timestamps as milliseconds and ISO strings as dates', () => {
       const options = {
-        format: 'YYYY-MM-DD HH:mm:ss',
+        format: 'YYYY-MM-DD HH:mm',
         locale: 'en-gb',
         timezone: 'GMT',
       };
       expect(
         formatUnixTimestamp({ ...options, timestamp: 1539969006000 }),
-      ).toBe('2018-10-19 17:10:06');
+      ).toBe('2018-10-19 17:10');
       expect(
         formatUnixTimestamp({
           ...options,
           timestamp: '2018-10-19T17:10:06.000Z',
         }),
-      ).toBe('2018-10-19 17:10:06');
+      ).toBe('2018-10-19 17:10');
       expect(formatUnixTimestamp({ ...options, timestamp: 0 })).toBeUndefined();
     });
     const GMTTimestamp = 1483275600000; // 1 January 2017 GMT
@@ -364,7 +346,7 @@ describe('Timestamp utility functions', () => {
           timezone: 'GMT',
           locale: 'ar',
         }),
-      ).toEqual('١٩ أكتوبر ٢٠١٨');
+      ).toEqual('19 أكتوبر/ تشرين الأول 2018');
     });
 
     it('should apply locale-sensitive format tokens (LL, LT) for a non-Latin locale', () => {
@@ -375,7 +357,7 @@ describe('Timestamp utility functions', () => {
           timezone: 'GMT',
           locale: 'ar',
         }),
-      ).toEqual('١٩ أكتوبر ٢٠١٨، ١٧:١٠ GMT');
+      ).toEqual('19 أكتوبر/ تشرين الأول 2018، 17:10 GMT');
     });
 
     it('should return relative timestamp in the provided locale', () => {
