@@ -6,8 +6,13 @@ Import named utilities from `#app/lib/utilities/timestamp`. Rendering lives in
 ## Date formatting
 
 `formatUnixTimestamp({ timestamp, format, locale, timezone, isRelative })`
-accepts milliseconds or an ISO date string, a Moment locale and timezone. It
-defaults to the format `LL, LT z`; relative output uses Moment's `fromNow()`.
+accepts milliseconds or an ISO date string, a locale and timezone. Absolute
+formatting parses timestamps with Temporal and formats them with Intl.
+ISO calendar, ordinal and week dates, including year-only and year-month
+inputs, are supported.
+Offset-free ISO dates and times use the host's local timezone, not Moment's
+configured default timezone. It defaults to the format `LL, LT z`; relative
+output uses Moment's `fromNow()`.
 Supported formats are defined by the exported `TimestampFormat` type.
 The existing falsy-input contract is retained: missing timestamps and numeric
 zero return `undefined`. Service configuration registers the relevant Moment

@@ -1,5 +1,6 @@
 import '#lib/locales/moment/pcm';
 import moment from 'moment-timezone';
+import { Temporal } from 'temporal-polyfill';
 import { render, screen } from '../../../react-testing-library-with-providers';
 import LastUpdated from '.';
 
@@ -100,6 +101,9 @@ describe('MostReadCanonical - LastUpdated', () => {
 
   it('uses the rendered date when a date-only timestamp has no timezone', () => {
     jest.setSystemTime(new Date('2026-01-02T12:00:00Z'));
+    const timeZoneId = jest
+      .spyOn(Temporal.Now, 'timeZoneId')
+      .mockReturnValue('Asia/Tokyo');
     moment.tz.setDefault('Asia/Tokyo');
 
     try {
@@ -117,6 +121,7 @@ describe('MostReadCanonical - LastUpdated', () => {
       ).toBeInTheDocument();
     } finally {
       moment.tz.setDefault();
+      timeZoneId.mockRestore();
     }
   });
 

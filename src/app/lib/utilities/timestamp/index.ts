@@ -8,6 +8,7 @@ import {
 } from './temporalHelpers';
 import { formatTimestampToken } from './temporalHelpers/timestampFormat';
 import type { TimestampFormat } from './temporalHelpers/timestampFormat';
+import toEpochMilliseconds from './parseAbsoluteTimestamp';
 
 export type { TimestampFormat } from './temporalHelpers/timestampFormat';
 
@@ -127,17 +128,16 @@ export const formatUnixTimestamp = ({
 }): string | undefined => {
   if (!timestamp) return undefined;
 
-  const momentObj = moment(timestamp)
-    .locale(locale ?? '')
-    .tz(timezone ?? '');
-
   if (isRelative) {
-    return momentObj.fromNow();
+    return moment(timestamp)
+      .locale(locale ?? '')
+      .tz(timezone ?? '')
+      .fromNow();
   }
 
   return formatTimestampToken({
     format: format || 'LL, LT z',
-    timestamp: momentObj.valueOf(),
+    timestamp: toEpochMilliseconds(timestamp),
     timezone,
     locale,
   });
