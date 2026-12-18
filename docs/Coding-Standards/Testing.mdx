@@ -256,3 +256,25 @@ TDD is too big a subject to discuss here but we recommend learning about it to h
 ### Resources
 
 * [Automation Panda: Arrange-Act-Assert: A pattern for writing good tests](https://automationpanda.com/2020/07/07/arrange-act-assert-a-pattern-for-writing-good-tests/)
+
+## Check test strength with mutation testing
+
+Line coverage only tells us that code ran during a test, not that a test would fail if the code were wrong. [Stryker](https://stryker-mutator.io/docs/stryker-js/introduction/) makes small changes ("mutants") to production code, such as flipping a condition or emptying a string, and re-runs the related tests. A mutant that no test notices "survives", which points to a missing or weak assertion.
+
+The **Mutation Tests (changed files)** PR check runs Stryker against the production files under `src/` changed by a pull request. It is report-only and never fails the build. The job summary lists each file's mutation score and every surviving mutant by line, and the full HTML report is uploaded as the `mutation-report` artifact.
+
+To run the same check locally against `latest`:
+
+```bash
+git fetch origin latest
+yarn test:mutation
+```
+
+Then open `reports/mutation/mutation.html`. Set `MUTATION_BASE_REF` to compare against a different branch and `MUTATION_MAX_FILES` (default 20) to change how many files are mutated.
+
+Things to be aware of:
+
+* Only the jsdom "Unit Tests" Jest project is used, so files tested only by client (`*.client.test.*`), integration or `ws-nextjs-app` tests will show as having no coverage.
+* Files used by many page-level tests can take over 10 minutes each, because every mutant re-runs every related test.
+* A timeout counts as detected, so treat a high score with many timeouts with caution.
+* Not every surviving mutant needs a test. Equivalent mutants (changes that do not alter behaviour) and logging-only changes can be ignored.

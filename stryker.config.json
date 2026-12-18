@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "jest",
+  "testRunnerNodeArgs": ["--experimental-vm-modules"],
+  "jest": {
+    "configFile": "jest.stryker.config.mjs",
+    "enableFindRelatedTests": true
+  },
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "timeoutMS": 20000,
+  "incremental": true,
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": null
+  },
+  "clearTextReporter": {
+    "reportTests": false,
+    "reportMutants": false
+  }
+}

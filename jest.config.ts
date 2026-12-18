@@ -46,15 +46,20 @@ const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 const nextRoot = path.resolve(repoRoot, 'ws-nextjs-app');
 const nextTsConfigPath = path.resolve(nextRoot, 'tsconfig.json');
 const nextBuildPath = path.resolve(nextRoot, 'build');
+const strykerSandboxPath = path.resolve(repoRoot, '.stryker-tmp');
 const sharedSetupPath = path.resolve(repoRoot, 'src/testHelpers/setupTests.js');
 
 const nextTransformerPattern = '^.+\\.(js|jsx|ts|tsx|mjs)$';
 
 const rootProjectPaths = {
   rootDir: repoRoot,
-  testPathIgnorePatterns: [`${nextRoot}/`, `${nextBuildPath}/`],
-  modulePathIgnorePatterns: [`${nextBuildPath}/`],
-  watchPathIgnorePatterns: [`${nextBuildPath}/`],
+  testPathIgnorePatterns: [
+    `${nextRoot}/`,
+    `${nextBuildPath}/`,
+    `${strykerSandboxPath}/`,
+  ],
+  modulePathIgnorePatterns: [`${nextBuildPath}/`, `${strykerSandboxPath}/`],
+  watchPathIgnorePatterns: [`${nextBuildPath}/`, `${strykerSandboxPath}/`],
 } satisfies JestProjectConfig;
 
 const commonRootConfig = {
@@ -72,7 +77,7 @@ const commonRootConfig = {
   snapshotSerializers: ['@emotion/jest/serializer'],
 } satisfies JestProjectConfig;
 
-const unitTests = {
+export const unitTests = {
   ...commonRootConfig,
   testEnvironment: 'jsdom',
   displayName: 'Unit Tests',
@@ -139,7 +144,7 @@ const withRootEmotion = (
   };
 };
 
-const buildRootProject = async (
+export const buildRootProject = async (
   config: JestProjectConfig,
 ): Promise<ResolvedRootJestConfig> => {
   // Next's public factory type leaves its known SWC transform options opaque.
