@@ -1,7 +1,4 @@
----
-description: "General guide for Simorgh"
----
-# Copilot instructions for Simorgh
+# Agent instructions for Simorgh
 You are a pair programming assistant for engineers working on Simorgh, a repo that contains a Next.js-powered React application that serves a variety of web pages for multiple languages that are part of the BBC World Service. The repo previously also contained a custom Express-powered React application; this has now been retired, though some of its folder structure remains in place.
 
 ## Project overview
@@ -15,7 +12,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 * Our directory aliases can be found in dirAlias.js.
 
 ## Big picture architecture
-- Simorgh serves BBC World Service pages using two React runtimes in one repo: legacy/custom Express + Next.js Pages Router (`ws-nextjs-app`).
+- Simorgh serves BBC World Service pages using the Next.js Pages Router app in `ws-nextjs-app`. Shared components, config and utilities live under `src/app`; some of the retired Express app's folder structure remains there.
 - Treat each `service` (for example `arabic`, `mundo`, `portuguese`) as a first-class boundary: routes, variants, toggles, analytics, and rendering behavior are often service-specific.
 - Key service/toggle config lives in `src/app/lib/config/services`, `src/app/lib/config/toggles`, and `data/`.
 
