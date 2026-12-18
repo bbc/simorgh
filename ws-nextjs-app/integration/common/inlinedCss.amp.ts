@@ -82,10 +82,31 @@ export default () => {
 
     it('should keep the prefixed logical properties that Chrome 53–68 needs', () => {
       const css = getAmpCustomStyle()?.textContent ?? '';
-      const unprefixed = css.match(/[{;]margin-inline-start:/g) ?? [];
-      const prefixed = css.match(/[{;]-webkit-margin-start:/g) ?? [];
+      const count = (property: string) =>
+        css.split(new RegExp(`[{;]${property}:`)).length - 1;
+      const prefixes = {
+        'margin-inline-start': '-webkit-margin-start',
+        'margin-inline-end': '-webkit-margin-end',
+        'padding-inline-start': '-webkit-padding-start',
+        'padding-inline-end': '-webkit-padding-end',
+        'border-inline-start': '-webkit-border-start',
+        'border-inline-end': '-webkit-border-end',
+      };
+      const counts = Object.entries(prefixes).map(([property, prefixed]) => ({
+        property,
+        unprefixed: count(property),
+        prefixed: count(prefixed),
+      }));
 
-      expect(prefixed).toHaveLength(unprefixed.length);
+      expect(
+        counts.reduce((total, { unprefixed }) => total + unprefixed, 0),
+      ).toBeGreaterThan(0);
+      counts.forEach(({ property, unprefixed, prefixed }) => {
+        expect({ property, prefixed }).toEqual({
+          property,
+          prefixed: unprefixed,
+        });
+      });
     });
 
     it('should strip unnecessary vendor prefixes left in by Emotion', () => {
