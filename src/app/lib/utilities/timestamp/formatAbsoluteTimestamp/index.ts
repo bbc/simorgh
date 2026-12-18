@@ -1,3 +1,4 @@
+import { getTimestampLocaleRules } from '#lib/locales/timestamp/registry';
 import {
   sanitiseLocale,
   translateDigits,
@@ -9,7 +10,6 @@ import {
   LONG_DATE_FORMATS,
   LONG_DATE_TIME_FORMATS,
   MERIDIEMS,
-  MONTH_OVERRIDES,
   ORDINALS,
   TIMEZONE_LABELS,
 } from './localeOverrides';
@@ -149,7 +149,7 @@ const formatAbsoluteTimestamp = ({
         return toDigits(year, 4);
       case 'MMMM':
         return (
-          MONTH_OVERRIDES[overrideLocale]?.[month] ??
+          getTimestampLocaleRules(overrideLocale)?.months[month - 1] ??
           getIntlMonthName(timestamp, timezone, intlLocale)
         );
       case 'MM':

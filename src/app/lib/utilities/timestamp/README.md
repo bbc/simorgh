@@ -9,7 +9,8 @@ Import named utilities from `#app/lib/utilities/timestamp`. Rendering lives in
 accepts milliseconds or an ISO date string, a locale and timezone. It
 defaults to the format `LL, LT z`. Absolute output uses the Intl-based
 `formatAbsoluteTimestamp`, which mirrors the service Moment locales for the
-supported format tokens. Relative output still uses Moment's `fromNow()`, so
+supported format tokens. Month names come from the `#lib/locales/timestamp`
+files each service config imports, not the runtime's `Intl` data. Relative output still uses Moment's `fromNow()`, so
 service configuration continues to register the relevant Moment locales and
 timezone data. The existing falsy-input contract is retained: missing
 timestamps and numeric zero return `undefined`.

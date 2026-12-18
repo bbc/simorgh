@@ -1,4 +1,24 @@
 import formatAbsoluteTimestamp from '.';
+import '#lib/locales/timestamp/ar';
+import '#lib/locales/timestamp/bn';
+import '#lib/locales/timestamp/en-gb';
+import '#lib/locales/timestamp/fa';
+import '#lib/locales/timestamp/gd';
+import '#lib/locales/timestamp/ha';
+import '#lib/locales/timestamp/hu';
+import '#lib/locales/timestamp/ja';
+import '#lib/locales/timestamp/ko';
+import '#lib/locales/timestamp/ne';
+import '#lib/locales/timestamp/pcm';
+import '#lib/locales/timestamp/ru';
+import '#lib/locales/timestamp/si';
+import '#lib/locales/timestamp/sr';
+import '#lib/locales/timestamp/uk';
+import '#lib/locales/timestamp/ur';
+import '#lib/locales/timestamp/uz';
+import '#lib/locales/timestamp/vi';
+import '#lib/locales/timestamp/zh-cn';
+import '#lib/locales/timestamp/zh-tw';
 
 const timestamp = new Date('2026-04-03T14:07:00Z').getTime();
 

@@ -1,4 +1,5 @@
 import moment from 'moment-timezone';
+import '#lib/locales/timestamp/ar';
 import {
   formatDuration,
   formatUnixTimestamp,

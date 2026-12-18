@@ -1,4 +1,5 @@
 import formatAbsoluteTimestamp from '#lib/utilities/timestamp/formatAbsoluteTimestamp';
+import '#lib/locales/timestamp/pcm';
 import getDayAndMonthFormat from '.';
 
 describe('getDayAndMonthFormat', () => {

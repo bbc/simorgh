@@ -1,4 +1,5 @@
 import 'moment/locale/fa';
+import '#lib/locales/timestamp/fa';
 import '#psammead/moment-timezone-include/tz/GMT';
 import jalaali from '#psammead/psammead-calendars/src';
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
