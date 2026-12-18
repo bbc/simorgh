@@ -3,6 +3,7 @@ import type {
   OptimoBlock,
   OptimoRawImageBlock,
 } from '#app/models/types/optimo';
+import type { TopicTag } from '#app/models/types/metadata';
 import extractPromoImage from '#app/lib/utilities/extractPromoImage';
 import buildIChefURL from '#app/lib/utilities/ichefURL';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
@@ -21,11 +22,18 @@ import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
  * @returns Minimal SaveArticlePageData object containing only required fields
  */
 
+// UAS POC — Option 2 (saved articles): topics captured here so saving an
+// article can also feed the shared batch reads signal (see upsertArticleData).
+// Keyed by topicName, mirroring the ws_bbc_topics/topic_recommnds shape used
+// elsewhere for topic tracking.
+export type SaveArticleTopics = Record<string, { id: string; path: string }>;
+
 export interface SaveArticlePageData {
   canonicalUrl?: string;
   promoImage?: string;
   promoImageAltText?: string;
   headline?: string | null;
+  topics?: SaveArticleTopics;
 }
 
 // MediaArticle pages nest their promo image inside an audio/video block's
@@ -66,6 +74,15 @@ const findPromoImageBlocks = (
 const isFilenameOnlyMediaImage = (rawBlock?: OptimoRawImageBlock) =>
   MEDIA_IMAGE_ORIGIN_CODES.includes(rawBlock?.model?.originCode ?? '') &&
   !rawBlock?.model?.locator?.includes('/');
+
+// UAS POC — Option 2 (saved articles): narrows the full TopicTag objects
+// down to the id/path fields needed downstream (for the batch reads sync),
+// keyed by topicName to match the existing ws_bbc_topics/topic_recommnds shape.
+const buildSaveArticleTopics = (topics: TopicTag[] = []): SaveArticleTopics =>
+  topics.reduce<SaveArticleTopics>((acc, { topicName, topicId, topicUrl }) => {
+    acc[topicName] = { id: topicId, path: topicUrl };
+    return acc;
+  }, {});
 
 const extractSaveArticleProps = (
   articlePageData: Article,
@@ -112,6 +129,7 @@ const extractSaveArticleProps = (
     promoImage: promoImageUrl,
     promoImageAltText: altText,
     headline,
+    topics: buildSaveArticleTopics(articlePageData?.metadata?.topics),
   };
 };
 

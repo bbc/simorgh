@@ -1,5 +1,8 @@
 import type { Services } from '#app/models/types/global';
-import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
+import type {
+  SaveArticlePageData,
+  SaveArticleTopics,
+} from '#app/lib/utilities/extractSaveArticleProps';
 import type { UasApiRequestBody } from './index';
 
 export interface SavedArticle {
@@ -29,9 +32,19 @@ const FOLLOWS_CONFIG = {
   action: 'followed',
 } as const;
 
+// UAS POC — shared by Option 1 (article reads) and Option 2 (saved
+// articles): both options write "reads" activity using this config.
+const READS_CONFIG = {
+  activityType: 'reads',
+  resourceDomain: 'world-service-news',
+  resourceType: 'topic',
+  action: 'read',
+} as const;
+
 export type ActivityType =
   | (typeof FAVOURITES_CONFIG)['activityType']
-  | (typeof FOLLOWS_CONFIG)['activityType'];
+  | (typeof FOLLOWS_CONFIG)['activityType']
+  | (typeof READS_CONFIG)['activityType'];
 
 const buildGlobalId = (
   resourceId: string,
@@ -142,10 +155,72 @@ const createFollowsPayload = (
   metaData: buildTopicMetadata(topicData, service),
 });
 
+export interface TopicReadData {
+  topicId: string;
+  topicName: string;
+  service: Services;
+  count?: number;
+}
+
+export interface BatchReadActivityItem {
+  activityType: string;
+  resourceDomain: string;
+  resourceType: string;
+  resourceId: string;
+  action: string;
+  metaData: Record<string, unknown>;
+  activityTime: string;
+}
+
+// UAS POC — shared batch-reads payload builders, used by both Option 1
+// (via useSyncTopicsToUAS) and Option 2 (via upsertArticleData).
+// UAS's batch reads endpoint expects topic resourceIds as optimo URNs,
+// e.g. "urn:bbc:optimo::topic:cv62ywnkw6xyo" (note the double colon).
+const buildTopicReadResourceId = (topicId: string): string =>
+  `urn:bbc:optimo::topic:${topicId}`;
+
+const buildReadActivityItem = ({
+  topicId,
+  topicName,
+  service,
+  count,
+}: TopicReadData): BatchReadActivityItem => ({
+  activityType: READS_CONFIG.activityType,
+  resourceDomain: READS_CONFIG.resourceDomain,
+  resourceType: READS_CONFIG.resourceType,
+  resourceId: buildTopicReadResourceId(topicId),
+  action: READS_CONFIG.action,
+  metaData: {
+    topicName: sanitiseMetadataString(topicName),
+    service,
+    count: count ?? 1,
+  },
+  activityTime: new Date().toISOString(),
+});
+
+const buildBatchReadsPayload = (
+  topics: TopicReadData[],
+): BatchReadActivityItem[] => topics.map(buildReadActivityItem);
+
+// UAS POC — Option 2 (saved articles): converts the topics captured at
+// save-article time (see extractSaveArticleProps) into the shape
+// buildBatchReadsPayload expects, so saving an article can also feed its
+// topics into the shared reads signal.
+const buildTopicReadDataFromSaveArticleTopics = (
+  topics: SaveArticleTopics | undefined,
+  service: Services,
+): TopicReadData[] =>
+  Object.entries(topics ?? {}).map(([topicName, { id }]) => ({
+    topicId: id,
+    topicName,
+    service,
+  }));
+
 export {
   USER_ID_COOKIE_KEY,
   FAVOURITES_CONFIG,
   FOLLOWS_CONFIG,
+  READS_CONFIG,
   buildGlobalId,
   createFavouritesPayload,
   createFollowsPayload,
@@ -153,6 +228,8 @@ export {
   buildCurrentMetadata,
   compareMetadataWithSaved,
   sanitiseMetadataString,
+  buildBatchReadsPayload,
+  buildTopicReadDataFromSaveArticleTopics,
 };
 
 export type { MetadataComparisonResult };
