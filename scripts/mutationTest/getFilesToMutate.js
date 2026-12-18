@@ -1,10 +1,11 @@
-const MUTATABLE_SOURCE_FILE = /^src\/.+\.(js|jsx|ts|tsx)$/;
+const MUTATABLE_SOURCE_FILE =
+  /^(src|ws-nextjs-app\/[^/]+)\/.+\.(js|jsx|ts|tsx|cjs|mjs)$/;
 
 const NON_PRODUCTION_PATTERNS = [
-  /\.(test|stories|styles)\.[jt]sx?$/,
+  /\.(test|stories|styles)\.[cm]?[jt]sx?$/,
   /\.d\.ts$/,
   /fixture/i,
-  /(^|\/)(__tests__|__mocks__|testHelpers|integration)\//,
+  /(^|\/)(__tests__|__mocks__|testHelpers|integration|cypress|playwright)\//,
 ];
 
 const isMutatable = filePath =>

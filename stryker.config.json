@@ -19,5 +19,12 @@
   "clearTextReporter": {
     "reportTests": false,
     "reportMutants": false
+  },
+  "incrementalFile": "reports/stryker-incremental-src.json",
+  "htmlReporter": {
+    "fileName": "reports/mutation/src/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/src/mutation.json"
   }
 }

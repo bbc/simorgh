@@ -3,10 +3,10 @@ const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const getFilesToMutate = require('./getFilesToMutate');
 const buildSummary = require('./buildSummary');
+const mutationTargets = require('./mutationTargets');
 
 const BASE_REF = process.env.MUTATION_BASE_REF || 'origin/latest';
 const MAX_FILES = Number(process.env.MUTATION_MAX_FILES || 20);
-const REPORT_PATH = 'reports/mutation/mutation.json';
 
 const getChangedFiles = baseRef =>
   execFileSync(
@@ -23,6 +23,22 @@ const writeSummary = markdown => {
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
   }
+};
+
+const runStryker = ({ strykerConfigFile, files, reportFile }) => {
+  console.log(`Mutating with ${strykerConfigFile}:\n${files.join('\n')}`);
+
+  const { status } = spawnSync(
+    'npx',
+    ['stryker', 'run', strykerConfigFile, '--mutate', files.join(',')],
+    { stdio: 'inherit' },
+  );
+
+  if (status !== 0) {
+    process.exit(status ?? 1);
+  }
+
+  return JSON.parse(fs.readFileSync(reportFile, 'utf8')).files;
 };
 
 const run = () => {
@@ -42,19 +58,16 @@ const run = () => {
   }
 
   const filesToMutate = changedFiles.slice(0, MAX_FILES);
-  console.log(`Mutating:\n${filesToMutate.join('\n')}`);
 
-  const { status } = spawnSync(
-    'npx',
-    ['stryker', 'run', '--mutate', filesToMutate.join(',')],
-    { stdio: 'inherit' },
-  );
+  const reportedFiles = mutationTargets
+    .map(target => ({
+      ...target,
+      files: filesToMutate.filter(file => file.startsWith(target.directory)),
+    }))
+    .filter(({ files }) => files.length > 0)
+    .reduce((allFiles, target) => ({ ...allFiles, ...runStryker(target) }), {});
 
-  if (status !== 0) {
-    process.exit(status ?? 1);
-  }
-
-  writeSummary(buildSummary(JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8'))));
+  writeSummary(buildSummary({ files: reportedFiles }));
 };
 
 run();

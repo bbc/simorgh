@@ -5,6 +5,7 @@ on:
       - '**'
     paths:
       - 'src/**'
+      - 'ws-nextjs-app/**'
 permissions:
   contents: read
 
@@ -48,7 +49,7 @@ jobs:
       - name: Restore incremental mutation results
         uses: actions/cache@v6
         with:
-          path: reports/stryker-incremental.json
+          path: reports/stryker-incremental-*.json
           key: stryker-incremental-${{ github.head_ref }}-${{ github.sha }}
           restore-keys: stryker-incremental-${{ github.head_ref }}-
 

@@ -184,7 +184,7 @@ const nextModuleNameMapper = {
   ),
 };
 
-const buildNextProject = async (
+export const buildNextProject = async (
   config: JestProjectConfig,
 ): Promise<JestProjectConfig> =>
   nextCreateJestConfig({
@@ -212,7 +212,7 @@ const nextCommonConfig = {
   setupFilesAfterEnv: [sharedSetupPath],
 } satisfies JestProjectConfig;
 
-const nextUnitTests = {
+export const nextUnitTests = {
   ...nextCommonConfig,
   displayName: 'Unit Tests (Next)',
   setupFilesAfterEnv: [
