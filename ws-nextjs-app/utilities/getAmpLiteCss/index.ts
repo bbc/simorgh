@@ -168,7 +168,7 @@ const getDynamicImportCss = (
       ),
     )
     .filter(manifestPath => {
-      if (existsSync(manifestPath)) return true;
+      if (existsSync(/* turbopackIgnore: true */ manifestPath)) return true;
 
       logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
         message: `React loadable manifest not found for ${page}; AMP/Lite pages may be missing styles`,
