@@ -32,11 +32,16 @@ const logger = nodeLogger(__filename);
 
 type BuildManifest = { pages: Record<string, string[]> };
 type LoadableManifest = Record<string, { id: number; files: string[] }>;
+type LoadableManifestIndex = Map<
+  string,
+  Array<{ position: number; chunk: LoadableManifest[string] }>
+>;
 
 // Manifest cache keyed by absolute file path. Manifests are static in production
 // (never change at runtime), so parsing once and caching avoids repeated readFileSync
 // + JSON.parse on every AMP/Lite request.
 const manifestCache = new Map<string, BuildManifest | LoadableManifest>();
+const loadableManifestIndexCache = new Map<string, LoadableManifestIndex>();
 
 // CSS file content cache keyed by resolved absolute file path. CSS chunk files are
 // also static after build, so caching their contents avoids repeated synchronous
@@ -106,6 +111,26 @@ const loadManifest = <T extends BuildManifest | LoadableManifest>(
   }
 };
 
+const getLoadableManifestIndex = (
+  manifestPath: string,
+  manifest: LoadableManifest,
+): LoadableManifestIndex => {
+  const cachedIndex = loadableManifestIndexCache.get(manifestPath);
+  if (cachedIndex) return cachedIndex;
+
+  const index: LoadableManifestIndex = new Map();
+  Object.entries(manifest).forEach(([chunkKey, chunk], position) => {
+    new Set([chunkKey, String(chunk.id)]).forEach(identifier => {
+      const entries = index.get(identifier) ?? [];
+      entries.push({ position, chunk });
+      index.set(identifier, entries);
+    });
+  });
+
+  loadableManifestIndexCache.set(manifestPath, index);
+  return index;
+};
+
 /**
  * Returns CSS for static page dependencies from Next.js's built-in build-manifest.json.
  *
@@ -166,16 +191,23 @@ const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
   );
   if (!manifest) return '';
 
-  const dynamicIdSet = new Set(dynamicIds.map(String));
+  const manifestIndex = getLoadableManifestIndex(manifestPath, manifest);
+  const matchedChunks = new Map<number, LoadableManifest[string]>();
+  dynamicIds.forEach(dynamicId => {
+    manifestIndex.get(String(dynamicId))?.forEach(({ position, chunk }) => {
+      matchedChunks.set(position, chunk);
+    });
+  });
 
   const cssFiles = [
     ...new Set(
-      Object.entries(manifest)
-        .filter(
-          ([chunkKey, chunk]) =>
-            dynamicIdSet.has(chunkKey) || dynamicIdSet.has(String(chunk.id)),
+      [...matchedChunks.entries()]
+        .sort(
+          ([firstPosition], [secondPosition]) => firstPosition - secondPosition,
         )
-        .flatMap(([, chunk]) => chunk.files.filter(f => f.endsWith('.css'))),
+        .flatMap(([, chunk]) =>
+          chunk.files.filter(file => file.endsWith('.css')),
+        ),
     ),
   ];
 
@@ -225,6 +257,7 @@ export default getAmpLiteCss;
 // The public API is the default export (getAmpLiteCss).
 export const resetManifestCaches = (): void => {
   manifestCache.clear();
+  loadableManifestIndexCache.clear();
   cssFileCache.clear();
 };
 

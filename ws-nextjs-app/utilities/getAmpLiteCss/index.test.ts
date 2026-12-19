@@ -353,6 +353,52 @@ describe('getAmpLiteCss utilities', () => {
       expect(getDynamicImportCss([456])).toBe('.component{display:block}');
     });
 
+    it('preserves manifest order when dynamic ids are supplied out of order', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockImplementation((p: string) => {
+        if (p === manifestPath) {
+          return JSON.stringify({
+            ComponentA: {
+              id: 1,
+              files: ['static/css/a.css'],
+            },
+            ComponentB: {
+              id: 2,
+              files: ['static/css/b.css'],
+            },
+          });
+        }
+        return `.css-from-${p.split('/').pop()}`;
+      });
+
+      expect(getDynamicImportCss(['ComponentB', 'ComponentA'])).toBe(
+        '.css-from-a.css.css-from-b.css',
+      );
+    });
+
+    it('matches every chunk that shares a string-typed id', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockImplementation((p: string) => {
+        if (p === manifestPath) {
+          return JSON.stringify({
+            ComponentA: {
+              id: 456,
+              files: ['static/css/a.css'],
+            },
+            ComponentB: {
+              id: 456,
+              files: ['static/css/b.css'],
+            },
+          });
+        }
+        return `.css-from-${p.split('/').pop()}`;
+      });
+
+      expect(getDynamicImportCss(['456'])).toBe(
+        '.css-from-a.css.css-from-b.css',
+      );
+    });
+
     it('matches chunks by a string-typed id', () => {
       existsSyncMock.mockReturnValue(true);
       readFileSyncMock.mockImplementation((p: string) => {
