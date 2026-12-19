@@ -8,8 +8,8 @@ describe('optimiseCssPrefixes', () => {
     const small = '.cache-test{color:rebeccapurple}';
     const large = `.large-cache-test{color:red}${' '.repeat(16 * 1024)}`;
 
-    optimiseCssPrefixes(small);
-    optimiseCssPrefixes(small);
+    expect(optimiseCssPrefixes(small)).toBe(small);
+    expect(optimiseCssPrefixes(small)).toBe(small);
     expect(process).toHaveBeenCalledTimes(1);
 
     optimiseCssPrefixes(large);
