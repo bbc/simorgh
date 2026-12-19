@@ -81,7 +81,8 @@
   padding-inline-end: 3rem;
 }
 
-.icon {
+// Outranks the default size in icons/index.module.scss, as Turbopack can output that rule after this one
+.header .icon {
   flex-shrink: 0;
   width: 1.375rem;
   height: 1.375rem;
