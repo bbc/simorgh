@@ -20,13 +20,28 @@ import logCodes from '#app/lib/logger.const';
 //   - CSS chunks are written to build/ directory relative to project root
 //
 // We check both locations in order, so the same code handles all environments.
-const getCssFilePaths = (file: string): string[] => [
-  join(process.cwd(), 'public/_next', file),
-  join(process.cwd(), 'build', file),
+const getCssFilePaths = (
+  file: string,
+  workingDirectory = process.cwd(),
+): string[] => [
+  join(workingDirectory, 'public/_next', file),
+  join(workingDirectory, 'build', file),
 ];
 
-const resolveCssFilePath = (file: string): string | null =>
-  getCssFilePaths(file).find(existsSync) ?? null;
+const resolvedCssFilePathCache = new Map<string, string>();
+
+const resolveCssFilePath = (file: string): string | null => {
+  const workingDirectory = process.cwd();
+  const cacheKey = join(workingDirectory, file);
+  const cachedPath = resolvedCssFilePathCache.get(cacheKey);
+  if (cachedPath) return cachedPath;
+
+  const resolvedPath =
+    getCssFilePaths(file, workingDirectory).find(existsSync) ?? null;
+  if (resolvedPath) resolvedCssFilePathCache.set(cacheKey, resolvedPath);
+
+  return resolvedPath;
+};
 
 const logger = nodeLogger(__filename);
 
@@ -258,6 +273,7 @@ export default getAmpLiteCss;
 export const resetManifestCaches = (): void => {
   manifestCache.clear();
   loadableManifestIndexCache.clear();
+  resolvedCssFilePathCache.clear();
   cssFileCache.clear();
 };
 

@@ -51,11 +51,37 @@ describe('getAmpLiteCss utilities', () => {
       );
     });
 
+    it('checks a previously resolved path only once', () => {
+      existsSyncMock.mockImplementation((p: string) =>
+        p.includes('public/_next'),
+      );
+
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
+      );
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
+      );
+      expect(existsSyncMock).toHaveBeenCalledTimes(1);
+    });
+
     it('falls back to build path when public/_next does not exist (development scenario)', () => {
       existsSyncMock.mockImplementation((p: string) => p.includes('/build/'));
 
       expect(resolveCssFilePath('static/css/abc.css')).toBe(
         '/app/build/static/css/abc.css',
+      );
+    });
+
+    it('rechecks unresolved paths so files created later can be found', () => {
+      existsSyncMock
+        .mockImplementationOnce(() => false)
+        .mockImplementationOnce(() => false)
+        .mockImplementation((p: string) => p.includes('public/_next'));
+
+      expect(resolveCssFilePath('static/css/abc.css')).toBeNull();
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
       );
     });
 
