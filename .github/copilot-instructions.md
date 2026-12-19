@@ -27,6 +27,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 ## Project-specific coding conventions
 - Follow eslint + prettier config in `.eslintrc.js`; use repo aliases from `dirAlias.js` (`#app`, `#lib`, `#nextjs`, etc.).
 - Avoid new dependencies unless clearly necessary.
+- Server-rendered `next/dynamic` components (without `ssr: false`) that are nested inside a dynamically loaded page must also be imported statically by the page entry. Otherwise Turbopack doesn't preload them and they fail to hydrate (React error #418) in production, which Cypress doesn't catch. For `ArticlePage`, add them to `src/app/pages/ArticlePage/dynamicComponents.ts`. For other pages, follow the same pattern: a separate file that the page entry imports and that's listed in `sideEffects` in `package.json`.
 
 ## Integration points and external dependencies
 - BFF contracts for page data are aligned with `fabl-modules` (see page README references such as `ws-nextjs-app/pages/[service]/articles/README.md` and `ws-nextjs-app/pages/[service]/live/[id]/README.md`).
