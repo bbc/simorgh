@@ -8,13 +8,33 @@ const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
 // matches to token starts so long tokens without "__" are scanned in linear time.
 const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
 const MAX_CACHED_SELECTORS = 20000;
+const MAX_CACHEABLE_STYLESHEET_LENGTH = 64 * 1024;
+const MAX_CACHED_STYLESHEETS = 32;
 const logger = nodeLogger(__filename);
 
 type CandidateSelector = { text: string; requiredClasses: string[] };
 
+const parsedStylesheetCache = new Map<string, Root>();
+
 // Selectors come from static build chunks, so parse each one once rather than
 // on every AMP/Lite request.
 const candidateSelectorCache = new Map<string, CandidateSelector[]>();
+
+const parseStylesheet = (css: string): Root => {
+  const cachedRoot = parsedStylesheetCache.get(css);
+  // Tree-shaking mutates the root, so each request must work on its own clone.
+  if (cachedRoot) return cachedRoot.clone();
+
+  const root = postcss.parse(css);
+  if (css.length <= MAX_CACHEABLE_STYLESHEET_LENGTH) {
+    if (parsedStylesheetCache.size >= MAX_CACHED_STYLESHEETS) {
+      parsedStylesheetCache.clear();
+    }
+    parsedStylesheetCache.set(css, root.clone());
+  }
+
+  return root;
+};
 
 const toCandidateSelectors = (selectorList: string) => {
   const selectors: CandidateSelector[] = [];
@@ -70,7 +90,7 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
   const renderedTokens = new Set(renderedHtml.match(MODULE_CLASS_TOKEN));
 
   try {
-    const root = postcss.parse(css);
+    const root = parseStylesheet(css);
 
     root.walkRules(rule => {
       if (!rule.selector.includes('__')) return;
