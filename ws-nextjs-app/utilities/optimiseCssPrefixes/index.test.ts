@@ -1,7 +1,35 @@
 import loggerMock from '#testHelpers/loggerMock';
+import postcss from 'postcss';
 import optimiseCssPrefixes from '.';
 
 describe('optimiseCssPrefixes', () => {
+  it('reuses results for cacheable CSS and does not cache oversized CSS', () => {
+    const process = jest.spyOn(Object.getPrototypeOf(postcss()), 'process');
+    const small = '.cache-test{color:rebeccapurple}';
+    const large = `.large-cache-test{color:red}${' '.repeat(16 * 1024)}`;
+
+    expect(optimiseCssPrefixes(small)).toBe(small);
+    expect(optimiseCssPrefixes(small)).toBe(small);
+    expect(process).toHaveBeenCalledTimes(1);
+
+    optimiseCssPrefixes(large);
+    optimiseCssPrefixes(large);
+    expect(process).toHaveBeenCalledTimes(3);
+    process.mockRestore();
+  });
+
+  it('evicts cached entries when the cache reaches its limit', () => {
+    const process = jest.spyOn(Object.getPrototypeOf(postcss()), 'process');
+    const first = '.cache-eviction-first{color:red}';
+    optimiseCssPrefixes(first);
+    for (let i = 0; i < 10000; i += 1) {
+      optimiseCssPrefixes(`.cache-eviction-${i}{color:red}`);
+    }
+    process.mockClear();
+    optimiseCssPrefixes(first);
+    expect(process).toHaveBeenCalledTimes(1);
+    process.mockRestore();
+  });
   afterEach(() => {
     jest.clearAllMocks();
   });

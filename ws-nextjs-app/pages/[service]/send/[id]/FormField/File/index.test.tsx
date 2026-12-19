@@ -8,6 +8,7 @@ import {
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import userEvent from '@testing-library/user-event';
 import { LiveRegionContextProvider } from '#app/components/LiveRegion/LiveRegionContext';
+import LiveRegion from '#app/components/LiveRegion';
 
 import FileField from '.';
 import {
@@ -68,6 +69,7 @@ describe('File', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
   it('should visually hide the original input with type=file', async () => {
@@ -225,35 +227,103 @@ describe('File', () => {
   });
 
   it('should rename any duplicate uploaded files', async () => {
+    const user = userEvent.setup();
     const mockDuplicateFile = new File([blob], 'img.png', {
       type: 'image/png',
     });
-    const inputState = {
-      ...defaultInputState,
-      value: [
-        {
-          file: mockDuplicateFile,
-          messageCode: null,
-        },
-        {
-          file: mockDuplicateFile,
-          messageCode: null,
-        },
-      ],
-    };
-    await act(async () => {
-      render(
+    const { container } = render(
+      <FormContext.Provider value={mockContextValue}>
         <FileField
           id="foo"
           name="bar"
-          inputState={inputState}
+          inputState={imageFileInputState}
           {...mockDefaultProps}
-        />,
-      );
-    });
+        />
+      </FormContext.Provider>,
+    );
 
-    await waitFor(
-      () => expect(screen.queryAllByText('img.png (2)')).toBeInTheDocument,
+    await user.upload(
+      container.querySelector('#foo') as HTMLInputElement,
+      mockDuplicateFile,
+    );
+    expect(mockContextValue.handleChange).toHaveBeenCalledWith('bar', [
+      { file: mockImgFile, messageCode: null },
+      {
+        file: expect.objectContaining({
+          name: 'img.png (2)',
+          type: 'image/png',
+        }),
+      },
+    ]);
+  });
+
+  it('exposes validation state and associates the error after submission', () => {
+    const { container } = render(
+      <FileField
+        id="foo"
+        name="bar"
+        inputState={{
+          ...defaultInputState,
+          required: true,
+          isValid: false,
+          wasInvalid: true,
+        }}
+        {...mockDefaultProps}
+        hasAttemptedSubmit
+      />,
+    );
+    const input = container.querySelector('#foo');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAttribute('aria-required', 'true');
+    expect(input).toHaveAttribute('aria-describedby', 'foo-error');
+    expect(container.querySelector('#foo-error')).toBeInTheDocument();
+    expect(container.querySelector('#foo-error')).toHaveTextContent(
+      "There's something missing.",
+    );
+  });
+
+  it('does not expose errors before submission', () => {
+    const { container } = render(
+      <FileField
+        id="foo"
+        name="bar"
+        inputState={{
+          ...defaultInputState,
+          required: true,
+          isValid: false,
+          wasInvalid: true,
+        }}
+        {...mockDefaultProps}
+      />,
+    );
+    const input = container.querySelector('#foo');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).not.toHaveAttribute('aria-required');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    expect(container.querySelector('#foo-error')).not.toBeInTheDocument();
+  });
+
+  it('announces the renamed file after upload', () => {
+    jest.useFakeTimers();
+    const { container } = render(
+      <FormContext.Provider value={mockContextValue}>
+        <LiveRegionContextProvider>
+          <LiveRegion />
+          <FileField
+            id="foo"
+            name="bar"
+            inputState={imageFileInputState}
+            {...mockDefaultProps}
+          />
+        </LiveRegionContextProvider>
+      </FormContext.Provider>,
+    );
+    fireEvent.change(container.querySelector('#foo') as Element, {
+      target: { files: [mockImgFile] },
+    });
+    act(() => jest.advanceTimersByTime(1000));
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(
+      "Update, Here's what you're sending: img.png (2),",
     );
   });
   it('should display an image thumbnail when an image file type is added', async () => {

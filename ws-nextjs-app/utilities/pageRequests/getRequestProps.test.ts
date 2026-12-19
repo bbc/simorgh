@@ -201,4 +201,16 @@ describe('getRequestProps', () => {
       isAmp: false,
     });
   });
+
+  it('prefers the page-type header over the route', async () => {
+    const ctx = createContext();
+    ctx.req.headers['page-type'] = 'home';
+    expect((await getRequestProps(ctx)).pageType).toBe('home');
+  });
+
+  it('derives the page type from the route when the header is absent', async () => {
+    expect(
+      await getRequestProps(createContext()).then(props => props.pageType),
+    ).toBe('article');
+  });
 });
