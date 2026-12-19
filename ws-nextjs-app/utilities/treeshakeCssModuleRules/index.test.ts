@@ -12,6 +12,60 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.icons_mask__def{display:block}');
   });
 
+  it('removes unused rules with Turbopack class names', () => {
+    expect(
+      treeshakeCssModuleRules(
+        '.AZcVDW_brand{color:red}._4mQeNq_promo{color:blue}.CjMLHW_link{color:green}',
+        '<a class="CjMLHW_link">Link</a>',
+      ),
+    ).toBe('.CjMLHW_link{color:green}');
+  });
+
+  describe('themes', () => {
+    const css =
+      ':root[data-theme=news]:not(.news_unscoped__a){--brand:red}' +
+      '@media print{:root[data-theme=news]:not(.news_unscoped__a){--brand:black}}' +
+      ":root[data-theme='serbian-cyr']:not(.cyr_unscoped__b){--brand:blue}" +
+      ':root:not(.aliases_unscoped__c){--size:1rem}';
+
+    it('removes themes that are not active on the page', () => {
+      expect(treeshakeCssModuleRules(css, '', 'serbian-cyr')).toBe(
+        ":root[data-theme='serbian-cyr']:not(.cyr_unscoped__b){--brand:blue}" +
+          ':root:not(.aliases_unscoped__c){--size:1rem}',
+      );
+    });
+
+    it.each(['news', 'mundo'])(
+      'keeps only the %s selector when a rule is shared by several themes',
+      theme => {
+        expect(
+          treeshakeCssModuleRules(
+            ':root[data-theme=news]:not(.news_unscoped__a),:root[data-theme=mundo]:not(.mundo_unscoped__b){--brand:red}',
+            '',
+            theme,
+          ),
+        ).toMatch(
+          new RegExp(
+            `^:root\\[data-theme=${theme}\\]:not\\(\\.${theme}_unscoped__[ab]\\)\\{--brand:red\\}$`,
+          ),
+        );
+      },
+    );
+
+    it('keeps every theme when the active theme is unknown', () => {
+      expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    });
+  });
+
+  it('keeps only the last copy of a repeated rule', () => {
+    expect(
+      treeshakeCssModuleRules(
+        '.Card_link__abc{color:red}a{color:blue}.Card_link__abc{color:red}',
+        '<a class="Card_link__abc">Link</a>',
+      ),
+    ).toBe('a{color:blue}.Card_link__abc{color:red}');
+  });
+
   it('keeps element-qualified classes and their interactive states when present', () => {
     const css =
       'a.Link_link__abc:hover{color:red}.Link_link__abc:focus{color:blue}';

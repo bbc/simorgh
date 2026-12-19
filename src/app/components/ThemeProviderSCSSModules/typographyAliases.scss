@@ -2,6 +2,7 @@
 @use 'sass:string';
 @use './fontMediaQueries.scss' as fontMediaQueries;
 @use './fontSizes.scss' as fontSizes;
+@use './themeRoot.scss';
 
 // Responsive aliases such as --font-size-long-primer. Declared on :root so the value a
 // descendant inherits already reflects the active breakpoint group.
@@ -34,18 +35,18 @@
   }
 }
 
-:root {
+#{themeRoot.$selector} {
   @include define-aliases(groupA);
 }
 
 @media #{fontMediaQueries.$group-b-only} {
-  :root {
+  #{themeRoot.$selector} {
     @include define-aliases(groupB);
   }
 }
 
 @media #{fontMediaQueries.$group-d-min-width} {
-  :root {
+  #{themeRoot.$selector} {
     @include define-aliases(groupD);
   }
 }

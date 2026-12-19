@@ -1,0 +1,5 @@
+// Shared by every theme, so not scoped to one. See themeRoot.scss for `.unscoped`.
+@use './themeRoot.scss' with (
+  $selector: ':root:not(.unscoped)'
+);
+@use './typographyAliases.scss';

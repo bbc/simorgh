@@ -1,6 +1,7 @@
 @use '../px-to-rem' as *;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --font-size-atlas-group-a: #{px-to-rem(78)};
   --line-height-atlas-group-a: #{px-to-rem(84)};
   --font-size-atlas-group-b: #{px-to-rem(96)};
@@ -105,5 +106,4 @@
   --line-height-minion-group-b: #{px-to-rem(16)};
   --font-size-minion-group-d: #{px-to-rem(14)};
   --line-height-minion-group-d: #{px-to-rem(16)};
-
 }

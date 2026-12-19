@@ -20,7 +20,7 @@
 
 // AccountPromotionalBanner adds this class to <html> when the sign in banner is
 // shown, so give the election banner more breathing room beneath it.
-.display-account-promotional-banner .home-page-election-banner {
+:global(.display-account-promotional-banner) .home-page-election-banner {
   margin-top: calc(#{theme.$spacings-quadruple});
   margin-bottom: calc(#{theme.$spacings-quadruple});
   margin-inline: calc(-1 * #{theme.$spacings-full});

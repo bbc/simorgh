@@ -31,7 +31,10 @@ const resolveCssFilePath = (file: string): string | null =>
 const logger = nodeLogger(__filename);
 
 type BuildManifest = { pages: Record<string, string[]> };
-type LoadableManifest = Record<string, { id: number; files: string[] }>;
+type LoadableManifest = Record<
+  string,
+  { id: string | number; files: string[] }
+>;
 
 // Manifest cache keyed by absolute file path. Manifests are static in production
 // (never change at runtime), so parsing once and caching avoids repeated readFileSync
@@ -80,22 +83,17 @@ const readCssFiles = (files: string[], logCode: string): string =>
     return css;
   }, '');
 
-const loadManifest = <T extends BuildManifest | LoadableManifest>(
+const readManifest = <T extends BuildManifest | LoadableManifest>(
   manifestPath: string,
   errorCode: string,
 ): T | null => {
-  if (manifestCache.has(manifestPath))
-    return manifestCache.get(manifestPath) as T;
-
   if (!existsSync(manifestPath)) return null;
 
   const content = safeReadFile(manifestPath, errorCode);
   if (content === null) return null;
 
   try {
-    const parsed: T = JSON.parse(content);
-    manifestCache.set(manifestPath, parsed);
-    return parsed;
+    return JSON.parse(content);
   } catch (e) {
     logger.error(errorCode, {
       event: errorCode,
@@ -106,6 +104,18 @@ const loadManifest = <T extends BuildManifest | LoadableManifest>(
   }
 };
 
+const loadManifest = <T extends BuildManifest | LoadableManifest>(
+  manifestPath: string,
+  errorCode: string,
+): T | null => {
+  if (manifestCache.has(manifestPath))
+    return manifestCache.get(manifestPath) as T;
+
+  const manifest = readManifest<T>(manifestPath, errorCode);
+  if (manifest) manifestCache.set(manifestPath, manifest);
+  return manifest;
+};
+
 /**
  * Returns CSS for static page dependencies from Next.js's built-in build-manifest.json.
  *
@@ -114,10 +124,8 @@ const loadManifest = <T extends BuildManifest | LoadableManifest>(
  * inject <link> tags for canonical pages, repurposed here for AMP/Lite inlining.
  *
  * NOTE: Next.js only lists CSS in build-manifest.json when it is statically associated
- * with a page entry point (e.g. a global CSS import in _app.tsx). In this project all
- * CSS is currently emitted via next/dynamic / react-loadable, so it appears in
- * react-loadable-manifest.json instead and this function returns '' for every request.
- * It is retained as a safety net for any future statically-imported CSS.
+ * with a page entry point, e.g. the shared styles reached from _app. CSS that is only
+ * reached through next/dynamic appears in react-loadable-manifest.json instead.
  */
 const getBuildManifestCss = (page: string): string => {
   const manifest = loadManifest<BuildManifest>(
@@ -145,32 +153,51 @@ const getBuildManifestCss = (page: string): string => {
  * player only rendered when an article contains video), so they cannot be statically
  * known from the page route alone and are not captured in build-manifest.json.
  */
-const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
+const getDynamicImportCss = (
+  dynamicIds: Array<string | number>,
+  page = '',
+): string => {
   if (!dynamicIds.length) return '';
 
-  const manifestPath = join(
+  // webpack writes one root manifest; Turbopack writes one per page entry.
+  const rootManifestPath = join(
     process.cwd(),
     'build/react-loadable-manifest.json',
   );
+  const manifestPaths = existsSync(rootManifestPath)
+    ? [rootManifestPath]
+    : ['/_app', page]
+        .map(entry =>
+          join(
+            process.cwd(),
+            'build/server/pages',
+            entry,
+            'react-loadable-manifest.json',
+          ),
+        )
+        .filter(existsSync);
 
-  if (!existsSync(manifestPath)) {
+  if (!manifestPaths.length) {
     logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
-      message: `React loadable manifest not found at ${manifestPath}; returning no dynamic CSS for AMP/Lite render`,
+      message: `React loadable manifest not found for ${page}; returning no dynamic CSS for AMP/Lite render`,
     });
     return '';
   }
 
-  const manifest = loadManifest<LoadableManifest>(
-    manifestPath,
-    logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+  const manifestEntries = manifestPaths.flatMap(manifestPath =>
+    Object.entries(
+      loadManifest<LoadableManifest>(
+        manifestPath,
+        logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+      ) ?? {},
+    ),
   );
-  if (!manifest) return '';
 
   const dynamicIdSet = new Set(dynamicIds.map(String));
 
   const cssFiles = [
     ...new Set(
-      Object.entries(manifest)
+      manifestEntries
         .filter(
           ([chunkKey, chunk]) =>
             dynamicIdSet.has(chunkKey) || dynamicIdSet.has(String(chunk.id)),
@@ -180,6 +207,45 @@ const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
   ];
 
   return readCssFiles(cssFiles, logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR);
+};
+
+// Turbopack has no loader hook to write dev-css-modules.css, but keeps per-page
+// manifests up to date in build/dev. They change on every edit, so are not cached.
+const getTurbopackDevCss = (
+  page: string,
+  dynamicIds: Array<string | number>,
+): string => {
+  const distDir = join(process.cwd(), 'build/dev');
+  const ids = new Set(dynamicIds.map(String));
+
+  const files = ['/_app', page].flatMap(entry => {
+    const entryDir = join(distDir, 'server/pages', entry);
+    const build = readManifest<BuildManifest>(
+      join(entryDir, 'build-manifest.json'),
+      logCodes.BUILD_MANIFEST_CSS_READ_ERROR,
+    );
+    const loadable = readManifest<LoadableManifest>(
+      join(entryDir, 'react-loadable-manifest.json'),
+      logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+    );
+    return [
+      ...Object.values(build?.pages ?? {}).flat(),
+      ...Object.entries(loadable ?? {})
+        .filter(([key, chunk]) => ids.has(key) || ids.has(String(chunk.id)))
+        .flatMap(([, chunk]) => chunk.files),
+    ];
+  });
+
+  return [...new Set(files)]
+    .filter(file => file.endsWith('.css'))
+    .map(
+      file =>
+        safeReadFile(
+          join(distDir, file),
+          logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
+        ) ?? '',
+    )
+    .join('\n');
 };
 
 /**
@@ -204,6 +270,9 @@ const getAmpLiteCss = ({
 
   if (!isProd) {
     if (!existsSync(devCssPath)) {
+      const turbopackCss = getTurbopackDevCss(page, dynamicIds);
+      if (turbopackCss) return turbopackCss;
+
       logger.warn(logCodes.BUILD_MANIFEST_CSS_READ_ERROR, {
         message:
           'Dev CSS file not found. AMP/Lite pages may be missing styles. Try deleting the build directory and restarting your dev server.',
@@ -216,7 +285,7 @@ const getAmpLiteCss = ({
     );
   }
 
-  return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds);
+  return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds, page);
 };
 
 export default getAmpLiteCss;

@@ -168,6 +168,7 @@ export default class AppDocument extends Document<DocProps> {
           treeshakeCssModuleRules(
             getAmpLiteCss(getNextData()),
             this.props.html,
+            (htmlAttrs as { 'data-theme'?: string })['data-theme'],
           ),
         this.props.html,
       );

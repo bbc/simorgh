@@ -1,0 +1,6 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'zhongwen-simp'
+);
+@use '../../fontVariants/chinese.scss';
+@use './palette.scss';
+@use '../../fontScripts/noAscOrDesc.scss';

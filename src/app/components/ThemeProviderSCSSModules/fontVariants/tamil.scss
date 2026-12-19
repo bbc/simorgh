@@ -1,10 +1,13 @@
 @use './fontVariantAliases.scss';
+@use '../themeRoot.scss';
 
-:root {
-  --sans-regular-font-family: 'Noto Sans Tamil', Helmet, Freesans, Helvetica, Arial, sans-serif;
+#{themeRoot.$selector} {
+  --sans-regular-font-family:
+    'Noto Sans Tamil', Helmet, Freesans, Helvetica, Arial, sans-serif;
   --sans-regular-font-style: normal;
   --sans-regular-font-weight: 400;
-  --sans-bold-font-family: 'Noto Sans Tamil', Helmet, Freesans, Helvetica, Arial, sans-serif;
+  --sans-bold-font-family:
+    'Noto Sans Tamil', Helmet, Freesans, Helvetica, Arial, sans-serif;
   --sans-bold-font-style: normal;
   --sans-bold-font-weight: 700;
 }

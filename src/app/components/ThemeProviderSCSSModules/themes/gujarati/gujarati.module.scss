@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'gujarati'
+);
+@use '../../fontFaces/noto-sans-gujarati-regular.scss';
+@use '../../fontFaces/noto-sans-gujarati-bold.scss';
+@use '../../fontVariants/gujarati.scss';
+@use './palette.scss';
+@use '../../fontScripts/devanagari.scss';

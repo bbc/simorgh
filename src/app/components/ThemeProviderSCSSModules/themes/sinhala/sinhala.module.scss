@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'sinhala'
+);
+@use '../../fontFaces/noto-serif-sinhala-regular.scss';
+@use '../../fontFaces/noto-serif-sinhala-bold.scss';
+@use '../../fontVariants/sinhala.scss';
+@use './palette.scss';
+@use '../../fontScripts/sinhalese.scss';

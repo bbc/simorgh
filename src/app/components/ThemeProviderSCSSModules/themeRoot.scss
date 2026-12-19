@@ -1,0 +1,12 @@
+// Each theme sets its name here, so that its custom properties only apply when the
+// page has the matching data-theme attribute. Bundlers can merge several themes
+// into one CSS chunk, where plain :root rules would override each other.
+$theme: null !default;
+$selector: ':root' !default;
+
+@if $theme {
+  // CSS Modules reject selectors without a local class, so this adds one that is
+  // never applied to an element. Don't wrap it in :where(), as browsers we support
+  // (e.g. Chrome before 88) would ignore the whole rule.
+  $selector: ":root[data-theme='#{$theme}']:not(.unscoped)";
+}

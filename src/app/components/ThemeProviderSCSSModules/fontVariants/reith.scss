@@ -1,6 +1,7 @@
 @use './fontVariantAliases.scss';
 @use './reithVariants.scss' as reith;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   @include reith.reith-font-variants;
 }
