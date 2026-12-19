@@ -1,3 +1,5 @@
+import runInlinedThemeTest from './inlinedTheme';
+
 const getInlinedCss = () =>
   Array.from(document.querySelectorAll('head > style'))
     .map(el => el.textContent)
@@ -25,6 +27,8 @@ export default () => {
       // Only LatestPostButton uses this border radius
       expect(getInlinedCss()).not.toContain('border-radius:500px');
     });
+
+    runInlinedThemeTest(getInlinedCss);
 
     it('should inline CSS custom properties from the SCSS module font variants (--sans-regular-font-family)', () => {
       expect(getInlinedCss()).toContain('--sans-regular-font-family');

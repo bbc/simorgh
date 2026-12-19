@@ -31,7 +31,10 @@ const resolveCssFilePath = (file: string): string | null =>
 const logger = nodeLogger(__filename);
 
 type BuildManifest = { pages: Record<string, string[]> };
-type LoadableManifest = Record<string, { id: number; files: string[] }>;
+type LoadableManifest = Record<
+  string,
+  { id: string | number; files: string[] }
+>;
 
 // Manifest cache keyed by absolute file path. Manifests are static in production
 // (never change at runtime), so parsing once and caching avoids repeated readFileSync
@@ -121,10 +124,8 @@ const loadManifest = <T extends BuildManifest | LoadableManifest>(
  * inject <link> tags for canonical pages, repurposed here for AMP/Lite inlining.
  *
  * NOTE: Next.js only lists CSS in build-manifest.json when it is statically associated
- * with a page entry point (e.g. a global CSS import in _app.tsx). In this project all
- * CSS is currently emitted via next/dynamic / react-loadable, so it appears in
- * react-loadable-manifest.json instead and this function returns '' for every request.
- * It is retained as a safety net for any future statically-imported CSS.
+ * with a page entry point, e.g. the shared styles reached from _app. CSS that is only
+ * reached through next/dynamic appears in react-loadable-manifest.json instead.
  */
 const getBuildManifestCss = (page: string): string => {
   const manifest = loadManifest<BuildManifest>(

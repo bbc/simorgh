@@ -1,3 +1,5 @@
+import runInlinedThemeTest from './inlinedTheme';
+
 const getAmpCustomStyle = () =>
   document.querySelector('head > style[amp-custom]');
 
@@ -42,6 +44,8 @@ export default () => {
     });
 
     runAmpCssSizeTest();
+
+    runInlinedThemeTest(() => getAmpCustomStyle()?.textContent ?? '');
 
     it('should inline CSS custom properties from the SCSS module font variants (--sans-regular-font-family)', () => {
       const css = getAmpCustomStyle()?.textContent ?? '';
