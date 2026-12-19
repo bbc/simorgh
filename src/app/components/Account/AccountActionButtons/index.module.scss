@@ -1,6 +1,7 @@
 @use '@scss/themeTokens' as theme;
 
-.accountIcon {
+// Outranks the default size in icons/index.module.scss, as Turbopack can output that rule after this one
+.signInLink .accountIcon {
   width: #{theme.pixelsToRem-px-to-rem(14)};
   height: #{theme.pixelsToRem-px-to-rem(14)};
   align-self: center;

@@ -18,7 +18,7 @@ exports[`Topic page with badge image, description and multiple curations with h2
 exports[`Topic page with badge image, description and multiple curations with h2 headings should display the topic badge image 1`] = `
 <img
   alt=""
-  class="TopicImage_image__2buhO"
+  class="qCFC2q_image"
   data-testid="topic-badge"
   loading="eager"
   src="https://ichef.bbci.co.uk/ace/standard/128/cpsdevpb/f407/test/75380e10-4f96-11ed-9488-854f10e82c4c.jpg.webp"

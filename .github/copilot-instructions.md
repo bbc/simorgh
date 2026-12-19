@@ -70,7 +70,7 @@ The codebase has migrated its styling foundation from Emotion CSS-in-JS (`ThemeP
 - **CSS custom properties** on `:root` are the mechanism by which service-specific theme values (colours, font variants, font scales) are expressed — replacing the runtime JS objects Emotion used.
 - **Emotion and SCSS Modules co-exist** — components not yet migrated continue to use Emotion. Do not add new Emotion styling. Follow the scope guidance in `.github/instructions/styling-standards.instructions.md` to decide whether to migrate, leave in place, or ask the user.
 - **Multi-variant services** (e.g. Serbian `cyr`/`lat`, Uzbek `cyr`/`lat`) have a variant sub-folder per variant inside `themes/<service>/`.
-- **AMP/Lite CSS inlining** for SCSS/CSS chunks is handled via `getAmpLiteCss` in the Next.js app's custom `_document`, with a dev-only webpack loader that writes extracted CSS to disk.
+- **AMP/Lite CSS inlining** for SCSS/CSS chunks is handled via `getAmpLiteCss` in the Next.js app's custom `_document`, which reads the CSS files listed in Turbopack's per-page manifests.
 
 ### When adding a new service theme or component
 

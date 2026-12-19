@@ -1,6 +1,5 @@
 import { useState, useCallback, use } from 'react';
 import { useTheme } from '@emotion/react';
-import dynamic from 'next/dynamic';
 import useToggle from '#hooks/useToggle';
 import useMediaQuery from '#hooks/useMediaQuery';
 import useScrollDepthTracker from '#hooks/useScrollDepthTracker';
@@ -81,6 +80,16 @@ import RelatedContentSection from '../../components/RelatedContentSection';
 import TopicDiscovery from '../../components/TopicDiscovery';
 import Disclaimer from '../../components/Disclaimer';
 import SecondaryColumn from './SecondaryColumn';
+import {
+  Curation,
+  EmbedHtml,
+  EmbedImages,
+  OEmbedLoader,
+  Recommendations,
+  SocialEmbedContainer,
+  UnsupportedEmbed,
+  Uploader,
+} from './dynamicComponents';
 import styles from './ArticlePage.styles';
 import { ComponentToRenderProps, TimeStampProps } from './types';
 import ArticleHeadline from './ArticleHeadline';
@@ -89,21 +98,6 @@ import {
   isPortraitVideoUnderHeadline,
 } from '../../components/MediaLoader/utils/isPortraitVideo';
 import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
-
-const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
-const Recommendations = dynamic(
-  () => import('#app/components/Recommendations'),
-);
-const Curation = dynamic(() => import('#app/components/Curation'));
-const EmbedImages = dynamic(
-  () => import('../../components/Embeds/EmbedImages'),
-);
-const EmbedHtml = dynamic(() => import('../../components/Embeds/EmbedHtml'));
-const OEmbedLoader = dynamic(() => import('../../components/Embeds/OEmbed'));
-const UnsupportedEmbed = dynamic(
-  () => import('../../components/Embeds/UnsupportedEmbed'),
-);
-const Uploader = dynamic(() => import('../../components/Embeds/Uploader'));
 
 const getImageComponent =
   (preloadLeadImageToggle: boolean) => (props: ComponentToRenderProps) => (

@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import '#app/pages/ArticlePage/dynamicComponents';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { PageTypes } from '#app/models/types/global';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';

@@ -55,7 +55,7 @@ const getGridComponent = (componentName: string | null) => {
   }
 };
 
-interface CurationProps extends Curation {
+export interface CurationProps extends Curation {
   curationContentType?: string;
   pageType?: string;
 }

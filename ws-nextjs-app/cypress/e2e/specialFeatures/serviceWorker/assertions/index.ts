@@ -2,7 +2,7 @@
 /* eslint-disable no-unused-expressions */
 import { Services } from '#app/models/types/global';
 
-const SERVICE_WORKER_CACHE = 'simorghCache_v4';
+const SERVICE_WORKER_CACHE = 'simorghCache_v5';
 
 export const serviceWorkerIsAvailable = () => {
   it('Service Worker is available', () => {
@@ -65,7 +65,6 @@ export const serviceWorkerCaching = () => {
     const cacheableItems = [
       '.svg',
       'woff2',
-      'frosted_promo',
       'https://mybbc-analytics.files.bbci.co.uk/reverb-client-js/reverb-3.14.0.js',
       'https://mybbc-analytics.files.bbci.co.uk/reverb-client-js/smarttag-5.29.4.min.js',
     ];

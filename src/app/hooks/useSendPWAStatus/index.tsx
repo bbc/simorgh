@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 
 const useSendPWAStatus = (isPWA: boolean) => {
   useEffect(() => {
-    // Service workers not available - exit .
-    if (typeof window === 'undefined' || !navigator.serviceWorker) {
+    // Service workers are only available in secure contexts. Turbopack treats
+    // `!navigator.serviceWorker` as always false and removes it, so check with `in`.
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
       return;
     }
 

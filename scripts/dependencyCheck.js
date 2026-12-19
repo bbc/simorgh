@@ -13,7 +13,7 @@ const options = {
     '@emotion/cache',
     '@emotion/server',
     'aws-embedded-metrics',
-    '@scss', // webpack alias for src/app/components, resolved via resolve.alias in webpack/next.js,
+    '@scss', // alias for src/app/components/ThemeProviderSCSSModules, set in the webpack and tsconfig paths config
     'dotenv',
   ],
 };

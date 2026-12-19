@@ -2,7 +2,7 @@
 
 exports[`AMP Articles Embed Images should match snapshot 1`] = `
 <div
-  class="EmbedImages_embedDiv__pOMCP"
+  class="-dRYpq_embedDiv"
   data-e2e="embed-image"
 >
   <div

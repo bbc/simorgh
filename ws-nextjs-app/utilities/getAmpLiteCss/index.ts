@@ -159,30 +159,24 @@ const getDynamicImportCss = (
 ): string => {
   if (!dynamicIds.length) return '';
 
-  // webpack writes one root manifest; Turbopack writes one per page entry.
-  const rootManifestPath = join(
-    process.cwd(),
-    'build/react-loadable-manifest.json',
-  );
-  const manifestPaths = existsSync(rootManifestPath)
-    ? [rootManifestPath]
-    : ['/_app', page]
-        .map(entry =>
-          join(
-            process.cwd(),
-            'build/server/pages',
-            entry,
-            'react-loadable-manifest.json',
-          ),
-        )
-        .filter(existsSync);
+  const manifestPaths = ['/_app', page]
+    .map(entry =>
+      join(
+        process.cwd(),
+        'build/server/pages',
+        entry,
+        'react-loadable-manifest.json',
+      ),
+    )
+    .filter(manifestPath => {
+      if (existsSync(/* turbopackIgnore: true */ manifestPath)) return true;
 
-  if (!manifestPaths.length) {
-    logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
-      message: `React loadable manifest not found for ${page}; returning no dynamic CSS for AMP/Lite render`,
+      logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
+        message: `React loadable manifest not found for ${page}; AMP/Lite pages may be missing styles`,
+        path: manifestPath,
+      });
+      return false;
     });
-    return '';
-  }
 
   const manifestEntries = manifestPaths.flatMap(manifestPath =>
     Object.entries(
@@ -209,9 +203,8 @@ const getDynamicImportCss = (
   return readCssFiles(cssFiles, logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR);
 };
 
-// Turbopack has no loader hook to write dev-css-modules.css, but keeps per-page
-// manifests up to date in build/dev. They change on every edit, so are not cached.
-const getTurbopackDevCss = (
+// These files change on every edit, so are not cached.
+const getDevCss = (
   page: string,
   dynamicIds: Array<string | number>,
 ): string => {
@@ -252,11 +245,11 @@ const getTurbopackDevCss = (
  * Returns CSS to inline for AMP/Lite SSR.
  *
  * Development:
- * - Inline all extracted CSS from dev-css-modules.css to avoid missing styles during HMR.
+ * - Inline the CSS listed in the /_app and current page manifests in build/dev.
  *
  * Production:
  * - Inline static page CSS from build-manifest.json (/_app + current page route).
- * - Plus runtime dynamic import CSS from react-loadable-manifest.json.
+ * - Plus runtime dynamic import CSS from each page's react-loadable-manifest.json.
  */
 const getAmpLiteCss = ({
   page,
@@ -266,23 +259,15 @@ const getAmpLiteCss = ({
   dynamicIds: Array<string | number>;
 }): string => {
   const isProd = process.env.NODE_ENV === 'production';
-  const devCssPath = join(process.cwd(), 'build/dev-css-modules.css');
 
   if (!isProd) {
-    if (!existsSync(devCssPath)) {
-      const turbopackCss = getTurbopackDevCss(page, dynamicIds);
-      if (turbopackCss) return turbopackCss;
-
+    const devCss = getDevCss(page, dynamicIds);
+    if (!devCss) {
       logger.warn(logCodes.BUILD_MANIFEST_CSS_READ_ERROR, {
-        message:
-          'Dev CSS file not found. AMP/Lite pages may be missing styles. Try deleting the build directory and restarting your dev server.',
-        path: devCssPath,
+        message: `No dev CSS found for ${page}. AMP/Lite pages may be missing styles. Try deleting the build directory and restarting your dev server.`,
       });
-      return '';
     }
-    return (
-      safeReadFile(devCssPath, logCodes.BUILD_MANIFEST_CSS_READ_ERROR) ?? ''
-    );
+    return devCss;
   }
 
   return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds, page);
