@@ -60,6 +60,43 @@ describe('Post Contributor', () => {
     expect(contributorItems.length).toBe(3);
   });
 
+  it('renders a contributor with an image and no role', () => {
+    render(
+      <Contributors
+        contributorValues={[
+          {
+            authorName: 'Contributor',
+            authorImage: 'https://example.com/image.webp',
+            jobRole: '',
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('Contributor')).toBeInTheDocument();
+    expect(screen.getByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://example.com/image.webp',
+    );
+    expect(
+      within(screen.getByRole('list')).getAllByRole('listitem'),
+    ).toHaveLength(2);
+  });
+
+  it('renders a contributor with a role but no image', () => {
+    render(
+      <Contributors
+        contributorValues={[
+          { authorName: 'Contributor', authorImage: '', jobRole: 'Reporter' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('Contributor')).toBeInTheDocument();
+    expect(screen.getByText('Reporter')).toBeInTheDocument();
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+  });
+
   it('should correctly use the buildIChefURL function to create the image url', () => {
     render(<Contributors contributorValues={sampleContributor} />);
 

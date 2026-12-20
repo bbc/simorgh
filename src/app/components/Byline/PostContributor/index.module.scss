@@ -1,5 +1,59 @@
 @use '@scss/themeTokens' as theme;
 
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.listWithImage::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.imageWrapper {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  float: inline-start;
+  width: theme.pixelsToRem-px-to-rem(64);
+  height: theme.pixelsToRem-px-to-rem(64);
+  background-color: theme.$palette-grey-2;
+  overflow: visible;
+  margin-inline-end: theme.pixelsToRem-px-to-rem(8);
+}
+
+div.imageSrc {
+  width: theme.pixelsToRem-px-to-rem(64);
+  height: theme.pixelsToRem-px-to-rem(64);
+  border-radius: 48px;
+}
+
+.nameAlignCenter,
+.nameAlignEnd,
+.roleAlignStart {
+  display: flex;
+}
+
+.nameAlignCenter {
+  min-height: theme.pixelsToRem-px-to-rem(64);
+  align-items: center;
+}
+
+.nameAlignEnd,
+.roleAlignStart {
+  min-height: theme.pixelsToRem-px-to-rem(32);
+}
+
+.nameAlignEnd {
+  align-items: flex-end;
+}
+
+.roleAlignStart {
+  align-items: flex-start;
+}
+
 span.author {
   color: theme.$palette-grey-10;
 

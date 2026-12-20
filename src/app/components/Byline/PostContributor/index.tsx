@@ -1,8 +1,8 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import BylineCss from './index.styles';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 import Text from '../../Text';
 import Image from '../../Image';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
@@ -22,21 +22,14 @@ const Contributors = ({ contributorValues }) => {
 
         return (
           <ul
-            css={[BylineCss.list, authorImage && BylineCss.listWithImage]}
+            className={clsx(styles.list, authorImage && styles.listWithImage)}
             role="list"
             key={authorName}
           >
             {authorImage && (
-              <li
-                css={[
-                  BylineCss.imageWrapper,
-                  jobRole
-                    ? BylineCss.imageWithNameAndRole
-                    : BylineCss.imageWithNameOnly,
-                ]}
-              >
+              <li className={styles.imageWrapper}>
                 <Image
-                  css={BylineCss.imageSrc}
+                  className={styles.imageSrc}
                   src={authorImage}
                   alt=""
                   placeholder={false}
@@ -45,15 +38,15 @@ const Contributors = ({ contributorValues }) => {
               </li>
             )}
             <li
-              css={[
-                BylineCss.contributorTextWrapper,
-                jobRole ? BylineCss.nameAlignEnd : BylineCss.nameAlignCenter,
-              ]}
+              className={clsx(
+                authorImage &&
+                  (jobRole ? styles.nameAlignEnd : styles.nameAlignCenter),
+              )}
             >
               <span role="text">
                 <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
                 <Text
-                  className={textStyles.author}
+                  className={styles.author}
                   fontVariant="sansBold"
                   size="bodyCopy"
                 >
@@ -62,15 +55,10 @@ const Contributors = ({ contributorValues }) => {
               </span>
             </li>
             {jobRole && (
-              <li
-                css={[
-                  BylineCss.contributorTextWrapper,
-                  authorImage && BylineCss.roleAlignStart,
-                ]}
-              >
+              <li className={clsx(authorImage && styles.roleAlignStart)}>
                 <span role="text">
                   <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
-                  <Text className={textStyles.jobRole} size="brevier">
+                  <Text className={styles.jobRole} size="brevier">
                     {jobRole}
                   </Text>
                 </span>
