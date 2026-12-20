@@ -1,4 +1,5 @@
-import styles from './index.styles';
+import clsx from 'clsx';
+import styles from './index.module.scss';
 
 type Props = {
   guidanceMessage?: string | null;
@@ -12,23 +13,22 @@ const Guidance = ({
   className = '',
 }: Props) => (
   <div
-    css={[
+    className={clsx(
       styles.guidanceWrapper,
       guidanceMessage && styles.guidanceWrapperWithMessage,
-    ]}
+      className,
+    )}
     data-e2e="media-player__guidance"
-    {...(className ? { className } : undefined)}
   >
     {guidanceMessage && (
       <strong
-        css={styles.guidanceMessage}
-        className="guidance-message"
+        className={clsx('guidance-message', styles.guidanceMessage)}
         aria-hidden="true"
       >
         {guidanceMessage}
       </strong>
     )}
-    <noscript css={[styles.guidanceMessage, styles.noscript]}>
+    <noscript className={clsx(styles.guidanceMessage, styles.noscript)}>
       <strong>{noJsMessage}</strong>
     </noscript>
   </div>

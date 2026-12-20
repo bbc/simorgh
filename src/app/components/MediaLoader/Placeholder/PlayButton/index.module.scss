@@ -1,0 +1,77 @@
+@use '@scss/themeTokens' as theme;
+
+$gel-spacing-dec: 5rem;
+$bgc-transition-duration: 300ms;
+
+.button {
+  @include theme.typography-from-scale-and-variant(minion, 'sans-bold');
+  background-color: theme.$palette-ebon;
+  border: none;
+  color: theme.$palette-white;
+  cursor: pointer;
+  display: block;
+  height: $gel-spacing-dec;
+  width: $gel-spacing-dec;
+  padding: 0;
+  transition: background-color $bgc-transition-duration;
+
+  &:hover,
+  &:focus {
+    background-color: theme.$palette-postbox;
+    transition: background-color $bgc-transition-duration;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    background-color: canvas;
+    border: #{theme.pixelsToRem-px-to-rem(1)} solid canvasText;
+    transition: none;
+
+    &:hover,
+    &:focus {
+      background-color: canvas;
+      transition: none;
+    }
+
+    &:focus {
+      border: none;
+    }
+  }
+}
+
+.iconWrapper {
+  > :global(.external-svg) {
+    color: theme.$palette-white;
+    height: theme.$spacings-triple;
+    width: theme.$spacings-triple;
+
+    @supports not ((mask-image: url('')) or (-webkit-mask-image: url(''))) {
+      filter: invert(1);
+    }
+
+    @media #{theme.$mediaQueries-forced-colours} {
+      color: canvasText;
+
+      @supports not ((mask-image: url('')) or (-webkit-mask-image: url(''))) {
+        filter: none;
+
+        @media (prefers-color-scheme: dark) {
+          filter: invert(1);
+        }
+      }
+    }
+  }
+}
+
+.iconWrapperWithDate {
+  margin-top: theme.$spacings-full;
+}
+
+.timeDuration {
+  display: block;
+  margin-top: theme.$spacings-full;
+  color: theme.$palette-white;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    color: canvasText;
+  }
+}

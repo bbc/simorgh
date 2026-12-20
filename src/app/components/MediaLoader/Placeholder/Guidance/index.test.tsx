@@ -37,4 +37,20 @@ describe('Media Player: Guidance', () => {
     ).toHaveClass('guidance-message');
     expect(container.querySelector('noscript')).toBeInTheDocument();
   });
+
+  it('should combine a consumer className with its own wrapper classes', () => {
+    const { container } = render(
+      <Guidance
+        guidanceMessage="Guidance: Contains strong language with adult humor"
+        noJsMessage="no js"
+        className="custom-guidance-class"
+      />,
+    );
+
+    const wrapper = container.querySelector(
+      '[data-e2e="media-player__guidance"]',
+    );
+
+    expect(wrapper).toHaveClass('guidanceWrapper', 'custom-guidance-class');
+  });
 });

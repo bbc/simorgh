@@ -1,6 +1,7 @@
 import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet';
+import clsx from 'clsx';
 import { RequestContext } from '#contexts/RequestContext';
 import { MEDIA_PLAYER_STATUS } from '#app/lib/logger.const';
 import { ServiceContext } from '#app/contexts/ServiceContext';
@@ -28,13 +29,14 @@ import buildConfig from './utils/buildSettings';
 import Placeholder from './Placeholder';
 import getProducerFromServiceName from './utils/getProducerFromServiceName';
 import getCaptionBlock from './utils/getCaptionBlock';
-import styles, {
+import styles from './index.module.scss';
+import {
   PLAYER_FULLSCREEN_CLASS,
   FAKE_FULLSCREEN_LAYER_CLASS,
   FAKE_FULLSCREEN_ACTIVE_CLASS,
   ACTIVE_FULLSCREEN_LOADER_STATE,
   fakeFullscreenStyles,
-} from './index.styles';
+} from './fakeFullscreenStyles';
 import { getBootstrapSrc } from '../Ad/Canonical';
 import Metadata from './Metadata';
 import AmpMediaLoader from './Amp';
@@ -279,8 +281,10 @@ const MediaContainer = ({
     <div
       ref={playerElementRef}
       data-e2e="media-player"
-      className="media-player"
-      css={isAudio ? styles.audioMediaContainer : styles.standardMediaContainer}
+      className={clsx(
+        'media-player',
+        isAudio ? styles.audioMediaContainer : styles.standardMediaContainer,
+      )}
     >
       <noscript>
         <Message message={noJsMessage} />
@@ -435,14 +439,15 @@ const MediaLoader = ({
       )}
       <figure
         data-e2e="media-loader__container"
-        className={`media-container${className ? ` ${className}` : ''}`}
-        css={[
-          styles.figure(embedded),
-          !isAudio && [
-            isPortrait && styles.portraitFigure(embedded),
-            isLandscape && styles.landscapeFigure,
-          ],
-        ]}
+        className={clsx(
+          'media-container',
+          styles.figure,
+          embedded ? styles.embeddedFigure : styles.defaultFigure,
+          !isAudio && isPortrait && styles.portraitFigure,
+          !isAudio && isPortrait && !embedded && styles.portraitFigureStandard,
+          !isAudio && isLandscape && styles.landscapeFigure,
+          className,
+        )}
       >
         {isAmp ? (
           <AmpMediaLoader
@@ -458,10 +463,12 @@ const MediaLoader = ({
               <FakeFullscreenLayer isActive={isFakeFullscreenActive} />
             )}
             <div
-              css={styles.mediaPlayerWrapper({
-                isPortrait,
-                isFakeFullscreenActive,
-              })}
+              className={clsx(
+                styles.mediaPlayerWrapper,
+                isPortrait &&
+                  !isFakeFullscreenActive &&
+                  styles.mediaPlayerWrapperContents,
+              )}
               data-simorgh-media-loader={
                 isFakeFullscreenActive
                   ? ACTIVE_FULLSCREEN_LOADER_STATE
@@ -499,13 +506,13 @@ const MediaLoader = ({
         )}
         {captionBlock && (
           <Caption
-            className={isPortrait ? 'portrait-caption' : ''}
+            className={clsx(
+              isPortrait && 'portrait-caption',
+              isAudio && styles.captionAudio,
+              !isAudio && isPortrait && styles.captionPortrait,
+            )}
             block={captionBlock}
             type={mediaType}
-            css={[
-              isAudio && styles.captionAudio,
-              !isAudio && [isPortrait && styles.captionPortrait],
-            ]}
           />
         )}
       </figure>

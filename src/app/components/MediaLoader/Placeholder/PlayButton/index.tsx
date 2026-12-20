@@ -1,5 +1,6 @@
+import clsx from 'clsx';
 import { mediaIcons } from '#app/components/icons/shared';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import VisuallyHiddenText from '../../../VisuallyHiddenText';
 
 type Props = {
@@ -34,23 +35,22 @@ const PlayButton = ({
   return (
     <button
       type="button"
-      css={styles.button}
+      className={clsx(styles.button, className)}
       onClick={onClick}
-      {...(className ? { className } : undefined)}
     >
       <VisuallyHiddenText>{hiddenText}</VisuallyHiddenText>
       <div
-        css={[
+        className={clsx(
           styles.iconWrapper,
           hasDateTimeDuration && styles.iconWrapperWithDate,
-        ]}
+        )}
         aria-hidden="true"
       >
         {mediaIcons?.[type as keyof typeof mediaIcons]}
       </div>
       {datetime && duration && durationSpoken && (
         <time
-          css={styles.timeDuration}
+          className={styles.timeDuration}
           dateTime={datetime}
           aria-hidden="true"
           suppressHydrationWarning

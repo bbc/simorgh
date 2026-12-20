@@ -20,7 +20,7 @@ import {
   onDemandTvBlocksWithOverrides,
 } from './fixture';
 import { MediaBlock } from './types';
-import { fakeFullscreenStyles } from './index.styles';
+import { fakeFullscreenStyles } from './fakeFullscreenStyles';
 import * as buildConfig from './utils/buildSettings';
 
 jest.mock('./utils/buildSettings', () => ({
@@ -632,5 +632,27 @@ describe('MediaLoader', () => {
 
       expect(document.getElementById(FAKE_FULLSCREEN_STYLE_ID)).toBeNull();
     });
+  });
+
+  it('combines a consumer className with its own container classes', async () => {
+    let container: HTMLElement | undefined;
+
+    await act(async () => {
+      ({ container } = render(
+        <MediaPlayer
+          blocks={aresMediaBlocks as MediaBlock[]}
+          className="custom-consumer-class"
+        />,
+        {
+          id: 'testId',
+        },
+      ));
+    });
+
+    const figure = container?.querySelector(
+      '[data-e2e="media-loader__container"]',
+    );
+
+    expect(figure).toHaveClass('media-container', 'custom-consumer-class');
   });
 });

@@ -1,0 +1,60 @@
+@use '@scss/themeTokens' as theme;
+
+$focus-indicator-thickness: theme.pixelsToRem-px-to-rem(3);
+
+.placeholder {
+  position: relative;
+  cursor: pointer;
+  height: 100%;
+
+  :global(.no-js) & {
+    cursor: default;
+  }
+
+  &:hover,
+  &:focus {
+    > button {
+      background-color: theme.$palette-postbox;
+    }
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    &:hover,
+    &:focus {
+      > button {
+        background-color: canvas;
+        border: #{theme.pixelsToRem-px-to-rem(3)} solid canvasText;
+
+        > time {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  .playButton {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+
+    :global(.no-js) & {
+      display: none;
+    }
+
+    &:focus-visible::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      box-shadow: 0 0 0 $focus-indicator-thickness theme.$palette-white inset;
+      border: $focus-indicator-thickness solid theme.$palette-black;
+    }
+  }
+
+  .guidance {
+    z-index: 1;
+  }
+}

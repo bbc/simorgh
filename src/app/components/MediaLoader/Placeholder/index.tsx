@@ -1,6 +1,7 @@
 import type { MouseEventHandler } from 'react';
+import clsx from 'clsx';
 import Image from '../../Image';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import PlayButton from './PlayButton';
 import Guidance from './Guidance';
 import { MediaInfo } from '../types';
@@ -35,16 +36,15 @@ const MediaPlayerPlaceholder = ({
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       onClick={onClick}
-      css={styles.placeholder}
+      className={styles.placeholder}
       data-e2e="media-loader__placeholder"
     >
       <Guidance
-        css={styles.guidance}
+        className={styles.guidance}
         guidanceMessage={guidanceMessage}
         noJsMessage={noJsMessage}
       />
       <PlayButton
-        css={styles.playButton}
         // eslint-disable-next-line @typescript-eslint/no-empty-function
         onClick={() => {}}
         title={title}
@@ -53,7 +53,7 @@ const MediaPlayerPlaceholder = ({
         durationSpoken={durationSpoken}
         type={type}
         guidanceMessage={guidanceMessage}
-        className="focusIndicatorRemove"
+        className={clsx('focusIndicatorRemove', styles.playButton)}
       />
       <Image
         alt=""

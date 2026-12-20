@@ -1,0 +1,56 @@
+@use '@scss/themeTokens' as theme;
+
+$guidance-background: rgba(34, 34, 34, 0.75);
+
+.guidanceWrapper {
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-regular');
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  border: #{theme.pixelsToRem-px-to-rem(1)} solid transparent;
+  color: theme.$palette-white;
+
+  :global(.no-js) & {
+    background-color: $guidance-background;
+
+    @media #{theme.$mediaQueries-forced-colours} {
+      background-color: transparent;
+    }
+
+    :global(.guidance-message) {
+      display: none;
+    }
+  }
+}
+
+.guidanceWrapperWithMessage {
+  background-color: $guidance-background;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    background-color: transparent;
+  }
+}
+
+.guidanceMessage {
+  display: block;
+  font-weight: normal;
+  padding: theme.$spacings-full;
+  border-bottom: #{theme.pixelsToRem-px-to-rem(1)} solid transparent;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    background-color: window;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-double;
+  }
+}
+
+.noscript {
+  position: absolute;
+  bottom: 0;
+
+  strong {
+    font-weight: normal;
+  }
+}
