@@ -9,24 +9,24 @@ exports[`Canonical Live Header Navigation link should match text and url 1`] = `
 
 exports[`Canonical Live Media Loader renders a valid container 1`] = `
 <figure
-  class="media-container css-hnd6ee"
+  class="media-container MediaLoader_figure__1YX_v MediaLoader_defaultFigure__vNJLk MediaLoader_landscapeFigure__trx5X Post_videoPost__wBanm"
   data-e2e="media-loader__container"
 >
   <div
-    class="css-8432in"
+    class="MediaLoader_mediaPlayerWrapper__iPEqA"
     data-simorgh-media-loader="inactive"
   >
     <div
-      class="media-player css-9p9hvp"
+      class="media-player MediaLoader_standardMediaContainer__JUuzl"
       data-e2e="media-player"
     >
       <noscript>
         <div>
           <div
-            class="css-1mgo2mg"
+            class="Message_messageWrapper__DUcuL"
           >
             <strong
-              class="css-pow7hy"
+              class="Message_message__H0wrJ"
             >
               Dem no support media player for your device
             </strong>
@@ -36,7 +36,7 @@ exports[`Canonical Live Media Loader renders a valid container 1`] = `
     </div>
   </div>
   <figcaption
-    class="Text_text__ONxJc Caption_caption__jUOPR css-16dr91f"
+    class="Text_text__ONxJc Caption_caption__jUOPR css-1cntjzk"
     dir="ltr"
     style="--gel-font-size:var(--font-size-long-primer, inherit);--gel-line-height:var(--line-height-long-primer, inherit)"
   >

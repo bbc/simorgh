@@ -130,15 +130,15 @@ exports[`Canonical On Demand T V Page Media Loader a11y assistive technology can
 
 exports[`Canonical On Demand T V Page Media Loader renders a figure caption 1`] = `
 <div
-  class="css-145siv3"
+  class="Placeholder_placeholder__TUEWJ"
   data-e2e="media-loader__placeholder"
 >
   <div
-    class="css-1gynr2b"
+    class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
     data-e2e="media-player__guidance"
   >
     <noscript
-      class="css-n2zqlz"
+      class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
     >
       <strong>
         په دې وسیله کې د غږ اوريدل او ویډیو لیدنه شونې نه ده.
@@ -146,7 +146,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a figure caption 1`] 
     </noscript>
   </div>
   <button
-    class="focusIndicatorRemove css-1s7djye"
+    class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
     type="button"
   >
     <span
@@ -156,7 +156,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a figure caption 1`] 
     </span>
     <div
       aria-hidden="true"
-      class="css-a40gkn"
+      class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
     >
       <span
         aria-hidden="true"
@@ -179,7 +179,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a figure caption 1`] 
     </div>
     <time
       aria-hidden="true"
-      class="css-digyti"
+      class="PlayButton_timeDuration__uSDTc"
       datetime="PT28M"
     >
       28:00
@@ -203,15 +203,15 @@ exports[`Canonical On Demand T V Page Media Loader renders a figure caption 1`] 
 
 exports[`Canonical On Demand T V Page Media Loader renders a placeholder 1`] = `
 <div
-  class="css-145siv3"
+  class="Placeholder_placeholder__TUEWJ"
   data-e2e="media-loader__placeholder"
 >
   <div
-    class="css-1gynr2b"
+    class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
     data-e2e="media-player__guidance"
   >
     <noscript
-      class="css-n2zqlz"
+      class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
     >
       <strong>
         په دې وسیله کې د غږ اوريدل او ویډیو لیدنه شونې نه ده.
@@ -219,7 +219,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a placeholder 1`] = `
     </noscript>
   </div>
   <button
-    class="focusIndicatorRemove css-1s7djye"
+    class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
     type="button"
   >
     <span
@@ -229,7 +229,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a placeholder 1`] = `
     </span>
     <div
       aria-hidden="true"
-      class="css-a40gkn"
+      class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
     >
       <span
         aria-hidden="true"
@@ -252,7 +252,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a placeholder 1`] = `
     </div>
     <time
       aria-hidden="true"
-      class="css-digyti"
+      class="PlayButton_timeDuration__uSDTc"
       datetime="PT28M"
     >
       28:00
@@ -276,23 +276,23 @@ exports[`Canonical On Demand T V Page Media Loader renders a placeholder 1`] = `
 
 exports[`Canonical On Demand T V Page Media Loader renders a valid container 1`] = `
 <figure
-  class="media-container css-12jlusf"
+  class="media-container MediaLoader_figure__1YX_v MediaLoader_defaultFigure__vNJLk MediaLoader_landscapeFigure__trx5X OnDemandTvPage_mediaPlayer__CJv2b"
   data-e2e="media-loader__container"
 >
   <div
-    class="css-8432in"
+    class="MediaLoader_mediaPlayerWrapper__iPEqA"
     data-simorgh-media-loader="inactive"
   >
     <div
-      class="css-145siv3"
+      class="Placeholder_placeholder__TUEWJ"
       data-e2e="media-loader__placeholder"
     >
       <div
-        class="css-1gynr2b"
+        class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
         data-e2e="media-player__guidance"
       >
         <noscript
-          class="css-n2zqlz"
+          class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
         >
           <strong>
             په دې وسیله کې د غږ اوريدل او ویډیو لیدنه شونې نه ده.
@@ -300,7 +300,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a valid container 1`]
         </noscript>
       </div>
       <button
-        class="focusIndicatorRemove css-1s7djye"
+        class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
         type="button"
       >
         <span
@@ -310,7 +310,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a valid container 1`]
         </span>
         <div
           aria-hidden="true"
-          class="css-a40gkn"
+          class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
         >
           <span
             aria-hidden="true"
@@ -333,7 +333,7 @@ exports[`Canonical On Demand T V Page Media Loader renders a valid container 1`]
         </div>
         <time
           aria-hidden="true"
-          class="css-digyti"
+          class="PlayButton_timeDuration__uSDTc"
           datetime="PT28M"
         >
           28:00

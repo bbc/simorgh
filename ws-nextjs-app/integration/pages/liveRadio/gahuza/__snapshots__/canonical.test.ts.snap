@@ -119,24 +119,24 @@ exports[`Canonical Live Radio Main heading should match text 1`] = `"Radio BBC G
 
 exports[`Canonical Live Radio Media Loader renders a valid container 1`] = `
 <figure
-  class="media-container css-ucozvf"
+  class="media-container MediaLoader_figure__1YX_v MediaLoader_defaultFigure__vNJLk"
   data-e2e="media-loader__container"
 >
   <div
-    class="css-8432in"
+    class="MediaLoader_mediaPlayerWrapper__iPEqA"
     data-simorgh-media-loader="inactive"
   >
     <div
-      class="media-player css-1kf4wj3"
+      class="media-player MediaLoader_audioMediaContainer__Cq_x_"
       data-e2e="media-player"
     >
       <noscript>
         <div>
           <div
-            class="css-1mgo2mg"
+            class="Message_messageWrapper__DUcuL"
           >
             <strong
-              class="css-pow7hy"
+              class="Message_message__H0wrJ"
             >
               Ntibishobora gukina mu cuma cawe
             </strong>

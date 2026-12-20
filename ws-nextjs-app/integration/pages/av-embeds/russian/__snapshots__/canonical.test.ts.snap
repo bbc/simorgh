@@ -4,15 +4,15 @@ exports[`Canonical Av-embeds Media Loader a11y assistive technology can read the
 
 exports[`Canonical Av-embeds Media Loader renders a figure caption 1`] = `
 <div
-  class="css-145siv3"
+  class="Placeholder_placeholder__TUEWJ"
   data-e2e="media-loader__placeholder"
 >
   <div
-    class="css-xey5ks"
+    class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
     data-e2e="media-player__guidance"
   >
     <noscript
-      class="css-n2zqlz"
+      class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
     >
       <strong>
         Для просмотра этого контента вам надо включить JavaScript или использовать другой браузер
@@ -20,7 +20,7 @@ exports[`Canonical Av-embeds Media Loader renders a figure caption 1`] = `
     </noscript>
   </div>
   <button
-    class="focusIndicatorRemove css-c2c21w"
+    class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
     type="button"
   >
     <span
@@ -30,7 +30,7 @@ exports[`Canonical Av-embeds Media Loader renders a figure caption 1`] = `
     </span>
     <div
       aria-hidden="true"
-      class="css-a40gkn"
+      class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
     >
       <span
         aria-hidden="true"
@@ -53,7 +53,7 @@ exports[`Canonical Av-embeds Media Loader renders a figure caption 1`] = `
     </div>
     <time
       aria-hidden="true"
-      class="css-digyti"
+      class="PlayButton_timeDuration__uSDTc"
       datetime="PT2M53S"
     >
       02:53
@@ -77,15 +77,15 @@ exports[`Canonical Av-embeds Media Loader renders a figure caption 1`] = `
 
 exports[`Canonical Av-embeds Media Loader renders a placeholder 1`] = `
 <div
-  class="css-145siv3"
+  class="Placeholder_placeholder__TUEWJ"
   data-e2e="media-loader__placeholder"
 >
   <div
-    class="css-xey5ks"
+    class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
     data-e2e="media-player__guidance"
   >
     <noscript
-      class="css-n2zqlz"
+      class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
     >
       <strong>
         Для просмотра этого контента вам надо включить JavaScript или использовать другой браузер
@@ -93,7 +93,7 @@ exports[`Canonical Av-embeds Media Loader renders a placeholder 1`] = `
     </noscript>
   </div>
   <button
-    class="focusIndicatorRemove css-c2c21w"
+    class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
     type="button"
   >
     <span
@@ -103,7 +103,7 @@ exports[`Canonical Av-embeds Media Loader renders a placeholder 1`] = `
     </span>
     <div
       aria-hidden="true"
-      class="css-a40gkn"
+      class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
     >
       <span
         aria-hidden="true"
@@ -126,7 +126,7 @@ exports[`Canonical Av-embeds Media Loader renders a placeholder 1`] = `
     </div>
     <time
       aria-hidden="true"
-      class="css-digyti"
+      class="PlayButton_timeDuration__uSDTc"
       datetime="PT2M53S"
     >
       02:53
@@ -150,23 +150,23 @@ exports[`Canonical Av-embeds Media Loader renders a placeholder 1`] = `
 
 exports[`Canonical Av-embeds Media Loader renders a valid container 1`] = `
 <figure
-  class="media-container css-1kfc8lh"
+  class="media-container MediaLoader_figure__1YX_v MediaLoader_embeddedFigure__CrPyq MediaLoader_landscapeFigure__trx5X AvEmbedsPageLayout_mediaPlayer__BVsmU"
   data-e2e="media-loader__container"
 >
   <div
-    class="css-8432in"
+    class="MediaLoader_mediaPlayerWrapper__iPEqA"
     data-simorgh-media-loader="inactive"
   >
     <div
-      class="css-145siv3"
+      class="Placeholder_placeholder__TUEWJ"
       data-e2e="media-loader__placeholder"
     >
       <div
-        class="css-xey5ks"
+        class="Guidance_guidanceWrapper__9V97a Placeholder_guidance__zYJXs"
         data-e2e="media-player__guidance"
       >
         <noscript
-          class="css-n2zqlz"
+          class="Guidance_guidanceMessage__dJf4O Guidance_noscript__jdoPA"
         >
           <strong>
             Для просмотра этого контента вам надо включить JavaScript или использовать другой браузер
@@ -174,7 +174,7 @@ exports[`Canonical Av-embeds Media Loader renders a valid container 1`] = `
         </noscript>
       </div>
       <button
-        class="focusIndicatorRemove css-c2c21w"
+        class="PlayButton_button__GMK5f focusIndicatorRemove Placeholder_playButton__MwRM8"
         type="button"
       >
         <span
@@ -184,7 +184,7 @@ exports[`Canonical Av-embeds Media Loader renders a valid container 1`] = `
         </span>
         <div
           aria-hidden="true"
-          class="css-a40gkn"
+          class="PlayButton_iconWrapper__9MW_u PlayButton_iconWrapperWithDate__lVgM_"
         >
           <span
             aria-hidden="true"
@@ -207,7 +207,7 @@ exports[`Canonical Av-embeds Media Loader renders a valid container 1`] = `
         </div>
         <time
           aria-hidden="true"
-          class="css-digyti"
+          class="PlayButton_timeDuration__uSDTc"
           datetime="PT2M53S"
         >
           02:53

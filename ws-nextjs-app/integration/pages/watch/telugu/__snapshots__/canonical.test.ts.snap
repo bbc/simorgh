@@ -129,10 +129,10 @@ exports[`Canonical Watch Image should match snapshot 1`] = `
 <noscript>
   <div>
     <div
-      class="css-nqh5oz"
+      class="Message_messageWrapper__DUcuL"
     >
       <strong
-        class="css-pow7hy"
+        class="Message_message__H0wrJ"
       >
         మీ పరికరంలో మీడియా ప్లేబ్యాక్ సదుపాయం లేదు.
       </strong>
@@ -145,24 +145,24 @@ exports[`Canonical Watch Main heading should match text 1`] = `"BBC świadkiem a
 
 exports[`Canonical Watch Media Loader renders a valid container 1`] = `
 <figure
-  class="media-container css-1okmog4"
+  class="media-container MediaLoader_figure__1YX_v MediaLoader_defaultFigure__vNJLk MediaLoader_landscapeFigure__trx5X"
   data-e2e="media-loader__container"
 >
   <div
-    class="css-8432in"
+    class="MediaLoader_mediaPlayerWrapper__iPEqA"
     data-simorgh-media-loader="inactive"
   >
     <div
-      class="media-player css-9p9hvp"
+      class="media-player MediaLoader_standardMediaContainer__JUuzl"
       data-e2e="media-player"
     >
       <noscript>
         <div>
           <div
-            class="css-nqh5oz"
+            class="Message_messageWrapper__DUcuL"
           >
             <strong
-              class="css-pow7hy"
+              class="Message_message__H0wrJ"
             >
               మీ పరికరంలో మీడియా ప్లేబ్యాక్ సదుపాయం లేదు.
             </strong>
@@ -172,7 +172,7 @@ exports[`Canonical Watch Media Loader renders a valid container 1`] = `
     </div>
   </div>
   <figcaption
-    class="Text_text__ONxJc Caption_caption__jUOPR css-f9lg1i"
+    class="Text_text__ONxJc Caption_caption__jUOPR css-1kg948k"
     dir="ltr"
     style="--gel-font-size:var(--font-size-long-primer, inherit);--gel-line-height:var(--line-height-long-primer, inherit)"
   >
