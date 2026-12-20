@@ -21,13 +21,9 @@ const Contributors = ({ contributorValues }) => {
         const { authorName, jobRole, authorImage } = contributor;
 
         return (
-          <ul
-            className={clsx(styles.list, authorImage && styles.listWithImage)}
-            role="list"
-            key={authorName}
-          >
+          <div className={styles.contributor} key={authorName}>
             {authorImage && (
-              <li className={styles.imageWrapper}>
+              <div className={styles.imageWrapper}>
                 <Image
                   className={styles.imageSrc}
                   src={authorImage}
@@ -35,36 +31,41 @@ const Contributors = ({ contributorValues }) => {
                   placeholder={false}
                   aspectRatio={[1, 1]}
                 />
-              </li>
+              </div>
             )}
-            <li
-              className={clsx(
-                authorImage &&
-                  (jobRole ? styles.nameAlignEnd : styles.nameAlignCenter),
-              )}
+            <ul
+              className={clsx(styles.list, authorImage && styles.listWithImage)}
+              role="list"
             >
-              <span role="text">
-                <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
-                <Text
-                  className={styles.author}
-                  fontVariant="sansBold"
-                  size="bodyCopy"
-                >
-                  {authorName}
-                </Text>
-              </span>
-            </li>
-            {jobRole && (
-              <li className={clsx(authorImage && styles.roleAlignStart)}>
+              <li
+                className={clsx(
+                  authorImage &&
+                    (jobRole ? styles.nameAlignEnd : styles.nameAlignCenter),
+                )}
+              >
                 <span role="text">
-                  <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
-                  <Text className={styles.jobRole} size="brevier">
-                    {jobRole}
+                  <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
+                  <Text
+                    className={styles.author}
+                    fontVariant="sansBold"
+                    size="bodyCopy"
+                  >
+                    {authorName}
                   </Text>
                 </span>
               </li>
-            )}
-          </ul>
+              {jobRole && (
+                <li className={clsx(authorImage && styles.roleAlignStart)}>
+                  <span role="text">
+                    <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
+                    <Text className={styles.jobRole} size="brevier">
+                      {jobRole}
+                    </Text>
+                  </span>
+                </li>
+              )}
+            </ul>
+          </div>
         );
       })}
     </>

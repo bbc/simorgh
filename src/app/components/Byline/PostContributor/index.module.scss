@@ -1,49 +1,53 @@
 @use '@scss/themeTokens' as theme;
 
+.contributor {
+  display: flex;
+}
+
 .list {
   list-style: none;
   padding: 0;
   margin: 0;
-}
-
-.listWithImage::after {
-  content: '';
-  display: table;
-  clear: both;
+  min-width: 0;
 }
 
 .imageWrapper {
-  display: inline-flex;
+  display: flex;
   align-items: flex-end;
-  justify-content: center;
-  float: inline-start;
-  width: theme.pixelsToRem-px-to-rem(64);
+  flex: none;
   height: theme.pixelsToRem-px-to-rem(64);
-  background-color: theme.$palette-grey-2;
-  overflow: visible;
-  margin-inline-end: theme.pixelsToRem-px-to-rem(8);
+
+  // Flex gap is unsupported in older supported browsers.
+  &::after {
+    content: '';
+    width: theme.pixelsToRem-px-to-rem(8);
+    flex: none;
+  }
 }
 
 div.imageSrc {
   width: theme.pixelsToRem-px-to-rem(64);
   height: theme.pixelsToRem-px-to-rem(64);
   border-radius: 48px;
+  background-color: theme.$palette-grey-2;
+}
+
+.listWithImage {
+  display: flex;
+  flex-direction: column;
+  min-height: theme.pixelsToRem-px-to-rem(64);
+  flex: 1 1 0;
 }
 
 .nameAlignCenter,
 .nameAlignEnd,
 .roleAlignStart {
   display: flex;
+  flex: 1 1 0;
 }
 
 .nameAlignCenter {
-  min-height: theme.pixelsToRem-px-to-rem(64);
   align-items: center;
-}
-
-.nameAlignEnd,
-.roleAlignStart {
-  min-height: theme.pixelsToRem-px-to-rem(32);
 }
 
 .nameAlignEnd {

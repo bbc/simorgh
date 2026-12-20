@@ -57,7 +57,7 @@ describe('Post Contributor', () => {
     const contributor = screen.getByRole('list');
     const contributorItems = within(contributor).getAllByRole('listitem');
 
-    expect(contributorItems.length).toBe(3);
+    expect(contributorItems.length).toBe(2);
   });
 
   it('renders a contributor with an image and no role', () => {
@@ -80,7 +80,7 @@ describe('Post Contributor', () => {
     );
     expect(
       within(screen.getByRole('list')).getAllByRole('listitem'),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 
   it('renders a contributor with a role but no image', () => {
@@ -95,6 +95,28 @@ describe('Post Contributor', () => {
     expect(screen.getByText('Contributor')).toBeInTheDocument();
     expect(screen.getByText('Reporter')).toBeInTheDocument();
     expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+  });
+
+  it('keeps a long author name and role together in the contributor list', () => {
+    const authorName =
+      'A contributor with a long name that wraps over several lines';
+    render(
+      <Contributors
+        contributorValues={[
+          {
+            authorName,
+            authorImage: 'https://example.com/image.webp',
+            jobRole: 'Reporter',
+          },
+        ]}
+      />,
+    );
+
+    const list = screen.getByRole('list');
+    expect(within(list).getByText(authorName)).toBeInTheDocument();
+    expect(within(list).getByText('Reporter')).toBeInTheDocument();
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('presentation')).toHaveAttribute('alt', '');
   });
 
   it('should correctly use the buildIChefURL function to create the image url', () => {
