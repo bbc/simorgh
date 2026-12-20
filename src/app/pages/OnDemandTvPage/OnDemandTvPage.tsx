@@ -20,6 +20,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import MetadataContainer from '../../components/Metadata';
 import VisuallyHiddenText from '../../components/VisuallyHiddenText';
 import styles from './index.styles';
+import moduleStyles from './index.module.scss';
 
 const getGroups = (
   zero: number | boolean,
@@ -157,7 +158,7 @@ const OnDemandTvPage = ({
           {mediaIsAvailable ? (
             <MediaLoader
               blocks={pageData?.mediaBlocks}
-              css={styles.mediaPlayer}
+              className={moduleStyles.mediaPlayer}
             />
           ) : (
             //  @ts-expect-error allow rendering of MediaError component when media is not available

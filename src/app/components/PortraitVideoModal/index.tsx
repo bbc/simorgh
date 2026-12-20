@@ -16,6 +16,7 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import useViewTracker from '../../hooks/useViewTracker';
 import useSwipeTracker from '../../hooks/useSwipeTracker';
 import styles from './index.styles';
+import moduleStyles from './index.module.scss';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import { DownArrowIcon, UpArrowIcon } from '../icons';
 
@@ -395,7 +396,7 @@ const PortraitVideoModal = ({
           </button>
         </div>
         <MediaLoader
-          css={styles.mediaWrapper}
+          className={moduleStyles.mediaWrapper}
           blocks={selectedBlocks}
           withinFullscreenContainer
           eventMapping={eventMapping}

@@ -2,6 +2,7 @@ import { Global } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
 import { AvEmbedsPageProps } from './types';
 import styles from './styles';
+import moduleStyles from './AvEmbedsPageLayout.module.scss';
 import AvEmbedsMetadata from './AvEmbedsMetadata';
 
 const AvEmbedsPageLayout = ({ pageData }: AvEmbedsPageProps) => (
@@ -11,7 +12,7 @@ const AvEmbedsPageLayout = ({ pageData }: AvEmbedsPageProps) => (
     <div data-testid="avembeds-mediaplayer">
       <MediaLoader
         blocks={pageData?.mediaBlock}
-        css={styles.mediaPlayer}
+        className={moduleStyles.mediaPlayer}
         embedded
       />
     </div>

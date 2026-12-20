@@ -33,3 +33,44 @@ h3.heading {
   background-color: var(--brand-background);
   display: inline-block;
 }
+
+figure.videoPost {
+  margin-bottom: theme.$spacings-full;
+  padding-bottom: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    // Equal horizontal padding matches LTR/RTL and remains supported in Opera Mini.
+    padding-left: theme.$spacings-double;
+    padding-right: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+figure.audioPost {
+  overflow: hidden;
+
+  :global(.media-player) {
+    height: 140px;
+    margin: 0 0 theme.$spacings-full 0;
+
+    @media #{theme.$mediaQueries-group-2-min-width} {
+      padding: 0 theme.$spacings-full;
+    }
+
+    @media (min-width: 548px) {
+      padding: 0;
+    }
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      margin-inline-end: theme.$spacings-double;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      margin-inline-start: -(theme.$spacings-double);
+    }
+  }
+}

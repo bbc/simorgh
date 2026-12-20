@@ -76,25 +76,6 @@ const styles = {
       },
     }),
 
-  mediaWrapper: ({ mq }: Theme) =>
-    css({
-      '&.media-container': {
-        width: 'auto',
-        height: '100%',
-        maxWidth: '100%',
-        maxHeight: '100%',
-        margin: 0,
-        zIndex: 1,
-      },
-
-      [mq.GROUP_3_MIN_WIDTH]: {
-        '&.media-container': {
-          maxHeight: '90%',
-          marginInlineStart: `${pixelsToRem(60)}rem`,
-        },
-      },
-    }),
-
   visuallyHiddenCloseButton: () => (theme: Theme) =>
     css({
       position: 'absolute',

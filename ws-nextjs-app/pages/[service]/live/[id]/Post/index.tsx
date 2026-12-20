@@ -227,7 +227,7 @@ const postContentComponentsToRender = {
     <StreamVideoPost blocks={props.blocks} />
   ),
   audio: (props: { blocks: MediaBlock[] }) => (
-    <MediaLoader blocks={props.blocks} css={styles.audioPost} />
+    <MediaLoader blocks={props.blocks} className={moduleStyles.audioPost} />
   ),
   social: SocialEmbedContainer,
   oEmbed: OEmbed,

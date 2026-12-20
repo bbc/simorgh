@@ -10,6 +10,7 @@ import {
   MediaBlock,
 } from '#app/components/MediaLoader/types';
 import styles from './styles';
+import moduleStyles from './index.module.scss';
 
 const getMediaTitle = (blocks: MediaBlock[]): string | undefined => {
   const clipMedia: ClipMediaBlock | undefined = filterForBlockType(
@@ -60,7 +61,7 @@ const StreamVideoPost = ({ blocks }: StreamVideoPostProps) => {
 
   return (
     <div css={isPortrait && styles.portraitVideoPlayer} {...viewTracker}>
-      <MediaLoader blocks={blocks} css={[styles.bodyMedia, styles.videoPost]} />
+      <MediaLoader blocks={blocks} className={moduleStyles.videoPost} />
     </div>
   );
 };

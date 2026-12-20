@@ -1,0 +1,15 @@
+@use '@scss/themeTokens' as theme;
+
+figure.mediaWrapper:global(.media-container) {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  z-index: 1;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    max-height: 90%;
+    margin-inline-start: theme.pixelsToRem-px-to-rem(60);
+  }
+}

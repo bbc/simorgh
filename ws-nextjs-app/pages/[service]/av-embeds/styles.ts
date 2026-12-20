@@ -7,8 +7,4 @@ export default {
         margin: 0,
       },
     }),
-  mediaPlayer: () =>
-    css({
-      paddingBottom: 0,
-    }),
 };
