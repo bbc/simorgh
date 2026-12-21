@@ -1,4 +1,5 @@
-import styles from '../../index.styles';
+import type { CSSProperties } from 'react';
+import styles from '../../index.module.scss';
 import type { BadgeSize } from '../../types';
 
 const getTestId = (id?: string): string => {
@@ -16,18 +17,29 @@ interface SportBadgeProps {
   isConciseView?: boolean;
 }
 
-const SportBadge = ({ urn, size, src, alt = '' }: SportBadgeProps) => {
+const SportBadge = ({ urn, size = 20, src, alt = '' }: SportBadgeProps) => {
   const testId = getTestId(urn);
 
   if (!src) return null;
 
+  const badgeSize: CSSProperties & {
+    '--badge-size-small': string;
+    '--badge-size-medium': string;
+    '--badge-size-large': string;
+  } = {
+    '--badge-size-small': `${(typeof size === 'number' ? size : size.small || 20) / 16}rem`,
+    '--badge-size-medium': `${(typeof size === 'number' ? size : size.medium || 20) / 16}rem`,
+    '--badge-size-large': `${(typeof size === 'number' ? 27 : size.large || 27) / 16}rem`,
+  };
+
   return (
     <div
-      css={styles.badgeContainer(size)}
+      className={styles.badgeContainer}
+      style={badgeSize}
       data-testid={`badge-container-${testId}`}
     >
       <img
-        css={styles.badgeImage}
+        className={styles.badgeImage}
         alt={alt}
         data-testid={`badge-img-${testId}`}
         src={src}

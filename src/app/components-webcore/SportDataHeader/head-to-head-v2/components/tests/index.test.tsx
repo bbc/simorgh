@@ -4,8 +4,41 @@ import ActionsTime from '../actions-time';
 import PenaltyScores from '../penalty-scores';
 import Period from '../period';
 import ScoreDetails from '../score-details';
+import Score from '../score';
+import Team from '../team';
 
 describe('Sports Data Header Components', () => {
+  it.each([
+    ['MidEvent', 'true'],
+    ['PostEvent', 'false'],
+  ] as const)('sets the score accent state for %s', (status, live) => {
+    const { getByTestId } = render(<Score status={status} home="1" away="2" />);
+    expect(getByTestId('score').children[1]).toHaveAttribute('data-live', live);
+  });
+
+  it('passes concise and badge visibility states to the team layout', () => {
+    const { container } = render(
+      <Team
+        alignment="home"
+        name="Home"
+        shortName="HOM"
+        isConciseView
+        imageUrl={null}
+        urn="home"
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveAttribute('data-concise', 'true');
+    expect(container.firstElementChild).toHaveAttribute(
+      'data-hide-badges',
+      'true',
+    );
+    expect(container.firstElementChild).toHaveAttribute(
+      'data-alignment',
+      'home',
+    );
+  });
+
   describe('Actions Time', () => {
     describe('translations', () => {
       const playerActionsFixture = {

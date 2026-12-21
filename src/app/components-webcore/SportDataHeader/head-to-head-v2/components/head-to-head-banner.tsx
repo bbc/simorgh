@@ -3,7 +3,7 @@ import Team from './team';
 import Centre from './centre';
 import MatchProgress from './match-progress';
 import PenaltyScores from './penalty-scores';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { HeadToHeadV2Data } from '../types';
 
 interface ItemWrapperProps {
@@ -26,10 +26,11 @@ const ItemWrapper = ({
   return (
     <>
       <div
-        css={styles.gridContainer(isConciseView, shouldHideBadges)}
+        className={styles.banner}
+        data-concise={isConciseView}
         data-event-id={data.id}
       >
-        <div css={styles.teamHome} data-participant-id={data.home.id}>
+        <div className={styles.teamHome} data-participant-id={data.home.id}>
           <Team
             urn={data.home.urn}
             alignment="home"
@@ -40,13 +41,13 @@ const ItemWrapper = ({
             hideBadges={shouldHideBadges}
           />
         </div>
-        <div css={styles.scores}>
+        <div className={styles.scores}>
           <Centre data={data} maxScoreLength={maxScoreLength} />
           {data.status === 'PreEvent' && (
             <VisuallyHiddenText>plays</VisuallyHiddenText>
           )}
         </div>
-        <div css={styles.teamAway} data-participant-id={data.away.id}>
+        <div className={styles.teamAway} data-participant-id={data.away.id}>
           <Team
             urn={data.away.urn}
             alignment="away"
@@ -57,7 +58,7 @@ const ItemWrapper = ({
             hideBadges={shouldHideBadges}
           />
         </div>
-        <div css={styles.matchProgressContainer}>
+        <div className={styles.matchProgressContainer}>
           <MatchProgress data={data} isConciseView={isConciseView} />
         </div>
       </div>
