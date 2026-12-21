@@ -115,6 +115,9 @@ describe('PageLayoutWrapper primaryMediaType', () => {
       />,
     );
 
-    expect(receivedProps.propsForTopBarOJComponent).toEqual({ blocks: [] });
+    expect(receivedProps.propsForTopBarOJComponent).toEqual({
+      blocks: [],
+      livePage: null,
+    });
   });
 });
