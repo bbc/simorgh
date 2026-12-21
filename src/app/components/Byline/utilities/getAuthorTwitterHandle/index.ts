@@ -1,6 +1,17 @@
 import isEmpty from 'ramda/src/isEmpty';
+import type {
+  OptimoBlock,
+  OptimoBylineBlock,
+} from '../../../../models/types/optimo';
 
-const getAuthorTwitterHandle = articleContentBlocks => {
+type LinkBlock = {
+  model?: {
+    blocks?: LinkBlock[];
+    text?: string;
+  };
+};
+
+const getAuthorTwitterHandle = (articleContentBlocks: OptimoBlock[]) => {
   const [firstByline, ...otherBylines] = articleContentBlocks.filter(
     block => block.type === 'byline',
   );
@@ -8,14 +19,14 @@ const getAuthorTwitterHandle = articleContentBlocks => {
   if (!firstByline) return null;
 
   const [firstContributor, ...otherContributors] =
-    firstByline?.model?.blocks ?? null;
+    (firstByline as OptimoBylineBlock).model.blocks ?? null;
 
   if (!isEmpty(otherBylines) || !isEmpty(otherContributors)) return null;
 
   const contributorBlocks = firstContributor?.model?.blocks ?? null;
   const contributorLink = contributorBlocks.find(
     block => block.type === 'link',
-  );
+  ) as LinkBlock | undefined;
   const contributorHandle =
     contributorLink?.model?.blocks?.[0]?.model?.blocks?.[0]?.model?.blocks?.[0]
       ?.model?.blocks?.[0]?.model?.text ?? null;
