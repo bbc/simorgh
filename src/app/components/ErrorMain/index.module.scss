@@ -37,7 +37,6 @@
 
 .main .statusCode {
   @include theme.fontSizes-gel-font-size(paragon);
-  @include theme.fontVariants-gel-font-variant('sans-regular');
 }
 
 .heading {

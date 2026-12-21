@@ -46,6 +46,16 @@ describe('treeshakeCssModuleRules', () => {
     );
   });
 
+  it('prunes ErrorMain theme fallbacks when their matching markup is absent', () => {
+    const css =
+      'html [data-error-main-status]{font-size:1rem}html [data-error-main-heading]{font-family:serif}';
+
+    expect(treeshakeCssModuleRules(css, '<main></main>')).toBe('');
+    expect(
+      treeshakeCssModuleRules(css, '<span data-error-main-status=""></span>'),
+    ).toBe('html [data-error-main-status]{font-size:1rem}');
+  });
+
   it('keeps classes referenced by AMP actions even if absent from class attributes', () => {
     const css = '.Navigation_open__abc{display:block}';
     const html =

@@ -10,7 +10,16 @@ const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
 const MAX_CACHED_SELECTORS = 20000;
 const logger = nodeLogger(__filename);
 
-type CandidateSelector = { text: string; requiredClasses: string[] };
+type CandidateSelector = {
+  text: string;
+  requiredClasses: string[];
+  requiredErrorMainAttributes: string[];
+};
+
+const ERROR_MAIN_ATTRIBUTES = new Set([
+  'data-error-main-heading',
+  'data-error-main-status',
+]);
 
 // Selectors come from static build chunks, so parse each one once rather than
 // on every AMP/Lite request.
@@ -29,6 +38,11 @@ const toCandidateSelectors = (selectorList: string) => {
         requiredClasses: selector.nodes.flatMap(node =>
           node.type === 'class' && CSS_MODULE_CLASS.test(node.value)
             ? [node.value]
+            : [],
+        ),
+        requiredErrorMainAttributes: selector.nodes.flatMap(node =>
+          node.type === 'attribute' && ERROR_MAIN_ATTRIBUTES.has(node.attribute)
+            ? [node.attribute]
             : [],
         ),
       });
@@ -73,11 +87,19 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     const root = postcss.parse(css);
 
     root.walkRules(rule => {
-      if (!rule.selector.includes('__')) return;
+      const hasModuleClass = rule.selector.includes('__');
+      const hasErrorMainAttribute = [...ERROR_MAIN_ATTRIBUTES].some(attribute =>
+        rule.selector.includes(attribute),
+      );
+      if (!hasModuleClass && !hasErrorMainAttribute) return;
 
       const selectors = getCandidateSelectors(rule.selector);
-      const usedSelectors = selectors.filter(({ requiredClasses }) =>
-        requiredClasses.every(className => renderedTokens.has(className)),
+      const usedSelectors = selectors.filter(
+        ({ requiredClasses, requiredErrorMainAttributes }) =>
+          requiredClasses.every(className => renderedTokens.has(className)) &&
+          requiredErrorMainAttributes.every(attribute =>
+            renderedHtml.includes(attribute),
+          ),
       );
 
       if (!usedSelectors.length) {

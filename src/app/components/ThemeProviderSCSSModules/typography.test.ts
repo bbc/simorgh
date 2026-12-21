@@ -317,4 +317,63 @@ describe('ErrorMain font fallbacks', () => {
       });
     },
   );
+
+  const fontVariants = [
+    'amharic',
+    'bengali',
+    'burmese',
+    'chinese',
+    'gujarati',
+    'helmet',
+    'hindi',
+    'japanese',
+    'korean',
+    'marathi',
+    'nepali',
+    'punjabi',
+    'reith',
+    'reithQalam',
+    'sinhala',
+    'tamil',
+    'telugu',
+    'thai',
+    'tigrinya',
+  ];
+  const normaliseFontFamily = (fontFamily: string) =>
+    fontFamily.replace(/['"]/g, '');
+
+  it.each(fontVariants)(
+    'matches the %s heading fallback to its serif-medium font variant',
+    fontVariant => {
+      const css = compileFile(`fontVariants/${fontVariant}.scss`);
+      const rootDeclarations = [...css.matchAll(/:root \{([^}]*)\}/g)].reduce(
+        (declarations, [, body]) => ({
+          ...declarations,
+          ...Object.fromEntries(
+            body
+              .trim()
+              .split(';')
+              .filter(Boolean)
+              .map(declaration => declaration.trim().split(/:\s*(.+)/)),
+          ),
+        }),
+        {},
+      );
+      const fallbackDeclarations = extractRuleDeclarations(
+        css,
+        /html \[data-error-main-heading\] \{([^}]*)\}/,
+      );
+      const resolvedVariant =
+        fontVariant === 'reith' ? 'serif-medium' : 'sans-bold';
+
+      expect(normaliseFontFamily(fallbackDeclarations['font-family'])).toBe(
+        normaliseFontFamily(
+          rootDeclarations[`--${resolvedVariant}-font-family`],
+        ),
+      );
+      expect(fallbackDeclarations['font-weight']).toBe(
+        rootDeclarations[`--${resolvedVariant}-font-weight`],
+      );
+    },
+  );
 });
