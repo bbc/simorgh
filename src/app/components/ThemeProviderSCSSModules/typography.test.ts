@@ -250,3 +250,71 @@ describe('responsive typography aliases', () => {
     expect(css.match(/@media/g)).toHaveLength(2);
   });
 });
+
+describe('ErrorMain font fallbacks', () => {
+  const scripts = [
+    'arabic',
+    'bengali',
+    'burmese',
+    'cyrillic',
+    'devanagari',
+    'gurmukhi',
+    'latin',
+    'latinWithDiacritics',
+    'noAscOrDesc',
+    'sinhalese',
+    'tamil',
+    'thai',
+  ];
+
+  const fontMetrics = [
+    { attribute: 'status', scale: 'paragon' },
+    { attribute: 'heading', scale: 'canon' },
+  ];
+
+  const groups = [
+    { suffix: 'a', media: '' },
+    {
+      suffix: 'b',
+      media: '@media \\(min-width: 20rem\\) \\{ ',
+    },
+    {
+      suffix: 'd',
+      media: '@media \\(min-width: 37\\.5rem\\) \\{ ',
+    },
+  ];
+
+  it.each(scripts)(
+    'matches the %s fallback declarations to its service metrics',
+    script => {
+      const css = compileFile(`fontScripts/${script}.scss`);
+      const rootDeclarations = extractRuleDeclarations(
+        css,
+        /^:root \{([^}]*)\}/,
+      );
+
+      groups.forEach(({ suffix, media }) => {
+        fontMetrics.forEach(({ attribute, scale }) => {
+          const selector = `html \\[data-error-main-${attribute}\\]`;
+          const precedingStatusRule =
+            media && attribute === 'heading'
+              ? 'html \\[data-error-main-status\\] \\{[^}]*\\} '
+              : '';
+          const declarations = extractRuleDeclarations(
+            css,
+            new RegExp(
+              `${media}${precedingStatusRule}${selector} \\{([^}]*)\\}`,
+            ),
+          );
+
+          expect(declarations['font-size']).toBe(
+            rootDeclarations[`--font-size-${scale}-group-${suffix}`],
+          );
+          expect(declarations['line-height']).toBe(
+            rootDeclarations[`--line-height-${scale}-group-${suffix}`],
+          );
+        });
+      });
+    },
+  );
+});

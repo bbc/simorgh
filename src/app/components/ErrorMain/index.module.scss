@@ -1,4 +1,5 @@
 @use '@scss/themeTokens' as theme;
+@use '../ThemeProviderSCSSModules/fontMediaQueries.scss' as fontMediaQueries;
 @use '../ThemeProviderSCSSModules/fontFamilies' as fontFamilies;
 
 .main {
@@ -17,17 +18,15 @@
 
 .statusCode {
   font-size: 1.25rem;
-  line-height: 1.75rem;
-  @media #{theme.$mediaQueries-group-2-min-width} {
+  line-height: 1.5rem;
+  @media #{fontMediaQueries.$group-b-min-width} {
     font-size: 1.375rem;
-    line-height: 1.875rem;
+    line-height: 1.625rem;
   }
-  @media #{theme.$mediaQueries-group-3-min-width} {
+  @media #{fontMediaQueries.$group-d-min-width} {
     font-size: 1.75rem;
-    line-height: 2.375rem;
+    line-height: 2rem;
   }
-  @include theme.fontSizes-gel-font-size(paragon);
-  @include theme.fontVariants-gel-font-variant('sans-regular');
 
   display: block;
   padding: theme.$spacings-quintuple 0 theme.$spacings-full;
@@ -36,23 +35,31 @@
   font-weight: 600;
 }
 
+.main .statusCode {
+  @include theme.fontSizes-gel-font-size(paragon);
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+}
+
 .heading {
   font-family: ReithSerif, 'BBC Reith Qalam', Georgia, serif;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   line-height: 2rem;
   font-weight: 500;
-  @media #{theme.$mediaQueries-group-2-min-width} {
-    font-size: 1.75rem;
-    line-height: 2.375rem;
+  @media #{fontMediaQueries.$group-b-min-width} {
+    font-size: 2rem;
+    line-height: 2.25rem;
   }
-  @media #{theme.$mediaQueries-group-3-min-width} {
-    font-size: 2.5rem;
-    line-height: 3.375rem;
+  @media #{fontMediaQueries.$group-d-min-width} {
+    font-size: 2.75rem;
+    line-height: 3rem;
   }
-  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
 
   margin-top: 0;
   color: theme.$palette-shadow;
+}
+
+.main .heading {
+  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
 }
 
 .paragraph {
