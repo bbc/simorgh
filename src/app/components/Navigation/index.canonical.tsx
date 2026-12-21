@@ -166,7 +166,7 @@ const CanonicalNavigationContainer = ({
   // in the DOM, including elements hidden behind the dropdown overlay.
   useEffect(() => {
     const dropDownNav = dropDownNavRef.current;
-    const dropdown = navSlotRef.current?.querySelector(
+    const dropdown = document.querySelector(
       '[data-e2e="dropdown-nav"]',
     ) as HTMLElement | null;
 
@@ -226,7 +226,7 @@ const CanonicalNavigationContainer = ({
         secondaryScrollableNav.removeAttribute('aria-hidden');
       }
     };
-  }, [isOpen, dropDownNavRef, navRef, navSlotRef, menuButtonRef]);
+  }, [isOpen, dropDownNavRef, navRef, menuButtonRef]);
 
   // While the dropdown is open, Tab walks its items explicitly rather than
   // leaving it to the browser's own sequential navigation. Focus is moved by
