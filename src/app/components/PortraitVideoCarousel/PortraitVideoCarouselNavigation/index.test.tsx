@@ -180,7 +180,7 @@ describe('PortraitCarouselNavigation', () => {
     expect(rightButton).not.toBeDisabled();
   });
 
-  it('tracks views on each navigation button using its click tracking data', async () => {
+  it('sets up a view tracker for each button with matching click tracking identifiers', async () => {
     const previousRef = jest.fn();
     const nextRef = jest.fn();
     const viewTracker = jest
@@ -245,7 +245,7 @@ describe('PortraitCarouselNavigation', () => {
     expect(nextRef).toHaveBeenCalledWith(screen.getByTestId('pv-scroll-right'));
   });
 
-  it('only tracks an intersecting button and retains its view timer while scrolling', async () => {
+  it('records a view after a button is visible for one second, even if clicked during that time', async () => {
     const observers = new Map<Element, (_isInView: boolean) => void>();
     jest
       .spyOn(intersectionObserver, 'default')

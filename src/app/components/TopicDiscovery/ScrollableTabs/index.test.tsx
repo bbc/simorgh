@@ -102,7 +102,7 @@ describe('ScrollableTabs', () => {
     expect(mockClickHandler).toHaveBeenCalledTimes(1);
   });
 
-  it('should call clickTrackerHandler onClick when the scroll-start button is clicked', () => {
+  it('should call clickTrackerHandler onClick when the previous button is clicked', () => {
     const mockClickHandler = jest.fn();
     jest
       .spyOn(clickTrackerHook, 'default')
@@ -126,11 +126,11 @@ describe('ScrollableTabs', () => {
     tabList.scrollLeft = 200;
     fireEvent.scroll(tabList);
 
-    fireEvent.click(screen.getByTestId('scroll-start'));
+    fireEvent.click(screen.getByTestId('scroll-previous'));
     expect(mockClickHandler).toHaveBeenCalledTimes(1);
   });
 
-  it('should call clickTrackerHandler onClick when the scroll-end button is clicked', () => {
+  it('should call clickTrackerHandler onClick when the next button is clicked', () => {
     const mockClickHandler = jest.fn();
     jest
       .spyOn(clickTrackerHook, 'default')
@@ -154,7 +154,7 @@ describe('ScrollableTabs', () => {
     tabList.scrollLeft = 200;
     fireEvent.scroll(tabList);
 
-    fireEvent.click(screen.getByTestId('scroll-end'));
+    fireEvent.click(screen.getByTestId('scroll-next'));
     expect(mockClickHandler).toHaveBeenCalledTimes(1);
   });
 
@@ -184,8 +184,8 @@ describe('ScrollableTabs', () => {
       />,
     );
 
-    expect(screen.getByTestId('scroll-start')).toBeInTheDocument();
-    expect(screen.getByTestId('scroll-end')).toBeInTheDocument();
+    expect(screen.getByTestId('scroll-previous')).toBeInTheDocument();
+    expect(screen.getByTestId('scroll-next')).toBeInTheDocument();
   });
 
   it.each(['portuguese', 'arabic'] as const)(
@@ -202,8 +202,8 @@ describe('ScrollableTabs', () => {
       );
 
       const tabList = screen.getByRole('tablist');
-      const startButton = screen.getByTestId('scroll-start');
-      const endButton = screen.getByTestId('scroll-end');
+      const previousButton = screen.getByTestId('scroll-previous');
+      const nextButton = screen.getByTestId('scroll-next');
       const direction = service === 'arabic' ? -1 : 1;
 
       Object.defineProperties(tabList, {
@@ -217,26 +217,26 @@ describe('ScrollableTabs', () => {
       };
 
       scrollTo(200);
-      expect(startButton).toBeEnabled();
-      expect(endButton).toBeEnabled();
+      expect(previousButton).toBeEnabled();
+      expect(nextButton).toBeEnabled();
 
       [1, 0.5, 0].forEach(position => {
         scrollTo(position);
-        expect(startButton).toBeDisabled();
-        expect(endButton).toBeEnabled();
+        expect(previousButton).toBeDisabled();
+        expect(nextButton).toBeEnabled();
       });
 
       scrollTo(1.5);
-      expect(startButton).toBeEnabled();
+      expect(previousButton).toBeEnabled();
 
       [599, 599.5, 600].forEach(position => {
         scrollTo(position);
-        expect(startButton).toBeEnabled();
-        expect(endButton).toBeDisabled();
+        expect(previousButton).toBeEnabled();
+        expect(nextButton).toBeDisabled();
       });
 
       scrollTo(598.5);
-      expect(endButton).toBeEnabled();
+      expect(nextButton).toBeEnabled();
     },
   );
 
@@ -273,15 +273,15 @@ describe('ScrollableTabs', () => {
       { pageType: MEDIA_ARTICLE_PAGE, service: 'portuguese' },
     );
 
-    const scrollStartButton = screen.getByTestId('scroll-start');
-    const scrollEndButton = screen.getByTestId('scroll-end');
+    const scrollPreviousButton = screen.getByTestId('scroll-previous');
+    const scrollNextButton = screen.getByTestId('scroll-next');
 
-    expect(scrollStartButton).toHaveStyle({ color: GREY_2 });
-    expect(scrollEndButton).toHaveStyle({ color: GREY_2 });
-    expect(scrollStartButton).toHaveStyleRule('fill', 'currentcolor', {
+    expect(scrollPreviousButton).toHaveStyle({ color: GREY_2 });
+    expect(scrollNextButton).toHaveStyle({ color: GREY_2 });
+    expect(scrollPreviousButton).toHaveStyleRule('fill', 'currentcolor', {
       target: 'svg',
     });
-    expect(scrollEndButton).toHaveStyleRule('fill', 'currentcolor', {
+    expect(scrollNextButton).toHaveStyleRule('fill', 'currentcolor', {
       target: 'svg',
     });
   });
@@ -297,7 +297,7 @@ describe('ScrollableTabs', () => {
       { pageType: ARTICLE_PAGE, service: 'portuguese' },
     );
 
-    ['scroll-start', 'scroll-end'].forEach(testId => {
+    ['scroll-previous', 'scroll-next'].forEach(testId => {
       const button = screen.getByTestId(testId);
 
       expect(button).toBeDisabled();
