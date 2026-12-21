@@ -14,19 +14,21 @@ const normalise = (css: string) => css.replace(/\s+/g, ' ').trim();
 describe('pwaTypography/reith.scss', () => {
   const css = normalise(compileFile('pwaTypography/reith.scss'));
 
-  it('applies the typography in PWA display modes and when marked by JavaScript', () => {
+  it('applies the typography for PWA display modes and iOS standalone mode', () => {
     expect(css).toContain(
       '@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) {',
     );
     expect(css).toMatch(
-      /:root\[data-is-pwa=["']?true["']?\] \{[^}]*--serif-medium-font-family: 'ReithSerif'/,
+      /:root\[data-is-ios-standalone=["']?true["']?\] \{[^}]*--serif-medium-font-family: 'ReithSerifIOSStandalone'/,
     );
   });
 
-  it('registers Reith font faces for PWA modes detected by CSS or JavaScript', () => {
-    expect(css.indexOf('@font-face')).toBeLessThan(css.indexOf('@media'));
-    expect(css.indexOf('@font-face')).toBeLessThan(
-      css.indexOf(':root[data-is-pwa'),
+  it('scopes standard Reith font faces to display modes and uses separate iOS families', () => {
+    expect(css.indexOf('font-family: "ReithSansIOSStandalone"')).toBeLessThan(
+      css.indexOf('@media'),
+    );
+    expect(css.indexOf('font-family: "ReithSans"')).toBeGreaterThan(
+      css.indexOf('@media'),
     );
   });
 
