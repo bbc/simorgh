@@ -201,6 +201,56 @@ describe('Live Page Header', () => {
   });
 
   describe('image', () => {
+    it.each([
+      ['image', true, null],
+      ['live media', false, liveMediaCollections],
+      ['image and live media', true, liveMediaCollections],
+    ])(
+      'uses the text-only layout on Lite with %s',
+      async (_, hasImage, mediaCollections) => {
+        const { container, rerender } = render(
+          <Header
+            title="I am a title"
+            description="I am a description"
+            showLiveLabel
+          />,
+          { isLite: true, service: 'hindi', pageType: LIVE_PAGE },
+        );
+        await screen.findByRole('heading', { level: 1 });
+        const textOnlyMarkup = container.innerHTML;
+
+        await act(async () => {
+          rerender(
+            <Header
+              title="I am a title"
+              description="I am a description"
+              showLiveLabel
+              imageUrl={
+                hasImage
+                  ? 'https://ichef.bbci.co.uk/ace/standard/480/cpsdevpb/1d5b/test/image.jpg'
+                  : undefined
+              }
+              imageUrlTemplate={
+                hasImage
+                  ? 'https://ichef.bbci.co.uk/ace/standard/{width}/cpsdevpb/1d5b/test/image.jpg'
+                  : undefined
+              }
+              imageWidth={hasImage ? 660 : undefined}
+              mediaCollections={mediaCollections}
+            />,
+          );
+        });
+
+        expect(container.innerHTML).toBe(textOnlyMarkup);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+          'I am a title',
+        );
+        expect(screen.getByText('I am a description')).toBeInTheDocument();
+        expect(screen.getByTestId('live-label')).toBeInTheDocument();
+        expect(screen.queryByTestId('watch-now-close-button')).toBeNull();
+      },
+    );
+
     describe('cached-load recovery', () => {
       const HeaderWithImage = () => (
         <Header

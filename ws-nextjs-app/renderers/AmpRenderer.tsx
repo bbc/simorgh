@@ -6,7 +6,7 @@ import {
   AMP_JS,
   AMP_ANALYTICS_JS,
 } from '#app/lib/amp/boilerplate';
-import { AMP_GEO_SCRIPT } from '#components/AmpGeo';
+import { AMP_GEO_SCRIPT } from '#app/components/AmpGeo';
 import { BaseRendererProps } from './types';
 
 interface Props extends BaseRendererProps {

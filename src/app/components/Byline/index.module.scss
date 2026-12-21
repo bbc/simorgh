@@ -1,0 +1,30 @@
+@use '@scss/themeTokens' as theme;
+
+.bylineContainer {
+  padding-inline-start: theme.$spacings-full;
+  padding-bottom: theme.$spacings-triple;
+  line-height: 1.35rem;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline-start: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-inline-start: 0;
+  }
+}
+
+.postBylineContainer {
+  margin: theme.pixelsToRem-px-to-rem(16);
+}
+
+.bylineContainerSingleContributor {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}

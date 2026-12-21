@@ -1,0 +1,5 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading {
+  margin-bottom: theme.$spacings-triple;
+}

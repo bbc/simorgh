@@ -1,16 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
 import type * as axeCore from 'axe-core';
-import SERVICES_WITH_NEW_NAV from '#app/components/Navigation/config';
 import defaultToggles from '#app/lib/config/toggles';
 import { getMostReadEndpoint } from '#lib/utilities/getUrlHelpers/getMostReadUrls';
 import serviceNumerals from '#app/components/MostRead/utilities/getServiceNumerals';
 import type { Services } from '#app/models/types/global';
+import { SERVICES_WITH_NEW_NAV } from '#app/components/Navigation/config';
 import appConfig from '../../../utilities/serviceConfigs';
 import {
   appEnvFromProcess,
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertPageView,
@@ -308,9 +309,7 @@ const shouldTestTwoTierNav = (service: string) => {
   if (appEnvFromProcess === 'local') return false;
   if (appEnvFromProcess === 'test')
     return ['arabic', 'tamil'].includes(service);
-  return SERVICES_WITH_NEW_NAV.filter(
-    serviceName => !['magyarul', 'romania'].includes(serviceName),
-  ).includes(service as Services);
+  return SERVICES_WITH_NEW_NAV.includes(service as Services);
 };
 
 const gotoStoryPage = async (page: Page, path: string) => {
@@ -377,20 +376,7 @@ const atiTestRunner = (testSuite: AtiStoryPageTestSuite) => {
           `Skipped for APP_ENV=${appEnvFromProcess}`,
         );
 
-        const cookieAcceptLabel = getServiceConfig(testSuite.service)
-          ?.translations?.consentBanner?.cookie?.canonical?.accept;
-
-        if (cookieAcceptLabel) {
-          await page.addLocatorHandler(
-            page.getByRole('button', {
-              name: cookieAcceptLabel,
-              exact: true,
-            }),
-            async button => {
-              await button.click();
-            },
-          );
-        }
+        await addConsentBannerHandlers(page);
       });
 
       if (testSuite.tests.includes('assertPageView')) {
@@ -619,19 +605,7 @@ test.describe('storyPage', () => {
               !shouldTestTwoTierNav(testSuite.service),
               'Two-tier navigation is not configured',
             );
-            const cookieAcceptLabel = getServiceConfig(testSuite.service)
-              ?.translations?.consentBanner?.cookie?.canonical?.accept;
-            if (cookieAcceptLabel) {
-              await page.addLocatorHandler(
-                page.getByRole('button', {
-                  name: cookieAcceptLabel,
-                  exact: true,
-                }),
-                async button => {
-                  await button.click();
-                },
-              );
-            }
+            await addConsentBannerHandlers(page);
             await page.setViewportSize({ width: 320, height: 480 });
             await gotoStoryPage(page, testSuite.path);
             const menuButton = page

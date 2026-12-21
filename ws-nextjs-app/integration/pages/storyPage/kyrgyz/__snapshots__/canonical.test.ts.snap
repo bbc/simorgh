@@ -44,6 +44,9 @@ exports[`Canonical Story Page Analytics ATI tracking pixel search params 1`] = `
   {
     "x12": "[2020-04-24T14:51:17.000Z]",
   },
+  {
+    "experience_presentation": "stale",
+  },
 ]
 `;
 

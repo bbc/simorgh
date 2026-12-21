@@ -14,6 +14,7 @@ import { ToggleContextProvider } from '#contexts/ToggleContext';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import { Toggles } from '#app/models/types/global';
+import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import useViewTracker from '.';
 import fixtureData from './fixtureData.json';
@@ -24,7 +25,6 @@ let mockServiceContextValue = {
   atiAnalyticsProducerId: '70',
   atiAnalyticsProducerName: 'PIDGIN',
   service: 'pidgin',
-  resonanceEnabled: false,
 };
 
 jest.mock('../../contexts/ServiceContext', () => {
@@ -32,7 +32,6 @@ jest.mock('../../contexts/ServiceContext', () => {
     atiAnalyticsProducerId: '70',
     atiAnalyticsProducerName: 'PIDGIN',
     service: 'pidgin',
-    resonanceEnabled: false,
   });
 
   return {
@@ -127,7 +126,6 @@ beforeEach(() => {
     atiAnalyticsProducerId: '70',
     atiAnalyticsProducerName: 'PIDGIN',
     service: 'pidgin',
-    resonanceEnabled: false,
   };
 });
 
@@ -376,6 +374,110 @@ describe('useViewTracker', () => {
         expect(nextObserver).not.toBe(firstObserver);
         expect(nextObserver.observe).toHaveBeenCalledWith(element);
         expect(nextObserver.disconnect).not.toHaveBeenCalled();
+      });
+
+      describe('when experiment attribution changes', () => {
+        const TrackedElement = ({
+          experimentVariant,
+        }: {
+          experimentVariant?: string | null;
+        }) => {
+          const { ref } = useViewTracker({
+            ...trackingData,
+            experimentVariant,
+          });
+
+          return <div data-testid="tracked-element" ref={ref} />;
+        };
+
+        const renderTracked = (element: ReactNode) => (
+          <OptimizelyProvider optimizely={defaultOptimizely} isServerSide>
+            {wrapper({ children: element, atiData: atiAnalytics })}
+          </OptimizelyProvider>
+        );
+
+        const completeView = async (element: HTMLElement) => {
+          act(() => {
+            triggerIntersection({
+              changes: [{ isIntersecting: true }],
+              observer: getObserverInstance(element),
+            });
+          });
+
+          await act(() => {
+            jest.advanceTimersByTime(1100);
+          });
+        };
+
+        const reconnectsAfter = async (first: ReactNode, second: ReactNode) => {
+          const { getByTestId, rerender } = render(renderTracked(first));
+          const element = getByTestId('tracked-element');
+          await waitFor(() =>
+            expect(() => getObserverInstance(element)).not.toThrow(),
+          );
+          const firstObserver = getObserverInstance(element);
+
+          await act(async () => {
+            rerender(renderTracked(second));
+            await Promise.resolve();
+            await Promise.resolve();
+          });
+
+          return { firstObserver, nextObserver: getObserverInstance(element) };
+        };
+
+        it('sends an attributed view when an <Experiment> activates after the view was sent', async () => {
+          const experiment = (variant: string | null) => (
+            <ExperimentProvider
+              experimentName="my_experiment"
+              experimentVariant={variant}
+            >
+              <TrackedElement />
+            </ExperimentProvider>
+          );
+
+          const { getByTestId, rerender } = render(
+            renderTracked(experiment(null)),
+          );
+          const element = getByTestId('tracked-element');
+          await waitFor(() =>
+            expect(() => getObserverInstance(element)).not.toThrow(),
+          );
+
+          await completeView(element);
+
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+          expect(defaultOptimizely.track).not.toHaveBeenCalled();
+
+          await act(async () => {
+            rerender(renderTracked(experiment('variant')));
+            await Promise.resolve();
+            await Promise.resolve();
+          });
+
+          await completeView(element);
+
+          expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(2);
+          expect(
+            JSON.stringify(reverbMock.userActionEvent.mock.calls[1]),
+          ).toContain('optimizely.my_experiment.variant');
+          expect(defaultOptimizely.track).toHaveBeenCalledTimes(1);
+          expect(defaultOptimizely.track).toHaveBeenCalledWith(
+            'most-read-views',
+            defaultOptimizely.user.id,
+            defaultOptimizely.user.attributes,
+          );
+        });
+
+        it('does not re-arm the tracker when experiment details passed in change', async () => {
+          const { firstObserver, nextObserver } = await reconnectsAfter(
+            <TrackedElement experimentVariant={null} />,
+            <TrackedElement experimentVariant="variant" />,
+          );
+
+          expect(firstObserver.disconnect).not.toHaveBeenCalled();
+          expect(nextObserver).toBe(firstObserver);
+        });
       });
 
       it('should not send event to ATI when element is not in view', async () => {
@@ -961,14 +1063,7 @@ describe('useViewTracker', () => {
       url: 'http://www.bbc.com/pidgin/tori-51745682',
     };
 
-    it('should dispatch a resonance event when resonanceEnabled is true', async () => {
-      mockServiceContextValue = {
-        atiAnalyticsProducerId: '70',
-        atiAnalyticsProducerName: 'PIDGIN',
-        service: 'pidgin',
-        resonanceEnabled: true,
-      };
-
+    it('should dispatch a resonance event', async () => {
       const { result } = renderHook(() => useViewTracker(trackingData), {
         wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
       });
@@ -991,31 +1086,6 @@ describe('useViewTracker', () => {
 
       expect(buildResonanceEventConfig).toHaveBeenCalledTimes(1);
       expect(dispatchViewabilityEvent).toHaveBeenCalledTimes(1);
-      expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not dispatch a resonance event when resonanceEnabled is false', async () => {
-      const { result } = renderHook(() => useViewTracker(trackingData), {
-        wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
-      });
-      const element = document.createElement('div');
-
-      await result.current.ref(element);
-
-      const observerInstance = getObserverInstance(element);
-
-      act(() => {
-        triggerIntersection({
-          changes: [{ isIntersecting: true }],
-          observer: observerInstance,
-        });
-      });
-
-      await act(() => {
-        jest.advanceTimersByTime(1100);
-      });
-
-      expect(dispatchViewabilityEvent).not.toHaveBeenCalled();
       expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
     });
   });

@@ -1,12 +1,13 @@
 import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import {
   MEDIA_ARTICLE_PAGE,
   MEDIA_ASSET_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { BylineLinkedData, Tag } from '#app/components/LinkedData/types';
+import { BylineLinkedData } from '#app/components/LinkedData/types';
 import {
   Article,
   OptimoBylineBlock,
@@ -17,6 +18,7 @@ import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -34,7 +36,7 @@ import filterForBlockType from '../../lib/utilities/blockHandlers';
 import ArticleLinksBlock from '../../components/ArticleLinksBlock';
 
 import headings from '../../legacy/containers/Headings';
-import visuallyHiddenHeadline from '../../legacy/containers/VisuallyHiddenHeadline';
+import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
 import gist from '../../legacy/containers/Gist';
 import text from '../../legacy/containers/Text';
 import ImageWithCaption from '../../components/ImageWithCaption';
@@ -42,13 +44,11 @@ import Blocks from '../../legacy/containers/Blocks';
 import Timestamp from '../../legacy/containers/ArticleTimestamp';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
-import ComscoreAnalytics from '../../legacy/containers/ComscoreAnalytics';
 import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
-import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
-import ArticleMetadata from '../../legacy/containers/ArticleMetadata';
+import ArticleMetadata from '../../components/ArticleMetadata';
 import EmbedImages from '../../components/Embeds/EmbedImages';
 import EmbedHtml from '../../components/Embeds/EmbedHtml';
 import OEmbedLoader from '../../components/Embeds/OEmbed';
@@ -184,7 +184,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
   const description = getSummary(pageData) || getHeadline(pageData);
   const firstPublished = getFirstPublished(pageData);
   const lastPublished = getLastPublished(pageData);
-  const aboutTags = getAboutTags(pageData) as Tag[];
+  const aboutTags = getAboutTags(pageData);
   const topics = pageData?.metadata?.topics ?? [];
   const blocks = pageData?.content?.model?.blocks ?? [];
 
@@ -275,7 +275,8 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
     links: Links,
   };
 
-  // metrics are gated by experimentsForPageMetrics; add map experiment names there when ready
+  // metrics are gated by pageTypesForMetrics in the experiment registry; add
+  // MEDIA_ARTICLE_PAGE to the map experiments there when ready
   // flags mirror article page for page views per visit tracking
   return (
     <div css={styles.pageWrapper}>

@@ -1,5 +1,7 @@
+import clsx from 'clsx';
 import type { PromotionalBannerProps } from './index.types';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import { Close } from '../icons';
 import Text from '../Text';
 import Paragraph from '../Paragraph';
@@ -29,10 +31,10 @@ const PromotionalBanner = ({
       <div css={styles.innerContainer}>
         <div css={styles.content}>
           <div css={styles.textContainer}>
-            <Heading level={2} css={styles.title} size="paragon">
+            <Heading level={2} className={textStyles.title} size="paragon">
               {title}
             </Heading>
-            <Paragraph css={styles.description} size="longPrimer">
+            <Paragraph className={textStyles.description} size="longPrimer">
               {description}
             </Paragraph>
           </div>
@@ -45,7 +47,10 @@ const PromotionalBanner = ({
                     as="button"
                     type="button"
                     css={styles.primaryButton}
-                    className="focusIndicatorInvert"
+                    className={clsx(
+                      'focusIndicatorInvert',
+                      textStyles.primaryButton,
+                    )}
                     onClick={onPrimaryClick}
                     size="bodyCopy"
                     fontVariant="sansBold"
@@ -60,7 +65,7 @@ const PromotionalBanner = ({
                 )}
 
                 {primaryButton && secondaryButton && (
-                  <Paragraph size="bodyCopy" css={styles.dividerText}>
+                  <Paragraph size="bodyCopy" className={textStyles.dividerText}>
                     {buttonSeparatorText}
                   </Paragraph>
                 )}
@@ -70,7 +75,10 @@ const PromotionalBanner = ({
                     as="button"
                     type="button"
                     css={styles.secondaryButton}
-                    className="focusIndicatorInvert"
+                    className={clsx(
+                      'focusIndicatorInvert',
+                      textStyles.secondaryButton,
+                    )}
                     size="bodyCopy"
                     fontVariant="sansBold"
                     onClick={onSecondaryClick}
@@ -87,6 +95,7 @@ const PromotionalBanner = ({
             as="button"
             type="button"
             css={styles.closeButton}
+            className={textStyles.closeButton}
             onClick={onClose}
           >
             <VisuallyHiddenText>{closeLabel}</VisuallyHiddenText>

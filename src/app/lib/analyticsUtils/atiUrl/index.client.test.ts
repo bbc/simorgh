@@ -539,6 +539,37 @@ describe('atiUrl', () => {
             },
           });
         });
+
+        it('adds multiple experiment identifiers to the same event', () => {
+          const result = buildReverbEventModel({
+            ...input,
+            type: 'click',
+            experimentName: 'sticky_navigation',
+            experimentVariant: 'control',
+            additionalExperimentAttributions: [
+              {
+                experimentName: 'my_bbc_label',
+                experimentVariant: 'my_bbc_label',
+              },
+              {
+                experimentName: 'unassigned_experiment',
+                experimentVariant: null,
+              },
+              {
+                experimentName: 'disabled_experiment',
+                experimentVariant: 'off',
+              },
+            ],
+          });
+
+          expect(result.eventDetails.experience).toEqual({
+            engine_type: ['experimentation'],
+            engine_id: [
+              'optimizely.sticky_navigation.control',
+              'optimizely.my_bbc_label.my_bbc_label',
+            ],
+          });
+        });
       });
     });
 

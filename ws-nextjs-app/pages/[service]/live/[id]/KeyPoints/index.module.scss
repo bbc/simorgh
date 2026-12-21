@@ -1,0 +1,18 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading {
+  padding: theme.$spacings-full 0 theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} and
+    #{theme.$mediaQueries-group-2-max-width} {
+    padding-top: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-top: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    @include theme.fontSizes-gel-font-size(doublePica);
+  }
+}

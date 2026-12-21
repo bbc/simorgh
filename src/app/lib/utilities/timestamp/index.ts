@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import {
-  sanitiseDuration,
+  getDurationInSeconds,
   sanitiseLocale,
   applyFormat,
   withArabicComma,
@@ -43,9 +43,7 @@ export const formatDuration = ({
 }): string => {
   const sanitisedLocale = sanitiseLocale(locale);
 
-  const totalSeconds = sanitiseDuration(duration).total({
-    unit: 'seconds',
-  });
+  const totalSeconds = getDurationInSeconds(duration);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = Math.floor(totalSeconds % 60);
@@ -84,6 +82,30 @@ export const localisedMoment = ({
   timestamp: number | string;
 }): moment.Moment => {
   return moment(timestamp).locale(locale);
+};
+
+export const isTimestampInCurrentYear = ({
+  timestamp,
+  timezone,
+}: {
+  timestamp: number | string;
+  timezone?: string;
+}): boolean | undefined => {
+  if (!isValidDateTime(new Date(timestamp))) return undefined;
+
+  const publicationMoment = moment(timestamp);
+
+  if (!publicationMoment.isValid()) return undefined;
+
+  const temporal = globalThis.Temporal;
+  if (!timezone || !temporal?.Instant || !temporal?.Now) return false;
+
+  const publicationYear = temporal.Instant.fromEpochMilliseconds(
+    publicationMoment.valueOf(),
+  ).toZonedDateTimeISO(timezone).year;
+  const currentYear = temporal.Now.instant().toZonedDateTimeISO(timezone).year;
+
+  return publicationYear === currentYear;
 };
 
 export const formatUnixTimestamp = ({

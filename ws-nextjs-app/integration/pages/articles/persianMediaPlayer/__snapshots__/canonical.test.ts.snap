@@ -367,8 +367,9 @@ exports[`Canonical Articles Media Loader renders a valid container 1`] = `
     </div>
   </div>
   <figcaption
-    class="css-1vlmip3"
+    class="Text_text__ONxJc Caption_caption__jUOPR css-16dr91f"
     dir="rtl"
+    style="--gel-font-size:var(--font-size-long-primer, inherit);--gel-line-height:var(--line-height-long-primer, inherit)"
   >
     <span
       role="text"

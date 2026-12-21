@@ -8,12 +8,6 @@ const styles = {
       marginTop: `${spacings.QUADRUPLE}rem`,
       marginBottom: `${spacings.TRIPLE}rem`,
     }),
-  heading: ({ fontSizes, fontVariants }: Theme) =>
-    css({
-      ...fontSizes.doublePica,
-      ...fontVariants.sansBold,
-      marginBottom: `${pixelsToRem(12)}rem`,
-    }),
   unorderedList:
     (layout: UsefulLinksLayout = 'double') =>
     ({ spacings, mq }: Theme) =>

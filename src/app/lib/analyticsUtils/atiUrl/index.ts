@@ -93,6 +93,7 @@ export const buildResonancePageViewModel = ({
 };
 
 export const buildReverbAnalyticsModel = ({
+  articleFreshness,
   appName,
   campaigns,
   categoryName,
@@ -137,6 +138,9 @@ export const buildReverbAnalyticsModel = ({
         name: pageIdentifier,
         producer: producerName,
         additionalProperties: {
+          ...(articleFreshness && {
+            experience_presentation: articleFreshness,
+          }),
           app_name: platform === 'app' ? `${appName}-app` : appName,
           app_type: getAppType(platform),
           content_language: language,
@@ -183,6 +187,7 @@ export const buildReverbEventModel = ({
   url,
   experimentName,
   experimentVariant,
+  additionalExperimentAttributions = [],
   itemTracker = {},
   groupTracker = {},
   eventGroupingName,
@@ -207,6 +212,22 @@ export const buildReverbEventModel = ({
     position: groupPosition,
     link,
   } = groupTracker;
+  const experimentIds = [
+    ...(experimentVariant
+      ? [`optimizely.${experimentName}.${experimentVariant}`]
+      : []),
+    ...additionalExperimentAttributions
+      .filter(
+        ({ experimentVariant: attributionVariant }) =>
+          attributionVariant && attributionVariant !== 'off',
+      )
+      .map(
+        ({
+          experimentName: attributionName,
+          experimentVariant: attributionVariant,
+        }) => `optimizely.${attributionName}.${attributionVariant}`,
+      ),
+  ];
 
   return {
     params: {
@@ -253,10 +274,10 @@ export const buildReverbEventModel = ({
         ...(eventGroupingName && { grouping: eventGroupingName }),
       },
       isClick: type === CLICK_EVENT,
-      ...(experimentVariant && {
+      ...(experimentIds.length > 0 && {
         experience: {
           engine_type: ['experimentation'],
-          engine_id: [`optimizely.${experimentName}.${experimentVariant}`],
+          engine_id: experimentIds,
         },
       }),
     },

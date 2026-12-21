@@ -50,6 +50,8 @@ import {
 import {
   assertMostReadComponentClick,
   assertMostReadComponentView,
+  assertMostReadResonanceComponentClick,
+  assertMostReadResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/mostRead';
 import {
   assertLatestMediaComponentClick,
@@ -64,7 +66,26 @@ import {
   assertArticleLinksBlockComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/articleLinksBlock';
 import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
-import { assertLiteSiteSummaryComponentToMainSiteClick } from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import assertLiteSiteToMainSiteClick from '../../specialFeatures/atiAnalytics/assertions/liteSiteSummary';
+import type { AtiAssertionFnProps } from '../../specialFeatures/atiAnalytics/assertions/type';
+
+type AtiTestParams = AtiAssertionFnProps & {
+  contentType: string;
+  expectsResonanceEvents?: boolean;
+};
+
+type AtiTestDataType = Omit<
+  TestDataType,
+  | 'service'
+  | 'siteId'
+  | 'pageIdentifier'
+  | 'applicationType'
+  | 'contentType'
+  | 'tests'
+> &
+  AtiTestParams & {
+    tests: ((props: AtiTestParams) => void)[];
+  };
 
 const canonicalTests = [
   testsForAllPages,
@@ -313,7 +334,7 @@ const nonSmokeCanonicalTestSuites = [
   },
 ];
 
-const atiAnalyticsTestSuites = [
+const atiAnalyticsTestSuites: AtiTestDataType[] = [
   {
     path: '/arabic/articles/c8j91j2ljppo',
     runforEnv: ['local', 'live'],
@@ -322,7 +343,11 @@ const atiAnalyticsTestSuites = [
     siteId: 5,
     applicationType: 'responsive',
     contentType: 'article',
-    tests: [assertResonancePageView],
+    tests: [
+      assertResonancePageView,
+      assertMostReadResonanceComponentView,
+      assertMostReadResonanceComponentClick,
+    ],
   },
   {
     path: '/hausa/articles/cw43vy8zdjvo',
@@ -332,7 +357,6 @@ const atiAnalyticsTestSuites = [
     siteId: 51,
     applicationType: 'responsive',
     contentType: 'article-sfv',
-    expectsResonanceEvents: false,
     tests: [
       assertPageView,
       assertResonancePageView,
@@ -481,7 +505,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article',
     tests: [assertPageView],
   },
-] as unknown as TestDataType[];
+];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? smokeCanonicalTestSuites
@@ -517,7 +541,7 @@ const atiAmpTestSuites = atiAnalyticsTestSuites.map(testSuite => {
 const atiLiteTestSuites = atiAnalyticsTestSuites
   .filter(({ path, service }) => path !== '/ws/languages' && service !== 'news')
   .map(testSuite => {
-    const excludedLiteTests = [
+    const excludedLiteTests: AtiTestDataType['tests'] = [
       assertPodcastPromoComponentView, // Podcast promo removed from lite article pages
       assertPodcastPromoComponentClick, // Podcast promo removed from lite article pages
       assertSocialEmbedComponentView, // Social embeds removed from lite article pages
@@ -526,6 +550,7 @@ const atiLiteTestSuites = atiAnalyticsTestSuites
       assertArticleLiteSiteLinkComponentClick, // Lite Site Link only displayed on canonical article pages
       assertFeaturesAnalysisComponentClick, // Features & Analysis component click event test not working on lite pages
       assertTopBarOJComponentView, // Top Bar onward journeys are not shown on Lite pages
+      assertMostReadResonanceComponentView, // Resonance events are not sent on Lite pages
     ];
 
     const liteSiteTests = testSuite.tests
@@ -537,7 +562,7 @@ const atiLiteTestSuites = atiAnalyticsTestSuites
       );
 
     // All lite enabled pages should have the Lite Site Summary component
-    liteSiteTests.push(assertLiteSiteSummaryComponentToMainSiteClick);
+    liteSiteTests.push(assertLiteSiteToMainSiteClick);
 
     return {
       ...testSuite,
@@ -554,7 +579,7 @@ runTestsForPage({
     ...atiAmpTestSuites,
     ...atiAnalyticsTestSuites.filter(({ service }) => service !== 'news'),
     ...atiLiteTestSuites,
-  ] as unknown as TestDataType[],
+  ] as TestDataType[],
 });
 
 runTestsForPage({

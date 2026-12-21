@@ -44,6 +44,7 @@ import { OnDemandAudioProps } from './onDemandAudio/types';
 import handleOnDemandTvRoute from './onDemandTv/handleOnDemandTvRoute';
 // Live Radio
 import handleLiveRadioRoute from './liveRadio/handleLiveRadioRoute';
+import { isTipoLiveRadioData } from './liveRadio/types';
 // Offline
 import handleOfflineRoute from './offline/handleOfflineRoute';
 
@@ -65,6 +66,9 @@ const OnDemandTvPage = dynamic(
 
 const LiveRadioPage = dynamic(
   () => import('#app/pages/LiveRadioPage/LiveRadioPage'),
+);
+const LiveRadioTipoLayout = dynamic(
+  () => import('./liveRadio/LiveRadioTipoLayout'),
 );
 
 const OfflinePage = dynamic(() => import('./offline/OfflinePage'));
@@ -173,6 +177,9 @@ export default function PageTypeToRender({ pageType, ...props }: PageProps) {
     case TV_PAGE:
       return withMediaError(OnDemandTvPage)({ ...props });
     case LIVE_RADIO_PAGE:
+      if (isTipoLiveRadioData(props.pageData)) {
+        return <LiveRadioTipoLayout {...props} />;
+      }
       return withMediaError(LiveRadioPage)({ ...props });
     // Home Page
     case HOME_PAGE:

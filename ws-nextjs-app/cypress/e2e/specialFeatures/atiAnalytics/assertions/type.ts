@@ -4,7 +4,7 @@ export type AtiAssertionFnProps = {
   pageIdentifier: string;
   path: string;
   applicationType: string;
-  siteId: string;
+  siteId: number;
   service: Services;
   headers?: Record<string, string>;
 };

@@ -76,6 +76,20 @@ export type LiveRadioBlock = {
   ];
 };
 
+export type LiveRadioTipoBlock = {
+  type: 'liveRadio';
+  model: {
+    urn: string;
+    title?: string;
+    overtypedTitle?: string;
+    synopses: { short?: string; medium?: string; long?: string };
+    mediaType: 'audio';
+    masterbrand: { id: string };
+    version: { serviceId: string; status: string };
+    leadMedia?: boolean;
+  };
+};
+
 export type MediaOverrides = {
   model: {
     language?: string;

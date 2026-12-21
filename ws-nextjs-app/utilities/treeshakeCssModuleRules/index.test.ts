@@ -1,5 +1,6 @@
 import loggerMock from '#testHelpers/loggerMock';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
+import postcss from 'postcss';
 import treeshakeCssModuleRules from '.';
 
 describe('treeshakeCssModuleRules', () => {
@@ -10,6 +11,27 @@ describe('treeshakeCssModuleRules', () => {
         '<span class="icons_mask__def"></span>',
       ),
     ).toBe('.icons_mask__def{display:block}');
+  });
+
+  it('reuses parsed stylesheets without sharing mutations between requests', () => {
+    const css =
+      '.TreeShakeCache_first__abc{color:red}.TreeShakeCache_second__def{color:blue}';
+    const parseSpy = jest.spyOn(postcss, 'parse');
+
+    const firstPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_first__abc"></div>',
+    );
+    const secondPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_second__def"></div>',
+    );
+    const parseCount = parseSpy.mock.calls.length;
+    parseSpy.mockRestore();
+
+    expect(firstPageResult).toBe('.TreeShakeCache_first__abc{color:red}');
+    expect(secondPageResult).toBe('.TreeShakeCache_second__def{color:blue}');
+    expect(parseCount).toBe(1);
   });
 
   it('keeps element-qualified classes and their interactive states when present', () => {
@@ -238,6 +260,17 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.Promo_compact__def{color:blue}');
   });
 
+  it('prunes the same selector list differently for different pages', () => {
+    const css = '.Promo_card__abc,.Promo_compact__def{color:red}';
+
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_card__abc"></div>'),
+    ).toBe('.Promo_card__abc{color:red}');
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_compact__def"></div>'),
+    ).toBe('.Promo_compact__def{color:red}');
+  });
+
   it('keeps a stylesheet with unused component chunks below the AMP byte limit', () => {
     const unusedRules = Array.from(
       { length: 1600 },
@@ -274,6 +307,8 @@ describe('treeshakeCssModuleRules', () => {
     const css = '.Promo_card__abc::{color:red}';
 
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(loggerMock.error).toHaveBeenCalledTimes(2);
     expect(loggerMock.error).toHaveBeenCalledWith(
       'amp_lite_css_tree_shake_error',
       expect.objectContaining({ message: expect.any(String) }),
