@@ -45,28 +45,27 @@ describe('Footer', () => {
   });
 
   describe('Contact us link', () => {
-    it('should link to bbc.com on canonical', () => {
-      render(<Footer />, { service: 'pidgin' });
+    it('should link to the canonical bbc.com send page', () => {
+      render(<Footer />, { service: 'pidgin', isLite: true });
       expect(screen.getByText('Call BBC')).toHaveAttribute(
         'href',
         'https://www.bbc.com/pidgin/send/u50853577',
       );
     });
 
-    it('should link to the Lite equivalent on Lite', () => {
+    it('should opt out of the Lite link transform because the send form needs JavaScript', () => {
       render(<Footer />, { service: 'pidgin', isLite: true });
       expect(screen.getByText('Call BBC')).toHaveAttribute(
-        'href',
-        'https://www.bbc.com/pidgin/send/u50853577.lite',
+        'data-ignore-lite',
+        'true',
       );
     });
 
-    it('should not append .lite to other footer links on Lite', () => {
+    it('should not opt other footer links out of the Lite link transform', () => {
       render(<Footer />, { service: 'pidgin', isLite: true });
-      expect(screen.getByText('BBC News for oda languages')).toHaveAttribute(
-        'href',
-        'https://www.bbc.com/ws/languages',
-      );
+      expect(
+        screen.getByText('BBC News for oda languages'),
+      ).not.toHaveAttribute('data-ignore-lite');
     });
   });
 
