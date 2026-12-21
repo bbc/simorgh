@@ -24,12 +24,34 @@ describe('pwaTypography/reith.scss', () => {
   });
 
   it('scopes standard Reith font faces to display modes and uses separate iOS families', () => {
-    expect(css.indexOf('font-family: "ReithSansIOSStandalone"')).toBeLessThan(
-      css.indexOf('@media'),
-    );
-    expect(css.indexOf('font-family: "ReithSans"')).toBeGreaterThan(
-      css.indexOf('@media'),
-    );
+    const mediaQueryStart = css.indexOf('@media');
+    const iosSelectorStart = css.indexOf(':root[data-is-ios-standalone');
+    const iosStandaloneRules = css.slice(0, mediaQueryStart);
+    const displayModeRules = css.slice(mediaQueryStart, iosSelectorStart);
+    const remainingRules = css.slice(iosSelectorStart);
+    const iosSansFace =
+      /@font-face \{[^}]*font-family: "ReithSansIOSStandalone"[^}]*\}/;
+    const iosSerifFace =
+      /@font-face \{[^}]*font-family: "ReithSerifIOSStandalone"[^}]*\}/;
+    const standardSansFace =
+      /@font-face \{[^}]*font-family: "ReithSans"[^}]*\}/;
+    const standardSerifFace =
+      /@font-face \{[^}]*font-family: "ReithSerif"[^}]*\}/;
+
+    expect(mediaQueryStart).toBeGreaterThanOrEqual(0);
+    expect(iosSelectorStart).toBeGreaterThan(mediaQueryStart);
+    expect(iosStandaloneRules).toMatch(iosSansFace);
+    expect(iosStandaloneRules).toMatch(iosSerifFace);
+    expect(displayModeRules).not.toMatch(iosSansFace);
+    expect(displayModeRules).not.toMatch(iosSerifFace);
+    expect(remainingRules).not.toMatch(iosSansFace);
+    expect(remainingRules).not.toMatch(iosSerifFace);
+    expect(displayModeRules).toMatch(standardSansFace);
+    expect(displayModeRules).toMatch(standardSerifFace);
+    expect(iosStandaloneRules).not.toMatch(standardSansFace);
+    expect(iosStandaloneRules).not.toMatch(standardSerifFace);
+    expect(remainingRules).not.toMatch(standardSansFace);
+    expect(remainingRules).not.toMatch(standardSerifFace);
   });
 
   it('overrides the font variant custom properties with Reith', () => {

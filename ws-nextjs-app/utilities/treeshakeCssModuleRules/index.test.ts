@@ -89,6 +89,22 @@ describe('treeshakeCssModuleRules', () => {
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
   });
 
+  it('removes iOS standalone font faces and variants while preserving display-mode styles', () => {
+    const css =
+      '@font-face{font-family:"ReithSansIOSStandalone";src:url(ios-sans.woff2)}' +
+      '@font-face{font-family:"ReithSerifIOSStandalone";src:url(ios-serif.woff2)}' +
+      '@media (display-mode:standalone){@font-face{font-family:"ReithSans";src:url(pwa-sans.woff2)}:root{--font:"ReithSans"}}' +
+      ':root[data-is-ios-standalone=true]{--font:"ReithSerifIOSStandalone"}';
+
+    const result = treeshakeCssModuleRules(css, '<html><body></body></html>');
+
+    expect(result).not.toContain('ReithSansIOSStandalone');
+    expect(result).not.toContain('ReithSerifIOSStandalone');
+    expect(result).toContain('@media (display-mode:standalone)');
+    expect(result).toContain('font-family:"ReithSans"');
+    expect(result).toContain('--font:"ReithSans"');
+  });
+
   it('removes empty container queries that are invalid in AMP', () => {
     expect(
       treeshakeCssModuleRules(

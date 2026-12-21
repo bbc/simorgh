@@ -1,5 +1,4 @@
-import { useEffect, type PropsWithChildren } from 'react';
-import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
+import type { PropsWithChildren } from 'react';
 import defaultServiceVariants from '../../lib/config/services/defaultServiceVariants';
 import {
   ServicesVariantsProps,
@@ -24,20 +23,6 @@ export const ThemeProvider = ({
   service,
   variant,
 }: PropsWithChildren<Props>) => {
-  const isIOSStandalone = useIsIOSStandalone();
-
-  useEffect(() => {
-    const html = document.documentElement;
-
-    if (isIOSStandalone) {
-      html.setAttribute('data-is-ios-standalone', 'true');
-    } else {
-      html.removeAttribute('data-is-ios-standalone');
-    }
-
-    return () => html.removeAttribute('data-is-ios-standalone');
-  }, [isIOSStandalone]);
-
   let LoadableContextProvider: LoadableTheme | undefined;
 
   const serviceVariant: Variants = variant || defaultServiceVariants[service];
