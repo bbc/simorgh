@@ -438,7 +438,7 @@ export const service: DefaultServiceConfig = {
           text: 'कुकीज',
         },
         {
-          href: 'https://www.bbc.co.uk/marathi/send/u50853467',
+          href: 'https://www.bbc.com/marathi/send/u50853467',
           text: 'बीबीसीशी संपर्क साधाा',
         },
         {

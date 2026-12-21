@@ -103,7 +103,7 @@ export const service: ZhongwenConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/zhongwen/send/u50778626',
+          href: 'https://www.bbc.com/zhongwen/send/u50778626',
           text: '联络BBC',
         },
         {

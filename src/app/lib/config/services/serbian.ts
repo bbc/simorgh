@@ -86,7 +86,7 @@ export const service: SerbianConfig = {
           text: 'Kolačići',
         },
         {
-          href: 'https://www.bbc.co.uk/serbian/send/u50853665',
+          href: 'https://www.bbc.com/serbian/send/u50853665',
           text: 'Kontaktirajte BBC',
         },
         {
@@ -583,7 +583,7 @@ export const service: SerbianConfig = {
           text: 'Колачићи',
         },
         {
-          href: 'https://www.bbc.co.uk/serbian/send/u50853665',
+          href: 'https://www.bbc.com/serbian/send/u50853665',
           text: 'Контактирајте ББЦ',
         },
         {

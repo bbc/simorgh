@@ -427,7 +427,7 @@ export const service: DefaultServiceConfig = {
           text: 'ኩኪስ',
         },
         {
-          href: 'https://www.bbc.co.uk/tigrinya/send/u50853819',
+          href: 'https://www.bbc.com/tigrinya/send/u50853819',
           text: 'ንቢቢሲ የዛርቡ',
         },
         {

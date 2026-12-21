@@ -86,7 +86,7 @@ exports[`Canonical Home Page Footer Anchors should match text and url 6`] = `
 exports[`Canonical Home Page Footer Anchors should match text and url 7`] = `
 {
   "text": "Би-Би-Си менен байланышыңыз",
-  "url": "https://www.bbc.co.uk/kyrgyz/send/u50853445",
+  "url": "https://www.bbc.com/kyrgyz/send/u50853445",
 }
 `;
 

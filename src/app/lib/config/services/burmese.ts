@@ -456,7 +456,7 @@ export const service: DefaultServiceConfig = {
           text: 'ကွတ်ကီး',
         },
         {
-          href: 'https://www.bbc.co.uk/burmese/send/u50853269',
+          href: 'https://www.bbc.com/burmese/send/u50853269',
           text: 'ဘီဘီစီကို ဆက်သွယ်ရန်',
         },
         {

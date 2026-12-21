@@ -497,7 +497,7 @@ export const service: DefaultServiceConfig = {
           text: 'ኩኪዎች',
         },
         {
-          href: 'https://www.bbc.co.uk/amharic/send/u50853181',
+          href: 'https://www.bbc.com/amharic/send/u50853181',
           text: 'ቢቢሲን ያግኙ',
         },
         {

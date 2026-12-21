@@ -522,7 +522,7 @@ export const service: DefaultServiceConfig = {
           text: 'کوکیز',
         },
         {
-          href: 'https://www.bbc.co.uk/urdu/send/u50853907',
+          href: 'https://www.bbc.com/urdu/send/u50853907',
           text: 'بی بی سی سے رابطہ کریں',
         },
         {

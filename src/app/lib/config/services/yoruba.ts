@@ -427,7 +427,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/yoruba/send/u50853973',
+          href: 'https://www.bbc.com/yoruba/send/u50853973',
           text: 'Kàn sí BBC',
         },
         {

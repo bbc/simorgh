@@ -86,7 +86,7 @@ exports[`Canonical Podcast Page Footer Anchors should match text and url 6`] = `
 exports[`Canonical Podcast Page Footer Anchors should match text and url 7`] = `
 {
   "text": "Contate a BBC",
-  "url": "https://www.bbc.co.uk/portuguese/send/u50853599",
+  "url": "https://www.bbc.com/portuguese/send/u50853599",
 }
 `;
 

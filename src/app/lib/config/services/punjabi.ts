@@ -431,7 +431,7 @@ export const service: DefaultServiceConfig = {
           text: 'ਕੁਕੀਜ਼',
         },
         {
-          href: 'https://www.bbc.co.uk/punjabi/send/u50853621',
+          href: 'https://www.bbc.com/punjabi/send/u50853621',
           text: 'ਬੀਬੀਸੀ ਨਾਲ ਸੰਪਰਕ ਕਰੋ',
         },
         {

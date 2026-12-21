@@ -420,7 +420,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/pidgin/send/u50853577',
+          href: 'https://www.bbc.com/pidgin/send/u50853577',
           text: 'Call BBC',
         },
         {

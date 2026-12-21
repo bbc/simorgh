@@ -92,7 +92,7 @@ exports[`Canonical Listen Footer Anchors should match text and url 6`] = `
 exports[`Canonical Listen Footer Anchors should match text and url 7`] = `
 {
   "text": "பிபிசியுடன் தொடர்பு கொள்ள",
-  "url": "https://www.bbc.co.uk/tamil/send/u50853753",
+  "url": "https://www.bbc.com/tamil/send/u50853753",
 }
 `;
 

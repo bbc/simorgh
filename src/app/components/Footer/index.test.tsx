@@ -44,6 +44,32 @@ describe('Footer', () => {
     });
   });
 
+  describe('Contact us link', () => {
+    it('should link to bbc.com on canonical', () => {
+      render(<Footer />, { service: 'pidgin' });
+      expect(screen.getByText('Call BBC')).toHaveAttribute(
+        'href',
+        'https://www.bbc.com/pidgin/send/u50853577',
+      );
+    });
+
+    it('should link to the Lite equivalent on Lite', () => {
+      render(<Footer />, { service: 'pidgin', isLite: true });
+      expect(screen.getByText('Call BBC')).toHaveAttribute(
+        'href',
+        'https://www.bbc.com/pidgin/send/u50853577.lite',
+      );
+    });
+
+    it('should not append .lite to other footer links on Lite', () => {
+      render(<Footer />, { service: 'pidgin', isLite: true });
+      expect(screen.getByText('BBC News for oda languages')).toHaveAttribute(
+        'href',
+        'https://www.bbc.com/ws/languages',
+      );
+    });
+  });
+
   describe('Collective News Text', () => {
     it('should render the Collective Newsroom text when it is present', () => {
       render(<Footer />, {

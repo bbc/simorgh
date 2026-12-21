@@ -546,7 +546,7 @@ export const service: DefaultServiceConfig = {
           text: 'کوکی ها',
         },
         {
-          href: 'https://www.bbc.co.uk/persian/send/u50853555',
+          href: 'https://www.bbc.com/persian/send/u50853555',
           text: 'تماس با بی بی سی',
         },
         {

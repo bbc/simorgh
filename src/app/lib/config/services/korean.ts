@@ -424,7 +424,7 @@ export const service: DefaultServiceConfig = {
           text: '쿠키정책',
         },
         {
-          href: 'https://www.bbc.co.uk/korean/send/u50853423',
+          href: 'https://www.bbc.com/korean/send/u50853423',
           text: '고객센터',
         },
         {

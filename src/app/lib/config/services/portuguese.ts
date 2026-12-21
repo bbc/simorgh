@@ -646,7 +646,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/portuguese/send/u50853599',
+          href: 'https://www.bbc.com/portuguese/send/u50853599',
           text: 'Contate a BBC',
         },
         {

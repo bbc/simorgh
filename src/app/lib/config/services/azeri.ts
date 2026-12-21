@@ -474,7 +474,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/azeri/send/u50853225',
+          href: 'https://www.bbc.com/azeri/send/u50853225',
           text: 'BBC ilə Əlaqə',
         },
         {

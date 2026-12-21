@@ -449,7 +449,7 @@ export const service: DefaultServiceConfig = {
           text: 'કુકીઝ',
         },
         {
-          href: 'https://www.bbc.co.uk/gujarati/send/u50853313',
+          href: 'https://www.bbc.com/gujarati/send/u50853313',
           text: 'BBC નો સંપર્ક કરો',
         },
         {

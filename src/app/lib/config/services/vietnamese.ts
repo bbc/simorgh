@@ -422,7 +422,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookie',
         },
         {
-          href: 'https://www.bbc.co.uk/vietnamese/send/u50853951',
+          href: 'https://www.bbc.com/vietnamese/send/u50853951',
           text: 'Liên hệ BBC',
         },
         {

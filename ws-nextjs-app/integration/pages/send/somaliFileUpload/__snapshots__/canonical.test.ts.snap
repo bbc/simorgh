@@ -47,7 +47,7 @@ exports[`Canonical Send Footer Anchors should match text and url 6`] = `
 exports[`Canonical Send Footer Anchors should match text and url 7`] = `
 {
   "text": "La xiriir BBC",
-  "url": "https://www.bbc.co.uk/somali/send/u50853709",
+  "url": "https://www.bbc.com/somali/send/u50853709",
 }
 `;
 

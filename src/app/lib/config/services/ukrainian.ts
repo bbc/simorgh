@@ -436,7 +436,7 @@ const baseServiceConfig = {
         text: 'Cookies',
       },
       {
-        href: 'https://www.bbc.co.uk/ukrainian/send/u50853885',
+        href: 'https://www.bbc.com/ukrainian/send/u50853885',
         text: 'Напишіть на ВВС',
       },
       {

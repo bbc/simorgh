@@ -460,7 +460,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/swahili/send/u50853731',
+          href: 'https://www.bbc.com/swahili/send/u50853731',
           text: 'Wasiliana na BBC',
         },
         {

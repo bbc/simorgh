@@ -628,7 +628,7 @@ export const service: DefaultServiceConfig = {
           text: 'कुकीज़',
         },
         {
-          href: 'https://www.bbc.co.uk/hindi/send/u50853357',
+          href: 'https://www.bbc.com/hindi/send/u50853357',
           text: 'बीबीसी से संपर्क',
         },
         {
