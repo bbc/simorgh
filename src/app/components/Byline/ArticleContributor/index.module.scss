@@ -53,16 +53,11 @@ span.authorChevron {
   vertical-align: middle;
   margin: 0 theme.$spacings-half;
   color: theme.$palette-grey-10;
-  fill: currentcolor;
   width: theme.pixelsToRem-px-to-rem(10);
   height: theme.pixelsToRem-px-to-rem(10);
 
   :global([data-is-dark-ui='true']) & {
     color: theme.$palette-grey-2;
-  }
-
-  @media #{theme.$mediaQueries-forced-colours} {
-    fill: linkText;
   }
 }
 
@@ -75,15 +70,19 @@ span.authorChevron {
       color: theme.$palette-postbox;
     }
   }
+}
 
-  @media #{theme.$mediaQueries-forced-colours} {
-    &:visited svg {
-      fill: VisitedText;
-    }
+@media #{theme.$mediaQueries-forced-colours} {
+  .link:link span.authorChevron {
+    color: LinkText;
+  }
 
-    &:active svg {
-      fill: ActiveText;
-    }
+  .link:visited span.authorChevron {
+    color: VisitedText;
+  }
+
+  .link:active span.authorChevron {
+    color: ActiveText;
   }
 }
 
