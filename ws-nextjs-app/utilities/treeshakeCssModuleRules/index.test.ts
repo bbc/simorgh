@@ -1,5 +1,6 @@
 import loggerMock from '#testHelpers/loggerMock';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
+import postcss from 'postcss';
 import treeshakeCssModuleRules from '.';
 
 describe('treeshakeCssModuleRules', () => {
@@ -10,6 +11,27 @@ describe('treeshakeCssModuleRules', () => {
         '<span class="icons_mask__def"></span>',
       ),
     ).toBe('.icons_mask__def{display:block}');
+  });
+
+  it('reuses parsed stylesheets without sharing mutations between requests', () => {
+    const css =
+      '.TreeShakeCache_first__abc{color:red}.TreeShakeCache_second__def{color:blue}';
+    const parseSpy = jest.spyOn(postcss, 'parse');
+
+    const firstPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_first__abc"></div>',
+    );
+    const secondPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_second__def"></div>',
+    );
+    const parseCount = parseSpy.mock.calls.length;
+    parseSpy.mockRestore();
+
+    expect(firstPageResult).toBe('.TreeShakeCache_first__abc{color:red}');
+    expect(secondPageResult).toBe('.TreeShakeCache_second__def{color:blue}');
+    expect(parseCount).toBe(1);
   });
 
   it('keeps element-qualified classes and their interactive states when present', () => {
