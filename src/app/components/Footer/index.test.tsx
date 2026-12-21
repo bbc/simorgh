@@ -53,19 +53,28 @@ describe('Footer', () => {
       );
     });
 
-    it('should opt out of the Lite link transform because the send form needs JavaScript', () => {
+    it('should keep Lite users on the canonical send page because the form needs JavaScript', () => {
       render(<Footer />, { service: 'pidgin', isLite: true });
-      expect(screen.getByText('Call BBC')).toHaveAttribute(
-        'data-ignore-lite',
-        'true',
-      );
+      const contactUsLink = screen.getByText('Call BBC');
+
+      expect(contactUsLink).toHaveAttribute('data-ignore-lite', 'true');
+      expect(contactUsLink).toHaveAttribute('data-opt-out-lite', 'true');
     });
 
-    it('should not opt other footer links out of the Lite link transform', () => {
+    it('should not opt other footer links out of Lite', () => {
       render(<Footer />, { service: 'pidgin', isLite: true });
-      expect(
-        screen.getByText('BBC News for oda languages'),
-      ).not.toHaveAttribute('data-ignore-lite');
+      const otherLink = screen.getByText('BBC News for oda languages');
+
+      expect(otherLink).not.toHaveAttribute('data-ignore-lite');
+      expect(otherLink).not.toHaveAttribute('data-opt-out-lite');
+    });
+
+    it('should not add Lite opt-out attributes on canonical', () => {
+      render(<Footer />, { service: 'pidgin' });
+      const contactUsLink = screen.getByText('Call BBC');
+
+      expect(contactUsLink).not.toHaveAttribute('data-ignore-lite');
+      expect(contactUsLink).not.toHaveAttribute('data-opt-out-lite');
     });
   });
 

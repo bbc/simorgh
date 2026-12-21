@@ -7,7 +7,7 @@ interface LinkProps extends FooterLink {
   inline?: boolean;
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   onlyShowIfJSenabled?: boolean;
-  ignoreLite?: boolean;
+  optOutOfLite?: boolean;
 }
 
 export default ({
@@ -17,7 +17,7 @@ export default ({
   lang,
   onClick,
   onlyShowIfJSenabled = false,
-  ignoreLite = false,
+  optOutOfLite = false,
 }: LinkProps) => {
   const [isVisible, setVisible] = useState(onlyShowIfJSenabled !== true);
 
@@ -38,7 +38,10 @@ export default ({
       lang={lang}
       href={href}
       onClick={onClick}
-      {...(ignoreLite && { 'data-ignore-lite': true })}
+      {...(optOutOfLite && {
+        'data-ignore-lite': true,
+        'data-opt-out-lite': true,
+      })}
     >
       {text}
     </a>
