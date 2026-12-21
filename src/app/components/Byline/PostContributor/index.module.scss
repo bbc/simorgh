@@ -4,6 +4,14 @@
   display: flex;
 }
 
+.contributorWithImage::after {
+  // Flex gap is unsupported in older supported browsers.
+  content: '';
+  width: theme.pixelsToRem-px-to-rem(8);
+  flex: none;
+  order: 1;
+}
+
 .list {
   list-style: none;
   padding: 0;
@@ -16,13 +24,6 @@
   align-items: flex-end;
   flex: none;
   height: theme.pixelsToRem-px-to-rem(64);
-
-  // Flex gap is unsupported in older supported browsers.
-  &::after {
-    content: '';
-    width: theme.pixelsToRem-px-to-rem(8);
-    flex: none;
-  }
 }
 
 div.imageSrc {
@@ -37,13 +38,14 @@ div.imageSrc {
   flex-direction: column;
   min-height: theme.pixelsToRem-px-to-rem(64);
   flex: 1 1 0;
+  order: 2;
 }
 
 .nameAlignCenter,
 .nameAlignEnd,
 .roleAlignStart {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 auto;
 }
 
 .nameAlignCenter {

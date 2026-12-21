@@ -21,7 +21,13 @@ const Contributors = ({ contributorValues }) => {
         const { authorName, jobRole, authorImage } = contributor;
 
         return (
-          <div className={styles.contributor} key={authorName}>
+          <div
+            className={clsx(
+              styles.contributor,
+              authorImage && styles.contributorWithImage,
+            )}
+            key={authorName}
+          >
             {authorImage && (
               <div className={styles.imageWrapper}>
                 <Image
