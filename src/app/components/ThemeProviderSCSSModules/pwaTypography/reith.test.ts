@@ -14,14 +14,20 @@ const normalise = (css: string) => css.replace(/\s+/g, ' ').trim();
 describe('pwaTypography/reith.scss', () => {
   const css = normalise(compileFile('pwaTypography/reith.scss'));
 
-  it('applies only within PWA display modes', () => {
+  it('applies the typography in PWA display modes and when marked by JavaScript', () => {
     expect(css).toContain(
       '@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) {',
     );
+    expect(css).toMatch(
+      /:root\[data-is-pwa=["']?true["']?\] \{[^}]*--serif-medium-font-family: 'ReithSerif'/,
+    );
+  });
 
-    const beforeMediaQuery = css.slice(0, css.indexOf('@media'));
-
-    expect(beforeMediaQuery).toBe('');
+  it('registers Reith font faces for PWA modes detected by CSS or JavaScript', () => {
+    expect(css.indexOf('@font-face')).toBeLessThan(css.indexOf('@media'));
+    expect(css.indexOf('@font-face')).toBeLessThan(
+      css.indexOf(':root[data-is-pwa'),
+    );
   });
 
   it('overrides the font variant custom properties with Reith', () => {

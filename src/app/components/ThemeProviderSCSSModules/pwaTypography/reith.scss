@@ -5,10 +5,14 @@
 // fontVariants file that every service theme already imports.
 $pwa-display-modes: '(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay)';
 
-@media #{$pwa-display-modes} {
-  @include reithFontFaces.reith-pwa-font-faces;
+@include reithFontFaces.reith-pwa-font-faces;
 
+@media #{$pwa-display-modes} {
   :root {
     @include reithVariants.reith-font-variants;
   }
+}
+
+:root[data-is-pwa='true'] {
+  @include reithVariants.reith-font-variants;
 }
