@@ -260,13 +260,20 @@ $event-border: #505050;
 }
 
 .scoreProgressColumn {
-  display: contents;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  order: 1;
 }
 
 .scores {
   flex: 0 0 auto;
   margin: auto;
-  order: 1;
+}
+
+.mobileMatchProgress {
+  display: none;
+  text-align: center;
 }
 
 .matchProgressContainer {
@@ -276,15 +283,12 @@ $event-border: #505050;
 }
 
 @media #{theme.$mediaQueries-group-2-max-width} {
-  .banner[data-mobile-center='true'] .scoreProgressColumn {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    order: 1;
+  .banner[data-mobile-center='true'] .mobileMatchProgress {
+    display: block;
   }
 
   .banner[data-mobile-center='true'] .matchProgressContainer {
-    flex-basis: auto;
+    display: none;
   }
 }
 
@@ -587,21 +591,52 @@ $event-border: #505050;
   }
 }
 
+@mixin badgeDimensions($size, $property) {
+  width: $size;
+  height: $size;
+  width: var($property);
+  height: var($property);
+}
+
 .badgeContainer {
   display: flex;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--badge-size-small);
-  height: var(--badge-size-small);
+  @include badgeDimensions(theme.pixelsToRem-px-to-rem(20), --badge-size-small);
+
+  &[data-concise='false'] {
+    @include badgeDimensions(
+      theme.pixelsToRem-px-to-rem(40),
+      --badge-size-small
+    );
+  }
 
   @media #{theme.$mediaQueries-group-3-min-width} {
-    width: var(--badge-size-medium);
-    height: var(--badge-size-medium);
+    @include badgeDimensions(
+      theme.pixelsToRem-px-to-rem(24),
+      --badge-size-medium
+    );
+
+    &[data-concise='false'] {
+      @include badgeDimensions(
+        theme.pixelsToRem-px-to-rem(44),
+        --badge-size-medium
+      );
+    }
   }
 
   @media (min-width: #{theme.pixelsToRem-px-to-rem(900)}) {
-    width: var(--badge-size-large);
-    height: var(--badge-size-large);
+    @include badgeDimensions(
+      theme.pixelsToRem-px-to-rem(24),
+      --badge-size-large
+    );
+
+    &[data-concise='false'] {
+      @include badgeDimensions(
+        theme.pixelsToRem-px-to-rem(44),
+        --badge-size-large
+      );
+    }
   }
 }
 

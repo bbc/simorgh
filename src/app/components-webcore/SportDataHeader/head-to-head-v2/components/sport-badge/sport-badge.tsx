@@ -17,7 +17,13 @@ interface SportBadgeProps {
   isConciseView?: boolean;
 }
 
-const SportBadge = ({ urn, size = 20, src, alt = '' }: SportBadgeProps) => {
+const SportBadge = ({
+  urn,
+  size = 20,
+  src,
+  alt = '',
+  isConciseView = true,
+}: SportBadgeProps) => {
   const testId = getTestId(urn);
 
   if (!src) return null;
@@ -36,6 +42,7 @@ const SportBadge = ({ urn, size = 20, src, alt = '' }: SportBadgeProps) => {
     <div
       className={styles.badgeContainer}
       style={badgeSize}
+      data-concise={isConciseView}
       data-testid={`badge-container-${testId}`}
     >
       <img

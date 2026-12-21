@@ -84,3 +84,16 @@ test.each([
   expect(badge.style.getPropertyValue('--badge-size-medium')).toBe(medium);
   expect(badge.style.getPropertyValue('--badge-size-large')).toBe(large);
 });
+
+test.each([
+  [true, { small: 20, medium: 24, large: 24 }],
+  [false, { small: 40, medium: 44, large: 44 }],
+])('exposes the concise state for badge size fallbacks', (concise, size) => {
+  render(
+    <SportBadge urn="team" src="image" size={size} isConciseView={concise} />,
+  );
+  expect(screen.getByTestId('badge-container-team')).toHaveAttribute(
+    'data-concise',
+    String(concise),
+  );
+});

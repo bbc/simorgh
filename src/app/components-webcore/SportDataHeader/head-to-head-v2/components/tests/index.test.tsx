@@ -1,4 +1,7 @@
-import { render } from '#app/components/react-testing-library-with-providers';
+import {
+  render,
+  within,
+} from '#app/components/react-testing-library-with-providers';
 import { service as afriqueServiceConfig } from '#app/lib/config/services/afrique';
 import ActionsTime from '../actions-time';
 import PenaltyScores from '../penalty-scores';
@@ -47,10 +50,12 @@ describe('Sports Data Header Components', () => {
         );
         const banner = container.querySelector('[data-mobile-center]');
         expect(banner).toHaveAttribute('data-mobile-center', expected);
-        const scoreColumn = getByTestId('score').closest(
+        const scoreColumn = getByTestId('score').closest<HTMLElement>(
           '.scoreProgressColumn',
         );
-        expect(scoreColumn).toContainElement(getByText("55'"));
+        expect(scoreColumn).not.toBeNull();
+        if (!scoreColumn) throw new Error('Score column not found');
+        expect(within(scoreColumn).getByText("55'")).toBeInTheDocument();
         const away = container.querySelector('[data-participant-id="away"]');
         const description = getByText('55 minutes , in progress');
         expect(away?.compareDocumentPosition(description)).toBe(

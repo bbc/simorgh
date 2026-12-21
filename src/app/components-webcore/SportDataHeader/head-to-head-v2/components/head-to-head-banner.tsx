@@ -49,7 +49,7 @@ const ItemWrapper = ({
               <VisuallyHiddenText>plays</VisuallyHiddenText>
             )}
           </div>
-          <div className={styles.matchProgressContainer}>
+          <div className={styles.mobileMatchProgress} aria-hidden="true">
             <MatchProgress data={data} isConciseView={isConciseView} />
           </div>
         </div>
@@ -63,6 +63,13 @@ const ItemWrapper = ({
             imageUrl={data.away.imageSrc}
             hideBadges={shouldHideBadges}
           />
+        </div>
+        <div
+          className={styles.matchProgressContainer}
+          aria-hidden="true"
+          data-testid="match-progress-full"
+        >
+          <MatchProgress data={data} isConciseView={isConciseView} />
         </div>
         <MatchProgress
           data={data}
