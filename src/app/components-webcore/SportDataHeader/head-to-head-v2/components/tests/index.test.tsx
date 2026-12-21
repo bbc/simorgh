@@ -47,7 +47,9 @@ describe('Sports Data Header Components', () => {
         );
         const banner = container.querySelector('[data-mobile-center]');
         expect(banner).toHaveAttribute('data-mobile-center', expected);
-        const scoreColumn = getByTestId('score').closest('.scoreProgressColumn');
+        const scoreColumn = getByTestId('score').closest(
+          '.scoreProgressColumn',
+        );
         expect(scoreColumn).toContainElement(getByText("55'"));
         const away = container.querySelector('[data-participant-id="away"]');
         const description = getByText('55 minutes , in progress');
