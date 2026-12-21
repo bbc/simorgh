@@ -1,0 +1,33 @@
+@use '@scss/themeTokens' as theme;
+
+.link {
+  @include theme.typography-from-scale-and-variant(minion, 'sans-regular');
+
+  color: theme.$palette-rhino;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-align: end;
+  display: block;
+  padding: theme.$spacings-full 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.section {
+  background-color: theme.$palette-grey-3;
+}
+
+.wrapper {
+  margin: 0 auto;
+  text-align: center;
+}
+
+.display {
+  :global(.amp-geo-pending) &,
+  :global(.amp-geo-group-gbOrUnknown) & {
+    display: none;
+    visibility: hidden;
+  }
+}
