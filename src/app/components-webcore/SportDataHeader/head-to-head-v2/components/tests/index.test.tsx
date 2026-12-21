@@ -6,8 +6,58 @@ import Period from '../period';
 import ScoreDetails from '../score-details';
 import Score from '../score';
 import Team from '../team';
+import HeadToHeadBanner from '../head-to-head-banner';
+import secondHalfData from '../../static-data/event/transformed/mid-event/second-half-90.json';
+import type { HeadToHeadV2Data } from '../../types';
 
 describe('Sports Data Header Components', () => {
+  describe('banner layout', () => {
+    const data: HeadToHeadV2Data = {
+      ...secondHalfData,
+      urn: 'event',
+      status: 'MidEvent',
+      home: {
+        ...secondHalfData.home,
+        id: 'home',
+        imageSrc: 'home.png',
+        runningScore: secondHalfData.home.runningScores,
+      },
+      away: {
+        ...secondHalfData.away,
+        id: 'away',
+        imageSrc: 'away.png',
+        runningScore: secondHalfData.away.runningScores,
+      },
+    };
+
+    it.each([
+      [false, false, 'true'],
+      [true, false, 'false'],
+      [false, true, 'false'],
+    ])(
+      'sets the mobile centre layout for concise=%s and hidden badges=%s',
+      (isConciseView, shouldHideBadges, expected) => {
+        const { container, getByTestId, getByText } = render(
+          <HeadToHeadBanner
+            data={data}
+            isConciseView={isConciseView}
+            shouldHideBadges={shouldHideBadges}
+            eventSummary={data.accessibleEventSummary}
+          />,
+        );
+        const banner = container.querySelector('[data-mobile-center]');
+        expect(banner).toHaveAttribute('data-mobile-center', expected);
+        const scoreColumn = getByTestId('score').closest('.scoreProgressColumn');
+        expect(scoreColumn).toContainElement(getByText("55'"));
+        const away = container.querySelector('[data-participant-id="away"]');
+        const description = getByText('55 minutes , in progress');
+        expect(away?.compareDocumentPosition(description)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      },
+    );
+  });
+
   it.each([
     ['MidEvent', 'true'],
     ['PostEvent', 'false'],

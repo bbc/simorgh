@@ -37,6 +37,7 @@ $event-border: #505050;
 .actionGrid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .actionCentre,
@@ -250,14 +251,41 @@ $event-border: #505050;
   min-width: 0;
 }
 
+.teamHome {
+  order: 0;
+}
+
+.teamAway {
+  order: 2;
+}
+
+.scoreProgressColumn {
+  display: contents;
+}
+
 .scores {
   flex: 0 0 auto;
   margin: auto;
+  order: 1;
 }
 
 .matchProgressContainer {
   flex: 0 0 100%;
+  order: 3;
   text-align: center;
+}
+
+@media #{theme.$mediaQueries-group-2-max-width} {
+  .banner[data-mobile-center='true'] .scoreProgressColumn {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    order: 1;
+  }
+
+  .banner[data-mobile-center='true'] .matchProgressContainer {
+    flex-basis: auto;
+  }
 }
 
 .headerWrapper {

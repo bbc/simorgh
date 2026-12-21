@@ -28,6 +28,7 @@ const ItemWrapper = ({
       <div
         className={styles.banner}
         data-concise={isConciseView}
+        data-mobile-center={!isConciseView && !shouldHideBadges}
         data-event-id={data.id}
       >
         <div className={styles.teamHome} data-participant-id={data.home.id}>
@@ -41,11 +42,16 @@ const ItemWrapper = ({
             hideBadges={shouldHideBadges}
           />
         </div>
-        <div className={styles.scores}>
-          <Centre data={data} maxScoreLength={maxScoreLength} />
-          {data.status === 'PreEvent' && (
-            <VisuallyHiddenText>plays</VisuallyHiddenText>
-          )}
+        <div className={styles.scoreProgressColumn}>
+          <div className={styles.scores}>
+            <Centre data={data} maxScoreLength={maxScoreLength} />
+            {data.status === 'PreEvent' && (
+              <VisuallyHiddenText>plays</VisuallyHiddenText>
+            )}
+          </div>
+          <div className={styles.matchProgressContainer}>
+            <MatchProgress data={data} isConciseView={isConciseView} />
+          </div>
         </div>
         <div className={styles.teamAway} data-participant-id={data.away.id}>
           <Team
@@ -58,9 +64,11 @@ const ItemWrapper = ({
             hideBadges={shouldHideBadges}
           />
         </div>
-        <div className={styles.matchProgressContainer}>
-          <MatchProgress data={data} isConciseView={isConciseView} />
-        </div>
+        <MatchProgress
+          data={data}
+          isConciseView={isConciseView}
+          descriptionOnly
+        />
       </div>
       {shouldDisplayPenScores && <PenaltyScores data={data} />}
     </>

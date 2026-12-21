@@ -9,9 +9,14 @@ import type { HeadToHeadV2Data } from '../types';
 interface MatchProgressProps {
   data: HeadToHeadV2Data;
   isConciseView: boolean;
+  descriptionOnly?: boolean;
 }
 
-const MatchProgress = ({ data, isConciseView }: MatchProgressProps) => {
+const MatchProgress = ({
+  data,
+  isConciseView,
+  descriptionOnly = false,
+}: MatchProgressProps) => {
   const { home, away, periodLabel, status, multiLeg } = data;
 
   const shouldDisplayAggScore =
@@ -38,24 +43,15 @@ const MatchProgress = ({ data, isConciseView }: MatchProgressProps) => {
     return null;
   }
 
-  return (
-    <div className={styles.matchProgressWrapper} data-concise={isConciseView}>
-      {shouldDisplayAggScore && (
-        <>
+  if (descriptionOnly) {
+    return (
+      <>
+        {shouldDisplayAggScore && (
           <VisuallyHiddenText>
             {`Aggregate score ${home.fullName} ${home.runningScores?.aggregate} , ${away.fullName} ${away.runningScores?.aggregate}`}
           </VisuallyHiddenText>
-          <div
-            className={styles.aggregateScore}
-            data-testid="agg-score"
-            aria-hidden="true"
-          >
-            {`(Agg ${home.runningScores?.aggregate}-${away.runningScores?.aggregate})`}
-          </div>
-        </>
-      )}
-      {shouldDisplayPeriod && (
-        <>
+        )}
+        {shouldDisplayPeriod && (
           <VisuallyHiddenText>
             {`${fallbackPeriod.accessible}${
               isInProgressStatus(status) && periodLabel.value !== 'PENS'
@@ -63,13 +59,29 @@ const MatchProgress = ({ data, isConciseView }: MatchProgressProps) => {
                 : ''
             }`}
           </VisuallyHiddenText>
-          <Period
-            status={status}
-            labels={periodLabel}
-            homeRunningScores={home.runningScores}
-            awayRunningScores={away.runningScores}
-          />
-        </>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className={styles.matchProgressWrapper} data-concise={isConciseView}>
+      {shouldDisplayAggScore && (
+        <div
+          className={styles.aggregateScore}
+          data-testid="agg-score"
+          aria-hidden="true"
+        >
+          {`(Agg ${home.runningScores?.aggregate}-${away.runningScores?.aggregate})`}
+        </div>
+      )}
+      {shouldDisplayPeriod && (
+        <Period
+          status={status}
+          labels={periodLabel}
+          homeRunningScores={home.runningScores}
+          awayRunningScores={away.runningScores}
+        />
       )}
     </div>
   );
