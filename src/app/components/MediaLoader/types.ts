@@ -60,6 +60,7 @@ export type LegacyPlayListItem = {
 
 export type PlayerConfig = {
   autoplay?: boolean;
+  muted?: boolean;
   preload?: string;
   product?: string;
   enableToucan: boolean;
