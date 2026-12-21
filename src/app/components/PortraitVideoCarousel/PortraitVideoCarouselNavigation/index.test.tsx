@@ -6,12 +6,30 @@ import {
   fireEvent,
 } from '#app/components/react-testing-library-with-providers';
 import * as clickTrackerHook from '#app/hooks/useClickTrackerHandler';
+import * as viewTrackerHook from '#app/hooks/useViewTracker';
+import * as intersectionObserver from '#app/hooks/useViewTracker/getIntersectionObserver';
+import * as trackingRequests from '#app/lib/analyticsUtils/dispatchTrackingRequests';
 import PortraitCarouselNavigation from '.';
 import { PROMO_ITEM_WIDTH_MIN } from '../utils/styleUtils';
 
 jest.mock('#app/hooks/useClickTrackerHandler', () => ({
   __esModule: true,
   ...jest.requireActual('#app/hooks/useClickTrackerHandler'),
+}));
+
+jest.mock('#app/hooks/useViewTracker', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useViewTracker'),
+}));
+
+jest.mock('#app/hooks/useViewTracker/getIntersectionObserver', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useViewTracker/getIntersectionObserver'),
+}));
+
+jest.mock('#app/lib/analyticsUtils/dispatchTrackingRequests', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/lib/analyticsUtils/dispatchTrackingRequests'),
 }));
 
 jest.useFakeTimers();
@@ -46,6 +64,10 @@ const createMockScrollElementRef = ({
 };
 
 describe('PortraitCarouselNavigation', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it(`Should scroll items by ${PROMO_ITEM_WIDTH_MIN}px when the right button is clicked`, async () => {
     const mockRef = createMockScrollElementRef({
       startScrollPosition: 0,
@@ -156,6 +178,138 @@ describe('PortraitCarouselNavigation', () => {
 
     expect(leftButton).not.toBeDisabled();
     expect(rightButton).not.toBeDisabled();
+  });
+
+  it('tracks views on each navigation button using its click tracking data', async () => {
+    const previousRef = jest.fn();
+    const nextRef = jest.fn();
+    const viewTracker = jest
+      .spyOn(viewTrackerHook, 'default')
+      .mockImplementation(data => ({
+        ref: data?.itemTracker?.text === 'previous' ? previousRef : nextRef,
+      }));
+    const clickTracker = jest
+      .spyOn(clickTrackerHook, 'default')
+      .mockReturnValue({});
+    const mockRef = createMockScrollElementRef({
+      startScrollPosition: 0,
+      itemCount: 3,
+      paneWidth: 1,
+    });
+    const trackingData = {
+      componentName: 'portrait-video-carousel',
+      alwaysInView: true,
+    };
+
+    await act(async () => {
+      render(
+        <PortraitCarouselNavigation
+          scrollPaneRef={mockRef}
+          eventTrackingData={trackingData}
+        />,
+      );
+    });
+
+    const previousData = {
+      ...trackingData,
+      alwaysInView: false,
+      itemTracker: {
+        type: 'portrait-video-carousel-navigation',
+        text: 'previous',
+        position: 1,
+      },
+    };
+    const nextData = {
+      ...trackingData,
+      alwaysInView: false,
+      itemTracker: {
+        type: 'portrait-video-carousel-navigation',
+        text: 'next',
+        position: 2,
+      },
+    };
+
+    expect(viewTracker).toHaveBeenCalledWith(previousData);
+    expect(viewTracker).toHaveBeenCalledWith(nextData);
+    expect(clickTracker).toHaveBeenCalledWith({
+      ...previousData,
+      preventNavigation: true,
+    });
+    expect(clickTracker).toHaveBeenCalledWith({
+      ...nextData,
+      preventNavigation: true,
+    });
+    expect(previousRef).toHaveBeenCalledWith(
+      screen.getByTestId('pv-scroll-left'),
+    );
+    expect(nextRef).toHaveBeenCalledWith(screen.getByTestId('pv-scroll-right'));
+  });
+
+  it('only tracks an intersecting button and retains its view timer while scrolling', async () => {
+    const observers = new Map<Element, (_isInView: boolean) => void>();
+    jest
+      .spyOn(intersectionObserver, 'default')
+      .mockImplementation(async ({ componentViewStateSetter }) => ({
+        root: null,
+        rootMargin: '0px',
+        scrollMargin: '0px',
+        thresholds: [0.5],
+        observe: element => {
+          observers.set(element, componentViewStateSetter);
+        },
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+        takeRecords: () => [],
+      }));
+    const dispatch = jest
+      .spyOn(trackingRequests, 'default')
+      .mockResolvedValue();
+    jest.spyOn(clickTrackerHook, 'default').mockReturnValue({});
+    const mockRef = createMockScrollElementRef({
+      startScrollPosition: 0,
+      itemCount: 3,
+      paneWidth: 1,
+    });
+
+    await act(async () => {
+      render(
+        <PortraitCarouselNavigation
+          scrollPaneRef={mockRef}
+          eventTrackingData={{ componentName: 'portrait-video-carousel' }}
+        />,
+        { toggles: { eventTracking: { enabled: true } } },
+      );
+    });
+
+    const nextButton = screen.getByTestId('pv-scroll-right');
+    expect(observers.has(screen.getByTestId('pv-scroll-left'))).toBe(true);
+    expect(observers.has(nextButton)).toBe(true);
+    expect(dispatch).not.toHaveBeenCalled();
+
+    await act(async () => {
+      observers.get(nextButton)?.(true);
+    });
+    await act(async () => {
+      fireEvent.click(nextButton);
+      jest.advanceTimersByTime(100);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(900);
+    });
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reverbParameters: expect.objectContaining({
+          componentName: 'portrait-video-carousel',
+          itemTracker: {
+            type: 'portrait-video-carousel-navigation',
+            text: 'next',
+            position: 2,
+          },
+        }),
+      }),
+    );
   });
 
   it('Should call clickTrackerHandler onClick when the left button is clicked', async () => {

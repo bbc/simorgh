@@ -10,6 +10,7 @@ import {
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { Chevron, ChevronOrientation } from '#app/components/icons';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import styles from './index.module.scss';
 import { PROMO_ITEM_WIDTH_MIN } from '../utils/styleUtils';
@@ -17,6 +18,18 @@ import { PROMO_ITEM_WIDTH_MIN } from '../utils/styleUtils';
 const DEFAULT_TRANSLATION = {
   previous: 'Scroll to previous item',
   next: 'Scroll to next item',
+};
+
+const PREVIOUS_ITEM_TRACKER = {
+  type: 'portrait-video-carousel-navigation',
+  text: 'previous',
+  position: 1,
+};
+
+const NEXT_ITEM_TRACKER = {
+  type: 'portrait-video-carousel-navigation',
+  text: 'next',
+  position: 2,
 };
 
 type ScrollDirection = 'left' | 'right';
@@ -41,23 +54,27 @@ export default ({
 
   const { previous: isScrollableLeft, next: isScrollableRight } = carousel;
 
-  const previousClickTracker = useClickTrackerHandler({
+  const previousTrackingData = eventTrackingData && {
     ...eventTrackingData,
-    itemTracker: {
-      type: 'portrait-video-carousel-navigation',
-      text: 'previous',
-      position: 1,
-    },
+    itemTracker: PREVIOUS_ITEM_TRACKER,
+    alwaysInView: false,
+  };
+  const nextTrackingData = eventTrackingData && {
+    ...eventTrackingData,
+    itemTracker: NEXT_ITEM_TRACKER,
+    alwaysInView: false,
+  };
+
+  const previousViewTracker = useViewTracker(previousTrackingData);
+  const nextViewTracker = useViewTracker(nextTrackingData);
+  const previousClickTracker = useClickTrackerHandler({
+    ...previousTrackingData,
+    itemTracker: PREVIOUS_ITEM_TRACKER,
     preventNavigation: true,
   });
-
   const nextClickTracker = useClickTrackerHandler({
-    ...eventTrackingData,
-    itemTracker: {
-      type: 'portrait-video-carousel-navigation',
-      text: 'next',
-      position: 2,
-    },
+    ...nextTrackingData,
+    itemTracker: NEXT_ITEM_TRACKER,
     preventNavigation: true,
   });
 
@@ -114,6 +131,7 @@ export default ({
     >
       <div className={styles.buttonGroup}>
         <button
+          {...previousViewTracker}
           type="button"
           aria-label={isScrollableLeft}
           onClick={event =>
@@ -135,6 +153,7 @@ export default ({
           />
         </button>
         <button
+          {...nextViewTracker}
           type="button"
           aria-label={isScrollableRight}
           onClick={event =>
