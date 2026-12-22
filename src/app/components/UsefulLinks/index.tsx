@@ -59,11 +59,7 @@ const UsefulLinks = ({
         {title}
       </Heading>
       {hasMultipleSummaries ? (
-        <ul
-          className={styles.unorderedList}
-          data-layout={layout}
-          role="list"
-        >
+        <ul className={styles.unorderedList} data-layout={layout} role="list">
           {summaries.map((summary, i) => {
             const promoEventTrackingData = buildPromoEventTrackingData(
               summary,
