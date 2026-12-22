@@ -11,7 +11,7 @@ describe('PWA typography on offline pages', () => {
 
     cy.window().its('navigator.standalone').should('equal', true);
     cy.get('html').should('have.attr', 'data-is-ios-standalone', 'true');
-    cy.get('[data-error-main-heading]').should(heading => {
+    cy.get('h1#content').should(heading => {
       const { fontFamily, fontWeight } = window.getComputedStyle(heading[0]);
 
       expect(fontFamily).to.contain('ReithSerif');
@@ -23,7 +23,7 @@ describe('PWA typography on offline pages', () => {
     cy.visit('/pidgin/offline');
 
     cy.get('html').should('not.have.attr', 'data-is-ios-standalone');
-    cy.get('[data-error-main-heading]').should(heading => {
+    cy.get('h1#content').should(heading => {
       const { fontFamily } = window.getComputedStyle(heading[0]);
 
       expect(fontFamily).not.to.contain('ReithSerif');

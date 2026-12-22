@@ -27,16 +27,13 @@
     font-size: 1.75rem;
     line-height: 2rem;
   }
+  @include theme.fontSizes-gel-font-size(paragon);
 
   display: block;
   padding: theme.$spacings-quintuple 0 theme.$spacings-full;
   font-family: fontFamilies.$reith-sans;
   color: theme.$palette-postbox;
   font-weight: 600;
-}
-
-.main .statusCode {
-  @include theme.fontSizes-gel-font-size(paragon);
 }
 
 .heading {
@@ -52,13 +49,10 @@
     font-size: 2.75rem;
     line-height: 3rem;
   }
+  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
 
   margin-top: 0;
   color: theme.$palette-shadow;
-}
-
-.main .heading {
-  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
 }
 
 .paragraph {
