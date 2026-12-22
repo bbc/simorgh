@@ -1,8 +1,22 @@
 @use '@scss/themeTokens' as theme;
 
 h2.heading {
+  padding: theme.$spacings-double 0 theme.$spacings-double;
+
   @media #{theme.$mediaQueries-group-3-min-width} {
     @include theme.fontSizes-gel-font-size(doublePica);
+
+    padding-top: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-top: theme.$spacings-double;
+  }
+
+  &.headingNoContributorsPadding {
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      padding-bottom: theme.$spacings-triple;
+    }
   }
 }
 
@@ -12,4 +26,16 @@ h2.heading {
   @media #{theme.$mediaQueries-group-3-min-width} {
     padding-bottom: theme.$spacings-triple;
   }
+}
+
+.orderedList {
+  // Equal start/end values, so physical properties keep Opera Mini support.
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.listItem {
+  list-style-type: none;
 }

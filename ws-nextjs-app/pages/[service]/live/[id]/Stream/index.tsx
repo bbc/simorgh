@@ -12,8 +12,8 @@ import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
 import { StreamResponse } from '../Post/types';
 import Post from '../Post';
-import styles from './styles';
-import textStyles from './index.module.scss';
+import clsx from 'clsx';
+import styles from './index.module.scss';
 
 type Props = {
   streamData: StreamResponse['data'] | null;
@@ -92,11 +92,10 @@ const Stream = ({
   return (
     <div id="stream-container" ref={streamRef}>
       <Heading
-        className={textStyles.heading}
-        css={[
+        className={clsx(
           styles.heading,
           !contributors && styles.headingNoContributorsPadding,
-        ]}
+        )}
         level={2}
       >
         {liveCoverage}
@@ -104,7 +103,7 @@ const Stream = ({
       {contributors && (
         <Paragraph
           data-testid="live-contributors"
-          className={textStyles.subHeading}
+          className={styles.subHeading}
         >
           {contributors}
         </Paragraph>
@@ -112,11 +111,11 @@ const Stream = ({
       {hasSinglePost ? (
         <Post post={streamResults[0]} hasShareApi={hasShareApi} />
       ) : (
-        <ol role="list" css={styles.orderedList}>
+        <ol role="list" className={styles.orderedList}>
           {streamResults.map((post, index) => (
             <li
               key={post.urn}
-              css={styles.listItem}
+              className={styles.listItem}
               {...(index === 0 && { ref: firstPostRef })}
             >
               <Post post={post} hasShareApi={hasShareApi} />
