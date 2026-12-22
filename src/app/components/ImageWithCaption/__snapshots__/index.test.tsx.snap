@@ -39,39 +39,6 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
   height: auto;
 }
 
-.emotion-3 {
-  margin-top: 0.5rem;
-  margin-inline: 0.5rem 0;
-  padding-inline: 0.5rem;
-  width: calc(100% - 0.5rem);
-  border-inline-start: 0.0625rem solid #6E6E73;
-}
-
-@media (min-width: 25rem) and (max-width: 37.4375rem) {
-  .emotion-3 {
-    width: calc(100% - 1rem);
-    margin-inline: 1rem 0;
-    padding-inline: 0.5rem 1rem;
-  }
-}
-
-@media (min-width: 63rem) {
-  .emotion-3 {
-    width: 100%;
-    margin: 0.5rem 0 0;
-    padding-inline: 0.5rem 0;
-  }
-}
-
-.emotion-3>span>p {
-  padding-bottom: 1.5rem;
-  margin: 0;
-}
-
-.emotion-3>span>p:last-child {
-  padding-bottom: 0;
-}
-
 <div>
   <figure
     class="emotion-0"
@@ -93,7 +60,7 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
       />
     </div>
     <figcaption
-      class="text caption emotion-3"
+      class="text caption"
       dir="ltr"
       style="--gel-font-size: var(--font-size-long-primer, inherit); --gel-line-height: var(--line-height-long-primer, inherit);"
     >
