@@ -1,5 +1,6 @@
 import mundoLiveFixture from '#data/mundo/live/c7dkx155e626t.json';
-import { MediaCollection } from '#app/components/MediaLoader/types';
+import type { MediaCollection } from '#app/components/MediaLoader/types';
+import type { MetadataTaggings } from '#app/models/types/metadata';
 import Header from '.';
 import metadata from './metadata.json';
 
@@ -11,7 +12,7 @@ interface ComponentProps {
   imageUrlTemplate?: string;
   imageWidth?: number;
   mediaCollections?: MediaCollection[] | null;
-  taggings?: any;
+  taggings?: MetadataTaggings;
 }
 
 const Component = ({

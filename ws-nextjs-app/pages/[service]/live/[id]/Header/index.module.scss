@@ -68,7 +68,7 @@
 }
 
 .contentWithImageGap {
-  gap: theme.$spacings-double;
+  gap: theme.$spacings-quadruple;
 }
 
 .textWrapper {
@@ -208,8 +208,7 @@
   inset-inline-start: 50%;
   width: calc(100vw - #{theme.$spacings-triple * 2});
   transform: translateX(-50%);
-  border-block-end: theme.pixelsToRem-px-to-rem(1) solid
-    theme.$palette-grey-6;
+  border-block-end: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-6;
 }
 
 .singleColumnTitleText {

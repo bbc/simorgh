@@ -5,7 +5,7 @@ import useToggle from '#app/hooks/useToggle';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
 import LiveHeaderMedia from '#app/components/LiveHeaderMedia';
-import { MediaCollection } from '#app/components/MediaLoader/types';
+import type { MediaCollection } from '#app/components/MediaLoader/types';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Image from '#app/components/Image';
@@ -13,7 +13,7 @@ import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
-import { MetadataTaggings } from '#app/models/types/metadata';
+import type { MetadataTaggings } from '#app/models/types/metadata';
 import styles from './index.module.scss';
 import LiveLabelHeader from './LiveLabelHeader';
 import LiveElectionBanner from './LiveElectionBanner';
@@ -174,9 +174,7 @@ const Header = ({
         )}
       >
         {isHeaderImage ? (
-          <div
-            className={isMediaOpen ? styles.hideImage : styles.headerImage}
-          >
+          <div className={isMediaOpen ? styles.hideImage : styles.headerImage}>
             <Image
               alt=""
               src={srcWebp}
