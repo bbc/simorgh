@@ -1,11 +1,13 @@
 import { ChangeEvent, use, useEffect, useRef } from 'react';
+import clsx from 'clsx';
 import { useLiveRegionContext } from '#app/components/LiveRegion/LiveRegionContext';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Label from '../FieldLabel';
 import { InputProps, FileData } from '../../types';
 import { useFormContext } from '../../FormContext';
-import styles from './styles';
+import formFieldStyles from '../index.module.scss';
+import styles from './index.module.scss';
 import { UploadSvg } from './svgs';
 import FileList from './FileList';
 import InvalidMessageBox from '../../MessageBox/InvalidMessageBox';
@@ -123,7 +125,10 @@ export default ({
       />
       <button
         aria-describedby={labelId}
-        css={[styles.fileUploadButton, styles.focusIndicatorInput]}
+        className={clsx(
+          styles.fileUploadButton,
+          formFieldStyles.focusIndicatorInput,
+        )}
         type="button"
         onClick={() => handleUploadClick()}
       >
@@ -156,7 +161,7 @@ export default ({
           ...(required && { 'aria-required': required }),
           ...(!isValid && { 'aria-describedby': errorBoxId }),
         })}
-        css={styles.fileInput}
+        className={styles.fileInput}
       />
 
       {hasFiles && (
