@@ -1,4 +1,5 @@
 @use '../px-to-rem' as *;
+@use './errorMainFallback.scss' as errorMainFallback;
 @use '../themeRoot.scss';
 
 #{themeRoot.$selector} {
@@ -107,3 +108,36 @@
   --font-size-minion-group-d: #{px-to-rem(12)};
   --line-height-minion-group-d: #{px-to-rem(16)};
 }
+
+@include errorMainFallback.apply(
+  (
+    status: (
+      font-size: 20,
+      line-height: 24,
+    ),
+    heading: (
+      font-size: 28,
+      line-height: 32,
+    ),
+  ),
+  (
+    status: (
+      font-size: 22,
+      line-height: 26,
+    ),
+    heading: (
+      font-size: 32,
+      line-height: 36,
+    ),
+  ),
+  (
+    status: (
+      font-size: 28,
+      line-height: 32,
+    ),
+    heading: (
+      font-size: 44,
+      line-height: 48,
+    ),
+  )
+);

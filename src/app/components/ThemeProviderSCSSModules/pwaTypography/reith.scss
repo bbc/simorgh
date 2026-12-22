@@ -6,10 +6,19 @@
 // fontVariants file that every service theme already imports.
 $pwa-display-modes: '(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay)';
 
+@include reithFontFaces.reith-ios-standalone-font-faces;
+
 @media #{$pwa-display-modes} {
   @include reithFontFaces.reith-pwa-font-faces;
 
   #{themeRoot.$selector} {
     @include reithVariants.reith-font-variants;
   }
+}
+
+#{themeRoot.$selector}[data-is-ios-standalone='true'] {
+  @include reithVariants.reith-font-variants(
+    'ReithSansIOSStandalone',
+    'ReithSerifIOSStandalone'
+  );
 }

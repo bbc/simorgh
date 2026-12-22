@@ -1,7 +1,7 @@
-import { NegativeMargin } from '../../../lib/styles.const';
+import clsx from 'clsx';
 import Ad from '..';
 import { SLOT_TYPES } from '../types';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 export default ({
   className,
@@ -12,8 +12,7 @@ export default ({
 }) => (
   <Ad
     nonce={nonce}
-    css={[NegativeMargin, styles.mpu]}
     slotType={SLOT_TYPES.MPU}
-    className={className}
+    className={clsx(styles.mpu, className)}
   />
 );
