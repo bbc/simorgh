@@ -1,0 +1,39 @@
+@use '@scss/themeTokens' as theme;
+
+.outerGrid {
+  max-width: theme.$gridWidths-grid-width-1280;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-full theme.$spacings-double
+      theme.$spacings-quadruple;
+    column-gap: theme.$spacings-double;
+  }
+}
+
+.wideSection {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+
+  grid-column: 2 / 12;
+}
+
+.h1 {
+  margin-bottom: theme.$spacings-sextuple;
+}
+
+.h2 {
+  margin-bottom: theme.$spacings-triple;
+}
+
+.ul {
+  margin-top: -(theme.$spacings-double);
+  margin-bottom: theme.$spacings-double;
+  list-style-type: none;
+}

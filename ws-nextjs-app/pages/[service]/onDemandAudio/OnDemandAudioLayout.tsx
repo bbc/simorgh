@@ -20,8 +20,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import ContinueReadingButton from '#app/components/ContinueReadingButton';
-import styles from './index.styles';
-import layoutStyles from './OnDemandAudioLayout.module.scss';
+import styles from './OnDemandAudioLayout.module.scss';
 import { OnDemandAudioProps } from './types';
 
 const SKIP_LINK_ANCHOR_ID = 'content';
@@ -143,11 +142,11 @@ const OnDemandAudioPage = ({
         {...metadataImageProps}
         hasAmpPage={false}
       />
-      <div css={styles.grid}>
-        <div css={styles.contentWrapper}>
+      <div className={styles.grid}>
+        <div className={styles.contentWrapper}>
           <main role="main">
-            <div css={styles.flexWrapper}>
-              <div css={styles.text}>
+            <div className={styles.flexWrapper}>
+              <div className={clsx(styles.text, isLite && styles.textLite)}>
                 <OnDemandHeading
                   idAttr={idAttr}
                   brandTitle={brandTitle}
@@ -156,7 +155,7 @@ const OnDemandAudioPage = ({
                   headingVariant="radio"
                 />
                 {episodeTitle && (
-                  <div css={styles.footerTimeStampWrapper}>
+                  <div className={styles.footerTimeStampWrapper}>
                     <FooterTimestamp
                       releaseDateTimeStamp={releaseDateTimeStamp}
                     />
@@ -172,7 +171,7 @@ const OnDemandAudioPage = ({
               <EpisodeImage
                 imageUrl={imageUrl}
                 alt={imageAltText}
-                className={clsx('imageStyles', layoutStyles.image)}
+                className={clsx('imageStyles', styles.image)}
                 isPodcastEpisodePage
               />
             </div>
@@ -180,7 +179,7 @@ const OnDemandAudioPage = ({
               //  @ts-expect-error allow rendering of MediaError component when media is not available
               <MediaError skin="audio" />
             )}
-            <div css={summaryStyles}>
+            <div className={summaryStyles}>
               {isPodcastEpisodePage ? (
                 <EpisodeDescriptionFormatter
                   text={displayText}
@@ -196,7 +195,7 @@ const OnDemandAudioPage = ({
             </div>
             {shouldShowContinueReadingButton && (
               <ContinueReadingButton
-                className={layoutStyles.podcastContinueReadingButton}
+                className={styles.podcastContinueReadingButton}
                 showAllContent={showAllContent}
                 setShowAllContent={setShowAllContent}
               />
@@ -217,7 +216,7 @@ const OnDemandAudioPage = ({
           </main>
 
           {isPodcast && (
-            <div css={styles.aside}>
+            <div className={styles.aside}>
               <PodcastExternalLinks
                 links={externalLinks}
                 brandTitle={brandTitle}
@@ -225,7 +224,7 @@ const OnDemandAudioPage = ({
             </div>
           )}
           {hasRecentEpisodes && (
-            <div css={styles.aside}>
+            <div className={styles.aside}>
               <RecentAudioEpisodes
                 masterBrand={masterBrand}
                 episodes={recentEpisodes}

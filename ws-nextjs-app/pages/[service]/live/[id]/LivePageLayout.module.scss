@@ -1,0 +1,43 @@
+@use '@scss/themeTokens' as theme;
+
+.outerGrid {
+  max-width: theme.$gridWidths-grid-width-1280;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-full theme.$spacings-double
+      theme.$spacings-quadruple;
+    column-gap: theme.$spacings-double;
+  }
+}
+
+.firstSection {
+  grid-column: 1 / 13;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    grid-column: 1 / 5;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    grid-column: 1 / 4;
+  }
+}
+
+.secondSection {
+  grid-column: 1 / 13;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    grid-column: 5 / 13;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    grid-column: 4 / 10;
+  }
+}

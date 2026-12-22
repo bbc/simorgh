@@ -1,3 +1,32 @@
+@use '@scss/themeTokens' as theme;
+@use '../inlineLink';
+
 h1.heading:focus {
   outline: none;
+}
+
+.outerContainer a {
+  @include inlineLink.styles;
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+}
+
+.messageContainer {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.messageTextContainer {
+  display: flex;
+  align-items: center;
+}
+
+.tickIcon {
+  margin-inline-end: theme.$spacings-full;
+}
+
+.descriptionContainer {
+  > p,
+  > div {
+    margin-top: theme.$spacings-double;
+  }
 }

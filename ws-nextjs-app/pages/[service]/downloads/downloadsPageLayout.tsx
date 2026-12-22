@@ -7,8 +7,7 @@ import CallToActionLink from '#app/components/CallToActionLink';
 import { ExternalSvg } from '#app/components/icons';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import TimeStampContainer from '#app/components/TimestampContainer';
-import ctaStyles from './downloadsPageLayout.module.scss';
-import styles from './styles';
+import styles from './downloadsPageLayout.module.scss';
 import { PageProps } from './types';
 
 const DownloadsPageLayout = ({ service, pageData }: PageProps) => {
@@ -39,14 +38,14 @@ const DownloadsPageLayout = ({ service, pageData }: PageProps) => {
         openGraphType="website"
         hasAmpPage={false}
       />
-      <div css={styles.grid}>
-        <div css={styles.primaryColumn}>
-          <main css={styles.mainContent}>
+      <div className={styles.grid}>
+        <div className={styles.primaryColumn}>
+          <main className={styles.mainContent}>
             <p>{instructions}</p>
             <Heading level={1}>{title}</Heading>
-            <ol css={styles.orderedList}>
+            <ol className={styles.orderedList}>
               {pageData.downloadData?.map(item => (
-                <li css={styles.listItem} key={item.fileCreated}>
+                <li className={styles.listItem} key={item.fileCreated}>
                   <TimeStampContainer
                     timestamp={item.fileCreated}
                     dateTimeFormat="DD MMMM YYYY"
@@ -58,7 +57,7 @@ const DownloadsPageLayout = ({ service, pageData }: PageProps) => {
                     isRelative={false}
                   />
                   <CallToActionLink
-                    className={ctaStyles.cta}
+                    className={styles.cta}
                     url={item.files[0].fileLink}
                     download
                     eventTrackingData={{

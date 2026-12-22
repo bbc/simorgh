@@ -1,3 +1,88 @@
+@use '@scss/themeTokens' as theme;
+@use '../inlineLink';
+
 h1.heading:focus {
   outline: none;
+}
+
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  margin-top: theme.$spacings-double;
+  padding-bottom: theme.$spacings-double;
+  border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-5;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+
+  &:last-of-type {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin-top: theme.$spacings-triple;
+    padding-bottom: theme.$spacings-triple;
+  }
+}
+
+.legend {
+  display: block;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.description {
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-regular');
+
+  p {
+    color: theme.$palette-black;
+  }
+
+  a {
+    @include inlineLink.styles;
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+  }
+}
+
+.formDescription {
+  border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-5;
+  margin-bottom: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-bottom: theme.$spacings-full;
+    margin-bottom: theme.$spacings-triple;
+  }
+}
+
+.fieldsetDescription {
+  margin-top: theme.$spacings-double;
+}
+
+.privacyContainer {
+  margin-top: theme.$spacings-double;
+}
+
+.privacyHeading {
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
+
+  color: theme.$palette-black;
+}
+
+.privacyNotice {
+  @include theme.typography-from-scale-and-variant(
+    longPrimer,
+    'sans-regular'
+  );
+
+  p {
+    color: theme.$palette-black;
+  }
+
+  a {
+    @include inlineLink.styles;
+  }
 }

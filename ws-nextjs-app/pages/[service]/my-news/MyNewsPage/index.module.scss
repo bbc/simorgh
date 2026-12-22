@@ -1,0 +1,115 @@
+@use '@scss/themeTokens' as theme;
+
+h1.heading {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-quintuple;
+    margin-bottom: theme.$spacings-sextuple;
+  }
+}
+
+h2.subheading {
+  margin-bottom: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-bottom: #{theme.pixelsToRem-px-to-rem(20)};
+  }
+}
+
+h1.guestHeading {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+}
+
+.main {
+  // Equal inline values, so physical margins keep Opera Mini support.
+  margin: 0 theme.$spacings-full theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin-left: theme.$spacings-double;
+    margin-right: theme.$spacings-double;
+  }
+}
+
+.inner {
+  max-width: 63rem;
+  margin: 0 auto;
+}
+
+.innerContent {
+  :global(.no-js) & {
+    display: none;
+  }
+}
+
+.noJsMessage {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-quintuple;
+    margin-bottom: theme.$spacings-sextuple;
+  }
+}
+
+.section {
+  margin-top: theme.$spacings-quadruple;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-sextuple;
+  }
+}
+
+.seeMoreButton {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  gap: theme.$spacings-full;
+  margin: theme.$spacings-double auto 0;
+  padding: theme.$spacings-half theme.$spacings-double;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: theme.$palette-postbox;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: theme.$palette-sport-silver;
+
+    :global([data-is-dark-ui='true']) & {
+      background-color: theme.$palette-grey-7;
+    }
+  }
+}
+
+.seeMoreIcon {
+  width: theme.pixelsToRem-px-to-rem(12);
+  height: theme.pixelsToRem-px-to-rem(12);
+  transform: rotate(90deg);
+
+  &.seeMoreIconFlipped {
+    transform: rotate(-90deg);
+  }
+}
+
+.actionButtonsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: theme.$spacings-full;
+  margin-top: theme.$spacings-double;
+  margin-bottom: theme.$spacings-triple;
+}

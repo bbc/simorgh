@@ -1,7 +1,7 @@
 import Heading from '#app/components/Heading';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import MyNewsSpinner from '#app/components/MyNewsSpinner';
-import headingStyles from './headings.module.scss';
+import styles from './index.module.scss';
 
 const MyNewsPageLoading = () => {
   const translations = useMyNewsLabelTranslations();
@@ -13,7 +13,7 @@ const MyNewsPageLoading = () => {
         id="content"
         tabIndex={-1}
         level={1}
-        className={headingStyles.heading}
+        className={styles.heading}
       >
         {translations?.myNews?.title}
       </Heading>

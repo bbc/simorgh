@@ -10,3 +10,70 @@ h1.title {
   padding-top: theme.$spacings-full;
   padding-bottom: theme.$spacings-triple;
 }
+
+span.description {
+  display: block;
+  padding-bottom: theme.$spacings-triple;
+}
+
+.pageWrapper {
+  background-color: theme.$palette-grey-10;
+}
+
+.main {
+  margin: 0 theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin: 0 theme.$spacings-double;
+  }
+}
+
+.inner {
+  max-width: 63rem;
+  margin: 0 auto;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  padding: theme.$spacings-double 0;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding: theme.$spacings-triple 0;
+  }
+
+  > :global(.media-player) {
+    order: 0;
+  }
+
+  > :global(.title) {
+    order: 1;
+  }
+
+  > :global(.description) {
+    order: 2;
+  }
+
+  > :global(.curations) {
+    order: 3;
+  }
+}
+
+.playerMargins {
+  @media #{theme.$mediaQueries-group-3-max-width} {
+    // Equal start/end values, so physical properties keep Opera Mini support.
+    margin-left: -(theme.$spacings-double);
+    margin-right: -(theme.$spacings-double);
+  }
+}
+
+.curations {
+  h2,
+  a {
+    color: theme.$palette-ghost;
+  }
+
+  a:visited {
+    color: theme.$palette-grey-5;
+  }
+}
