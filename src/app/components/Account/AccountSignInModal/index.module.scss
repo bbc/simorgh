@@ -40,9 +40,7 @@
   );
   padding-top: theme.$spacings-double;
   padding-bottom: theme.pixelsToRem-px-to-rem(20);
-  // Equal inline values, so physical properties keep Opera Mini support.
-  padding-left: theme.$spacings-double;
-  padding-right: theme.$spacings-double;
+  padding-inline: theme.$spacings-double;
 
   @media #{theme.$mediaQueries-group-1-min-width} {
     width: theme.pixelsToRem-px-to-rem(288);
@@ -52,8 +50,7 @@
   @media #{theme.$mediaQueries-group-3-min-width} {
     width: theme.pixelsToRem-px-to-rem(510);
     padding-top: theme.pixelsToRem-px-to-rem(46);
-    padding-left: theme.pixelsToRem-px-to-rem(56);
-    padding-right: theme.pixelsToRem-px-to-rem(56);
+    padding-inline: theme.pixelsToRem-px-to-rem(56);
     padding-bottom: theme.$spacings-triple;
   }
 
