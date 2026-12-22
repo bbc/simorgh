@@ -16,3 +16,45 @@ h2.heading {
     @include theme.fontSizes-gel-font-size(doublePica);
   }
 }
+
+.body {
+  color: theme.$palette-grey-10;
+  background-color: theme.$palette-grey-2;
+  border: solid theme.pixelsToRem-px-to-rem(3) transparent;
+  padding: theme.$spacings-double theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-inline: theme.$spacings-double;
+  }
+
+  li {
+    padding-inline-start: theme.pixelsToRem-px-to-rem(3);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul {
+    padding-inline-start: theme.$spacings-double;
+    margin-bottom: 0;
+  }
+
+  p {
+    padding-bottom: 0;
+  }
+
+  a {
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+    color: theme.$palette-grey-10;
+    border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-10;
+
+    &:visited {
+      color: theme.$palette-grey-6;
+    }
+  }
+}
