@@ -416,9 +416,13 @@ describe('MediaLoader', () => {
         });
       });
 
-      expect(
-        screen.getByText('This is a caption!').closest('figcaption'),
-      ).not.toHaveClass('captionAudio', 'captionPortrait', 'portrait-caption');
+      const caption = screen
+        .getByText('This is a caption!')
+        .closest('figcaption');
+
+      expect(caption).not.toHaveClass('captionAudio');
+      expect(caption).not.toHaveClass('captionPortrait');
+      expect(caption).not.toHaveClass('portrait-caption');
     });
   });
 
