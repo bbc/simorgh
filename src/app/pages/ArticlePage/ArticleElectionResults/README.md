@@ -60,7 +60,8 @@ On other page types, or to show the iframe-based banner. Use `ElectionBanner` fo
 | Bar            | Width relative to the leading candidate, `party.colour`                                                                              |
 | Others row     | Candidate with `isOthers: true`: grey bar, no party brackets, spread only shown from group 3                                         |
 | Spread         | `spread` translation                                                                                                                 |
-| States counted | `statesCounted` translation with `reporting.returned` / `reporting.total`                                                            |
+| States counted | `statesCounted` from the BFF config `translations` (no service translation), with `reporting.returned` / `reporting.total`           |
+| Refresh text   | `refreshText` translation, shown next to last updated only while counting                                                            |
 | LIVE button    | `liveResults` translation, then `live`, then "LIVE results"; link from config `translations.liveResultsLink`                         |
 | Results button | `CTA.text`, `CTA.link`                                                                                                               |
 | Last updated   | `lastUpdated` translation with `{{date}}` replaced by `lastUpdated` (Unix seconds or milliseconds) in GMT+1                          |

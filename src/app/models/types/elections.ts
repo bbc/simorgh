@@ -47,9 +47,11 @@ export type WinningCondition = {
   } | null;
 };
 
-export type ElectionTranslationKey = keyof NonNullable<
-  Translations['electionResultsBanner']
->;
+type ElectionConfigOnlyTranslationKey = 'statesCounted';
+
+export type ElectionTranslationKey =
+  | keyof NonNullable<Translations['electionResultsBanner']>
+  | ElectionConfigOnlyTranslationKey;
 
 export type ElectionTranslations = Partial<
   Record<ElectionTranslationKey, string | null>

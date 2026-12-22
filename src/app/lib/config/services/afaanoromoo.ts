@@ -67,7 +67,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: "Naannolee {total} keessaa {returned} lakkaa'amaniiru",
         spread: "Babal'ina",
         live: 'Tamsaasa Kallattii',
         liveUpdates: 'odeeffannoo haaraa',
@@ -83,6 +82,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: "Bu'aa Filannoo Pirezidantummaa Naayijeeriyaa 2027",
         votes: 'Sagalee',
+        refreshText: 'Refresh the page to update',
       },
       and: 'fi',
       readTime: {

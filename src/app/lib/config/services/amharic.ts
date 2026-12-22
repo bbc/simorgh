@@ -61,7 +61,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: 'ከ{total} ግዛቶች {returned} ተቆጥረዋል',
         spread: 'ስርጭት',
         live: 'ቀጥታ',
         liveUpdates: 'ወቅታዊ መረጃዎች',
@@ -76,6 +75,7 @@ export const service: DefaultServiceConfig = {
         seeFullResults: 'See full results',
         spreadDescription: '{achieved} of {total} states',
         title: 'Nigeria presidential election results 2027',
+        refreshText: 'Refresh the page to update',
       },
       and: 'እና',
       readTime: {

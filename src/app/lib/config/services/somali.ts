@@ -66,7 +66,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: '{returned} ka mid ah {total} gobol ayaa la tiriyay',
         spread: 'Baahsanaan',
         live: 'Toos',
         liveUpdates: 'warar cusub',
@@ -83,6 +82,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Natiijooyinka doorashada madaxtinimada Nigeria 2027',
         votes: 'Codadka',
+        refreshText: 'Refresh the page to update',
       },
       and: 'iyo',
       readTime: {

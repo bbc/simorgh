@@ -48,7 +48,6 @@ export const service: DefaultServiceConfig = {
     showRelatedTopics: true,
     translations: {
       electionResultsBanner: {
-        statesCounted: '{returned} out of {total} states don count',
         spread: 'Spread',
         live: 'Live',
         liveUpdates: 'updates',
@@ -64,6 +63,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} out of {total} states',
         title: 'Nigeria presidential results 2027',
         votes: 'Votes',
+        refreshText: 'Refresh the page to update',
       },
       and: 'and',
       readTime: {

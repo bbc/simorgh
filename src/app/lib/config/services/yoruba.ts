@@ -61,7 +61,6 @@ export const service: DefaultServiceConfig = {
     homePageTitle: 'Àbáwọlé',
     translations: {
       electionResultsBanner: {
-        statesCounted: 'Ìpínlẹ̀ {returned} nínú {total} ni wọ́n ti kà',
         spread: 'Ìtànkálẹ̀',
         live: 'Lọ́wọ́lọ́wọ́',
         liveUpdates: 'ìròyìn tuntun',
@@ -77,6 +76,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Esi ibo Aarẹ ọdun 2027',
         votes: 'Iye ibo',
+        refreshText: 'Refresh the page to update',
       },
       and: 'ati',
       pagination: {

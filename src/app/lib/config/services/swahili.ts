@@ -66,7 +66,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: 'Majimbo {returned} kati ya {total} yamehesabiwa',
         spread: 'Usambazaji',
         live: 'Moja kwa moja',
         liveUpdates: 'taarifa mpya',
@@ -83,6 +82,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Matokeo ya urais Nigeria 2027',
         votes: 'Kura',
+        refreshText: 'Refresh the page to update',
       },
       and: 'na',
       readTime: {

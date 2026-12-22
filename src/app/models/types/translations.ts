@@ -73,7 +73,6 @@ export interface Translations {
     linkText: string;
   };
   electionResultsBanner?: {
-    statesCounted: string;
     spread: string;
     live: string;
     liveUpdates: string;
@@ -91,6 +90,7 @@ export interface Translations {
     votes?: string;
     liveResults?: string;
     liveResultsLink?: string;
+    refreshText?: string;
   };
   saveArticleButton?: {
     loading: string;

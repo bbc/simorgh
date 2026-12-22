@@ -34,7 +34,6 @@ const sensitiveTaggings: MetadataTaggings = [
 
 const hausaTranslations = {
   electionResultsBanner: {
-    statesCounted: 'An ƙirga jihohi {returned} cikin {total}',
     spread: 'Yaɗuwa',
     live: 'Kai tsaye',
     liveUpdates: 'sabbin bayanai',
@@ -49,10 +48,12 @@ const hausaTranslations = {
   },
 };
 
-// the time sits in its own <bdi>, so match the whole paragraph text
+// the time sits in its own <bdi>, so match the whole last updated text
 const lastUpdatedText =
   (text: string) => (_: string, element: Element | null) =>
-    element?.tagName === 'P' && element.textContent === text;
+    element?.tagName === 'SPAN' &&
+    element.parentElement?.parentElement?.tagName === 'P' &&
+    element.textContent === text;
 
 const renderWithConfig = ({
   aboutTags = electionAboutTags,
@@ -545,9 +546,7 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByRole('heading', { name: 'Results' }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByText('An ƙirga jihohi 18 cikin 36'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
       expect(screen.getAllByText(/^Yaɗuwa/)).toHaveLength(4);
       expect(
         screen.getByRole('link', { name: 'Kai tsaye' }),
@@ -931,6 +930,51 @@ describe('ArticleElectionResults', () => {
         screen.getByRole('heading', { level: 3, name: 'Awaiting results' }),
       ).toBeInTheDocument();
       expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
+    });
+
+    describe('refresh text', () => {
+      const refreshText = 'Refresh the page to update';
+
+      it.each(['article', 'live', 'topic'] as const)(
+        'shows the refresh text next to last updated while counting on the %s variant',
+        variant => {
+          renderWithConfig({
+            variant,
+            results: {
+              ...electionResultsFixture,
+              status: ElectionStatus.COUNTING,
+            },
+          });
+
+          const lastUpdated = screen.getByText(
+            lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+          );
+          expect(lastUpdated.parentElement).toHaveTextContent(refreshText);
+        },
+      );
+
+      it('uses the service translation', () => {
+        renderWithConfig({
+          translations: {
+            electionResultsBanner: {
+              ...hausaTranslations.electionResultsBanner,
+              refreshText: 'Sabunta shafin',
+            },
+          },
+        });
+
+        expect(screen.getByText('Sabunta shafin')).toBeInTheDocument();
+      });
+
+      it.each([
+        ['counting has not started', ElectionStatus.NOT_YET_STARTED],
+        ['results are final', ElectionStatus.FINISHED],
+        ['results are disputed', ElectionStatus.DATA_DISPUTED],
+      ])('hides the refresh text when %s', (_, status) => {
+        renderWithConfig({ results: { ...electionResultsFixture, status } });
+
+        expect(screen.queryByText(refreshText)).not.toBeInTheDocument();
+      });
     });
 
     it('shows the results heading while counting', () => {

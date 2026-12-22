@@ -61,7 +61,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: 'Intara {returned} kuri {total} zabaruwe',
         spread: 'Ikwirakwizwa',
         live: 'Ikibiriraho',
         liveUpdates: 'amakuru mashya',
@@ -77,6 +76,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Ibyavuye mu matora ya Nigeria 2027',
         votes: 'Amajwi',
+        refreshText: 'Refresh the page to update',
       },
       and: 'na',
       readTime: {

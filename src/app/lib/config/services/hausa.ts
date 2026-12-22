@@ -66,7 +66,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: 'An ƙirga jihohi {returned} cikin {total}',
         spread: 'Yaɗuwa',
         live: 'Kai tsaye',
         liveUpdates: 'sabbin bayanai',
@@ -82,6 +81,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Sakamakon zaɓen shugaban ƙasar Najeriya na 2027',
         votes: "Ƙuri'u",
+        refreshText: 'Refresh the page to update',
       },
       and: 'da',
       readTime: {

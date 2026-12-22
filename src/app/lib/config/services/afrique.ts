@@ -75,7 +75,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: '{returned} États sur {total} dépouillés',
         spread: 'Répartition',
         live: 'En direct',
         liveUpdates: 'mises à jour',
@@ -91,6 +90,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Résultats de la présidentielle nigériane 2027',
         votes: 'Votes',
+        refreshText: 'Refresh the page to update',
       },
       and: 'et',
       readTime: {

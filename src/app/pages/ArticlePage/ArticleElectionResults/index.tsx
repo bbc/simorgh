@@ -9,7 +9,7 @@ import {
   ElectionTranslationKey,
   ElectionTranslations,
 } from '#app/models/types/elections';
-import { TriangleDown } from '#app/components/icons';
+import { RefreshClock, TriangleDown } from '#app/components/icons';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import styles from './index.module.scss';
 
@@ -302,17 +302,30 @@ const ArticleElectionResults = ({
     </button>
   );
 
+  const isCounting = currentStatus === ElectionStatus.COUNTING;
+
   const lastUpdatedLine = !isPreResults && (
     <p className={styles.subtitle}>
-      {subtitleParts ? (
-        <>
-          {subtitleParts.label}
-          <bdi dir="ltr">{subtitleParts.timestamp}</bdi>
-          {subtitleParts.after}
-        </>
-      ) : (
-        subtitle
-      )}
+      <span className={styles.subtitleItems}>
+        <span>
+          {subtitleParts ? (
+            <>
+              {subtitleParts.label}
+              <bdi dir="ltr">{subtitleParts.timestamp}</bdi>
+              {subtitleParts.after}
+            </>
+          ) : (
+            subtitle
+          )}
+        </span>
+        {isCounting && (
+          <span className={styles.refresh}>
+            <VisuallyHiddenText>. </VisuallyHiddenText>
+            <RefreshClock className={styles.refreshIcon} />
+            {t?.refreshText ?? 'Refresh the page to update'}
+          </span>
+        )}
+      </span>
     </p>
   );
 

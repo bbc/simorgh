@@ -289,6 +289,15 @@ export const TriangleDown = ({ className }: { className?: string }) => (
   />
 );
 
+export const RefreshClock = ({ className }: { className?: string }) => (
+  <CurrentColorSvg
+    name="refresh-clock"
+    className={className}
+    width="16"
+    height="16"
+  />
+);
+
 export const Warning = ({
   className,
   css,

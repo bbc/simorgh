@@ -65,7 +65,6 @@ export const service: DefaultServiceConfig = {
     },
     translations: {
       electionResultsBanner: {
-        statesCounted: "Agụọla steeti {returned} n'ime {total}",
         spread: 'Mgbasa',
         live: 'Na Eme Ozugbo',
         liveUpdates: 'mmelite',
@@ -81,6 +80,7 @@ export const service: DefaultServiceConfig = {
         spreadDescription: '{achieved} of {total} states',
         title: 'Mpụtara ntuliaka onyeisiala Naịjirịa 2027',
         votes: 'Vootu',
+        refreshText: 'Refresh the page to update',
       },
       and: 'na',
       readTime: {
