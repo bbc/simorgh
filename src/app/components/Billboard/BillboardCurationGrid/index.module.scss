@@ -107,7 +107,7 @@
   @media #{theme.$mediaQueries-group-3-min-width} and #{theme.$mediaQueries-group-3-max-width} {
     margin-bottom: theme.$spacings-double;
 
-    :only-child {
+    &:only-child {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
 
@@ -120,7 +120,7 @@
   @media #{theme.$mediaQueries-group-4-min-width} {
     margin-bottom: theme.$spacings-double;
 
-    :only-child {
+    &:only-child {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
 
