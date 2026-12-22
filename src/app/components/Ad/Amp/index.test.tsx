@@ -73,38 +73,25 @@ describe('AMP Ads', () => {
   });
 
   describe('Assertions', () => {
-    it('should not render ad placeholder in UK when showAdPlaceholder in service config is false', () => {
-      const { getByLabelText } = render(
-        <div className="amp-geo-group-eea amp-geo-group-gbOrUnknown">
-          {adWithContext('leaderboard', false)}
-        </div>,
-      );
-
-      expect(getByLabelText('Publicités')).not.toBeVisible();
-    });
-
-    it('should render ad placeholder in UK when showAdPlaceholder in service config is true', () => {
-      const { getByLabelText } = render(
-        <div className="amp-geo-group-eea amp-geo-group-gbOrUnknown">
-          {adWithContext('leaderboard', true)}
-        </div>,
-      );
-
-      expect(getByLabelText('Publicités')).toBeVisible();
-    });
-
     it.each`
-      location           | className
-      ${'europe'}        | ${'amp-geo-group-eea'}
-      ${'rest of world'} | ${''}
+      showAdPlaceholder | sectionContainsAccess
+      ${false}          | ${false}
+      ${true}           | ${true}
     `(
-      'should render ad placeholder outside of the UK - $location',
-      ({ className }) => {
-        const { getByLabelText } = render(
-          <div className={className}>{adWithContext('leaderboard')}</div>,
+      'places the access-controlled content correctly when showAdPlaceholder is $showAdPlaceholder',
+      ({ showAdPlaceholder, sectionContainsAccess }) => {
+        const { container, getByLabelText } = render(
+          adWithContext('leaderboard', showAdPlaceholder),
         );
-
-        expect(getByLabelText('Publicités')).toBeVisible();
+        const section = getByLabelText('Publicités');
+        const access = container.querySelector('[amp-access]');
+        expect(access).not.toBeNull();
+        expect(section.contains(access)).toBe(sectionContainsAccess);
+        expect(
+          sectionContainsAccess
+            ? section.contains(access)
+            : access?.contains(section),
+        ).toBe(true);
       },
     );
 

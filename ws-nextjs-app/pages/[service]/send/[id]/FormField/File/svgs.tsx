@@ -1,9 +1,8 @@
 import { ExternalSvg } from '#app/components/icons';
-import styles from './styles';
-import iconStyles from './index.module.scss';
+import styles from './index.module.scss';
 
 export const UploadSvg = () => (
-  <span css={styles.fileUploadIcon}>
+  <span className={styles.fileUploadIcon}>
     <ExternalSvg
       path="images/icons/upload.svg"
       width="14"
@@ -17,7 +16,7 @@ export const UploadSvg = () => (
 export const DeleteSvg = () => (
   <ExternalSvg
     path="images/icons/delete.svg"
-    className={iconStyles.deleteIcon}
+    className={styles.deleteIcon}
     width="17"
     height="18"
     isInverted
