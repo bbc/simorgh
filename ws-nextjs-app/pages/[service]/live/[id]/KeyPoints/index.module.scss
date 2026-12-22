@@ -24,11 +24,11 @@ h2.heading {
   padding: theme.$spacings-double theme.$spacings-full;
 
   @media #{theme.$mediaQueries-group-2-min-width} {
-    padding-inline: 0;
+    padding: theme.$spacings-double 0;
   }
 
   @media #{theme.$mediaQueries-group-4-min-width} {
-    padding-inline: theme.$spacings-double;
+    padding: theme.$spacings-double;
   }
 
   li {
