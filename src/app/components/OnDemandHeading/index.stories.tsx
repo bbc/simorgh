@@ -1,4 +1,4 @@
-import type { Meta } from '@storybook/react';
+import type { Meta } from '@storybook/react-webpack5';
 import OnDemandHeading from '.';
 import readme from './README.md';
 import metadata from './metadata.json';
