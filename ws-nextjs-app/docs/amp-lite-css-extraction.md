@@ -34,9 +34,11 @@ A custom webpack loader (`ws-nextjs-app/scripts/DevCssExtractLoader.cjs`) is inj
 
 **Global (non-module) SCSS:**
 
-Next.js uses `ignore-loader` (`next/dist/compiled/ignore-loader`) for global SCSS files on the server since the server doesn't inject stylesheets into the document. This means their CSS would never reach `DevCssExtractLoader` via the CSS-module path above. Theme files used to rely on this, but are now CSS modules.
+Next.js uses `ignore-loader` (`next/dist/compiled/ignore-loader`) for global SCSS files on the server since the server doesn't inject stylesheets into the document. This means their CSS would never reach `DevCssExtractLoader` via the CSS-module path above.
 
-To capture these, `next.config.js` also replaces `ignore-loader` rules for global SCSS files on the server dev build with a `sass-loader → css-loader → DevCssExtractLoader` chain. The resulting module is still discarded server-side (the JS export is unused), but `DevCssExtractLoader` intercepts the `css-loader` JS output and writes the CSS into `build/dev-css-modules.css` alongside the CSS module output.
+> **Not currently used:** no global (non-module) SCSS is imported anywhere. Theme files used to be global, but are now CSS modules, so all CSS reaches `DevCssExtractLoader` via the CSS-module path above. The workaround below (`replaceIgnoreLoaderForScss` in `webpackDevLoaderUtils.cjs`) can be removed along with its tests.
+
+To capture global SCSS, `next.config.js` replaces `ignore-loader` rules for global SCSS files on the server dev build with a `sass-loader → css-loader → DevCssExtractLoader` chain. The resulting module is still discarded server-side (the JS export is unused), but `DevCssExtractLoader` intercepts the `css-loader` JS output and writes the CSS into `build/dev-css-modules.css` alongside the CSS module output.
 
 > **Why after `css-loader` and not before?** Extracting before `css-loader` (e.g. from the raw SCSS output of `sass-loader`) would yield un-scoped class names (e.g. `.h2`) that don't match any elements in the rendered HTML. The hashed names are only available after `css-loader` has processed the file.
 
