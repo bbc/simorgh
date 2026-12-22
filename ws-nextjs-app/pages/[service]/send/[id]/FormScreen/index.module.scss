@@ -73,10 +73,7 @@ h1.heading:focus {
 }
 
 .privacyNotice {
-  @include theme.typography-from-scale-and-variant(
-    longPrimer,
-    'sans-regular'
-  );
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-regular');
 
   p {
     color: theme.$palette-black;

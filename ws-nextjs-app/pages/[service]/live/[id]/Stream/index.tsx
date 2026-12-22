@@ -10,9 +10,9 @@ import {
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
+import clsx from 'clsx';
 import { StreamResponse } from '../Post/types';
 import Post from '../Post';
-import clsx from 'clsx';
 import styles from './index.module.scss';
 
 type Props = {

@@ -1,0 +1,4 @@
+// AV embed pages render without PageLayoutWrapper, so they don't get GlobalStyles' normalize rules.
+body {
+  margin: 0;
+}

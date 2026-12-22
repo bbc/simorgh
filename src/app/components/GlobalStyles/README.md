@@ -27,9 +27,10 @@ available SCSS routes change behaviour or carry unacceptable risk:
   overriding component class styles.
 - **A plain global stylesheet** can only be imported from `pages/_app` in
   Next.js. `_app` renders AV embed pages outside `PageLayoutWrapper`, so those
-  pages do not receive these rules today and set only `body { margin: 0 }`
-  themselves. Importing the stylesheet in `_app` would newly apply normalize and
-  `box-sizing: border-box` to the embedded media player.
+  pages do not receive these rules today. The only global rule they get is
+  `body { margin: 0 }`, from `ws-nextjs-app/pages/global.scss`, which `_app`
+  imports for every page. Moving these rules into that stylesheet would newly
+  apply normalize and `box-sizing: border-box` to the embedded media player.
 
 Converting this component should therefore be done deliberately, alongside a
 decision about whether AV embed pages should receive the same baseline.

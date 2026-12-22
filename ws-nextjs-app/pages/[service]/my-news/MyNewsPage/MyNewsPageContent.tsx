@@ -263,12 +263,7 @@ const MyNewsPageContent = ({
         hasAmpPage={false}
         lang={lang}
       />
-      <Heading
-        level={1}
-        id="content"
-        tabIndex={-1}
-        className={styles.heading}
-      >
+      <Heading level={1} id="content" tabIndex={-1} className={styles.heading}>
         {title}
       </Heading>
       {bothSectionsFailed ? (

@@ -4,11 +4,11 @@ import { LiveRegionContextProvider } from '#app/components/LiveRegion/LiveRegion
 import LiveRegion from '#app/components/LiveRegion';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useViewTracker from '#app/hooks/useViewTracker';
+import clsx from 'clsx';
 import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import { useFormContext } from '../FormContext';
 import { Section } from '../types';
 import FormField from '../FormField';
-import clsx from 'clsx';
 import styles from './index.module.scss';
 import Submit from '../SubmitButton';
 import fallbackTranslations from '../fallbackTranslations';
@@ -91,7 +91,10 @@ export default function FormScreen({
                 <div
                   // eslint-disable-next-line react/no-danger
                   dangerouslySetInnerHTML={{ __html: sectionText.description }}
-                  className={clsx(styles.description, styles.fieldsetDescription)}
+                  className={clsx(
+                    styles.description,
+                    styles.fieldsetDescription,
+                  )}
                 />
               )}
             </legend>
@@ -132,7 +135,9 @@ export default function FormScreen({
 
           {privacyNotice && (
             <div className={styles.privacyContainer}>
-              <strong className={styles.privacyHeading}>{dataPolicyHeading}</strong>
+              <strong className={styles.privacyHeading}>
+                {dataPolicyHeading}
+              </strong>
               <div
                 // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{ __html: privacyNotice }}

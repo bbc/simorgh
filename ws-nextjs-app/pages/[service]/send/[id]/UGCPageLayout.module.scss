@@ -12,22 +12,24 @@
 }
 
 // Each image-set value only replaces the plain URL where the browser supports it.
-@supports (background: -webkit-image-set(url('') type('image/png'))) {
+// The -webkit- block comes last because autoprefixer also matches the unprefixed
+// block on -webkit-image-set support, and the prefixed value must then win.
+@supports (background: image-set(url('') type('image/png'))) {
   @media #{theme.$mediaQueries-group-3-min-width} {
     .background {
       background: var(
-        --ugc-page-background-webkit-image-set,
+        --ugc-page-background-image-set,
         var(--ugc-page-background)
       );
     }
   }
 }
 
-@supports (background: image-set(url('') type('image/png'))) {
+@supports (background: -webkit-image-set(url('') type('image/png'))) {
   @media #{theme.$mediaQueries-group-3-min-width} {
     .background {
       background: var(
-        --ugc-page-background-image-set,
+        --ugc-page-background-webkit-image-set,
         var(--ugc-page-background)
       );
     }

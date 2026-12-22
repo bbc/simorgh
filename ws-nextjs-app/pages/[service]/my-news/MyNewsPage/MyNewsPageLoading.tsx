@@ -9,12 +9,7 @@ const MyNewsPageLoading = () => {
 
   return (
     <>
-      <Heading
-        id="content"
-        tabIndex={-1}
-        level={1}
-        className={styles.heading}
-      >
+      <Heading id="content" tabIndex={-1} level={1} className={styles.heading}>
         {translations?.myNews?.title}
       </Heading>
       <MyNewsSpinner label={loadingText} testId="my-news-page-spinner" />

@@ -80,9 +80,7 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
       />
       <main role="main" className={styles.main}>
         <div className={styles.inner}>
-          <div
-            className={clsx('media-player', styles.layout)}
-          >
+          <div className={clsx('media-player', styles.layout)}>
             <Heading
               id="content"
               level={1}
@@ -90,9 +88,7 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
             >
               {title}
             </Heading>
-            <Text
-              className={clsx('description', styles.description)}
-            >
+            <Text className={clsx('description', styles.description)}>
               {description}
             </Text>
             {mediaCollectionCuration && (

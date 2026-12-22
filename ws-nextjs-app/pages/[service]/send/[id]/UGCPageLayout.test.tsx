@@ -570,9 +570,7 @@ describe('UGC Page Layout background', () => {
     expect(
       style.getPropertyValue('--ugc-page-background-webkit-image-set'),
     ).toBe('');
-    expect(style.getPropertyValue('--ugc-page-background-image-set')).toBe(
-      '',
-    );
+    expect(style.getPropertyValue('--ugc-page-background-image-set')).toBe('');
   });
 
   it('Uses a fixed image background with image-set alternatives when pageBackgroundTemplateUrl is present', async () => {
