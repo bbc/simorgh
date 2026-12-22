@@ -1,4 +1,5 @@
 import { use, useState, useEffect, useRef } from 'react';
+import clsx from 'clsx';
 import { RequestContext } from '#app/contexts/RequestContext';
 import useToggle from '#app/hooks/useToggle';
 import Heading from '#app/components/Heading';
@@ -13,8 +14,7 @@ import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import styles from './styles';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 import LiveLabelHeader from './LiveLabelHeader';
 import LiveElectionBanner from './LiveElectionBanner';
 
@@ -100,7 +100,9 @@ const Header = ({
 
   const Title = (
     <span
-      css={isWithImageLayout ? styles.titleWithImage : styles.titleWithoutImage}
+      className={
+        isWithImageLayout ? styles.titleWithImage : styles.titleWithoutImage
+      }
     >
       {title}
     </span>
@@ -109,30 +111,30 @@ const Header = ({
   if (shouldShowElectionBanner || showSportData) {
     return (
       <>
-        <div css={styles.headerContainer}>
-          <div css={styles.backgroundContainer}>
+        <div className={styles.headerContainer}>
+          <div className={styles.backgroundContainer}>
             <div
-              css={[
+              className={clsx(
                 styles.backgroundColor,
                 showSportData && styles.backgroundColorSportData,
                 shouldShowElectionBanner &&
                   styles.backgroundColorElectionBanner,
-              ]}
+              )}
             />
           </div>
-          <div css={styles.contentContainer}>
+          <div className={styles.contentContainer}>
             <Heading
               size="trafalgar"
               level={1}
               id="content"
               tabIndex={-1}
-              className={textStyles.heading}
+              className={styles.heading}
             >
               <div
-                css={[
+                className={clsx(
                   styles.singleColumnTitleRow,
                   showSportData && styles.sportTitleRow,
-                ]}
+                )}
               >
                 {showLiveLabel && (
                   <LiveLabelHeader
@@ -140,7 +142,7 @@ const Header = ({
                     showSportData={showSportData || shouldShowElectionBanner}
                   />
                 )}
-                <div css={styles.singleColumnTitleText}>{title}</div>
+                <div className={styles.singleColumnTitleText}>{title}</div>
               </div>
             </Heading>
             {showSportData && (
@@ -154,20 +156,27 @@ const Header = ({
   }
 
   return (
-    <div css={[styles.headerContainer, styles.headerContainerForcedColours]}>
-      <div css={styles.backgroundContainer}>
-        <div css={styles.backgroundColor} />
+    <div
+      className={clsx(
+        styles.headerContainer,
+        styles.headerContainerForcedColours,
+      )}
+    >
+      <div className={styles.backgroundContainer}>
+        <div className={styles.backgroundColor} />
       </div>
       <div
-        css={[
+        className={clsx(
           isWithImageLayout
             ? styles.contentWithImageContainer
             : styles.contentContainer,
-          !isMediaOpen && isWithImageLayout && { gap: '2rem' },
-        ]}
+          !isMediaOpen && isWithImageLayout && styles.contentWithImageGap,
+        )}
       >
         {isHeaderImage ? (
-          <div css={[isMediaOpen ? styles.hideImage : styles.headerImage]}>
+          <div
+            className={isMediaOpen ? styles.hideImage : styles.headerImage}
+          >
             <Image
               alt=""
               src={srcWebp}
@@ -186,25 +195,26 @@ const Header = ({
         ) : null}
 
         <div
-          css={[
+          className={clsx(
             shouldShowLiveMedia && styles.liveMediaAndTextContainer,
             isWithImageLayout && !isMediaOpen && styles.textWrapper,
-          ]}
+          )}
         >
           <div
-            css={[
+            className={clsx(
               isWithImageLayout
                 ? styles.textContainerWithImage
                 : styles.textContainerWithoutImage,
-              shouldShowLiveMedia && [styles.fixedHeight, { width: '100%' }],
-            ]}
+              shouldShowLiveMedia && styles.fixedHeight,
+              shouldShowLiveMedia && styles.fullWidth,
+            )}
           >
             <Heading
               size="trafalgar"
               level={1}
               id="content"
               tabIndex={-1}
-              className={textStyles.heading}
+              className={styles.heading}
             >
               {showLiveLabel ? (
                 <LiveLabelHeader
@@ -220,20 +230,24 @@ const Header = ({
             {description && (
               <Text
                 as="p"
-                className={textStyles.description}
-                css={[
+                className={clsx(
                   styles.description,
                   showLiveLabel &&
                     !isWithImageLayout &&
                     styles.layoutWithLiveLabelNoImage,
-                ]}
+                )}
               >
                 {description}
               </Text>
             )}
           </div>
           {shouldShowLiveMedia && (
-            <div css={[styles.liveMedia, isMediaOpen && styles.liveMediaOpen]}>
+            <div
+              className={clsx(
+                styles.liveMedia,
+                isMediaOpen && styles.liveMediaOpen,
+              )}
+            >
               <LiveHeaderMedia
                 mediaCollection={mediaCollections ?? null}
                 clickCallback={watchVideoClickHandler}
