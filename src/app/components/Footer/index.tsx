@@ -14,10 +14,8 @@ const openPrivacyManagerModal = (e: MouseEvent<HTMLAnchorElement>) => {
   }
 };
 
-const SEND_PAGE_URL_PATTERN = /^https:\/\/www\.bbc\.com\/[^/]+\/send\//;
-
 export default () => {
-  const { showAdsBasedOnLocation, isLite } = use(RequestContext);
+  const { showAdsBasedOnLocation } = use(RequestContext);
   const { footer } = use(ServiceContext);
 
   const {
@@ -51,14 +49,7 @@ export default () => {
           );
         }
       } else {
-        return (
-          <Link
-            text={text}
-            href={href}
-            lang={lang}
-            optOutOfLite={isLite && SEND_PAGE_URL_PATTERN.test(href)}
-          />
-        );
+        return <Link text={text} href={href} lang={lang} />;
       }
       return null;
     })

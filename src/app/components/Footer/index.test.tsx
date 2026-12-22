@@ -44,40 +44,6 @@ describe('Footer', () => {
     });
   });
 
-  describe('Contact us link', () => {
-    it('should link to the canonical bbc.com send page', () => {
-      render(<Footer />, { service: 'pidgin', isLite: true });
-      expect(screen.getByText('Call BBC')).toHaveAttribute(
-        'href',
-        'https://www.bbc.com/pidgin/send/u50853577',
-      );
-    });
-
-    it('should keep Lite users on the canonical send page because the form needs JavaScript', () => {
-      render(<Footer />, { service: 'pidgin', isLite: true });
-      const contactUsLink = screen.getByText('Call BBC');
-
-      expect(contactUsLink).toHaveAttribute('data-ignore-lite', 'true');
-      expect(contactUsLink).toHaveAttribute('data-opt-out-lite', 'true');
-    });
-
-    it('should not opt other footer links out of Lite', () => {
-      render(<Footer />, { service: 'pidgin', isLite: true });
-      const otherLink = screen.getByText('BBC News for oda languages');
-
-      expect(otherLink).not.toHaveAttribute('data-ignore-lite');
-      expect(otherLink).not.toHaveAttribute('data-opt-out-lite');
-    });
-
-    it('should not add Lite opt-out attributes on canonical', () => {
-      render(<Footer />, { service: 'pidgin' });
-      const contactUsLink = screen.getByText('Call BBC');
-
-      expect(contactUsLink).not.toHaveAttribute('data-ignore-lite');
-      expect(contactUsLink).not.toHaveAttribute('data-opt-out-lite');
-    });
-  });
-
   describe('Collective News Text', () => {
     it('should render the Collective Newsroom text when it is present', () => {
       render(<Footer />, {
