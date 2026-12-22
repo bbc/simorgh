@@ -10,8 +10,7 @@ import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import LinkedData from '#app/components/LinkedData';
 import { LiveTVPageProps } from './types';
-import styles from './styles';
-import textStyles from './LiveTvPageLayout.module.scss';
+import styles from './LiveTvPageLayout.module.scss';
 
 const renderCuration = ({
   curation,
@@ -64,7 +63,7 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
     (mediaCollectionCuration ? 1 : 0) + (filteredCurations?.length || 0);
 
   return (
-    <div css={styles.pageWrapper}>
+    <div className={styles.pageWrapper}>
       <ATIAnalytics />
       <ChartbeatAnalytics title={title} />
       <MetadataContainer
@@ -79,34 +78,28 @@ export default function LiveTvLayout({ pageData }: LiveTVPageProps) {
         seoTitle={metadataTitle}
         description={metadataDescription}
       />
-      <main role="main" css={styles.main}>
-        <div css={styles.inner}>
-          <div
-            css={[styles.padding, styles.reorderedLayout]}
-            className="media-player"
-          >
+      <main role="main" className={styles.main}>
+        <div className={styles.inner}>
+          <div className={clsx('media-player', styles.reorderedLayout)}>
             <Heading
               id="content"
               level={1}
-              className={clsx('title', textStyles.title)}
+              className={clsx('title', styles.title)}
             >
               {title}
             </Heading>
-            <Text
-              css={styles.description}
-              className={clsx('description', textStyles.description)}
-            >
+            <Text className={clsx('description', styles.description)}>
               {description}
             </Text>
             {mediaCollectionCuration && (
-              <div role="presentation" css={styles.playerMargins}>
+              <div role="presentation" className={styles.playerMargins}>
                 {renderCuration({
                   curation: mediaCollectionCuration,
                   curationLength: totalCurationLength,
                 })}
               </div>
             )}
-            <div css={styles.curationStyles} className="curations">
+            <div className={clsx('curations', styles.curations)}>
               {filteredCurations?.map(curation =>
                 renderCuration({
                   curation,

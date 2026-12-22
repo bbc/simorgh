@@ -1,0 +1,24 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  width: 100%;
+}
+
+.usefulLinksWrapper {
+  width: 100%;
+  padding-inline: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-inline: theme.pixelsToRem-px-to-rem(120);
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: theme.pixelsToRem-px-to-rem(1008);
+    padding-inline: theme.pixelsToRem-px-to-rem(200);
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    padding-inline: theme.pixelsToRem-px-to-rem(100);
+    margin: 0 auto;
+  }
+}

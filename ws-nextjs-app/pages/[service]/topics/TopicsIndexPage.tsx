@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import MetadataContainer from '#app/components/Metadata';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import { TopicsPageProps } from '#app/lib/config/fixtures/types';
-import styles from './index.styles';
+import styles from './TopicsIndexPage.module.scss';
 
 const TopicsPage = ({
   service,
@@ -37,7 +37,7 @@ const TopicsPage = ({
   const metadataTitle = activePage >= 2 ? seoPaginatedTitle : headline;
 
   return (
-    <main css={styles.container}>
+    <main className={styles.container}>
       <ATIAnalytics />
       <MetadataContainer
         title={metadataTitle}
@@ -45,7 +45,7 @@ const TopicsPage = ({
         hasAmpPage={false}
         lang={lang}
       />
-      <div css={styles.usefulLinksWrapper}>
+      <div className={styles.usefulLinksWrapper}>
         <UsefulLinks
           title={headline}
           summaries={summaries}
