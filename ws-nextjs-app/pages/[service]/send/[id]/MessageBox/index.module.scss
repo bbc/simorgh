@@ -1,5 +1,18 @@
 @use '@scss/themeTokens' as theme;
 
+.errorSvg {
+  fill: theme.$palette-white;
+  vertical-align: middle;
+  margin-inline-end: 0.75rem;
+  min-width: 1.5rem;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    path {
+      fill: currentColor;
+    }
+  }
+}
+
 .errorIcon {
   color: theme.$palette-white;
 

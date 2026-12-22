@@ -29,18 +29,6 @@ export default {
       display: 'inline-block',
       marginTop: `${spacings.HALF}rem`,
     }),
-  errorSvg: ({ mq, palette }: Theme) =>
-    css({
-      fill: palette.WHITE,
-      verticalAlign: 'middle',
-      marginInlineEnd: '0.75rem',
-      minWidth: '1.5rem',
-      [mq.FORCED_COLOURS]: {
-        path: {
-          fill: 'currentColor',
-        },
-      },
-    }),
   errorMessageBox: ({ palette }: Theme) =>
     css({
       backgroundColor: palette.ERROR_CORE,

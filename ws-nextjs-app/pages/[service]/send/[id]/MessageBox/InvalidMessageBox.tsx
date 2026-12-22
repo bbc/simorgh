@@ -13,7 +13,7 @@ import fallbackTranslations from '../fallbackTranslations';
 import iconStyles from './index.module.scss';
 
 const ErrorSymbol = () => (
-  <span css={styles.errorSvg}>
+  <span className={iconStyles.errorSvg}>
     <ExternalSvg
       path="images/icons/error.svg"
       className={iconStyles.errorIcon}
