@@ -1,4 +1,5 @@
 @use '../px-to-rem' as *;
+@use './errorMainFallback.scss' as errorMainFallback;
 
 :root {
   --font-size-atlas-group-a: #{px-to-rem(78)};
@@ -105,5 +106,37 @@
   --line-height-minion-group-b: #{px-to-rem(22)};
   --font-size-minion-group-d: #{px-to-rem(13)};
   --line-height-minion-group-d: #{px-to-rem(22)};
-
 }
+
+@include errorMainFallback.apply(
+  (
+    status: (
+      font-size: 19,
+      line-height: 24,
+    ),
+    heading: (
+      font-size: 25,
+      line-height: 32,
+    ),
+  ),
+  (
+    status: (
+      font-size: 23,
+      line-height: 32,
+    ),
+    heading: (
+      font-size: 31,
+      line-height: 40,
+    ),
+  ),
+  (
+    status: (
+      font-size: 28,
+      line-height: 38,
+    ),
+    heading: (
+      font-size: 42,
+      line-height: 58,
+    ),
+  )
+);

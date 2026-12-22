@@ -12,7 +12,22 @@ const MAX_CACHEABLE_STYLESHEET_LENGTH = 64 * 1024;
 const MAX_CACHED_STYLESHEETS = 32;
 const logger = nodeLogger(__filename);
 
-type CandidateSelector = { text: string; requiredClasses: string[] };
+type CandidateSelector = {
+  text: string;
+  requiredClasses: string[];
+  requiredAttributes: string[];
+};
+
+const IOS_STANDALONE_ATTRIBUTE = 'data-is-ios-standalone';
+const RENDERED_HTML_ATTRIBUTES = new Set([
+  'data-error-main-heading',
+  'data-error-main-status',
+  IOS_STANDALONE_ATTRIBUTE,
+]);
+const IOS_STANDALONE_FONT_FAMILIES = new Set([
+  'ReithSansIOSStandalone',
+  'ReithSerifIOSStandalone',
+]);
 
 const parsedStylesheetCache = new Map<string, Root>();
 
@@ -51,6 +66,12 @@ const toCandidateSelectors = (selectorList: string) => {
             ? [node.value]
             : [],
         ),
+        requiredAttributes: selector.nodes.flatMap(node =>
+          node.type === 'attribute' &&
+          RENDERED_HTML_ATTRIBUTES.has(node.attribute)
+            ? [node.attribute]
+            : [],
+        ),
       });
     });
 
@@ -84,6 +105,19 @@ const removeEmptyConditionalAtRules = (root: Root) => {
   });
 };
 
+const removeIOSStandaloneFontFaces = (root: Root) => {
+  root.walkAtRules('font-face', fontFace => {
+    let family: string | undefined;
+    fontFace.walkDecls('font-family', declaration => {
+      family = declaration.value.replace(/^['"]|['"]$/g, '');
+    });
+
+    if (family && IOS_STANDALONE_FONT_FAMILIES.has(family)) {
+      fontFace.remove();
+    }
+  });
+};
+
 const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
   // Include all HTML tokens, not just class attributes, to retain classes used
   // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
@@ -93,11 +127,19 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     const root = parseStylesheet(css);
 
     root.walkRules(rule => {
-      if (!rule.selector.includes('__')) return;
+      const hasModuleClass = rule.selector.includes('__');
+      const hasRenderedHtmlAttribute = [...RENDERED_HTML_ATTRIBUTES].some(
+        attribute => rule.selector.includes(attribute),
+      );
+      if (!hasModuleClass && !hasRenderedHtmlAttribute) return;
 
       const selectors = getCandidateSelectors(rule.selector);
-      const usedSelectors = selectors.filter(({ requiredClasses }) =>
-        requiredClasses.every(className => renderedTokens.has(className)),
+      const usedSelectors = selectors.filter(
+        ({ requiredClasses, requiredAttributes }) =>
+          requiredClasses.every(className => renderedTokens.has(className)) &&
+          requiredAttributes.every(attribute =>
+            renderedHtml.includes(attribute),
+          ),
       );
 
       if (!usedSelectors.length) {
@@ -108,6 +150,10 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
         });
       }
     });
+
+    if (!renderedHtml.includes(IOS_STANDALONE_ATTRIBUTE)) {
+      removeIOSStandaloneFontFaces(root);
+    }
 
     removeEmptyConditionalAtRules(root);
 

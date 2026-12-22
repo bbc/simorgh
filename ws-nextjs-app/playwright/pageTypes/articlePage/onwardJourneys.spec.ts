@@ -139,15 +139,17 @@ test.describe('articlePage', () => {
     });
 
     const requestOnwardJourney = async (onwardJourney: string) => {
-      if (!onwardJourneyRequests.has(onwardJourney)) {
-        await page
-          .getByTestId(`onward-journey-skeleton-${onwardJourney}`)
-          .first()
-          .scrollIntoViewIfNeeded();
-      }
-
       await expect
-        .poll(() => onwardJourneyRequests.has(onwardJourney))
+        .poll(async () => {
+          if (!onwardJourneyRequests.has(onwardJourney)) {
+            await page.evaluate(testId => {
+              document
+                .querySelector(`[data-testid="${testId}"]`)
+                ?.scrollIntoView();
+            }, `onward-journey-skeleton-${onwardJourney}`);
+          }
+          return onwardJourneyRequests.has(onwardJourney);
+        })
         .toBe(true);
     };
 

@@ -68,6 +68,16 @@ describe('treeshakeCssModuleRules', () => {
     );
   });
 
+  it('prunes ErrorMain theme fallbacks when their matching markup is absent', () => {
+    const css =
+      'html [data-error-main-status]{font-size:1rem}html [data-error-main-heading]{font-family:serif}';
+
+    expect(treeshakeCssModuleRules(css, '<main></main>')).toBe('');
+    expect(
+      treeshakeCssModuleRules(css, '<span data-error-main-status=""></span>'),
+    ).toBe('html [data-error-main-status]{font-size:1rem}');
+  });
+
   it('keeps classes referenced by AMP actions even if absent from class attributes', () => {
     const css = '.Navigation_open__abc{display:block}';
     const html =
@@ -99,6 +109,22 @@ describe('treeshakeCssModuleRules', () => {
       '@layer components{}:root{--brand:red}@font-face{font-family:Reith;src:url(font.woff2)}@keyframes spin{to{transform:rotate(360deg)}}';
 
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
+  });
+
+  it('removes iOS standalone font faces and variants while preserving display-mode styles', () => {
+    const css =
+      '@font-face{font-family:"ReithSansIOSStandalone";src:url(ios-sans.woff2)}' +
+      '@font-face{font-family:"ReithSerifIOSStandalone";src:url(ios-serif.woff2)}' +
+      '@media (display-mode:standalone){@font-face{font-family:"ReithSans";src:url(pwa-sans.woff2)}:root{--font:"ReithSans"}}' +
+      ':root[data-is-ios-standalone=true]{--font:"ReithSerifIOSStandalone"}';
+
+    const result = treeshakeCssModuleRules(css, '<html><body></body></html>');
+
+    expect(result).not.toContain('ReithSansIOSStandalone');
+    expect(result).not.toContain('ReithSerifIOSStandalone');
+    expect(result).toContain('@media (display-mode:standalone)');
+    expect(result).toContain('font-family:"ReithSans"');
+    expect(result).toContain('--font:"ReithSans"');
   });
 
   it('removes empty container queries that are invalid in AMP', () => {
