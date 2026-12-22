@@ -164,11 +164,7 @@ export default ({
                 </a>
               </Heading>
               {description && (
-                <Text
-                  as="p"
-                  className={textStyles.description}
-                  css={styles.description}
-                >
+                <Text as="p" className={textStyles.description}>
                   {description}
                 </Text>
               )}

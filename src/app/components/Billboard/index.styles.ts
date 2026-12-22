@@ -160,10 +160,6 @@ export default {
         width: '50%',
       },
     }),
-  description: () =>
-    css({
-      margin: 0,
-    }),
   curationGridSection: ({ mq, spacings }: Theme) =>
     css({
       width: '100%',
