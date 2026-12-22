@@ -4,9 +4,9 @@
 /* eslint-disable no-undef */
 /* eslint-disable no-restricted-globals */
 
-const version = 'v0.3.11';
+const version = 'v0.3.12';
 // Update cache name when changing caching logic / changes in offlinepage.tsx
-const cacheName = 'simorghCache_v5';
+const cacheName = 'simorghCache_v6';
 const pwaClients = new Map();
 let isPWADeviceOffline = false;
 

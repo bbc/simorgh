@@ -265,7 +265,7 @@ describe('Service Worker', () => {
 
           expect(responseBody).toBe(`${assetUrl}-cached`);
           expect(global.fetch).not.toHaveBeenCalled();
-          expect(caches.open).toHaveBeenCalledWith('simorghCache_v5');
+          expect(caches.open).toHaveBeenCalledWith('simorghCache_v6');
         },
       );
     });
@@ -693,8 +693,8 @@ describe('Service Worker', () => {
 
   describe('version', () => {
     const CURRENT_VERSION = {
-      number: 'v0.3.11',
-      fileContentHash: 'f283f44672f99edf0d612781315f5c01',
+      number: 'v0.3.12',
+      fileContentHash: '6f6626fd4b757d8b8d153eddd7ba1f2a',
     };
 
     it(`version number should be ${CURRENT_VERSION.number}`, async () => {

@@ -1,4 +1,6 @@
 @use './fontVariantAliases.scss';
+@use '../fontFamilies.scss' as fontFamilies;
+@use './errorMainFallback.scss' as errorMainFallback;
 @use '../themeRoot.scss';
 
 #{themeRoot.$selector} {
@@ -13,3 +15,5 @@
   --sans-bold-font-style: normal;
   --sans-bold-font-weight: 700;
 }
+
+@include errorMainFallback.heading(fontFamilies.$apple-sd-gothic-pro, 700);

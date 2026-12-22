@@ -1,4 +1,6 @@
 @use './fontVariantAliases.scss';
+@use '../fontFamilies.scss' as fontFamilies;
+@use './errorMainFallback.scss' as errorMainFallback;
 @use '../themeRoot.scss';
 
 #{themeRoot.$selector} {
@@ -17,3 +19,5 @@
   --sans-bold-italic-font-style: italic;
   --sans-bold-italic-font-weight: 700;
 }
+
+@include errorMainFallback.heading(fontFamilies.$helmet, 700);

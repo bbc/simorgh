@@ -72,6 +72,11 @@ the initial `class` attributes. Canonical CSS is unchanged.
 Themes that don't match the page's `data-theme` are also removed. Bundled chunks
 can contain several services' themes.
 
+The two ErrorMain fallback attributes (`data-error-main-status` and
+`data-error-main-heading`) are also checked against rendered markup so their
+theme rules are omitted from AMP/Lite output when the corresponding element is
+absent. Other global attribute selectors remain untouched.
+
 Unused custom properties are removed after selector pruning, then font sources
 and vendor prefixes are optimised. AMP regression fixtures include the large
 Hindi and Russian articles and check the combined byte size of `amp-custom`
@@ -88,11 +93,12 @@ Before inlining, `treeshakeCssModuleRules` removes selectors that require a
 CSS-module class absent from the rendered HTML. This avoids shipping entire
 component variants and unrelated components bundled into shared CSS chunks.
 Selector lists are filtered individually using `postcss-selector-parser`;
-global rules, Emotion styles, font faces, keyframes and classes inside functional
-pseudo-classes are retained. Classes mentioned in AMP bindings or templates are
-also retained, along with hover, focus, attribute-dependent and responsive rules
-for rendered classes. No DOM matching is used, so transient interactive states
-are not mistaken for unused styles.
+global rules other than the two ErrorMain fallback attributes, Emotion styles,
+font faces, keyframes and classes inside functional pseudo-classes are retained.
+Classes mentioned in AMP bindings or templates are also retained, along with
+hover, focus, attribute-dependent and responsive rules for rendered classes. No
+DOM matching is used, so transient interactive states are not mistaken for
+unused styles.
 
 This runs before custom-property pruning, font-source trimming and vendor-prefix
 optimization, allowing variables used only by removed rules to be removed too.

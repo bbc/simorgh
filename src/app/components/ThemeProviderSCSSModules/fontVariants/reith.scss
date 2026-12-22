@@ -1,7 +1,11 @@
 @use './fontVariantAliases.scss';
 @use './reithVariants.scss' as reith;
+@use '../fontFamilies.scss' as fontFamilies;
+@use './errorMainFallback.scss' as errorMainFallback;
 @use '../themeRoot.scss';
 
 #{themeRoot.$selector} {
   @include reith.reith-font-variants;
 }
+
+@include errorMainFallback.heading(fontFamilies.$reith-serif, 500);

@@ -42,10 +42,17 @@ describe('SCSS theme scoping', () => {
       .match(/withThemeProvider\(\w+, '([^']+)'\)/)?.[1];
     const { css } = sass.compile(path.join(themesPath, `${theme}.module.scss`));
     const rootSelectors = css.match(/:root[^{]*(?= \{)/g) ?? [];
+    const scopedRoot = `:root[data-theme=${name}]:not(.unscoped)`;
+    const iosSelectors = css.includes('data-is-ios-standalone')
+      ? [`${scopedRoot}[data-is-ios-standalone=true]`]
+      : [];
 
     expect(rootSelectors.length).toBeGreaterThan(0);
     expect(new Set(rootSelectors)).toEqual(
-      new Set([`:root[data-theme=${name}]:not(.unscoped)`]),
+      new Set([scopedRoot, ...iosSelectors]),
+    );
+    expect(new Set(css.match(/[^\s{}][^{}]*(?= \[data-error-main-)/g))).toEqual(
+      new Set([`html[data-theme=${name}]:not(.unscoped)`]),
     );
   });
 });

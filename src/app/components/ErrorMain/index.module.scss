@@ -1,0 +1,154 @@
+@use '@scss/themeTokens' as theme;
+@use '../ThemeProviderSCSSModules/fontMediaQueries.scss' as fontMediaQueries;
+@use '../ThemeProviderSCSSModules/fontFamilies' as fontFamilies;
+
+.main {
+  width: 100%;
+  max-width: theme.$gridWidths-grid-width-1280;
+  margin: 0 auto;
+  padding-bottom: theme.pixelsToRem-px-to-rem(64);
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 theme.$spacings-full;
+}
+
+.statusCode {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  @media #{fontMediaQueries.$group-b-min-width} {
+    font-size: 1.375rem;
+    line-height: 1.625rem;
+  }
+  @media #{fontMediaQueries.$group-d-min-width} {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
+
+  display: block;
+  padding: theme.$spacings-quintuple 0 theme.$spacings-full;
+  font-family: fontFamilies.$reith-sans;
+  color: theme.$palette-postbox;
+  font-weight: 600;
+}
+
+// Repeating the classes outranks the theme-scoped [data-error-main-*] fallbacks in
+// ThemeProviderSCSSModules, which only target browsers without custom properties.
+.main.main .statusCode.statusCode {
+  @include theme.fontSizes-gel-font-size(paragon);
+}
+
+.heading {
+  font-family: ReithSerif, 'BBC Reith Qalam', Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 2rem;
+  font-weight: 500;
+  @media #{fontMediaQueries.$group-b-min-width} {
+    font-size: 2rem;
+    line-height: 2.25rem;
+  }
+  @media #{fontMediaQueries.$group-d-min-width} {
+    font-size: 2.75rem;
+    line-height: 3rem;
+  }
+
+  margin-top: 0;
+  color: theme.$palette-shadow;
+}
+
+.main.main .heading.heading {
+  @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
+}
+
+.paragraph {
+  padding-top: theme.pixelsToRem-px-to-rem(3.2);
+}
+
+@media #{theme.$mediaQueries-group-2-min-width} {
+  .content {
+    padding: 0 theme.$spacings-double;
+  }
+}
+
+@media #{theme.$mediaQueries-group-4-min-width} {
+  .main {
+    max-width: theme.$gridWidths-grid-width-1008;
+  }
+
+  .content {
+    width: 83.333333%;
+    margin-left: 16.666667%;
+    margin-inline-start: 16.666667%;
+    padding: 0;
+
+    :global([dir='rtl']) & {
+      margin-left: 0;
+      margin-right: 16.666667%;
+    }
+  }
+}
+
+@media #{theme.$mediaQueries-group-5-min-width} {
+  .main {
+    max-width: theme.$gridWidths-grid-width-1280;
+  }
+
+  .content {
+    width: 66.666667%;
+    margin-left: 33.333333%;
+    margin-inline-start: 33.333333%;
+
+    :global([dir='rtl']) & {
+      margin-left: 0;
+      margin-right: 33.333333%;
+    }
+  }
+}
+
+@supports (display: grid) {
+  .main {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: theme.$spacings-full;
+  }
+
+  .content {
+    width: auto;
+    margin: 0;
+    grid-column: 1 / -1;
+
+    :global([dir='rtl']) & {
+      margin: 0;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    .main {
+      column-gap: theme.$spacings-double;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    .main {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .content {
+      grid-column: 2 / span 6;
+      padding: 0;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    .main {
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+    }
+
+    .content {
+      grid-column: 5 / span 12;
+    }
+  }
+}
