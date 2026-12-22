@@ -5,9 +5,7 @@ including an optional status code, a title, guidance and a call-to-action link.
 Its responsive layout is local to this page component and supports right-to-left
 services. Browsers without CSS Grid retain the original responsive gutters and
 start offsets in normal flow, with direction-aware physical offsets for older
-browsers. Font sizes and line heights use each service's script metrics in
-browsers without CSS custom properties, with typography breakpoints at 320px
-and 600px.
+browsers.
 
 ## Props
 

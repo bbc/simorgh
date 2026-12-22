@@ -1,6 +1,4 @@
 @use './fontVariantAliases.scss';
-@use '../fontFamilies.scss' as fontFamilies;
-@use './errorMainFallback.scss' as errorMainFallback;
 
 :root {
   --sans-regular-font-family: Helmet, Freesans, Helvetica, Arial, sans-serif;
@@ -18,5 +16,3 @@
   --sans-bold-italic-font-style: italic;
   --sans-bold-italic-font-weight: 700;
 }
-
-@include errorMainFallback.heading(fontFamilies.$helmet, 700);
