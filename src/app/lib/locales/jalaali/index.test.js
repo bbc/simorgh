@@ -1,8 +1,7 @@
 import moment from 'moment';
-import jalaali from './jalaali';
+import jalaali from '.';
 
 describe('Jalaali Conversion Tests', () => {
-  moment.defineLocale('ps', {});
   const testScenarios = [
     {
       testMoment: moment('2019-01-01').locale('fa'),
@@ -44,6 +43,21 @@ describe('Jalaali Conversion Tests', () => {
       testMoment: moment('2025-11-31').locale('ps'),
       expected: null,
       summary: "should return null as date doesn't exist",
+    },
+    {
+      testMoment: moment('2024-03-20').locale('fa'),
+      expected: '۱ فروردین ۱۴۰۳',
+      summary: 'should format the Persian new year',
+    },
+    {
+      testMoment: moment('2024-03-20').locale('ps'),
+      expected: '۱ وری ۱۴۰۳',
+      summary: 'should format the Pashto new year',
+    },
+    {
+      testMoment: moment('2019-01-01').locale('en'),
+      expected: null,
+      summary: 'should return null for an unsupported locale',
     },
     {
       testMoment: null,
