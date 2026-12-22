@@ -1,13 +1,24 @@
 import { Fragment, use } from 'react';
 import clsx from 'clsx';
-import Heading from '#app/components/Heading';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import VisuallyHiddenText from '../../../components/VisuallyHiddenText';
-import { ServiceContext } from '../../../contexts/ServiceContext';
-import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
+import Heading from '../Heading';
+import VisuallyHiddenText from '../VisuallyHiddenText';
+import legacyHeadingStyles from '../Heading/legacy.module.scss';
 import styles from './index.module.scss';
 
-const OnDemandHeadingContainer = ({
+interface Props {
+  idAttr?: string;
+  brandTitle?: string;
+  releaseDateTimeStamp: number;
+  episodeTitle?: string;
+  ariaHidden?: boolean;
+  className?: string;
+  headingVariant: 'radio' | 'tv';
+  isLite?: boolean;
+}
+
+const OnDemandHeading = ({
   idAttr = '',
   brandTitle,
   releaseDateTimeStamp,
@@ -16,7 +27,7 @@ const OnDemandHeadingContainer = ({
   className = '',
   headingVariant,
   isLite = false,
-}) => {
+}: Props) => {
   const { timezone, datetimeLocale } = use(ServiceContext);
 
   const formattedTimestamp = formatUnixTimestamp({
@@ -42,7 +53,7 @@ const OnDemandHeadingContainer = ({
         headingVariant === 'tv' && isLite && legacyHeadingStyles.onDemandTvLite,
         className,
       )}
-      {...(idAttr === 'content' && { tabIndex: '-1' })}
+      {...(idAttr === 'content' && { tabIndex: -1 })}
       {...(ariaHidden && { as: 'strong', 'aria-hidden': 'true' })}
     >
       <TextWrapper {...(ariaHidden ? {} : { role: 'text' })}>
@@ -58,4 +69,4 @@ const OnDemandHeadingContainer = ({
   );
 };
 
-export default OnDemandHeadingContainer;
+export default OnDemandHeading;
