@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import '#app/pages/ArticlePage/dynamicComponents';
 import { IncomingHttpHeaders } from 'node:http';
 
 import SERVICES from '#app/lib/config/services';

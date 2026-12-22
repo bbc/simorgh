@@ -1,13 +1,9 @@
-/* eslint-disable no-param-reassign */
 const path = require('path');
-const MomentTimezoneInclude = require('../src/app/legacy/psammead/moment-timezone-include/src');
-
-const DevCssExtractLoader =
-  require.resolve('./scripts/DevCssExtractLoader.cjs');
 const {
-  injectExtractLoader,
-  replaceIgnoreLoaderForScss,
-} = require('./scripts/webpackDevLoaderUtils.cjs');
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} = require('next/constants');
+const writeNewTimezoneData = require('../src/app/legacy/psammead/moment-timezone-include/src/writeNewTimezoneData');
 
 const assetPrefix =
   process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN +
@@ -15,7 +11,7 @@ const assetPrefix =
 const optimoIdPattern = 'c[a-zA-Z0-9]{10,}o';
 
 /** @type {import('next').NextConfig} */
-module.exports = {
+const nextConfig = {
   async headers() {
     return [
       {
@@ -141,78 +137,28 @@ module.exports = {
   poweredByHeader: false,
   reactStrictMode: true,
   transpilePackages: ['simorgh'],
-  webpack: (config, { webpack, isServer, dev }) => {
-    config.resolve.fallback = {
-      ...config.resolve.fallback,
-      fs: false,
-    };
-
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '@scss': path.join(
-        __dirname,
-        '../src/app/components/ThemeProviderSCSSModules',
-      ),
-    };
-    config.plugins.push(
-      new MomentTimezoneInclude({
-        startYear: 2010,
-        endYear: new Date().getFullYear() + 1,
-      }),
-    );
-
-    if (dev) {
-      // Inject our loader immediately before css-loader in every SCSS rule.
-      // webpack processes the use array right-to-left, so inserting before css-loader
-      // means our loader receives css-loader's JS output — which contains the CSS string
-      // with hashed CSS module class names (e.g. .Subhead_h2__K8gJ6) already applied.
-      injectExtractLoader(config.module.rules, DevCssExtractLoader);
-
-      if (isServer) {
-        // Not currently used, as no global (non-module) SCSS is imported anywhere.
-        // On the server, Next.js uses ignore-loader for global SCSS files, so
-        // DevCssExtractLoader never runs for them and their CSS is never written
-        // to dev-css-modules.css. Replace those ignore-loader
-        // rules with a sass-loader → css-loader → DevCssExtractLoader chain so
-        // the global CSS is captured for AMP/Lite inlining alongside CSS modules.
-        const sassLoaderPath = require.resolve('sass-loader');
-        const cssLoaderPath = require.resolve('css-loader');
-
-        replaceIgnoreLoaderForScss(config.module.rules, [
-          DevCssExtractLoader,
-          {
-            loader: cssLoaderPath,
-            options: { modules: false, url: false, import: false },
-          },
-          { loader: sassLoaderPath },
-        ]);
-      }
-    }
-
-    /*
-      Taken from https://github.com/bbc/simorgh/blob/861c2b50df3d41cdc9e854752a898ed4b1b89727/webpack.config.client.js#L213-L228
-    */
-    if (!isServer) {
-      // `crypto` is server-only (AMP CSP hash); exclude crypto-browserify from the client bundle.
-      // Alias, not fallback: Next's rule-level fallback would override ours.
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        crypto: false,
-      };
-
-      config.plugins.push(
-        new webpack.NormalModuleReplacementPlugin(
-          /(.*)logger.node(\.*)/,
-          resource => {
-            resource.request = resource.request.replace(
-              /logger.node/,
-              'logger.web',
-            );
-          },
-        ),
-      );
-    }
-
-    return config;
+  experimental: {
+    // Otherwise Lightning CSS expands each logical property into long :lang() lists.
+    // Next.js warns that this needs useLightningcss, but Turbopack applies it anyway.
+    lightningCssFeatures: { exclude: ['logical-properties'] },
   },
+  turbopack: {
+    root: path.join(__dirname, '..'),
+    resolveAlias: {
+      // The default entry point loads every timezone. Service configs import the
+      // ones they need from the files written by writeNewTimezoneData.
+      'moment-timezone': 'moment-timezone/moment-timezone.js',
+      // Only used on the server
+      fs: { browser: './emptyModule.js' },
+      crypto: { browser: './emptyModule.js' },
+    },
+  },
+};
+
+module.exports = phase => {
+  if ([PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD].includes(phase)) {
+    writeNewTimezoneData(2010, new Date().getFullYear() + 1);
+  }
+
+  return nextConfig;
 };

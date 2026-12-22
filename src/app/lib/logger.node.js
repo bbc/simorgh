@@ -22,7 +22,8 @@ const LOG_TO_CONSOLE = process.env.LOG_TO_CONSOLE === 'true';
 const PLATFORM = process.env.NEXTJS ? 'NEXTJS' : 'EXPRESS';
 
 const createLogDirectory = (dirName = 'log') => {
-  if (!fs.existsSync(dirName)) {
+  // Without this comment, Turbopack adds the whole project to the standalone output.
+  if (!fs.existsSync(/* turbopackIgnore: true */ dirName)) {
     fs.mkdirSync(dirName);
   }
 };

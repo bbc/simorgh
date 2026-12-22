@@ -4,7 +4,7 @@ import Text from '../../Text';
 import styles from './index.module.scss';
 import idSanitiser from '../../../lib/utilities/idSanitiser';
 
-interface UploaderProps {
+export interface UploaderProps {
   blocks?: object[];
 }
 

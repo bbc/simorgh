@@ -14,7 +14,6 @@ This is intentionally general so additional page types can be added over time.
 
 https://bbc.atlassian.net/wiki/spaces/PDG1/folder/905874618/WS+Test+scenarios
 
-
 ## Prerequisites
 
 1. Use the correct Node version for this repo.
@@ -149,7 +148,7 @@ A Playwright workflow exists under `.github/workflows/` to run Playwright page t
 
 Playwright tests import `ws-nextjs-app/utilities/serviceConfigs`, which imports service config files that include timezone side-effect imports such as `#psammead/moment-timezone-include/tz/Africa/Addis_Ababa`.
 
-These timezone files are generated at runtime and are gitignored. Cypress and Next.js generate them through webpack plugin setup. Playwright is not webpack-driven, so the Playwright scripts run a preparation step first:
+These timezone files are generated at runtime and are gitignored. Cypress generates them through webpack plugin setup, and Next.js generates them in `next.config.js`. Playwright does neither, so the Playwright scripts run a preparation step first:
 
 ```
 yarn playwright:prepare

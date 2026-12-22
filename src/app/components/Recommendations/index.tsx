@@ -12,7 +12,7 @@ import { ComponentExperimentProps } from '#app/models/types/global';
 import styles from './index.styles';
 import RecommendationsItem from './RecommendationsItem';
 
-interface RecommendationsProps {
+export interface RecommendationsProps {
   data: Recommendation[];
   experimentProps?: ComponentExperimentProps;
 }

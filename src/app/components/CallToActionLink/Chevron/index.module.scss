@@ -5,13 +5,14 @@
   fill: currentColor;
 }
 
-.brevierSize {
+// Outranks the default size in icons/index.module.scss, as Turbopack can output that rule after this one
+.chevron.brevierSize {
   margin-inline-start: theme.$spacings-full;
   width: #{theme.pixelsToRem-px-to-rem(14)};
   height: #{theme.pixelsToRem-px-to-rem(14)};
 }
 
-.picaSize {
+.chevron.picaSize {
   margin-inline-start: theme.$spacings-full;
   width: theme.$spacings-double;
   height: theme.$spacings-double;

@@ -183,7 +183,6 @@ describe('Service Worker', () => {
       it.each`
         assetUrl                                                                                             | reason
         ${'woff2'}                                                                                           | ${'url is missing leading .'}
-        ${'modern.frosted_promo'}                                                                            | ${'full static files path is missing'}
         ${'not-cached'}                                                                                      | ${'url is not in the allow list of cacheable urls'}
         ${'https://static.files.bbci.co.uk/ws/simorgh-assets/public/images/icons/close.svg.png'}             | ${'file is not an SVG'}
         ${'https://static.files.bbci.co.uk/ws/simorgh-assets/public/images/icons/close.png?asset=close.svg'} | ${'SVG occurs only in a query parameter'}
@@ -232,9 +231,6 @@ describe('Service Worker', () => {
       'https://static.files.bbci.co.uk/fonts/reith-qalam/1.310/BBCReithQalam_W_Rg.woff2',
       'https://static.files.bbci.co.uk/fonts/reith-qalam/1.310/BBCReithQalam_W_Bd.woff2',
       'https://static.files.bbci.co.uk/fonts/reith/2.512/BBCReithSans_W_Bd.woff2',
-      // Frosted_promo - test & live
-      'https://static.test.files.bbci.co.uk/ws/simorgh-assets/public/_next/static/chunks/frosted_promo.abcd1234.js',
-      'https://static.files.bbci.co.uk/ws/simorgh-assets/public/_next/static/chunks/frosted_promo.abcd1234.js',
       // PWA Icons - test & live
       'https://static.test.files.bbci.co.uk/ws/simorgh-assets/public/igbo/images/icons/icon-72x72.png?v=1',
       'https://static.files.bbci.co.uk/ws/simorgh-assets/public/igbo/images/icons/icon-72x72.png?v=1',
@@ -269,7 +265,7 @@ describe('Service Worker', () => {
 
           expect(responseBody).toBe(`${assetUrl}-cached`);
           expect(global.fetch).not.toHaveBeenCalled();
-          expect(caches.open).toHaveBeenCalledWith('simorghCache_v5');
+          expect(caches.open).toHaveBeenCalledWith('simorghCache_v6');
         },
       );
     });
@@ -697,8 +693,8 @@ describe('Service Worker', () => {
 
   describe('version', () => {
     const CURRENT_VERSION = {
-      number: 'v0.3.11',
-      fileContentHash: 'bee6f53509df6c733a05927cb98620a5',
+      number: 'v0.3.12',
+      fileContentHash: '6f6626fd4b757d8b8d153eddd7ba1f2a',
     };
 
     it(`version number should be ${CURRENT_VERSION.number}`, async () => {

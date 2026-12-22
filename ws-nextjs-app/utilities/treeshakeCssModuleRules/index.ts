@@ -3,8 +3,8 @@ import selectorParser from 'postcss-selector-parser';
 import nodeLogger from '#lib/logger.node';
 import logCodes from '#app/lib/logger.const';
 
-// webpack names classes `Card_link__a1B2c`. Turbopack production builds name them
-// `a1B2c3_link`, with an extra leading underscore when the hash starts with a digit.
+// Production builds name classes `a1B2c3_link`, with an extra leading underscore when
+// the hash starts with a digit. Development names end in `__a1B2c3__link`.
 const CSS_MODULE_CLASS =
   /^(?:[A-Za-z_][\w-]*_[\w-]+__[\w-]+|_?[\w-]{6}_[\w-]+)$/;
 // Only tokens containing "_" can match CSS_MODULE_CLASS. The lookbehind anchors

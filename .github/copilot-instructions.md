@@ -27,6 +27,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 ## Project-specific coding conventions
 - Follow eslint + prettier config in `.eslintrc.js`; use repo aliases from `dirAlias.js` (`#app`, `#lib`, `#nextjs`, etc.).
 - Avoid new dependencies unless clearly necessary.
+- Server-rendered `next/dynamic` components (without `ssr: false`) that are nested inside a dynamically loaded page must also be imported statically by the page entry. Otherwise Turbopack doesn't preload them and they fail to hydrate (React error #418) in production, which Cypress doesn't catch. For `ArticlePage`, add them to `src/app/pages/ArticlePage/dynamicComponents.ts`. For other pages, follow the same pattern: a separate file that the page entry imports and that's listed in `sideEffects` in `package.json`.
 
 ## Integration points and external dependencies
 - BFF contracts for page data are aligned with `fabl-modules` (see page README references such as `ws-nextjs-app/pages/[service]/articles/README.md` and `ws-nextjs-app/pages/[service]/live/[id]/README.md`).
@@ -70,7 +71,7 @@ The codebase has migrated its styling foundation from Emotion CSS-in-JS (`ThemeP
 - **CSS custom properties** on `:root` are the mechanism by which service-specific theme values (colours, font variants, font scales) are expressed — replacing the runtime JS objects Emotion used.
 - **Emotion and SCSS Modules co-exist** — components not yet migrated continue to use Emotion. Do not add new Emotion styling. Follow the scope guidance in `.github/instructions/styling-standards.instructions.md` to decide whether to migrate, leave in place, or ask the user.
 - **Multi-variant services** (e.g. Serbian `cyr`/`lat`, Uzbek `cyr`/`lat`) have a variant sub-folder per variant inside `themes/<service>/`.
-- **AMP/Lite CSS inlining** for SCSS/CSS chunks is handled via `getAmpLiteCss` in the Next.js app's custom `_document`, with a dev-only webpack loader that writes extracted CSS to disk.
+- **AMP/Lite CSS inlining** for SCSS/CSS chunks is handled via `getAmpLiteCss` in the Next.js app's custom `_document`, which reads the CSS files listed in Turbopack's per-page manifests.
 
 ### When adding a new service theme or component
 
