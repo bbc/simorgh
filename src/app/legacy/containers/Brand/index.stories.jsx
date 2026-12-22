@@ -47,3 +47,6 @@ export const Brand = () => <BrandStory />;
 export const BrandZhongwen = () => (
   <BrandStory service="zhongwen" variant="simp" scriptLink={<ScriptLink />} />
 );
+BrandZhongwen.globals = {
+  service: { service: 'zhongwen', variant: 'simp' },
+};
