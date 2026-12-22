@@ -9,8 +9,7 @@ import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '#contexts/ServiceContext';
 import useToggle from '#hooks/useToggle';
 import { ComponentToRenderProps } from '../types';
-import componentStyles from './index.module.scss';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 const ArticleHeadline = (props: ComponentToRenderProps) => {
   const { pathname, isLite, isAmp, isApp } = use(RequestContext);
@@ -35,20 +34,20 @@ const ArticleHeadline = (props: ComponentToRenderProps) => {
       <Headings
         className={clsx(
           'article-heading',
-          showArticleLiteSiteLink && componentStyles.reduceHeadingPadding,
+          showArticleLiteSiteLink && styles.reduceHeadingPadding,
         )}
         {...props}
       />
       {showArticleLiteSiteLink && (
         <div
-          css={styles.liteSiteLinkContainer}
+          className={styles.liteSiteLinkContainer}
           {...viewTracker}
           data-e2e="article-lite-site-link"
         >
           <CallToActionLink
             url={`${pathname}.lite`}
             eventTrackingData={eventTrackingData}
-            className={componentStyles.liteSiteLink}
+            className={styles.liteSiteLink}
             alignWithMargin
             size="brevier"
           >

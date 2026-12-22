@@ -63,9 +63,22 @@ describe('UsefulLinks', () => {
     const list = screen.getByRole('list');
     expect(list).toBeInTheDocument();
     expect(list.getAttribute('role')).toBe('list');
+    expect(list).toHaveAttribute('data-layout', 'double');
 
     const items = screen.getAllByRole('listitem');
     expect(items.length).toBe(mockSummaries.length);
+  });
+
+  it('sets the requested layout on the list', () => {
+    render(
+      <UsefulLinks
+        title="Related sites"
+        summaries={mockSummaries}
+        layout="single"
+      />,
+    );
+
+    expect(screen.getByRole('list')).toHaveAttribute('data-layout', 'single');
   });
 
   it('renders correct content for single item', () => {

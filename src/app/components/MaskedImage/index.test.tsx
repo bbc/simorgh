@@ -7,6 +7,52 @@ import {
 import MaskedImage from './index';
 
 describe('Masked Image', () => {
+  it.each([
+    { service: 'news' as const, direction: '270deg' },
+    { service: 'arabic' as const, direction: '90deg' },
+  ])('sets the mask direction for $service', ({ service, direction }) => {
+    const { container } = render(
+      <MaskedImage imageUrlTemplate="image/{width}.jpg" imageWidth={660} />,
+      { service },
+    );
+
+    expect(container.firstElementChild).toHaveStyle(
+      `--mask-direction: ${direction}`,
+    );
+  });
+
+  it.each([
+    {
+      showVignette: false,
+      singleImageLayout: false,
+      gradient: 'linearGradient',
+    },
+    {
+      showVignette: false,
+      singleImageLayout: true,
+      gradient: 'linearGradient',
+    },
+    { showVignette: true, singleImageLayout: false, gradient: 'vignette' },
+    { showVignette: true, singleImageLayout: true, gradient: 'vignette' },
+  ])('selects the mask and layout for vignette=$showVignette, singleImageLayout=$singleImageLayout', ({
+    showVignette,
+    singleImageLayout,
+    gradient,
+  }) => {
+    const { container } = render(
+      <MaskedImage
+        imageUrlTemplate="image/{width}.jpg"
+        imageWidth={660}
+        showVignette={showVignette}
+        singleImageLayout={singleImageLayout}
+      />,
+    );
+    const wrapper = container.firstElementChild;
+
+    expect(wrapper).toHaveClass('maskedImageWrapper', gradient);
+    expect(wrapper?.classList.contains('fullHeight')).toBe(singleImageLayout);
+  });
+
   it('should render an image with the correct src', async () => {
     await act(async () => {
       render(

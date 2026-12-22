@@ -10,7 +10,7 @@ import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import useViewTracker from '#app/hooks/useViewTracker';
 import addInlineScript from '#app/lib/utilities/addInlineScript';
 import onClient from '#app/lib/utilities/onClient';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import useAccountPromoBannerEligibility from './useAccountPromoBannerEligibility';
 import {
   ACCOUNT_BANNER_DISMISS_KEY,
@@ -118,7 +118,7 @@ const AccountPromotionalBanner = ({
           })}
         </Helmet>
       )}
-      <div css={styles.bannerWrapper} {...viewTracker}>
+      <div className={styles.bannerWrapper} {...viewTracker}>
         <PromotionalBanner
           id="account-promotional-banner"
           title={title}

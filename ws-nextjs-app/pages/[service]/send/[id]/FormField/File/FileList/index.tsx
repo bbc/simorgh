@@ -11,13 +11,13 @@ import {
   InvalidMessageCodes,
   ValidationConditions,
 } from '../../../types';
-import styles from '../styles';
 import {
   AUDIO_SVG_DATA_URI,
   DeleteSvg,
   DOCUMENT_SVG_DATA_URI,
   VIDEO_SVG_DATA_URI,
 } from '../svgs';
+import styles from './index.module.scss';
 
 interface FileListProps {
   files: FileData[];
@@ -70,33 +70,32 @@ export default ({
 
   useEffect(() => {
     Promise.all(
-      files.map(
-        async fileData =>
-          new Promise(resolve => {
-            const { file } = fileData;
-            const fileType = file.type.substring(0, file.type.indexOf('/'));
+      files.map(async fileData => {
+        return new Promise(resolve => {
+          const { file } = fileData;
+          const fileType = file.type.substring(0, file.type.indexOf('/'));
 
-            const fileReader = new FileReader();
-            fileReader.onloadend = () => {
-              resolve(fileReader.result);
-            };
+          const fileReader = new FileReader();
+          fileReader.onloadend = () => {
+            resolve(fileReader.result);
+          };
 
-            switch (fileType) {
-              case 'image':
-                fileReader.readAsDataURL(file);
-                break;
-              case 'video':
-                resolve(VIDEO_SVG_DATA_URI);
-                break;
-              case 'audio':
-                resolve(AUDIO_SVG_DATA_URI);
-                break;
-              default:
-                resolve(DOCUMENT_SVG_DATA_URI);
-                break;
-            }
-          }),
-      ),
+          switch (fileType) {
+            case 'image':
+              fileReader.readAsDataURL(file);
+              break;
+            case 'video':
+              resolve(VIDEO_SVG_DATA_URI);
+              break;
+            case 'audio':
+              resolve(AUDIO_SVG_DATA_URI);
+              break;
+            default:
+              resolve(DOCUMENT_SVG_DATA_URI);
+              break;
+          }
+        });
+      }),
     ).then(result => setThumbnailState(result as SetStateAction<string[]>));
   }, [files]);
 
@@ -110,12 +109,12 @@ export default ({
     const showErrorBox = fileData.messageCode && hasAttemptedSubmit;
 
     return (
-      <li css={styles.fileListItem} key={key}>
-        <div css={styles.fileDetails}>
-          <div css={styles.fileThumbnailContainer}>
+      <li className={styles.fileListItem} key={key}>
+        <div className={styles.fileDetails}>
+          <div className={styles.fileThumbnailContainer}>
             <img
               data-testid="thumbnail"
-              css={
+              className={
                 isThumbnailSvg
                   ? styles.fileThumbnailSvg
                   : styles.fileThumbnailImg
@@ -134,7 +133,7 @@ export default ({
             {file.name}
           </span>
           <button
-            css={styles.focusIndicatorInput}
+            className={styles.focusIndicatorInput}
             type="button"
             aria-describedby={ariaDescribedById}
             onClick={() =>
@@ -159,7 +158,7 @@ export default ({
   });
 
   return (
-    <ul role="list" css={styles.fileList}>
+    <ul role="list" className={styles.fileList}>
       {listItems}
     </ul>
   );

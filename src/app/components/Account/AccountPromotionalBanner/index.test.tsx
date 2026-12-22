@@ -55,6 +55,19 @@ describe('AccountPromotionalBanner', () => {
     ).toBeInTheDocument();
   });
 
+  it('applies the visibility class to the banner and document when eligible', () => {
+    renderWithProviders();
+
+    expect(document.documentElement).toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
+    expect(
+      screen
+        .getByRole('heading', { name: 'Your very own BBC' })
+        .closest('.bannerWrapper'),
+    ).toBeInTheDocument();
+  });
+
   it('shows a sign in link when rendered', () => {
     document.documentElement.classList.add(
       DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
@@ -90,6 +103,9 @@ describe('AccountPromotionalBanner', () => {
     expect(
       screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 
   it('can be dismissed via close button', async () => {
@@ -105,6 +121,9 @@ describe('AccountPromotionalBanner', () => {
     expect(
       screen.queryByRole('heading', { name: 'Your very own BBC' }),
     ).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 
   it('does not render when IDCTA is not available', () => {
@@ -124,13 +143,13 @@ describe('AccountPromotionalBanner', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('does not render when banner has been previously dismissed', () => {
+  it('does not show the banner when it has been previously dismissed', () => {
     localStorage.setItem('account_promotional_banner_dismissals', '3');
     renderWithProviders();
 
-    expect(
-      screen.queryByRole('heading', { name: 'Your very own BBC' }),
-    ).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 
   it('writes dismissal data to localStorage when the close button is clicked', async () => {
@@ -151,41 +170,35 @@ describe('AccountPromotionalBanner', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('does not render when last dismissed is within the interval', () => {
+  it('does not show the banner when last dismissed is within the interval', () => {
     const now = Date.now();
     localStorage.setItem('account_promotional_banner_last_dismissed', `${now}`);
     renderWithProviders();
 
-    expect(
-      screen.queryByRole('heading', { name: 'Your very own BBC' }),
-    ).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 
-  it('renders again after the interval has passed', () => {
+  it('shows the banner again after the interval has passed', () => {
     const past = Date.now() - 11 * 24 * 60 * 60 * 1000; // 11 days ago
     localStorage.setItem(
       'account_promotional_banner_last_dismissed',
       `${past}`,
     );
-    document.documentElement.classList.add(
-      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
-    );
     renderWithProviders();
 
-    expect(
-      screen.queryByRole('heading', { name: 'Your very own BBC' }),
-    ).toBeInTheDocument();
+    expect(document.documentElement).toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 
   it('treats malformed stored values as zero dismissals', () => {
     localStorage.setItem('account_promotional_banner_dismissals', 'invalid');
-    document.documentElement.classList.add(
-      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
-    );
     renderWithProviders();
 
-    expect(
-      screen.queryByRole('heading', { name: 'Your very own BBC' }),
-    ).toBeInTheDocument();
+    expect(document.documentElement).toHaveClass(
+      DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS,
+    );
   });
 });
