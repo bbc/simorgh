@@ -20,7 +20,8 @@
 
 .backgroundContainer {
   position: absolute;
-  inset-block: 0;
+  top: 0;
+  bottom: 0;
   width: 100%;
   overflow: hidden;
 }
@@ -28,7 +29,8 @@
 .backgroundColor {
   background-color: theme.$palette-grey-10;
   width: 100%;
-  inset-block: 0;
+  top: 0;
+  bottom: 0;
   position: absolute;
 }
 
