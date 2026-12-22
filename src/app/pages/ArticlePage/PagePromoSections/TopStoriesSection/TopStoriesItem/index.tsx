@@ -1,6 +1,7 @@
 import { ForwardedRef, forwardRef } from 'react';
 import { getIsLive } from '#lib/utilities/getStoryPromoInfo';
 import Promo from '#components/OptimoPromos';
+import MediaIndicator from '#app/components/MediaIndicator';
 import { EventTrackingBlock } from '#app/models/types/eventTracking';
 
 import styles from './index.styles';
@@ -112,7 +113,7 @@ const TopStoriesItem = forwardRef(
               as={titleTag}
             >
               <Promo.Link>
-                {mediaType && <Promo.MediaIndicator />}
+                <MediaIndicator mediaType={mediaType} />
                 {isLive ? (
                   <Promo.LiveLabel id={ariaLabelledBy}>
                     <Promo.Content
