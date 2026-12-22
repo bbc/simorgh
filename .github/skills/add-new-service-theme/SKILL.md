@@ -14,7 +14,7 @@ The Mundo theme is the best reference implementation to follow: `src/app/compone
 Use this skill when a new World Service language/service is being added and needs a theme set up under the SCSS modules theming system.
 
 ## How the theming system works
-For the Mundo theme, there is a directory including the main theme file itself: src/app/components/ThemeProviderSCSSModules/themes/mundo/mundo.ts; this file imports `mundo.module.scss`, which loads the SCSS files that define the font faces and set the CSS custom properties for the theme.
+For the Mundo theme, there is a directory including the main theme file itself: src/app/components/ThemeProviderSCSSModules/themes/mundo/mundo.ts; this file imports `mundo.module.scss` only for its side effects: the import binds no styles. Its `@use`s load the font faces and set the CSS custom properties for the theme. Bundlers only keep the import because `**/*.scss` is listed under `sideEffects` in the root `package.json`.
 
 Each theme has a name, set both in its `.module.scss` file and in its `withThemeProvider` call. The name is rendered as `data-theme` on `<html>`, and the theme's custom properties only apply when the two match.
 
