@@ -1,4 +1,5 @@
 import { use, ForwardedRef, forwardRef, PropsWithChildren } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import Text from '#app/components/Text';
 import { ExternalSvg } from '#app/components/icons';
@@ -8,15 +9,14 @@ import {
   InvalidMessageBoxProps,
   ValidationConditions,
 } from '../types';
-import styles from './styles';
 import fallbackTranslations from '../fallbackTranslations';
-import iconStyles from './index.module.scss';
+import styles from './index.module.scss';
 
 const ErrorSymbol = () => (
-  <span className={iconStyles.errorSvg}>
+  <span className={styles.errorSvg}>
     <ExternalSvg
       path="images/icons/error.svg"
-      className={iconStyles.errorIcon}
+      className={styles.errorIcon}
       width="1.5rem"
       height="1.5rem"
       useCurrentColor
@@ -74,21 +74,21 @@ const InvalidMessageBox = forwardRef(
 
     return (
       <>
-        {hasArrowStyle && <div css={styles.errorArrow} />}
+        {hasArrowStyle && <div className={styles.errorArrow} />}
         <div
-          css={[
+          className={clsx(
             styles.errorMessageBox,
             !hasArrowStyle && styles.hasArrowStyle,
             isErrorSummary && styles.focusIndicatorErrorSummary,
-          ]}
+          )}
           {...(isErrorSummary && { tabIndex: -1 })}
           {...(ref && { ref })}
         >
-          <span css={styles.strongWrapper}>
+          <span className={styles.strongWrapper}>
             <ErrorSymbol />
             <Text
               id={id}
-              className={iconStyles.errorText}
+              className={styles.errorText}
               fontVariant="sansBold"
               size="minion"
               as="strong"
