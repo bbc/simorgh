@@ -56,11 +56,13 @@ export default ({
 
   const previousTrackingData = eventTrackingData && {
     ...eventTrackingData,
+    componentName: 'portrait-video-navigation',
     itemTracker: PREVIOUS_ITEM_TRACKER,
     alwaysInView: false,
   };
   const nextTrackingData = eventTrackingData && {
     ...eventTrackingData,
+    componentName: 'portrait-video-navigation',
     itemTracker: NEXT_ITEM_TRACKER,
     alwaysInView: false,
   };

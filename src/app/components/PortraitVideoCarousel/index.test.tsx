@@ -1,6 +1,9 @@
 import { act } from 'react';
 import { service as pidginConfig } from '#lib/config/services/pidgin';
 import hindiLivePage from '#data/hindi/live/cm93v1d6rw4pt.json';
+import * as beacon from '#app/components/ATIAnalytics/beacon';
+import * as intersectionObserver from '#app/hooks/useViewTracker/getIntersectionObserver';
+import * as trackingRequests from '#app/lib/analyticsUtils/dispatchTrackingRequests';
 import Component from '.';
 import {
   screen,
@@ -10,6 +13,21 @@ import {
 import fixture from './fixture';
 import { Player, PortraitClipMediaBlock } from '../MediaLoader/types';
 
+jest.mock('#app/hooks/useViewTracker/getIntersectionObserver', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/hooks/useViewTracker/getIntersectionObserver'),
+}));
+
+jest.mock('#app/lib/analyticsUtils/dispatchTrackingRequests', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/lib/analyticsUtils/dispatchTrackingRequests'),
+}));
+
+jest.mock('#app/components/ATIAnalytics/beacon', () => ({
+  __esModule: true,
+  ...jest.requireActual('#app/components/ATIAnalytics/beacon'),
+}));
+
 const eventTrackingData = {
   componentName: 'portrait-video-carousel',
 };
@@ -17,6 +35,119 @@ const eventTrackingData = {
 const defaultAriaLabel = pidginConfig.default.translations.media.watch;
 
 describe('PortraitVideoCarousel', () => {
+  it.each([
+    { updatedName: 'Videos', remainingTime: 500 },
+    { updatedName: 'More videos', remainingTime: 1000 },
+  ])(
+    'records an arrow view after a rerender with group name $updatedName',
+    async ({ updatedName, remainingTime }) => {
+      jest.useFakeTimers();
+      const observers = new Map<Element, (_isInView: boolean) => void>();
+      jest
+        .spyOn(intersectionObserver, 'default')
+        .mockImplementation(async ({ componentViewStateSetter }) => ({
+          root: null,
+          rootMargin: '0px',
+          scrollMargin: '0px',
+          thresholds: [0.5],
+          observe: element => {
+            observers.set(element, componentViewStateSetter);
+          },
+          unobserve: jest.fn(),
+          disconnect: jest.fn(),
+          takeRecords: () => [],
+        }));
+      const dispatch = jest.spyOn(trackingRequests, 'default');
+      const sendEventBeacon = jest
+        .spyOn(beacon, 'sendEventBeacon')
+        .mockResolvedValue();
+      const groupTracker = {
+        name: 'Videos',
+        type: 'curation',
+        position: 2,
+        resourceId: 'curation-id',
+        link: '/videos',
+      };
+
+      const { rerender, unmount } = render(
+        <Component
+          {...fixture}
+          eventTrackingData={{ ...eventTrackingData, groupTracker }}
+        />,
+        {
+          service: 'pidgin',
+          toggles: { eventTracking: { enabled: true } },
+          pageMetadata: {
+            type: 'article',
+            atiAnalytics: { pageIdentifier: 'pidgin-test-page' },
+          },
+        },
+      );
+
+      try {
+        await act(async () => {
+          await Promise.resolve();
+        });
+        const nextButton = screen.getByTestId('pv-scroll-right');
+        expect(observers.has(nextButton)).toBe(true);
+
+        await act(async () => {
+          observers.get(nextButton)?.(true);
+        });
+        await act(async () => {
+          jest.advanceTimersByTime(500);
+        });
+        rerender(
+          <Component
+            {...fixture}
+            eventTrackingData={{
+              ...eventTrackingData,
+              groupTracker: { ...groupTracker, name: updatedName },
+            }}
+          />,
+        );
+        await act(async () => {
+          jest.advanceTimersByTime(remainingTime - 1);
+        });
+        expect(dispatch).not.toHaveBeenCalled();
+
+        await act(async () => {
+          jest.advanceTimersByTime(1);
+        });
+        expect(dispatch).toHaveBeenCalledTimes(1);
+        expect(dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({
+            reverbParameters: expect.objectContaining({
+              componentName: 'portrait-video-navigation',
+              groupTracker: {
+                ...groupTracker,
+                name: updatedName,
+                itemCount: fixture.blocks.length,
+              },
+              itemTracker: {
+                type: 'portrait-video-carousel-navigation',
+                text: 'next',
+                position: 2,
+              },
+            }),
+          }),
+        );
+        expect(sendEventBeacon).toHaveBeenCalledTimes(1);
+        expect(sendEventBeacon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            componentName: 'portrait-video-navigation',
+            groupTracker: expect.objectContaining({ name: updatedName }),
+            itemTracker: expect.objectContaining({ text: 'next' }),
+          }),
+        );
+      } finally {
+        unmount();
+        jest.restoreAllMocks();
+        jest.useRealTimers();
+      }
+    },
+  );
+
   it('does not pause or reload the Hindi live-page carousel when its parent updates', () => {
     const blocks = hindiLivePage.data.portraitVideoItems.portraitVideo
       .blocks as PortraitClipMediaBlock[];

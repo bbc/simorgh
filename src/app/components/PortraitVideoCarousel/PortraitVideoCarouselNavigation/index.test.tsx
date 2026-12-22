@@ -199,6 +199,7 @@ describe('PortraitCarouselNavigation', () => {
     const trackingData = {
       componentName: 'portrait-video-carousel',
       alwaysInView: true,
+      groupTracker: { name: 'Videos', type: 'curation', itemCount: 3 },
     };
 
     await act(async () => {
@@ -212,6 +213,7 @@ describe('PortraitCarouselNavigation', () => {
 
     const previousData = {
       ...trackingData,
+      componentName: 'portrait-video-navigation',
       alwaysInView: false,
       itemTracker: {
         type: 'portrait-video-carousel-navigation',
@@ -221,6 +223,7 @@ describe('PortraitCarouselNavigation', () => {
     };
     const nextData = {
       ...trackingData,
+      componentName: 'portrait-video-navigation',
       alwaysInView: false,
       itemTracker: {
         type: 'portrait-video-carousel-navigation',
@@ -301,7 +304,7 @@ describe('PortraitCarouselNavigation', () => {
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
         reverbParameters: expect.objectContaining({
-          componentName: 'portrait-video-carousel',
+          componentName: 'portrait-video-navigation',
           itemTracker: {
             type: 'portrait-video-carousel-navigation',
             text: 'next',
