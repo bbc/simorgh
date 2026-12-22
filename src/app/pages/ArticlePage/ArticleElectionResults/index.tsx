@@ -1,4 +1,5 @@
 import { use, useId, useState, CSSProperties } from 'react';
+import clsx from 'clsx';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
@@ -233,10 +234,6 @@ const ArticleElectionResults = ({
     ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome))
     : undefined;
 
-  const percentClass = `${styles.percent} ${
-    isPreResults ? styles.percentAwaiting : ''
-  }`;
-
   const subtitle = withTime(
     t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)',
     formatTime(lastUpdated),
@@ -441,7 +438,11 @@ const ArticleElectionResults = ({
                 >
                   <div className={styles.result}>
                     {!isPreResults && <div className={styles.bar} />}
-                    <span className={percentClass}>
+                    <span
+                      className={clsx(styles.percent, {
+                        [styles.percentAwaiting]: isPreResults,
+                      })}
+                    >
                       {showPercent(votesPercentage)}
                     </span>
                   </div>
