@@ -1,6 +1,6 @@
 import { ComponentType } from 'react';
 import { HtmlType, InputProps } from '../types';
-import styles from './styles';
+import styles from './index.module.scss';
 import { useFormContext } from '../FormContext';
 import TextInput from './TextInput';
 import EmailInput from './EmailInput';
@@ -42,7 +42,7 @@ const FormField = ({ id, htmlType, label }: FormComponentProps) => {
 
   // As part of GEL guidelines, we should show the invalid message only after the initial submit.
   return (
-    <div css={styles.formField}>
+    <div className={styles.formField}>
       <Component
         label={label}
         id={id}
