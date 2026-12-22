@@ -1,0 +1,28 @@
+@use '@scss/themeTokens' as theme;
+
+.list .item {
+  line-height: 0;
+  height: 100%;
+
+  &:first-child {
+    padding: 0 0 theme.$spacings-full 0;
+  }
+
+  &:last-child {
+    padding: theme.$spacings-full 0 0 0;
+  }
+
+  &:not(:first-child):not(:last-child) {
+    padding: theme.$spacings-full 0 theme.$spacings-full 0;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} and #{theme.$mediaQueries-group-3-max-width} {
+    padding: 0;
+
+    &:first-child,
+    &:last-child,
+    &:not(:first-child):not(:last-child) {
+      padding: 0;
+    }
+  }
+}
