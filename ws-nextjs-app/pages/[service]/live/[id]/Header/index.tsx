@@ -13,6 +13,7 @@ import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import getOriginCode from '#app/lib/utilities/imageSrcHelpers/originCode';
 import getLocator from '#app/lib/utilities/imageSrcHelpers/locator';
 import { MetadataTaggings } from '#app/models/types/metadata';
+import { ElectionResults } from '#app/models/types/elections';
 import styles from './styles';
 import textStyles from './index.module.scss';
 import LiveLabelHeader from './LiveLabelHeader';
@@ -28,6 +29,7 @@ const Header = ({
   mediaCollections,
   showSportData,
   taggings,
+  electionResults,
 }: {
   showLiveLabel: boolean;
   title: string;
@@ -38,6 +40,7 @@ const Header = ({
   mediaCollections?: MediaCollection[] | null;
   showSportData?: boolean;
   taggings?: MetadataTaggings;
+  electionResults?: ElectionResults | null;
 }) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const [isHeaderImageAlreadyLoaded, setIsHeaderImageAlreadyLoaded] =
@@ -69,10 +72,13 @@ const Header = ({
     isElectionBannerVisible({
       electionBannerEnabled,
       electionThingIds: electionBanner?.electionThingIds,
+      hasElectionResults: Boolean(electionResults),
       taggings,
     }) &&
     !hasLiveMediaStream;
 
+  const hasBannerLiveLabel =
+    shouldShowElectionBanner && Boolean(electionResults);
   const isHeaderImage = !isLite && hasHeaderImage && !shouldShowElectionBanner;
   const shouldShowLiveMedia = !isLite && hasLiveMediaStream;
   const isWithImageLayout = isHeaderImage || shouldShowLiveMedia;
@@ -134,7 +140,7 @@ const Header = ({
                   showSportData && styles.sportTitleRow,
                 ]}
               >
-                {showLiveLabel && (
+                {showLiveLabel && !hasBannerLiveLabel && (
                   <LiveLabelHeader
                     isHeaderImage={isWithImageLayout}
                     showSportData={showSportData || shouldShowElectionBanner}
@@ -148,7 +154,9 @@ const Header = ({
             )}
           </div>
         </div>
-        {shouldShowElectionBanner && <LiveElectionBanner />}
+        {shouldShowElectionBanner && (
+          <LiveElectionBanner results={electionResults} />
+        )}
       </>
     );
   }

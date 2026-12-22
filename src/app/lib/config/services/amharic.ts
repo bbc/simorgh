@@ -60,6 +60,23 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        spread: 'ስርጭት',
+        live: 'ቀጥታ',
+        liveUpdates: 'ወቅታዊ መረጃዎች',
+        howItWorks: 'ይህ ምርጫ እንዴት ይሰራል',
+        lastUpdated: 'ለመጨረሻ ጊዜ የተሻሻለው፦ {{date}} (GMT+1)',
+        resultsAwaiting: 'Awaiting results',
+        results: 'Results',
+        winner: 'Winner',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
+        seeFullResults: 'See full results',
+        spreadDescription: '{achieved} of {total} states',
+        title: 'Nigeria presidential election results 2027',
+        refreshText: 'Refresh the page to update',
+      },
       and: 'እና',
       readTime: {
         readTimePrefix: 'የንባብ ጊዜ',

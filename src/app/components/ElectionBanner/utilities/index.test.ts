@@ -57,6 +57,31 @@ describe('isElectionBannerVisible', () => {
     ).toBe(false);
   });
 
+  it('returns true when election results are present without a matching tag', () => {
+    expect(
+      isElectionBannerVisible({
+        electionBannerEnabled: true,
+        hasElectionResults: true,
+        taggings: [],
+      }),
+    ).toBe(true);
+  });
+
+  it('returns false for an editorially sensitive page with election results', () => {
+    expect(
+      isElectionBannerVisible({
+        electionBannerEnabled: true,
+        hasElectionResults: true,
+        taggings: [
+          {
+            predicate: 'http://www.bbc.co.uk/ontologies/creativework/about',
+            value: `http://www.bbc.co.uk/things/${SENSITIVE_ARTICLE_ID}#id`,
+          },
+        ],
+      }),
+    ).toBe(false);
+  });
+
   it('returns false for an editorially sensitive live page', () => {
     expect(
       isElectionBannerVisible({

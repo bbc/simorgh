@@ -5,6 +5,7 @@ import useScrollDepthTracker, {
   getHomePageBounds,
 } from '#app/hooks/useScrollDepthTracker';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import { ElectionResults } from '#app/models/types/elections';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import {
   Curation,
@@ -35,6 +36,7 @@ export interface HomePageProps {
     metadata: {
       type: string;
     };
+    electionBanner?: ElectionResults | null;
   };
 }
 
@@ -90,7 +92,7 @@ const HomePage = ({ pageData }: HomePageProps) => {
           </span>
         </VisuallyHiddenText>
         <div css={styles.inner}>
-          <HomePageElectionBanner />
+          <HomePageElectionBanner results={pageData.electionBanner} />
           <div css={styles.margins}>
             {curations.map(
               (

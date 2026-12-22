@@ -72,6 +72,26 @@ export interface Translations {
   googlePreferredSource?: {
     linkText: string;
   };
+  electionResultsBanner?: {
+    spread: string;
+    live: string;
+    liveUpdates: string;
+    howItWorks: string;
+    lastUpdated: string;
+    resultsAwaiting: string;
+    results: string;
+    winner: string;
+    dataDisputed: string;
+    dataNotAvailable: string;
+    tieCondition: string;
+    seeFullResults: string;
+    spreadDescription: string;
+    title?: string;
+    votes?: string;
+    liveResults?: string;
+    liveResultsLink?: string;
+    refreshText?: string;
+  };
   saveArticleButton?: {
     loading: string;
     save: string;

@@ -1,0 +1,537 @@
+@use '@scss/themeTokens' as theme;
+@use '../../../components/ThemeProviderSCSSModules/fontVariants.scss' as *;
+
+@function rem($px) {
+  @return #{theme.pixelsToRem-px-to-rem($px)};
+}
+
+$text: #fff;
+$button-bg: rgba(255, 255, 255, 0.15);
+$live-colour: #00ccc7;
+$label-bg: #f5e6e6;
+$bg-base: #0a0a0a;
+$bg-glow: #4a4a4a;
+$bg-edge: #1e1e1e;
+$others-colour: #9e9e9e;
+
+@mixin banner-background {
+  background:
+    radial-gradient(ellipse at 100% 0%, $bg-glow 0%, rgba(74, 74, 74, 0) 55%),
+    radial-gradient(ellipse at 0% 100%, $bg-edge 0%, rgba(30, 30, 30, 0) 50%),
+    $bg-base;
+}
+
+// Wrapper
+.wrapper {
+  @include get-sans-bold;
+  @include banner-background;
+  display: flex;
+  flex-direction: column;
+  gap: rem(12); // between sections
+  max-width: rem(1008);
+  margin-inline: auto;
+  padding: theme.$spacings-full;
+  color: $text;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    gap: theme.$spacings-double;
+    padding: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-quadruple;
+  }
+}
+
+// Live page: background runs edge to edge, content stays centred
+.fullWidth {
+  @include banner-background;
+}
+
+.wrapperLive {
+  background: none;
+}
+
+// Header: title + last updated
+$meta-min-width: 40%;
+$meta-min-width-wide: 25%;
+
+@mixin header-row {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    display: flex;
+    align-items: flex-start;
+    column-gap: theme.$spacings-double;
+  }
+}
+
+.header {
+  display: grid;
+  gap: theme.$spacings-half;
+  @include header-row;
+}
+
+// Live page: LIVE and last updated sit above the title
+.headerLive {
+  row-gap: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    display: grid;
+    row-gap: theme.$spacings-double;
+  }
+}
+
+.liveRow {
+  display: grid;
+  gap: theme.$spacings-half;
+  @include header-row;
+}
+
+.liveLabel {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: rem(20);
+  line-height: theme.$spacings-triple;
+  color: $live-colour;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    font-size: rem(24);
+    line-height: rem(28);
+  }
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: rem(20);
+  line-height: theme.$spacings-triple;
+  font-weight: 700;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    font-size: rem(24);
+    line-height: rem(28);
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    font-size: rem(32);
+    line-height: rem(36);
+  }
+}
+
+.subtitle {
+  margin: 0;
+  overflow: hidden; // clips the divider at the edge of a line
+  font-size: rem(12);
+  line-height: theme.$spacings-double;
+  font-weight: 400;
+}
+
+$subtitle-divider-width: rem(1);
+
+.subtitleItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: theme.$spacings-half theme.$spacings-full;
+  margin-inline-start: calc(-1 * (#{theme.$spacings-full} + #{$subtitle-divider-width}));
+
+  >* {
+    padding-inline-start: theme.$spacings-full;
+    border-inline-start: $subtitle-divider-width solid currentColor;
+  }
+}
+
+// the meta sits right-aligned beside the title, so the divider moves to the
+// trailing edge and is clipped on whichever item ends a line
+.header,
+.liveRow {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    .subtitle {
+      flex: 0 1 auto;
+      min-width: $meta-min-width;
+      margin-inline-start: auto;
+      text-align: end;
+    }
+
+    .subtitleItems {
+      justify-content: flex-end;
+      margin-inline: 0 calc(-1 * (#{theme.$spacings-full} + #{$subtitle-divider-width}));
+
+      >* {
+        padding-inline: 0 theme.$spacings-full;
+        border-inline-start: 0;
+        border-inline-end: $subtitle-divider-width solid currentColor;
+      }
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    .subtitle {
+      min-width: $meta-min-width-wide;
+    }
+  }
+}
+
+.refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: theme.$spacings-half;
+  white-space: nowrap;
+}
+
+.refreshIcon {
+  flex-shrink: 0;
+}
+
+// Winner banner (final state)
+.winner {
+  display: flex;
+  align-items: center;
+  min-height: rem(56);
+  overflow: hidden;
+  color: #000;
+  background: var(--party-colour, #bbb);
+  // border-radius: rem(4);
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    min-height: rem(66);
+  }
+}
+
+.winnerImage {
+  flex: 0 0 rem(56);
+  align-self: stretch;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    flex-basis: rem(66);
+  }
+}
+
+.winnerText {
+  margin: 0;
+  padding: 0 theme.$spacings-double;
+  font-size: rem(16);
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    font-size: rem(20);
+  }
+}
+
+.winnerLabel {
+  display: block;
+  font-size: rem(13);
+  font-weight: 400;
+}
+
+.resultsHeading {
+  margin: 0;
+  font-size: rem(16);
+  line-height: rem(20);
+  font-weight: 400;
+}
+
+// Candidates and bars
+.candidates {
+  display: grid;
+  gap: rem(12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    gap: theme.$spacings-full;
+  }
+}
+
+.candidate {
+  position: relative;
+  display: grid;
+  gap: theme.$spacings-half;
+}
+
+.others {
+  --party-colour: #{$others-colour};
+}
+
+.name {
+  font-size: rem(15);
+  line-height: rem(20);
+  font-weight: 700;
+}
+
+.barRow {
+  --reserve: #{rem(41)}; // room for the minimum % box and its 1px divider
+
+  display: flex;
+  flex-wrap: wrap; // spread drops under the bar
+  align-items: center;
+  row-gap: theme.$spacings-half;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    --reserve: #{rem(150)}; // also room for the inline spread
+    flex-wrap: nowrap;
+  }
+}
+
+// Bar + % box: never wraps, the bar gives way when the % box is wider
+.result {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  min-width: 0;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    display: contents; // bar, % box and spread share the row so spread follows the % box
+  }
+}
+
+.bar {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: rem(19);
+  width: calc((100% - var(--reserve)) * var(--bar-width) / 100);
+  background: var(--party-colour, #bbb);
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    background: CanvasText;
+  }
+}
+
+// Block container (not flex) so text-box trim reaches the text and the
+// cap-height-to-baseline box is centred, rather than the font's uneven ascent/descent
+.percent {
+  display: block;
+  flex: none;
+  align-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  min-width: theme.$spacings-quintuple;
+  height: rem(19);
+  padding: 0 theme.$spacings-half;
+  white-space: nowrap;
+  font-size: rem(15);
+  line-height: rem(20);
+  font-weight: 700;
+  text-box: trim-both cap alphabetic;
+  color: #000;
+  background: color-mix(in srgb, var(--party-colour, #bbb) 25%, #fff);
+  border-inline-start: rem(1) solid #000;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    color: Canvas;
+    background: CanvasText;
+  }
+}
+
+// Awaiting results: no bar, coloured edge instead
+.percentAwaiting {
+  border-inline-start: rem(2) solid var(--party-colour, #bbb);
+}
+
+.spread {
+  flex-basis: 100%; // groups 0-2: own line under the bar
+  font-size: rem(12);
+  line-height: theme.$spacings-double;
+  font-weight: 400;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    flex-basis: auto; // groups 3-4: right of the % label
+    flex: none;
+    margin-inline-start: theme.$spacings-full;
+    white-space: nowrap;
+  }
+
+  // Others: spread only shown inline from group 3
+  .others & {
+    display: none;
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      display: block;
+    }
+  }
+}
+
+.statesCounted {
+  margin: 0;
+  padding: theme.$spacings-full 0;
+  font-size: rem(14);
+  line-height: rem(18);
+  font-weight: 400;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    font-size: rem(13);
+    line-height: theme.$spacings-double;
+  }
+}
+
+// Buttons + "How this election works"
+.actions {
+  display: grid;
+  gap: rem(12);
+  grid-template-columns: 1fr; // groups 0-1: stacked full width
+
+  // groups 2-4: buttons hug their labels and wrap when they don't fit
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between; // group 2: LIVE left, Full results right
+    align-items: center;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    justify-content: flex-start;
+    gap: theme.$spacings-double;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: theme.$spacings-sextuple;
+  padding: rem(12);
+  // border-radius: rem(12);
+  text-align: center;
+  font-size: rem(18);
+  line-height: rem(22);
+  font-weight: 700;
+  color: $text;
+  text-decoration: none;
+  background: $button-bg;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    white-space: nowrap; // hugs its label on one line
+  }
+}
+
+// Full results CTA
+.button:not(.live) {
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: rem(12) rem(20);
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    min-width: rem(165);
+    padding: rem(12) theme.$spacings-triple;
+  }
+}
+
+.live strong {
+  color: $live-colour;
+}
+
+.buttonLabel,
+.liveLabel strong {
+  text-box: trim-both cap alphabetic;
+  text-transform: uppercase;
+}
+
+.liveIcon {
+  flex: none;
+  width: theme.$spacings-double;
+  height: theme.$spacings-double;
+  margin-inline-end: theme.$spacings-full;
+  color: $live-colour;
+}
+
+.liveDot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: live-blink 1s ease-in-out 3;
+  }
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.howItWorks {
+  grid-column: 1 / -1; // groups 0-1: own row, centred
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: theme.$spacings-full;
+  box-sizing: border-box;
+  min-height: rem(44);
+  padding: rem(12);
+  font-size: rem(15);
+  line-height: rem(20);
+  font-weight: 700;
+  color: $text;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    font-size: rem(18);
+    line-height: rem(22);
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    flex-basis: 100%; // groups 2-3: own row, centred
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    flex-basis: auto; // group 4: same row as buttons, right aligned
+    margin-inline-start: auto;
+  }
+}
+
+.toggleIcon {
+  flex: none;
+}
+
+.toggleIconOpen {
+  transform: rotate(180deg);
+}
+
+// Live page: no buttons, toggle centred at every breakpoint
+// a lone CTA fills the row instead of one of the two group 1 columns
+.button:only-of-type {
+  grid-column: 1 / -1;
+}
+
+.actionsLive {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  .howItWorks {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-inline-start: 0;
+  }
+}
+
+.explainerHeading {
+  margin: 0;
+  font-size: rem(15);
+  line-height: rem(20);
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    font-size: rem(18);
+    line-height: rem(22);
+  }
+}
+
+.explainerDetail {
+  margin: 0;
+  font-size: rem(13);
+  font-weight: 400;
+  line-height: 1.4;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    max-width: 65%; // design wraps the text before the right edge
+  }
+}

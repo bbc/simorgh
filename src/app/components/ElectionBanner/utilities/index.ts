@@ -9,6 +9,7 @@ type IsElectionBannerVisibleArgs = {
   electionBannerEnabled: boolean | null;
   electionCurationIds?: string[];
   electionThingIds?: string[];
+  hasElectionResults?: boolean;
   taggings?: MetadataTaggings;
 };
 
@@ -19,6 +20,7 @@ const isElectionBannerVisible = ({
   electionBannerEnabled,
   electionCurationIds,
   electionThingIds,
+  hasElectionResults = false,
   taggings,
 }: IsElectionBannerVisibleArgs): boolean => {
   const isEditoriallySensitive = taggings?.some(({ value }) =>
@@ -37,8 +39,12 @@ const isElectionBannerVisible = ({
     electionCurationIds?.includes(curationId),
   );
 
+  // election results from the BFF are only sent for election pages, so they count as a match
   const hasValidElectionTag = Boolean(
-    hasMatchingAboutTag || hasMatchingTagging || hasMatchingCurationId,
+    hasElectionResults ||
+    hasMatchingAboutTag ||
+    hasMatchingTagging ||
+    hasMatchingCurationId,
   );
 
   return Boolean(

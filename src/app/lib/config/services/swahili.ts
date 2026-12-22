@@ -65,6 +65,25 @@ export const service: DefaultServiceConfig = {
       },
     },
     translations: {
+      electionResultsBanner: {
+        spread: 'Usambazaji',
+        live: 'Moja kwa moja',
+        liveUpdates: 'taarifa mpya',
+        howItWorks: 'Jinsi uchaguzi huu unavyofanya kazi',
+        lastUpdated:
+          'Matokeo yaliyosajiriwa mara ya mwisho: {{date}} muda wa eneo (GMT+1)',
+        resultsAwaiting: 'Matokeo yanayosubiriwa',
+        results: 'Results',
+        winner: 'Mshindi',
+        dataDisputed: 'Disputed results',
+        dataNotAvailable: 'The data is currently unavailable',
+        tieCondition: 'No clear winner',
+        seeFullResults: 'See full results',
+        spreadDescription: '{achieved} of {total} states',
+        title: 'Matokeo ya urais Nigeria 2027',
+        votes: 'Kura',
+        refreshText: 'Refresh the page to update',
+      },
       and: 'na',
       readTime: {
         readTimePrefix: 'Muda wa kusoma',
