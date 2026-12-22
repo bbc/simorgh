@@ -115,7 +115,7 @@ describe('OnDemand TV Page ', () => {
       service: 'pashto',
     });
 
-    expect(container.querySelector('h1#content')).toBeDefined();
+    expect(container.querySelector('h1#content')).toBeInTheDocument();
   });
 
   it('should show the datestamp correctly for Pashto OnDemand TV Pages', async () => {

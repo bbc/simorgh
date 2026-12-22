@@ -1,3 +1,4 @@
+import { service as afriqueService } from '#app/lib/config/services/afrique';
 import {
   act,
   render,
@@ -5,12 +6,52 @@ import {
 import RecentVideoEpisodes from '.';
 import { afrique } from './fixtures';
 import { TV_PAGE } from '../../../../routes/utils/pageTypes';
+import { ServiceContext } from '../../../../contexts/ServiceContext';
 
 const RecentVideoEpisodesWithContext = ({ episodes }) => (
   <RecentVideoEpisodes masterBrand="bbc_afrique_tv" episodes={episodes} />
 );
 
 describe('Recent Video Episodes', () => {
+  it('renders nothing for an empty episode list', () => {
+    const { container } = render(
+      <RecentVideoEpisodesWithContext episodes={[]} />,
+      {
+        service: 'afrique',
+      },
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('uses fallback labels when media translations are missing', () => {
+    const { getByText, getAllByText } = render(
+      <ServiceContext.Provider
+        value={{ ...afriqueService.default, translations: {} }}
+      >
+        <RecentVideoEpisodesWithContext episodes={afrique} />
+      </ServiceContext.Provider>,
+      { service: 'afrique' },
+    );
+    expect(getByText('Recent Episodes')).toBeInTheDocument();
+    expect(getAllByText('Video,')[0]).toBeInTheDocument();
+    expect(getAllByText(', Duration 15,00')[0]).toBeInTheDocument();
+  });
+
+  it('renders a separate date only when an episode has a title', () => {
+    const { container } = render(
+      <RecentVideoEpisodesWithContext episodes={[afrique[0], afrique[2]]} />,
+      { service: 'afrique' },
+    );
+    const links = container.querySelectorAll('a');
+    expect(links[0]).toHaveTextContent('13 novembre 2020');
+    expect(links[1]).toHaveTextContent('Oui, je suis le chef');
+    expect(links[1]).not.toHaveTextContent('11 novembre 2020');
+    expect(container.querySelectorAll('time')).toHaveLength(1);
+    expect(container.querySelector('time')).toHaveAttribute(
+      'datetime',
+      '2020-11-11',
+    );
+  });
   it('should render video episodes correctly', () => {
     let container;
 
@@ -227,7 +268,7 @@ describe('Recent Video Episodes', () => {
         ));
       });
 
-      expect(container.querySelector('amp-img')).toBeDefined();
+      expect(container.querySelector('amp-img')).toBeInTheDocument();
       expect(container.querySelector('img')).toBeNull();
     });
   });

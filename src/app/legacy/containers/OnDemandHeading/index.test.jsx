@@ -10,7 +10,13 @@ import { TV_PAGE } from '../../../routes/utils/pageTypes';
 
 const releaseDateTimeStamp = 1587945600000;
 
-const Component = ({ ariaHidden, idAttr, episodeTitle }) => (
+const Component = ({
+  ariaHidden,
+  idAttr,
+  episodeTitle,
+  headingVariant,
+  isLite,
+}) => (
   <ServiceContextProvider service="news">
     <OnDemandHeadingContainer
       brandTitle="Dunia Pagi Ini"
@@ -19,6 +25,8 @@ const Component = ({ ariaHidden, idAttr, episodeTitle }) => (
       idAttr={idAttr}
       ariaHidden={ariaHidden}
       episodeTitle={episodeTitle}
+      headingVariant={headingVariant}
+      isLite={isLite}
     />
   </ServiceContextProvider>
 );
@@ -30,6 +38,11 @@ describe('AudioPlayer blocks OnDemandHeading', () => {
     expect(
       getByText(document.querySelector('h1'), 'Dunia Pagi Ini'),
     ).toBeInTheDocument();
+  });
+
+  it('formats the release date when there is no episode title', () => {
+    const { getByTestId } = render(<Component />);
+    expect(getByTestId('sub-heading')).toHaveTextContent('27 April 2020');
   });
 
   it('should render heading correctly on dark UI page types', () => {
@@ -63,14 +76,34 @@ describe('AudioPlayer blocks OnDemandHeading', () => {
   it('should be aria-hidden when ariaHidden is true', () => {
     const { container } = render(<Component ariaHidden />);
 
-    expect(container.querySelector('strong[aria-hidden=true]')).toBeDefined();
+    expect(
+      container.querySelector('strong[aria-hidden=true]'),
+    ).toBeInTheDocument();
   });
 
   it('should have a tab index of -1 when id is "content"', () => {
     const { container } = render(<Component idAttr="content" />);
 
+    expect(container.querySelector('h1')).toHaveAttribute('id', 'content');
     expect(container.querySelector('[tabIndex=-1]')).toBeInTheDocument();
   });
+
+  it.each([
+    ['radio', false, ['onDemandRadio'], ['onDemandTv', 'onDemandTvLite']],
+    ['radio', true, ['onDemandRadio'], ['onDemandTv', 'onDemandTvLite']],
+    ['tv', false, ['onDemandTv'], ['onDemandRadio', 'onDemandTvLite']],
+    ['tv', true, ['onDemandTv', 'onDemandTvLite'], ['onDemandRadio']],
+  ])(
+    'applies %s heading styles with Lite=%s',
+    (headingVariant, isLite, present, absent) => {
+      const { container } = render(
+        <Component headingVariant={headingVariant} isLite={isLite} />,
+      );
+      const heading = container.querySelector('h1');
+      present.forEach(className => expect(heading).toHaveClass(className));
+      absent.forEach(className => expect(heading).not.toHaveClass(className));
+    },
+  );
 
   it('should not have a tab index when id is not "content"', () => {
     const { container } = render(<Component idAttr="foo" />);

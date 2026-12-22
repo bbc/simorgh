@@ -113,4 +113,18 @@ describe('passport home override', () => {
       status: 404,
     });
   });
+
+  it.each([410, 500])(
+    'does not render a response with data and status %s',
+    status => {
+      expect(
+        shouldRender({ ...validPortugueseData, status }, 'portuguese', [
+          'brasil',
+        ]),
+      ).toEqual({
+        hasRequestSucceeded: false,
+        status,
+      });
+    },
+  );
 });
