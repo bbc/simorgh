@@ -1,12 +1,16 @@
 import moment from 'moment';
-import styles from './index.styles';
+import { use } from 'react';
+import clsx from 'clsx';
+import styles from './index.module.scss';
 import CurationPromo from '../../Curation/CurationPromo';
 import { CurationGridProps } from '../../Curation/types';
+import { RequestContext } from '../../../contexts/RequestContext';
 
 const BillboardCurationGrid = ({
   summaries,
   eventTrackingData,
 }: CurationGridProps) => {
+  const { isLite } = use(RequestContext);
   const top4SummariesForGrid = summaries.slice(0, 4);
 
   if (top4SummariesForGrid.length === 0) return null;
@@ -31,10 +35,14 @@ const BillboardCurationGrid = ({
   return (
     <div data-testid="billboard-curation-grid">
       {hasMultiplePromos ? (
-        <ul css={styles.list} role="list" data-testid="billboard-promos">
+        <ul
+          className={clsx(styles.list, isLite && styles.listLite)}
+          role="list"
+          data-testid="billboard-promos"
+        >
           {top4SummariesForGrid.map((promo, i) => (
-            <li css={styles.item} key={promo.id || promo.link}>
-              <div css={styles.billboardCurationGridStylingOverrides}>
+            <li className={styles.item} key={promo.id || promo.link}>
+              <div className={styles.billboardCurationGridStylingOverrides}>
                 <CurationPromo
                   {...promo}
                   lazy
@@ -46,7 +54,7 @@ const BillboardCurationGrid = ({
           ))}
         </ul>
       ) : (
-        <div css={styles.item}>
+        <div className={styles.item}>
           <CurationPromo
             {...firstPromo}
             lazy
