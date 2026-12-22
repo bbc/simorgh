@@ -156,12 +156,12 @@ export default ({
         onChange={event => event.target.files && handleFileChange(event)}
         ref={inputRef}
         multiple
+        hidden
         {...(hasAttemptedSubmit && {
           ...(wasInvalid && { 'aria-invalid': !isValid }),
           ...(required && { 'aria-required': required }),
           ...(!isValid && { 'aria-describedby': errorBoxId }),
         })}
-        className={styles.fileInput}
       />
 
       {hasFiles && (

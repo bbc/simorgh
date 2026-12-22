@@ -20,10 +20,6 @@ button:focus > span.deleteIcon {
   }
 }
 
-.fileInput {
-  display: none;
-}
-
 .fileUploadButton {
   display: block;
   padding: theme.$spacings-half + theme.$spacings-full theme.$spacings-double;
