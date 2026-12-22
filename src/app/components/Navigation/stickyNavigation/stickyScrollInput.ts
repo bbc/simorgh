@@ -46,8 +46,8 @@ export const targetHandlesKey = (target: EventTarget | null, key: string) =>
   target instanceof HTMLElement &&
   Boolean(
     target.isContentEditable ||
-    target.closest('input, textarea, select') ||
-    (key === ' ' && target.closest('button, [role="button"]')),
+      target.closest('input, textarea, select') ||
+      (key === ' ' && target.closest('button, [role="button"]')),
   );
 
 // Horizontal wheel gestures in the navigation rows scroll the row, not the page.

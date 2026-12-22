@@ -1,5 +1,6 @@
 import type { ElementType, ReactNode } from 'react';
 import { ComponentPropsWithoutRef } from 'react';
+
 import styles from './index.module.scss';
 
 interface VisuallyHiddenTextProps<T extends ElementType> {

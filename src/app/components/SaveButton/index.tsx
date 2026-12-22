@@ -1,14 +1,15 @@
-import { useState, useId } from 'react';
+import { useId, useState } from 'react';
+
 import {
   BookmarkIcon,
-  FilledBookmarkIcon,
   Close,
+  FilledBookmarkIcon,
   PlusIcon,
   TickIcon,
 } from '#app/components/icons';
 import Spinner from '#app/components/Spinner';
-import styles from './index.module.scss';
 import VisuallyHiddenText from '../VisuallyHiddenText';
+import styles from './index.module.scss';
 
 export const SAVE_BUTTON_VARIANTS = {
   SAVE: 'save',

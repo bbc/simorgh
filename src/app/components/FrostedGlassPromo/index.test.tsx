@@ -1,24 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PropsWithChildren } from 'react';
 
-import { ToggleContextProvider } from '../../contexts/ToggleContext';
 import { RequestContextProvider } from '../../contexts/RequestContext';
 import { ServiceContextProvider } from '../../contexts/ServiceContext';
-
-import { HOME_PAGE, STORY_PAGE } from '../../routes/utils/pageTypes';
-import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
+import { ToggleContextProvider } from '../../contexts/ToggleContext';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
-import { act, render } from '../react-testing-library-with-providers';
+import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import { Services, Variants } from '../../models/types/global';
-
+import { HOME_PAGE, STORY_PAGE } from '../../routes/utils/pageTypes';
+import { act, render } from '../react-testing-library-with-providers';
+import Promo from '.';
 import {
-  promoProps,
   cpsPromoFixture,
   linkPromoFixture,
   makeOptimoPromoFixture,
+  promoProps,
 } from './fixtures';
-
-import Promo from '.';
 import { PromoProps } from './types';
 
 interface Props extends PromoProps {
@@ -145,30 +142,28 @@ describe('Frosted Glass Promo', () => {
   it.each([
     { mode: 'AMP', isAmp: true, isLite: false },
     { mode: 'Lite', isAmp: false, isLite: true },
-  ])(
-    'keeps the static text panel in $mode without observing visibility',
-    ({ isAmp, isLite }) => {
-      const { container, getByTestId, getByRole, getByText } = render(
-        <Promo {...cpsPromoFixture} />,
-        { service: 'mundo', isAmp, isLite },
-      );
+  ])('keeps the static text panel in $mode without observing visibility', ({
+    isAmp,
+    isLite,
+  }) => {
+    const { container, getByTestId, getByRole, getByText } = render(
+      <Promo {...cpsPromoFixture} />,
+      { service: 'mundo', isAmp, isLite },
+    );
 
-      expect(mockObserve).not.toHaveBeenCalled();
-      expect(
-        getByTestId('frosted-glass-lazyload-placeholder'),
-      ).toBeInTheDocument();
-      expect(
-        getByRole('link', { name: cpsPromoFixture.item.headlines.headline }),
-      ).toHaveAttribute('href', cpsPromoFixture.item.locators.assetUri);
-      expect(getByText('5 mayo 2016')).toBeInTheDocument();
-      expect(
-        container.querySelector('.lazyloadWrapper'),
-      ).not.toBeInTheDocument();
-      expect(
-        container.querySelector('[style*="background-image"]'),
-      ).not.toBeInTheDocument();
-    },
-  );
+    expect(mockObserve).not.toHaveBeenCalled();
+    expect(
+      getByTestId('frosted-glass-lazyload-placeholder'),
+    ).toBeInTheDocument();
+    expect(
+      getByRole('link', { name: cpsPromoFixture.item.headlines.headline }),
+    ).toHaveAttribute('href', cpsPromoFixture.item.locators.assetUri);
+    expect(getByText('5 mayo 2016')).toBeInTheDocument();
+    expect(container.querySelector('.lazyloadWrapper')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[style*="background-image"]'),
+    ).not.toBeInTheDocument();
+  });
 
   it('does not render images in Lite mode', () => {
     const { container } = render(<Promo {...cpsPromoFixture} />, {

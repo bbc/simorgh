@@ -48,32 +48,25 @@ describe('NielsenAnalytics', () => {
       'DC4AFDB2-B352-4D51-81EF-38BE41114F22',
       'BBC Sport Business',
     ],
-  ] as const)(
-    'renders the AMP configuration for %s',
-    (service, pathname, apid, section) => {
-      const { container } = render(<NielsenAnalytics />, {
-        service,
-        pathname,
-        isAmp: true,
-        toggles: toggles(true),
-      });
+  ] as const)('renders the AMP configuration for %s', (service, pathname, apid, section) => {
+    const { container } = render(<NielsenAnalytics />, {
+      service,
+      pathname,
+      isAmp: true,
+      toggles: toggles(true),
+    });
 
-      const analytics = container.querySelector(
-        'amp-analytics[type="nielsen"]',
-      );
-      const script = analytics?.querySelector(
-        'script[type="application/json"]',
-      );
-      expect(script).toBeInTheDocument();
-      expect(JSON.parse(script?.textContent || '')).toEqual({
-        vars: {
-          apid,
-          section,
-          apv: '1.0',
-          type: 'static',
-          segC: 'BBC - Google AMP',
-        },
-      });
-    },
-  );
+    const analytics = container.querySelector('amp-analytics[type="nielsen"]');
+    const script = analytics?.querySelector('script[type="application/json"]');
+    expect(script).toBeInTheDocument();
+    expect(JSON.parse(script?.textContent || '')).toEqual({
+      vars: {
+        apid,
+        section,
+        apv: '1.0',
+        type: 'static',
+        segC: 'BBC - Google AMP',
+      },
+    });
+  });
 });

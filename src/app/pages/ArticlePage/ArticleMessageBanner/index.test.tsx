@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
-import { render } from '#app/components/react-testing-library-with-providers';
+
 import { Tag } from '#app/components/Metadata/types';
+import { render } from '#app/components/react-testing-library-with-providers';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { MetadataTaggings } from '#app/models/types/metadata';
 import { ServiceConfig } from '#app/models/types/serviceConfig';

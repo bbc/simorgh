@@ -1,9 +1,9 @@
-import buildIChefURL from '#lib/utilities/ichefURL';
-import filterForBlockType from '#lib/utilities/blockHandlers';
 import {
   OptimoImageBlock,
   OptimoRawImageBlock,
 } from '#app/models/types/optimo';
+import filterForBlockType from '#lib/utilities/blockHandlers';
+import buildIChefURL from '#lib/utilities/ichefURL';
 import {
   AresMediaBlock,
   AresMediaMetadataBlock,
@@ -11,11 +11,11 @@ import {
   ConfigBuilderReturnProps,
   PlaylistItem,
 } from '../types';
-import getCaptionBlock from '../utils/getCaptionBlock';
 import buildPlaceholderConfig from '../utils/buildPlaceholderConfig';
-import shouldDisplayAds from '../utils/shouldDisplayAds';
+import getCaptionBlock from '../utils/getCaptionBlock';
 import getMediaOrientation from '../utils/getMediaOrientation';
 import isLiveMedia from '../utils/isLiveMedia';
+import shouldDisplayAds from '../utils/shouldDisplayAds';
 import { getAmpIframeUrl, getExternalEmbedUrl } from '../utils/urlConstructors';
 
 const DEFAULT_WIDTH = 512;

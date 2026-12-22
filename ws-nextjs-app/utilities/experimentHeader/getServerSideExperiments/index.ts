@@ -1,10 +1,11 @@
+import { IncomingHttpHeaders } from 'node:http';
+
+import { isServerSideExperimentEnabled } from '#app/components/Experiment/selectors';
 import {
   PageTypes,
   ServerSideExperiment,
   Services,
 } from '#app/models/types/global';
-import { IncomingHttpHeaders } from 'node:http';
-import { isServerSideExperimentEnabled } from '#app/components/Experiment/selectors';
 
 type Props = {
   headers: IncomingHttpHeaders;

@@ -1,12 +1,13 @@
 import clsx from 'clsx';
-import Heading from '#app/components/Heading';
-import idSanitiser from '#lib/utilities/idSanitiser';
-import { GridItemMedium, GridItemLarge } from '#components/Grid';
+
 import Fragment from '#app/components/Fragment';
-import InlineContainer from '../InlineContainer';
-import Blocks from '../Blocks';
-import styles from './index.module.scss';
+import Heading from '#app/components/Heading';
+import { GridItemLarge, GridItemMedium } from '#components/Grid';
+import idSanitiser from '#lib/utilities/idSanitiser';
 import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
+import Blocks from '../Blocks';
+import InlineContainer from '../InlineContainer';
+import styles from './index.module.scss';
 
 const GridItems = {
   headline: GridItemLarge,

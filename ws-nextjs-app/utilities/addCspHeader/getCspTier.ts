@@ -1,6 +1,6 @@
+import SERVICES from '#app/lib/config/services';
 import { Services, Toggles } from '#app/models/types/global';
 import getToggle from '#lib/utilities/getToggle';
-import SERVICES from '#app/lib/config/services';
 
 export type CspTier = 'strict' | 'nonce' | 'relaxed';
 

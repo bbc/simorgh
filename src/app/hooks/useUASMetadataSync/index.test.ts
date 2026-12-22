@@ -1,8 +1,8 @@
 import { renderHook } from '#app/components/react-testing-library-with-providers';
 import {
   buildCurrentMetadata,
-  compareMetadataWithSaved,
   buildTopicMetadata,
+  compareMetadataWithSaved,
 } from '#app/lib/uasApi/uasUtility';
 import { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
 import useUASMetadataSync from './index';
@@ -384,39 +384,39 @@ describe('useUASMetadataSync', () => {
       expect(stableCallback).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['unfollowed', 'missing metadata'])(
-      'resets sync state when %s',
-      state => {
-        mockCompareMetadataWithSaved.mockReturnValue({ hasChanges: true });
+    it.each([
+      'unfollowed',
+      'missing metadata',
+    ])('resets sync state when %s', state => {
+      mockCompareMetadataWithSaved.mockReturnValue({ hasChanges: true });
 
-        const { rerender } = renderHook(
-          ({ unavailable }) =>
-            useUASMetadataSync({
-              ...mockTopicParams,
-              onMetadataOutOfDate: stableCallback,
-              isFollowed: !(unavailable && state === 'unfollowed'),
-              savedTopicMetadata:
-                unavailable && state === 'missing metadata'
-                  ? undefined
-                  : mockTopicParams.savedTopicMetadata,
-            }),
-          { initialProps: { unavailable: false } },
-        );
+      const { rerender } = renderHook(
+        ({ unavailable }) =>
+          useUASMetadataSync({
+            ...mockTopicParams,
+            onMetadataOutOfDate: stableCallback,
+            isFollowed: !(unavailable && state === 'unfollowed'),
+            savedTopicMetadata:
+              unavailable && state === 'missing metadata'
+                ? undefined
+                : mockTopicParams.savedTopicMetadata,
+          }),
+        { initialProps: { unavailable: false } },
+      );
 
-        expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(1);
-        expect(stableCallback).toHaveBeenCalledTimes(1);
+      expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(1);
+      expect(stableCallback).toHaveBeenCalledTimes(1);
 
-        rerender({ unavailable: true });
+      rerender({ unavailable: true });
 
-        expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(1);
-        expect(stableCallback).toHaveBeenCalledTimes(1);
+      expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(1);
+      expect(stableCallback).toHaveBeenCalledTimes(1);
 
-        rerender({ unavailable: false });
+      rerender({ unavailable: false });
 
-        expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(2);
-        expect(stableCallback).toHaveBeenCalledTimes(2);
-      },
-    );
+      expect(mockCompareMetadataWithSaved).toHaveBeenCalledTimes(2);
+      expect(stableCallback).toHaveBeenCalledTimes(2);
+    });
 
     it('handles missing onMetadataOutOfDate callback gracefully', () => {
       mockCompareMetadataWithSaved.mockReturnValue({ hasChanges: true });

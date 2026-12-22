@@ -1,25 +1,27 @@
 import { use } from 'react';
+
 import { onlineManager } from '@tanstack/react-query';
+
 import {
-  renderHook,
   act,
+  renderHook,
 } from '#app/components/react-testing-library-with-providers';
-import uasApiRequest from '#app/lib/uasApi';
-import uasKeys from '#app/lib/uasApi/queryKeys';
-import {
-  createFollowsPayload,
-  FOLLOWS_CONFIG,
-  buildGlobalId,
-  type FollowTopicData,
-} from '#app/lib/uasApi/uasUtility';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import useTopicFollowStatus from '#app/hooks/useTopicFollowStatus';
-import useUASMetadataSync from '#app/hooks/useUASMetadataSync';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,
 } from '#app/hooks/useErrorTracking/errorTracking.const';
+import useTopicFollowStatus from '#app/hooks/useTopicFollowStatus';
+import useUASMetadataSync from '#app/hooks/useUASMetadataSync';
+import uasApiRequest from '#app/lib/uasApi';
+import uasKeys from '#app/lib/uasApi/queryKeys';
+import {
+  buildGlobalId,
+  createFollowsPayload,
+  FOLLOWS_CONFIG,
+  type FollowTopicData,
+} from '#app/lib/uasApi/uasUtility';
 import useTopicFollowButton, { FollowAction } from './index';
 
 jest.mock('#app/hooks/useTopicFollowStatus');
@@ -332,77 +334,77 @@ describe('useTopicFollowButton', () => {
       });
     });
 
-    it.each([FollowAction.FOLLOW, FollowAction.UNFOLLOW])(
-      'reports and tracks a failed %s action without updating cache',
-      async action => {
-        mockUasApiRequest.mockRejectedValueOnce(mockError);
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
+    it.each([
+      FollowAction.FOLLOW,
+      FollowAction.UNFOLLOW,
+    ])('reports and tracks a failed %s action without updating cache', async action => {
+      mockUasApiRequest.mockRejectedValueOnce(mockError);
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
 
-        await act(async () => {
-          await expect(
-            result.current.handleFollowAction(action),
-          ).rejects.toThrow(mockError);
-        });
+      await act(async () => {
+        await expect(result.current.handleFollowAction(action)).rejects.toThrow(
+          mockError,
+        );
+      });
 
-        expect(result.current.actionResult).toEqual({
-          status: 'error',
-          action,
-        });
-        expect(result.current.error).toBe(mockError);
-        expect(mockSetQueryData).not.toHaveBeenCalled();
-        expect(mockInvalidateQueries).not.toHaveBeenCalled();
-        expect(mockTrackError).toHaveBeenCalledWith({
-          error: mockError,
-          feature: ERROR_TRACKING_FEATURES.FOLLOW_TOPIC_UAS,
-          action,
-        });
-      },
-    );
+      expect(result.current.actionResult).toEqual({
+        status: 'error',
+        action,
+      });
+      expect(result.current.error).toBe(mockError);
+      expect(mockSetQueryData).not.toHaveBeenCalled();
+      expect(mockInvalidateQueries).not.toHaveBeenCalled();
+      expect(mockTrackError).toHaveBeenCalledWith({
+        error: mockError,
+        feature: ERROR_TRACKING_FEATURES.FOLLOW_TOPIC_UAS,
+        action,
+      });
+    });
   });
 
   describe('offline recovery', () => {
-    it.each([FollowAction.FOLLOW, FollowAction.UNFOLLOW])(
-      'dismisses the offline %s error only after the status refresh succeeds',
-      async action => {
-        let resolveRefresh!: () => void;
-        mockInvalidateQueries.mockImplementationOnce(
-          () =>
-            new Promise<void>(resolve => {
-              resolveRefresh = resolve;
-            }),
-        );
-        onlineManager.setOnline(false);
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
+    it.each([
+      FollowAction.FOLLOW,
+      FollowAction.UNFOLLOW,
+    ])('dismisses the offline %s error only after the status refresh succeeds', async action => {
+      let resolveRefresh!: () => void;
+      mockInvalidateQueries.mockImplementationOnce(
+        () =>
+          new Promise<void>(resolve => {
+            resolveRefresh = resolve;
+          }),
+      );
+      onlineManager.setOnline(false);
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
 
-        act(() => {
-          result.current.handleFollowAction(action);
-        });
+      act(() => {
+        result.current.handleFollowAction(action);
+      });
 
-        await act(async () => {
-          onlineManager.setOnline(true);
-        });
+      await act(async () => {
+        onlineManager.setOnline(true);
+      });
 
-        expect(mockInvalidateQueries).toHaveBeenCalledWith(
-          {
-            queryKey: uasKeys.followStatus(mockHashedUserId, topicData.topicId),
-          },
-          { throwOnError: true },
-        );
-        expect(result.current.actionResult).toEqual({
-          status: 'error',
-          action,
-        });
+      expect(mockInvalidateQueries).toHaveBeenCalledWith(
+        {
+          queryKey: uasKeys.followStatus(mockHashedUserId, topicData.topicId),
+        },
+        { throwOnError: true },
+      );
+      expect(result.current.actionResult).toEqual({
+        status: 'error',
+        action,
+      });
 
-        await act(async () => {
-          resolveRefresh();
-        });
+      await act(async () => {
+        resolveRefresh();
+      });
 
-        expect(result.current.actionResult).toBeNull();
-        expect(mockUasApiRequest).not.toHaveBeenCalled();
-        expect(mockCancelQueries).not.toHaveBeenCalled();
-        expect(mockTrackError).not.toHaveBeenCalled();
-      },
-    );
+      expect(result.current.actionResult).toBeNull();
+      expect(mockUasApiRequest).not.toHaveBeenCalled();
+      expect(mockCancelQueries).not.toHaveBeenCalled();
+      expect(mockTrackError).not.toHaveBeenCalled();
+    });
 
     it('keeps the offline error after a failed refresh and retries on a later reconnect', async () => {
       mockInvalidateQueries.mockRejectedValueOnce(mockError);
@@ -471,49 +473,47 @@ describe('useTopicFollowButton', () => {
       expect(result.current.actionResult).toBeNull();
     });
 
-    it.each(['success', 'error'] as const)(
-      'preserves a newer online %s result when the reconnect refresh finishes',
-      async status => {
-        let resolveRefresh!: () => void;
-        mockInvalidateQueries.mockImplementationOnce(
-          () =>
-            new Promise<void>(resolve => {
-              resolveRefresh = resolve;
-            }),
-        );
-        onlineManager.setOnline(false);
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
+    it.each([
+      'success',
+      'error',
+    ] as const)('preserves a newer online %s result when the reconnect refresh finishes', async status => {
+      let resolveRefresh!: () => void;
+      mockInvalidateQueries.mockImplementationOnce(
+        () =>
+          new Promise<void>(resolve => {
+            resolveRefresh = resolve;
+          }),
+      );
+      onlineManager.setOnline(false);
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
 
-        act(() => {
-          result.current.handleFollowAction(FollowAction.FOLLOW);
-        });
-        await act(async () => {
-          onlineManager.setOnline(true);
-        });
+      act(() => {
+        result.current.handleFollowAction(FollowAction.FOLLOW);
+      });
+      await act(async () => {
+        onlineManager.setOnline(true);
+      });
 
-        if (status === 'error')
-          mockUasApiRequest.mockRejectedValueOnce(mockError);
+      if (status === 'error')
+        mockUasApiRequest.mockRejectedValueOnce(mockError);
 
-        await act(async () => {
-          const action = result.current.handleFollowAction(
-            FollowAction.UNFOLLOW,
-          );
-          if (status === 'error') {
-            await expect(action).rejects.toThrow(mockError);
-          } else {
-            await action;
-          }
-        });
-        await act(async () => {
-          resolveRefresh();
-        });
+      await act(async () => {
+        const action = result.current.handleFollowAction(FollowAction.UNFOLLOW);
+        if (status === 'error') {
+          await expect(action).rejects.toThrow(mockError);
+        } else {
+          await action;
+        }
+      });
+      await act(async () => {
+        resolveRefresh();
+      });
 
-        expect(result.current.actionResult).toEqual({
-          status,
-          action: FollowAction.UNFOLLOW,
-        });
-      },
-    );
+      expect(result.current.actionResult).toEqual({
+        status,
+        action: FollowAction.UNFOLLOW,
+      });
+    });
 
     it('does not refresh on reconnect after the offline tooltip is manually dismissed', async () => {
       onlineManager.setOnline(false);
@@ -570,40 +570,40 @@ describe('useTopicFollowButton', () => {
       expect(result.current.actionResult).toBeNull();
     });
 
-    it.each([FollowAction.FOLLOW, FollowAction.UNFOLLOW])(
-      'reports success after a user-initiated %s action',
-      async action => {
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
+    it.each([
+      FollowAction.FOLLOW,
+      FollowAction.UNFOLLOW,
+    ])('reports success after a user-initiated %s action', async action => {
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
 
-        await act(async () => {
-          await result.current.handleFollowAction(action);
-        });
+      await act(async () => {
+        await result.current.handleFollowAction(action);
+      });
 
-        expect(result.current.actionResult).toEqual({
-          status: 'success',
-          action,
-        });
-      },
-    );
+      expect(result.current.actionResult).toEqual({
+        status: 'success',
+        action,
+      });
+    });
 
-    it.each([FollowAction.FOLLOW, FollowAction.UNFOLLOW])(
-      'reports an offline error without queuing a %s request',
-      action => {
-        onlineManager.setOnline(false);
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
+    it.each([
+      FollowAction.FOLLOW,
+      FollowAction.UNFOLLOW,
+    ])('reports an offline error without queuing a %s request', action => {
+      onlineManager.setOnline(false);
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
 
-        act(() => {
-          result.current.handleFollowAction(action);
-        });
+      act(() => {
+        result.current.handleFollowAction(action);
+      });
 
-        expect(result.current.actionResult).toEqual({
-          status: 'error',
-          action,
-        });
-        expect(mockUasApiRequest).not.toHaveBeenCalled();
-        expect(mockSetQueryData).not.toHaveBeenCalled();
-      },
-    );
+      expect(result.current.actionResult).toEqual({
+        status: 'error',
+        action,
+      });
+      expect(mockUasApiRequest).not.toHaveBeenCalled();
+      expect(mockSetQueryData).not.toHaveBeenCalled();
+    });
 
     it('clears dismissed action results and reports subsequent actions', async () => {
       const { result } = renderHook(() => useTopicFollowButton(topicData));
@@ -629,20 +629,20 @@ describe('useTopicFollowButton', () => {
       });
     });
 
-    it.each([false, true])(
-      'does not report background metadata sync results (failure: %s)',
-      async shouldFail => {
-        if (shouldFail) mockUasApiRequest.mockRejectedValueOnce(mockError);
-        const { result } = renderHook(() => useTopicFollowButton(topicData));
-        const { onMetadataOutOfDate } = mockUseUASMetadataSync.mock.calls[0][0];
+    it.each([
+      false,
+      true,
+    ])('does not report background metadata sync results (failure: %s)', async shouldFail => {
+      if (shouldFail) mockUasApiRequest.mockRejectedValueOnce(mockError);
+      const { result } = renderHook(() => useTopicFollowButton(topicData));
+      const { onMetadataOutOfDate } = mockUseUASMetadataSync.mock.calls[0][0];
 
-        await act(async () => {
-          await onMetadataOutOfDate().catch(() => undefined);
-        });
+      await act(async () => {
+        await onMetadataOutOfDate().catch(() => undefined);
+      });
 
-        expect(result.current.actionResult).toBeNull();
-      },
-    );
+      expect(result.current.actionResult).toBeNull();
+    });
 
     it('does not report status fetch errors as action results', () => {
       mockUseTopicFollowStatus.mockReturnValue({

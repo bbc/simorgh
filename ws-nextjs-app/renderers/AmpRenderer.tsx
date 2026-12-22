@@ -1,12 +1,13 @@
 /* eslint-disable react/no-danger */
 import { ReactElement } from 'react';
-import {
-  AMP_SCRIPT,
-  AMP_NO_SCRIPT,
-  AMP_JS,
-  AMP_ANALYTICS_JS,
-} from '#app/lib/amp/boilerplate';
+
 import { AMP_GEO_SCRIPT } from '#app/components/AmpGeo';
+import {
+  AMP_ANALYTICS_JS,
+  AMP_JS,
+  AMP_NO_SCRIPT,
+  AMP_SCRIPT,
+} from '#app/lib/amp/boilerplate';
 import { BaseRendererProps } from './types';
 
 interface Props extends BaseRendererProps {

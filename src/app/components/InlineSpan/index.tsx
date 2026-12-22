@@ -1,5 +1,7 @@
 import type { ComponentPropsWithRef, ElementType } from 'react';
+
 import clsx from 'clsx';
+
 import styles from './index.module.scss';
 
 type InlineSpanProps = ComponentPropsWithRef<'span'> & {

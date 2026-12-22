@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires, import/no-commonjs
+// biome-ignore lint/style/noCommonJs: The webpack helper is a CommonJS module.
 const loaders = require('./webpackDevLoaderUtils.cjs');
 
 const { injectExtractLoader, isIgnoreLoader, replaceIgnoreLoaderForScss } =

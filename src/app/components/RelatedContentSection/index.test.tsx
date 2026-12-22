@@ -1,23 +1,24 @@
 import { render, screen } from '@testing-library/react';
-import { ToggleContextProvider } from '#contexts/ToggleContext';
-import * as clickTracking from '#hooks/useClickTrackerHandler';
-import * as viewTracking from '#hooks/useViewTracker';
+
+import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
 import {
   ServiceContext,
   ServiceContextProvider,
 } from '#contexts/ServiceContext';
-import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
+import { ToggleContextProvider } from '#contexts/ToggleContext';
+import * as clickTracking from '#hooks/useClickTrackerHandler';
+import * as viewTracking from '#hooks/useViewTracker';
+import { Services } from '../../models/types/global';
+import { OptimoBlock } from '../../models/types/optimo';
 import ThemeProvider from '../ThemeProvider';
 import RelatedContentSection from '.';
 import {
-  RelatedContentList,
-  RelatedContentSingleItem,
   RelatedContentCustomLabel,
+  RelatedContentList,
   RelatedContentListWithMPU,
   RelatedContentListWithWSOJ,
+  RelatedContentSingleItem,
 } from './fixture';
-import { Services } from '../../models/types/global';
-import { OptimoBlock } from '../../models/types/optimo';
 
 jest.mock('../ThemeProvider');
 

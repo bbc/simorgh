@@ -1,3 +1,6 @@
+import Cookie from 'js-cookie';
+
+import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import {
   ARTICLE_PAGE,
   CORRESPONDENT_STORY_PAGE,
@@ -6,8 +9,6 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import Cookie from 'js-cookie';
-import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import nodeLogger from '#lib/logger.node';
 import onClient from '#lib/utilities/onClient';
 import { LIVE_PAGE_LANDING_EVENT_NAME } from './config';
@@ -89,8 +90,8 @@ const getVisitStatus = (state: EngagementState | null, now: number) => {
     activationVisit: state ? state.activationVisit && !newVisit : true,
     returnEvent: Boolean(
       newVisit &&
-      !state?.returnSent &&
-      now - activationTime <= RETURN_WINDOW_MS,
+        !state?.returnSent &&
+        now - activationTime <= RETURN_WINDOW_MS,
     ),
   };
 };
@@ -145,10 +146,10 @@ export const isWithinActivationVisit = ({
     const state = readEngagementState();
     return Boolean(
       state &&
-      state.userId === userId &&
-      state.activationVisit &&
-      now >= state.lastActivity &&
-      now - state.lastActivity <= VISIT_TIMEOUT_MS,
+        state.userId === userId &&
+        state.activationVisit &&
+        now >= state.lastActivity &&
+        now - state.lastActivity <= VISIT_TIMEOUT_MS,
     );
   } catch (error) {
     logger.error('live_promo_engagement_storage_error', { error });

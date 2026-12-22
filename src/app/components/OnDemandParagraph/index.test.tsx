@@ -5,24 +5,24 @@ import {
 import OnDemandParagraph from '.';
 
 describe('OnDemandParagraph', () => {
-  it.each(['news', 'arabic'] as const)(
-    'renders the supplied text and attributes for %s',
-    service => {
-      render(
-        <OnDemandParagraph
-          idAttr="synopsis"
-          testid="summary"
-          text="Example text"
-        />,
-        { service },
-      );
+  it.each([
+    'news',
+    'arabic',
+  ] as const)('renders the supplied text and attributes for %s', service => {
+    render(
+      <OnDemandParagraph
+        idAttr="synopsis"
+        testid="summary"
+        text="Example text"
+      />,
+      { service },
+    );
 
-      const paragraph = screen.getByTestId('summary');
-      expect(paragraph.tagName).toBe('P');
-      expect(paragraph).toHaveAttribute('id', 'synopsis');
-      expect(paragraph).toHaveTextContent('Example text');
-    },
-  );
+    const paragraph = screen.getByTestId('summary');
+    expect(paragraph.tagName).toBe('P');
+    expect(paragraph).toHaveAttribute('id', 'synopsis');
+    expect(paragraph).toHaveTextContent('Example text');
+  });
 
   it('omits optional attributes when not supplied', () => {
     render(<OnDemandParagraph text="Example text" />);

@@ -1,12 +1,14 @@
 import {
   CSSProperties,
   FC,
-  PropsWithChildren,
-  HTMLAttributes,
   ForwardedRef,
   forwardRef,
+  HTMLAttributes,
+  PropsWithChildren,
 } from 'react';
+
 import clsx from 'clsx';
+
 import { SHADOW } from '../ThemeProvider/palette';
 import styles from './index.module.scss';
 

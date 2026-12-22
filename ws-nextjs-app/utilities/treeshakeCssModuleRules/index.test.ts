@@ -1,6 +1,7 @@
+import postcss from 'postcss';
+
 import loggerMock from '#testHelpers/loggerMock';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
-import postcss from 'postcss';
 import treeshakeCssModuleRules from '.';
 
 describe('treeshakeCssModuleRules', () => {

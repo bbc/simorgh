@@ -2,13 +2,13 @@ import {
   act,
   render,
 } from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import useViewTracker from '#app/hooks/useViewTracker';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import { UGC_COMPONENT_NAMES } from '../analytics.const';
-import SuccessScreen from '.';
-import TickSvg from './svgs';
 import * as FormContext from '../FormContext';
 import { ContextProps } from '../FormContext';
+import SuccessScreen from '.';
+import TickSvg from './svgs';
 
 jest.mock('#app/hooks/useViewTracker');
 

@@ -1,8 +1,9 @@
 import { renderToString } from 'react-dom/server';
 import { Helmet } from 'react-helmet';
-import { ServiceContext } from '#contexts/ServiceContext';
-import { service as pidgin } from '#app/lib/config/services/pidgin';
+
 import { service as arabic } from '#app/lib/config/services/arabic';
+import { service as pidgin } from '#app/lib/config/services/pidgin';
+import { ServiceContext } from '#contexts/ServiceContext';
 import { render } from '../react-testing-library-with-providers';
 import Manifest from '.';
 

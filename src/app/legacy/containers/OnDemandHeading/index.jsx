@@ -1,10 +1,12 @@
 import { Fragment, use } from 'react';
+
 import clsx from 'clsx';
+
 import Heading from '#app/components/Heading';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
 import VisuallyHiddenText from '../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
 import styles from './index.module.scss';
 
 const OnDemandHeadingContainer = ({

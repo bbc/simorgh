@@ -1,7 +1,8 @@
 import { useContext } from 'react';
-import { RequestContext } from '#contexts/RequestContext';
-import { useActivatedExperiments } from '#app/lib/optimizelyDecisionStore';
+
 import { getPageMetricsExperiments } from '#app/components/Experiment/selectors';
+import { useActivatedExperiments } from '#app/lib/optimizelyDecisionStore';
+import { RequestContext } from '#contexts/RequestContext';
 import PageCompleteTracking from './PageCompleteTracking';
 import ScrollDepthTracking from './ScrollDepthTracking';
 

@@ -1,4 +1,5 @@
 import isEmpty from 'ramda/src/isEmpty';
+
 import type {
   OptimoBlock,
   OptimoBylineBlock,

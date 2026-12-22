@@ -1,11 +1,12 @@
 import { type PropsWithChildren, useState } from 'react';
-import { AccountContext } from '#app/contexts/AccountContext';
-import { AccountContextProps } from '#app/models/types/account';
+
 import {
   fireEvent,
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
+import { AccountContext } from '#app/contexts/AccountContext';
+import { AccountContextProps } from '#app/models/types/account';
 import QueryProvider from '.';
 
 jest.mock('./PersistentQueryProvider', () => ({
@@ -60,42 +61,42 @@ describe('QueryProvider', () => {
     );
   });
 
-  it.each([true, false])(
-    'should preserve child state when sign-in changes from %s',
-    initialIsSignedIn => {
-      const { rerender } = render(
-        <TestProvider
-          value={{
-            ...accountContext,
-            isArticlePersonalizationAvailable: true,
-            isSignedIn: initialIsSignedIn,
-            isArticlePersonalizationEnabled: initialIsSignedIn,
-            isPersonalisationOn: initialIsSignedIn,
-          }}
-        >
-          <StatefulChild />
-        </TestProvider>,
-      );
+  it.each([
+    true,
+    false,
+  ])('should preserve child state when sign-in changes from %s', initialIsSignedIn => {
+    const { rerender } = render(
+      <TestProvider
+        value={{
+          ...accountContext,
+          isArticlePersonalizationAvailable: true,
+          isSignedIn: initialIsSignedIn,
+          isArticlePersonalizationEnabled: initialIsSignedIn,
+          isPersonalisationOn: initialIsSignedIn,
+        }}
+      >
+        <StatefulChild />
+      </TestProvider>,
+    );
 
-      fireEvent.change(screen.getByRole('textbox'), {
-        target: { value: 'Keep this note' },
-      });
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'Keep this note' },
+    });
 
-      rerender(
-        <TestProvider
-          value={{
-            ...accountContext,
-            isArticlePersonalizationAvailable: true,
-            isSignedIn: !initialIsSignedIn,
-            isArticlePersonalizationEnabled: !initialIsSignedIn,
-            isPersonalisationOn: !initialIsSignedIn,
-          }}
-        >
-          <StatefulChild />
-        </TestProvider>,
-      );
+    rerender(
+      <TestProvider
+        value={{
+          ...accountContext,
+          isArticlePersonalizationAvailable: true,
+          isSignedIn: !initialIsSignedIn,
+          isArticlePersonalizationEnabled: !initialIsSignedIn,
+          isPersonalisationOn: !initialIsSignedIn,
+        }}
+      >
+        <StatefulChild />
+      </TestProvider>,
+    );
 
-      expect(screen.getByRole('textbox')).toHaveValue('Keep this note');
-    },
-  );
+    expect(screen.getByRole('textbox')).toHaveValue('Keep this note');
+  });
 });

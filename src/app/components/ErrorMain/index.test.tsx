@@ -39,19 +39,22 @@ describe('ErrorMain', () => {
     ).toHaveAttribute('href', messaging.callToActionLinkUrl);
   });
 
-  it.each(['arabic', 'persian', 'pashto', 'urdu', 'dari'] as const)(
-    'renders for the %s service',
-    service => {
-      render(<ErrorMain {...messaging} />, { service });
+  it.each([
+    'arabic',
+    'persian',
+    'pashto',
+    'urdu',
+    'dari',
+  ] as const)('renders for the %s service', service => {
+    render(<ErrorMain {...messaging} />, { service });
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        messaging.title,
-      );
-      expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
-        messaging.solutions[0],
-      );
-    },
-  );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      messaging.title,
+    );
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
+      messaging.solutions[0],
+    );
+  });
 
   it('preserves the empty status code and action link on the offline page', () => {
     const { container } = render(

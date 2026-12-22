@@ -1,35 +1,36 @@
 import React, {
-  useState,
   use,
-  useEffect,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
+
+import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
+import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
+import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
+import { GROUP_2_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import TopBarOJs from '#app/components/TopBarOJs';
+import { RequestContext } from '#app/contexts/RequestContext';
+import useToggle from '#app/hooks/useToggle';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { Direction } from '#app/models/types/global';
+import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
+import useMediaQuery from '#hooks/useMediaQuery';
 import Navigation from '#psammead/psammead-navigation/src';
-import { ScrollableNavigation } from '#psammead/psammead-navigation/src/ScrollableNavigation';
 import {
   CanonicalDropdown,
   CanonicalMenuButton,
 } from '#psammead/psammead-navigation/src/DropdownNavigation';
-import { GROUP_2_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
-import useMediaQuery from '#hooks/useMediaQuery';
-import { RequestContext } from '#app/contexts/RequestContext';
-import TopBarOJs from '#app/components/TopBarOJs';
-import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
-import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
-import useToggle from '#app/hooks/useToggle';
-import { TopStoryItem } from '#app/pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import { LivePagePromo } from '#app/components/LivePagePromoExperiment/getLivePageBlock';
-import { Direction } from '#app/models/types/global';
-import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
-import useViewTracker from '#app/hooks/useViewTracker';
+import { ScrollableNavigation } from '#psammead/psammead-navigation/src/ScrollableNavigation';
 import {
   FOCUSABLE_ITEMS_SELECTOR,
   NAVIGATION_TRACKING_COMPONENT,
 } from './config';
-import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
+import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
 

@@ -1,17 +1,19 @@
-import { Helmet } from 'react-helmet';
-import { renderToString } from 'react-dom/server';
 import { ComponentProps } from 'react';
+
+import { renderToString } from 'react-dom/server';
+import { Helmet } from 'react-helmet';
+
+import { getAuthorTwitterHandle } from '#app/components/Byline/utilities';
+import {
+  AllTheProviders,
+  render,
+  waitFor,
+} from '#app/components/react-testing-library-with-providers';
+import { Services } from '#app/models/types/global';
 import {
   articleDataNews,
   articleDataPidginWithByline,
 } from '#pages/ArticlePage/fixtureData';
-import { Services } from '#app/models/types/global';
-import { getAuthorTwitterHandle } from '#app/components/Byline/utilities';
-import {
-  render,
-  waitFor,
-  AllTheProviders,
-} from '#app/components/react-testing-library-with-providers';
 import ArticleMetadata from './index';
 
 const getISOStringDate = (date: number) => new Date(date).toISOString();
@@ -67,21 +69,18 @@ describe('Markdown alternate link', () => {
       'russian',
       '/russian/articles/c6wyzl2xdyz2o',
     ],
-  ])(
-    'advertises the Markdown version of %s in server-rendered metadata',
-    (pathname, service, markdownPath = pathname) => {
-      const links = renderMetadata({
-        pathname,
-        service,
-        bbcOrigin: 'https://www.bbc.com',
-        toggles: { renderMarkDown: { enabled: true } },
-      });
+  ])('advertises the Markdown version of %s in server-rendered metadata', (pathname, service, markdownPath = pathname) => {
+    const links = renderMetadata({
+      pathname,
+      service,
+      bbcOrigin: 'https://www.bbc.com',
+      toggles: { renderMarkDown: { enabled: true } },
+    });
 
-      expect(links).toContain(
-        `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
-      );
-    },
-  );
+    expect(links).toContain(
+      `rel="alternate" type="text/markdown" href="https://www.bbc.com${markdownPath}.md"`,
+    );
+  });
 
   it.each([
     ['disabled', { toggles: { renderMarkDown: { enabled: false } } }],
@@ -188,38 +187,38 @@ it('omits empty timestamps and section while retaining the author', async () => 
   });
 });
 
-it.each(['news', 'persian'] as const)(
-  'uses the %s service for the branded image and preserves its alt text',
-  async service => {
-    const locator = 'c34e/live/example.jpg';
-    const imageBaseUrl = process.env.SIMORGH_ICHEF_BASE_URL;
-    process.env.SIMORGH_ICHEF_BASE_URL = 'https://ichef.test.bbci.co.uk';
-    try {
-      render(
-        <ArticleMetadata
-          {...propsForNewsInternational}
-          imageLocator={locator}
-          imageAltText="Image description"
-        />,
-        { service },
+it.each([
+  'news',
+  'persian',
+] as const)('uses the %s service for the branded image and preserves its alt text', async service => {
+  const locator = 'c34e/live/example.jpg';
+  const imageBaseUrl = process.env.SIMORGH_ICHEF_BASE_URL;
+  process.env.SIMORGH_ICHEF_BASE_URL = 'https://ichef.test.bbci.co.uk';
+  try {
+    render(
+      <ArticleMetadata
+        {...propsForNewsInternational}
+        imageLocator={locator}
+        imageAltText="Image description"
+      />,
+      { service },
+    );
+    await waitFor(() => {
+      expect(
+        document.querySelector('meta[property="og:image"]'),
+      ).toHaveAttribute(
+        'content',
+        `https://ichef.test.bbci.co.uk/news/1200/branded_${service}/${locator}`,
       );
-      await waitFor(() => {
-        expect(
-          document.querySelector('meta[property="og:image"]'),
-        ).toHaveAttribute(
-          'content',
-          `https://ichef.test.bbci.co.uk/news/1200/branded_${service}/${locator}`,
-        );
-        expect(
-          document.querySelector('meta[property="og:image:alt"]'),
-        ).toHaveAttribute('content', 'Image description');
-      });
-    } finally {
-      if (imageBaseUrl === undefined) delete process.env.SIMORGH_ICHEF_BASE_URL;
-      else process.env.SIMORGH_ICHEF_BASE_URL = imageBaseUrl;
-    }
-  },
-);
+      expect(
+        document.querySelector('meta[property="og:image:alt"]'),
+      ).toHaveAttribute('content', 'Image description');
+    });
+  } finally {
+    if (imageBaseUrl === undefined) delete process.env.SIMORGH_ICHEF_BASE_URL;
+    else process.env.SIMORGH_ICHEF_BASE_URL = imageBaseUrl;
+  }
+});
 
 it('uses the service default image and alt text when no locator is provided', async () => {
   render(<ArticleMetadata {...propsForNewsInternational} />, {

@@ -1,4 +1,5 @@
 import useWebVitals from '@bbc/web-vitals';
+
 import { render } from '../react-testing-library-with-providers';
 import PageLayoutWrapper from '.';
 
@@ -28,14 +29,11 @@ describe('PageLayoutWrapper Web Vitals', () => {
   it.each([
     [500, 'article'],
     [200, 'offline'],
-  ] as const)(
-    'does not render Web Vitals for status %s and page type %s',
-    (status, type) => {
-      render(
-        <PageLayoutWrapper pageData={{ metadata: { type } }} status={status} />,
-      );
+  ] as const)('does not render Web Vitals for status %s and page type %s', (status, type) => {
+    render(
+      <PageLayoutWrapper pageData={{ metadata: { type } }} status={status} />,
+    );
 
-      expect(useWebVitals).not.toHaveBeenCalled();
-    },
-  );
+    expect(useWebVitals).not.toHaveBeenCalled();
+  });
 });

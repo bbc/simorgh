@@ -1,94 +1,95 @@
-import { useState, useCallback, use } from 'react';
-import { useTheme } from '@emotion/react';
 import dynamic from 'next/dynamic';
-import useToggle from '#hooks/useToggle';
-import useMediaQuery from '#hooks/useMediaQuery';
-import useScrollDepthTracker from '#hooks/useScrollDepthTracker';
-import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
-import { singleTextBlock } from '#app/models/blocks';
-import { BylineLinkedData } from '#app/components/LinkedData/types';
-import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import { use, useCallback, useState } from 'react';
+
+import { useTheme } from '@emotion/react';
+
+import ArticleLinksBlock from '#app/components/ArticleLinksBlock';
 import ArticleMetadata from '#app/components/ArticleMetadata';
-import { RequestContext } from '#contexts/RequestContext';
-import Headings from '#containers/Headings';
-import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
-import gist from '#containers/Gist';
-import TextContainer from '#containers/Text';
-import Blocks from '#containers/Blocks';
-import Timestamp from '#containers/ArticleTimestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import ContinueReadingButton, {
+  ContinueReadingButtonProps,
+} from '#app/components/ContinueReadingButton';
+import ElectionBanner from '#app/components/ElectionBanner';
+import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
+import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
+import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
+import { BylineLinkedData } from '#app/components/LinkedData/types';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
-import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
-import PortraitVideoCarousel from '#app/components/PortraitVideoCarousel';
-import {
-  getArticleId,
-  getHeadline,
-  getSummary,
-  getFirstPublished,
-  getLastPublished,
-  getAboutTags,
-  getArticleSection,
-  getMentions,
-  getLang,
-} from '#lib/utilities/parseAssetData';
-import extractPromoImage from '#lib/utilities/extractPromoImage';
-import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
-import RelatedTopics from '#app/components/RelatedTopics';
 import NielsenAnalytics from '#app/components/NielsenAnalytics';
-import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
+import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
+import PortraitVideoCarousel from '#app/components/PortraitVideoCarousel';
+import ReadTimeArticle from '#app/components/ReadTime';
+import RelatedTopics from '#app/components/RelatedTopics';
+import SaveArticleButton from '#app/components/SaveArticleButton';
+import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
+import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCountryTopic';
+import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
+import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
+import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
+import { singleTextBlock } from '#app/models/blocks';
+import {
+  VISUAL_PROMINENCE,
+  VISUAL_STYLE,
+} from '#app/models/types/curationData';
+import { ComponentExperimentProps } from '#app/models/types/global';
+import { Recommendation } from '#app/models/types/onwardJourney';
 import {
   Article,
   OptimoBlock,
   OptimoBylineBlock,
   OptimoBylineContributorBlock,
 } from '#app/models/types/optimo';
-import { ComponentExperimentProps } from '#app/models/types/global';
-import {
-  VISUAL_PROMINENCE,
-  VISUAL_STYLE,
-} from '#app/models/types/curationData';
 import { Translations } from '#app/models/types/translations';
-import { Recommendation } from '#app/models/types/onwardJourney';
-
-import ArticleLinksBlock from '#app/components/ArticleLinksBlock';
-import ReadTimeArticle from '#app/components/ReadTime';
-import ContinueReadingButton, {
-  ContinueReadingButtonProps,
-} from '#app/components/ContinueReadingButton';
-import SaveArticleButton from '#app/components/SaveArticleButton';
-import ElectionBanner from '#app/components/ElectionBanner';
-import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
-import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCountryTopic';
-import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
-import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
-import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
-import ArticleMessageBanner from './ArticleMessageBanner';
-import ImageWithCaption from '../../components/ImageWithCaption';
+import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
+import Timestamp from '#containers/ArticleTimestamp';
+import Blocks from '#containers/Blocks';
+import gist from '#containers/Gist';
+import Headings from '#containers/Headings';
+import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
+import TextContainer from '#containers/Text';
+import { RequestContext } from '#contexts/RequestContext';
+import useMediaQuery from '#hooks/useMediaQuery';
+import useScrollDepthTracker from '#hooks/useScrollDepthTracker';
+import useToggle from '#hooks/useToggle';
+import extractPromoImage from '#lib/utilities/extractPromoImage';
+import {
+  getAboutTags,
+  getArticleId,
+  getArticleSection,
+  getFirstPublished,
+  getHeadline,
+  getLang,
+  getLastPublished,
+  getMentions,
+  getSummary,
+} from '#lib/utilities/parseAssetData';
 import AdContainer from '../../components/Ad';
-import MostRead from '../../components/MostRead';
 import ATIAnalytics from '../../components/ATIAnalytics';
-import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
-import LinkedData from '../../components/LinkedData';
 import Byline from '../../components/Byline';
 import {
   bylineExtractor,
   categoryName,
   getAuthorTwitterHandle,
 } from '../../components/Byline/utilities';
-import { ServiceContext } from '../../contexts/ServiceContext';
-import RelatedContentSection from '../../components/RelatedContentSection';
-import TopicDiscovery from '../../components/TopicDiscovery';
+import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import Disclaimer from '../../components/Disclaimer';
-import SecondaryColumn from './SecondaryColumn';
-import styles from './ArticlePage.styles';
-import { ComponentToRenderProps, TimeStampProps } from './types';
-import ArticleHeadline from './ArticleHeadline';
+import ImageWithCaption from '../../components/ImageWithCaption';
+import LinkedData from '../../components/LinkedData';
+import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
 import {
   isPortraitVideo,
   isPortraitVideoUnderHeadline,
 } from '../../components/MediaLoader/utils/isPortraitVideo';
-import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
+import MostRead from '../../components/MostRead';
+import RelatedContentSection from '../../components/RelatedContentSection';
+import TopicDiscovery from '../../components/TopicDiscovery';
+import { ServiceContext } from '../../contexts/ServiceContext';
+import ArticleHeadline from './ArticleHeadline';
+import ArticleMessageBanner from './ArticleMessageBanner';
+import styles from './ArticlePage.styles';
+import SecondaryColumn from './SecondaryColumn';
+import { ComponentToRenderProps, TimeStampProps } from './types';
 
 const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
 const Recommendations = dynamic(
@@ -362,15 +363,15 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
   const showCountryCuration = Boolean(
     !isAmp &&
-    !isLite &&
-    !isApp &&
-    countryCurationEnabled &&
-    pageData?.countryCuration?.summaries?.length,
+      !isLite &&
+      !isApp &&
+      countryCurationEnabled &&
+      pageData?.countryCuration?.summaries?.length,
   );
 
   const showPortraitVideoCarousel = Boolean(
     pageData?.portraitVideoItems?.portraitVideo?.blocks?.length &&
-    articlePortraitVideoEnabled,
+      articlePortraitVideoEnabled,
   );
 
   const portraitVideoCarouselTitle =
@@ -392,10 +393,10 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
   const showContinueReadingButton = Boolean(
     !isAmp &&
-    !isLite &&
-    !isApp &&
-    hasContinueReadingBlock &&
-    continueReadingButtonToggle,
+      !isLite &&
+      !isApp &&
+      hasContinueReadingBlock &&
+      continueReadingButtonToggle,
   );
 
   // Extract block types
@@ -490,11 +491,11 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
   const showMediaCuration = Boolean(
     !isAmp &&
-    !isLite &&
-    !isApp &&
-    !isPGL &&
-    mediaCurationContent?.summaries?.length &&
-    articleVideoCurationEnabled,
+      !isLite &&
+      !isApp &&
+      !isPGL &&
+      mediaCurationContent?.summaries?.length &&
+      articleVideoCurationEnabled,
   );
 
   const shouldApplyCollapsedArticleSpacing =

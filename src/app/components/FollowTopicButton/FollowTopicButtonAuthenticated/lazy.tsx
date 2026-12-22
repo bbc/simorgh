@@ -1,8 +1,9 @@
 import dynamic, { type DynamicOptionsLoadingProps } from 'next/dynamic';
-import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
 import { createContext, use } from 'react';
-import { ServiceContext } from '#contexts/ServiceContext';
+
 import SaveButton, { SAVE_BUTTON_VARIANTS } from '#app/components/SaveButton';
+import loadQueryConsumer from '#app/contexts/QueryContext/loadQueryConsumer';
+import { ServiceContext } from '#contexts/ServiceContext';
 import FollowTopicButtonGuest from '../FollowTopicButtonGuest';
 import type { FollowTopicButtonProps } from '../index';
 

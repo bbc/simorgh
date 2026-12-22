@@ -1,6 +1,6 @@
 import {
-  APP_REGEX,
   AMP_REGEX,
+  APP_REGEX,
   LITE_REGEX,
   MARKDOWN_REGEX,
 } from '#app/lib/regex.const';

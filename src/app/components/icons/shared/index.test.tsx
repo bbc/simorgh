@@ -1,6 +1,7 @@
-import { cloneElement } from 'react';
 import { readFileSync } from 'fs';
 import path from 'path';
+import { cloneElement } from 'react';
+
 import { render } from '#app/components/react-testing-library-with-providers';
 import { coreIcons, mediaIcons, navigationIcons } from '.';
 
@@ -20,21 +21,20 @@ const cases = [
 ] as const;
 
 describe.each(['news', 'arabic'] as const)('inline icons — %s', service => {
-  it.each(cases)(
-    'preserves %s artwork dimensions and decorative semantics',
-    (_name, icon, viewBox, width, height, pathCount) => {
-      const { container } = render(icon, { service });
-      const svg = container.querySelector('svg');
+  it.each(
+    cases,
+  )('preserves %s artwork dimensions and decorative semantics', (_name, icon, viewBox, width, height, pathCount) => {
+    const { container } = render(icon, { service });
+    const svg = container.querySelector('svg');
 
-      expect(svg).toHaveAttribute('viewBox', viewBox);
-      expect(svg).toHaveAttribute('width', width);
-      expect(svg).toHaveAttribute('height', height);
-      expect(svg).toHaveAttribute('focusable', 'false');
-      expect(svg).toHaveAttribute('aria-hidden', 'true');
-      expect(svg?.querySelectorAll('path')).toHaveLength(pathCount);
-      expect(container.querySelector('img')).not.toBeInTheDocument();
-    },
-  );
+    expect(svg).toHaveAttribute('viewBox', viewBox);
+    expect(svg).toHaveAttribute('width', width);
+    expect(svg).toHaveAttribute('height', height);
+    expect(svg).toHaveAttribute('focusable', 'false');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg?.querySelectorAll('path')).toHaveLength(pathCount);
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+  });
 });
 
 const mediaCases = [
@@ -62,16 +62,15 @@ const readAsset = (name: string) =>
     'image/svg+xml',
   );
 
-it.each(mediaCases)(
-  'publishes the original %s artwork',
-  (name, viewBox, pathCount) => {
-    const asset = readAsset(name);
+it.each(
+  mediaCases,
+)('publishes the original %s artwork', (name, viewBox, pathCount) => {
+  const asset = readAsset(name);
 
-    expect(asset.querySelector('parsererror')).toBeNull();
-    expect(asset.documentElement.getAttribute('viewBox')).toBe(viewBox);
-    expect(asset.querySelectorAll('path')).toHaveLength(pathCount);
-  },
-);
+  expect(asset.querySelector('parsererror')).toBeNull();
+  expect(asset.documentElement.getAttribute('viewBox')).toBe(viewBox);
+  expect(asset.querySelectorAll('path')).toHaveLength(pathCount);
+});
 
 it('preserves the external video fill and photo/series geometry', () => {
   const video = readAsset('video');
@@ -94,41 +93,40 @@ describe.each([
   ['AMP', true, false],
   ['Lite', false, true],
 ] as const)('%s external media icons', (_edition, isAmp, isLite) => {
-  it.each(mediaCases)(
-    'renders %s without inline artwork or an accessible image name',
-    name => {
-      const { container, getByRole, queryByRole } = render(
-        <button type="button" aria-label="Listen">
-          {mediaIcons[name]}
-        </button>,
-        { service: 'arabic', isAmp, isLite },
-      );
-      const icon = container.querySelector('.external-svg');
-      const image = icon?.querySelector('img');
-      const src = `${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images/icons/media-${name}.svg`;
+  it.each(
+    mediaCases,
+  )('renders %s without inline artwork or an accessible image name', name => {
+    const { container, getByRole, queryByRole } = render(
+      <button type="button" aria-label="Listen">
+        {mediaIcons[name]}
+      </button>,
+      { service: 'arabic', isAmp, isLite },
+    );
+    const icon = container.querySelector('.external-svg');
+    const image = icon?.querySelector('img');
+    const src = `${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images/icons/media-${name}.svg`;
 
-      expect(icon).toHaveAttribute('aria-hidden', 'true');
-      expect(icon).toHaveStyle({ '--icon-source': `url("${src}")` });
-      expect(container.querySelector('svg')).not.toBeInTheDocument();
-      expect(getByRole('button', { name: 'Listen' })).toBeInTheDocument();
-      expect(queryByRole('img')).not.toBeInTheDocument();
-      if (name === 'video') {
-        expect(icon).toHaveAttribute('data-is-lite', String(isLite));
-      }
-      if (isAmp) {
-        expect(image).not.toBeInTheDocument();
-        expect(icon?.querySelector('span')).toHaveStyle({
-          backgroundImage: `url("${src}")`,
-        });
-      } else {
-        expect(image).toHaveAttribute('alt', '');
-        expect(image).toHaveAttribute('aria-hidden', 'true');
-        expect(image).toHaveAttribute('src', src);
-        expect(image).toHaveAttribute('loading', 'eager');
-        expect(image?.tabIndex).toBe(-1);
-      }
-    },
-  );
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon).toHaveStyle({ '--icon-source': `url("${src}")` });
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    expect(getByRole('button', { name: 'Listen' })).toBeInTheDocument();
+    expect(queryByRole('img')).not.toBeInTheDocument();
+    if (name === 'video') {
+      expect(icon).toHaveAttribute('data-is-lite', String(isLite));
+    }
+    if (isAmp) {
+      expect(image).not.toBeInTheDocument();
+      expect(icon?.querySelector('span')).toHaveStyle({
+        backgroundImage: `url("${src}")`,
+      });
+    } else {
+      expect(image).toHaveAttribute('alt', '');
+      expect(image).toHaveAttribute('aria-hidden', 'true');
+      expect(image).toHaveAttribute('src', src);
+      expect(image).toHaveAttribute('loading', 'eager');
+      expect(image?.tabIndex).toBe(-1);
+    }
+  });
 });
 
 it('keeps cloned navigation attributes on the SVG for AMP bindings', () => {

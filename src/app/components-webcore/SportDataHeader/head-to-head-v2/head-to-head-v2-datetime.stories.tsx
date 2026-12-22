@@ -1,9 +1,9 @@
-import fixtureData from '#data/afrique/live/c7gk1vjglxn1t.json';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
-import type { HeadToHeadV2Data } from './types';
+import fixtureData from '#data/afrique/live/c7gk1vjglxn1t.json';
 import HeadToHeadV2 from '.';
-import readme from './README.md';
 import metadata from './metadata.json';
+import readme from './README.md';
+import type { HeadToHeadV2Data } from './types';
 
 type StoryData = HeadToHeadV2Data & {
   onwardJourneyLink?: string;

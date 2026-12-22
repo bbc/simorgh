@@ -1,13 +1,13 @@
-import { ReverbClient } from '#app/models/types/eventTracking';
+import initialiseResonance from '#app/components/ATIAnalytics/resonance/initialiseResonance';
 import {
-  ReverbBeaconConfig,
   ResonanceBeaconConfig,
+  ReverbBeaconConfig,
   ReverbEventDetails,
 } from '#app/components/ATIAnalytics/types';
-import initialiseResonance from '#app/components/ATIAnalytics/resonance/initialiseResonance';
-import onClient from '../../utilities/onClient';
-import nodeLogger from '../../logger.node';
+import { ReverbClient } from '#app/models/types/eventTracking';
 import { ATI_LOGGING_ERROR } from '../../logger.const';
+import nodeLogger from '../../logger.node';
+import onClient from '../../utilities/onClient';
 
 const logger = nodeLogger(__filename);
 

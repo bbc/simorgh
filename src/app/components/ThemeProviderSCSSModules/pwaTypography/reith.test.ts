@@ -1,4 +1,5 @@
 import path from 'path';
+
 import * as sass from 'sass';
 
 const themeProviderPath = path.join(

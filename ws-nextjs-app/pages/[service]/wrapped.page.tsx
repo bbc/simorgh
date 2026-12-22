@@ -1,11 +1,11 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
-import { useEffect, use } from 'react';
 import { ParsedUrlQuery } from 'querystring';
+import { use, useEffect } from 'react';
+
 import omit from 'ramda/src/omit';
-import { ServiceContext } from '#contexts/ServiceContext';
-import { STATIC_PAGE } from '#app/routes/utils/pageTypes';
+
 import {
   Articles,
   Book,
@@ -15,16 +15,17 @@ import {
   Favourites,
   Words,
 } from '#app/components/icons';
-import nodeLogger from '#lib/logger.node';
-import logResponseTime from '#utilities/logResponseTime';
-import isLocal from '#lib/utilities/isLocal';
-import withRequestProps from '#utilities/pageRequests/withRequestProps';
-
 import {
   ROUTING_INFORMATION,
   SERVER_SIDE_RENDER_REQUEST_RECEIVED,
 } from '#app/lib/logger.const';
+import { STATIC_PAGE } from '#app/routes/utils/pageTypes';
+import { ServiceContext } from '#contexts/ServiceContext';
+import nodeLogger from '#lib/logger.node';
+import isLocal from '#lib/utilities/isLocal';
 import { Services, Variants } from '#models/types/global';
+import logResponseTime from '#utilities/logResponseTime';
+import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import styles from './wrappedStyles';
 
 interface PageDataParams extends ParsedUrlQuery {
@@ -144,7 +145,6 @@ const pageLayout = () => {
       }, 0);
     const article = document.getElementById('article');
     article.innerText = new Intl.NumberFormat(locale).format(pageTypeCounts);
-    const average = document.getElementById('average');
     /// average.innerText = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(totalWords / pageTypeCounts);
     const topics = Object.keys(wsWrapped[thisYear].topicCounts)
       .sort((a, b) => {
@@ -165,7 +165,6 @@ const pageLayout = () => {
     const monthValues = [];
     const graphMonths = wsWrapped[thisYear].byMonth;
     const tempMonths = [];
-    const blah = new Intl.DateTimeFormat();
     for (let i = 0; i <= 11; i++) {
       const date = new Date(`2024-${String(i + 1).padStart(2, '0')}-01`);
       tempMonths.push(
@@ -180,29 +179,29 @@ const pageLayout = () => {
     }
     const graphMax = Math.max(...Object.values(monthValues));
 
-    const my_canvas = document.getElementById('my_canvas');
-    const gctx = my_canvas.getContext('2d');
+    const myCanvas = document.getElementById('my_canvas');
+    const gctx = myCanvas.getContext('2d');
 
-    const bar_width = 50;
-    const y_gap = 30; // Gap below the graph
-    const bar_gap = 60; // Gap between Bars including width of the bar
+    const barWidth = 50;
+    const yGap = 30; // Gap below the graph
+    const barGap = 60; // Gap between Bars including width of the bar
     let x = 20; // Margin of graph from left
     let y;
     let i;
     let y1;
     let x1;
 
-    y = my_canvas.height - y_gap;
+    y = myCanvas.height - yGap;
 
-    my_canvas.width = monthValues.length * bar_gap + x;
+    myCanvas.width = monthValues.length * barGap + x;
     gctx.moveTo(x - 5, y);
-    gctx.lineTo(my_canvas.width, y); // Base line of graph
+    gctx.lineTo(myCanvas.width, y); // Base line of graph
     gctx.stroke();
 
     const getGraphYValue = initialValue => {
       return !initialValue
         ? initialValue
-        : (initialValue / graphMax) * (y - y_gap);
+        : (initialValue / graphMax) * (y - yGap);
     };
 
     for (i = 0; i < monthValues.length; i++) {
@@ -210,7 +209,7 @@ const pageLayout = () => {
       gctx.textAlign = 'left';
       gctx.textBaseline = 'top';
       gctx.fillStyle = '#666';
-      gctx.fillText(tempMonths[i].toUpperCase(), x + bar_width / 2 - 17, y + 5); // Write base text for classes
+      gctx.fillText(tempMonths[i].toUpperCase(), x + barWidth / 2 - 17, y + 5); // Write base text for classes
 
       gctx.beginPath();
       gctx.lineWidth = 2;
@@ -220,14 +219,14 @@ const pageLayout = () => {
       gctx.fillStyle = '#000000';
       gctx.fillText(
         monthValues[i] ? monthValues[i] : '',
-        x1 + bar_width / 2 - 10,
+        x1 + barWidth / 2 - 10,
         y1 - 20,
       ); // text at top of the bar
 
       gctx.fillStyle = '#B80000';
-      gctx.fillRect(x1, y1, bar_width, getGraphYValue(monthValues[i])); // Filled bar
+      gctx.fillRect(x1, y1, barWidth, getGraphYValue(monthValues[i])); // Filled bar
 
-      x += bar_gap;
+      x += barGap;
     }
   }, []);
   return (

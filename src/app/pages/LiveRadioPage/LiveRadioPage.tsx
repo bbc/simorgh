@@ -1,15 +1,15 @@
+import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Heading from '#app/components/Heading';
 import legacyHeadingStyles from '#app/components/Heading/legacy.module.scss';
-import Paragraph from '#app/components/Paragraph';
-import RadioScheduleContainer from '#containers/RadioSchedule';
-import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
-import Grid, { GelPageGrid } from '#components/Grid';
 import MediaLoader from '#app/components/MediaLoader';
-import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import Paragraph from '#app/components/Paragraph';
+import Grid, { GelPageGrid } from '#components/Grid';
+import RadioScheduleContainer from '#containers/RadioSchedule';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
-import MetadataContainer from '../../components/Metadata';
 import LinkedData from '../../components/LinkedData';
+import MetadataContainer from '../../components/Metadata';
 import { LiveRadioPageProps } from './types';
 
 const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {

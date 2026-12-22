@@ -1,10 +1,11 @@
 /* eslint-disable jsx-a11y/aria-role */
-import { use, type PropsWithChildren } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import idSanitiser from '#app/lib/utilities/idSanitiser';
+import { type PropsWithChildren, use } from 'react';
+
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import idSanitiser from '#app/lib/utilities/idSanitiser';
 import styles from './index.module.scss';
 
 interface ExternalLink {

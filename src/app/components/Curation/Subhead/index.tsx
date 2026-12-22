@@ -1,8 +1,8 @@
 import { Fragment, PropsWithChildren, use } from 'react';
-import styles from './index.module.scss';
-import { LeftChevron, RightChevron } from '../../icons';
 
 import { ServiceContext } from '../../../contexts/ServiceContext';
+import { LeftChevron, RightChevron } from '../../icons';
+import styles from './index.module.scss';
 
 interface Props {
   link?: string;

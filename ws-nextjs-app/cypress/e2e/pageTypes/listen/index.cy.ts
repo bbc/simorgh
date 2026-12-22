@@ -1,15 +1,15 @@
 /* eslint-disable import/no-relative-packages */
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
+import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 import runTestsForPage, {
   TestDataType,
 } from '../../../support/helpers/runTestsForPage';
-import e2eTests from './tests';
-import testsForAllPages from '../../testsForAllPages';
-import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import { assertPageView } from '../../specialFeatures/atiAnalytics/assertions';
 import testsForAllAMPPages from '../../testsForAllAMPPages';
+import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllPages from '../../testsForAllPages';
+import e2eTests from './tests';
 import ampE2ETests from './testsForAMPOnly';
-import getPathWithSuffix from '../../../support/helpers/getPathWithSuffix';
 
 const canonicalTests = [e2eTests, testsForAllPages, testsForAllCanonicalPages];
 

@@ -1,4 +1,5 @@
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+
 import styles from './index.module.scss';
 
 const bold = ({ children }: PropsWithChildren) => <b>{children}</b>;

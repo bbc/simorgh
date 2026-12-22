@@ -1,8 +1,8 @@
+import { PageTypes } from '#app/models/types/global';
 import {
   OptimoBylineContributorBlock,
   OptimoBylineContributorMetadataBlock,
 } from '#app/models/types/optimo';
-import { PageTypes } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   LIVE_PAGE,

@@ -1,9 +1,11 @@
 import { PropsWithChildren } from 'react';
+
 import clsx from 'clsx';
-import { LiveLabelProps } from './types';
-import styles from './index.module.scss';
-import Text from '../LiveText';
+
 import Pulse from '../LivePulse';
+import Text from '../LiveText';
+import styles from './index.module.scss';
+import { LiveLabelProps } from './types';
 
 const LiveLabel = ({
   lang = 'en-GB',

@@ -1,12 +1,13 @@
 import {
-  HTMLAttributes,
-  forwardRef,
   type ElementType,
+  forwardRef,
+  HTMLAttributes,
   type ReactNode,
 } from 'react';
+
 import clsx from 'clsx';
 
-import { GelFontSize, FontVariant } from '../../models/types/theming';
+import { FontVariant, GelFontSize } from '../../models/types/theming';
 import Text from '../Text';
 import styles from './index.module.scss';
 

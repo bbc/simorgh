@@ -1,9 +1,11 @@
 import { ReactNode, use, useEffect, useRef, useState } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
+
+import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
-import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import decideOnce, { waitForDecision } from './decideOnce';
 import {
   EXPERIMENTS,

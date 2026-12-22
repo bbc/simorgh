@@ -1,16 +1,17 @@
-import { use, MouseEvent } from 'react';
+// biome-ignore-all lint/style/useConsistentArrowReturn: preserve existing block bodies during the lint migration.
+
+import { MouseEvent, use } from 'react';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
-import Text from '../Text';
-import Paragraph from '../Paragraph';
 import { ServiceContext } from '../../contexts/ServiceContext';
-import { Translations } from '../../models/types/translations';
 import useViewTracker from '../../hooks/useViewTracker';
-
-import consentBannerCss from './ConsentBanner.styles';
+import { Translations } from '../../models/types/translations';
+import Paragraph from '../Paragraph';
+import Text from '../Text';
 import textStyles from './ConsentBanner.module.scss';
-import { ConsentBannerProviders, getEventTrackingData } from '.';
+import consentBannerCss from './ConsentBanner.styles';
+import { type ConsentBannerProviders, getEventTrackingData } from './types';
 
 type BannerUrls = {
   cookiesUrl: {

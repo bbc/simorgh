@@ -1,24 +1,26 @@
 import { PropsWithChildren, use } from 'react';
+
 import { Helmet } from 'react-helmet';
+
 import GlobalStyles from '#app/components/GlobalStyles';
+import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
+import addInlineScript from '#app/lib/utilities/addInlineScript';
 import { Navigation, PageTypes } from '#app/models/types/global';
 import { MetadataTaggings } from '#app/models/types/metadata';
-import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeader';
-import addInlineScript from '#app/lib/utilities/addInlineScript';
-import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { ARTICLE_PAGE, OFFLINE_PAGE } from '#app/routes/utils/pageTypes';
-import getLivePageBlock from '#app/components/LivePagePromoExperiment/getLivePageBlock';
-import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
-import WebVitals from '../WebVitals';
-import HeaderContainer from '../../legacy/containers/Header';
-import FooterContainer from '../../legacy/containers/Footer';
-import Manifest from '../Manifest';
-import ServiceWorker from '../ServiceWorker';
-import { ServiceContext } from '../../contexts/ServiceContext';
+import appendAdDomainsToCSPHeader from '#app/utilities/appendAdDomainsToCSPHeader';
+import getPrimaryMediaType from '#lib/utilities/getPrimaryMediaType';
 import { RequestContext } from '../../contexts/RequestContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
+import FooterContainer from '../../legacy/containers/Footer';
+import HeaderContainer from '../../legacy/containers/Header';
+import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import Manifest from '../Manifest';
+import { CPSMostReadRecord, OptimoMostReadRecord } from '../MostRead/types';
+import ServiceWorker from '../ServiceWorker';
 import fontFaces from '../ThemeProvider/fontFaces';
+import WebVitals from '../WebVitals';
 import styles from './index.styles';
-import { OptimoMostReadRecord, CPSMostReadRecord } from '../MostRead/types';
 import setPageWrapperInlineJs from './setPageWrapperInlineJs';
 
 type ModelType = {

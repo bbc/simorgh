@@ -1,24 +1,25 @@
 import type { Component } from 'react';
 import { use } from 'react';
-import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
-import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
-import Grid, { GelPageGrid } from '#components/Grid';
-import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
-import OnDemandParagraph from '#app/components/OnDemandParagraph';
-import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
-import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
-import { PageTypes } from '#app/models/types/global';
-import { ContentType } from '#app/components/ChartbeatAnalytics/types';
-import MediaLoader from '#app/components/MediaLoader';
-import { OnDemandTVBlock } from '#app/models/types/media';
+
 import { ATIData } from '#app/components/ATIAnalytics/types';
+import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import MediaLoader from '#app/components/MediaLoader';
+import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import { RequestContext } from '#app/contexts/RequestContext';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
+import { PageTypes } from '#app/models/types/global';
+import { OnDemandTVBlock } from '#app/models/types/media';
+import Grid, { GelPageGrid } from '#components/Grid';
+import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
+import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
-import { ServiceContext } from '../../contexts/ServiceContext';
 import MetadataContainer from '../../components/Metadata';
 import VisuallyHiddenText from '../../components/VisuallyHiddenText';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import styles from './index.styles';
 
 const getGroups = (

@@ -1,5 +1,6 @@
+import { css, Theme } from '@emotion/react';
+
 import pixelsToRem from '#app/utilities/pixelsToRem';
-import { Theme, css } from '@emotion/react';
 import { getInlineLinkStyles } from '../styles';
 
 export default {

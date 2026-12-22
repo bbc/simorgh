@@ -1,11 +1,12 @@
 import { use } from 'react';
+
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { InputProps } from '../types';
-import styles from './styles';
-import textStyles from './index.module.scss';
-import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
+import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
+import { InputProps } from '../types';
+import textStyles from './index.module.scss';
+import styles from './styles';
 
 export default ({
   id,

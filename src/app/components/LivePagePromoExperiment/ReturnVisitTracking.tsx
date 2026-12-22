@@ -1,6 +1,8 @@
 import { use, useEffect } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
 import Cookie from 'js-cookie';
+
 import { CKNS_MVT_COOKIE_NAME } from '#app/lib/utilities/getOrCreateCknsMvtCookie';
 import nodeLogger from '#lib/logger.node';
 import { getReturnVisitEvents, hasEnrolled } from './engagementTracking';

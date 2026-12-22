@@ -1,8 +1,8 @@
 import uasApiRequest from '#app/lib/uasApi';
 import {
-  FAVOURITES_CONFIG,
-  createFavouritesPayload,
   buildCurrentMetadata,
+  createFavouritesPayload,
+  FAVOURITES_CONFIG,
 } from '#app/lib/uasApi/uasUtility';
 import type { SaveArticlePageData } from '#app/lib/utilities/extractSaveArticleProps';
 import type { Services } from '#app/models/types/global';

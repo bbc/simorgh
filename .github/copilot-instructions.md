@@ -25,7 +25,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 - Page handlers set status and headers on `context.res`; preserve this behavior because downstream infrastructure relies on response metadata.
 
 ## Project-specific coding conventions
-- Follow eslint + prettier config in `.eslintrc.js`; use repo aliases from `dirAlias.js` (`#app`, `#lib`, `#nextjs`, etc.).
+- Follow the Biome config in `biome.json`; use repo aliases from `dirAlias.js` (`#app`, `#lib`, `#nextjs`, etc.).
 - Avoid new dependencies unless clearly necessary.
 
 ## Integration points and external dependencies
@@ -38,7 +38,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 - `./.github/instructions/component-standards.instructions.md` - Component related queries, including styling and unit tests.
 - `./.github/instructions/styling-standards.instructions.md` - Styling related queries.
 * Write self-documenting code. Try to avoid comments by using descriptive variable / function names, split functionality into smaller functions.
-* We use eslint and prettier for formatting our code, try and use the associated configs to generate code that matches our formatting.
+* Use Biome to lint and format code according to `biome.json`.
 * We are progressively migrating styling from Emotion CSS-in-JS to SCSS Modules + CSS custom properties. Both approaches co-exist in the codebase during this migration. **Always use the SCSS Modules approach for new component styling work.** Whether to migrate an existing Emotion component depends on the scope of the change; see `.github/instructions/styling-standards.instructions.md`.
 * Attempt to use inclusive terminology in all code, documentation and communication.
 * Always use const where possible.
@@ -48,7 +48,7 @@ A core part of what makes Simorgh unique is that each service (e.g. `arabic`, `m
 * Don't have lots of logic in your tests, prefer to test the output of a function rather than the implementation.
 * Follow the KISS principle (Keep it Simple Stupid).
 * Always add "[copilot]" to the end of any commit messages when you use GitHub Copilot to generate code.
-* See docs/Coding-Standards/README.md for our coding standards. These can be seen implemented in src/app/components/Paragraph/ along with linting rules in .eslintrc.js. Please also read and follow the guidelines in CONTRIBUTING.md and SECURITY.md.
+* See docs/Coding-Standards/README.md for our coding standards. These can be seen implemented in src/app/components/Paragraph/ along with linting rules in biome.json. Please also read and follow the guidelines in CONTRIBUTING.md and SECURITY.md.
 * Optimise all code for front end performance where possible, as 90% of our audience are on mobile devices and a large percentage of them have poor bandwidth due to their locations across the world.
 * Do not introduce accessibility regressions. Ensure you meet at least WCAG 2.1 (or 2.2/latest ver) AA for new/changed UI.
 * Always be **service-aware**: many behaviours are service-specific (e.g. features, translations, routes, branding, analytics). When reading or writing code, think about which service(s) it affects, avoid hard-coding assumptions based on one service, and call out when logic should be conditional or configurable per service.

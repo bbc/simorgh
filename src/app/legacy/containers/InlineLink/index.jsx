@@ -1,12 +1,13 @@
 import { use } from 'react';
-import InlineLink from '#app/components/InlineLink';
+
 import fragment from '#app/components/Fragment';
-import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
+import InlineLink from '#app/components/InlineLink';
 import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
 import {
   isNotModifiedLeftClick,
   isValidClick,
 } from '#app/hooks/useClickTrackerHandler/clickTypes';
+import makeRelativeUrlPath from '#lib/utilities/makeRelativeUrlPath';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import Blocks from '../Blocks';
 

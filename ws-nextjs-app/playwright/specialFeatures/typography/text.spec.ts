@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+
 import { appEnvFromProcess } from '../../utilities/env';
 
 test.describe('Text service typography', () => {

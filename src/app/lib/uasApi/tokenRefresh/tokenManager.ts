@@ -1,7 +1,8 @@
 import Cookie from 'js-cookie';
+
 import onClient from '#app/lib/utilities/onClient';
-import refreshTokens from './refreshTokens';
 import UasError from '../errors';
+import refreshTokens from './refreshTokens';
 
 export const TOKEN_COOKIE_NAME = 'ckns_id';
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1000; // 5 minutes before expiry
@@ -19,7 +20,7 @@ const decodeBase64JsonString = (encodedString: string): unknown => {
   try {
     const decodedValue = window.atob(encodedString);
     return JSON.parse(decodedValue);
-  } catch (error) {
+  } catch {
     return null;
   }
 };

@@ -10,7 +10,7 @@ const AmpNielsenAnalytics = ({ apid, section }: Props) => (
     <amp-analytics type="nielsen">
       <script
         type="application/json"
-        /* eslint-disable-next-line react/no-danger */
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: AMP analytics requires inline JSON.
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             vars: {

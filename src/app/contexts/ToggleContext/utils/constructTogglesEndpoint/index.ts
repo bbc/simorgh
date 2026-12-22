@@ -1,5 +1,5 @@
-import { Services } from '#app/models/types/global';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import { Services } from '#app/models/types/global';
 
 type ConstructTogglesEndpointParams = {
   service: Services;

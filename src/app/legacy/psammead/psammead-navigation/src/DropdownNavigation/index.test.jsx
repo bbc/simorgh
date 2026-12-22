@@ -1,17 +1,17 @@
 import {
-  render,
   fireEvent,
   getByRole,
+  render,
   screen,
 } from '../../../../../components/react-testing-library-with-providers';
-import {
-  CanonicalDropdown,
-  DropdownUl,
-  DropdownLi,
-  CanonicalMenuButton,
-  AmpMenuButton,
-} from './index';
 import pidginNavData from '../../testHelpers/pidgin';
+import {
+  AmpMenuButton,
+  CanonicalDropdown,
+  CanonicalMenuButton,
+  DropdownLi,
+  DropdownUl,
+} from './index';
 
 const dropdownList = (
   <DropdownUl role="list">

@@ -1,8 +1,9 @@
 import { PropsWithChildren, use } from 'react';
+
 import { RequestContext } from '#app/contexts/RequestContext';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
-import styles from './index.module.scss';
 import Image from '../../Image';
+import styles from './index.module.scss';
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

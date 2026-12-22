@@ -159,37 +159,34 @@ describe('fetchConfig', () => {
     ['service', { service: 'mundo' }],
     ['variant', { variant: 'lat' }],
     ['environment', { pagePath: '/serbian?renderer_env=live' }],
-  ] as const)(
-    'should keep concurrent requests and cached responses separate by %s',
-    async (_name, overrides) => {
-      const otherResponse = { data: { items: [] } };
-      global.fetch = jest
-        .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockNavResponse,
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => otherResponse,
-        });
-      const { default: fetchConfig } = await import('.');
-      const params = {
-        service: 'serbian',
-        variant: 'cyr',
-        pagePath: '/serbian?renderer_env=test',
-        configType: 'navigation',
-      } as const;
-      const otherParams = { ...params, ...overrides };
+  ] as const)('should keep concurrent requests and cached responses separate by %s', async (_name, overrides) => {
+    const otherResponse = { data: { items: [] } };
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockNavResponse,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => otherResponse,
+      });
+    const { default: fetchConfig } = await import('.');
+    const params = {
+      service: 'serbian',
+      variant: 'cyr',
+      pagePath: '/serbian?renderer_env=test',
+      configType: 'navigation',
+    } as const;
+    const otherParams = { ...params, ...overrides };
 
-      await expect(
-        Promise.all([fetchConfig(params), fetchConfig(otherParams)]),
-      ).resolves.toEqual([mockNavResponse, otherResponse]);
-      await expect(fetchConfig(params)).resolves.toEqual(mockNavResponse);
-      await expect(fetchConfig(otherParams)).resolves.toEqual(otherResponse);
-      expect(global.fetch).toHaveBeenCalledTimes(2);
-    },
-  );
+    await expect(
+      Promise.all([fetchConfig(params), fetchConfig(otherParams)]),
+    ).resolves.toEqual([mockNavResponse, otherResponse]);
+    await expect(fetchConfig(params)).resolves.toEqual(mockNavResponse);
+    await expect(fetchConfig(otherParams)).resolves.toEqual(otherResponse);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
 
   it.each([
     ['network error', () => Promise.reject(new Error('Network error'))],
@@ -233,55 +230,55 @@ describe('fetchConfig', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
-  it.each(['test', 'live'])(
-    'should include ctx-service-env header when renderer_env=%s',
-    async env => {
-      global.fetch = jest.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockNavResponse,
-      });
+  it.each([
+    'test',
+    'live',
+  ])('should include ctx-service-env header when renderer_env=%s', async env => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockNavResponse,
+    });
 
-      const { default: fetchConfig } = await import('.');
+    const { default: fetchConfig } = await import('.');
 
-      await fetchConfig({
-        service: 'indonesia',
-        pagePath: `/indonesia?renderer_env=${env}`,
-        configType: 'navigation',
-      });
+    await fetchConfig({
+      service: 'indonesia',
+      pagePath: `/indonesia?renderer_env=${env}`,
+      configType: 'navigation',
+    });
 
-      expect(global.fetch).toHaveBeenCalledWith(expect.any(String), {
-        headers: { 'ctx-service-env': env },
-        signal: expect.any(AbortSignal),
-        agent: mockAgent,
-      });
-    },
-  );
+    expect(global.fetch).toHaveBeenCalledWith(expect.any(String), {
+      headers: { 'ctx-service-env': env },
+      signal: expect.any(AbortSignal),
+      agent: mockAgent,
+    });
+  });
 
-  it.each(['test', 'live'])(
-    'should include ctx-service-env header when actual environment is %s without renderer_env param',
-    async env => {
-      process.env.SIMORGH_APP_ENV = env;
+  it.each([
+    'test',
+    'live',
+  ])('should include ctx-service-env header when actual environment is %s without renderer_env param', async env => {
+    process.env.SIMORGH_APP_ENV = env;
 
-      global.fetch = jest.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockNavResponse,
-      });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockNavResponse,
+    });
 
-      const { default: fetchConfig } = await import('.');
+    const { default: fetchConfig } = await import('.');
 
-      await fetchConfig({
-        service: 'indonesia',
-        pagePath: `/indonesia`,
-        configType: 'navigation',
-      });
+    await fetchConfig({
+      service: 'indonesia',
+      pagePath: `/indonesia`,
+      configType: 'navigation',
+    });
 
-      expect(global.fetch).toHaveBeenCalledWith(expect.any(String), {
-        headers: { 'ctx-service-env': env },
-        signal: expect.any(AbortSignal),
-        agent: mockAgent,
-      });
-    },
-  );
+    expect(global.fetch).toHaveBeenCalledWith(expect.any(String), {
+      headers: { 'ctx-service-env': env },
+      signal: expect.any(AbortSignal),
+      agent: mockAgent,
+    });
+  });
 
   it('should not include ctx-service-env header when in local environment', async () => {
     global.fetch = jest.fn().mockResolvedValue({

@@ -1,10 +1,10 @@
-import { Article } from '#app/models/types/optimo';
 import CurationGrid from '#app/components/Curation/CurationGrid';
 import Subheading from '#app/components/Curation/Subhead';
-import { EventTrackingData } from '#app/lib/analyticsUtils/types';
-import useViewTracker from '#app/hooks/useViewTracker';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import styles from '#app/components/RelatedContentSection/index.styles';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
+import { Article } from '#app/models/types/optimo';
 
 const LocationBasedTopicOJ = ({ pageData }: { pageData: Article }) => {
   const countryCuration = pageData?.countryCuration;

@@ -1,6 +1,7 @@
-import * as PAGE_TYPES from '#app/routes/utils/pageTypes';
 import userEvent from '@testing-library/user-event';
 import Cookies from 'js-cookie';
+
+import * as PAGE_TYPES from '#app/routes/utils/pageTypes';
 import {
   render,
   screen,
@@ -87,21 +88,21 @@ describe(`Header`, () => {
   });
 
   describe('Assertions', () => {
-    it.each(['afrique', 'urdu'])(
-      'renders the Lite Switch instead of the summary on lite pages for %s',
-      service => {
-        const { container } = HeaderContainerWithContext({
-          renderOptions: { pageType: ARTICLE_PAGE, service, isLite: true },
-        });
+    it.each([
+      'afrique',
+      'urdu',
+    ])('renders the Lite Switch instead of the summary on lite pages for %s', service => {
+      const { container } = HeaderContainerWithContext({
+        renderOptions: { pageType: ARTICLE_PAGE, service, isLite: true },
+      });
 
-        expect(
-          container.querySelector('a[data-e2e="switch-to-main-site"]'),
-        ).toBeInTheDocument();
-        expect(
-          container.querySelector('[data-e2e="lite-summary"]'),
-        ).not.toBeInTheDocument();
-      },
-    );
+      expect(
+        container.querySelector('a[data-e2e="switch-to-main-site"]'),
+      ).toBeInTheDocument();
+      expect(
+        container.querySelector('[data-e2e="lite-summary"]'),
+      ).not.toBeInTheDocument();
+    });
 
     it('renders the summary instead of the Lite Switch for other services on lite pages', () => {
       const { container } = HeaderContainerWithContext({
@@ -221,39 +222,33 @@ describe(`Header`, () => {
           pageType => !supportedUzbekPageTypes.includes(pageType),
         );
 
-        it.each(supportedUzbekPageTypes)(
-          'should render script link when page type is %s',
-          pageType => {
-            const { container } = HeaderContainerWithContext({
-              renderOptions: {
-                pageType,
-                service: 'uzbek',
-                variant,
-              },
-            });
+        it.each(
+          supportedUzbekPageTypes,
+        )('should render script link when page type is %s', pageType => {
+          const { container } = HeaderContainerWithContext({
+            renderOptions: {
+              pageType,
+              service: 'uzbek',
+              variant,
+            },
+          });
 
-            expect(container.querySelectorAll(scriptLinkSelector).length).toBe(
-              1,
-            );
-          },
-        );
+          expect(container.querySelectorAll(scriptLinkSelector).length).toBe(1);
+        });
 
-        it.each(unsupportedUzbekPageTypes)(
-          'should not render script link when page type is %s',
-          pageType => {
-            const { container } = HeaderContainerWithContext({
-              renderOptions: {
-                pageType,
-                service: 'uzbek',
-                variant,
-              },
-            });
+        it.each(
+          unsupportedUzbekPageTypes,
+        )('should not render script link when page type is %s', pageType => {
+          const { container } = HeaderContainerWithContext({
+            renderOptions: {
+              pageType,
+              service: 'uzbek',
+              variant,
+            },
+          });
 
-            expect(container.querySelectorAll(scriptLinkSelector).length).toBe(
-              0,
-            );
-          },
-        );
+          expect(container.querySelectorAll(scriptLinkSelector).length).toBe(0);
+        });
       });
     });
 

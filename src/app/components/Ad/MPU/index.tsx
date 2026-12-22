@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+
 import Ad from '..';
 import { SLOT_TYPES } from '../types';
 import styles from './index.module.scss';

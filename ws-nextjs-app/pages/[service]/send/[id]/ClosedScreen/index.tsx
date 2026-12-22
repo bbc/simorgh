@@ -1,9 +1,10 @@
 import { use } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import TimeStampContainer from '#app/components/TimestampContainer';
+import { ServiceContext } from '#app/contexts/ServiceContext';
+import fallbackTranslations from '../fallbackTranslations';
 import GenericMessage from '../GenericMessage';
 import styles from './index.module.scss';
-import fallbackTranslations from '../fallbackTranslations';
 
 type Props = {
   title: string;

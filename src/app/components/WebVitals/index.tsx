@@ -1,9 +1,11 @@
 import { use } from 'react';
+
 import useWebVitals from '@bbc/web-vitals';
-import useToggle from '#hooks/useToggle';
-import { UserContext } from '#contexts/UserContext';
+
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import { PageTypes } from '#app/models/types/global';
+import { UserContext } from '#contexts/UserContext';
+import useToggle from '#hooks/useToggle';
 
 type Props = {
   pageType?: PageTypes | null;

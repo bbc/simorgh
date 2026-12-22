@@ -1,9 +1,11 @@
 import Cookie from 'js-cookie';
 import { renderToString } from 'react-dom/server';
+
 import useWebVitals from '@bbc/web-vitals';
+
+import { getProcessEnvAppVariables } from '#app/lib/utilities/getEnvConfig';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import { UserContextProvider } from '#contexts/UserContext';
-import { getProcessEnvAppVariables } from '#app/lib/utilities/getEnvConfig';
 import { render } from '../react-testing-library-with-providers';
 import WebVitals from '.';
 
@@ -37,22 +39,19 @@ describe('WebVitals', () => {
     [true, false, false],
     [false, true, false],
     [true, true, true],
-  ])(
-    'passes toggle %s and personalisation %s as enabled %s',
-    (toggle, personalisation, enabled) => {
-      Cookie.set('ckns_policy', personalisation ? '001' : '000');
-      render(<WebVitals pageType="STY" />, {
-        toggles: { webVitalsMonitoring: { enabled: toggle } },
-      });
+  ])('passes toggle %s and personalisation %s as enabled %s', (toggle, personalisation, enabled) => {
+    Cookie.set('ckns_policy', personalisation ? '001' : '000');
+    render(<WebVitals pageType="STY" />, {
+      toggles: { webVitalsMonitoring: { enabled: toggle } },
+    });
 
-      expect(useWebVitals).toHaveBeenCalledWith({
-        enabled,
-        reportingEndpoint: 'endpoint',
-        sampleRate: 20,
-        reportParams: { pageType: 'WS-STY' },
-      });
-    },
-  );
+    expect(useWebVitals).toHaveBeenCalledWith({
+      enabled,
+      reportingEndpoint: 'endpoint',
+      sampleRate: 20,
+      reportParams: { pageType: 'WS-STY' },
+    });
+  });
 
   it.each([
     [65, 65],

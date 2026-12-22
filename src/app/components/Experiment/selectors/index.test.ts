@@ -1,3 +1,4 @@
+import type { PageTypes, Services } from '#app/models/types/global';
 import {
   ARTICLE_PAGE,
   AUDIO_PAGE,
@@ -19,7 +20,6 @@ import {
   UGC_PAGE,
   UNKNOWN_PAGE,
 } from '#app/routes/utils/pageTypes';
-import type { PageTypes, Services } from '#app/models/types/global';
 import { EXPERIMENTS } from '../experiments';
 import { getPageMetricsExperiments, isServerSideExperimentEnabled } from '.';
 
@@ -149,14 +149,11 @@ describe('experiment selectors', () => {
         ],
       ],
       [TOPIC_PAGE, ['newswb_ws_hindi_editorial_picks_follow_promo']],
-    ] as const)(
-      'matches the experiments collecting page metrics on %s pages before the registry',
-      (pageType, experiments) => {
-        expect([...getPageMetricsExperiments(pageType)].sort()).toEqual(
-          [...experiments].sort(),
-        );
-      },
-    );
+    ] as const)('matches the experiments collecting page metrics on %s pages before the registry', (pageType, experiments) => {
+      expect([...getPageMetricsExperiments(pageType)].sort()).toEqual(
+        [...experiments].sort(),
+      );
+    });
 
     it('is empty for page types without page metrics', () => {
       expect(getPageMetricsExperiments(LIVE_PAGE)).toEqual([]);

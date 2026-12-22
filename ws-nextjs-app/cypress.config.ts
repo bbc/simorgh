@@ -1,10 +1,12 @@
 /* eslint-disable no-param-reassign */
-import { defineConfig } from 'cypress';
-import MomentTimezoneInclude from '../src/app/legacy/psammead/moment-timezone-include/src';
+
 import webpackPreprocessor from '@cypress/webpack-preprocessor';
-import { DefinePlugin } from 'webpack';
+import { defineConfig } from 'cypress';
 import dotenv from 'dotenv';
+import { DefinePlugin } from 'webpack';
+
 import { webpackDirAlias } from '../dirAlias';
+import MomentTimezoneInclude from '../src/app/legacy/psammead/moment-timezone-include/src';
 
 export default defineConfig({
   // Consider moving 'retries' to a per-test level once we have more tests
@@ -84,7 +86,7 @@ export default defineConfig({
       const logPrinterOptions = {
         defaultTrimLength: 2000,
       };
-      // eslint-disable-next-line global-require, @typescript-eslint/no-var-requires
+      // biome-ignore lint/style/noCommonJs: Cypress loads this plugin when registering event handlers.
       require('cypress-terminal-report/src/installLogsPrinter')(
         on,
         logPrinterOptions,

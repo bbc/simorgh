@@ -1,8 +1,9 @@
 import dynamic from 'next/dynamic';
-import { TOPIC_PAGE } from '#app/routes/utils/pageTypes';
-import PageDataParams from '#app/models/types/pageDataParams';
-import deriveVariant from '#utilities/deriveVariant';
+
 import { Topic } from '#app/lib/config/fixtures/types';
+import PageDataParams from '#app/models/types/pageDataParams';
+import { TOPIC_PAGE } from '#app/routes/utils/pageTypes';
+import deriveVariant from '#utilities/deriveVariant';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
 
 const TopicsPageComponent = dynamic(() => import('./TopicsIndexPage'));

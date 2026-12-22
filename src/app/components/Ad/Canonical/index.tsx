@@ -1,14 +1,16 @@
-import { useEffect, use } from 'react';
-import { Helmet } from 'react-helmet';
+import { use, useEffect } from 'react';
+
 import clsx from 'clsx';
+import { Helmet } from 'react-helmet';
+
 import useLocation from '#hooks/useLocation';
-import isLive from '../../../lib/utilities/isLive';
-import useOperaMiniDetection from '../../../hooks/useOperaMiniDetection';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
-import adStyles from '../utilities/adSlot.module.scss';
-import styles from './index.module.scss';
+import useOperaMiniDetection from '../../../hooks/useOperaMiniDetection';
+import isLive from '../../../lib/utilities/isLive';
 import { AdProps, SLOT_TYPES } from '../types';
+import adStyles from '../utilities/adSlot.module.scss';
+import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
+import styles from './index.module.scss';
 
 const { LEADERBOARD } = SLOT_TYPES;
 

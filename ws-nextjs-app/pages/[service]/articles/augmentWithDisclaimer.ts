@@ -1,5 +1,6 @@
 import assocPath from 'ramda/src/assocPath';
 import insert from 'ramda/src/insert';
+
 import { Article, OptimoBlock } from '#app/models/types/optimo';
 
 const getBlocks = (pageData: Article) => pageData?.content?.model?.blocks ?? [];

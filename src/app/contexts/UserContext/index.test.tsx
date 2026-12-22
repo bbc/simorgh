@@ -1,8 +1,10 @@
 import { use } from 'react';
+
 import { render } from '@testing-library/react';
 import Cookie from 'js-cookie';
-import onClient from '#app/lib/utilities/onClient';
+
 import isOperaProxy from '#app/lib/utilities/isOperaProxy';
+import onClient from '#app/lib/utilities/onClient';
 import setCookie from '#app/lib/utilities/setCookie';
 import { UserContext, UserContextProvider } from '.';
 import { getCookiePolicy, personalisationEnabled } from './cookies';

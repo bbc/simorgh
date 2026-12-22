@@ -1,8 +1,10 @@
-import { use, type CSSProperties } from 'react';
+import { type CSSProperties, use } from 'react';
+
 import clsx from 'clsx';
-import { ServiceContext } from '#contexts/ServiceContext';
+
 import Image from '#app/components/Image';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
+import { ServiceContext } from '#contexts/ServiceContext';
 import styles from './index.module.scss';
 
 type Props = {

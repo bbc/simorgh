@@ -1,12 +1,13 @@
 import type { Moment } from 'moment';
+
 import Timestamp from '#app/components/Timestamp';
-import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
 import {
-  isValidDateTime,
   formatUnixTimestamp,
   isTimestampInCurrentYear,
+  isValidDateTime,
   localisedMoment,
 } from '#app/lib/utilities/timestamp';
+import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
 
 export interface TimestampContainerProps {
   timestamp?: number | string;

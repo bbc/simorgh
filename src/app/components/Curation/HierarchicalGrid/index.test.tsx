@@ -1,14 +1,15 @@
+import { matchers } from '@emotion/jest';
+
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import arabicSilverLiveStreamFixture from '#data/arabic/articles/c5y35dxlpv2o.json';
-import { matchers } from '@emotion/jest';
 import MediaLoader from '../../MediaLoader';
 import { aresMediaBlocks } from '../../MediaLoader/fixture';
 import { MediaBlock } from '../../MediaLoader/types';
 import { fireEvent, render } from '../../react-testing-library-with-providers';
-import { pidginPromos as fixture } from './fixtures';
-import mediaFixture from './mediaFixtures';
-import liveFixtures from './liveFixtures';
 import HierarchicalGrid from '.';
+import { pidginPromos as fixture } from './fixtures';
+import liveFixtures from './liveFixtures';
+import mediaFixture from './mediaFixtures';
 
 expect.extend(matchers);
 

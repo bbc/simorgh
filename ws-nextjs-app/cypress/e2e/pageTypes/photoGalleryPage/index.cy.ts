@@ -1,21 +1,21 @@
 import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
+import runTestsForPage, {
+  TestDataType,
+} from '../../../support/helpers/runTestsForPage';
 import {
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
-import runTestsForPage, {
-  TestDataType,
-} from '../../../support/helpers/runTestsForPage';
-import testsForAllPages from '../../testsForAllPages';
-import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
-import testsForAllAMPPages from '../../testsForAllAMPPages';
-import liteArticleTests from '../articlePage/testsForLiteOnly';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
+import testsForAllAMPPages from '../../testsForAllAMPPages';
+import testsForAllCanonicalPages from '../../testsForAllCanonicalPages';
+import testsForAllPages from '../../testsForAllPages';
+import liteArticleTests from '../articlePage/testsForLiteOnly';
 
 const tests = [testsForAllPages, testsForAllCanonicalPages];
 

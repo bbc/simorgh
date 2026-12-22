@@ -1,23 +1,21 @@
 import { use, useEffect, useRef, useState } from 'react';
+
 import { RequestContext } from '#app/contexts/RequestContext';
 import useToggle from '#app/hooks/useToggle';
 import {
   STICKY_NAV_ARTICLE_START_SELECTOR,
   STICKY_NAV_PAGE_TYPES,
 } from '../config';
-import useLatestRef from './useLatestRef';
-import useStickyAccessibility from './useStickyAccessibility';
-import useStickyEligibility from './useStickyEligibility';
 import {
-  FOCUS_SETTLE_MS,
-  INITIAL_BAR_STATE,
-  INITIAL_SCROLL_CAUSES,
-  type ScrollCauses,
   decideScrollFrame,
   deliberateInput,
+  FOCUS_SETTLE_MS,
   focusMoved,
+  INITIAL_BAR_STATE,
+  INITIAL_SCROLL_CAUSES,
   isFocusSettling,
   observeScrollFrame,
+  type ScrollCauses,
   startFocusSettle,
 } from './stickyScrollDecision';
 import {
@@ -27,6 +25,9 @@ import {
   isVerticalDrag,
   targetHandlesKey,
 } from './stickyScrollInput';
+import useLatestRef from './useLatestRef';
+import useStickyAccessibility from './useStickyAccessibility';
+import useStickyEligibility from './useStickyEligibility';
 
 // Resizing fires in bursts, and only the bar's measured height can change as
 // a result, so the work is deferred until the burst has settled.

@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+
 import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
 import useIsPWA from './index';
 

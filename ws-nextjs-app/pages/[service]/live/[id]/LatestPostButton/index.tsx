@@ -1,7 +1,8 @@
-import { RefObject, use, useRef, useEffect, useState } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
-import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { RefObject, use, useEffect, useRef, useState } from 'react';
+
 import { ExternalSvg } from '#app/components/icons';
+import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import useCustomEventTracker from '#app/hooks/useCustomEventTracker';
 import styles from './index.module.scss';
 

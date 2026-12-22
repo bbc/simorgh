@@ -1,23 +1,24 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
-import { data as mundoBannerVariations } from '#data/mundo/topics/cw90edn9kw4t.json';
+import { Helmet } from 'react-helmet';
+
 import {
   VISUAL_PROMINENCE,
   VISUAL_STYLE,
 } from '#app/models/types/curationData';
-import { Helmet } from 'react-helmet';
 import { data as kyrgyzTopicWithMessageBanners } from '#data/kyrgyz/topics/cvpv9djp9qqt.json';
-import { TOPIC_PAGE } from '../../routes/utils/pageTypes';
+import { data as mundoBannerVariations } from '#data/mundo/topics/cw90edn9kw4t.json';
+import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
 import { render } from '../../components/react-testing-library-with-providers';
-import TopicPage from './TopicPage';
+import { TOPIC_PAGE } from '../../routes/utils/pageTypes';
 import {
-  pidginMultipleItems,
-  amharicSingleItem,
-  mundoWithBadgeAndDescr,
-  mundoMultipleCurations,
   amharicOnlyTitle,
+  amharicSingleItem,
   amharicSingleItemNoCurationTitle,
+  mundoMultipleCurations,
+  mundoWithBadgeAndDescr,
+  pidginMultipleItems,
   pidginSingleCurationEmptyStringSubheading,
 } from './fixtures';
+import TopicPage from './TopicPage';
 
 jest.mock('../../components/ThemeProvider');
 jest.mock('#app/components/OptimizelyPageMetrics', () => {
@@ -61,26 +62,21 @@ describe('Topic Page', () => {
     ['hindi', 'crvgyj0g9d5lt', true],
     ['hindi', 'c0000000000t', false],
     ['mundo', 'crvgyj0g9d5lt', false],
-  ])(
-    'scopes page metrics for service %s and topic %s (enabled: %s)',
-    (service, topicId, enabled) => {
-      const { queryByTestId } = render(
-        <TopicPage pageData={mundoWithBadgeAndDescr} />,
-        {
-          ...getOptionParams({ service }),
-          pathname: `/${service}/topics/${topicId}`,
-        },
-      );
+  ])('scopes page metrics for service %s and topic %s (enabled: %s)', (service, topicId, enabled) => {
+    const { queryByTestId } = render(
+      <TopicPage pageData={mundoWithBadgeAndDescr} />,
+      {
+        ...getOptionParams({ service }),
+        pathname: `/${service}/topics/${topicId}`,
+      },
+    );
 
-      if (enabled) {
-        expect(queryByTestId('optimizely-page-metrics')).toBeInTheDocument();
-      } else {
-        expect(
-          queryByTestId('optimizely-page-metrics'),
-        ).not.toBeInTheDocument();
-      }
-    },
-  );
+    if (enabled) {
+      expect(queryByTestId('optimizely-page-metrics')).toBeInTheDocument();
+    } else {
+      expect(queryByTestId('optimizely-page-metrics')).not.toBeInTheDocument();
+    }
+  });
 
   it('applies the page layout classes', () => {
     const { container, getByRole } = render(
@@ -99,48 +95,45 @@ describe('Topic Page', () => {
     ['portuguese', 'abdb1274-d3c1-48fd-b6c7-d1a0576cc551', '33042'],
     ['arabic', 'c7c9ac42-0101-4cb2-b8a6-f059e591f3a4', '33031'],
     ['russian', '9bcbbe46-d21c-4e95-8c61-53fa233fcc8a', '33043'],
-  ])(
-    'renders the matching AP banner on %s topics',
-    (service, curationId, layoutId) => {
-      const pageData = {
-        ...mundoMultipleCurations,
-        curations: [
-          mundoMultipleCurations.curations[0],
-          {
-            ...mundoMultipleCurations.curations[1],
-            curationId: `urn:bbc:vivo:curation:${curationId}`,
-          },
-        ],
-      };
-      const { getByTestId } = render(<TopicPage pageData={pageData} />, {
-        service,
-        pageType: TOPIC_PAGE,
-        toggles: { electionBanner: { enabled: true } },
-      });
-
-      const banner = getByTestId('election-banner');
-      expect(banner.querySelector('iframe')).toHaveAttribute(
-        'src',
-        `https://interactives.apelections.org/election-results/customers/layouts/organization-layouts/published/108620/${layoutId}.html`,
-      );
-    },
-  );
-
-  it.each([true, false])(
-    'hides banners on unrelated topics when enabled is %s',
-    enabled => {
-      const { queryByTestId } = render(
-        <TopicPage pageData={mundoMultipleCurations} />,
+  ])('renders the matching AP banner on %s topics', (service, curationId, layoutId) => {
+    const pageData = {
+      ...mundoMultipleCurations,
+      curations: [
+        mundoMultipleCurations.curations[0],
         {
-          service: 'mundo',
-          pageType: TOPIC_PAGE,
-          toggles: { electionBanner: { enabled } },
+          ...mundoMultipleCurations.curations[1],
+          curationId: `urn:bbc:vivo:curation:${curationId}`,
         },
-      );
+      ],
+    };
+    const { getByTestId } = render(<TopicPage pageData={pageData} />, {
+      service,
+      pageType: TOPIC_PAGE,
+      toggles: { electionBanner: { enabled: true } },
+    });
 
-      expect(queryByTestId('election-banner')).not.toBeInTheDocument();
-    },
-  );
+    const banner = getByTestId('election-banner');
+    expect(banner.querySelector('iframe')).toHaveAttribute(
+      'src',
+      `https://interactives.apelections.org/election-results/customers/layouts/organization-layouts/published/108620/${layoutId}.html`,
+    );
+  });
+
+  it.each([
+    true,
+    false,
+  ])('hides banners on unrelated topics when enabled is %s', enabled => {
+    const { queryByTestId } = render(
+      <TopicPage pageData={mundoMultipleCurations} />,
+      {
+        service: 'mundo',
+        pageType: TOPIC_PAGE,
+        toggles: { electionBanner: { enabled } },
+      },
+    );
+
+    expect(queryByTestId('election-banner')).not.toBeInTheDocument();
+  });
 
   it('should not render an unordered list when there is only one promo', () => {
     const { queryByRole } = render(

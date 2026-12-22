@@ -1,9 +1,9 @@
+import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
-import AccountActionButtons from '#app/components/Account/AccountActionButtons';
-import styles from './styles';
 import headingStyles from '../headings.module.scss';
+import styles from './styles';
 
 const MyNewsPageGuest = () => {
   const translations = useMyNewsLabelTranslations();

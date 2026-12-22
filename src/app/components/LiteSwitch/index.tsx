@@ -1,7 +1,10 @@
-import clsx from 'clsx';
-import { RequestContext } from '#app/contexts/RequestContext';
 import { use } from 'react';
+
+import clsx from 'clsx';
+
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { PageTypes } from '#app/models/types/global';
 import {
   AV_EMBEDS,
@@ -14,7 +17,6 @@ import {
   UGC_PAGE,
   UNKNOWN_PAGE,
 } from '#app/routes/utils/pageTypes';
-import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import styles from './index.module.scss';
 
 const DEFAULT_TRANSLATIONS = {

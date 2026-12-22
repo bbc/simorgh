@@ -1,6 +1,9 @@
 /* eslint-disable jsx-a11y/aria-role */
-import { Children, use, PropsWithChildren } from 'react';
+import { Children, PropsWithChildren, use } from 'react';
+
 import clsx from 'clsx';
+
+import { OptimoBylineBlock } from '#app/models/types/optimo';
 import {
   ARTICLE_PAGE,
   LIVE_PAGE,
@@ -9,16 +12,15 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import { OptimoBylineBlock } from '#app/models/types/optimo';
 // eslint-disable-next-line import/no-relative-packages
 import { PostContributor as LivePageContributor } from '../../../../ws-nextjs-app/pages/[service]/live/[id]/Post/types';
-import { ServiceContext } from '../../contexts/ServiceContext';
 import { RequestContext } from '../../contexts/RequestContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import VisuallyHiddenText from '../VisuallyHiddenText';
-import styles from './index.module.scss';
-import bylineExtractor from './utilities/bylineExtractor';
 import ArticleContributor from './ArticleContributor';
+import styles from './index.module.scss';
 import PostContributor from './PostContributor';
+import bylineExtractor from './utilities/bylineExtractor';
 
 type BylineBlock =
   | OptimoBylineBlock['model']
@@ -92,7 +94,7 @@ const Byline = ({
           </li>
           {children &&
             Children.map(children, (child, index) => (
-              // eslint-disable-next-line react/no-array-index-key
+              // biome-ignore lint/suspicious/noArrayIndexKey: Children may not have stable keys.
               <li key={index}>{child}</li>
             ))}
         </ul>

@@ -1,6 +1,7 @@
 import { use, useEffect, useState } from 'react';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+
 import Text from '#app/components/Text';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import Heading from '../Heading';
 
 export type ExampleProps = {

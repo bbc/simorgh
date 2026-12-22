@@ -1,9 +1,10 @@
 import clsx from 'clsx';
+
+import Fragment from '#app/components/Fragment';
 import Heading from '#app/components/Heading';
 import { GridItemLarge } from '#components/Grid';
-import Fragment from '#app/components/Fragment';
-import Blocks from '../Blocks';
 import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
+import Blocks from '../Blocks';
 
 const FauxHeadlineContainer = ({
   blocks = [

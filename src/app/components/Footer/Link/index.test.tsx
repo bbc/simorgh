@@ -1,6 +1,8 @@
 import { MouseEvent } from 'react';
-import { renderToString } from 'react-dom/server';
+
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+
 import {
   render,
   screen,
@@ -76,40 +78,44 @@ const visibilityCases = [
 ];
 
 describe('Footer Link', () => {
-  describe.each(visibilityCases)(
-    'inline=$inline, onlyShowIfJSenabled=$onlyShowIfJSenabled',
-    ({ inline, onlyShowIfJSenabled, serverClasses, mountedClasses }) => {
-      it('renders the expected server-side visibility classes before effects run', () => {
-        const container = document.createElement('div');
-        container.innerHTML = renderToString(
-          <Link
-            {...linkProps}
-            inline={inline}
-            onlyShowIfJSenabled={onlyShowIfJSenabled}
-          />,
-        );
+  describe.each(
+    visibilityCases,
+  )('inline=$inline, onlyShowIfJSenabled=$onlyShowIfJSenabled', ({
+    inline,
+    onlyShowIfJSenabled,
+    serverClasses,
+    mountedClasses,
+  }) => {
+    it('renders the expected server-side visibility classes before effects run', () => {
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(
+        <Link
+          {...linkProps}
+          inline={inline}
+          onlyShowIfJSenabled={onlyShowIfJSenabled}
+        />,
+      );
 
-        expect(
-          within(container).getByRole('link', { name: linkProps.text }),
-        ).toHaveClass(serverClasses, { exact: true });
-      });
+      expect(
+        within(container).getByRole('link', { name: linkProps.text }),
+      ).toHaveClass(serverClasses, { exact: true });
+    });
 
-      it('renders the expected visibility classes after mounting', () => {
-        render(
-          <Link
-            {...linkProps}
-            inline={inline}
-            onlyShowIfJSenabled={onlyShowIfJSenabled}
-          />,
-        );
+    it('renders the expected visibility classes after mounting', () => {
+      render(
+        <Link
+          {...linkProps}
+          inline={inline}
+          onlyShowIfJSenabled={onlyShowIfJSenabled}
+        />,
+      );
 
-        expect(screen.getByRole('link', { name: linkProps.text })).toHaveClass(
-          mountedClasses,
-          { exact: true },
-        );
-      });
-    },
-  );
+      expect(screen.getByRole('link', { name: linkProps.text })).toHaveClass(
+        mountedClasses,
+        { exact: true },
+      );
+    });
+  });
 
   it('preserves the link text, destination and language', () => {
     render(<Link {...linkProps} lang="en-GB" />);

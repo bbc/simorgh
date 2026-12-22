@@ -1,12 +1,13 @@
-import loggerMock from '#testHelpers/loggerMock';
-import logCodes from '#app/lib/logger.const';
 import { existsSync, readFileSync } from 'fs';
+
+import logCodes from '#app/lib/logger.const';
+import loggerMock from '#testHelpers/loggerMock';
 import getAmpLiteCss, {
-  resolveCssFilePath,
-  readCssFiles,
   getBuildManifestCss,
   getDynamicImportCss,
+  readCssFiles,
   resetManifestCaches,
+  resolveCssFilePath,
 } from '.';
 
 jest.mock('fs');

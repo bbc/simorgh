@@ -1,7 +1,8 @@
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
+
 import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
+import { AMPAnalyticsData, ATIAnalyticsProps } from '../types';
 import getAmpAnalyticsJson from './ampAnalyticsJson';
-import { ATIAnalyticsProps, AMPAnalyticsData } from '../types';
 import styles from './index.module.scss';
 
 const TRANSPARENT_PIXEL =
@@ -37,7 +38,7 @@ const getFallbackPixelUrl = ({ reverbParams }: ATIAnalyticsProps) => {
 const JsonInlinedScript = (data: AMPAnalyticsData) => (
   <script
     type="application/json"
-    /* eslint-disable-next-line react/no-danger */
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: AMP analytics requires inline JSON.
     dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
   />
 );

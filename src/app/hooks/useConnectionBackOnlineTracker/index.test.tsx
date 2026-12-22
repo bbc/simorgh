@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react';
-import useConnectionBackOnlineTracker from '.';
+
 import useCustomEventTracker from '../useCustomEventTracker';
 import useNetworkStatusTracker from '../useNetworkStatusTracker';
+import useConnectionBackOnlineTracker from '.';
 
 jest.mock('../useCustomEventTracker', () => ({
   __esModule: true,

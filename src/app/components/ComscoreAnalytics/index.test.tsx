@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { Helmet } from 'react-helmet';
+
 import { render } from '#app/components/react-testing-library-with-providers';
 import { RequestContextProvider } from '#contexts/RequestContext';
 import { UserContext } from '#contexts/UserContext';
@@ -21,18 +22,18 @@ describe('ComscoreAnalytics', () => {
     window._comscore = [];
   });
 
-  it.each([false, true])(
-    'does not render or enqueue analytics when disabled (isAmp: %s)',
-    isAmp => {
-      const { container } = render(<ComscoreAnalytics />, {
-        isAmp,
-        toggles: toggles(false),
-      });
+  it.each([
+    false,
+    true,
+  ])('does not render or enqueue analytics when disabled (isAmp: %s)', isAmp => {
+    const { container } = render(<ComscoreAnalytics />, {
+      isAmp,
+      toggles: toggles(false),
+    });
 
-      expect(container).toBeEmptyDOMElement();
-      expect(window._comscore).toEqual([]);
-    },
-  );
+    expect(container).toBeEmptyDOMElement();
+    expect(window._comscore).toEqual([]);
+  });
 
   it('renders AMP analytics when the country-based cookie banner is not shown', () => {
     const { container } = render(<ComscoreAnalytics />, {
@@ -65,45 +66,42 @@ describe('ComscoreAnalytics', () => {
   it.each([
     [false, ''],
     [true, '1'],
-  ])(
-    'renders the canonical script and queues personalisation=%s',
-    (personalisationEnabled, csUcfr) => {
-      render(
-        <RequestContextProvider
-          pageType="article"
-          pathname="/news/articles/example"
-          service="news"
-          nonce="test-nonce"
-          showCookieBannerBasedOnCountry
+  ])('renders the canonical script and queues personalisation=%s', (personalisationEnabled, csUcfr) => {
+    render(
+      <RequestContextProvider
+        pageType="article"
+        pathname="/news/articles/example"
+        service="news"
+        nonce="test-nonce"
+        showCookieBannerBasedOnCountry
+      >
+        <UserContext.Provider
+          value={{
+            cookiePolicy: '',
+            updateCookiePolicy: jest.fn(),
+            personalisationEnabled,
+          }}
         >
-          <UserContext.Provider
-            value={{
-              cookiePolicy: '',
-              updateCookiePolicy: jest.fn(),
-              personalisationEnabled,
-            }}
-          >
-            <ComscoreAnalytics />
-          </UserContext.Provider>
-        </RequestContextProvider>,
-        { toggles: toggles(true) },
-      );
+          <ComscoreAnalytics />
+        </UserContext.Provider>
+      </RequestContextProvider>,
+      { toggles: toggles(true) },
+    );
 
-      const { scriptTags, noscriptTags } = Helmet.peek();
-      expect(scriptTags[0]).toMatchObject({
-        async: true,
-        type: 'text/javascript',
-        nonce: 'test-nonce',
-        src: 'https://static.files.bbci.co.uk/ws/simorgh-assets/public/static/js/comscore/main-1.0.js',
-      });
-      expect(noscriptTags[0].innerHTML).toContain(
-        '<img src="https://sb.scorecardresearch.com/p?c1=2&c2=17986528&cv=2.0&cj=1" />',
-      );
-      expect(window._comscore).toEqual([
-        { c1: '2', c2: '17986528', cs_ucfr: csUcfr },
-      ]);
-    },
-  );
+    const { scriptTags, noscriptTags } = Helmet.peek();
+    expect(scriptTags[0]).toMatchObject({
+      async: true,
+      type: 'text/javascript',
+      nonce: 'test-nonce',
+      src: 'https://static.files.bbci.co.uk/ws/simorgh-assets/public/static/js/comscore/main-1.0.js',
+    });
+    expect(noscriptTags[0].innerHTML).toContain(
+      '<img src="https://sb.scorecardresearch.com/p?c1=2&c2=17986528&cv=2.0&cj=1" />',
+    );
+    expect(window._comscore).toEqual([
+      { c1: '2', c2: '17986528', cs_ucfr: csUcfr },
+    ]);
+  });
 
   it('preserves queued entries and records changes to personalisation', () => {
     window._comscore = [{ c1: 'existing', c2: 'existing', cs_ucfr: '' }];

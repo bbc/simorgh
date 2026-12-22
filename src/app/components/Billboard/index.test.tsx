@@ -1,16 +1,17 @@
 import { matchers } from '@emotion/jest';
+
+import * as clickTracking from '../../hooks/useClickTrackerHandler';
+import * as viewTracking from '../../hooks/useViewTracker';
+import { service as pidginService } from '../../lib/config/services/pidgin';
+import { VISUAL_PROMINENCE } from '../../models/types/curationData';
+import * as MaskedImage from '../MaskedImage';
 import {
   fireEvent,
   render,
   screen,
 } from '../react-testing-library-with-providers';
 import Billboard from '.';
-import { VISUAL_PROMINENCE } from '../../models/types/curationData';
 import { kyrgyzBillboard, pidginLiveBillboard } from './fixtures';
-import * as MaskedImage from '../MaskedImage';
-import * as viewTracking from '../../hooks/useViewTracker';
-import * as clickTracking from '../../hooks/useClickTrackerHandler';
-import { service as pidginService } from '../../lib/config/services/pidgin';
 
 expect.extend(matchers);
 

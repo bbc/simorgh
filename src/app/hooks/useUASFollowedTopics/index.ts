@@ -1,11 +1,13 @@
 import { use } from 'react';
+
 import { useQuery } from '@tanstack/react-query';
-import getFollowedTopics from '#app/lib/uasApi/getFollowedTopics';
-import type { FollowedTopic } from '#app/lib/uasApi/getFollowedTopics';
-import uasKeys from '#app/lib/uasApi/queryKeys';
+
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useTrackErrorEffect from '#app/hooks/useTrackErrorEffect';
+import type { FollowedTopic } from '#app/lib/uasApi/getFollowedTopics';
+import getFollowedTopics from '#app/lib/uasApi/getFollowedTopics';
+import uasKeys from '#app/lib/uasApi/queryKeys';
 import {
   ERROR_TRACKING_FEATURES,
   UAS_ERROR_ACTIONS,

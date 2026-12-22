@@ -1,22 +1,24 @@
 /* eslint-disable no-console */
 import { use, useCallback, useState } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
-import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+
+import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
+import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
+import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from '#app/components/LivePagePromoExperiment/config';
+import { hasEnrolled } from '#app/components/LivePagePromoExperiment/engagementTracking';
+import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
+import { RequestContext } from '#app/contexts/RequestContext';
+import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import {
   CLICK_EVENT,
   STATIC_REVERB_CLICK_TRACKING,
 } from '#app/lib/analyticsUtils/analytics.const';
-import { RequestContext } from '#app/contexts/RequestContext';
-import useHydrationDetection from '#app/hooks/useHydrationDetection';
+import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import constructReverbUrl from '#app/lib/analyticsUtils/staticATITracking/constructReverbUrl';
-import dispatchViewabilityEvent from '#app/components/ATIAnalytics/resonance/dispatchResonanceEvent';
-import buildResonanceEventConfig from '#app/components/ATIAnalytics/resonance/buildResonanceEventConfig';
-import { hasEnrolled } from '#app/components/LivePagePromoExperiment/engagementTracking';
-import useLiveLinkTracker from '#app/components/LivePagePromoExperiment/useLiveLinkTracker';
-import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from '#app/components/LivePagePromoExperiment/config';
-import useTrackingToggle from '../useTrackingToggle';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon/index';
 import { ServiceContext } from '../../contexts/ServiceContext';
+import useTrackingToggle from '../useTrackingToggle';
 import { isNotModifiedLeftClick, isValidClick } from './clickTypes';
 
 // allowlist of onward journey components that should feed the total oj clicks event

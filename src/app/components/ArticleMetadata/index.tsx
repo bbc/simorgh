@@ -1,23 +1,25 @@
 import { use } from 'react';
-import getBrandedImage from '#lib/utilities/getBrandedImage';
-import useToggle from '#hooks/useToggle';
-import { RequestContext } from '#contexts/RequestContext';
-import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
-import { ServiceContext } from '#contexts/ServiceContext';
+
 import Metadata from '#app/components/Metadata';
 import { MetadataProps } from '#app/components/Metadata/types';
+import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
+import { RequestContext } from '#contexts/RequestContext';
+import { ServiceContext } from '#contexts/ServiceContext';
+import useToggle from '#hooks/useToggle';
+import getBrandedImage from '#lib/utilities/getBrandedImage';
 
-interface ArticleMetadataProps extends Pick<
-  MetadataProps,
-  | 'title'
-  | 'twitterHandle'
-  | 'aboutTags'
-  | 'mentionsTags'
-  | 'lang'
-  | 'description'
-  | 'imageAltText'
-  | 'hasAmpPage'
-> {
+interface ArticleMetadataProps
+  extends Pick<
+    MetadataProps,
+    | 'title'
+    | 'twitterHandle'
+    | 'aboutTags'
+    | 'mentionsTags'
+    | 'lang'
+    | 'description'
+    | 'imageAltText'
+    | 'hasAmpPage'
+  > {
   articleId?: string | null;
   author: string;
   firstPublished?: string | false | null;

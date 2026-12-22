@@ -24,14 +24,17 @@ describe('getArticleFreshness', () => {
     );
   });
 
-  it.each([undefined, null, '', 'not-a-date', '2026-12-10T12:00:00.001Z'])(
-    'omits freshness for an unavailable or invalid update time: %s',
-    timeUpdated => {
-      expect(
-        getArticleFreshness({ contentType: 'article', timeUpdated }),
-      ).toBeUndefined();
-    },
-  );
+  it.each([
+    undefined,
+    null,
+    '',
+    'not-a-date',
+    '2026-12-10T12:00:00.001Z',
+  ])('omits freshness for an unavailable or invalid update time: %s', timeUpdated => {
+    expect(
+      getArticleFreshness({ contentType: 'article', timeUpdated }),
+    ).toBeUndefined();
+  });
 
   it('omits freshness for non-article content', () => {
     expect(

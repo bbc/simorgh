@@ -1,17 +1,18 @@
 import { Fragment, use } from 'react';
-import Curation from '#app/components/Curation';
-import Heading from '#app/components/Heading';
-import Paragraph from '#app/components/Paragraph';
-import MetadataContainer from '#app/components/Metadata';
-import LinkedData from '#app/components/LinkedData';
+
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import Curation from '#app/components/Curation';
+import Heading from '#app/components/Heading';
+import LinkedData from '#app/components/LinkedData';
+import MetadataContainer from '#app/components/Metadata';
+import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { LIVE_RADIO_PAGE } from '#app/routes/utils/pageTypes';
-import { LiveRadioTipoPageData } from './types';
 import styles from './LiveRadioTipoLayout.module.scss';
+import { LiveRadioTipoPageData } from './types';
 
 export default function LiveRadioTipoLayout({
   pageData,

@@ -1,4 +1,5 @@
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
+
 import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import { ATIAnalyticsProps } from '../../types';
 

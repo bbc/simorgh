@@ -1,4 +1,5 @@
 import { css, Theme } from '@emotion/react';
+
 import { GROUP_1_MAX_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
@@ -373,11 +374,11 @@ const HorizontalPromo = css({
 });
 
 export {
-  styles,
-  DesktopBigPromo,
   BigPromo,
-  VerticalPromo,
-  TallPromo,
   CompactPromo,
+  DesktopBigPromo,
   HorizontalPromo,
+  styles,
+  TallPromo,
+  VerticalPromo,
 };

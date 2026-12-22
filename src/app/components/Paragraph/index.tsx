@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import { FC, HTMLAttributes } from 'react';
+
 import clsx from 'clsx';
 
 import { FontVariant, GelFontSize } from '../../models/types/theming';

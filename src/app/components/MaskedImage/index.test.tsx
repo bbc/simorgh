@@ -1,7 +1,7 @@
 import {
+  act,
   render,
   screen,
-  act,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
 import MaskedImage from './index';
@@ -34,23 +34,24 @@ describe('Masked Image', () => {
     },
     { showVignette: true, singleImageLayout: false, gradient: 'vignette' },
     { showVignette: true, singleImageLayout: true, gradient: 'vignette' },
-  ])(
-    'selects the mask and layout for vignette=$showVignette, singleImageLayout=$singleImageLayout',
-    ({ showVignette, singleImageLayout, gradient }) => {
-      const { container } = render(
-        <MaskedImage
-          imageUrlTemplate="image/{width}.jpg"
-          imageWidth={660}
-          showVignette={showVignette}
-          singleImageLayout={singleImageLayout}
-        />,
-      );
-      const wrapper = container.firstElementChild;
+  ])('selects the mask and layout for vignette=$showVignette, singleImageLayout=$singleImageLayout', ({
+    showVignette,
+    singleImageLayout,
+    gradient,
+  }) => {
+    const { container } = render(
+      <MaskedImage
+        imageUrlTemplate="image/{width}.jpg"
+        imageWidth={660}
+        showVignette={showVignette}
+        singleImageLayout={singleImageLayout}
+      />,
+    );
+    const wrapper = container.firstElementChild;
 
-      expect(wrapper).toHaveClass('maskedImageWrapper', gradient);
-      expect(wrapper?.classList.contains('fullHeight')).toBe(singleImageLayout);
-    },
-  );
+    expect(wrapper).toHaveClass('maskedImageWrapper', gradient);
+    expect(wrapper?.classList.contains('fullHeight')).toBe(singleImageLayout);
+  });
 
   it('should render an image with the correct src', async () => {
     await act(async () => {

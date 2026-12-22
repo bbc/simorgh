@@ -1,19 +1,20 @@
 import { use } from 'react';
+
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import Metadata from '#app/components/Metadata';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import styles, { buildImageBackground, fallbackBackground } from './styles';
-import { PageProps } from './types';
+import ClosedScreen from './ClosedScreen';
+import ErrorScreen from './ErrorScreen';
 import { FormContext, FormContextProvider } from './FormContext';
 import FormScreen from './FormScreen';
-import SuccessScreen from './SuccessScreen';
-import ErrorScreen from './ErrorScreen';
-import UploadingScreen from './UploadingScreen';
-import GenericMessage from './GenericMessage';
 import fallbackTranslations from './fallbackTranslations';
-import ClosedScreen from './ClosedScreen';
+import GenericMessage from './GenericMessage';
 import SignInRequiredScreen from './SignInRequiredScreen';
+import SuccessScreen from './SuccessScreen';
+import styles, { buildImageBackground, fallbackBackground } from './styles';
+import { PageProps } from './types';
+import UploadingScreen from './UploadingScreen';
 
 const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
   const {

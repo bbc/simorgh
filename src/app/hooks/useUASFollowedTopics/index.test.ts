@@ -1,16 +1,17 @@
 import { use } from 'react';
+
 import { renderHook } from '#app/components/react-testing-library-with-providers';
-import getFollowedTopics, {
-  FollowedTopicsData,
-} from '#app/lib/uasApi/getFollowedTopics';
-import type { FollowedTopic } from '#app/lib/uasApi/getFollowedTopics';
-import uasKeys from '#app/lib/uasApi/queryKeys';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import {
-  UAS_ERROR_ACTIONS,
   ERROR_TRACKING_FEATURES,
+  UAS_ERROR_ACTIONS,
 } from '#app/hooks/useErrorTracking/errorTracking.const';
+import type { FollowedTopic } from '#app/lib/uasApi/getFollowedTopics';
+import getFollowedTopics, {
+  FollowedTopicsData,
+} from '#app/lib/uasApi/getFollowedTopics';
+import uasKeys from '#app/lib/uasApi/queryKeys';
 import useUASFollowedTopics from '.';
 
 jest.mock('#app/lib/uasApi/getFollowedTopics');

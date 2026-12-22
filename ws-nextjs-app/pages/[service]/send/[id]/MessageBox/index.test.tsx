@@ -3,18 +3,18 @@ import {
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
+import * as AndroidDetectionModule from '#hooks/useAndroidDetection';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import * as AndroidDetectionModule from '#hooks/useAdroidDetection';
-import ErrorSummaryBox from './ErrorSummaryBox';
-import InvalidMessageBox from './InvalidMessageBox';
 import * as FormContextModule from '../FormContext';
 import { InvalidMessageCodes } from '../types';
+import ErrorSummaryBox from './ErrorSummaryBox';
+import InvalidMessageBox from './InvalidMessageBox';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ query: { id: 'u1234' } }),
 }));
 
-jest.mock('#hooks/useAdroidDetection', () => {
+jest.mock('#hooks/useAndroidDetection', () => {
   return {
     __esModule: true,
     default: jest.fn().mockReturnValue(false),

@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
+
 import useServiceWorkerRegistration from './index';
 
 describe('useServiceWorkerRegistration', () => {

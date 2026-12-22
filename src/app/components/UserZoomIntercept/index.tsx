@@ -1,5 +1,6 @@
-import { use, useEffect, useRef, useState, RefObject } from 'react';
 import Script from 'next/script';
+import { RefObject, use, useEffect, useRef, useState } from 'react';
+
 import { RequestContext } from '#contexts/RequestContext';
 import getIntersectionObserver from '#hooks/useViewTracker/getIntersectionObserver';
 import styles from './index.module.scss';

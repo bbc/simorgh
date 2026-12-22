@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+
 import { eea, gbOrUnknown } from '#app/lib/utilities/cookieCountries';
 import { render } from '../react-testing-library-with-providers';
 import AmpGeo, { AMP_GEO_SCRIPT } from '.';

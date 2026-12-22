@@ -1,6 +1,6 @@
-import styles from './index.module.scss';
 import InlineLink from '../../InlineLink';
 import Text from '../../Text';
+import styles from './index.module.scss';
 
 type Props = {
   message: string;

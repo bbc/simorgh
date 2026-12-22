@@ -1,7 +1,7 @@
 import {
+  fireEvent,
   render,
   screen,
-  fireEvent,
 } from '#app/components/react-testing-library-with-providers';
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import EpisodeDescriptionFormatter from '.';

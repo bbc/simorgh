@@ -1,14 +1,16 @@
-import { use, PropsWithChildren } from 'react';
+import { PropsWithChildren, use } from 'react';
+
 import isEmpty from 'ramda/src/isEmpty';
-import { GridItemLarge } from '../../legacy/components/Grid';
-import { ServiceContext } from '../../contexts/ServiceContext';
+
 import { RequestContext } from '../../contexts/RequestContext';
+import { ServiceContext } from '../../contexts/ServiceContext';
 import useToggle from '../../hooks/useToggle';
+import { GridItemLarge } from '../../legacy/components/Grid';
 import { ARTICLE_PAGE } from '../../routes/utils/pageTypes';
-import Text from '../Text';
 import InlineLink from '../InlineLink';
-import styles from './index.styles';
+import Text from '../Text';
 import textStyles from './index.module.scss';
+import styles from './index.styles';
 
 type Props = {
   increasePaddingOnDesktop?: boolean;

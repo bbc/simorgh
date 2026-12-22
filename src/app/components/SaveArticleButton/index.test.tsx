@@ -1,14 +1,14 @@
-import useUASButton from '#app/hooks/useUASButton';
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
+import useUASButton from '#app/hooks/useUASButton';
 import extractArticleMetadata from '#app/lib/utilities/extractSaveArticleProps';
 import { Article } from '#app/models/types/optimo';
 import { service as hindiServiceConfig } from '#lib/config/services/hindi';
 import {
+  act,
+  fireEvent,
   render,
   screen,
-  act,
   waitFor,
-  fireEvent,
 } from '../react-testing-library-with-providers';
 import SaveArticleButton from '.';
 import { SaveArticleButtonLoadingFallback } from './SaveArticleButtonAuthenticated/lazy';
@@ -150,29 +150,28 @@ describe('SaveArticleButton', () => {
   it.each([
     { userType: 'signed-in', initialIsSignedIn: true },
     { userType: 'guest', initialIsSignedIn: false },
-  ])(
-    'does not render when the parsed ID contains slashes even without TC2 metadata for a $userType user',
-    async ({ initialIsSignedIn }) => {
-      mockedUseUASButton.mockReturnValue({
-        isSaved: false,
-        isLoading: false,
-        isUpdating: false,
-        error: null,
-        handleSaveAction: mockHandleSaveAction,
-      });
+  ])('does not render when the parsed ID contains slashes even without TC2 metadata for a $userType user', async ({
+    initialIsSignedIn,
+  }) => {
+    mockedUseUASButton.mockReturnValue({
+      isSaved: false,
+      isLoading: false,
+      isUpdating: false,
+      error: null,
+      handleSaveAction: mockHandleSaveAction,
+    });
 
-      await act(async () =>
-        render(<SaveArticleButton {...defaultProps} />, {
-          service: 'hindi',
-          pathname: '/hindi/news/2015/03/150216_example_article',
-          toggles: personalizationToggle,
-          idctaConfig: { ...mockIdctaConfig, initialIsSignedIn },
-        }),
-      );
+    await act(async () =>
+      render(<SaveArticleButton {...defaultProps} />, {
+        service: 'hindi',
+        pathname: '/hindi/news/2015/03/150216_example_article',
+        toggles: personalizationToggle,
+        idctaConfig: { ...mockIdctaConfig, initialIsSignedIn },
+      }),
+    );
 
-      expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    },
-  );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 
   it('does not render when there is no article ID', async () => {
     await act(async () =>
@@ -232,30 +231,30 @@ describe('SaveArticleButton', () => {
       { error: null, isLoading: true },
       { error: new Error('Chunk failed'), isLoading: true },
       { error: null, isLoading: false },
-    ])(
-      'keeps translated loading UI without opening sign-in ($isLoading, $error)',
-      async ({ error, isLoading }) => {
-        await act(async () =>
-          render(
-            <SaveArticleButtonLoadingFallback
-              error={error}
-              isLoading={isLoading}
-            />,
-            signedInRenderOptions,
-          ),
-        );
+    ])('keeps translated loading UI without opening sign-in ($isLoading, $error)', async ({
+      error,
+      isLoading,
+    }) => {
+      await act(async () =>
+        render(
+          <SaveArticleButtonLoadingFallback
+            error={error}
+            isLoading={isLoading}
+          />,
+          signedInRenderOptions,
+        ),
+      );
 
-        const loadingButton = screen.getByTestId('save-article-btn-loading');
-        expect(loadingButton).toHaveTextContent(
-          saveArticleButtonTranslations.loading,
-        );
-        expect(
-          screen.queryByTestId('save-article-btn-guest'),
-        ).not.toBeInTheDocument();
-        fireEvent.click(loadingButton);
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      },
-    );
+      const loadingButton = screen.getByTestId('save-article-btn-loading');
+      expect(loadingButton).toHaveTextContent(
+        saveArticleButtonTranslations.loading,
+      );
+      expect(
+        screen.queryByTestId('save-article-btn-guest'),
+      ).not.toBeInTheDocument();
+      fireEvent.click(loadingButton);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
 
     it('shows an interactive guest button only after chunk loading fails', () => {
       const error = new Error('Chunk failed');

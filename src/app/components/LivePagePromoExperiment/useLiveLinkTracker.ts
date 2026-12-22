@@ -1,10 +1,12 @@
 import { use, useCallback } from 'react';
+
 import { OptimizelyContext } from '@optimizely/react-sdk';
+
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import useTrackingToggle from '#app/hooks/useTrackingToggle';
 import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
+import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from './config';
 import { hasEnrolled, isWithinActivationVisit } from './engagementTracking';
 

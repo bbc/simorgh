@@ -1,10 +1,10 @@
 import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import ErrorPage from './ErrorPage';
 import {
   render,
   screen,
 } from '../../components/react-testing-library-with-providers';
+import ErrorPage from './ErrorPage';
 
 jest.mock('#app/components/ArticleNotFoundUASCleanup', () => ({
   __esModule: true,

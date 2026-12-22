@@ -1,9 +1,9 @@
-import * as clickTracking from '#app/hooks/useClickTrackerHandler';
-import { VISUAL_PROMINENCE, Summary } from '#app/models/types/curationData';
 import {
   render,
   screen,
 } from '#app/components/react-testing-library-with-providers';
+import * as clickTracking from '#app/hooks/useClickTrackerHandler';
+import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
 import CurationGrid from '.';
 
 jest.mock('#app/hooks/useClickTrackerHandler', () => ({

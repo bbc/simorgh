@@ -1,11 +1,13 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+
 import clsx from 'clsx';
+
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import styles from './index.module.scss';
-import Text from '../../Text';
 import Image from '../../Image';
+import Text from '../../Text';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
+import styles from './index.module.scss';
 
 const Contributors = ({ contributorValues }) => {
   const { translations } = use(ServiceContext);

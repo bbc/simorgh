@@ -1,12 +1,13 @@
 import { use } from 'react';
-import Heading from '#app/components/Heading';
+
 import ATIAnalytics from '#app/components/ATIAnalytics';
-import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
-import Metadata from '#app/components/Metadata';
 import CallToActionLink from '#app/components/CallToActionLink';
+import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
+import Heading from '#app/components/Heading';
 import { ExternalSvg } from '#app/components/icons';
-import { ServiceContext } from '#app/contexts/ServiceContext';
+import Metadata from '#app/components/Metadata';
 import TimeStampContainer from '#app/components/TimestampContainer';
+import { ServiceContext } from '#app/contexts/ServiceContext';
 import ctaStyles from './downloadsPageLayout.module.scss';
 import styles from './styles';
 import { PageProps } from './types';

@@ -109,7 +109,7 @@ export default function (reverbUrl: string, isOperaProxyFn: () => boolean) {
   if (isOperaProxyFn()) return;
 
   // eslint-disable-next-line func-names
-  window.addEventListener('load', function () {
+  window.addEventListener('load', () => {
     // eslint-disable-next-line object-shorthand
     window.processClientDeviceAndSendStaticBeacon({ reverbUrl: reverbUrl });
   });

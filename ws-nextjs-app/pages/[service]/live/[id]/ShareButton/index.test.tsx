@@ -1,10 +1,11 @@
+import userEvent from '@testing-library/user-event';
+
 import {
+  act,
   render,
   screen,
-  act,
 } from '#app/components/react-testing-library-with-providers';
 import mockMatchMedia from '#testHelpers/mockMatchMedia';
-import userEvent from '@testing-library/user-event';
 import ShareButton from '.';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({

@@ -1,10 +1,11 @@
 import moment from 'moment-timezone';
+
 import {
+  applyFormat,
+  DurationFormat,
   getDurationInSeconds,
   sanitiseLocale,
-  applyFormat,
   withArabicComma,
-  DurationFormat,
 } from './temporalHelpers';
 
 type Locale = string;

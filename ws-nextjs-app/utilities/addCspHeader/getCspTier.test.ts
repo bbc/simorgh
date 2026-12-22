@@ -81,18 +81,21 @@ describe('getCspTier', () => {
       expect(tier).toBe('strict');
     });
 
-    it.each(['relaxedCsp', 'adsNonce'])(
-      'should return strict when %s is disabled for the service',
-      toggleName => {
-        const tier = getCspTier({
-          ...defaultProps,
-          country: 'in',
-          toggles: { [toggleName]: { enabled: false, value: 'in' }, ads: { enabled: true } } as Toggles,
-        });
+    it.each([
+      'relaxedCsp',
+      'adsNonce',
+    ])('should return strict when %s is disabled for the service', toggleName => {
+      const tier = getCspTier({
+        ...defaultProps,
+        country: 'in',
+        toggles: {
+          [toggleName]: { enabled: false, value: 'in' },
+          ads: { enabled: true },
+        } as Toggles,
+      });
 
-        expect(tier).toBe('strict');
-      },
-    );
+      expect(tier).toBe('strict');
+    });
 
     it('should return strict when ads are disabled', () => {
       const tier = getCspTier({
@@ -199,34 +202,34 @@ describe('getCspTier', () => {
       expect(tier).toBe('nonce');
     });
 
-    it.each(['isAmp', 'isLite'])(
-      'should fall back to strict when %s is true',
-      pageFormat => {
-        const tier = getCspTier({
-          ...defaultProps,
-          [pageFormat]: true,
-          country: 'ng',
-          toggles: toggles({ adsNonce: { enabled: true, value: 'ng' } }),
-        });
+    it.each([
+      'isAmp',
+      'isLite',
+    ])('should fall back to strict when %s is true', pageFormat => {
+      const tier = getCspTier({
+        ...defaultProps,
+        [pageFormat]: true,
+        country: 'ng',
+        toggles: toggles({ adsNonce: { enabled: true, value: 'ng' } }),
+      });
 
-        expect(tier).toBe('strict');
-      },
-    );
+      expect(tier).toBe('strict');
+    });
   });
 
   describe('country list parsing', () => {
-    it.each(['NG', 'nG'])(
-      'should match country %s case insensitively',
-      country => {
-        const tier = getCspTier({
-          ...defaultProps,
-          country,
-          toggles: toggles({ relaxedCsp: { enabled: true, value: 'ng' } }),
-        });
+    it.each([
+      'NG',
+      'nG',
+    ])('should match country %s case insensitively', country => {
+      const tier = getCspTier({
+        ...defaultProps,
+        country,
+        toggles: toggles({ relaxedCsp: { enabled: true, value: 'ng' } }),
+      });
 
-        expect(tier).toBe('relaxed');
-      },
-    );
+      expect(tier).toBe('relaxed');
+    });
 
     it('should tolerate whitespace and mixed case in the toggle value', () => {
       const tier = getCspTier({

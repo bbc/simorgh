@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+
 import useCustomEventTracker from '../useCustomEventTracker';
+
 /**
  * A hook to track PWA installation events using Reverb Analytics
  */

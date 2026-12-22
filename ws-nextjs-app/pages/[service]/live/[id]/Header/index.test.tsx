@@ -1,15 +1,16 @@
 import type { ComponentProps } from 'react';
-import {
-  render,
-  screen,
-  act,
-  waitFor,
-} from '#app/components/react-testing-library-with-providers';
-import mockMatchMedia from '#testHelpers/mockMatchMedia';
+
 import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { MediaCollection } from '#app/components/MediaLoader/types';
+import {
+  act,
+  render,
+  screen,
+  waitFor,
+} from '#app/components/react-testing-library-with-providers';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import mundoLiveFixture from '#data/mundo/live/c7dkx155e626t.json';
+import mockMatchMedia from '#testHelpers/mockMatchMedia';
 import Header from './index';
 
 jest.mock('#app/hooks/useOptimizelyVariation', () => ({
@@ -175,16 +176,13 @@ describe('Live Page Header', () => {
     it.each([
       ['null', null],
       ['empty', []],
-    ])(
-      'should render when the media collection is %s',
-      async (_, mediaCollections) => {
-        const { getByTestId } = await renderElectionHeader({
-          mediaCollections,
-        });
+    ])('should render when the media collection is %s', async (_, mediaCollections) => {
+      const { getByTestId } = await renderElectionHeader({
+        mediaCollections,
+      });
 
-        expect(getByTestId('election-banner')).toBeInTheDocument();
-      },
-    );
+      expect(getByTestId('election-banner')).toBeInTheDocument();
+    });
 
     it('should hide the header image when the election banner is rendered', async () => {
       const { queryByRole, getByTestId } = await renderElectionHeader({
@@ -205,51 +203,48 @@ describe('Live Page Header', () => {
       ['image', true, null],
       ['live media', false, liveMediaCollections],
       ['image and live media', true, liveMediaCollections],
-    ])(
-      'uses the text-only layout on Lite with %s',
-      async (_, hasImage, mediaCollections) => {
-        const { container, rerender } = render(
+    ])('uses the text-only layout on Lite with %s', async (_, hasImage, mediaCollections) => {
+      const { container, rerender } = render(
+        <Header
+          title="I am a title"
+          description="I am a description"
+          showLiveLabel
+        />,
+        { isLite: true, service: 'hindi', pageType: LIVE_PAGE },
+      );
+      await screen.findByRole('heading', { level: 1 });
+      const textOnlyMarkup = container.innerHTML;
+
+      await act(async () => {
+        rerender(
           <Header
             title="I am a title"
             description="I am a description"
             showLiveLabel
+            imageUrl={
+              hasImage
+                ? 'https://ichef.bbci.co.uk/ace/standard/480/cpsdevpb/1d5b/test/image.jpg'
+                : undefined
+            }
+            imageUrlTemplate={
+              hasImage
+                ? 'https://ichef.bbci.co.uk/ace/standard/{width}/cpsdevpb/1d5b/test/image.jpg'
+                : undefined
+            }
+            imageWidth={hasImage ? 660 : undefined}
+            mediaCollections={mediaCollections}
           />,
-          { isLite: true, service: 'hindi', pageType: LIVE_PAGE },
         );
-        await screen.findByRole('heading', { level: 1 });
-        const textOnlyMarkup = container.innerHTML;
+      });
 
-        await act(async () => {
-          rerender(
-            <Header
-              title="I am a title"
-              description="I am a description"
-              showLiveLabel
-              imageUrl={
-                hasImage
-                  ? 'https://ichef.bbci.co.uk/ace/standard/480/cpsdevpb/1d5b/test/image.jpg'
-                  : undefined
-              }
-              imageUrlTemplate={
-                hasImage
-                  ? 'https://ichef.bbci.co.uk/ace/standard/{width}/cpsdevpb/1d5b/test/image.jpg'
-                  : undefined
-              }
-              imageWidth={hasImage ? 660 : undefined}
-              mediaCollections={mediaCollections}
-            />,
-          );
-        });
-
-        expect(container.innerHTML).toBe(textOnlyMarkup);
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-          'I am a title',
-        );
-        expect(screen.getByText('I am a description')).toBeInTheDocument();
-        expect(screen.getByTestId('live-label')).toBeInTheDocument();
-        expect(screen.queryByTestId('watch-now-close-button')).toBeNull();
-      },
-    );
+      expect(container.innerHTML).toBe(textOnlyMarkup);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'I am a title',
+      );
+      expect(screen.getByText('I am a description')).toBeInTheDocument();
+      expect(screen.getByTestId('live-label')).toBeInTheDocument();
+      expect(screen.queryByTestId('watch-now-close-button')).toBeNull();
+    });
 
     describe('cached-load recovery', () => {
       const HeaderWithImage = () => (
@@ -289,26 +284,26 @@ describe('Live Page Header', () => {
       it.each([
         { state: 'incomplete', complete: false, naturalWidth: 660 },
         { state: 'failed', complete: true, naturalWidth: 0 },
-      ])(
-        'should retain the placeholder when the banner image is $state',
-        async ({ complete, naturalWidth }) => {
-          jest
-            .spyOn(HTMLImageElement.prototype, 'complete', 'get')
-            .mockReturnValue(complete);
-          jest
-            .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
-            .mockReturnValue(naturalWidth);
+      ])('should retain the placeholder when the banner image is $state', async ({
+        complete,
+        naturalWidth,
+      }) => {
+        jest
+          .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+          .mockReturnValue(complete);
+        jest
+          .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
+          .mockReturnValue(naturalWidth);
 
-          await act(async () => {
-            render(<HeaderWithImage />);
-          });
+        await act(async () => {
+          render(<HeaderWithImage />);
+        });
 
-          const headerImage = screen.getByRole('presentation');
-          expect(headerImage.parentNode).toHaveStyle({
-            backgroundImage: `url(${BASE64_PLACEHOLDER_IMAGE})`,
-          });
-        },
-      );
+        const headerImage = screen.getByRole('presentation');
+        expect(headerImage.parentNode).toHaveStyle({
+          backgroundImage: `url(${BASE64_PLACEHOLDER_IMAGE})`,
+        });
+      });
     });
 
     it('should render if a header image if provided', async () => {

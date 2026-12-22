@@ -1,6 +1,6 @@
+import SERVICES from '#app/lib/config/services';
 import { PageTypes } from '#app/models/types/global';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import SERVICES from '#app/lib/config/services';
 
 export const NAVIGATION_TRACKING_COMPONENT = 'navigation';
 

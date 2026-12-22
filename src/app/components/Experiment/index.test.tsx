@@ -1,18 +1,20 @@
 import { ReactNode, use, useEffect } from 'react';
+
+import {
+  OptimizelyContextProvider,
+  ReactSDKClient,
+} from '@optimizely/react-sdk';
+
 import {
   act,
   render,
   screen,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
-import {
-  OptimizelyContextProvider,
-  ReactSDKClient,
-} from '@optimizely/react-sdk';
+import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import useOptimizelyVariation, {
   ExperimentType,
 } from '#app/hooks/useOptimizelyVariation';
-import { ExperimentContext } from '#app/contexts/ExperimentContext';
 import Experiment from '.';
 
 const SERVER_EXPERIMENT = 'newswb_ws_hindi_editorial_picks_follow_promo';
