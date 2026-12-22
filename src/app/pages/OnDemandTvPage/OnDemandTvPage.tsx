@@ -3,17 +3,17 @@ import { use } from 'react';
 
 import { ATIData } from '#app/components/ATIAnalytics/types';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import MediaLoader from '#app/components/MediaLoader';
 import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import { PageTypes } from '#app/models/types/global';
 import { OnDemandTVBlock } from '#app/models/types/media';
 import Grid, { GelPageGrid } from '#components/Grid';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
 import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
@@ -170,7 +170,6 @@ const OnDemandTvPage = ({
             releaseDateTimeStamp={releaseDateTimeStamp}
             episodeTitle={episodeTitle}
             ariaHidden
-            //  @ts-expect-error: pass prop to StyledTvHeadingContainer, but the styled component does not accept it
             isLite={isLite}
           />
         </Grid>
@@ -181,7 +180,7 @@ const OnDemandTvPage = ({
           startOffset={getGroups(1, 1, 1, 1, 2, 5)}
           margins={getGroups(true, true, true, true, false, false)}
         >
-          <OnDemandParagraphContainer
+          <OnDemandParagraph
             text={episodeTitle ? mediumSynopsis : shortSynopsis}
           />
           {episodeTitle && (

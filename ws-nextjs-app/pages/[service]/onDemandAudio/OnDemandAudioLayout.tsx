@@ -6,6 +6,7 @@ import is from 'ramda/src/is';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import ChartbeatAnalytics from '#app/components/ChartbeatAnalytics';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import ContinueReadingButton from '#app/components/ContinueReadingButton';
 import EpisodeDescriptionFormatter from '#app/components/EpisodeDescriptionFormatter';
 import LinkedData from '#app/components/LinkedData';
@@ -13,13 +14,12 @@ import MediaLoader from '#app/components/MediaLoader';
 import MetadataContainer from '#app/components/Metadata';
 import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
 import EpisodeImage from '#app/components/OnDemandImage';
+import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import PodcastExternalLinks from '#app/components/PodcastExternalLinks';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RecentAudioEpisodes from '#containers/EpisodeList/RecentAudioEpisodes';
 import StyledRadioHeadingContainer from '#containers/OnDemandHeading/StyledRadioHeadingContainer';
-import OnDemandParagraphContainer from '#containers/OnDemandParagraph';
 import RadioScheduleContainer from '#containers/RadioSchedule';
 import getOnDemandAudioLinkedData from '#nextjs/pages/[service]/onDemandAudio/getOnDemandAudioLinkedData';
 import styles from './index.styles';
@@ -192,7 +192,7 @@ const OnDemandAudioPage = ({
                   }}
                 />
               ) : (
-                <OnDemandParagraphContainer testid="summary" text={summary} />
+                <OnDemandParagraph testid="summary" text={summary} />
               )}
             </div>
             {shouldShowContinueReadingButton && (

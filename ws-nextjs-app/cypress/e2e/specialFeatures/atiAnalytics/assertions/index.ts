@@ -3,15 +3,18 @@ import {
   VIEWABILITY_CLICK_EVENT,
 } from '#app/lib/analyticsUtils/analytics.const';
 import { eea, gbOrUnknown } from '#app/lib/utilities/cookieCountries';
-import envs, { EnvironmentConfigType } from '../../../../support/config/envs';
 import environment from '../../../../support/helpers/getAppEnv';
 import {
   ATI_PAGE_VIEW,
   ATI_PAGE_VIEW_REVERB,
+  findResonancePageViewEvent,
   getATIParamsFromURL,
   getExpectedAtiDestination,
   interceptATIAnalyticsBeacons,
+  interceptResonancePageViewBeacons,
   parseResonanceRequestBody,
+  RESONANCE_EVENTS,
+  RESONANCE_PAGE_VIEW,
   ResonanceEventAction,
 } from '../helpers';
 
@@ -346,29 +349,23 @@ export const assertResonancePageView = ({
     : `should not send a Resonance page view event with service = ${service}, application type = ${applicationType}`;
 
   it(testDescription, () => {
-    const resonanceBagBaseUrl = (envs as EnvironmentConfigType).resonanceBagUrl;
-    const resonanceBagEventUrlPattern = new RegExp(
-      `${resonanceBagBaseUrl}/v[0-9]+/event`,
-    );
-
-    cy.intercept('POST', resonanceBagEventUrlPattern, request => {
-      request.reply({ statusCode: 200 });
-    }).as('resonance-page-view');
+    interceptResonancePageViewBeacons();
 
     cy.visit(path, { retryOnStatusCodeFailure: true });
 
     if (!sendsResonanceEvents) {
       cy.get('body').should('be.visible');
-      cy.get('@resonance-page-view.all').should('have.length', 0);
+      cy.get(`@${RESONANCE_EVENTS}.all`).should('have.length', 0);
       return;
     }
 
-    cy.wait('@resonance-page-view').then(({ request }) => {
-      expect(request.body).to.have.property('bag_metadata');
-      expect(request.body).to.have.property('events');
+    cy.wait(`@${RESONANCE_PAGE_VIEW}`).then(({ request }) => {
+      const body = parseResonanceRequestBody(request.body);
+      expect(body).to.have.property('bag_metadata');
+      expect(body).to.have.property('events');
 
-      const metadata = request.body.bag_metadata;
-      const event = request.body.events[0];
+      const metadata = body.bag_metadata;
+      const event = findResonancePageViewEvent(body);
 
       assertResonancePageViewEventParamsExist({
         metadata,
@@ -376,6 +373,7 @@ export const assertResonancePageView = ({
         contentType,
       });
 
+      expect(metadata).to.have.property('event_category', 'page-view');
       expect(event).to.have.property('app_name', getResonanceAppName(service));
       expect(event).to.have.property('content_type', contentType);
       expect(event).to.have.property('event_name', 'page.display');

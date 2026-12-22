@@ -1,4 +1,5 @@
 import { AppProps } from 'next/app';
+import { useEffect } from 'react';
 
 import ErrorPage from '#app//pages/ErrorPage/ErrorPage';
 import { ATIData } from '#app/components/ATIAnalytics/types';
@@ -14,6 +15,7 @@ import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import { ToggleContextProvider } from '#app/contexts/ToggleContext';
 import { UserContextProvider } from '#app/contexts/UserContext';
+import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
 import { IdctaConfig } from '#app/models/types/account';
 import {
   Navigation,
@@ -58,6 +60,24 @@ interface Props {
     idctaConfig: IdctaConfig | null;
   };
 }
+
+const IOSStandaloneDocumentAttribute = () => {
+  const isIOSStandalone = useIsIOSStandalone();
+
+  useEffect(() => {
+    const html = document.documentElement;
+
+    if (isIOSStandalone) {
+      html.setAttribute('data-is-ios-standalone', 'true');
+    } else {
+      html.removeAttribute('data-is-ios-standalone');
+    }
+
+    return () => html.removeAttribute('data-is-ios-standalone');
+  }, [isIOSStandalone]);
+
+  return null;
+};
 
 export default function CustomApp({
   Component,
@@ -134,6 +154,7 @@ export default function CustomApp({
           isUK={isUK ?? false}
           primaryMediaType={primaryMediaType}
         >
+          <IOSStandaloneDocumentAttribute />
           <AppOptimizelyProvider>
             {status === 200 && (
               <ReturnVisitTracking

@@ -127,7 +127,7 @@ const Header = ({
               level={1}
               id="content"
               tabIndex={-1}
-              css={styles.heading}
+              className={textStyles.heading}
             >
               <div
                 css={[
@@ -205,7 +205,7 @@ const Header = ({
               level={1}
               id="content"
               tabIndex={-1}
-              css={styles.heading}
+              className={textStyles.heading}
             >
               {showLiveLabel ? (
                 <LiveLabelHeader

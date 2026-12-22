@@ -10,6 +10,7 @@ import * as isOperaProxy from '#app/lib/utilities/isOperaProxy';
 import * as beacon from '../../../lib/analyticsUtils/sendBeacon';
 import { ResonanceBeaconConfig, ReverbBeaconConfig } from '../types';
 import CanonicalATIAnalytics from '.';
+import sendPageViewBeaconOperaMini from './sendPageViewBeaconOperaMini';
 
 jest.mock('#app/lib/utilities/isOperaProxy', () => ({
   __esModule: true,
@@ -159,6 +160,40 @@ describe('Canonical ATI Analytics', () => {
     });
 
     expect(mockSendBeacon).not.toHaveBeenCalled();
+  });
+
+  it('includes an independent Opera Mini page-view script on Lite with Lite attribution', () => {
+    render(
+      <CanonicalATIAnalytics
+        reverbParams={{
+          ...mockReverbParams,
+          params: {
+            ...mockReverbParams.params,
+            page: {
+              ...mockReverbParams.params.page,
+              additionalProperties: {
+                ...mockReverbParams.params.page.additionalProperties,
+                app_type: 'lite',
+                experience_presentation: 'superFresh',
+              },
+            },
+          },
+        }}
+      />,
+      { isLite: true },
+    );
+
+    const { scriptTags } = Helmet.peek();
+    expect(scriptTags).toHaveLength(3);
+    const operaMiniScript = scriptTags[2].innerHTML;
+
+    expect(operaMiniScript).toContain(sendPageViewBeaconOperaMini.toString());
+    expect(operaMiniScript).toContain('x2=[lite]');
+    expect(operaMiniScript).toContain('&experience_presentation=superFresh');
+    expect(operaMiniScript).not.toContain('{idclient}');
+    expect(operaMiniScript).not.toContain(
+      'processClientDeviceAndSendStaticBeacon',
+    );
   });
 
   it.each([

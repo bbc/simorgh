@@ -4,11 +4,11 @@ import { useTheme } from '@emotion/react';
 import { Helmet } from 'react-helmet';
 
 import ArticleNotFoundUASCleanup from '#app/components/ArticleNotFoundUASCleanup';
+import ErrorMain from '#app/components/ErrorMain';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import ErrorMain from '#components/ErrorMain';
 import { NOT_FOUND } from '#lib/statusCodes.const';
 
 /*
@@ -64,7 +64,7 @@ const ErrorPage = ({ errorCode }) => {
         messaging={messaging}
         themeColor={BRAND_BACKGROUND}
       />
-      <ErrorMain {...messaging} dir={dir} />
+      <ErrorMain {...messaging} />
     </>
   );
 };

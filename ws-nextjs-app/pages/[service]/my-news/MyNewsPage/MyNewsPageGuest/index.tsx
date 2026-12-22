@@ -2,6 +2,7 @@ import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
+import headingStyles from '../headings.module.scss';
 import styles from './styles';
 
 const MyNewsPageGuest = () => {
@@ -13,7 +14,7 @@ const MyNewsPageGuest = () => {
         id="content"
         tabIndex={-1}
         level={1}
-        css={styles.heading}
+        className={headingStyles.guestHeading}
         size="paragon"
       >
         {translations?.myNews?.guestTitle}

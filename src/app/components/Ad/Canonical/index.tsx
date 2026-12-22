@@ -1,5 +1,6 @@
 import { use, useEffect } from 'react';
 
+import clsx from 'clsx';
 import { Helmet } from 'react-helmet';
 
 import useLocation from '#hooks/useLocation';
@@ -7,9 +8,9 @@ import { ServiceContext } from '../../../contexts/ServiceContext';
 import useOperaMiniDetection from '../../../hooks/useOperaMiniDetection';
 import isLive from '../../../lib/utilities/isLive';
 import { AdProps, SLOT_TYPES } from '../types';
-import adStyles from '../utilities/adSlot.styles';
+import adStyles from '../utilities/adSlot.module.scss';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 const { LEADERBOARD } = SLOT_TYPES;
 
@@ -84,15 +85,15 @@ const CanonicalAd = ({ slotType, className, nonce }: AdProps) => {
       </Helmet>
 
       <section
-        css={[
+        className={clsx(
           styles.section,
           slotType === LEADERBOARD ? adStyles.leaderboard : adStyles.mpu,
-        ]}
+          className,
+        )}
         aria-label={ariaLabel}
         aria-hidden="true"
         role="region"
         data-e2e="advertisement"
-        className={className}
       >
         <div id={`dotcom-${slotType}`} className="dotcom-ad" />
       </section>

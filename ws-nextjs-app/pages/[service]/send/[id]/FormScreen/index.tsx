@@ -12,6 +12,7 @@ import fallbackTranslations from '../fallbackTranslations';
 import ErrorSummaryBox from '../MessageBox/ErrorSummaryBox';
 import Submit from '../SubmitButton';
 import { Section } from '../types';
+import headingStyles from './index.module.scss';
 import styles from './styles';
 
 type Props = {
@@ -111,7 +112,7 @@ export default function FormScreen({
         level={1}
         id="content"
         tabIndex={-1}
-        css={styles.heading}
+        className={headingStyles.heading}
         size="trafalgar"
       >
         {title}

@@ -8,6 +8,7 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import { useFormContext } from '../FormContext';
 import fallbackTranslations from '../fallbackTranslations';
+import headingStyles from './index.module.scss';
 import styles from './index.styles';
 import TickSvg from './svgs';
 
@@ -73,7 +74,7 @@ const SuccessScreen = ({
               id="content"
               tabIndex={-1}
               size="trafalgar"
-              css={styles.heading}
+              className={headingStyles.heading}
               {...(ref && { ref })}
             >
               {successHeading}

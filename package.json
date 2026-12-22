@@ -90,7 +90,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-helmet": "6.1.0",
-    "react-lazyload": "3.2.1",
     "temporal-polyfill": "0.3.0",
     "undici": "8.12.3",
     "winston": "3.19.0"
@@ -119,7 +118,6 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-helmet": "6.1.11",
-    "@types/react-lazyload": "^3.2.0",
     "amphtml-validator": "1.0.38",
     "chromatic": "18.12.2",
     "colors": "^1.4.0",

@@ -1,5 +1,5 @@
 import fragment from '#app/components/Fragment';
-import InlineSpan from '../../components/InlineSpan';
+import InlineSpan from '#app/components/InlineSpan';
 import Blocks from '../Blocks';
 import InlineLink from '../InlineLink';
 

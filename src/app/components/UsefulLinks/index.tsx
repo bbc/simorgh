@@ -3,6 +3,7 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import type { Summary } from '#app/models/types/curationData';
 import type { EventTrackingMetadata } from '#app/models/types/eventTracking';
 import Heading from '../Heading';
+import headingStyles from './index.module.scss';
 import styles from './index.styles';
 
 export type UsefulLinksLayout = 'single' | 'double';
@@ -54,7 +55,7 @@ const UsefulLinks = ({
         level={headingLevel}
         size="doublePica"
         id={id}
-        css={styles.heading}
+        className={headingStyles.heading}
       >
         {title}
       </Heading>

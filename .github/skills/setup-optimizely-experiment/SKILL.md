@@ -59,8 +59,9 @@ do not infer production content requirements from an unrepresentative fixture.
 
 - The provider is already mounted in `ws-nextjs-app/pages/_app.page.tsx`; do not
   add the retired `withOptimizelyProvider` pattern.
-- For server-side experiments, register the experiment's actual services and
-  request page types in `ws-nextjs-app/utilities/experimentHeader/enabledExperimentsList.ts`.
+- Register every experiment in `src/app/components/Experiment/experiments.ts`
+  with its variations and `type`. For server-side experiments, also list the
+  actual services and request page types the `mvt-*` header is forwarded for.
   Trace request headers, page-type determination and `Vary` handling; request
   page type may differ from the final rendered page type. Gate actual activation
   at the correct eligibility point, not just UI visibility.

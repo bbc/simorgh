@@ -8,10 +8,10 @@ import constructTogglesEndpoint from '#contexts/ToggleContext/utils/constructTog
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { Direction, PageTypes, Services } from '../../../models/types/global';
 import { AdProps, SLOT_TYPES, SlotType } from '../types';
-import adStyles from '../utilities/adSlot.styles';
+import adStyles from '../utilities/adSlot.module.scss';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
 import AdSlot from './AdSlot';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 const AMP_ACCESS_DATA = (endpoint: string) => ({
   authorization: endpoint,
@@ -51,12 +51,7 @@ const AdContent = ({
 }: AdContentProps) => {
   return (
     <>
-      <a
-        css={[styles.link, { textAlign: dir === 'ltr' ? 'right' : 'left' }]}
-        dir={dir}
-        href={LABEL_LINK}
-        tabIndex={-1}
-      >
+      <a className={styles.link} dir={dir} href={LABEL_LINK} tabIndex={-1}>
         {label}
       </a>
       <AdSlot service={service} slotType={slotType} pageType={pageType} />
@@ -74,25 +69,25 @@ const AdWithoutPlaceholder = ({
 }: AdContentProps) => {
   return (
     <div
-      css={styles.display}
+      className={styles.display}
       amp-access="data.toggles.ads.enabled"
       amp-access-hide="true"
     >
       <section
-        css={styles.section}
+        className={styles.section}
         aria-label={ariaLabel}
         role="region"
         data-e2e="advertisement"
         aria-hidden="true"
       >
         <div
-          css={
+          className={
             slotType === SLOT_TYPES.MPU
               ? adStyles.ampMpu
               : adStyles.ampLeaderboard
           }
         >
-          <div css={styles.wrapper}>
+          <div className={styles.wrapper}>
             <AdContent
               dir={dir}
               label={label}
@@ -117,22 +112,22 @@ const AdWithPlaceholder = ({
 }: AdContentProps) => {
   return (
     <section
-      css={styles.section}
+      className={styles.section}
       aria-label={ariaLabel}
       role="region"
       data-e2e="advertisement"
       aria-hidden="true"
     >
       <div
-        css={
+        className={
           slotType === SLOT_TYPES.MPU
             ? adStyles.ampMpu
             : adStyles.ampLeaderboard
         }
       >
-        <div css={styles.wrapper}>
+        <div className={styles.wrapper}>
           <div
-            css={styles.display}
+            className={styles.display}
             amp-access="data.toggles.ads.enabled"
             amp-access-hide="true"
           >

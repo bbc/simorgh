@@ -1,8 +1,8 @@
 import { use } from 'react';
 
+import AmpGeo from '#app/components/AmpGeo';
 import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
 import { RequestContext } from '#contexts/RequestContext';
-import AmpGeo from '../../legacy/components/AmpGeo';
 import AmpATIAnalytics from './amp';
 import CanonicalATIAnalytics from './canonical';
 

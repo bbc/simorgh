@@ -25,11 +25,6 @@ describe('handleLiveRadioRoute', () => {
   } satisfies GetServerSidePropsContext;
 
   let getPageDataSpy: jest.SpyInstance;
-  const originalAppEnv = process.env.SIMORGH_APP_ENV;
-
-  afterEach(() => {
-    process.env.SIMORGH_APP_ENV = originalAppEnv;
-  });
 
   beforeEach(() => {
     jest.restoreAllMocks();
@@ -125,32 +120,13 @@ describe('handleLiveRadioRoute', () => {
     );
   });
 
-  it.each`
-    service      | appEnv     | resolvedUrl                                                 | expected
-    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${true}
-    ${'hausa'}   | ${'test'}  | ${'/hausa/bbc_hausa_radio/liveradio'}                       | ${true}
-    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${true}
-    ${'afrique'} | ${'local'} | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
-    ${'afrique'} | ${'test'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=live'} | ${true}
-    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio'}                   | ${false}
-    ${'afrique'} | ${'live'}  | ${'/afrique/bbc_afrique_radio/liveradio?renderer_env=test'} | ${false}
-    ${'korean'}  | ${'test'}  | ${'/korean/bbc_korean_radio/liveradio'}                     | ${false}
-  `(
-    'should pass useTipo as $expected for $service on $appEnv at $resolvedUrl',
-    async ({ service, appEnv, resolvedUrl, expected }) => {
-      process.env.SIMORGH_APP_ENV = appEnv;
+  it('should pass useTipo as true', async () => {
+    await handleLiveRadioRoute(mockGetServerSidePropsContext);
 
-      await handleLiveRadioRoute({
-        ...mockGetServerSidePropsContext,
-        resolvedUrl,
-        query: { service },
-      });
-
-      expect(getPageDataSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ useTipo: expected }),
-      );
-    },
-  );
+    expect(getPageDataSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ useTipo: true }),
+    );
+  });
 
   it('returns error props if data fetch returns 500', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValue({

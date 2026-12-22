@@ -14,12 +14,12 @@ import { RequestContext } from '../../contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import FooterContainer from '../../legacy/containers/Footer';
 import HeaderContainer from '../../legacy/containers/Header';
-import ManifestContainer from '../../legacy/containers/Manifest';
-import WebVitals from '../../legacy/containers/WebVitals';
 import { TopStoryItem } from '../../pages/ArticlePage/PagePromoSections/TopStoriesSection/types';
+import Manifest from '../Manifest';
 import { CPSMostReadRecord, OptimoMostReadRecord } from '../MostRead/types';
 import ServiceWorker from '../ServiceWorker';
 import fontFaces from '../ThemeProvider/fontFaces';
+import WebVitals from '../WebVitals';
 import styles from './index.styles';
 import setPageWrapperInlineJs from './setPageWrapperInlineJs';
 
@@ -134,7 +134,7 @@ const PageLayoutWrapper = ({
         </Helmet>
       )}
       <ServiceWorker />
-      <ManifestContainer />
+      <Manifest />
       {shouldRenderWebVitals && <WebVitals pageType={pageType} />}
       <GlobalStyles />
       <div id="main-wrapper" css={styles.wrapper}>

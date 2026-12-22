@@ -1,0 +1,5 @@
+@use '@scss/themeTokens' as theme;
+
+.section {
+  background-color: theme.$palette-grey-3;
+}

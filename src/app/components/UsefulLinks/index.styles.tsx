@@ -9,10 +9,6 @@ const styles = {
       marginTop: `${spacings.QUADRUPLE}rem`,
       marginBottom: `${spacings.TRIPLE}rem`,
     }),
-  heading: () =>
-    css({
-      marginBottom: `${pixelsToRem(12)}rem`,
-    }),
   unorderedList:
     (layout: UsefulLinksLayout = 'double') =>
     ({ spacings, mq }: Theme) =>

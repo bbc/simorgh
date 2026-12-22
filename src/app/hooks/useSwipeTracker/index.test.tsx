@@ -7,6 +7,7 @@ import {
   AllTheProviders,
   renderHook,
 } from '#app/components/react-testing-library-with-providers';
+import { ExperimentProvider } from '#app/contexts/ExperimentContext';
 import { PageTypes, Services, Toggles } from '#app/models/types/global';
 import { HOME_PAGE } from '#app/routes/utils/pageTypes';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
@@ -198,6 +199,37 @@ describe('useSwipeTracker', () => {
             item: expect.objectContaining({
               type: 'portrait-video',
               position: 2,
+            }),
+          }),
+        );
+      });
+
+      it('attributes swipes to the surrounding <Experiment>', async () => {
+        const {
+          result: { current: swipeTracker },
+        } = renderHook(() => useSwipeTracker(eventTrackingData), {
+          wrapper: ({ children }) =>
+            wrapper({
+              service: 'arabic',
+              pageMetadata,
+              children: (
+                <ExperimentProvider
+                  experimentName="my_experiment"
+                  experimentVariant="variant"
+                >
+                  {children}
+                </ExperimentProvider>
+              ),
+            }),
+        });
+
+        await swipeTracker(swipeData);
+
+        expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            mv: expect.objectContaining({
+              experimentId: 'my_experiment',
+              variationId: 'variant',
             }),
           }),
         );

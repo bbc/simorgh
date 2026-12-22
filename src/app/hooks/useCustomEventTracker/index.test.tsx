@@ -9,6 +9,7 @@ import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import { Toggles } from '#app/models/types/global';
 import { STORY_PAGE } from '#app/routes/utils/pageTypes';
 import { EventTrackingContextProvider } from '#contexts/EventTrackingContext';
+import { ExperimentProvider } from '#contexts/ExperimentContext';
 import { RequestContextProvider } from '#contexts/RequestContext';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
@@ -222,6 +223,87 @@ describe('useCustomEventTracker', () => {
     });
 
     expect(mockSendEventBeacon).not.toHaveBeenCalled();
+  });
+
+  describe('experiment attribution', () => {
+    const eventName = 'test-custom-event';
+
+    it('attributes events to the surrounding <Experiment>', async () => {
+      const { result } = renderHook(
+        () =>
+          useCustomEventTracker({
+            eventName,
+            experimentName: 'direct_experiment',
+            experimentVariant: 'control',
+          }),
+        {
+          wrapper: ({ children }) =>
+            wrapper({
+              atiData: atiAnalyticsFixture,
+              children: (
+                <ExperimentProvider
+                  experimentName="my_experiment"
+                  experimentVariant="variant"
+                >
+                  {children}
+                </ExperimentProvider>
+              ),
+            }),
+        },
+      );
+
+      await act(async () => {
+        await result.current();
+      });
+
+      expect(mockSendEventBeacon).toHaveBeenCalledWith(
+        expect.objectContaining({
+          experimentName: 'my_experiment',
+          experimentVariant: 'variant',
+        }),
+      );
+      expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mv: expect.objectContaining({
+            experimentId: 'my_experiment',
+            variationId: 'variant',
+          }),
+        }),
+      );
+    });
+
+    it('uses the experiment details passed in outside an <Experiment>', async () => {
+      const { result } = renderHook(
+        () =>
+          useCustomEventTracker({
+            eventName,
+            experimentName: 'direct_experiment',
+            experimentVariant: 'control',
+          }),
+        {
+          wrapper: props => wrapper({ ...props, atiData: atiAnalyticsFixture }),
+        },
+      );
+
+      await act(async () => {
+        await result.current();
+      });
+
+      expect(mockSendEventBeacon).toHaveBeenCalledWith(
+        expect.objectContaining({
+          experimentName: 'direct_experiment',
+          experimentVariant: 'control',
+        }),
+      );
+      expect(dispatchViewabilityEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mv: expect.objectContaining({
+            experimentId: 'direct_experiment',
+            variationId: 'control',
+          }),
+        }),
+      );
+    });
   });
 
   describe('Resonance dual-run', () => {

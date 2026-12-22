@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { PropsWithChildren, use } from 'react';
 
 import clsx from 'clsx';
-import Lazyload from 'react-lazyload';
 
 import { RequestContext } from '../../contexts/RequestContext';
 import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
+import useComponentView from '../../hooks/useComponentView';
 import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import { EventTrackingBlock } from '../../models/types/eventTracking';
 import IMAGE from '../Image';
@@ -50,6 +50,12 @@ const FrostedGlassPromo = ({
 }: PropsWithChildren<FrostedGlassPromoProps>) => {
   const { isAmp, isLite } = use(RequestContext);
   const isCanonical = !isAmp;
+  const { isInView: isPanelVisible, ref: panelWrapperRef } = useComponentView({
+    enabled: !isAmp && !isLite,
+    threshold: 0,
+    rootMargin: `${PANEL_OFFSET}px 0px`,
+    once: true,
+  });
   const relativeUrl = makeRelativeUrlPath(url);
   const {
     src,
@@ -129,20 +135,19 @@ const FrostedGlassPromo = ({
       {isAmp || isLite ? (
         staticPanel
       ) : (
-        <Lazyload
-          className={styles.lazyloadWrapper}
-          offset={PANEL_OFFSET}
-          once
-          placeholder={staticPanel}
-        >
-          <FrostedGlassPanel
-            image={image.src}
-            minimumContrast={minimumContrast}
-            paletteSize={paletteSize}
-          >
-            {promoText}
-          </FrostedGlassPanel>
-        </Lazyload>
+        <div ref={panelWrapperRef} className={styles.lazyloadWrapper}>
+          {isPanelVisible ? (
+            <FrostedGlassPanel
+              image={image.src}
+              minimumContrast={minimumContrast}
+              paletteSize={paletteSize}
+            >
+              {promoText}
+            </FrostedGlassPanel>
+          ) : (
+            staticPanel
+          )}
+        </div>
       )}
     </div>
   );

@@ -46,11 +46,6 @@ const styles = {
       display: 'flex',
       flexDirection: 'column',
     }),
-  title: () =>
-    css({
-      margin: 0,
-    }),
-
   actionsContainer: ({ mq, spacings }: Theme) =>
     css({
       display: 'flex',

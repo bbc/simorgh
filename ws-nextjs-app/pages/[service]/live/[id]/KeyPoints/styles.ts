@@ -3,16 +3,6 @@ import { css, Theme } from '@emotion/react';
 import pixelsToRem from '../../../../../../src/app/utilities/pixelsToRem';
 
 export default {
-  headingStyles: ({ spacings, mq }: Theme) =>
-    css({
-      padding: `${spacings.FULL}rem 0 ${spacings.DOUBLE}rem`,
-      [mq.GROUP_2_ONLY]: {
-        paddingTop: 0,
-      },
-      [mq.GROUP_4_MIN_WIDTH]: {
-        paddingTop: `${spacings.DOUBLE}rem`,
-      },
-    }),
   bodyStyles: ({ spacings, palette, mq, fontVariants }: Theme) =>
     css({
       color: palette.GREY_10,

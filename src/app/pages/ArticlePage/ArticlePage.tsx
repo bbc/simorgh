@@ -1,12 +1,14 @@
+import dynamic from 'next/dynamic';
 import { use, useCallback, useState } from 'react';
 
 import { useTheme } from '@emotion/react';
 
 import ArticleLinksBlock from '#app/components/ArticleLinksBlock';
+import ArticleMetadata from '#app/components/ArticleMetadata';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import ContinueReadingButton, {
   ContinueReadingButtonProps,
 } from '#app/components/ContinueReadingButton';
-import Curation from '#app/components/Curation';
 import ElectionBanner from '#app/components/ElectionBanner';
 import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
 import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
@@ -14,10 +16,10 @@ import GooglePreferredSource from '#app/components/GooglePreferredSource/GoogleP
 import { BylineLinkedData } from '#app/components/LinkedData/types';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import PortraitVideoCarousel from '#app/components/PortraitVideoCarousel';
 import ReadTimeArticle from '#app/components/ReadTime';
-import Recommendations from '#app/components/Recommendations';
 import RelatedTopics from '#app/components/RelatedTopics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
 import { GROUP_4_MIN_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
@@ -40,15 +42,11 @@ import {
 } from '#app/models/types/optimo';
 import { Translations } from '#app/models/types/translations';
 import { PHOTO_GALLERY_PAGE } from '#app/routes/utils/pageTypes';
-import ArticleMetadata from '#containers/ArticleMetadata';
 import Timestamp from '#containers/ArticleTimestamp';
 import Blocks from '#containers/Blocks';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import gist from '#containers/Gist';
 import Headings from '#containers/Headings';
-import NielsenAnalytics from '#containers/NielsenAnalytics';
 import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
-import SocialEmbedContainer from '#containers/SocialEmbed';
 import TextContainer from '#containers/Text';
 import { RequestContext } from '#contexts/RequestContext';
 import useMediaQuery from '#hooks/useMediaQuery';
@@ -76,11 +74,6 @@ import {
 } from '../../components/Byline/utilities';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import Disclaimer from '../../components/Disclaimer';
-import EmbedHtml from '../../components/Embeds/EmbedHtml';
-import EmbedImages from '../../components/Embeds/EmbedImages';
-import OEmbedLoader from '../../components/Embeds/OEmbed';
-import UnsupportedEmbed from '../../components/Embeds/UnsupportedEmbed';
-import Uploader from '../../components/Embeds/Uploader';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import LinkedData from '../../components/LinkedData';
 import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
@@ -97,6 +90,21 @@ import ArticleMessageBanner from './ArticleMessageBanner';
 import styles from './ArticlePage.styles';
 import SecondaryColumn from './SecondaryColumn';
 import { ComponentToRenderProps, TimeStampProps } from './types';
+
+const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
+const Recommendations = dynamic(
+  () => import('#app/components/Recommendations'),
+);
+const Curation = dynamic(() => import('#app/components/Curation'));
+const EmbedImages = dynamic(
+  () => import('../../components/Embeds/EmbedImages'),
+);
+const EmbedHtml = dynamic(() => import('../../components/Embeds/EmbedHtml'));
+const OEmbedLoader = dynamic(() => import('../../components/Embeds/OEmbed'));
+const UnsupportedEmbed = dynamic(
+  () => import('../../components/Embeds/UnsupportedEmbed'),
+);
+const Uploader = dynamic(() => import('../../components/Embeds/Uploader'));
 
 const getImageComponent =
   (preloadLeadImageToggle: boolean) => (props: ComponentToRenderProps) => (
@@ -177,15 +185,25 @@ const getMpuComponent =
   (allowAdvertising: boolean) => (props: ComponentToRenderProps) =>
     allowAdvertising ? <AdContainer {...props} slotType="mpu" /> : null;
 
-const getWsojComponent = ({
+const RecommendationsBlock = ({
   data,
   experimentProps,
 }: {
   data: Recommendation[];
   experimentProps?: ComponentExperimentProps;
-}) => (
-  <Recommendations data={data} {...(experimentProps && { experimentProps })} />
-);
+}) => {
+  const { mostRead } = use(ServiceContext);
+  const { enabled } = useToggle('midArticleOnwardJourney');
+
+  if (!enabled || !mostRead?.hasMostRead || !data?.length) return null;
+
+  return (
+    <Recommendations
+      data={data}
+      {...(experimentProps && { experimentProps })}
+    />
+  );
+};
 
 const DisclaimerWithPaddingOverride = (props: ComponentToRenderProps) => (
   <Disclaimer {...props} increasePaddingOnDesktop={false} />
@@ -441,7 +459,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     group: gist,
     links: ArticleLinksBlock,
     mpu: getMpuComponent(allowAdvertising),
-    wsoj: getWsojComponent,
+    wsoj: RecommendationsBlock,
     disclaimer: DisclaimerWithPaddingOverride,
     podcastPromo: getPodcastPromoComponent(podcastPromoEnabled),
     ...(showContinueReadingButton && {

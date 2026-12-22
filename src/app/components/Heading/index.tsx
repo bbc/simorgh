@@ -1,15 +1,18 @@
-import type { ReactNode } from 'react';
 import {
-  type FC,
-  type ForwardedRef,
+  type ElementType,
   forwardRef,
-  type HTMLAttributes,
+  HTMLAttributes,
+  type ReactNode,
 } from 'react';
 
-import type { FontVariant, GelFontSize } from '../../models/types/theming';
+import clsx from 'clsx';
+
+import { FontVariant, GelFontSize } from '../../models/types/theming';
 import Text from '../Text';
+import styles from './index.module.scss';
 
 interface Props extends HTMLAttributes<HTMLElement> {
+  as?: ElementType;
   className?: string;
   children: ReactNode;
   fontVariant?: FontVariant;
@@ -33,36 +36,26 @@ const sizes: Sizes = {
   h4: 'greatPrimer',
 };
 
-const Heading: FC<Props> = forwardRef(
+const Heading = forwardRef<HTMLElement, Props>(
   (
     {
       children,
+      as,
       className,
       fontVariant = 'sansBold',
       level,
       size,
       ...htmlAttributes
     }: Props,
-    ref: ForwardedRef<HTMLElement>,
+    ref,
   ) => {
-    const element: Element = `h${level}`;
+    const headingElement: Element = `h${level}`;
     return (
       <Text
-        as={element}
+        as={as || headingElement}
         fontVariant={fontVariant}
-        className={className}
-        size={size || sizes[element]}
-        css={{
-          /*
-           * margin: 0 is used to cancel the default spacing
-           * above and below the component.
-           * This is because we don't rely on one default spacing
-           * for all heading elements.
-           * Each use of this component will have to explicitly set
-           * the spacings with the `css` prop.
-           */
-          margin: 0,
-        }}
+        className={clsx(styles.heading, className)}
+        size={size || sizes[headingElement]}
         {...(ref && { ref })}
         {...htmlAttributes}
       >

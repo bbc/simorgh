@@ -58,7 +58,7 @@ exports[`Frosted Glass Promo when given props directly 1`] = `
       />
     </div>
     <div
-      class="lazyload-wrapper lazyloadWrapper"
+      class="lazyloadWrapper"
     >
       <div
         class="lazyloadPlaceholder"
@@ -142,7 +142,7 @@ exports[`Frosted Glass Promo when given props for a CPS promo 1`] = `
       />
     </div>
     <div
-      class="lazyload-wrapper lazyloadWrapper"
+      class="lazyloadWrapper"
     >
       <div
         class="lazyloadPlaceholder"
@@ -231,7 +231,7 @@ exports[`Frosted Glass Promo when given props for a Link promo 1`] = `
       />
     </div>
     <div
-      class="lazyload-wrapper lazyloadWrapper"
+      class="lazyloadWrapper"
     >
       <div
         class="lazyloadPlaceholder"
@@ -320,7 +320,7 @@ exports[`Frosted Glass Promo when given props for a Optimo promo 1`] = `
       />
     </div>
     <div
-      class="lazyload-wrapper lazyloadWrapper"
+      class="lazyloadWrapper"
     >
       <div
         class="lazyloadPlaceholder"
@@ -408,7 +408,7 @@ exports[`Frosted Glass Promo when given props for an a Optimo promo with no imag
       />
     </div>
     <div
-      class="lazyload-wrapper lazyloadWrapper"
+      class="lazyloadWrapper"
     >
       <div
         class="lazyloadPlaceholder"

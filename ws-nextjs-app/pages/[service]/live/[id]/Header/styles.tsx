@@ -15,12 +15,6 @@ export default {
         borderBottom: `solid ${pixelsToRem(1)}rem transparent`,
       },
     }),
-  heading: () =>
-    css({
-      '&:focus': {
-        outline: 'none',
-      },
-    }),
   hideImage: ({ mq }: Theme) =>
     css({
       [mq.GROUP_4_MIN_WIDTH]: {

@@ -9,6 +9,7 @@ import { Summary } from '#app/models/types/curationData';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import Image from '../Image';
+import headingStyles from './index.module.scss';
 import styles from './index.styles';
 
 interface SocialLinksProps {
@@ -129,7 +130,12 @@ const SocialLinks = ({
       css={styles.container}
       {...viewTracker}
     >
-      <Heading level={2} size="doublePica" id={id} css={styles.heading}>
+      <Heading
+        level={2}
+        size="doublePica"
+        id={id}
+        className={headingStyles.heading}
+      >
         {title}
       </Heading>
       {hasMultipleItems ? (

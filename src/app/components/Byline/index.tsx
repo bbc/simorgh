@@ -1,6 +1,9 @@
-import { Children, type PropsWithChildren, use } from 'react';
+/* eslint-disable jsx-a11y/aria-role */
+import { Children, PropsWithChildren, use } from 'react';
 
-import type { OptimoBylineBlock } from '#app/models/types/optimo';
+import clsx from 'clsx';
+
+import { OptimoBylineBlock } from '#app/models/types/optimo';
 import {
   ARTICLE_PAGE,
   LIVE_PAGE,
@@ -9,12 +12,13 @@ import {
   PHOTO_GALLERY_PAGE,
   STORY_PAGE,
 } from '#app/routes/utils/pageTypes';
-import type { PostContributor as LivePageContributor } from '../../../../ws-nextjs-app/pages/[service]/live/[id]/Post/types';
+// eslint-disable-next-line import/no-relative-packages
+import { PostContributor as LivePageContributor } from '../../../../ws-nextjs-app/pages/[service]/live/[id]/Post/types';
 import { RequestContext } from '../../contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import ArticleContributor from './ArticleContributor';
-import BylineCss from './index.styles';
+import styles from './index.module.scss';
 import PostContributor from './PostContributor';
 import bylineExtractor from './utilities/bylineExtractor';
 
@@ -56,15 +60,14 @@ const Byline = ({
   const { byline: { articleInformation = 'Article Information' } = {} } =
     translations ?? {};
 
-  const bylineContainer =
-    {
-      [LIVE_PAGE]: [BylineCss.postBylineContainer],
-      [PHOTO_GALLERY_PAGE]: [BylineCss.bylineContainer],
-      [STORY_PAGE]: [BylineCss.bylineContainer],
-      [ARTICLE_PAGE]: [BylineCss.bylineContainer],
-      [MEDIA_ASSET_PAGE]: [BylineCss.bylineContainer],
-      [MEDIA_ARTICLE_PAGE]: [BylineCss.bylineContainer],
-    }[pageType] || [];
+  const bylineContainer = {
+    [LIVE_PAGE]: styles.postBylineContainer,
+    [PHOTO_GALLERY_PAGE]: styles.bylineContainer,
+    [STORY_PAGE]: styles.bylineContainer,
+    [ARTICLE_PAGE]: styles.bylineContainer,
+    [MEDIA_ASSET_PAGE]: styles.bylineContainer,
+    [MEDIA_ARTICLE_PAGE]: styles.bylineContainer,
+  }[pageType];
 
   return (
     contributorValues?.[0] && (
@@ -76,12 +79,12 @@ const Byline = ({
         <VisuallyHiddenText as="strong" id="article-byline" aria-hidden>
           {articleInformation}
         </VisuallyHiddenText>
-        <ul css={[BylineCss.list]}>
+        <ul className={styles.list}>
           <li
-            css={[
-              ...bylineContainer,
-              isSingleContributor && BylineCss.bylineContainerSingleContributor,
-            ]}
+            className={clsx(
+              bylineContainer,
+              isSingleContributor && styles.bylineContainerSingleContributor,
+            )}
           >
             <Contributors
               contributorValues={contributorValues}
@@ -91,7 +94,7 @@ const Byline = ({
           </li>
           {children &&
             Children.map(children, (child, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: we want this
+              // biome-ignore lint/suspicious/noArrayIndexKey: Children may not have stable keys.
               <li key={index}>{child}</li>
             ))}
         </ul>

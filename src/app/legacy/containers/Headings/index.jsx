@@ -1,23 +1,13 @@
-import styled from '@emotion/styled';
+import clsx from 'clsx';
 
 import Fragment from '#app/components/Fragment';
+import Heading from '#app/components/Heading';
 import { GridItemLarge, GridItemMedium } from '#components/Grid';
 import idSanitiser from '#lib/utilities/idSanitiser';
-import { Headline, SubHeading } from '#psammead/psammead-headings/src';
+import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
 import Blocks from '../Blocks';
 import InlineContainer from '../InlineContainer';
-
-const StyledHeadline = styled(Headline)`
-  :focus {
-    outline: none;
-  }
-  overflow-wrap: anywhere;
-`;
-
-const Headings = {
-  headline: StyledHeadline,
-  subheadline: SubHeading,
-};
+import styles from './index.module.scss';
 
 const GridItems = {
   headline: GridItemLarge,
@@ -46,7 +36,6 @@ const HeadingsContainer = ({
   type,
   className,
 }) => {
-  const Heading = Headings[type];
   const GridItem = GridItems[type];
 
   const arrayOfFragments = blocks[0].model.blocks[0].model.blocks;
@@ -71,8 +60,17 @@ const HeadingsContainer = ({
     ...(isHeading && isFirstBlock && { tabIndex: '-1' }),
     ...(isSubHeading && { tabIndex: '-1' }),
     id: isHeading ? headingId : subHeadingId,
-    as: isHeading && !isFirstBlock ? 'strong' : null,
-    className,
+    as: isHeading && !isFirstBlock ? 'strong' : undefined,
+    level: isSubHeading ? 2 : 1,
+    fontVariant: isSubHeading ? 'sansBold' : 'serifMedium',
+    size: isSubHeading ? 'trafalgar' : 'canon',
+    className: clsx(
+      isSubHeading
+        ? legacyHeadingStyles.subheading
+        : legacyHeadingStyles.headline,
+      isHeading && styles.headline,
+      className,
+    ),
   };
 
   return (

@@ -252,3 +252,121 @@ describe('responsive typography aliases', () => {
     expect(css.match(/@media/g)).toHaveLength(2);
   });
 });
+
+describe('ErrorMain font fallbacks', () => {
+  const scripts = [
+    'arabic',
+    'bengali',
+    'burmese',
+    'cyrillic',
+    'devanagari',
+    'gurmukhi',
+    'latin',
+    'latinWithDiacritics',
+    'noAscOrDesc',
+    'sinhalese',
+    'tamil',
+    'thai',
+  ];
+
+  const fontMetrics = [
+    { attribute: 'status', scale: 'paragon' },
+    { attribute: 'heading', scale: 'canon' },
+  ];
+
+  const groups = [
+    { suffix: 'a', media: '' },
+    {
+      suffix: 'b',
+      media: '@media \\(min-width: 20rem\\) \\{ ',
+    },
+    {
+      suffix: 'd',
+      media: '@media \\(min-width: 37\\.5rem\\) \\{ ',
+    },
+  ];
+
+  it.each(
+    scripts,
+  )('matches the %s fallback declarations to its service metrics', script => {
+    const css = compileFile(`fontScripts/${script}.scss`);
+    const rootDeclarations = extractRuleDeclarations(css, /^:root \{([^}]*)\}/);
+
+    groups.forEach(({ suffix, media }) => {
+      fontMetrics.forEach(({ attribute, scale }) => {
+        const selector = `html \\[data-error-main-${attribute}\\]`;
+        const precedingStatusRule =
+          media && attribute === 'heading'
+            ? 'html \\[data-error-main-status\\] \\{[^}]*\\} '
+            : '';
+        const declarations = extractRuleDeclarations(
+          css,
+          new RegExp(`${media}${precedingStatusRule}${selector} \\{([^}]*)\\}`),
+        );
+
+        expect(declarations['font-size']).toBe(
+          rootDeclarations[`--font-size-${scale}-group-${suffix}`],
+        );
+        expect(declarations['line-height']).toBe(
+          rootDeclarations[`--line-height-${scale}-group-${suffix}`],
+        );
+      });
+    });
+  });
+
+  const fontVariants = [
+    'amharic',
+    'bengali',
+    'burmese',
+    'chinese',
+    'gujarati',
+    'helmet',
+    'hindi',
+    'japanese',
+    'korean',
+    'marathi',
+    'nepali',
+    'punjabi',
+    'reith',
+    'reithQalam',
+    'sinhala',
+    'tamil',
+    'telugu',
+    'thai',
+    'tigrinya',
+  ];
+  const normaliseFontFamily = (fontFamily: string) =>
+    fontFamily.replace(/['"]/g, '');
+
+  it.each(
+    fontVariants,
+  )('matches the %s heading fallback to its serif-medium font variant', fontVariant => {
+    const css = compileFile(`fontVariants/${fontVariant}.scss`);
+    const rootDeclarations = [...css.matchAll(/:root \{([^}]*)\}/g)].reduce(
+      (declarations, [, body]) => ({
+        ...declarations,
+        ...Object.fromEntries(
+          body
+            .trim()
+            .split(';')
+            .filter(Boolean)
+            .map(declaration => declaration.trim().split(/:\s*(.+)/)),
+        ),
+      }),
+      {},
+    );
+    const fallbackDeclarations = extractRuleDeclarations(
+      css,
+      /html \[data-error-main-heading\] \{([^}]*)\}/,
+    );
+    const resolvedVariant =
+      fontVariant === 'reith' ? 'serif-medium' : 'sans-bold';
+
+    expect(normaliseFontFamily(fallbackDeclarations['font-family'])).toBe(
+      normaliseFontFamily(rootDeclarations[`--${resolvedVariant}-font-family`]),
+    );
+    expect(fallbackDeclarations['font-weight']).toBe(
+      rootDeclarations[`--${resolvedVariant}-font-weight`],
+    );
+  });
+});

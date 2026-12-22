@@ -52,11 +52,37 @@ describe('getAmpLiteCss utilities', () => {
       );
     });
 
+    it('checks a previously resolved path only once', () => {
+      existsSyncMock.mockImplementation((p: string) =>
+        p.includes('public/_next'),
+      );
+
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
+      );
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
+      );
+      expect(existsSyncMock).toHaveBeenCalledTimes(1);
+    });
+
     it('falls back to build path when public/_next does not exist (development scenario)', () => {
       existsSyncMock.mockImplementation((p: string) => p.includes('/build/'));
 
       expect(resolveCssFilePath('static/css/abc.css')).toBe(
         '/app/build/static/css/abc.css',
+      );
+    });
+
+    it('rechecks unresolved paths so files created later can be found', () => {
+      existsSyncMock
+        .mockImplementationOnce(() => false)
+        .mockImplementationOnce(() => false)
+        .mockImplementation((p: string) => p.includes('public/_next'));
+
+      expect(resolveCssFilePath('static/css/abc.css')).toBeNull();
+      expect(resolveCssFilePath('static/css/abc.css')).toBe(
+        '/app/public/_next/static/css/abc.css',
       );
     });
 
@@ -352,6 +378,52 @@ describe('getAmpLiteCss utilities', () => {
       });
 
       expect(getDynamicImportCss([456])).toBe('.component{display:block}');
+    });
+
+    it('preserves manifest order when dynamic ids are supplied out of order', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockImplementation((p: string) => {
+        if (p === manifestPath) {
+          return JSON.stringify({
+            ComponentA: {
+              id: 1,
+              files: ['static/css/a.css'],
+            },
+            ComponentB: {
+              id: 2,
+              files: ['static/css/b.css'],
+            },
+          });
+        }
+        return `.css-from-${p.split('/').pop()}`;
+      });
+
+      expect(getDynamicImportCss(['ComponentB', 'ComponentA'])).toBe(
+        '.css-from-a.css.css-from-b.css',
+      );
+    });
+
+    it('matches every chunk that shares a string-typed id', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockImplementation((p: string) => {
+        if (p === manifestPath) {
+          return JSON.stringify({
+            ComponentA: {
+              id: 456,
+              files: ['static/css/a.css'],
+            },
+            ComponentB: {
+              id: 456,
+              files: ['static/css/b.css'],
+            },
+          });
+        }
+        return `.css-from-${p.split('/').pop()}`;
+      });
+
+      expect(getDynamicImportCss(['456'])).toBe(
+        '.css-from-a.css.css-from-b.css',
+      );
     });
 
     it('matches chunks by a string-typed id', () => {

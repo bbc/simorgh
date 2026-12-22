@@ -9,6 +9,7 @@ import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import buildResonanceEventConfig from '../../components/ATIAnalytics/resonance/buildResonanceEventConfig';
 import dispatchViewabilityEvent from '../../components/ATIAnalytics/resonance/dispatchResonanceEvent';
 import { EventTrackingContext } from '../../contexts/EventTrackingContext';
+import { ExperimentContext } from '../../contexts/ExperimentContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import dispatchTrackingRequests, {
   shouldDispatchEventBeacon,
@@ -19,6 +20,7 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
   const { service } = use(ServiceContext);
 
   const eventTrackingContext = use(EventTrackingContext);
+  const experimentContext = use(ExperimentContext);
 
   const { trackingIsEnabled } = useTrackingToggle(
     eventTrackingData?.componentName,
@@ -49,6 +51,7 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
         eventTrackingData: swipeEventTrackingData,
         eventType: VIEW_EVENT,
         eventTrackingContextFromHook: eventTrackingContext,
+        experimentContextFromHook: experimentContext,
       });
 
       const swipeTrackingParameters = {
@@ -109,7 +112,7 @@ const getComponentSwipeTracker = (eventTrackingData?: EventTrackingData) => {
 
       await dispatchTrackingRequests(swipeTrackingParameters);
     },
-    [eventTrackingContext, service, trackingIsEnabled],
+    [eventTrackingContext, experimentContext, service, trackingIsEnabled],
   );
 
   return swipeTracker;

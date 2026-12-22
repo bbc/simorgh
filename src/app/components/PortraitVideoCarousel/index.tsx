@@ -14,6 +14,7 @@ import Heading from '../Heading';
 import { BumpLoader } from '../MediaLoader';
 import { PortraitClipMediaBlock } from '../MediaLoader/types';
 import PortraitVideoModal from '../PortraitVideoModal';
+import headingStyles from './index.module.scss';
 import styles from './index.styles';
 import PortraitCarouselNavigation from './PortraitVideoCarouselNavigation';
 import PortraitVideoNoJs from './PortraitVideoNoJs';
@@ -108,7 +109,7 @@ const PortraitVideoCarousel = ({
                 level={2}
                 size="doublePica"
                 fontVariant="sansBold"
-                css={styles.heading}
+                className={headingStyles.heading}
               >
                 {title}
               </Heading>

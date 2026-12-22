@@ -7,6 +7,10 @@ button.closeButton {
   color: theme.$palette-white;
 }
 
+h2.title {
+  margin: 0;
+}
+
 p.description {
   color: theme.$palette-grey-2;
   margin-top: theme.$spacings-full;

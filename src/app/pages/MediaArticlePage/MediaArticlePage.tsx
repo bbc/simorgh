@@ -3,9 +3,11 @@ import { use } from 'react';
 import { Theme } from '@emotion/react';
 
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
-import { BylineLinkedData, Tag } from '#app/components/LinkedData/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import { BylineLinkedData } from '#app/components/LinkedData/types';
 import MediaLoader from '#app/components/MediaLoader';
 import { MediaBlock } from '#app/components/MediaLoader/types';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import SaveArticleButton from '#app/components/SaveArticleButton';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
@@ -20,6 +22,7 @@ import {
   MEDIA_ASSET_PAGE,
 } from '#app/routes/utils/pageTypes';
 import ArticleLinksBlock from '../../components/ArticleLinksBlock';
+import ArticleMetadata from '../../components/ArticleMetadata';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import Byline from '../../components/Byline';
 import {
@@ -41,14 +44,11 @@ import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
 import { RequestContext } from '../../contexts/RequestContext';
 import { ServiceContext } from '../../contexts/ServiceContext';
 import useToggle from '../../hooks/useToggle';
-import ArticleMetadata from '../../legacy/containers/ArticleMetadata';
 import Timestamp from '../../legacy/containers/ArticleTimestamp';
 import Blocks from '../../legacy/containers/Blocks';
-import ComscoreAnalytics from '../../legacy/containers/ComscoreAnalytics';
 import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import gist from '../../legacy/containers/Gist';
 import headings from '../../legacy/containers/Headings';
-import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
 import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import text from '../../legacy/containers/Text';
 import filterForBlockType from '../../lib/utilities/blockHandlers';
@@ -178,7 +178,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
   const description = getSummary(pageData) || getHeadline(pageData);
   const firstPublished = getFirstPublished(pageData);
   const lastPublished = getLastPublished(pageData);
-  const aboutTags = getAboutTags(pageData) as Tag[];
+  const aboutTags = getAboutTags(pageData);
   const topics = pageData?.metadata?.topics ?? [];
   const blocks = pageData?.content?.model?.blocks ?? [];
 
@@ -269,7 +269,8 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
     links: Links,
   };
 
-  // metrics are gated by experimentsForPageMetrics; add map experiment names there when ready
+  // metrics are gated by pageTypesForMetrics in the experiment registry; add
+  // MEDIA_ARTICLE_PAGE to the map experiments there when ready
   // flags mirror article page for page views per visit tracking
   return (
     <div css={styles.pageWrapper}>

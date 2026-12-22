@@ -19,6 +19,7 @@ import { ServiceContext } from '#app/contexts/ServiceContext';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
 import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
+import headingStyles from './headings.module.scss';
 import styles from './styles';
 
 const ITEMS_PER_PAGE = 24;
@@ -169,7 +170,7 @@ const MyNewsPageContent = ({
 
   const renderFollowedTopicsSection = () => (
     <section ref={followedTopicsSectionRef} css={styles.section}>
-      <Heading level={2} css={styles.subheading} size="doublePica">
+      <Heading level={2} className={headingStyles.subheading} size="doublePica">
         {topicsLoading || topicsError || !hasTopics
           ? followedTopicsTitle
           : `${followedTopicsTitle} (${followedTopics.length})`}
@@ -215,7 +216,7 @@ const MyNewsPageContent = ({
 
   const renderSavedArticlesSection = () => (
     <section css={styles.section}>
-      <Heading level={2} css={styles.subheading} size="doublePica">
+      <Heading level={2} className={headingStyles.subheading} size="doublePica">
         {description}
       </Heading>
       {articlesLoading && (
@@ -263,7 +264,12 @@ const MyNewsPageContent = ({
         hasAmpPage={false}
         lang={lang}
       />
-      <Heading level={1} id="content" tabIndex={-1} css={styles.heading}>
+      <Heading
+        level={1}
+        id="content"
+        tabIndex={-1}
+        className={headingStyles.heading}
+      >
         {title}
       </Heading>
       {bothSectionsFailed ? (

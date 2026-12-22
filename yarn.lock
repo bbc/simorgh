@@ -4261,15 +4261,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-lazyload@npm:^3.2.0":
-  version: 3.2.3
-  resolution: "@types/react-lazyload@npm:3.2.3"
-  dependencies:
-    "@types/react": "npm:*"
-  checksum: 10/a49540f576009d9655a25efcd4f3b5835fb49799e1a2c55886edd2983feceacb6cdfc9d96485289a826d8236cf8fc414d5cf9137413323f93382d275346a96d0
-  languageName: node
-  linkType: hard
-
 "@types/react@npm:19.3.3":
   version: 19.3.3
   resolution: "@types/react@npm:19.3.3"
@@ -11746,16 +11737,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-lazyload@npm:3.2.1":
-  version: 3.2.1
-  resolution: "react-lazyload@npm:3.2.1"
-  peerDependencies:
-    react: ^0.14.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0
-    react-dom: ^0.14.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0
-  checksum: 10/1ddbe02b0d2df307fa942a8cc923bcd14b4362f8d1bb46cf2dad6baf22c2bb6b1a39b271a9d36a86a4ce6dde228b2c6cda6915d18600735db1fda3d4301680ef
-  languageName: node
-  linkType: hard
-
 "react-side-effect@npm:^2.1.0":
   version: 2.1.2
   resolution: "react-side-effect@npm:2.1.2"
@@ -12587,7 +12568,6 @@ __metadata:
     "@types/react": "npm:19.3.3"
     "@types/react-dom": "npm:19.3.0"
     "@types/react-helmet": "npm:6.1.11"
-    "@types/react-lazyload": "npm:^3.2.0"
     amphtml-validator: "npm:1.0.38"
     aws-embedded-metrics: "npm:4.2.0"
     chromatic: "npm:18.12.2"
@@ -12615,7 +12595,6 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-helmet: "npm:6.1.0"
-    react-lazyload: "npm:3.2.1"
     retry: "npm:0.13.1"
     sass: "npm:1.101.0"
     sass-loader: "npm:17.0.0"

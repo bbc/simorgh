@@ -1,10 +1,11 @@
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import Heading from '#app/components/Heading';
+import legacyHeadingStyles from '#app/components/Heading/legacy.module.scss';
 import MediaLoader from '#app/components/MediaLoader';
 import Paragraph from '#app/components/Paragraph';
 import Grid, { GelPageGrid } from '#components/Grid';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
 import RadioScheduleContainer from '#containers/RadioSchedule';
-import { Headline } from '#psammead/psammead-headings/src';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import LinkedData from '../../components/LinkedData';
@@ -77,9 +78,16 @@ const LiveRadioPage = ({ pageData }: { pageData: LiveRadioPageProps }) => {
           }}
           margins={{ group0: true, group1: true, group2: true, group3: true }}
         >
-          <Headline id="content" tabIndex={-1}>
+          <Heading
+            id="content"
+            tabIndex={-1}
+            level={1}
+            size="canon"
+            fontVariant="serifMedium"
+            className={legacyHeadingStyles.headline}
+          >
             {heading}
-          </Headline>
+          </Heading>
           <Paragraph legacy>{bodySummary}</Paragraph>
           <MediaLoader blocks={mediaBlock} />
         </Grid>

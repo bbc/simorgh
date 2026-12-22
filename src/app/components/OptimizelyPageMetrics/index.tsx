@@ -1,8 +1,8 @@
 import { useContext } from 'react';
 
+import { getPageMetricsExperiments } from '#app/components/Experiment/selectors';
 import { useActivatedExperiments } from '#app/lib/optimizelyDecisionStore';
 import { RequestContext } from '#contexts/RequestContext';
-import experimentsForPageMetrics from './experimentsForPageMetrics';
 import PageCompleteTracking from './PageCompleteTracking';
 import ScrollDepthTracking from './ScrollDepthTracking';
 
@@ -18,19 +18,11 @@ const OptimizelyPageMetrics = ({
   const { isAmp, pageType } = useContext(RequestContext);
   const activatedExperiments = useActivatedExperiments();
 
-  const experimentsForPageType = experimentsForPageMetrics.find(
-    entry => entry.pageType === pageType,
-  )?.activeExperiments;
-
-  const optimizelyExperimentsEnabled = Boolean(
-    experimentsForPageType?.length && !isAmp,
-  );
+  const experimentsForPageType = getPageMetricsExperiments(pageType);
 
   const isInExperiment =
-    optimizelyExperimentsEnabled &&
-    Boolean(
-      experimentsForPageType?.some(name => activatedExperiments.has(name)),
-    );
+    !isAmp &&
+    experimentsForPageType.some(name => activatedExperiments.has(name));
 
   if (!isInExperiment) {
     return null;
