@@ -52,6 +52,7 @@ type DocProps = {
   isAmp: boolean;
   isApp: boolean;
   isLite: boolean;
+  isAvEmbeds: boolean;
   nonce?: string;
   title: ReactElement;
 };
@@ -65,6 +66,7 @@ export default class AppDocument extends Document<DocProps> {
     const pageType = derivePageType(url);
 
     const { isApp, isAmp, isLite } = getPathExtension(url);
+    const isAvEmbeds = url.includes('/av-embeds');
 
     const cache = createCache({ key: 'css' });
     const { extractCritical } = createEmotionServer(cache);
@@ -122,6 +124,7 @@ export default class AppDocument extends Document<DocProps> {
       isAmp,
       isApp,
       isLite,
+      isAvEmbeds,
       nonce,
     };
   }
@@ -136,6 +139,7 @@ export default class AppDocument extends Document<DocProps> {
       isAmp,
       isApp,
       isLite,
+      isAvEmbeds,
       nonce,
     } = this.props;
 
@@ -202,7 +206,11 @@ export default class AppDocument extends Document<DocProps> {
       }
       default:
         return (
-          <Html lang="en-GB" {...htmlAttrs} className={NO_JS_CLASSNAME}>
+          <Html
+            lang="en-GB"
+            {...htmlAttrs}
+            className={`${NO_JS_CLASSNAME}${isAvEmbeds ? ' av-embeds' : ''}`}
+          >
             <Head nonce={nonce}>
               <CanonicalToLiteRedirect nonce={nonce} />
               <ReverbTemplate nonce={nonce} />

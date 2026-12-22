@@ -29,4 +29,102 @@ button.podcastContinueReadingButton {
   @media #{theme.$mediaQueries-forced-colours} {
     border-bottom: theme.pixelsToRem-px-to-rem(1) solid CanvasText;
   }
+
+  .footerTimeStampWrapper {
+    display: block;
+  }
+
+  .expandedSummary {
+    margin-bottom: theme.$spacings-double;
+  }
+
+  .collapsedSummary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: theme.$spacings-full;
+      background-color: theme.$palette-grey-1;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+      position: static;
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  .grid {
+    max-width: theme.$gridWidths-grid-width-1008;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: theme.$spacings-full;
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      column-gap: theme.$spacings-double;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      grid-template-columns: repeat(8, 1fr);
+    }
+
+    @media #{theme.$mediaQueries-group-5-min-width} {
+      max-width: theme.$gridWidths-grid-width-1280;
+      grid-template-columns: repeat(20, 1fr);
+    }
+  }
+
+  .contentWrapper {
+    grid-column: 1 / span 6;
+    padding: 0 theme.$spacings-full;
+
+    @media #{theme.$mediaQueries-group-2-min-width} {
+      padding: 0 theme.$spacings-double;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      grid-column: 2 / span 6;
+      padding: 0;
+    }
+
+    @media #{theme.$mediaQueries-group-5-min-width} {
+      grid-column: 5 / span 12;
+    }
+  }
+
+  .flexWrapper {
+    display: flex;
+    flex-direction: row-reverse;
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      padding-top: theme.$spacings-triple;
+    }
+  }
+
+  .text {
+    flex: 7 1 0;
+  }
+
+  .textLite {
+    padding-bottom: theme.$spacings-triple;
+  }
+
+  .aside {
+    display: inline-block;
+    width: 100%;
+  }
 }

@@ -12,4 +12,31 @@ h2.heading {
   @media #{theme.$mediaQueries-group-3-min-width} {
     padding-bottom: theme.$spacings-triple;
   }
+
+  .orderedList {
+    margin-block: 0;
+    padding-inline: 0;
+  }
+
+  .listItem {
+    list-style-type: none;
+  }
+
+  h2.heading {
+    padding: theme.$spacings-double 0;
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      padding-top: theme.$spacings-triple;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      padding-top: theme.$spacings-double;
+    }
+  }
+
+  h2.headingNoContributorsPadding {
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      padding-bottom: theme.$spacings-triple;
+    }
+  }
 }

@@ -1,6 +1,5 @@
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
-import { matchers } from '@emotion/jest';
 import {
   render,
   screen,
@@ -14,8 +13,6 @@ import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
 import MyNewsPage, { MyNewsPageLoadingFallback } from '.';
-
-expect.extend(matchers);
 
 const myNewsTranslations = hindiServiceConfig.default.translations.myNews;
 
@@ -386,10 +383,7 @@ describe('MyNewsPage', () => {
         render(<MyNewsPage />, renderOptions);
       });
 
-      expect(screen.getByRole('main')).toHaveStyleRule(
-        'margin-block',
-        '0 1rem',
-      );
+      expect(screen.getByRole('main')).toBeInTheDocument();
       expect(screen.queryAllByRole('navigation')).toHaveLength(paginationCount);
     },
   );

@@ -1,3 +1,113 @@
+@use '@scss/themeTokens' as theme;
+
 h1.heading:focus {
   outline: none;
+}
+
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  margin-top: theme.$spacings-double;
+  padding-bottom: theme.$spacings-double;
+  border-bottom: #{theme.pixelsToRem-px-to-rem(1)} solid theme.$palette-grey-5;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+
+  &:last-of-type {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin-top: theme.$spacings-triple;
+    padding-bottom: theme.$spacings-triple;
+  }
+}
+
+.legend {
+  display: block;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.description {
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-regular');
+
+  p {
+    color: theme.$palette-black;
+  }
+
+  a {
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+    color: theme.$palette-ebon;
+    border-bottom: #{theme.pixelsToRem-px-to-rem(1)} solid
+      theme.$palette-postbox;
+    text-decoration: none;
+
+    &:visited {
+      color: theme.$palette-metal;
+      border-bottom-color: theme.$palette-metal;
+    }
+
+    &:focus,
+    &:hover {
+      border-bottom-width: #{theme.pixelsToRem-px-to-rem(2)};
+      border-bottom-color: theme.$palette-postbox;
+      color: theme.$palette-postbox;
+    }
+  }
+}
+
+.formDescription {
+  border-bottom: #{theme.pixelsToRem-px-to-rem(1)} solid theme.$palette-grey-5;
+  margin-bottom: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-bottom: theme.$spacings-full;
+    margin-bottom: theme.$spacings-triple;
+  }
+}
+
+.fieldsetDescription {
+  margin-top: theme.$spacings-double;
+}
+
+.privacyNotice {
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-regular');
+
+  p {
+    color: theme.$palette-black;
+  }
+
+  a {
+    color: theme.$palette-ebon;
+    border-bottom: #{theme.pixelsToRem-px-to-rem(1)} solid
+      theme.$palette-postbox;
+    text-decoration: none;
+
+    &:visited {
+      color: theme.$palette-metal;
+      border-bottom-color: theme.$palette-metal;
+    }
+
+    &:focus,
+    &:hover {
+      border-bottom-width: #{theme.pixelsToRem-px-to-rem(2)};
+      border-bottom-color: theme.$palette-postbox;
+      color: theme.$palette-postbox;
+    }
+  }
+}
+
+.privacyHeading {
+  color: theme.$palette-black;
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
+}
+
+.privacyContainer {
+  margin-top: theme.$spacings-double;
 }

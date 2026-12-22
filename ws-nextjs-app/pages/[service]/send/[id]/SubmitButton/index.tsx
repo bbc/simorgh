@@ -1,6 +1,6 @@
 import { use } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import styles from './styles';
+import styles from './index.module.scss';
 import fallbackTranslations from '../fallbackTranslations';
 
 const Submit = () => {
@@ -11,7 +11,7 @@ const Submit = () => {
   } = use(ServiceContext);
 
   return (
-    <button css={styles.submit} type="submit">
+    <button className={styles.submit} type="submit">
       {submitButton}
     </button>
   );

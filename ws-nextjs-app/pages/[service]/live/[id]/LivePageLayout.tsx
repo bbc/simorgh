@@ -21,7 +21,7 @@ import {
 import Stream from './Stream';
 import Header from './Header';
 import KeyPoints from './KeyPoints';
-import styles from './styles';
+import styles from './LivePageLayout.module.scss';
 import { StreamResponse } from './Post/types';
 import { KeyPointsResponse } from './KeyPoints/types';
 import LatestPostButton from './LatestPostButton';
@@ -256,13 +256,13 @@ const LivePage = ({ pageData, assetId }: LivePageProps) => {
             isSportDataLive={isSportDataLive}
           />
         )}
-        <div css={styles.outerGrid}>
-          <div css={styles.firstSection}>
+        <div className={styles.outerGrid}>
+          <div className={styles.firstSection}>
             {keyPoints && (
               <KeyPoints keyPointsContent={keyPoints.model.blocks} />
             )}
           </div>
-          <div css={styles.secondSection}>
+          <div className={styles.secondSection}>
             {showPortraitVideoCarousel && (
               <PortraitVideoCarousel
                 blocks={portraitVideoItems.portraitVideo.blocks}

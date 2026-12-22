@@ -8,7 +8,7 @@ import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import MetadataContainer from '#app/components/Metadata';
-import styles from './styles';
+import styles from './index.module.scss';
 import { MyNewsPageProps } from '../types';
 import MyNewsPageGuest from './MyNewsPageGuest';
 import MyNewsPageLoading from './MyNewsPageLoading';
@@ -66,7 +66,7 @@ const MyNewsPage = ({ page }: MyNewsPageProps) => {
   };
 
   return (
-    <main css={styles.main}>
+    <main className={styles.main}>
       <MetadataContainer
         title={translations?.myNews?.title}
         lang={lang}
@@ -74,15 +74,15 @@ const MyNewsPage = ({ page }: MyNewsPageProps) => {
         hasAmpPage={false}
       />
       <ATIAnalytics />
-      <div css={styles.inner}>
+      <div className={styles.inner}>
         <noscript>
-          <div css={styles.heading}>
+          <div className={styles.heading}>
             <GenericMessage heading={noJsHeading}>
               {noJsDescription}
             </GenericMessage>
           </div>
         </noscript>
-        <div css={styles.innerContent}>{renderContent()}</div>
+        <div className={styles.innerContent}>{renderContent()}</div>
       </div>
     </main>
   );

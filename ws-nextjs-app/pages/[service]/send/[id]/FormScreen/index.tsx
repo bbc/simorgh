@@ -1,4 +1,5 @@
 import { useEffect, useRef, use } from 'react';
+import clsx from 'clsx';
 import Heading from '#app/components/Heading';
 import { LiveRegionContextProvider } from '#app/components/LiveRegion/LiveRegionContext';
 import LiveRegion from '#app/components/LiveRegion';
@@ -8,8 +9,7 @@ import { UGC_COMPONENT_NAMES } from '../analytics.const';
 import { useFormContext } from '../FormContext';
 import { Section } from '../types';
 import FormField from '../FormField';
-import styles from './styles';
-import headingStyles from './index.module.scss';
+import styles from './index.module.scss';
 import Submit from '../SubmitButton';
 import fallbackTranslations from '../fallbackTranslations';
 import ErrorSummaryBox from '../MessageBox/ErrorSummaryBox';
@@ -79,9 +79,9 @@ export default function FormScreen({
         'section';
 
       return (
-        <fieldset key={sectionKey} css={styles.fieldset}>
+        <fieldset key={sectionKey} className={styles.fieldset}>
           {(sectionText?.title || sectionText?.description) && (
-            <legend css={styles.legend}>
+            <legend className={styles.legend}>
               {sectionText?.title && (
                 <Heading level={2} size="doublePica">
                   {sectionText.title}
@@ -91,7 +91,10 @@ export default function FormScreen({
                 <div
                   // eslint-disable-next-line react/no-danger
                   dangerouslySetInnerHTML={{ __html: sectionText.description }}
-                  css={[styles.description, styles.fieldsetDescription]}
+                  className={clsx(
+                    styles.description,
+                    styles.fieldsetDescription,
+                  )}
                 />
               )}
             </legend>
@@ -111,7 +114,7 @@ export default function FormScreen({
         level={1}
         id="content"
         tabIndex={-1}
-        className={headingStyles.heading}
+        className={styles.heading}
         size="trafalgar"
       >
         {title}
@@ -120,7 +123,7 @@ export default function FormScreen({
         <div
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: description }}
-          css={[styles.description, styles.formDescription]}
+          className={clsx(styles.description, styles.formDescription)}
         />
       )}
       <form onSubmit={handleSubmit} noValidate>
@@ -131,12 +134,14 @@ export default function FormScreen({
           {formSections}
 
           {privacyNotice && (
-            <div css={styles.privacyContainer}>
-              <strong css={styles.privacyHeading}>{dataPolicyHeading}</strong>
+            <div className={styles.privacyContainer}>
+              <strong className={styles.privacyHeading}>
+                {dataPolicyHeading}
+              </strong>
               <div
                 // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{ __html: privacyNotice }}
-                css={styles.privacyNotice}
+                className={styles.privacyNotice}
               />
             </div>
           )}

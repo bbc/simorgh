@@ -1,0 +1,67 @@
+@use '@scss/themeTokens' as theme;
+
+.background {
+  display: none;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--ugc-background);
+  }
+}
+
+.backgroundFixed {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    background: -webkit-image-set(var(--ugc-background-image-set)) center top /
+      cover no-repeat;
+    background: image-set(var(--ugc-background-image-set)) center top / cover
+      no-repeat;
+    background-attachment: fixed;
+  }
+}
+
+.grid {
+  position: relative;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    max-width: theme.$gridWidths-grid-width-1008;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    padding: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    column-gap: theme.$spacings-full;
+  }
+}
+
+.primaryColumn {
+  grid-column: 1 / span 12;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    grid-column: 1 / span 8;
+    padding-bottom: theme.$spacings-quadruple;
+  }
+}
+
+.mainContent {
+  background: theme.$palette-white;
+  outline: #{theme.pixelsToRem-px-to-rem(1)} transparent solid;
+  padding: theme.$spacings-double theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding: theme.$spacings-triple theme.$spacings-full;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-triple theme.$spacings-double;
+  }
+}
+
+.screenContainer {
+  :global(.no-js) & {
+    display: none;
+  }
+}

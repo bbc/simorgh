@@ -18,8 +18,6 @@ import hindiSignInRequiredFixture from '#data/hindi/send/u50853345.json';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
 import { service as mundoServiceConfig } from '#app/lib/config/services/mundo';
 import { service as wsServiceConfig } from '#app/lib/config/services/ws';
-import { GROUP_3_MIN_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
-import { matchers } from '@emotion/jest';
 import { UGC_COMPONENT_NAMES } from './analytics.const';
 import UGCPageLayout from './UGCPageLayout';
 import { PageProps } from './types';
@@ -41,8 +39,6 @@ jest.mock('#app/hooks/useOptimizelyVariation', () => ({
   ...jest.requireActual('#app/hooks/useOptimizelyVariation'),
   default: jest.fn(),
 }));
-
-expect.extend(matchers);
 
 const renderOptions = {
   service: 'hindi' as const,
@@ -544,8 +540,6 @@ describe('UGC Page Layout', () => {
 });
 
 describe('UGC Page Layout background', () => {
-  const media = GROUP_3_MIN_WIDTH.replace('@media ', '');
-
   beforeEach(() => {
     jest.restoreAllMocks();
     mockMatchMedia();
@@ -562,7 +556,7 @@ describe('UGC Page Layout background', () => {
     return act(() => render(<UGCPageLayout pageData={pageData} />));
   };
 
-  it('Falls back to the gradient background and no fixed attachment when pageBackgroundTemplateUrl is absent', async () => {
+  it('uses the gradient fallback when pageBackgroundTemplateUrl is absent', async () => {
     const { getByTestId } = await renderWithSettings({
       replyEmailAddress: 'test@bbc.co.uk',
       retentionPeriodDays: '270',
@@ -570,11 +564,24 @@ describe('UGC Page Layout background', () => {
 
     const backgroundElement = getByTestId('ugc-page-background');
 
-    expect(backgroundElement).toHaveStyleRule('background', /linear-gradient/, {
-      media,
+    expect(backgroundElement.style.getPropertyValue('--ugc-background')).toBe(
+      'linear-gradient(200deg, #A20219 0%, #180109 54%, #180109 90%)',
+    );
+  });
+
+  it('provides WebP and PNG image candidates from the background template URL', async () => {
+    const { getByTestId } = await renderWithSettings({
+      replyEmailAddress: 'test@bbc.co.uk',
+      retentionPeriodDays: '270',
+      pageBackgroundTemplateUrl: 'https://example.com/image/$recipe.jpg',
     });
-    expect(backgroundElement).not.toHaveStyleRule('background-attachment', {
-      media,
-    });
+
+    const backgroundElement = getByTestId('ugc-page-background');
+
+    expect(
+      backgroundElement.style.getPropertyValue('--ugc-background-image-set'),
+    ).toBe(
+      "url(https://example.com/image/1280xn.jpg.webp) type('image/webp'), url(https://example.com/image/1280xn.jpg) type('image/png')",
+    );
   });
 });

@@ -1,0 +1,15 @@
+@use '@scss/themeTokens' as theme;
+
+.actionButtonsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: theme.$spacings-full;
+  margin-top: theme.$spacings-double;
+  margin-bottom: theme.$spacings-triple;
+  flex-wrap: wrap;
+
+  @media #{theme.$mediaQueries-group-1-max-width} {
+    flex-direction: row;
+  }
+}

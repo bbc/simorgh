@@ -1,0 +1,82 @@
+@use '@scss/themeTokens' as theme;
+
+.main {
+  margin-block: 0 theme.$spacings-double;
+  margin-inline: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin-inline: theme.$spacings-double;
+  }
+}
+
+.inner {
+  max-width: 63rem;
+  margin: 0 auto;
+}
+
+.innerContent {
+  :global(.no-js) & {
+    display: none;
+  }
+}
+
+.heading {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-quintuple;
+    margin-bottom: theme.$spacings-sextuple;
+  }
+}
+
+.section {
+  margin-top: theme.$spacings-quadruple;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-sextuple;
+  }
+}
+
+.seeMoreButton {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  gap: theme.$spacings-full;
+  margin: theme.$spacings-double auto 0;
+  padding: theme.$spacings-half theme.$spacings-double;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: theme.$palette-postbox;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: theme.$palette-sport-silver;
+  }
+
+  :global([data-is-dark-ui='true']) &:hover,
+  :global([data-is-dark-ui='true']) &:focus-visible {
+    background-color: theme.$palette-grey-7;
+  }
+}
+
+.seeMoreIcon {
+  width: #{theme.pixelsToRem-px-to-rem(12)};
+  height: #{theme.pixelsToRem-px-to-rem(12)};
+  fill: currentColor;
+  transform: rotate(90deg);
+}
+
+.seeMoreIconFlipped {
+  transform: rotate(-90deg);
+}

@@ -25,7 +25,7 @@ import {
   SERVER_SIDE_RENDER_REQUEST_RECEIVED,
 } from '#app/lib/logger.const';
 import { Services, Variants } from '#models/types/global';
-import styles from './wrappedStyles';
+import styles from './wrapped.module.scss';
 
 interface PageDataParams extends ParsedUrlQuery {
   id: string;
@@ -232,19 +232,19 @@ const pageLayout = () => {
   }, []);
   return (
     <main>
-      <div css={styles.outerGrid}>
-        <div css={styles.wideSection}>
-          <h1 css={styles.h1}>
+      <div className={styles.outerGrid}>
+        <div className={styles.wideSection}>
+          <h1 className={styles.heading}>
             <Calculator /> 2024
           </h1>
           <div>
-            <h2 css={styles.h2}>
+            <h2 className={styles.heading}>
               <Clock /> <span id="timespent" />
             </h2>
-            <h2 css={styles.h2}>
+            <h2 className={styles.heading}>
               <Book />
             </h2>
-            <ul css={styles.ul}>
+            <ul className={styles.list}>
               <li>
                 <Words /> <span id="words" />{' '}
               </li>
@@ -252,11 +252,11 @@ const pageLayout = () => {
                 <Articles /> <span id="article" />{' '}
               </li>
             </ul>
-            <h2 css={styles.h2}>
+            <h2 className={styles.heading}>
               <Favourites />
             </h2>
             <ol id="topiclist" />
-            <h2 css={styles.h2}>
+            <h2 className={styles.heading}>
               <Calendar />
             </h2>
             <canvas

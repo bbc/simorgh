@@ -1,0 +1,19 @@
+@use '@scss/themeTokens' as theme;
+
+.submit {
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-bold');
+  margin-top: theme.$spacings-double;
+  background-color: theme.$palette-service-neutral-core;
+  color: theme.$palette-white;
+  width: 100%;
+  border: none;
+  outline: solid #{theme.pixelsToRem-px-to-rem(1)} transparent;
+  padding: calc(theme.$spacings-full + theme.$spacings-half) 0;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+    background-color: theme.$palette-service-neutral-dark;
+  }
+}

@@ -1,9 +1,11 @@
-import { use } from 'react';
+import { use, type CSSProperties } from 'react';
+import clsx from 'clsx';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import Metadata from '#app/components/Metadata';
 import { AccountContext } from '#app/contexts/AccountContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import styles, { buildImageBackground, fallbackBackground } from './styles';
+import styles from './UGCPageLayout.module.scss';
+import { buildImageBackground, fallbackBackground } from './background';
 import { PageProps } from './types';
 import { FormContext, FormContextProvider } from './FormContext';
 import FormScreen from './FormScreen';
@@ -42,9 +44,19 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
 
   const hasBackgroundImage = Boolean(pageBackgroundTemplateUrl);
 
-  const background = pageBackgroundTemplateUrl
-    ? buildImageBackground(pageBackgroundTemplateUrl)
-    : fallbackBackground;
+  const background: { fallback: string; imageSet?: string } =
+    pageBackgroundTemplateUrl
+      ? buildImageBackground(pageBackgroundTemplateUrl)
+      : { fallback: fallbackBackground };
+  const backgroundStyle: CSSProperties & {
+    '--ugc-background': string;
+    '--ugc-background-image-set'?: string;
+  } = {
+    '--ugc-background': background.fallback,
+    ...(background.imageSet && {
+      '--ugc-background-image-set': background.imageSet,
+    }),
+  };
 
   const fields = sections?.flatMap(section => section.fields ?? []) ?? [];
 
@@ -66,20 +78,21 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
       <ATIAnalytics />
       <div
         data-testid="ugc-page-background"
-        css={[
-          styles.background(background),
+        className={clsx(
+          styles.background,
           hasBackgroundImage && styles.backgroundFixed,
-        ]}
+        )}
+        style={backgroundStyle}
       />
-      <div css={styles.grid}>
-        <div css={styles.primaryColumn}>
-          <main role="main" css={styles.mainContent}>
+      <div className={styles.grid}>
+        <div className={styles.primaryColumn}>
+          <main role="main" className={styles.mainContent}>
             <noscript>
               <GenericMessage heading={noJsHeading}>
                 {noJsDescription}
               </GenericMessage>
             </noscript>
-            <div css={styles.screenContainer}>
+            <div className={styles.screenContainer}>
               {showSignIn && <SignInRequiredScreen />}
               {showForm && (
                 <FormContextProvider

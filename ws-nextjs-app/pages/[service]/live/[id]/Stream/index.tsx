@@ -7,12 +7,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import clsx from 'clsx';
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
 import { StreamResponse } from '../Post/types';
 import Post from '../Post';
-import styles from './styles';
 import textStyles from './index.module.scss';
 
 type Props = {
@@ -92,11 +92,10 @@ const Stream = ({
   return (
     <div id="stream-container" ref={streamRef}>
       <Heading
-        className={textStyles.heading}
-        css={[
-          styles.heading,
-          !contributors && styles.headingNoContributorsPadding,
-        ]}
+        className={clsx(
+          textStyles.heading,
+          !contributors && textStyles.headingNoContributorsPadding,
+        )}
         level={2}
       >
         {liveCoverage}
@@ -112,11 +111,11 @@ const Stream = ({
       {hasSinglePost ? (
         <Post post={streamResults[0]} hasShareApi={hasShareApi} />
       ) : (
-        <ol role="list" css={styles.orderedList}>
+        <ol role="list" className={textStyles.orderedList}>
           {streamResults.map((post, index) => (
             <li
               key={post.urn}
-              css={styles.listItem}
+              className={textStyles.listItem}
               {...(index === 0 && { ref: firstPostRef })}
             >
               <Post post={post} hasShareApi={hasShareApi} />
