@@ -1,5 +1,9 @@
 @use '@scss/themeTokens' as theme;
 
+:global(body):has(.modal) {
+  overflow: hidden;
+}
+
 .modal {
   position: fixed;
   inset: 0;

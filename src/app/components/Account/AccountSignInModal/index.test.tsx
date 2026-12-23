@@ -104,17 +104,6 @@ describe('AccountSignInModal', () => {
     expect(signInLink).toBeInTheDocument();
   });
 
-  it('prevents the page from scrolling while open and restores it on close', () => {
-    document.body.style.overflow = 'scroll';
-    const { unmount } = renderComponent();
-
-    expect(document.body.style.overflow).toBe('hidden');
-
-    unmount();
-
-    expect(document.body.style.overflow).toBe('scroll');
-  });
-
   it('passes the background images as CSS custom properties', () => {
     renderComponent();
 

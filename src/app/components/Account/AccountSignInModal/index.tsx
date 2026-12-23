@@ -1,4 +1,4 @@
-import { use, useCallback, useEffect, type CSSProperties } from 'react';
+import { use, useCallback, type CSSProperties } from 'react';
 import { Close } from '#app/components/icons';
 import useTrappedFocus from '#app/hooks/useTrappedFocus';
 import useDismissOnOutsideInteraction from '#app/hooks/useDismissOnOutsideInteraction';
@@ -29,18 +29,6 @@ const getImageSectionStyle = (): ImageSectionStyle => {
     '--tablet-image': `url(${imagesPath}/news_tablet_image.webp)`,
     '--desktop-image': `url(${imagesPath}/news_desktop_image.webp)`,
   };
-};
-
-const useBodyScrollLock = () => {
-  useEffect(() => {
-    const { style } = document.body;
-    const previousOverflow = style.overflow;
-    style.overflow = 'hidden';
-
-    return () => {
-      style.overflow = previousOverflow;
-    };
-  }, []);
 };
 
 type AccountSignInModalProps = {
@@ -89,8 +77,6 @@ const AccountSignInModal = ({
     onDismiss: handleClose,
     containerRef,
   });
-
-  useBodyScrollLock();
 
   return (
     <div
