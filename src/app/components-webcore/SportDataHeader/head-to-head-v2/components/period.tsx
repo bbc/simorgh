@@ -2,7 +2,7 @@ import { use } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { isLiveStatus } from '../helpers/event-status-groups';
 import getFallbackFootballPeriodLabel from '../helpers/getFallbackFootballPeriodLabel';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { EventStatusType, RunningScores } from '../types';
 
 interface PeriodLabels {
@@ -37,7 +37,8 @@ const Period = ({
   const periodValue = period?.translation || period?.value;
   return (
     <div
-      css={styles.period({ isLive: isLiveStatus(status) })}
+      className={styles.period}
+      data-live={isLiveStatus(status)}
       aria-hidden="true"
     >
       <div>{periodValue}</div>
