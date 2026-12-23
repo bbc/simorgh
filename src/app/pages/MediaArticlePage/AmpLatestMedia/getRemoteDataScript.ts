@@ -44,9 +44,10 @@ const getRemoteDataScript = ({
     };
   };
   const getRemoteData = async () => {
+    const empty = { items: { items: [], hasItems: false } };
     try {
       const response = await fetch(${serialize(endpoint)});
-      if (!response.ok) return { items: [] };
+      if (!response.ok) return empty;
       const { data } = await response.json();
       const records = Array.isArray(data) ? data
         : data && typeof data === 'object'
@@ -72,8 +73,8 @@ const getRemoteDataScript = ({
             timestamp: formatDate(item.firstPublished)
           };
         });
-      return { items: items.length ? [{ items }] : [] };
-    } catch { return { items: [] }; }
+      return { items: { items, hasItems: items.length > 0 } };
+    } catch { return empty; }
   };
   exportFunction('getRemoteData', getRemoteData);
 `;

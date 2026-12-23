@@ -72,8 +72,9 @@ describe('AMP recommendations', () => {
     });
 
     expect(fetch).toHaveBeenCalledWith(endpoint);
-    expect(result.items[0].items).toHaveLength(4);
-    expect(result.items[0].items[0]).toEqual({
+    expect(result.items.hasItems).toBe(true);
+    expect(result.items.items).toHaveLength(4);
+    expect(result.items.items[0]).toEqual({
       title: item.title,
       href: item.href,
       image: {
@@ -123,9 +124,9 @@ describe('AMP recommendations', () => {
         ],
       },
     });
-    expect(result.items[0].items).toHaveLength(2);
-    expect(result.items[0].items[0].image.alt).toBe('A photo');
-    expect(result.items[0].items[1].image).toBeNull();
+    expect(result.items.items).toHaveLength(2);
+    expect(result.items.items[0].image.alt).toBe('A photo');
+    expect(result.items.items[1].image).toBeNull();
   });
 
   it.each([
@@ -136,7 +137,7 @@ describe('AMP recommendations', () => {
     { error: new Error('Offline') },
   ])('returns no journey on empty or failed requests: %p', async input => {
     const { result } = await executeScript(input);
-    expect(result).toEqual({ items: [] });
+    expect(result).toEqual({ items: { items: [], hasItems: false } });
   });
 
   it('renders AMP data and list components with translated accessible template content', () => {
@@ -150,6 +151,7 @@ describe('AMP recommendations', () => {
       'src',
       'amp-script:amp-recommendations-data.getRemoteData',
     );
+    expect(list).toHaveAttribute('single-item');
     expect(container.querySelector('amp-script')).toHaveAttribute('nodom');
     const template = container.querySelector('template');
     expect(template?.querySelector('section')).toHaveAttribute(

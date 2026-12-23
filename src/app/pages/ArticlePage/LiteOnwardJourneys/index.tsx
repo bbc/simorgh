@@ -130,6 +130,16 @@ const SectionPlaceholder = ({
     hidden
     className={className ?? styles.section}
     aria-labelledby={headingId}
+    data-testid={
+      {
+        topStories: 'top-stories',
+        features: 'features',
+        latestMedia: 'latest-media',
+        mostRead: undefined,
+        recommendations: undefined,
+      }[section]
+    }
+    data-e2e={section === 'mostRead' ? 'most-read' : undefined}
     {...{ [SECTION_ATTRIBUTE]: section }}
   >
     <Heading level={2} size="greatPrimer" id={headingId}>

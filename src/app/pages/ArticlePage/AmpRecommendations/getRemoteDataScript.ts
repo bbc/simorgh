@@ -69,19 +69,20 @@ const getRemoteDataScript = ({
     };
   };
   const getRemoteData = async () => {
+    const empty = { items: { items: [], hasItems: false } };
     try {
       const response = await fetch(${serialize(endpoint)});
-      if (!response.ok) return { items: [] };
+      if (!response.ok) return empty;
       const { data } = await response.json();
-      if (!Array.isArray(data?.items)) return { items: [] };
+      if (!Array.isArray(data?.items)) return empty;
       const items = data.items.filter(item => item && typeof item.title === 'string'
         && item.title && safeUrl(item.href, true)
         && getId(item.id) !== getId(${serialize(articleId)})
         && getId(item.href) !== getId(${serialize(articleId)}))
         .slice(0, 4)
         .map(item => ({ title: item.title, href: item.href, image: getImage(item) }));
-      return { items: items.length ? [{ items }] : [] };
-    } catch { return { items: [] }; }
+      return { items: { items, hasItems: items.length > 0 } };
+    } catch { return empty; }
   };
   exportFunction('getRemoteData', getRemoteData);
 `;

@@ -88,8 +88,9 @@ describe('AMP latest media', () => {
     expect(url.searchParams.get('variant')).toBe('lat');
     expect(url.searchParams.get('service')).toBe('serbian');
     expect(fetch).toHaveBeenCalledWith(endpoint);
-    expect(result.items[0].items).toHaveLength(2);
-    expect(result.items[0].items[0]).toMatchObject({
+    expect(result.items.hasItems).toBe(true);
+    expect(result.items.items).toHaveLength(2);
+    expect(result.items.items[0]).toMatchObject({
       title: item.title,
       href: item.link,
       mediaType: 'Video',
@@ -105,7 +106,7 @@ describe('AMP latest media', () => {
       },
       timestamp: { iso: '2026-01-02' },
     });
-    expect(result.items[0].items[1]).toMatchObject({
+    expect(result.items.items[1]).toMatchObject({
       mediaType: 'Listen',
       duration: null,
       timestamp: null,
@@ -122,9 +123,9 @@ describe('AMP latest media', () => {
       },
     });
     expect(
-      result.items[0].items.map((entry: { title: string }) => entry.title),
+      result.items.items.map((entry: { title: string }) => entry.title),
     ).toEqual(['Second', 'Third']);
-    expect(result.items[0].items[0].duration.text).toBe('4:39');
+    expect(result.items.items[0].duration.text).toBe('4:39');
   });
 
   it('rejects unsafe links and drops unsafe images without dropping their headline', async () => {
@@ -136,8 +137,8 @@ describe('AMP latest media', () => {
         { ...item, imageUrl: 'http://example.com/image.jpg' },
       ],
     });
-    expect(result.items[0].items).toHaveLength(1);
-    expect(result.items[0].items[0].image).toBeNull();
+    expect(result.items.items).toHaveLength(1);
+    expect(result.items.items[0].image).toBeNull();
   });
 
   it.each([
@@ -149,7 +150,7 @@ describe('AMP latest media', () => {
     { error: new Error('Offline') },
   ])('renders no journey for empty/error responses: %p', async input => {
     const { result } = await executeScript(input);
-    expect(result).toEqual({ items: [] });
+    expect(result).toEqual({ items: { items: [], hasItems: false } });
   });
 
   it('renders an accessible AMP template with audio/video duration and timestamp', () => {
@@ -162,6 +163,7 @@ describe('AMP latest media', () => {
       'src',
       'amp-script:amp-latest-media-data.getRemoteData',
     );
+    expect(container.querySelector('amp-list')).toHaveAttribute('single-item');
     const template = container.querySelector('template');
     expect(template?.querySelector('section')).toHaveAttribute(
       'aria-labelledby',

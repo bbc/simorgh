@@ -48,9 +48,13 @@ const AmpJourney = ({
       width="auto"
       height="300"
       aria-live="off"
-      {...{ binding: 'no', noloading: '' }}
+      {...{ binding: 'no', noloading: '', 'single-item': '' }}
     >
-      <template {...{ type: 'amp-mustache' }}>{children}</template>
+      <template {...{ type: 'amp-mustache' }}>
+        {'{{#hasItems}}'}
+        {children}
+        {'{{/hasItems}}'}
+      </template>
       <button type="button" className={styles.overflow} {...{ overflow: '' }}>
         {title}
       </button>

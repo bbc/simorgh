@@ -737,11 +737,14 @@ export const assertResonancePageView = async ({
       payload =>
         payload.events?.some(event => event.event_name === 'page.display'),
     );
+  const legacyPageView = sendsResonanceEvents
+    ? undefined
+    : waitForPageViewRequest({ page, appEnv, applicationType });
 
   await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
 
   if (!sendsResonanceEvents) {
-    await page.waitForLoadState('networkidle');
+    await legacyPageView;
     expect(resonanceEventRequests).toHaveLength(0);
     return;
   }

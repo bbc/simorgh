@@ -1214,7 +1214,7 @@ describe('Lite onward journeys', () => {
       expect(read('recommendations')).toContain('midarticle-mostread');
     });
 
-    it('observes the rendered section and sends the view beacon once', () => {
+    it('observes each rendered item and sends the view beacon once', () => {
       jest.useFakeTimers();
       window.IntersectionObserver =
         MockIntersectionObserver as unknown as typeof IntersectionObserver;
@@ -1225,18 +1225,27 @@ describe('Lite onward journeys', () => {
       setup({ journeys: [{ kind: 'mostRead' }] });
       respond(0, { data: { items: items(2) } });
 
-      const list = root('mostRead')?.querySelector('ul') as HTMLElement;
-      const viewUrl = list.getAttribute('data-static-reverb-view') as string;
+      const entries = Array.from(root('mostRead')!.querySelectorAll('li'));
+      const viewUrl = entries[0].getAttribute(
+        'data-static-reverb-view',
+      ) as string;
       expect(viewUrl).toBeTruthy();
       expect(viewUrl).not.toMatch(/LITEOJ|987654321|987654322/);
-      expect(MockIntersectionObserver.instances[0].targets).toEqual([list]);
+      expect(MockIntersectionObserver.instances[0].targets).toEqual(entries);
+      expect(
+        root('mostRead')?.querySelector('[data-e2e="most-read"]'),
+      ).toBeTruthy();
 
       MockIntersectionObserver.instances[0].intersect();
       MockIntersectionObserver.instances[0].intersect();
       jest.advanceTimersByTime(1000);
       expect(beacon).toHaveBeenCalledTimes(1);
       expect(beacon).toHaveBeenCalledWith({ reverbUrl: viewUrl });
-      expect(MockIntersectionObserver.instances[0].unobserved).toContain(list);
+      entries.forEach(entry =>
+        expect(MockIntersectionObserver.instances[0].unobserved).toContain(
+          entry,
+        ),
+      );
     });
 
     it('tracks each top stories and features block separately', () => {
@@ -1258,11 +1267,23 @@ describe('Lite onward journeys', () => {
       ).querySelectorAll('ul');
       const views = Array.from(lists).map(list =>
         decodeURIComponent(
-          list.getAttribute('data-static-reverb-view') as string,
+          list
+            .querySelector('li')
+            ?.getAttribute('data-static-reverb-view') as string,
         ),
       );
       expect(views[0]).toContain('top-stories');
       expect(views[1]).toContain('features');
+      expect(
+        root('topStoriesAndFeatures')?.querySelector(
+          '[data-testid="top-stories"]',
+        ),
+      ).toBeTruthy();
+      expect(
+        root('topStoriesAndFeatures')?.querySelector(
+          '[data-testid="features"]',
+        ),
+      ).toBeTruthy();
       expect(MockIntersectionObserver.instances[0].targets).toHaveLength(2);
       expect(
         lists[0].querySelector('a')?.getAttribute('data-static-reverb-click'),

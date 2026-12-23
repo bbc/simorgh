@@ -778,6 +778,8 @@ const script = String.raw`
     var tracking = config.tracking[key];
     var context;
     var index;
+    var item;
+    var viewUrl;
     if (!section || !items.length) { return; }
     lists = findAll(section, ATTRIBUTES.list);
     list = lists[0];
@@ -789,16 +791,20 @@ const script = String.raw`
       showLastUpdated: extra && extra.showLastUpdated
     };
     while (list.firstChild) { list.removeChild(list.firstChild); }
+    viewUrl = tracking && tracking.view ? getTrackingUrl(tracking.view, {
+      text: '', resourceId: '', position: 0, itemCount: items.length
+    }) : null;
     for (index = 0; index < items.length; index += 1) {
-      list.appendChild(renderItem(items[index], index, context));
+      item = renderItem(items[index], index, context);
+      if (viewUrl) { item.setAttribute(VIEW_ATTRIBUTE, viewUrl); }
+      list.appendChild(item);
     }
     section.removeAttribute('hidden');
     container.removeAttribute('hidden');
-    if (tracking && tracking.view) {
-      list.setAttribute(VIEW_ATTRIBUTE, getTrackingUrl(tracking.view, {
-        text: '', resourceId: '', position: 0, itemCount: items.length
-      }));
-      observeViews(list);
+    if (viewUrl) {
+      for (index = 0; index < list.children.length; index += 1) {
+        observeViews(list.children[index]);
+      }
     }
   }
 
