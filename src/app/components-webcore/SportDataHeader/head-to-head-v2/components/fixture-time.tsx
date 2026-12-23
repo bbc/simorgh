@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import { getLocalisedTime } from '../helpers/localise-datetime';
 
 interface TimeData {
@@ -24,7 +24,7 @@ const Time = ({ date, time }: TimeProps) => {
 
   return (
     <>
-      <time css={styles.fixtureTime} aria-hidden="true">
+      <time className={styles.fixtureTime} aria-hidden="true">
         {localisedTime}
       </time>
 

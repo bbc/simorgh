@@ -1,6 +1,6 @@
+import Blocks from '#app/components/Blocks';
 import Paragraph from '../Paragraph';
 import unorderedList from '../BulletedList';
-import Blocks from '../Blocks';
 
 const ArticleParagraph = props => <Paragraph {...props} isArticleBody />;
 

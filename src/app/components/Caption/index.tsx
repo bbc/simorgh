@@ -2,8 +2,8 @@
 import { use } from 'react';
 import clsx from 'clsx';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import Blocks from '#app/legacy/containers/Blocks';
 import { OptimoBlock } from '#app/models/types/optimo';
+import Blocks from '../Blocks';
 import DecoratedInline from '../DecoratedInline';
 import VisuallyHiddenText from '../VisuallyHiddenText';
 import styles from './index.style';

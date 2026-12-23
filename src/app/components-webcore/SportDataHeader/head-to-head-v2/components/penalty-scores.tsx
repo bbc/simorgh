@@ -1,7 +1,7 @@
 import { use } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { HeadToHeadV2Data } from '../types';
 
 interface PenaltyScoresProps {
@@ -41,16 +41,18 @@ const PenaltyScores = ({ data }: PenaltyScoresProps) => {
     data[loserOnPenalties].runningScores?.penaltyShootout;
 
   return (
-    <div css={styles.penaltyScoresContainer}>
+    <div className={styles.penaltyScoresContainer}>
       <VisuallyHiddenText>
         {`${winnerOnPenaltiesName} ${prefix} ${winnerOnPenaltiesScore} - ${loserOnPenaltiesScore} ${suffix}`}
       </VisuallyHiddenText>
       <div
-        css={styles.penaltiesText}
+        className={styles.penaltiesText}
         aria-hidden="true"
         data-testid="penalties-text"
       >
-        <span css={styles.winningTeamName}>{`${winnerOnPenaltiesName}`}</span>
+        <span
+          className={styles.winningTeamName}
+        >{`${winnerOnPenaltiesName}`}</span>
         {` ${prefix} ${winnerOnPenaltiesScore}-${loserOnPenaltiesScore} ${shortSuffix}`}
       </div>
     </div>
