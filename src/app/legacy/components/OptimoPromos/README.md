@@ -12,13 +12,13 @@ The Compound Component pattern can be found inside the `index.jsx` entry point w
 > - Image
 > - Link
 > - Lists
-> - MediaIndicator
 >
 > ### Components outside this folders:
 >
 > - Timestamp
 > - LiveLabel
 > - Image
+> - MediaIndicator (`#app/components/MediaIndicator`, not part of `Promo`; pass it the `mediaType`)
 
 The entry point also wraps the Promo children in a React Context Provider, and provides the following parameters:
 
@@ -105,7 +105,7 @@ More [here](https://github.com/bbc/simorgh/issues/9652)
     ariaLabelledBy={ariaLabelledBy}
     eventTrackingData={eventTrackingData}
   >
-    <Promo.MediaIndicator />
+    <MediaIndicator mediaType={mediaType} />
     <Promo.Title as="div">
       <Promo.Link>
         <Promo.Content headline={headline} />

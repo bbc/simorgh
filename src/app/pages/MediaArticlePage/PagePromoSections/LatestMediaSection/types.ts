@@ -25,4 +25,5 @@ export type LatestMediaItemProp = {
 
 export type LatestMediaIndicatorProp = {
   duration: string;
+  mediaType?: Media;
 };

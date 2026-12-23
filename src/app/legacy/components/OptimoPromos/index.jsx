@@ -6,7 +6,6 @@ import { ServiceContext } from '../../../contexts/ServiceContext';
 
 import Title from './Title';
 import Link from './Link';
-import MediaIndicator from './MediaIndicator';
 import Content from './Content';
 import { PromoWrapper, ContentWrapper } from './index.styles';
 import Image from './Image';
@@ -44,7 +43,6 @@ const Promo = ({
 
 Promo.ContentWrapper = ContentWrapper;
 Promo.Title = Title;
-Promo.MediaIndicator = MediaIndicator;
 Promo.Link = Link;
 Promo.Content = Content;
 
