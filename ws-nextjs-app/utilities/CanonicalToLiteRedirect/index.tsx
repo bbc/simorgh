@@ -1,5 +1,3 @@
-import isLiteSupported from '#utilities/isLiteSupported';
-
 export const redirectScript = (window: Window) => {
   const { pathname } = window.location;
 
@@ -49,15 +47,7 @@ export const OptOutOfLiteRedirect = () => {
 
 // THIS COMPONENT IS ONLY TO BE USED WITH CANONICAL RENDERERS
 // DO NOT USE IT WITH LITE AND AMP RENDERERS
-export default ({
-  nonce = null,
-  pageType,
-}: {
-  nonce?: string | null;
-  pageType: string;
-}) => {
-  if (!isLiteSupported(pageType)) return null;
-
+export default ({ nonce = null }: { nonce?: string | null } = {}) => {
   return (
     <script {...(nonce ? { nonce } : {})}>
       {`

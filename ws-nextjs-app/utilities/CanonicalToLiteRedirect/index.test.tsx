@@ -1,6 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server';
-import { ARTICLE_PAGE, UGC_PAGE } from '#app/routes/utils/pageTypes';
-import CanonicalToLiteRedirect, { optOutScript, redirectScript } from '.';
+import { optOutScript, redirectScript } from '.';
 
 describe('LiteRedirect', () => {
   it.each([
@@ -92,21 +90,5 @@ describe('LiteRedirect', () => {
       'isOptedIntoLiteRedirect',
       'false',
     ]);
-  });
-
-  it('should render the redirect script on pages with a Lite version', () => {
-    const markup = renderToStaticMarkup(
-      <CanonicalToLiteRedirect pageType={ARTICLE_PAGE} />,
-    );
-
-    expect(markup).toContain('<script>');
-  });
-
-  it('should not render the redirect script on send pages', () => {
-    const markup = renderToStaticMarkup(
-      <CanonicalToLiteRedirect pageType={UGC_PAGE} />,
-    );
-
-    expect(markup).toBe('');
   });
 });

@@ -193,7 +193,7 @@ export default class AppDocument extends Document<DocProps> {
         return (
           <Html lang="en-GB" {...htmlAttrs} className={NO_JS_CLASSNAME}>
             <Head nonce={nonce}>
-              <CanonicalToLiteRedirect nonce={nonce} pageType={pageType} />
+              <CanonicalToLiteRedirect nonce={nonce} />
               <ReverbTemplate nonce={nonce} />
               <script
                 type="text/javascript"

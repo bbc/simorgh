@@ -66,18 +66,6 @@ describe('litePageTransforms', () => {
       expect(modifiedHtml).toEqual(originalHtml);
     });
 
-    it('should not append .lite suffix to send page hrefs', () => {
-      const originalHtml = `
-        <a href="https://www.bbc.com/pidgin/send/u50853577">Contact us</a>
-        <a href="https://www.bbc.com/serbian/send/u50853665">Contact us</a>
-        <a href="/mundo/send/u50853489">Contact us</a>
-      `;
-
-      const modifiedHtml = litePageTransforms(originalHtml);
-
-      expect(modifiedHtml).toEqual(originalHtml);
-    });
-
     it('should not append .lite suffix when no anchor tags are present', () => {
       const originalHtml = '<p>I am a paragraph</p>';
 
