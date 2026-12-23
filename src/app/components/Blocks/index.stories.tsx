@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import Blocks from '.';
 import readme from './README.md';
 import metadata from './metadata.json';
