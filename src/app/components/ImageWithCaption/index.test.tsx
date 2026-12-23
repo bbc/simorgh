@@ -97,6 +97,13 @@ describe('Image', () => {
       const sizesAttribute = sourceEl?.getAttribute('sizes');
       expect(sizesAttribute).toBe('100vw');
     });
+    it('should combine its own figure class with a consumer className', () => {
+      render(
+        <ImageContainer sizes="100vw" className="consumerClass" {...data} />,
+      );
+      const figureEl = document.querySelector('figure');
+      expect(figureEl).toHaveClass('figure', 'consumerClass');
+    });
     it('should preload an image if the image is before the 5th block', async () => {
       render(
         <ImageContainer sizes="100vw" position={[4]} {...data} shouldPreload />,
