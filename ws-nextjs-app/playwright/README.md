@@ -155,7 +155,7 @@ These timezone files are generated at runtime and are gitignored. Cypress and Ne
 node scripts/generateMomentTimezoneData.js
 ```
 
-If you see an error similar to the following, check that timezone generation completes before Playwright discovers tests:
+If you see an error similar to the following, run `node scripts/generateMomentTimezoneData.js` from `ws-nextjs-app/` and check that `SIMORGH_PLAYWRIGHT_TIMEZONES_PREPARED` isn't already set in your shell, as this skips the generation step:
 
 ```
 Cannot find module '#psammead/moment-timezone-include/tz/...'

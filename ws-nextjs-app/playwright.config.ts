@@ -2,6 +2,7 @@ import { defineConfig, type ReporterDescription } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
+// Playwright reloads this config in each worker, so generate timezone files only once per run.
 if (!process.env.SIMORGH_PLAYWRIGHT_TIMEZONES_PREPARED) {
   execFileSync(process.execPath, [
     path.join(__dirname, 'scripts/generateMomentTimezoneData.js'),
