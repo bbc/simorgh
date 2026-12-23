@@ -14,7 +14,7 @@ import Headings from '#containers/Headings';
 import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
 import gist from '#containers/Gist';
 import TextContainer from '#containers/Text';
-import Blocks from '#containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Timestamp from '#containers/ArticleTimestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import MediaLoader from '#app/components/MediaLoader';

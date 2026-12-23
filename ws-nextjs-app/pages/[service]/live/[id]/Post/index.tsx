@@ -2,7 +2,7 @@ import { use } from 'react';
 import { OptimoBlock } from '#models/types/optimo';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
-import Blocks from '#app/legacy/containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Paragraph from '#app/legacy/containers/Paragraph';
 import UnorderedList from '#app/legacy/containers/BulletedList';
 import MediaLoader from '#app/components/MediaLoader';
