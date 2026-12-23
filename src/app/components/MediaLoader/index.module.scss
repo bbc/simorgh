@@ -1,0 +1,25 @@
+@use '@scss/themeTokens' as theme;
+
+figcaption.captionPortrait {
+  margin-inline: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-inline: 0;
+  }
+}
+
+figcaption.captionAudio {
+  margin: theme.$spacings-double theme.$spacings-full theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin: theme.$spacings-double theme.$spacings-double 0;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin: theme.$spacings-triple theme.$spacings-double 0;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    margin: theme.$spacings-triple 0 0;
+  }
+}

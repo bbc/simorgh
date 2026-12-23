@@ -6,8 +6,7 @@ import { OptimoBlock } from '#app/models/types/optimo';
 import Blocks from '../Blocks';
 import DecoratedInline from '../DecoratedInline';
 import VisuallyHiddenText from '../VisuallyHiddenText';
-import styles from './index.style';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 import Fragment from '../Fragment';
 import Text from '../Text';
 import DecoratedInlineLink from '../DecoratedInlineLink';
@@ -58,8 +57,7 @@ const renderCaption = (
   className?: string,
 ) => (
   <Text
-    className={clsx(textStyles.caption, className)}
-    css={styles.captionStyles}
+    className={clsx(styles.caption, className)}
     size="longPrimer"
     fontVariant="sansRegular"
     as="figcaption"
