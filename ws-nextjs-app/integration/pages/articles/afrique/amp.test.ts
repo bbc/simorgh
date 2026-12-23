@@ -8,6 +8,7 @@ import runGistTests from '../gistTests';
 import runMediaPlayerCaptionTests from '../../../common/mediaPlayerCaption';
 import runMediaPlayerPlaceholderTests from '../../../common/mediaPlayerPlaceholderTestsAmp';
 import runImageCopyrightBBC from '../../../common/imageCopyrightBBC';
+import { runAmpAdsTests } from '../../../common';
 
 describe('AMP', () => {
   describe(pageType, () => {
@@ -15,6 +16,7 @@ describe('AMP', () => {
     runMediaPlayerCaptionTests();
     runMediaPlayerPlaceholderTests();
     runImageCopyrightBBC();
+    runAmpAdsTests();
 
     it.each([
       ['amp-geo-pending', 'none'],
