@@ -52,6 +52,24 @@ describe('SkipLinkWrapper', () => {
     );
   });
 
+  it('describes the skip link by the given element when describedById is set', () => {
+    render(
+      <SkipLinkWrapper
+        endTextId="end-of-content"
+        text="Skip content"
+        endTextVisuallyHidden="End of content"
+        describedById="caption"
+      >
+        <span>Page content</span>
+      </SkipLinkWrapper>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Skip content' })).toHaveAttribute(
+      'aria-describedby',
+      'caption',
+    );
+  });
+
   it('can be reached with the keyboard', async () => {
     const user = userEvent.setup();
 

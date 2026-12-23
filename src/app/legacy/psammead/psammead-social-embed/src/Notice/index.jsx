@@ -5,7 +5,8 @@ import {
   GEL_SPACING,
 } from '#psammead/gel-foundations/src/spacings';
 
-import { detokenise, dictionaryFactory } from '../utilities';
+import detokenise from '#app/lib/utilities/detokenise';
+import { dictionaryFactory } from '../utilities';
 
 const BORDER_WEIGHT = '0.0625rem';
 

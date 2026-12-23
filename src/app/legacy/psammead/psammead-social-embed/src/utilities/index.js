@@ -1,4 +1,5 @@
 import { ARTICLE_PAGE, LIVE_PAGE } from '#app/routes/utils/pageTypes';
+import detokenise from '#app/lib/utilities/detokenise';
 
 /**
  * Returns a string of a known provider name.
@@ -14,17 +15,6 @@ export const getProviderName = provider => {
     facebook: 'Facebook',
     tiktok: 'TikTok',
   }[provider];
-};
-
-/**
- * Returns a string that has had its tokens replaced.
- * @param {String} text A word or words containing tokens.
- * @param {Object} dictionary An object which maps keys as tokens to values.
- */
-export const detokenise = (text, dictionary) => {
-  if (typeof text !== 'string' || dictionary !== Object(dictionary))
-    return null;
-  return text.replace(/%\w+%/g, match => dictionary[match] || match);
 };
 
 /**

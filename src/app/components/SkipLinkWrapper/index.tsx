@@ -7,6 +7,7 @@ interface SkipLinkWrapperProps {
   text: string;
   endTextVisuallyHidden: string;
   terms?: Record<string, string>;
+  describedById?: string;
 }
 
 const SkipLinkWrapper = ({
@@ -15,9 +16,14 @@ const SkipLinkWrapper = ({
   text,
   endTextVisuallyHidden,
   terms = {},
+  describedById,
 }: PropsWithChildren<SkipLinkWrapperProps>) => (
   <div className={styles.wrapper}>
-    <a className={styles.skipLink} href={`#${endTextId}`}>
+    <a
+      className={styles.skipLink}
+      href={`#${endTextId}`}
+      aria-describedby={describedById}
+    >
       {detokenise(text, terms)}
     </a>
     {children}
