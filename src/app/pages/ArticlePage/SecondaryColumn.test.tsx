@@ -11,6 +11,11 @@ jest.mock('#app/components/OnwardJourneyPlaceholder/lazy', () => ({
   default: () => <div data-testid="secondary-column-placeholder" />,
 }));
 
+jest.mock('./AmpSecondaryColumn', () => ({
+  __esModule: true,
+  default: () => <div data-testid="amp-secondary-column" />,
+}));
+
 jest.mock('#app/contexts/ArticleOnwardJourneysContext', () => ({
   __esModule: true,
   ...jest.requireActual('#app/contexts/ArticleOnwardJourneysContext'),
@@ -67,5 +72,52 @@ describe('SecondaryColumn', () => {
     expect(
       screen.getByTestId('secondary-column-placeholder'),
     ).toBeInTheDocument();
+  });
+
+  it('renders the AMP journeys for eligible articles when enabled', () => {
+    jest.mocked(useOnwardJourneyRequest).mockReturnValue({
+      article: null,
+      isEnabled: false,
+      requestOnwardJourney: jest.fn(),
+    });
+
+    render(
+      <SecondaryColumn
+        pageData={{
+          ...pageData,
+          metadata: { ...pageData.metadata, type: 'article' },
+        }}
+      />,
+      {
+        isAmp: true,
+        pathname: '/news/articles/c0g992jmmkko.amp',
+        toggles: { clientSideOjs: { enabled: true } },
+      },
+    );
+
+    expect(screen.getByTestId('amp-secondary-column')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('secondary-column-placeholder'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('does not render the AMP journeys when the toggle is disabled', () => {
+    render(
+      <SecondaryColumn
+        pageData={{
+          ...pageData,
+          metadata: { ...pageData.metadata, type: 'article' },
+        }}
+      />,
+      {
+        isAmp: true,
+        pathname: '/news/articles/c0g992jmmkko.amp',
+        toggles: { clientSideOjs: { enabled: false } },
+      },
+    );
+
+    expect(
+      screen.queryByTestId('amp-secondary-column'),
+    ).not.toBeInTheDocument();
   });
 });

@@ -96,6 +96,8 @@ import {
   useOnwardJourneyRequest,
 } from '../../contexts/ArticleOnwardJourneysContext';
 import { MostReadData } from '../../components/MostRead/types';
+import { getArticleId as getArticleIdFromPath } from '../../routes/utils/constructPageFetchUrl';
+import AmpRecommendations from './AmpRecommendations';
 
 const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
 const Recommendations = dynamic(
@@ -297,8 +299,10 @@ const RecommendationsBlock = ({
   experimentProps?: ComponentExperimentProps;
 }) => {
   const onwardJourneyContext = useOnwardJourneyRequest();
+  const { isAmp, pathname } = use(RequestContext);
   const { mostRead } = use(ServiceContext);
   const { enabled } = useToggle('midArticleOnwardJourney');
+  const ampArticleId = pathname ? getArticleIdFromPath(pathname) : undefined;
   const recommendations =
     data ??
     (onwardJourney === 'mostRead'
@@ -309,6 +313,10 @@ const RecommendationsBlock = ({
       : []);
 
   if (!enabled || !mostRead?.hasMostRead) return null;
+
+  if (isAmp && onwardJourney === 'mostRead' && ampArticleId) {
+    return <AmpRecommendations articleId={ampArticleId} />;
+  }
 
   if (
     onwardJourney === 'mostRead' &&

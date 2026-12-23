@@ -247,8 +247,8 @@ describe('Navigation - Canonical', () => {
       });
 
       it('does not show the related articles block on Lite pages', () => {
-        // @ts-expect-error partial data for testing purposes
         const { queryByTestId } = render(
+          // @ts-expect-error partial data for testing purposes
           <CanonicalNavigation {...navigationProps} blocks={blocks} />,
           {
             isLite: true,

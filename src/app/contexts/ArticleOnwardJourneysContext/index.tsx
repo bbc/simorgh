@@ -22,8 +22,11 @@ import {
 import { getArticleId } from '#app/routes/utils/constructPageFetchUrl';
 import { PageTypes } from '#app/models/types/global';
 import useToggle from '#app/hooks/useToggle';
+import { LatestMedia } from '#app/pages/MediaArticlePage/PagePromoSections/LatestMediaSection/types';
+import nodeLogger from '#lib/logger.node';
 
 const { WEB_CDN_URL } = getEnvConfig();
+const logger = nodeLogger(__filename);
 
 type OnwardJourneyData = {
   topStoriesAndFeatures?: Partial<
@@ -130,6 +133,47 @@ const safelyFetchOnwardJourney = async <T,>(
   } catch {
     return undefined;
   }
+};
+
+const isLatestMedia = (value: unknown): value is LatestMedia => {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<LatestMedia>;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.title === 'string' &&
+    typeof item.description === 'string' &&
+    typeof item.link === 'string' &&
+    typeof item.imageUrl === 'string' &&
+    typeof item.duration === 'string' &&
+    typeof item.firstPublished === 'string' &&
+    (item.type === 'audio' || item.type === 'video')
+  );
+};
+
+const getLatestMediaValues = (data: unknown): unknown[] | undefined => {
+  if (Array.isArray(data)) return data;
+  if (
+    data &&
+    typeof data === 'object' &&
+    Object.keys(data).every(key => /^\d+$/.test(key))
+  ) {
+    return Object.values(data);
+  }
+  return undefined;
+};
+
+const normaliseLatestMedia = (data: unknown, articleId?: string) => {
+  const values = getLatestMediaValues(data);
+  if (!values) {
+    logger.error('latest_media_invalid_response');
+    return undefined;
+  }
+
+  const items = values.filter(isLatestMedia);
+  if (items.length !== values.length) {
+    logger.error('latest_media_invalid_items');
+  }
+  return items.filter(item => item.id.split(':').pop() !== articleId);
 };
 
 const getCountryTopicIdToReorder = ({
@@ -280,7 +324,6 @@ export const ArticleOnwardJourneysProvider = ({
       const responseParams = {
         onwardJourney,
         ...(onwardJourney === 'countryCuration' && { country }),
-        ...(onwardJourney === 'latestMedia' && { id: articleId }),
         ...commonParams,
       };
       const request = (async () => {
@@ -293,12 +336,17 @@ export const ArticleOnwardJourneysProvider = ({
         abortControllers.current.delete(abortController);
         if (abortController.signal.aborted) return;
 
+        const data =
+          onwardJourney === 'latestMedia' && onwardJourneyData
+            ? normaliseLatestMedia(onwardJourneyData, articleId)
+            : onwardJourneyData;
+
         setArticlePageData(currentArticle =>
           currentArticle
             ? mergeOnwardJourneyData({
                 article: currentArticle,
                 onwardJourneyData: {
-                  [onwardJourney]: onwardJourneyData,
+                  [onwardJourney]: data,
                 },
               })
             : currentArticle,

@@ -84,7 +84,9 @@ Both commands enable remote toggle fetching (`FETCH_TOGGLES=true`) and set the `
 
 `clientSideOjs` defaults to enabled in local and test environments and disabled in live. Use per-service iSite overrides to roll out or roll back the feature.
 
-When enabled, canonical article pages fetch onward journeys client-side as their placeholders approach the viewport. When disabled or missing from the resolved toggles, onward journeys are included in the server-rendered response, with no client-side onward journey requests or placeholders. AMP, Lite and App pages retain server-rendered onward journeys regardless of this toggle.
+When enabled, canonical article pages fetch onward journeys client-side as their placeholders approach the viewport. Eligible AMP articles fetch Top Stories, Features, Latest Media and generated mid-article recommendations client-side using AMP components. AMP lists may offer a show-more button when their content cannot expand automatically.
+
+When disabled or missing from the resolved toggles, these journeys retain their existing server-rendered behavior. Lite and App pages are unaffected. The existing AMP Most Read component fetches its data independently of this toggle.
 
 The server and client use the same resolved toggle state for each page response. Changes take effect on subsequent page requests after the existing toggle and page caches refresh; they do not change pages already open in a browser.
 

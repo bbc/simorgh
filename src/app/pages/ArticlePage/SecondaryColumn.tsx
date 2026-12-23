@@ -7,7 +7,10 @@ import OnwardJourneyPlaceholder from '#app/components/OnwardJourneyPlaceholder/l
 import { useOnwardJourneyRequest } from '#app/contexts/ArticleOnwardJourneysContext';
 import { RequestContext } from '#app/contexts/RequestContext';
 import isTopBarOnwardJourneyExperiment from '#app/lib/utilities/isTopBarOnwardJourneyExperiment';
+import isAmpArticleOnwardJourneyEnabled from '#app/utilities/isAmpArticleOnwardJourneyEnabled';
+import useToggle from '#app/hooks/useToggle';
 import TopStoriesSection from './PagePromoSections/TopStoriesSection';
+import AmpSecondaryColumn from './AmpSecondaryColumn';
 import styles from './ArticlePage.styles';
 import secondaryColumnStyles from './SecondaryColumn.module.scss';
 
@@ -23,21 +26,37 @@ const SecondaryColumn = ({
   const {
     palette: { GREY_2 },
   } = useTheme();
-  const { serverSideExperiments } = use(RequestContext);
+  const { serverSideExperiments, isAmp, isApp, isLite, pathname } =
+    use(RequestContext);
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
   const onwardJourneyContext = useOnwardJourneyRequest();
+  const useAmpOnwardJourneys = isAmpArticleOnwardJourneyEnabled({
+    enabled: clientSideOjsEnabled,
+    isAmp,
+    isApp,
+    isLite,
+    pathname,
+    articleType: pageData?.metadata?.type,
+  });
   const shouldUseTopBarOJs =
     onwardJourneyContext?.isEnabled &&
     isTopBarOnwardJourneyExperiment(serverSideExperiments);
   const hasTopStories = Boolean(topStoriesContent?.length);
   const hasFeatures = Boolean(featuresContent?.length);
 
-  if (!hasTopStories && !hasFeatures && !onwardJourneyContext?.isEnabled) {
+  if (
+    !hasTopStories &&
+    !hasFeatures &&
+    !onwardJourneyContext?.isEnabled &&
+    !useAmpOnwardJourneys
+  ) {
     return null;
   }
 
   return (
     <div css={styles.secondaryColumn}>
-      {hasTopStories && (
+      {useAmpOnwardJourneys && <AmpSecondaryColumn />}
+      {!useAmpOnwardJourneys && hasTopStories && (
         <div
           css={styles.topStoriesSection}
           className={
@@ -52,7 +71,7 @@ const SecondaryColumn = ({
           />
         </div>
       )}
-      {hasFeatures && (
+      {!useAmpOnwardJourneys && hasFeatures && (
         <div css={styles.featuresSection} data-testid="features">
           <FeaturesAnalysis
             content={featuresContent ?? []}
@@ -62,7 +81,8 @@ const SecondaryColumn = ({
           />
         </div>
       )}
-      {!hasTopStories &&
+      {!useAmpOnwardJourneys &&
+        !hasTopStories &&
         !hasFeatures &&
         onwardJourneyContext?.isEnabled &&
         (shouldUseTopBarOJs ? (

@@ -46,6 +46,11 @@ const ArticleData = ({ pageData }: { pageData: Article }) => {
       <output data-testid="latest-media">
         {currentArticle.secondaryColumn?.latestMedia?.length ?? 0}
       </output>
+      <output data-testid="latest-media-ids">
+        {currentArticle.secondaryColumn?.latestMedia
+          ?.map(item => item.id)
+          .join(',')}
+      </output>
       <output data-testid="country-topic">
         {currentArticle.countryTopicIdToReorder ?? ''}
       </output>
@@ -141,7 +146,18 @@ describe('ArticleOnwardJourneysProvider', () => {
           topicId: 'country-topic',
           summaries: [],
         },
-        latestMedia: [{ id: 'latest-media' }],
+        latestMedia: [
+          {
+            id: 'latest-media',
+            title: 'Latest media',
+            description: 'Latest media description',
+            link: '/pidgin/watch/c1234567890o',
+            imageUrl: 'https://ichef.bbci.co.uk/{width}/image.jpg',
+            duration: 'PT1M',
+            firstPublished: '2026-01-01T00:00:00Z',
+            type: 'video',
+          },
+        ],
       };
 
       return Promise.resolve({
@@ -179,6 +195,40 @@ describe('ArticleOnwardJourneysProvider', () => {
     );
   });
 
+  it('handles the indexed Latest Media response and excludes the current article', async () => {
+    const item = {
+      title: 'Latest media',
+      description: 'Latest media description',
+      link: '/pidgin/watch/c1234567890o',
+      imageUrl: 'https://ichef.bbci.co.uk/{width}/image.jpg',
+      duration: 'PT1M',
+      firstPublished: '2026-01-01T00:00:00Z',
+      type: 'video',
+    };
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          0: { ...item, id: 'cvpde7nqj92o' },
+          1: { ...item, id: 'c1234567890o' },
+        },
+      }),
+    });
+
+    const { getByTestId } = render(
+      <TestApp onwardJourneys={['latestMedia']} />,
+      { toggles: { clientSideOjs: { enabled: true } } },
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('latest-media')).toHaveTextContent('1');
+    });
+    expect(getByTestId('latest-media-ids')).toHaveTextContent('c1234567890o');
+    const requestUrl = new URL(mockFetch.mock.calls[0][0] as string);
+    expect(requestUrl.searchParams.get('onwardJourney')).toBe('latestMedia');
+    expect(requestUrl.searchParams.has('id')).toBe(false);
+  });
+
   it('does not request country curation without a country', async () => {
     mockFetch.mockResolvedValue({
       ok: true,
@@ -206,7 +256,10 @@ describe('ArticleOnwardJourneysProvider', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it.each([
+  it.each<{
+    description: string;
+    toggles: Record<string, { enabled: boolean }>;
+  }>([
     { description: 'missing', toggles: {} },
     {
       description: 'disabled',
