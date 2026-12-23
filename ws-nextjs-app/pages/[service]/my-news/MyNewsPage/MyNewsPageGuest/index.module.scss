@@ -2,9 +2,9 @@
 
 .actionButtonsContainer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  flex-wrap: wrap;
   gap: theme.$spacings-full;
   margin-top: theme.$spacings-double;
   margin-bottom: theme.$spacings-triple;

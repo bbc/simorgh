@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import Heading from '#app/components/Heading';
 import { GridItemLarge } from '#components/Grid';
 import Fragment from '#app/components/Fragment';
-import Blocks from '../Blocks';
+import Blocks from '#app/components/Blocks';
 import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
 
 const FauxHeadlineContainer = ({

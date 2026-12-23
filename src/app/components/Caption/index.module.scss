@@ -1,5 +1,38 @@
 @use '@scss/themeTokens' as theme;
 
+.caption {
+  margin-top: theme.$spacings-full;
+  margin-inline: theme.$spacings-margin-below-400px 0;
+  padding-inline: theme.$spacings-margin-below-400px;
+  width: calc(100% - #{theme.$spacings-full});
+  border-inline-start: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-metal;
+
+  :global([data-is-dark-ui='true']) & {
+    border-inline-start-color: theme.$palette-grey-3;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} and #{theme.$mediaQueries-group-2-max-width} {
+    width: calc(100% - #{theme.$spacings-margin-above-400px});
+    margin-inline: theme.$spacings-margin-above-400px 0;
+    padding-inline: theme.$spacings-full theme.$spacings-margin-above-400px;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: 100%;
+    margin: theme.$spacings-full 0 0;
+    padding-inline: theme.$spacings-full 0;
+  }
+
+  > span > p {
+    padding-bottom: theme.$spacings-triple;
+    margin: 0;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+}
+
 figcaption.caption {
   color: theme.$palette-grey-6;
 
