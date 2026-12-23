@@ -2,7 +2,7 @@ import Heading from '#app/components/Heading';
 import legacyHeadingStyles from '#app/components/Heading/legacy.module.scss';
 import Paragraph from '#app/components/Paragraph';
 import RadioScheduleContainer from '#containers/RadioSchedule';
-import ComscoreAnalytics from '#containers/ComscoreAnalytics';
+import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
 import MediaLoader from '#app/components/MediaLoader';
 import { ContentType } from '#app/components/ChartbeatAnalytics/types';

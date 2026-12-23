@@ -33,22 +33,6 @@ const styles = {
         padding: `0 ${FULL}rem`,
       },
     }),
-  ampCookieSettingButton: ({ palette, spacings, fontVariants }: Theme) =>
-    css({
-      ...fontVariants.sansBold,
-      background: 'none',
-      border: 'none',
-      color: palette.WHITE,
-      cursor: 'pointer',
-      display: 'block',
-      padding: `${spacings.FULL}rem 0 ${spacings.FULL}rem`,
-      textDecoration: 'none',
-      textAlign: 'left',
-      width: '100%',
-      '&:hover, &:focus': {
-        textDecoration: 'underline',
-      },
-    }),
   constrainedWrapperWithTrustProjectLink: ({ spacings }: Theme) =>
     css({
       maxWidth: `${GROUP_4_MIN_WIDTH_BP}rem`,

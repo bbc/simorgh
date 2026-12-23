@@ -9,7 +9,8 @@ import {
   ClipMediaBlock,
   MediaBlock,
 } from '#app/components/MediaLoader/types';
-import styles from './styles';
+import clsx from 'clsx';
+import styles from './index.module.scss';
 
 const getMediaTitle = (blocks: MediaBlock[]): string | undefined => {
   const clipMedia: ClipMediaBlock | undefined = filterForBlockType(
@@ -59,8 +60,14 @@ const StreamVideoPost = ({ blocks }: StreamVideoPostProps) => {
   const viewTracker = useViewTracker(eventTrackingData);
 
   return (
-    <div css={isPortrait && styles.portraitVideoPlayer} {...viewTracker}>
-      <MediaLoader blocks={blocks} css={[styles.bodyMedia, styles.videoPost]} />
+    <div
+      className={clsx(isPortrait && styles.portraitVideoPlayer)}
+      {...viewTracker}
+    >
+      <MediaLoader
+        blocks={blocks}
+        className={clsx(styles.bodyMedia, styles.videoPost)}
+      />
     </div>
   );
 };
