@@ -62,7 +62,7 @@ describe('AMP latest media', () => {
       media: {
         audio: config.translations.media.listen,
         video: config.translations.media.video,
-        duration: config.translations.media.duration,
+        duration: config.translations.media.duration ?? '',
       },
     });
 

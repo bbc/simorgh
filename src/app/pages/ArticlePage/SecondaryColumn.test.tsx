@@ -16,6 +16,13 @@ jest.mock('./AmpSecondaryColumn', () => ({
   default: () => <div data-testid="amp-secondary-column" />,
 }));
 
+jest.mock('./LiteOnwardJourneys', () => ({
+  __esModule: true,
+  default: ({ kind, articleId }: { kind: string; articleId: string }) => (
+    <div data-testid="lite-secondary-column">{`${kind}:${articleId}`}</div>
+  ),
+}));
+
 jest.mock('#app/contexts/ArticleOnwardJourneysContext', () => ({
   __esModule: true,
   ...jest.requireActual('#app/contexts/ArticleOnwardJourneysContext'),
@@ -118,6 +125,47 @@ describe('SecondaryColumn', () => {
 
     expect(
       screen.queryByTestId('amp-secondary-column'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders Lite journeys for an eligible article when enabled', () => {
+    jest.mocked(useOnwardJourneyRequest).mockReturnValue(null);
+    render(
+      <SecondaryColumn
+        pageData={{
+          ...pageData,
+          metadata: { ...pageData.metadata, type: 'article' },
+        }}
+      />,
+      {
+        isLite: true,
+        pathname: '/news/articles/c0g992jmmkko.lite',
+        toggles: { clientSideOjs: { enabled: true } },
+      },
+    );
+
+    expect(screen.getByTestId('lite-secondary-column')).toHaveTextContent(
+      'topStoriesAndFeatures:c0g992jmmkko',
+    );
+  });
+
+  it('does not render Lite journeys when the toggle is disabled', () => {
+    jest.mocked(useOnwardJourneyRequest).mockReturnValue(null);
+    render(
+      <SecondaryColumn
+        pageData={{
+          ...pageData,
+          metadata: { ...pageData.metadata, type: 'article' },
+        }}
+      />,
+      {
+        isLite: true,
+        pathname: '/news/articles/c0g992jmmkko.lite',
+        toggles: { clientSideOjs: { enabled: false } },
+      },
+    );
+    expect(
+      screen.queryByTestId('lite-secondary-column'),
     ).not.toBeInTheDocument();
   });
 });

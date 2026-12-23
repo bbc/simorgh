@@ -19,6 +19,8 @@ import SaveArticleButton from '#app/components/SaveArticleButton';
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import isLiteArticleOnwardJourneyEnabled from '#app/utilities/isLiteArticleOnwardJourneyEnabled';
+import { LiteOnwardJourneyScripts } from '#app/pages/ArticlePage/LiteOnwardJourneys';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -173,12 +175,21 @@ const getTimestampComponent =
     ) : null;
 
 const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
-  const { pageType, isAmp, isLite, isApp } = use(RequestContext);
+  const { pageType, isAmp, isLite, isApp, pathname } = use(RequestContext);
 
   const { articleAuthor, isTrustProjectParticipant, showRelatedTopics } =
     use(ServiceContext);
   const { enabled: preloadLeadImageToggle } = useToggle('preloadLeadImage');
   const { enabled: topicDiscoveryEnabled } = useToggle('topicDiscovery');
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
+  const useLiteOnwardJourneys = isLiteArticleOnwardJourneyEnabled({
+    enabled: clientSideOjsEnabled,
+    isAmp,
+    isApp,
+    isLite,
+    pathname,
+    articleType: pageData?.metadata?.type,
+  });
 
   const headline = getHeadline(pageData) ?? '';
   const description = getSummary(pageData) || getHeadline(pageData);
@@ -280,6 +291,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
   // flags mirror article page for page views per visit tracking
   return (
     <div css={styles.pageWrapper}>
+      {useLiteOnwardJourneys && <LiteOnwardJourneyScripts />}
       <MapRegistrationBannerExperiment taggings={taggings} />
       <ATIAnalytics />
       <ChartbeatAnalytics

@@ -24,7 +24,7 @@ const BrandContainer = ({
   skipLink = null,
   scriptLink = null,
   brandRef = null,
-  children = null,
+  children = /** @type {import('react').ReactNode} */ (null),
   ...props
 }) => {
   const { product, serviceLocalizedName, service } = use(ServiceContext);

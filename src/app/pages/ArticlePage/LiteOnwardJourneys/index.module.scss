@@ -1,0 +1,150 @@
+@use '@scss/themeTokens' as theme;
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.section {
+  margin-block-end: theme.$spacings-triple;
+}
+
+.recommendations {
+  background: theme.$palette-grey-2;
+  color: theme.$palette-grey-10;
+  margin-block: theme.$spacings-triple;
+  padding: theme.$spacings-double theme.$spacings-full;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item {
+  padding-block: theme.$spacings-double;
+  border-block-end: 1px solid theme.$palette-grey-3;
+}
+
+.recommendations .item {
+  position: relative;
+  background: theme.$palette-ghost;
+  padding: theme.$spacings-full;
+  margin-block-start: theme.$spacings-full;
+  border: 0;
+}
+
+[data-lite-oj-section='mostRead'] .item {
+  display: flex;
+  align-items: baseline;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank {
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+  color: theme.$palette-grey-10;
+  flex: 0 0 auto;
+  font-size: 1.5rem;
+  margin-inline-end: theme.$spacings-double;
+  min-inline-size: 2rem;
+}
+
+.promoHeading {
+  @include theme.fontVariants-gel-font-variant('serif-regular');
+  font-size: 1rem;
+  margin: 0;
+}
+
+.link {
+  color: theme.$palette-black;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  &:visited {
+    color: theme.$palette-metal;
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+}
+
+.recommendations .link {
+  @include theme.typography-from-scale-and-variant('pica', 'serif-medium');
+  color: inherit;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: theme.$spacings-half solid theme.$palette-grey-10;
+  }
+}
+
+.live {
+  display: inline-block;
+}
+
+.livePulse {
+  display: inline-block;
+  background: theme.$palette-live-dark;
+  border-radius: 50%;
+  height: 0.5rem;
+  width: 0.5rem;
+  margin-inline-end: theme.$spacings-half;
+  vertical-align: middle;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pulse 1.25s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.5s 3;
+  }
+}
+
+.liveText {
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+  color: theme.$palette-live-dark;
+  display: inline-block;
+  margin-inline-end: theme.$spacings-full;
+}
+
+.mediaInfo {
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+  display: block;
+  font-size: 0.875rem;
+  padding-block-start: theme.$spacings-full;
+}
+
+.timestamp {
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+  display: block;
+  font-size: 0.875rem;
+  padding-block-start: theme.$spacings-full;
+}
+
+.visuallyHidden {
+  clip-path: inset(100%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  margin: 0;
+  white-space: nowrap;
+}

@@ -302,6 +302,65 @@ describe('Article Page', () => {
     ).toBeNull();
   });
 
+  it('places Lite journeys for an eligible article when enabled', () => {
+    const pageData = {
+      ...articleDataPidgin,
+      content: {
+        ...articleDataPidgin.content,
+        model: {
+          ...articleDataPidgin.content.model,
+          blocks: [
+            ...articleDataPidgin.content.model.blocks,
+            {
+              id: 'generated-wsoj',
+              type: 'wsoj',
+              model: { type: 'recommendations', onwardJourney: 'mostRead' },
+              position: [3],
+            },
+          ],
+        },
+      },
+    } as Article;
+    const { unmount } = render(<ArticlePage pageData={pageData} />, {
+      service: 'pidgin',
+      isLite: true,
+      pathname: '/pidgin/articles/cvpde7nqj92o.lite',
+      toggles: {
+        clientSideOjs: { enabled: true },
+        midArticleOnwardJourney: { enabled: true },
+        mostRead: { enabled: true },
+      },
+    });
+
+    expect(
+      screen.getByTestId('lite-onward-journey-topStoriesAndFeatures'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('lite-onward-journey-recommendations'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('lite-onward-journey-mostRead'),
+    ).toBeInTheDocument();
+
+    unmount();
+    render(<ArticlePage pageData={pageData} />, {
+      service: 'pidgin',
+      isLite: true,
+      pathname: '/pidgin/articles/cvpde7nqj92o.lite',
+      toggles: {
+        clientSideOjs: { enabled: true },
+        midArticleOnwardJourney: { enabled: false },
+        mostRead: { enabled: false },
+      },
+    });
+    expect(
+      screen.queryByTestId('lite-onward-journey-recommendations'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('lite-onward-journey-mostRead'),
+    ).not.toBeInTheDocument();
+  });
+
   it('marks body paragraphs, rather than the headline, as sticky navigation anchors', () => {
     const { container } = render(
       <ArticlePage pageData={articleDataPersian} />,

@@ -475,58 +475,52 @@ describe('handleArticleRoute', () => {
     },
   );
 
-  it.each(['lite', 'app'])(
-    'keeps onward journey data in the response for %s pages with clientSideOjs enabled',
-    async extension => {
-      const request = {
-        ...mockGetServerSidePropsContext,
-        resolvedUrl: `/pidgin/articles/cvpde7nqj92o.${extension}`,
-      } satisfies GetServerSidePropsContext;
+  it('keeps onward journey data in the response for app pages with clientSideOjs enabled', async () => {
+    const request = {
+      ...mockGetServerSidePropsContext,
+      resolvedUrl: '/pidgin/articles/cvpde7nqj92o.app',
+    } satisfies GetServerSidePropsContext;
 
-      const result = await handleArticleRoute(request, {
-        toggles: { clientSideOjs: { enabled: true } },
-      });
-      const { pageData } = result.props;
+    const result = await handleArticleRoute(request, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
+    const { pageData } = result.props;
 
-      expect(pageData?.secondaryColumn).toEqual(
-        expect.objectContaining({
-          topStories: expect.anything(),
-        }),
-      );
-      expect(pageData?.mostRead).toEqual(
-        pageDataWithGeneratedWsoj.secondaryData.mostRead,
-      );
-      expect(pageData?.content.model.blocks).toContainEqual(generatedWsoj);
-    },
-  );
+    expect(pageData?.secondaryColumn).toEqual(
+      expect.objectContaining({
+        topStories: expect.anything(),
+      }),
+    );
+    expect(pageData?.mostRead).toEqual(
+      pageDataWithGeneratedWsoj.secondaryData.mostRead,
+    );
+    expect(pageData?.content.model.blocks).toContainEqual(generatedWsoj);
+  });
 
-  it.each(['lite', 'app'])(
-    'keeps onward journeys for a rewritten public %s URL',
-    async extension => {
-      const request = {
-        ...mockGetServerSidePropsContext,
-        req: {
-          headers: {},
-          url: `/pidgin/watch/cvpde7nqj92o.${extension}?renderer_env=test`,
-        } as GetServerSidePropsContext['req'],
-        resolvedUrl: '/pidgin/articles/cvpde7nqj92o?renderer_env=test',
-      } satisfies GetServerSidePropsContext;
+  it('keeps onward journeys for a rewritten public app URL', async () => {
+    const request = {
+      ...mockGetServerSidePropsContext,
+      req: {
+        headers: {},
+        url: '/pidgin/watch/cvpde7nqj92o.app?renderer_env=test',
+      } as GetServerSidePropsContext['req'],
+      resolvedUrl: '/pidgin/articles/cvpde7nqj92o?renderer_env=test',
+    } satisfies GetServerSidePropsContext;
 
-      const result = await handleArticleRoute(request, {
-        toggles: { clientSideOjs: { enabled: true } },
-      });
+    const result = await handleArticleRoute(request, {
+      toggles: { clientSideOjs: { enabled: true } },
+    });
 
-      expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
-        pageDataWithGeneratedWsoj.secondaryData.topStories,
-      );
-      expect(result.props.pageData?.mostRead).toEqual(
-        pageDataWithGeneratedWsoj.secondaryData.mostRead,
-      );
-      expect(result.props.pageData?.content.model.blocks).toContainEqual(
-        generatedWsoj,
-      );
-    },
-  );
+    expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
+      pageDataWithGeneratedWsoj.secondaryData.topStories,
+    );
+    expect(result.props.pageData?.mostRead).toEqual(
+      pageDataWithGeneratedWsoj.secondaryData.mostRead,
+    );
+    expect(result.props.pageData?.content.model.blocks).toContainEqual(
+      generatedWsoj,
+    );
+  });
 
   it.each([
     {
@@ -537,8 +531,16 @@ describe('handleArticleRoute', () => {
       resolvedUrl: '/pidgin/articles/cvpde7nqj92o?renderer_env=test',
       publicUrl: '/pidgin/watch/cvpde7nqj92o.amp?renderer_env=test',
     },
+    {
+      resolvedUrl: '/pidgin/articles/cvpde7nqj92o.lite',
+      publicUrl: '/pidgin/articles/cvpde7nqj92o.lite',
+    },
+    {
+      resolvedUrl: '/pidgin/articles/cvpde7nqj92o?renderer_env=test',
+      publicUrl: '/pidgin/watch/cvpde7nqj92o.lite?renderer_env=test',
+    },
   ])(
-    'defers AMP journeys for $publicUrl when the toggle is enabled',
+    'defers static journeys for $publicUrl when the toggle is enabled',
     async ({ resolvedUrl, publicUrl }) => {
       const request = {
         ...mockGetServerSidePropsContext,
@@ -570,6 +572,26 @@ describe('handleArticleRoute', () => {
     },
   );
 
+  it('keeps server-rendered Lite journeys when the toggle is disabled', async () => {
+    const request = {
+      ...mockGetServerSidePropsContext,
+      resolvedUrl: '/pidgin/articles/cvpde7nqj92o.lite',
+    };
+    const result = await handleArticleRoute(request, {
+      toggles: { clientSideOjs: { enabled: false } },
+    });
+
+    expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
+      pageDataWithGeneratedWsoj.secondaryData.topStories,
+    );
+    expect(result.props.pageData?.mostRead).toEqual(
+      pageDataWithGeneratedWsoj.secondaryData.mostRead,
+    );
+    expect(result.props.pageData?.content.model.blocks).toContainEqual(
+      generatedWsoj,
+    );
+  });
+
   it('keeps server-rendered AMP journeys when the toggle is disabled', async () => {
     const request = {
       ...mockGetServerSidePropsContext,
@@ -590,25 +612,28 @@ describe('handleArticleRoute', () => {
     );
   });
 
-  it('keeps server-rendered AMP journeys for paths without an Optimo article ID', async () => {
-    const request = {
-      ...mockGetServerSidePropsContext,
-      resolvedUrl: '/pidgin/tori-12345678.amp',
-    };
-    const result = await handleArticleRoute(request, {
-      toggles: { clientSideOjs: { enabled: true } },
-    });
+  it.each(['amp', 'lite'])(
+    'keeps server-rendered %s journeys for paths without an Optimo article ID',
+    async extension => {
+      const request = {
+        ...mockGetServerSidePropsContext,
+        resolvedUrl: `/pidgin/tori-12345678.${extension}`,
+      };
+      const result = await handleArticleRoute(request, {
+        toggles: { clientSideOjs: { enabled: true } },
+      });
 
-    expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
-      pageDataWithGeneratedWsoj.secondaryData.topStories,
-    );
-    expect(result.props.pageData?.mostRead).toEqual(
-      pageDataWithGeneratedWsoj.secondaryData.mostRead,
-    );
-    expect(result.props.pageData?.content.model.blocks).toContainEqual(
-      generatedWsoj,
-    );
-  });
+      expect(result.props.pageData?.secondaryColumn?.topStories).toEqual(
+        pageDataWithGeneratedWsoj.secondaryData.topStories,
+      );
+      expect(result.props.pageData?.mostRead).toEqual(
+        pageDataWithGeneratedWsoj.secondaryData.mostRead,
+      );
+      expect(result.props.pageData?.content.model.blocks).toContainEqual(
+        generatedWsoj,
+      );
+    },
+  );
 
   it('handles legacy Most Read records without converting article WSOJs', async () => {
     jest.spyOn(getPageDataModule, 'default').mockResolvedValueOnce({

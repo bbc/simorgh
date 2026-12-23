@@ -19,6 +19,7 @@ import { MostReadData } from '#app/components/MostRead/types';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
 import isAmpArticleOnwardJourneyEnabled from '#app/utilities/isAmpArticleOnwardJourneyEnabled';
+import isLiteArticleOnwardJourneyEnabled from '#app/utilities/isLiteArticleOnwardJourneyEnabled';
 import augmentWithDisclaimer from './augmentWithDisclaimer';
 import shouldRender from '../../../utilities/shouldRender';
 import getPageData from '../../../utilities/pageRequests/getPageData';
@@ -228,6 +229,18 @@ export default async (
     pathname: canonicalPathname,
     articleType: article.metadata.type,
   });
+  const shouldFetchLiteOnwardJourneysClient = isLiteArticleOnwardJourneyEnabled(
+    {
+      enabled: toggles.clientSideOjs?.enabled,
+      isAmp: isAmp || isPublicAmp,
+      isApp,
+      isLite,
+      pathname: canonicalPathname,
+      articleType: article.metadata.type,
+    },
+  );
+  const shouldFetchStaticOnwardJourneysClient =
+    shouldFetchAmpOnwardJourneysClient || shouldFetchLiteOnwardJourneysClient;
   if (isMarkdown) {
     const canonicalUrl =
       article.metadata.locators?.canonicalUrl ||
@@ -290,7 +303,7 @@ export default async (
 
   const transformedArticleData = transformPageData()(article);
   const articlePageData =
-    shouldFetchOnwardJourneysClient || shouldFetchAmpOnwardJourneysClient
+    shouldFetchOnwardJourneysClient || shouldFetchStaticOnwardJourneysClient
       ? removeMostReadWsojData({ article: transformedArticleData, mostRead })
       : transformedArticleData;
 
@@ -311,15 +324,17 @@ export default async (
         ...articlePageData,
         ...(!shouldFetchOnwardJourneysClient && {
           secondaryColumn: {
-            topStories: shouldFetchAmpOnwardJourneysClient ? null : topStories,
-            features: shouldFetchAmpOnwardJourneysClient ? null : features,
-            latestMedia: shouldFetchAmpOnwardJourneysClient
+            topStories: shouldFetchStaticOnwardJourneysClient
+              ? null
+              : topStories,
+            features: shouldFetchStaticOnwardJourneysClient ? null : features,
+            latestMedia: shouldFetchStaticOnwardJourneysClient
               ? null
               : latestMedia,
             mediaCuration,
             billboardCuration,
           },
-          ...(!shouldFetchAmpOnwardJourneysClient && { mostRead }),
+          ...(!shouldFetchStaticOnwardJourneysClient && { mostRead }),
           portraitVideoItems,
           countryCuration,
           countryTopicIdToReorder,

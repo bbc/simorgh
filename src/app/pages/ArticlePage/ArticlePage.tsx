@@ -64,6 +64,7 @@ import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCou
 import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
 import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
 import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
+import isLiteArticleOnwardJourneyEnabled from '#app/utilities/isLiteArticleOnwardJourneyEnabled';
 import ArticleMessageBanner from './ArticleMessageBanner';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import AdContainer from '../../components/Ad';
@@ -98,6 +99,9 @@ import {
 import { MostReadData } from '../../components/MostRead/types';
 import { getArticleId as getArticleIdFromPath } from '../../routes/utils/constructPageFetchUrl';
 import AmpRecommendations from './AmpRecommendations';
+import LiteOnwardJourney, {
+  LiteOnwardJourneyScripts,
+} from './LiteOnwardJourneys';
 
 const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
 const Recommendations = dynamic(
@@ -299,9 +303,10 @@ const RecommendationsBlock = ({
   experimentProps?: ComponentExperimentProps;
 }) => {
   const onwardJourneyContext = useOnwardJourneyRequest();
-  const { isAmp, pathname } = use(RequestContext);
+  const { isAmp, isLite, pathname } = use(RequestContext);
   const { mostRead } = use(ServiceContext);
   const { enabled } = useToggle('midArticleOnwardJourney');
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
   const ampArticleId = pathname ? getArticleIdFromPath(pathname) : undefined;
   const recommendations =
     data ??
@@ -316,6 +321,17 @@ const RecommendationsBlock = ({
 
   if (isAmp && onwardJourney === 'mostRead' && ampArticleId) {
     return <AmpRecommendations articleId={ampArticleId} />;
+  }
+
+  if (
+    isLite &&
+    clientSideOjsEnabled &&
+    onwardJourney === 'mostRead' &&
+    ampArticleId
+  ) {
+    return (
+      <LiteOnwardJourney kind="recommendations" articleId={ampArticleId} />
+    );
   }
 
   if (
@@ -388,7 +404,7 @@ const getContinueReadingButton =
 const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const [showAllContent, setShowAllContent] = useState(false);
   const [isDesktopViewport, setIsDesktopViewport] = useState(false);
-  const { isApp, isAmp, isLite, pageType } = use(RequestContext);
+  const { isApp, isAmp, isLite, pageType, pathname } = use(RequestContext);
 
   const {
     articleAuthor,
@@ -396,6 +412,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     isTrustProjectParticipant,
     showRelatedTopics,
     translations,
+    mostRead: serviceMostRead,
   } = use(ServiceContext);
 
   // Track when viewport enters GROUP_4_MIN_WIDTH (1008px+) where button is hidden
@@ -440,7 +457,17 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     'locationTopicCuration',
   );
   const { enabled: mostReadEnabled } = useToggle('mostRead');
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
   const onwardJourneyContext = useOnwardJourneyRequest();
+  const liteArticleId = pathname ? getArticleIdFromPath(pathname) : undefined;
+  const useLiteOnwardJourneys = isLiteArticleOnwardJourneyEnabled({
+    enabled: clientSideOjsEnabled,
+    isAmp,
+    isApp,
+    isLite,
+    pathname,
+    articleType: pageData?.metadata?.type,
+  });
 
   const headline = getHeadline(pageData) ?? '';
   const description = getSummary(pageData) || getHeadline(pageData);
@@ -636,6 +663,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
   return (
     <div css={styles.pageWrapper}>
+      {useLiteOnwardJourneys && <LiteOnwardJourneyScripts />}
       <ATIAnalytics />
       <ChartbeatAnalytics
         sectionName={pageData?.relatedContent?.section?.name}
@@ -775,14 +803,22 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
       {!isApp && !isPGL && (
         <>
-          <MostRead
-            css={styles.mostReadSection}
-            data={mostReadInitialData}
-            columnLayout="twoColumn"
-            size="default"
-            headingBackgroundColour={GREY_2}
-            mobileDivider={showRelatedTopicsComponent}
-          />
+          {!useLiteOnwardJourneys && (
+            <MostRead
+              css={styles.mostReadSection}
+              data={mostReadInitialData}
+              columnLayout="twoColumn"
+              size="default"
+              headingBackgroundColour={GREY_2}
+              mobileDivider={showRelatedTopicsComponent}
+            />
+          )}
+          {useLiteOnwardJourneys &&
+            mostReadEnabled &&
+            serviceMostRead?.hasMostRead &&
+            liteArticleId && (
+              <LiteOnwardJourney kind="mostRead" articleId={liteArticleId} />
+            )}
           {!mostReadInitialData &&
             mostReadEnabled &&
             onwardJourneyContext?.isEnabled && (
