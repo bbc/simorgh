@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
+import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import {
   MEDIA_ARTICLE_PAGE,
@@ -18,6 +19,7 @@ import SaveArticleButton from '#app/components/SaveArticleButton';
 import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistrationBannerExperiment';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
+import Blocks from '#app/components/Blocks';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -39,7 +41,6 @@ import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
 import gist from '../../legacy/containers/Gist';
 import text from '../../legacy/containers/Text';
 import ImageWithCaption from '../../components/ImageWithCaption';
-import Blocks from '../../legacy/containers/Blocks';
 import Timestamp from '../../legacy/containers/ArticleTimestamp';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
@@ -47,7 +48,6 @@ import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
 import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
-import NielsenAnalytics from '../../legacy/containers/NielsenAnalytics';
 import ArticleMetadata from '../../components/ArticleMetadata';
 import EmbedImages from '../../components/Embeds/EmbedImages';
 import EmbedHtml from '../../components/Embeds/EmbedHtml';

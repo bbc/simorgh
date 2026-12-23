@@ -9,7 +9,7 @@ import {
   GEL_SPACING_HLF_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
 import { GEL_GROUP_3_SCREEN_WIDTH_MIN } from '#psammead/gel-foundations/src/breakpoints';
-import Blocks from '#containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Text from '#containers/Text';
 import { GridItemLarge } from '#components/Grid';
 import { ServiceContext } from '../../../contexts/ServiceContext';

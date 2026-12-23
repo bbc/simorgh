@@ -3,8 +3,8 @@ import Heading from '#app/components/Heading';
 import idSanitiser from '#lib/utilities/idSanitiser';
 import { GridItemMedium, GridItemLarge } from '#components/Grid';
 import Fragment from '#app/components/Fragment';
+import Blocks from '#app/components/Blocks';
 import InlineContainer from '../InlineContainer';
-import Blocks from '../Blocks';
 import styles from './index.module.scss';
 import legacyHeadingStyles from '../../../components/Heading/legacy.module.scss';
 

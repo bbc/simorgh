@@ -4,6 +4,7 @@ import mockIdctaConfig from '#app/contexts/AccountContext/mocks';
 import readme from './README.md';
 import { DISPLAY_ACCOUNT_PROMOTIONAL_BANNER_CSS_CLASS } from './utilities';
 import AccountSignInModal from '../AccountSignInModal';
+import styles from './index.module.scss';
 
 export default {
   title: 'Account/AccountPromotionalBanner',
@@ -40,7 +41,7 @@ export const SignedOutModal = () => {
     <>
       <button
         type="button"
-        css={{ padding: '0.5rem' }}
+        className={styles.modalButton}
         onClick={() => setIsOpen(true)}
       >
         Open Sign In Modal

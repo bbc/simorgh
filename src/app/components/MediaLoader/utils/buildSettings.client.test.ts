@@ -1678,6 +1678,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(true);
+        expect(result?.playerConfig.muted).toBe(true);
       });
 
       it('Should not autoplay media if referrer is external and pageType is LIVE_TV_PAGE.', () => {
@@ -1692,6 +1693,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
 
       it('Should not autoplay media if referrer is empty and pageType is LIVE_TV_PAGE.', () => {
@@ -1704,6 +1706,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
 
       it('Should not autoplay media if referrer is internal and pageType is not LIVE_TV_PAGE.', () => {
@@ -1713,11 +1716,12 @@ describe('buildSettings', () => {
 
         const result = buildSettings({
           ...baseSettings,
-          blocks: [livePageVideoClipMediaBlock as MediaBlock],
+          blocks: [liveTvPageMediaBlock as MediaBlock],
           pageType: LIVE_PAGE,
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
     });
 

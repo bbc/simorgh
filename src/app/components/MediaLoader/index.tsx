@@ -1,6 +1,7 @@
 import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet';
+import clsx from 'clsx';
 import { RequestContext } from '#contexts/RequestContext';
 import { MEDIA_PLAYER_STATUS } from '#app/lib/logger.const';
 import { ServiceContext } from '#app/contexts/ServiceContext';
@@ -23,6 +24,7 @@ import {
   PlayerConfig,
 } from './types';
 import Caption from '../Caption';
+import captionStyles from './index.module.scss';
 import nodeLogger from '../../lib/logger.node';
 import buildConfig from './utils/buildSettings';
 import Placeholder from './Placeholder';
@@ -499,13 +501,13 @@ const MediaLoader = ({
         )}
         {captionBlock && (
           <Caption
-            className={isPortrait ? 'portrait-caption' : ''}
+            className={clsx(
+              isPortrait && 'portrait-caption',
+              isAudio && captionStyles.captionAudio,
+              !isAudio && isPortrait && captionStyles.captionPortrait,
+            )}
             block={captionBlock}
             type={mediaType}
-            css={[
-              isAudio && styles.captionAudio,
-              !isAudio && [isPortrait && styles.captionPortrait],
-            ]}
           />
         )}
       </figure>

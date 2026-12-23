@@ -1,6 +1,6 @@
 import { Translations } from '#app/models/types/translations';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { RunningScores } from '../types';
 
 interface ScoreDetailsProps {
@@ -37,24 +37,24 @@ const ScoreDetails = ({
   const htAccessible = ht === 'HT' ? 'Half Time' : ht;
 
   return (
-    <div css={styles.scoreDetailsWrapper}>
+    <div className={styles.scoreDetailsWrapper}>
       {shouldDisplayFT && (
         <>
           <VisuallyHiddenText>{`${ftAccessible} ${homeName} ${homeRunningScores?.fulltime} , ${awayName} ${awayRunningScores?.fulltime}`}</VisuallyHiddenText>
 
           <div
-            css={styles.scoreDetailsScore}
+            className={styles.scoreDetailsScore}
             aria-hidden="true"
           >{`${ft} ${homeRunningScores?.fulltime}-${awayRunningScores?.fulltime}`}</div>
 
-          <span css={styles.scoreDetailsComma}>,</span>
+          <span className={styles.scoreDetailsComma}>,</span>
         </>
       )}
       {shouldDisplayHT && (
         <>
           <VisuallyHiddenText>{`${htAccessible} ${homeName} ${homeRunningScores?.halftime} , ${awayName} ${awayRunningScores?.halftime}`}</VisuallyHiddenText>{' '}
           <div
-            css={styles.scoreDetailsScore}
+            className={styles.scoreDetailsScore}
             aria-hidden="true"
           >{`${ht} ${homeRunningScores?.halftime}-${awayRunningScores?.halftime}`}</div>
         </>
