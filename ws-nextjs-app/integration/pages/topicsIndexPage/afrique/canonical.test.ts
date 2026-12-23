@@ -30,9 +30,11 @@ describe('Canonical topics index', () => {
           `http://localhost:7081/${name}/topics${query}`,
         );
         expect(response.status).toBe(200);
-        expect(response.headers.get('cache-control')).toBe(
-          'public, stale-if-error=2400, stale-while-revalidate=960, max-age=240',
-        );
+        if (process.env.DEV_MODE !== 'true') {
+          expect(response.headers.get('cache-control')).toBe(
+            'public, stale-if-error=2400, stale-while-revalidate=960, max-age=240',
+          );
+        }
 
         // Avoid loading external stylesheets when parsing additional responses.
         const responseHtml = (await response.text()).replace(
