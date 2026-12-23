@@ -59,9 +59,11 @@
   }
 }
 
+// Must beat ImageWithCaption's single-class `margin: 0` on the figure.
 .postContent .bodyMedia {
   margin-bottom: theme.$spacings-full;
 
+  // Equal left and right values, so physical properties are safe in RTL and Opera Mini.
   @media #{theme.$mediaQueries-group-2-min-width} {
     padding-left: theme.$spacings-double;
     padding-right: theme.$spacings-double;

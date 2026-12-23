@@ -5,8 +5,8 @@ import { GEL_GROUP_4_SCREEN_WIDTH_MIN } from '#psammead/gel-foundations/src/brea
 import { GEL_SPACING_QUIN } from '#psammead/gel-foundations/src/spacings';
 import fragment from '#app/components/Fragment';
 import { GridItemMedium } from '#components/Grid';
+import Blocks from '#app/components/Blocks';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import Blocks from '../Blocks';
 import InlineLink from '../InlineLink';
 import Inline from '../InlineContainer';
 

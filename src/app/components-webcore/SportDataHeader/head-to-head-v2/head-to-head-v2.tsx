@@ -7,7 +7,7 @@ import { HeadToHeadBanner } from './components/head-to-head-banner';
 import ConditionalOnwardJourneyLink from './components/conditional-onward-journey-link';
 import { Actions } from './components/actions';
 import { HeadToHeadV2Data } from './types';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import translateSportData from './transformers/translateSportData';
 
 export const HeadToHeadV2 = ({
@@ -48,9 +48,9 @@ export const HeadToHeadV2 = ({
   );
 
   return (
-    <div css={styles.wrapper({ isConciseView })}>
+    <div className={styles.wrapper} data-concise={Boolean(isConciseView)}>
       <ConditionalOnwardJourneyLink>
-        <div css={styles.container({ isConciseView })}>
+        <div className={styles.container} data-concise={Boolean(isConciseView)}>
           {!isConciseView && (
             <HeadToHeadHeader
               date={translatedSportData.date}

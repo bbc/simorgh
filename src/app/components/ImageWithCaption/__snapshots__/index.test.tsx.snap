@@ -2,12 +2,6 @@
 
 exports[`Image with data should render an image with alt text and caption 1`] = `
 .emotion-0 {
-  margin: 0;
-  padding-bottom: 1.5rem;
-  width: 100%;
-}
-
-.emotion-1 {
   position: relative;
   height: 0;
   background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NzkiIGhlaWdodD0iMTM2Ij48ZyBmaWxsPSIjZDVkMGNkIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Im00NTAgOTItMyAxcS0xNyAxMC0zNCAxMGMtMjQgMC0zOS0xNC0zOS0zNHMxNi0zNSAzOC0zNXExNyAwIDM0IDEwbDMgMVYyN2gtMXEtMjAtOC0zNi04LTI0IDAtNDAgMTR0LTE2IDM3cTAgMTcgMTMgMzIgMTMgMTYgNDMgMTcgMjMtMSAzNy05aDF6bS0xMTYgNDRoMTQ0VjBIMzM0ek0yNzcgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDEtMTAtOC0xOC03LTgtMjQtOGgtMzF2OThoMzZxMTktMSAyOC05IDgtOCA4LTE4bS0xMTAgNDZoMTQ0VjBIMTY3ek0xMTAgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDAtMTAtOC0xOHQtMjQtOEgzOHY5OGgzNnExOS0xIDI4LTkgOC04IDgtMThNMCAxMzZoMTQ0VjBIMHoiLz48cGF0aCBkPSJNMjU5IDg4cTAgNS00IDktNCA1LTE2IDVoLTE3Vjc1aDE2cTExIDEgMTYgNHQ1IDlNOTIgODhxMCA1LTQgOS00IDUtMTYgNUg1NVY3NWgxNnExMSAxIDE2IDR0NSA5TTI0NSA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00aC0xMnYyNWg4cTEwIDAgMTUtM003OCA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00SDU1djI1aDhxMTAgMCAxNS0zIi8+PC9nPjwvc3ZnPg==);
@@ -20,69 +14,36 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
 }
 
 @media (min-width: 25rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 77px 22px;
     background-size: 77px 22px;
   }
 }
 
 @media (min-width: 63rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 93px 27px;
     background-size: 93px 27px;
   }
 }
 
-.emotion-2 {
+.emotion-1 {
   width: 100%;
   object-fit: cover;
   height: auto;
 }
 
-.emotion-3 {
-  margin-top: 0.5rem;
-  margin-inline: 0.5rem 0;
-  padding-inline: 0.5rem;
-  width: calc(100% - 0.5rem);
-  border-inline-start: 0.0625rem solid #6E6E73;
-}
-
-@media (min-width: 25rem) and (max-width: 37.4375rem) {
-  .emotion-3 {
-    width: calc(100% - 1rem);
-    margin-inline: 1rem 0;
-    padding-inline: 0.5rem 1rem;
-  }
-}
-
-@media (min-width: 63rem) {
-  .emotion-3 {
-    width: 100%;
-    margin: 0.5rem 0 0;
-    padding-inline: 0.5rem 0;
-  }
-}
-
-.emotion-3>span>p {
-  padding-bottom: 1.5rem;
-  margin: 0;
-}
-
-.emotion-3>span>p:last-child {
-  padding-bottom: 0;
-}
-
 <div>
   <figure
-    class="emotion-0"
+    class="figure"
   >
     <div
-      class="emotion-1"
+      class="emotion-0"
       style="padding-bottom: 65.63%;"
     >
       <img
         alt="Map of the UK displaying Syrian refugees and asylum seekers per 10000 population. Ranges from 0 to 17."
-        class="emotion-2"
+        class="emotion-1"
         height="420"
         loading="eager"
         sizes="100vw"
@@ -93,7 +54,7 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
       />
     </div>
     <figcaption
-      class="text caption emotion-3"
+      class="text caption"
       dir="ltr"
       style="--gel-font-size: var(--font-size-long-primer, inherit); --gel-line-height: var(--line-height-long-primer, inherit);"
     >
@@ -118,12 +79,6 @@ exports[`Image with data should render an image with alt text and caption 1`] = 
 
 exports[`Image with data should render an image with alt text and offscreen copyright 1`] = `
 .emotion-0 {
-  margin: 0;
-  padding-bottom: 1.5rem;
-  width: 100%;
-}
-
-.emotion-1 {
   position: relative;
   height: 0;
   background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NzkiIGhlaWdodD0iMTM2Ij48ZyBmaWxsPSIjZDVkMGNkIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Im00NTAgOTItMyAxcS0xNyAxMC0zNCAxMGMtMjQgMC0zOS0xNC0zOS0zNHMxNi0zNSAzOC0zNXExNyAwIDM0IDEwbDMgMVYyN2gtMXEtMjAtOC0zNi04LTI0IDAtNDAgMTR0LTE2IDM3cTAgMTcgMTMgMzIgMTMgMTYgNDMgMTcgMjMtMSAzNy05aDF6bS0xMTYgNDRoMTQ0VjBIMzM0ek0yNzcgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDEtMTAtOC0xOC03LTgtMjQtOGgtMzF2OThoMzZxMTktMSAyOC05IDgtOCA4LTE4bS0xMTAgNDZoMTQ0VjBIMTY3ek0xMTAgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDAtMTAtOC0xOHQtMjQtOEgzOHY5OGgzNnExOS0xIDI4LTkgOC04IDgtMThNMCAxMzZoMTQ0VjBIMHoiLz48cGF0aCBkPSJNMjU5IDg4cTAgNS00IDktNCA1LTE2IDVoLTE3Vjc1aDE2cTExIDEgMTYgNHQ1IDlNOTIgODhxMCA1LTQgOS00IDUtMTYgNUg1NVY3NWgxNnExMSAxIDE2IDR0NSA5TTI0NSA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00aC0xMnYyNWg4cTEwIDAgMTUtM003OCA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00SDU1djI1aDhxMTAgMCAxNS0zIi8+PC9nPjwvc3ZnPg==);
@@ -136,20 +91,20 @@ exports[`Image with data should render an image with alt text and offscreen copy
 }
 
 @media (min-width: 25rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 77px 22px;
     background-size: 77px 22px;
   }
 }
 
 @media (min-width: 63rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 93px 27px;
     background-size: 93px 27px;
   }
 }
 
-.emotion-2 {
+.emotion-1 {
   width: 100%;
   object-fit: cover;
   height: auto;
@@ -157,15 +112,15 @@ exports[`Image with data should render an image with alt text and offscreen copy
 
 <div>
   <figure
-    class="emotion-0"
+    class="figure"
   >
     <div
-      class="emotion-1"
+      class="emotion-0"
       style="padding-bottom: 65.63%;"
     >
       <img
         alt="Map of the UK displaying Syrian refugees and asylum seekers per 10000 population. Ranges from 0 to 17."
-        class="emotion-2"
+        class="emotion-1"
         height="420"
         loading="eager"
         sizes="100vw"
@@ -193,12 +148,6 @@ exports[`Image with data should render an image with alt text and offscreen copy
 
 exports[`Image with data should render an image with other originCode - this would be a broken image 1`] = `
 .emotion-0 {
-  margin: 0;
-  padding-bottom: 1.5rem;
-  width: 100%;
-}
-
-.emotion-1 {
   position: relative;
   height: 0;
   background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NzkiIGhlaWdodD0iMTM2Ij48ZyBmaWxsPSIjZDVkMGNkIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Im00NTAgOTItMyAxcS0xNyAxMC0zNCAxMGMtMjQgMC0zOS0xNC0zOS0zNHMxNi0zNSAzOC0zNXExNyAwIDM0IDEwbDMgMVYyN2gtMXEtMjAtOC0zNi04LTI0IDAtNDAgMTR0LTE2IDM3cTAgMTcgMTMgMzIgMTMgMTYgNDMgMTcgMjMtMSAzNy05aDF6bS0xMTYgNDRoMTQ0VjBIMzM0ek0yNzcgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDEtMTAtOC0xOC03LTgtMjQtOGgtMzF2OThoMzZxMTktMSAyOC05IDgtOCA4LTE4bS0xMTAgNDZoMTQ0VjBIMTY3ek0xMTAgOTBxLTEtMTktMjEtMjVsOC03cTQtNiA0LTEzIDAtMTAtOC0xOHQtMjQtOEgzOHY5OGgzNnExOS0xIDI4LTkgOC04IDgtMThNMCAxMzZoMTQ0VjBIMHoiLz48cGF0aCBkPSJNMjU5IDg4cTAgNS00IDktNCA1LTE2IDVoLTE3Vjc1aDE2cTExIDEgMTYgNHQ1IDlNOTIgODhxMCA1LTQgOS00IDUtMTYgNUg1NVY3NWgxNnExMSAxIDE2IDR0NSA5TTI0NSA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00aC0xMnYyNWg4cTEwIDAgMTUtM003OCA1NnE1LTMgNS0xMCAwLTUtMy04LTQtNC0xMy00SDU1djI1aDhxMTAgMCAxNS0zIi8+PC9nPjwvc3ZnPg==);
@@ -211,20 +160,20 @@ exports[`Image with data should render an image with other originCode - this wou
 }
 
 @media (min-width: 25rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 77px 22px;
     background-size: 77px 22px;
   }
 }
 
 @media (min-width: 63rem) {
-  .emotion-1 {
+  .emotion-0 {
     -webkit-background-size: 93px 27px;
     background-size: 93px 27px;
   }
 }
 
-.emotion-2 {
+.emotion-1 {
   width: 100%;
   object-fit: cover;
   height: auto;
@@ -232,15 +181,15 @@ exports[`Image with data should render an image with other originCode - this wou
 
 <div>
   <figure
-    class="emotion-0"
+    class="figure"
   >
     <div
-      class="emotion-1"
+      class="emotion-0"
       style="padding-bottom: 65.63%;"
     >
       <img
         alt="Map of the UK displaying Syrian refugees and asylum seekers per 10000 population. Ranges from 0 to 17."
-        class="emotion-2"
+        class="emotion-1"
         height="420"
         loading="eager"
         sizes="100vw"
