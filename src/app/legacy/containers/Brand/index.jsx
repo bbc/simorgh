@@ -24,7 +24,7 @@ const BrandContainer = ({
   skipLink = null,
   scriptLink = null,
   brandRef = null,
-  children,
+  children = null,
   ...props
 }) => {
   const { product, serviceLocalizedName, service } = use(ServiceContext);

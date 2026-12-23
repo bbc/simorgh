@@ -6,7 +6,7 @@ import {
 
 import Time from './fixture-time';
 import Score from './score';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { HeadToHeadV2Data, EventStatusType } from '../types';
 
 export const shouldShowScores = (statusGroup: EventStatusType) =>
@@ -38,7 +38,7 @@ const Centre = ({ data, maxScoreLength }: CentreProps) => {
   const { status } = data;
 
   return (
-    <div css={styles.centre(maxScoreLength)}>
+    <div className={styles.centre} data-wide-score={(maxScoreLength ?? 0) > 1}>
       {shouldShowScores(status) ? (
         <Played data={data} />
       ) : (

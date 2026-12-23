@@ -4,7 +4,7 @@ import Heading from '#app/components/Heading';
 import LegacyText from '#app/legacy/containers/Text';
 import LegacyParagraph from '#app/legacy/containers/Paragraph';
 import BulletedList from '#app/legacy/containers/BulletedList';
-import Blocks from '#app/legacy/containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import { ServiceContext } from '#contexts/ServiceContext';
 import styles from './styles';
 import textStyles from './index.module.scss';

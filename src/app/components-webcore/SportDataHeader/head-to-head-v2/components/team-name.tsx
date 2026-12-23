@@ -1,5 +1,5 @@
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 
 interface TeamNameProps {
   fullName: string;
@@ -14,11 +14,15 @@ const TeamName = ({
   isConciseView,
   shouldHideBadges,
 }: TeamNameProps) => (
-  <div css={styles.teamNameWrapper(isConciseView, shouldHideBadges)}>
-    <span css={styles.mobileValue} aria-hidden="true">
+  <div
+    className={styles.teamNameWrapper}
+    data-concise={isConciseView}
+    data-hide-badges={shouldHideBadges}
+  >
+    <span className={styles.mobileValue} aria-hidden="true">
       {shortName}
     </span>
-    <span css={styles.desktopValue} aria-hidden="true">
+    <span className={styles.desktopValue} aria-hidden="true">
       {fullName}
     </span>
     <VisuallyHiddenText>

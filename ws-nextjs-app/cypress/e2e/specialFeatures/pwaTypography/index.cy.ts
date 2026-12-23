@@ -1,4 +1,9 @@
-describe('PWA typography on offline pages', () => {
+import getAppEnv from '../../../support/helpers/getAppEnv';
+
+// Run against the checked-out build until the offline typography changes are deployed.
+const describeOrSkip = getAppEnv() === 'local' ? describe : describe.skip;
+
+describeOrSkip('PWA typography on offline pages', () => {
   it('uses the PWA font on the iOS standalone Pidgin offline page', () => {
     cy.visit('/pidgin/offline', {
       onBeforeLoad(window) {

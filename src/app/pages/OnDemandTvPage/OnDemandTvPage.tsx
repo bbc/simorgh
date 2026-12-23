@@ -3,7 +3,7 @@ import { use } from 'react';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Grid, { GelPageGrid } from '#components/Grid';
-import StyledTvHeadingContainer from '#containers/OnDemandHeading/StyledTvHeadingContainer';
+import OnDemandHeading from '#app/components/OnDemandHeading';
 import OnDemandParagraph from '#app/components/OnDemandParagraph';
 import RecentVideoEpisodes from '#containers/EpisodeList/RecentVideoEpisodes';
 import FooterTimestamp from '#app/components/OnDemandFooterTimestamp';
@@ -164,10 +164,11 @@ const OnDemandTvPage = ({
             <MediaError skin="video" />
           )}
 
-          <StyledTvHeadingContainer
+          <OnDemandHeading
             brandTitle={brandTitle}
             releaseDateTimeStamp={releaseDateTimeStamp}
             episodeTitle={episodeTitle}
+            headingVariant="tv"
             ariaHidden
             isLite={isLite}
           />

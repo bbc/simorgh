@@ -7,8 +7,8 @@ import {
   isNotModifiedLeftClick,
   isValidClick,
 } from '#app/hooks/useClickTrackerHandler/clickTypes';
+import Blocks from '#app/components/Blocks';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import Blocks from '../Blocks';
 
 const componentsToRender = { fragment };
 
