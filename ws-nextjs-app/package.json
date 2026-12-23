@@ -81,7 +81,7 @@
     "autoprefixer": "10.6.2",
     "next": "16.4.5",
     "postcss": "8.5.24",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.1.8",
     "temporal-polyfill": "0.3.0"
   }
 }
