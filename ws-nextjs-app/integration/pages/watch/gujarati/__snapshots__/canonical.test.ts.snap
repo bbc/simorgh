@@ -123,7 +123,7 @@ exports[`Canonical Watch Footer I can click on the BBC branding and it would tak
 
 exports[`Canonical Watch Footer Paragraphs should match text 1`] = `"બીબીસી માટે કલેક્ટિવ ન્યૂઝરૂમનું પ્રકાશન"`;
 
-exports[`Canonical Watch Footer Paragraphs should match text 2`] = `"© 2026 BBC. બહારની વેબસાઇટ્સની સામગ્રી માટે બીબીસી જવાબદાર નથી. બહારની વેબસાઇટ્સની લિંક આપવા અંગેની અમારી નીતિ વિશે વાંચો"`;
+exports[`Canonical Watch Footer Paragraphs should match text 2`] = `"© 2027 BBC. બહારની વેબસાઇટ્સની સામગ્રી માટે બીબીસી જવાબદાર નથી. બહારની વેબસાઇટ્સની લિંક આપવા અંગેની અમારી નીતિ વિશે વાંચો"`;
 
 exports[`Canonical Watch Header Navigation link should match text and url 1`] = `
 {

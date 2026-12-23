@@ -112,7 +112,7 @@ exports[`Canonical Listen Footer Anchors should match text and url 9`] = `
 
 exports[`Canonical Listen Footer I can click on the BBC branding and it would take me to the homepage 1`] = `"/bengali"`;
 
-exports[`Canonical Listen Footer Paragraphs should match text 1`] = `"© 2026 বিবিসি। বাইরের কোন সাইটের তথ্যের জন্য বিবিসি দায়বদ্ধ নয়। বাইরের লিংক সম্পর্কে বিবিসির দৃষ্টিভঙ্গি সম্বন্ধে পড়ুন।"`;
+exports[`Canonical Listen Footer Paragraphs should match text 1`] = `"© 2027 বিবিসি। বাইরের কোন সাইটের তথ্যের জন্য বিবিসি দায়বদ্ধ নয়। বাইরের লিংক সম্পর্কে বিবিসির দৃষ্টিভঙ্গি সম্বন্ধে পড়ুন।"`;
 
 exports[`Canonical Listen Header Navigation link should match text and url 1`] = `
 {

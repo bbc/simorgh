@@ -114,7 +114,7 @@ exports[`Canonical Watch Footer I can click on the BBC branding and it would tak
 
 exports[`Canonical Watch Footer Paragraphs should match text 1`] = `"బీబీసి కోసం కలెక్టివ్ న్యూస్‌రూమ్ ప్రచురణ"`;
 
-exports[`Canonical Watch Footer Paragraphs should match text 2`] = `"© 2026  BBC. ఇతర వెబ్‌సైట్లలో సమాచారానికి బీబీసీ బాధ్యత వహించదు. ఇతర వెబ్‌సైట్లకు మా లింకింగ్ విధానం గురించి తెలుసుకోండి."`;
+exports[`Canonical Watch Footer Paragraphs should match text 2`] = `"© 2027  BBC. ఇతర వెబ్‌సైట్లలో సమాచారానికి బీబీసీ బాధ్యత వహించదు. ఇతర వెబ్‌సైట్లకు మా లింకింగ్ విధానం గురించి తెలుసుకోండి."`;
 
 exports[`Canonical Watch Header Navigation link should match text and url 1`] = `
 {
