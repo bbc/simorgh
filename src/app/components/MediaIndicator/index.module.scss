@@ -1,0 +1,19 @@
+@use '@scss/themeTokens' as theme;
+
+.wrapper {
+  display: inline-block;
+  // Physical property kept to preserve the existing spacing in RTL services.
+  padding-right: theme.$spacings-full;
+}
+
+.alignment {
+  display: flex;
+  align-items: center;
+  height: 100%;
+
+  > :global(.external-svg) {
+    @media #{theme.$mediaQueries-forced-colours} {
+      color: canvastext;
+    }
+  }
+}

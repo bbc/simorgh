@@ -104,6 +104,25 @@ describe('AccountSignInModal', () => {
     expect(signInLink).toBeInTheDocument();
   });
 
+  it('passes the background images as CSS custom properties', () => {
+    renderComponent();
+
+    const imageSection = screen
+      .getByRole('dialog', { hidden: true })
+      .querySelector<HTMLElement>('[style*="--mobile-image"]');
+    const imagesPath = `${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images`;
+
+    expect(imageSection?.style.getPropertyValue('--mobile-image')).toBe(
+      `url(${imagesPath}/news_mobile_image.webp)`,
+    );
+    expect(imageSection?.style.getPropertyValue('--tablet-image')).toBe(
+      `url(${imagesPath}/news_tablet_image.webp)`,
+    );
+    expect(imageSection?.style.getPropertyValue('--desktop-image')).toBe(
+      `url(${imagesPath}/news_desktop_image.webp)`,
+    );
+  });
+
   it('calls onClose when the close button is clicked', async () => {
     renderComponent();
 

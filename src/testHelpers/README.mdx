@@ -5,3 +5,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 # Test helpers
 
 Use this directory liberally, in general helpers should be located closer to where they are used.
+
+Use `suppressPropWarnings` from `#testHelpers/suppressPropWarnings` when a test
+intentionally triggers a React prop-type warning. Pass the message fragments
+in their expected order; the Jest setup consumes each registered match once.

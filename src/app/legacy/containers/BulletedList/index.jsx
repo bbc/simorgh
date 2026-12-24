@@ -4,8 +4,8 @@ import { GEL_SPACING_TRPL } from '#psammead/gel-foundations/src/spacings';
 import { GridItemMedium } from '#components/Grid';
 import useViewTracker from '#hooks/useViewTracker';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
+import Blocks from '#app/components/Blocks';
 import { BulletedList } from '../../../components/BulletedList';
-import Blocks from '../Blocks';
 import listItem from '../BulletedListItem';
 
 const StyledGridItemMedium = styled(GridItemMedium)`

@@ -1,10 +1,10 @@
 import { ForwardedRef, forwardRef } from 'react';
 import { getIsLive } from '#lib/utilities/getStoryPromoInfo';
 import Promo from '#components/OptimoPromos';
+import MediaIndicator from '#app/components/MediaIndicator';
 import { EventTrackingBlock } from '#app/models/types/eventTracking';
 
-import styles from './index.styles';
-import timestampStyles from './index.module.scss';
+import styles from './index.module.scss';
 import { TopStoryItem } from '../types';
 
 const getArticleTopStoryItem = (item: TopStoryItem) => {
@@ -99,7 +99,7 @@ const TopStoriesItem = forwardRef(
     const titleHasContent = titleTag === 'h3';
 
     return (
-      <div css={styles.topStoriesWrapper} {...viewTracker}>
+      <div className={styles.topStoriesWrapper} {...viewTracker}>
         <Promo
           to={assetUri || uri || canonicalUrl}
           ariaLabelledBy={ariaLabelledBy}
@@ -108,11 +108,15 @@ const TopStoriesItem = forwardRef(
         >
           <Promo.ContentWrapper>
             <Promo.Title
-              css={titleHasContent ? styles.titleWithContent : styles.title}
+              className={
+                titleHasContent
+                  ? styles.title
+                  : `${styles.title} ${styles.inlineTitle}`
+              }
               as={titleTag}
             >
               <Promo.Link>
-                {mediaType && <Promo.MediaIndicator />}
+                <MediaIndicator mediaType={mediaType} />
                 {isLive ? (
                   <Promo.LiveLabel id={ariaLabelledBy}>
                     <Promo.Content
@@ -132,7 +136,7 @@ const TopStoriesItem = forwardRef(
               </Promo.Link>
             </Promo.Title>
             {timestamp && (
-              <Promo.Timestamp className={timestampStyles.timestamp}>
+              <Promo.Timestamp className={styles.timestamp}>
                 {timestamp}
               </Promo.Timestamp>
             )}

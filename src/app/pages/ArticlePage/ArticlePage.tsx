@@ -14,7 +14,7 @@ import Headings from '#containers/Headings';
 import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
 import gist from '#containers/Gist';
 import TextContainer from '#containers/Text';
-import Blocks from '#containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Timestamp from '#containers/ArticleTimestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import MediaLoader from '#app/components/MediaLoader';
@@ -35,7 +35,6 @@ import {
 import extractPromoImage from '#lib/utilities/extractPromoImage';
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import RelatedTopics from '#app/components/RelatedTopics';
-import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import InlinePodcastPromo from '#containers/PodcastPromo/Inline';
 import {
   Article,
@@ -509,7 +508,6 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
         authors={authors}
       />
       <ComscoreAnalytics />
-      <NielsenAnalytics />
       <ArticleMetadata
         articleId={getArticleId(pageData)}
         title={headline}

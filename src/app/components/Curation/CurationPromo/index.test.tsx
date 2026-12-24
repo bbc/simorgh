@@ -1,4 +1,4 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import userEvent from '@testing-library/user-event';

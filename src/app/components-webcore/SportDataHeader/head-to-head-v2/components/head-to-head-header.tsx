@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Services } from '#app/models/types/global';
 import { isLiveStatus } from '../helpers/event-status-groups';
 import { getLocalisedDate } from '../helpers/localise-datetime';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { EventStatusType } from '../types';
 
 interface TimeData {
@@ -35,22 +35,22 @@ const HeadToHeadHeader = ({
   }, [date, time.displayTimeUK, service]);
 
   return (
-    <div css={styles.headerWrapper(isLiveStatus(status))}>
+    <div className={styles.headerWrapper} data-live={isLiveStatus(status)}>
       {!isLiveStatus(status) && (
-        <div css={styles.dateWrapper}>
-          <div css={styles.dateHeader}>
-            <time css={styles.date}>{localisedDate}</time>
+        <div className={styles.dateWrapper}>
+          <div className={styles.dateHeader}>
+            <time className={styles.date}>{localisedDate}</time>
           </div>
-          <div css={styles.interpunct} aria-hidden>
+          <div className={styles.interpunct} aria-hidden>
             ‧
           </div>
         </div>
       )}
-      <div css={styles.tournamentHeader}>
+      <div className={styles.tournamentHeader}>
         {tournament && (
-          <div css={styles.competitionFormatter}>{tournament}</div>
+          <div className={styles.competitionFormatter}>{tournament}</div>
         )}
-        {stage && <div css={styles.competitionFormatter}> - {stage}</div>}
+        {stage && <div className={styles.competitionFormatter}> - {stage}</div>}
       </div>
     </div>
   );
