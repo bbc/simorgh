@@ -19,6 +19,7 @@ import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistra
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Blocks from '#app/components/Blocks';
+import FauxHeadline from '#app/components/FauxHeadline';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -44,7 +45,6 @@ import Timestamp from '../../legacy/containers/ArticleTimestamp';
 import ATIAnalytics from '../../components/ATIAnalytics';
 import ChartbeatAnalytics from '../../components/ChartbeatAnalytics';
 import SocialEmbedContainer from '../../legacy/containers/SocialEmbed';
-import fauxHeadline from '../../legacy/containers/FauxHeadline';
 import RelatedTopics from '../../components/RelatedTopics';
 import TopicDiscovery from '../../components/TopicDiscovery';
 import ArticleMetadata from '../../components/ArticleMetadata';
@@ -244,7 +244,7 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
   const showTimestamp = Boolean(!hasByline && !isLiveMedia);
 
   const componentsToRender = {
-    fauxHeadline,
+    fauxHeadline: FauxHeadline,
     visuallyHiddenHeadline,
     headline: headings,
     subheadline: headings,

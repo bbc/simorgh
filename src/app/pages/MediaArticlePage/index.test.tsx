@@ -106,6 +106,11 @@ describe('MediaArticlePage', () => {
     const headline = container.querySelector('h1');
     expect(headline).toBeInTheDocument();
     expect(headline).toHaveTextContent('WS Media (1) -Media above title');
+    expect(
+      screen.getByText('WS Media (1) -Media above title', {
+        selector: 'strong',
+      }),
+    ).toBeInTheDocument();
 
     const mediaPLayer = container.querySelector(
       '[data-e2e="media-loader__container"]',
