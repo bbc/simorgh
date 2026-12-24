@@ -1,6 +1,6 @@
 import type { CSSProperties, PropsWithChildren } from 'react';
 
-import { GREY_8 } from '#app/components/ThemeProvider/palette';
+import { GREY_8 } from '../ThemeProvider/palette';
 import useImageColour from '../../hooks/useImageColour';
 
 import styles from './index.module.scss';
