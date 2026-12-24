@@ -20,6 +20,39 @@ const PROGRAMME_IMAGE_RESOLUTIONS = [96, 128, 176, 240, 352, 464, 672, 800];
 const ADAPTER_WIDTH = 800;
 const ADAPTER_HEIGHT = 450;
 
+// Props the adapter reproduces, or that the existing renderer ignores or overrides for promos.
+const ADAPTER_COMPATIBLE_PROPS = new Set([
+  'alt',
+  'aspectRatio',
+  'attribution',
+  'fallbackMediaType',
+  'fallbackSrcSet',
+  'fetchPriority',
+  'isAmp',
+  'lazyLoad',
+  'loading',
+  'mediaType',
+  'sizes',
+  'srcSet',
+]);
+
+const ADAPTER_COMPATIBLE_DEFAULTS = new Map([
+  ['darkPlaceholder', false],
+  ['fillParentAtDesktop', false],
+  ['hasCaption', false],
+  ['isPortraitOrientation', false],
+  ['placeholder', true],
+  ['preload', false],
+]);
+
+const hasAdapterCompatibleProps = props =>
+  Object.entries(props).every(
+    ([key, value]) =>
+      value === undefined ||
+      ADAPTER_COMPATIBLE_PROPS.has(key) ||
+      ADAPTER_COMPATIBLE_DEFAULTS.get(key) === value,
+  );
+
 const Wrapper = styled.div`
   margin-bottom: ${GEL_SPACING};
   position: relative;
@@ -115,13 +148,20 @@ const Image = props => {
     sizesBuilder: () => sizes,
   })?.srcSet;
   const srcWith240Width = src?.replace('{width}', 240);
+  // Templates without `.webp` get it appended, as the existing renderer does, so the adapter adds a WebP source.
+  const adapterSrc = src && (src.endsWith('.webp') ? src : `${src}.webp`);
+  // The adapter cannot express lazy loading with high priority, which the existing renderer supports.
+  const hasAdapterCompatiblePriority =
+    !rest.fetchPriority || (rest.fetchPriority === 'high' && !rest.lazyLoad);
   // Canonical iChef promos only. AMP, Lite, portrait and programme images use the existing renderer.
   const shouldUseImageAdapter =
     Boolean(imageAdapterEnabled) &&
     !isAmpRequest &&
     !isLiteRequest &&
     !isPortraitImage &&
-    isImageAdapterSource(src);
+    hasAdapterCompatibleProps(rest) &&
+    hasAdapterCompatiblePriority &&
+    isImageAdapterSource(adapterSrc);
   const adapterLoading =
     (rest.fetchPriority === 'high' && 'priority') ||
     (rest.lazyLoad ? 'lazy' : 'eager');
@@ -133,7 +173,7 @@ const Image = props => {
       )}
       {shouldUseImageAdapter ? (
         <ImageAdapter
-          src={src}
+          src={adapterSrc}
           alt={rest.alt}
           width={ADAPTER_WIDTH}
           height={ADAPTER_HEIGHT}
