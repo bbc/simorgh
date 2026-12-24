@@ -47,7 +47,6 @@ const logCodes = {
 
   // Radio Schedule
   RADIO_SCHEDULE_FETCH_ERROR: 'radio_schedule_fetch_error',
-  RADIO_SCHEDULE_DATA_INCOMPLETE_ERROR: 'radio_schedule_data_incomplete_error',
 
   // Server Side
   SERVER_LISTEN_ERROR: 'server_listen_error',
