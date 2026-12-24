@@ -5,7 +5,7 @@ import useViewTracker from '#app/hooks/useViewTracker';
 import useToggle from '#hooks/useToggle';
 import CallToActionLink from '#app/components/CallToActionLink';
 import { ServiceContext } from '#contexts/ServiceContext';
-import Headings from '#containers/Headings';
+import HeadingBlock from '#app/components/HeadingBlock';
 import { ComponentToRenderProps } from '../types';
 import styles from './index.module.scss';
 
@@ -29,7 +29,7 @@ const ArticleHeadline = (props: ComponentToRenderProps) => {
 
   return (
     <>
-      <Headings
+      <HeadingBlock
         className={clsx(
           'article-heading',
           showArticleLiteSiteLink && styles.reduceHeadingPadding,

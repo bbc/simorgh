@@ -1,0 +1,18 @@
+@use '../ParagraphBlock/gridItemLarge';
+@use '../ParagraphBlock/gridItemMedium';
+
+.largeLayout {
+  @include gridItemLarge.layout;
+}
+
+.mediumLayout {
+  @include gridItemMedium.layout;
+}
+
+.headline {
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none;
+  }
+}

@@ -10,8 +10,10 @@ Only `unorderedList` blocks inside the gist's `text` blocks are rendered, as
 ordered lists are not rendered.
 
 It was migrated from the legacy `containers/Gist`. Its styles reproduce the
-legacy `GridItemLarge` layout, with a `margin-inline-start` offset for browsers
-without CSS grid, and override `ListBlock`'s spacing and typography from
+legacy `GridItemLarge` layout with the shared `gridItemLarge.scss` mixin in
+[`ParagraphBlock`](../ParagraphBlock/README.md), with a `margin-inline-start`
+offset for browsers without CSS grid, and override `ListBlock`'s spacing and
+typography from
 `.wrapper .list` so they win on canonical, AMP and Lite. In dark UI the list
 text, bullets and links are grey 8 and visited links grey 6; hover and focus
 keep `InlineLink`'s postbox colour.

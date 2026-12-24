@@ -10,7 +10,7 @@ import { BylineLinkedData } from '#app/components/LinkedData/types';
 import OptimizelyPageMetrics from '#app/components/OptimizelyPageMetrics';
 import ArticleMetadata from '#app/components/ArticleMetadata';
 import { RequestContext } from '#contexts/RequestContext';
-import Headings from '#containers/Headings';
+import HeadingBlock from '#app/components/HeadingBlock';
 import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
 import gist from '#app/components/Gist';
 import TextBlock from '#app/components/TextBlock';
@@ -429,7 +429,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const componentsToRender = {
     visuallyHiddenHeadline,
     headline: getHeadlineComponent,
-    subheadline: Headings,
+    subheadline: HeadingBlock,
     audio: MediaLoader,
     video: getVideoComponent(translations, blocks),
     text: ArticleBodyText,

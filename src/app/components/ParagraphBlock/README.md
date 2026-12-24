@@ -15,6 +15,10 @@ The wrapper reproduces the legacy `GridItemMedium` layout using the shared
 the paragraph has `padding-inline-end` of 2.5rem. Opera Mini, which supports
 neither grid nor logical properties, gets no offset or end padding.
 
+`gridItemLarge.scss` reproduces the legacy `GridItemLarge` layout in the same
+way and is shared by [`HeadingBlock`](../HeadingBlock/README.md) headlines and
+[`Gist`](../Gist/README.md).
+
 ## Props
 
 | Name           | Type          | Description                                                                |

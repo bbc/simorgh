@@ -1,4 +1,10 @@
-const blocksSingleFragment = (text, attributes = [], position = 1) => [
+import type { HeadingTextBlock } from '.';
+
+const blocksSingleFragment = (
+  text: string,
+  attributes: string[] = [],
+  position = 1,
+): HeadingTextBlock[] => [
   {
     type: 'text',
     model: {
@@ -9,7 +15,7 @@ const blocksSingleFragment = (text, attributes = [], position = 1) => [
             text,
             blocks: [
               {
-                id: 1,
+                id: '1',
                 type: 'fragment',
                 model: {
                   text,
@@ -24,5 +30,4 @@ const blocksSingleFragment = (text, attributes = [], position = 1) => [
     position: [position],
   },
 ];
-
 export default blocksSingleFragment;
