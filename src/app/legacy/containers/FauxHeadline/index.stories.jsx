@@ -1,5 +1,5 @@
 import FauxHeadlineContainer from '.';
-import blocksSingleFragment from '../Headings/testHelpers';
+import blocksSingleFragment from '#app/components/HeadingBlock/fixtures';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 
 const headline = blocksSingleFragment('This is a headline.', []);

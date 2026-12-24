@@ -1,38 +1,8 @@
-@use 'sass:math';
 @use '@scss/themeTokens' as theme;
+@use '../ParagraphBlock/gridItemLarge';
 
-@mixin fallback-offset($offset) {
-  margin-inline-start: $offset;
-
-  @supports (display: grid) {
-    margin-inline-start: 0;
-  }
-}
-
-// Reproduces the legacy `GridItemLarge` layout.
 .layout {
-  display: block;
-
-  @media #{theme.$mediaQueries-group-0-max-width},
-    #{theme.$mediaQueries-group-1-min-width} and #{theme.$mediaQueries-group-1-max-width} {
-    padding: 0 theme.$spacings-full;
-    grid-column: 1 / span 6;
-  }
-
-  @media #{theme.$mediaQueries-group-2-min-width} and #{theme.$mediaQueries-group-3-max-width} {
-    padding: 0 theme.$spacings-double;
-    grid-column: 1 / span 6;
-  }
-
-  @media #{theme.$mediaQueries-group-4-min-width} and #{theme.$mediaQueries-group-4-max-width} {
-    grid-column: 2 / span 6;
-    @include fallback-offset(math.div(100%, 6));
-  }
-
-  @media #{theme.$mediaQueries-group-5-min-width} {
-    grid-column: 5 / span 12;
-    @include fallback-offset(math.div(100%, 3));
-  }
+  @include gridItemLarge.layout;
 }
 
 .wrapper {
