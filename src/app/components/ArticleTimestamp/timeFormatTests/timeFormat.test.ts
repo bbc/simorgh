@@ -1,14 +1,26 @@
 import moment from 'moment-timezone';
 import services from '#utilities/serviceConfigs';
 import getDayAndMonthFormat from '#lib/utilities/getDayAndMonthFormat';
+import { ServiceConfig } from '#app/models/types/serviceConfig';
 import expectedFormats from './expectedFormats.json';
-import { format, formatTimestamp, timestampsFixtures } from './testUtils';
+import {
+  format,
+  formatTimestamp,
+  timestampsFixtures,
+  Fixture,
+} from './testUtils';
+
+type ExpectedFormats = Record<string, Record<string, Record<Fixture, string>>>;
+
+const allServiceConfigs = services as Record<
+  string,
+  Record<string, ServiceConfig>
+>;
 
 describe('Timestamp Formats', () => {
-  Object.keys(services).forEach(service => {
+  Object.entries(allServiceConfigs).forEach(([service, variants]) => {
     describe(`for ${service}`, () => {
-      const variants = Object.keys(services[service]);
-      variants.forEach(variant => {
+      Object.entries(variants).forEach(([variant, config]) => {
         describe(`${variant}`, () => {
           const {
             datetimeLocale,
@@ -16,7 +28,7 @@ describe('Timestamp Formats', () => {
             datetimeMonthDayFormat,
             timezone,
             altCalendar,
-          } = services[service][variant];
+          } = config;
 
           it('should omit only the year from the full date', () => {
             const locale = serviceDatetimeLocale || datetimeLocale;
@@ -31,11 +43,13 @@ describe('Timestamp Formats', () => {
             expect(withoutYear).not.toContain(date.format('YYYY'));
           });
 
-          Object.keys(timestampsFixtures).forEach(fixture => {
+          (Object.keys(timestampsFixtures) as Fixture[]).forEach(fixture => {
             it(`should match expected value for ${fixture}`, () => {
               expect(
                 format({ datetimeLocale, timezone, fixture, altCalendar }),
-              ).toEqual(expectedFormats[service][variant][fixture]);
+              ).toEqual(
+                (expectedFormats as ExpectedFormats)[service][variant][fixture],
+              );
             });
           });
         });
@@ -50,16 +64,16 @@ describe('Timestamp Formats', () => {
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.news.default.datetimeLocale,
-          timezone: services.news.default.timezone,
+          datetimeLocale: allServiceConfigs.news.default.datetimeLocale,
+          timezone: allServiceConfigs.news.default.timezone,
           time: beforeDSTStart,
         }),
       ).toEqual('28 March 2021, 00:30 GMT');
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.news.default.datetimeLocale,
-          timezone: services.news.default.timezone,
+          datetimeLocale: allServiceConfigs.news.default.datetimeLocale,
+          timezone: allServiceConfigs.news.default.timezone,
           time: afterDSTStart,
         }),
       ).toEqual('28 March 2021, 02:30 BST');
@@ -71,16 +85,16 @@ describe('Timestamp Formats', () => {
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.news.default.datetimeLocale,
-          timezone: services.news.default.timezone,
+          datetimeLocale: allServiceConfigs.news.default.datetimeLocale,
+          timezone: allServiceConfigs.news.default.timezone,
           time: beforeDSTEnd,
         }),
       ).toEqual('31 October 2021, 01:30 BST');
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.news.default.datetimeLocale,
-          timezone: services.news.default.timezone,
+          datetimeLocale: allServiceConfigs.news.default.datetimeLocale,
+          timezone: allServiceConfigs.news.default.timezone,
           time: afterDSTEnd,
         }),
       ).toEqual('31 October 2021, 01:30 GMT');
@@ -91,8 +105,8 @@ describe('Timestamp Formats', () => {
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.dari.default.datetimeLocale,
-          timezone: services.dari.default.timezone,
+          datetimeLocale: allServiceConfigs.dari.default.datetimeLocale,
+          timezone: allServiceConfigs.dari.default.timezone,
           time: utcTimestamp,
         }),
       ).toEqual('۱۵ جون ۲۰۲۱ ۱۶:۳۰');
@@ -104,16 +118,16 @@ describe('Timestamp Formats', () => {
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.romania.default.datetimeLocale,
-          timezone: services.romania.default.timezone,
+          datetimeLocale: allServiceConfigs.romania.default.datetimeLocale,
+          timezone: allServiceConfigs.romania.default.timezone,
           time: beforeDSTStart,
         }),
       ).toEqual('28 martie 2021, 02:30 EET');
 
       expect(
         formatTimestamp({
-          datetimeLocale: services.romania.default.datetimeLocale,
-          timezone: services.romania.default.timezone,
+          datetimeLocale: allServiceConfigs.romania.default.datetimeLocale,
+          timezone: allServiceConfigs.romania.default.timezone,
           time: afterDSTStart,
         }),
       ).toEqual('28 martie 2021, 04:30 EEST');

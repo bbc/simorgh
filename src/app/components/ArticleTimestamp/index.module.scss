@@ -1,0 +1,58 @@
+@use '@scss/themeTokens' as theme;
+
+// Physical rather than logical properties, so supported browsers without
+// padding-inline or margin-inline (e.g. Safari 12.1) keep the side spacing.
+.articleTimestamp {
+  padding: 0 theme.$spacings-margin-below-400px;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: 0 theme.$spacings-margin-above-400px;
+  }
+
+  // Start offsets for browsers without CSS Grid, matching the legacy Grid
+  // fallback still used by sibling article headings and text.
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: 0;
+    margin-left: 20%;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    margin-left: 40%;
+  }
+
+  &[dir='rtl'] {
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      margin-left: 0;
+      margin-right: 20%;
+    }
+
+    @media #{theme.$mediaQueries-group-5-min-width} {
+      margin-right: 40%;
+    }
+  }
+}
+
+.popOut,
+.popOut[dir='rtl'] {
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@supports (display: grid) {
+  .articleTimestamp,
+  .articleTimestamp[dir='rtl'] {
+    margin: 0;
+  }
+
+  .popOut,
+  .popOut[dir='rtl'] {
+    @media #{theme.$mediaQueries-group-5-min-width} {
+      // Zero height stops the timestamp pushing the following sibling down.
+      max-height: 0;
+      padding-top: theme.$spacings-half;
+      margin: 0 theme.$spacings-double;
+    }
+  }
+}

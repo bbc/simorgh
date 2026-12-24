@@ -19,7 +19,7 @@ import {
   within,
 } from '../react-testing-library-with-providers';
 import Byline from '.';
-import ArticleTimestamp from '../../legacy/containers/ArticleTimestamp';
+import ArticleTimestamp from '../ArticleTimestamp';
 import {
   bylineWithNoAuthor,
   bylineWithNameAndRole,

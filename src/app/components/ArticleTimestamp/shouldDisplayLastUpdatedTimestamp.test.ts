@@ -5,16 +5,16 @@ import shouldDisplayLastUpdatedTimestamp, {
 import { timestampGenerator, sameDayTimestampsGenerator } from './testHelpers';
 
 describe('shouldDisplayLastUpdatedTimestamp functions', () => {
-  let mockedDate;
+  const originalDateNow = Date.now;
   const minutesTolerance = 1;
+  const mockedDate = () => new Date('2020-02-28T08:20:00Z').getTime();
 
   beforeEach(() => {
-    global.Date.now = jest.fn(() => new Date('2020-02-28T08:20:00Z').getTime());
-    mockedDate = Date.now;
+    Date.now = jest.fn(mockedDate);
   });
 
-  afterAll(() => {
-    jest.resetAllMocks();
+  afterEach(() => {
+    Date.now = originalDateNow;
   });
 
   describe('hasBeenUpdated', () => {
@@ -39,6 +39,15 @@ describe('shouldDisplayLastUpdatedTimestamp functions', () => {
 
       expect(
         hasBeenUpdated({ timeDifferenceMinutes, minutesTolerance }),
+      ).toEqual(false);
+    });
+
+    it('should return false when the time difference equals the minutes tolerance', () => {
+      expect(
+        hasBeenUpdated({
+          timeDifferenceMinutes: minutesTolerance,
+          minutesTolerance,
+        }),
       ).toEqual(false);
     });
   });

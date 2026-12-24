@@ -24,6 +24,7 @@ describe('Timestamp utility functions', () => {
       expect(isValidDateTime('foo')).toEqual(false);
       expect(isValidDateTime(null)).toEqual(false);
       expect(isValidDateTime(undefined)).toEqual(false);
+      expect(isValidDateTime(NaN)).toEqual(false);
       expect(isValidDateTime()).toEqual(false);
     });
   });
