@@ -1,0 +1,42 @@
+@use '@scss/themeTokens' as theme;
+
+// Reproduces the legacy `GridItemMedium` layout shared by ParagraphBlock and
+// ListBlock: GEL margins at groups 0–3, grid placement when the parent is a
+// CSS grid, and a `margin-inline-start` offset for browsers without CSS grid.
+@mixin fallback-offset($offset) {
+  margin-inline-start: $offset;
+
+  @supports (display: grid) {
+    margin-inline-start: 0;
+  }
+}
+
+@mixin layout {
+  display: block;
+
+  @media #{theme.$mediaQueries-group-0-max-width},
+    #{theme.$mediaQueries-group-1-min-width} and #{theme.$mediaQueries-group-1-max-width} {
+    padding: 0 theme.$spacings-full;
+    grid-column: 1 / span 6;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} and #{theme.$mediaQueries-group-2-max-width} {
+    padding: 0 theme.$spacings-double;
+    grid-column: 1 / span 6;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} and #{theme.$mediaQueries-group-3-max-width} {
+    padding: 0 theme.$spacings-double;
+    grid-column: 1 / span 5;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} and #{theme.$mediaQueries-group-4-max-width} {
+    grid-column: 2 / span 5;
+    @include fallback-offset(20%);
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    grid-column: 5 / span 10;
+    @include fallback-offset(40%);
+  }
+}

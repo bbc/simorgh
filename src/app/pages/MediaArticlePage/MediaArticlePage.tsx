@@ -20,6 +20,8 @@ import MapRegistrationBannerExperiment from '#app/components/Account/MapRegistra
 import extractSaveArticleProps from '#app/lib/utilities/extractSaveArticleProps';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
 import Blocks from '#app/components/Blocks';
+import gist from '#app/components/Gist';
+import text from '#app/components/TextBlock';
 import useToggle from '../../hooks/useToggle';
 import {
   getArticleId,
@@ -38,8 +40,6 @@ import ArticleLinksBlock from '../../components/ArticleLinksBlock';
 
 import headings from '../../legacy/containers/Headings';
 import visuallyHiddenHeadline from '../../components/VisuallyHiddenHeadline';
-import gist from '../../legacy/containers/Gist';
-import text from '../../legacy/containers/Text';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import Timestamp from '../../legacy/containers/ArticleTimestamp';
 import ATIAnalytics from '../../components/ATIAnalytics';
