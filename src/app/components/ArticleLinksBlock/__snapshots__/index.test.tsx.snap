@@ -40,7 +40,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Show headline
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask css-1xdhyk6"
+                  class="chevron external-svg mask"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -71,7 +71,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Link with Headline
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask css-1xdhyk6"
+                  class="chevron external-svg mask"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -102,7 +102,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
                 Brasil homepage
                 <span
                   aria-hidden="true"
-                  class="chevron external-svg mask css-1xdhyk6"
+                  class="chevron external-svg mask"
                   style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
                 >
                   <img
@@ -163,7 +163,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask css-1xdhyk6"
+              class="chevron external-svg mask"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
@@ -229,7 +229,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match a11y s
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask css-1xdhyk6"
+              class="chevron external-svg mask"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
@@ -288,7 +288,7 @@ exports[`Article Links Block Mid Page Article Links Block it should match snapsh
             Single link
             <span
               aria-hidden="true"
-              class="chevron external-svg mask css-1xdhyk6"
+              class="chevron external-svg mask"
               style="--icon-source: url("http://localhost:7081/images/icons/chevron-forward.svg"); --icon-width: 12px; --icon-height: 12px;"
             >
               <img
