@@ -1,3 +1,5 @@
+/** @jsxImportSource react */
+// Keep this factory and RequestContext synchronous in the webpack SSR bundle.
 import { createContext, ReactNode, FC, use } from 'react';
 import { Helmet } from 'react-helmet';
 import isDarkUiPage from '#app/lib/utilities/isDarkUIPage';

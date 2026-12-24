@@ -1,7 +1,6 @@
 import { use } from 'react';
 import { Theme } from '@emotion/react';
 import MediaLoader from '#app/components/MediaLoader';
-import NielsenAnalytics from '#app/components/NielsenAnalytics';
 import { MediaBlock } from '#app/components/MediaLoader/types';
 import {
   MEDIA_ARTICLE_PAGE,
@@ -289,7 +288,6 @@ const MediaArticlePage = ({ pageData }: { pageData: Article }) => {
         producer={pageData?.metadata?.analyticsLabels?.producer}
       />
       <ComscoreAnalytics />
-      <NielsenAnalytics />
       <ArticleMetadata
         articleId={getArticleId(pageData)}
         title={headline}

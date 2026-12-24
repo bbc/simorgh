@@ -52,9 +52,6 @@ export default {
   nextJsImageAdapter: {
     enabled: false,
   },
-  nielsenAnalytics: {
-    enabled: true,
-  },
   onDemandRadioSchedule: {
     enabled: true,
   },
