@@ -3,8 +3,8 @@ import { OptimoBlock } from '#models/types/optimo';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
 import Blocks from '#app/components/Blocks';
-import Paragraph from '#app/legacy/containers/Paragraph';
-import UnorderedList from '#app/legacy/containers/BulletedList';
+import ParagraphBlock from '#app/components/ParagraphBlock';
+import ListBlock from '#app/components/ListBlock';
 import MediaLoader from '#app/components/MediaLoader';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import ImageWithCaption from '#app/components/ImageWithCaption';
@@ -193,13 +193,13 @@ const PostByline = ({
 
 const postContentComponentsToRender = {
   paragraph: (props: ComponentToRenderProps) => (
-    <Paragraph
+    <ParagraphBlock
       blocks={props.blocks}
       className={clsx('postStyles', moduleStyles.paragraph)}
     />
   ),
   unorderedList: (props: ComponentToRenderProps) => (
-    <UnorderedList
+    <ListBlock
       blocks={props.blocks}
       blockGroupType={props.blockGroupType}
       blockGroupIndex={props.blockGroupIndex}
@@ -207,7 +207,7 @@ const postContentComponentsToRender = {
     />
   ),
   orderedList: (props: ComponentToRenderProps) => (
-    <UnorderedList
+    <ListBlock
       blocks={props.blocks}
       blockGroupType={props.blockGroupType}
       blockGroupIndex={props.blockGroupIndex}

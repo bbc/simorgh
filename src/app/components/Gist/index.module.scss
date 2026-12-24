@@ -1,0 +1,115 @@
+@use 'sass:math';
+@use '@scss/themeTokens' as theme;
+
+@mixin fallback-offset($offset) {
+  margin-inline-start: $offset;
+
+  @supports (display: grid) {
+    margin-inline-start: 0;
+  }
+}
+
+// Reproduces the legacy `GridItemLarge` layout.
+.layout {
+  display: block;
+
+  @media #{theme.$mediaQueries-group-0-max-width},
+    #{theme.$mediaQueries-group-1-min-width} and #{theme.$mediaQueries-group-1-max-width} {
+    padding: 0 theme.$spacings-full;
+    grid-column: 1 / span 6;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} and #{theme.$mediaQueries-group-3-max-width} {
+    padding: 0 theme.$spacings-double;
+    grid-column: 1 / span 6;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} and #{theme.$mediaQueries-group-4-max-width} {
+    grid-column: 2 / span 6;
+    @include fallback-offset(math.div(100%, 6));
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    grid-column: 5 / span 12;
+    @include fallback-offset(math.div(100%, 3));
+  }
+}
+
+.wrapper {
+  color: theme.$palette-grey-6;
+  border-top: theme.$spacings-half solid theme.$palette-postbox;
+  background-color: theme.$palette-white;
+  padding: theme.$spacings-triple theme.$spacings-triple 0;
+  padding-inline-start: theme.$spacings-double;
+  margin-bottom: theme.$spacings-quadruple;
+
+  :global([data-is-dark-ui='true']) & {
+    background-color: theme.$palette-grey-3;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding: theme.$spacings-quadruple theme.$spacings-quadruple 0;
+  }
+}
+
+.introduction {
+  @include theme.typography-from-scale-and-variant(doublePica, 'sans-bold');
+  display: inline-block;
+  padding-bottom: theme.$spacings-triple;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-8;
+  }
+}
+
+// `.wrapper .list` must beat ListBlock's single-class rules and BulletedList's
+// item and bullet rules. ListBlock's GEL margin padding is kept, as it was with
+// the legacy Gist.
+.wrapper .list {
+  margin-bottom: 0;
+
+  ul {
+    padding: 0;
+  }
+
+  li {
+    @include theme.typography-from-scale-and-variant(
+      greatPrimer,
+      'sans-regular'
+    );
+    padding-inline-start: theme.pixelsToRem-px-to-rem(12);
+    margin-bottom: theme.$spacings-double;
+
+    &:last-child {
+      padding-bottom: theme.$spacings-double;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-inline-start: theme.$spacings-double;
+
+    li:last-child {
+      padding-bottom: theme.$spacings-quadruple;
+    }
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    ul > li {
+      color: theme.$palette-grey-8;
+
+      &::before {
+        background-color: theme.$palette-grey-8;
+        border-color: theme.$palette-grey-8;
+      }
+    }
+
+    // Must beat InlineLink's dark UI colour; its visited, hover and focus states are kept.
+    li > a:not(:visited):not(:hover):not(:focus) {
+      color: theme.$palette-grey-8;
+    }
+
+    li > :visited {
+      color: theme.$palette-grey-6;
+    }
+  }
+}
