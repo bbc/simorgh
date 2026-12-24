@@ -102,7 +102,7 @@ const AccountSignInModal = ({
             css={styles.closeButton}
             aria-label={closeLabel}
           >
-            <Close css={styles.closeButtonIcon} />
+            <Close className={textStyles.closeButtonIcon} />
           </button>
         </div>
       </div>

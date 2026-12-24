@@ -146,16 +146,6 @@ const styles = {
       },
     }),
 
-  subNavCloseButtonIcon: ({ mq }: Theme) =>
-    css({
-      fill: 'currentColor',
-      [mq.FORCED_COLOURS]: {
-        fill: 'linkText',
-      },
-      width: `${pixelsToRem(22)}rem`,
-      height: `${pixelsToRem(22)}rem`,
-    }),
-
   subNavGrid: ({ mq, spacings, palette }: Theme) =>
     css({
       display: 'block',

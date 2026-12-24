@@ -1,0 +1,6 @@
+@use '@scss/themeTokens' as theme;
+
+a .subNavCloseButtonIcon {
+  width: theme.pixelsToRem-px-to-rem(22);
+  height: theme.pixelsToRem-px-to-rem(22);
+}

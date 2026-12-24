@@ -4,3 +4,8 @@ span.duration,
 span.title {
   color: theme.$palette-white;
 }
+
+span.playIcon {
+  width: theme.pixelsToRem-px-to-rem(12);
+  height: theme.pixelsToRem-px-to-rem(12);
+}

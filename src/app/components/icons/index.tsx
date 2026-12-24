@@ -1,4 +1,3 @@
-import type { Interpolation, Theme } from '@emotion/react';
 import { use, type CSSProperties } from 'react';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { Direction } from '#app/models/types/global';
@@ -9,7 +8,6 @@ import styles from './index.module.scss';
 type IconProps = {
   'data-is-lite'?: boolean;
   className?: string;
-  css?: Interpolation<Theme>;
   height?: string;
   inheritFallbackDimensions?: boolean;
   isColoured?: boolean;
@@ -29,7 +27,6 @@ const toCssLength = (dimension?: string) => {
 export const ExternalSvg = ({
   'data-is-lite': isLite,
   className,
-  css,
   height,
   inheritFallbackDimensions = false,
   isColoured = false,
@@ -79,7 +76,6 @@ export const ExternalSvg = ({
         ]
           .filter(Boolean)
           .join(' ')}
-        css={css}
         style={maskStyle}
       >
         {isAmp ? (
@@ -125,7 +121,6 @@ export const ExternalSvg = ({
       aria-hidden="true"
       data-is-lite={isLite}
       className={classes.filter(Boolean).join(' ')}
-      css={css}
       height={height}
       loading={loading}
       src={src}
@@ -168,7 +163,6 @@ export enum ChevronOrientation {
 
 type ChevronProps = {
   className?: string;
-  css?: Interpolation<Theme>;
   dir: Direction;
   isInverted?: boolean;
   orientation: ChevronOrientation;
@@ -176,7 +170,6 @@ type ChevronProps = {
 
 export const Chevron = ({
   className,
-  css,
   dir,
   isInverted,
   orientation,
@@ -189,7 +182,6 @@ export const Chevron = ({
     <CurrentColorSvg
       name={isBackward ? 'chevron-backward' : 'chevron-forward'}
       className={className}
-      css={css}
       isInverted={isInverted}
       width="12"
       height="12"
@@ -247,18 +239,13 @@ export const Calculator = ({ className }: { className?: string }) => (
 
 export const Close = ({
   className,
-  css,
   width = '12',
   height = '12',
   isInverted,
-}: Pick<
-  IconProps,
-  'className' | 'css' | 'height' | 'isInverted' | 'width'
->) => (
+}: Pick<IconProps, 'className' | 'height' | 'isInverted' | 'width'>) => (
   <CurrentColorSvg
     name="close"
     className={className}
-    css={css}
     width={width}
     height={height}
     isInverted={isInverted}
@@ -267,13 +254,11 @@ export const Close = ({
 
 export const Play = ({
   className,
-  css,
   isInverted,
-}: Pick<IconProps, 'className' | 'css' | 'isInverted'>) => (
+}: Pick<IconProps, 'className' | 'isInverted'>) => (
   <CurrentColorSvg
     name="play"
     className={className}
-    css={css}
     isInverted={isInverted}
     width="12"
     height="12"
@@ -291,13 +276,11 @@ export const TriangleDown = ({ className }: { className?: string }) => (
 
 export const Warning = ({
   className,
-  css,
   isInverted,
-}: Pick<IconProps, 'className' | 'css' | 'isInverted'>) => (
+}: Pick<IconProps, 'className' | 'isInverted'>) => (
   <CurrentColorSvg
     name="warning"
     className={className}
-    css={css}
     isInverted={isInverted}
     width="24"
     height="24"
@@ -314,16 +297,14 @@ export const DownArrowIcon = () => (
 
 export const AccountIconRounded = ({
   className,
-  css,
   isDefault = false,
   isInverted,
-}: Pick<IconProps, 'className' | 'css' | 'isInverted'> & {
+}: Pick<IconProps, 'className' | 'isInverted'> & {
   isDefault?: boolean;
 }) => (
   <CurrentColorSvg
     name={isDefault ? 'account-rounded-blue' : 'account-rounded'}
     className={[className, isDefault && styles.blue].filter(Boolean).join(' ')}
-    css={css}
     isInverted={isInverted}
     width="24"
     height="24"
@@ -332,13 +313,11 @@ export const AccountIconRounded = ({
 
 export const AccountIcon = ({
   className,
-  css,
   isInverted,
-}: Pick<IconProps, 'className' | 'css' | 'isInverted'>) => (
+}: Pick<IconProps, 'className' | 'isInverted'>) => (
   <CurrentColorSvg
     name="account"
     className={className}
-    css={css}
     isInverted={isInverted}
     width="20"
     height="18"
