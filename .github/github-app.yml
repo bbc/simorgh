@@ -1,0 +1,18 @@
+server_ready_pattern: '(https?://(?:localhost|127\.0\.0\.1):(?:7081|9001))\b'
+auto_open_in_browser: true
+
+scripts:
+  - name: Install dependencies
+    command: yarn install --immutable
+    triggers:
+      - session.create
+  - name: Start dev server
+    command: cd ws-nextjs-app && yarn dev
+  - name: Start production build (local)
+    command: cd ws-nextjs-app && yarn build:local && yarn start
+  - name: Start dev server (test toggles)
+    command: cd ws-nextjs-app && yarn dev:toggles:test
+  - name: Start dev server (live toggles)
+    command: cd ws-nextjs-app && yarn dev:toggles:live
+  - name: Start Storybook
+    command: yarn storybook --no-open
