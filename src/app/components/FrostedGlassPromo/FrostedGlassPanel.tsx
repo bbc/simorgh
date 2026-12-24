@@ -1,7 +1,6 @@
-import { useTheme } from '@emotion/react';
-import { PropsWithChildren } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PropsWithChildren } from 'react';
 
+import { GREY_8 } from '#app/components/ThemeProvider/palette';
 import useImageColour from '../../hooks/useImageColour';
 
 import styles from './index.module.scss';
@@ -18,10 +17,6 @@ const FrostedGlassPanel = ({
   minimumContrast = 8,
   paletteSize = 10,
 }: PropsWithChildren<FrostedGlassPanelProps>) => {
-  const {
-    palette: { GREY_8 },
-  } = useTheme();
-
   const { isLoading, colour } = useImageColour(image, {
     fallbackColour: GREY_8,
     minimumContrast,
