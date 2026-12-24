@@ -149,13 +149,13 @@ A Playwright workflow exists under `.github/workflows/` to run Playwright page t
 
 Playwright tests import `ws-nextjs-app/utilities/serviceConfigs`, which imports service config files that include timezone side-effect imports such as `#psammead/moment-timezone-include/tz/Africa/Addis_Ababa`.
 
-These timezone files are generated at runtime and are gitignored. Cypress and Next.js generate them through webpack plugin setup. Playwright is not webpack-driven, so the Playwright scripts run a preparation step first:
+These timezone files are generated at runtime and are gitignored. Cypress and Next.js generate them through webpack plugin setup. Playwright generates them when it loads its configuration, before discovering tests. To generate them manually, run this from `ws-nextjs-app/`:
 
 ```
-yarn playwright:prepare
+node scripts/generateMomentTimezoneData.js
 ```
 
-If you see an error similar to the following, run the prepare script (or use `yarn playwright:e2e`, which includes it automatically):
+If you see an error similar to the following, run `node scripts/generateMomentTimezoneData.js` from `ws-nextjs-app/` and check that `SIMORGH_PLAYWRIGHT_TIMEZONES_PREPARED` isn't already set in your shell, as this skips the generation step:
 
 ```
 Cannot find module '#psammead/moment-timezone-include/tz/...'
