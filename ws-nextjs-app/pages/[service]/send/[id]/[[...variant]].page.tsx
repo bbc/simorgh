@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 import PageDataParams from '#models/types/pageDataParams';
 import { UGC_PAGE } from '#app/routes/utils/pageTypes';
+import { INTERNAL_SERVER_ERROR } from '#app/lib/statusCodes.const';
 import deriveVariant from '#utilities/deriveVariant';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import getPageData from '../../../../utilities/pageRequests/getPageData';
@@ -31,7 +32,10 @@ export const getServerSideProps = withRequestProps(async context => {
     pageType: UGC_PAGE,
   });
 
-  const { pageData = null, status } = data;
+  const { pageData = null } = data;
+  const status = data.status ?? INTERNAL_SERVER_ERROR;
+
+  context.res.statusCode = status;
 
   return {
     props: {
@@ -54,7 +58,7 @@ export const getServerSideProps = withRequestProps(async context => {
       pageType: UGC_PAGE,
       pathname: context.resolvedUrl,
       service,
-      status: status ?? 500,
+      status,
       variant,
     },
   };
