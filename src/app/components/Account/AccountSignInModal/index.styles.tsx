@@ -124,20 +124,6 @@ export default {
       },
     }),
 
-  closeButtonIcon: ({ mq, palette }: Theme) =>
-    css({
-      position: 'absolute',
-      color: palette.WHITE,
-      fill: 'currentColor',
-      width: `${pixelsToRem(14)}rem`,
-      height: `${pixelsToRem(14)}rem`,
-      [mq.FORCED_COLOURS]: {
-        forcedColorAdjust: 'none',
-        color: 'ButtonText',
-        fill: 'ButtonText',
-      },
-    }),
-
   imageSection: ({ mq }: Theme) =>
     css({
       display: 'none',

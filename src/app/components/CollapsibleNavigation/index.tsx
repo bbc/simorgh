@@ -3,6 +3,7 @@ import useHydrationDetection from '#app/hooks/useHydrationDetection';
 import { EventTrackingMetadata } from '#app/models/types/eventTracking';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import styles from './index.styles';
+import iconStyles from './index.module.scss';
 import { Close } from '../icons';
 import { CollapsibleNavigationSection } from './types';
 import Heading from '../Heading';
@@ -141,7 +142,7 @@ const CollapsibleNavigation = ({
                       onClick={handleClose}
                       role={isHydrated ? 'button' : 'link'}
                     >
-                      <Close css={styles.subNavCloseButtonIcon} />
+                      <Close className={iconStyles.subNavCloseButtonIcon} />
                     </a>
                   </div>
 

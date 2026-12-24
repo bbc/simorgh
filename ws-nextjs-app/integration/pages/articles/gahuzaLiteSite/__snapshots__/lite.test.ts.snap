@@ -44,7 +44,7 @@ exports[`Lite Site Articles Lite Site Summary should match snapshot 1`] = `
         </span>
         <span
           aria-hidden="true"
-          class="Chevron_chevron__zmc2y Chevron_brevierSize__dkA8m external-svg icons_mask__cO6__ css-0"
+          class="Chevron_chevron__zmc2y Chevron_brevierSize__dkA8m external-svg icons_mask__cO6__"
           style="--icon-source:url("http://localhost:7081/images/icons/chevron-forward.svg");--icon-width:12px;--icon-height:12px"
         >
           <img
