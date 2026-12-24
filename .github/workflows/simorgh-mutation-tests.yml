@@ -1,0 +1,66 @@
+name: Mutation Tests (changed files)
+on:
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - 'src/**'
+      - 'ws-nextjs-app/**'
+permissions:
+  contents: read
+
+jobs:
+  mutation-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CI: true
+      LOG_LEVEL: 'error'
+      MUTATION_BASE_REF: origin/${{ github.base_ref }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Cache Node Modules
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            ws-nextjs-app/node_modules
+          key: node-modules-${{ hashFiles('yarn.lock', 'ws-nextjs-app/yarn.lock') }}
+
+      - name: Install Node Modules
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: ./scripts/installNodeModules.sh
+
+      - name: Set up test environment
+        run: |
+          yarn --cwd ws-nextjs-app setupDevEnv
+          node ws-nextjs-app/scripts/generateMomentTimezoneData.js
+
+      - name: Restore incremental mutation results
+        uses: actions/cache@v6
+        with:
+          path: reports/stryker-incremental-*.json
+          key: stryker-incremental-${{ github.head_ref }}-${{ github.sha }}
+          restore-keys: stryker-incremental-${{ github.head_ref }}-
+
+      - name: Mutation Tests - changed files
+        run: yarn test:mutation
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 14
