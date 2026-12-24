@@ -1,5 +1,55 @@
 @use '@scss/themeTokens' as theme;
 
+.grid {
+  max-width: theme.$gridWidths-grid-width-1008;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    column-gap: theme.$spacings-full;
+  }
+}
+
+.primaryColumn {
+  grid-column: 1 / span 12;
+  padding-bottom: theme.$spacings-quadruple;
+}
+
+.mainContent {
+  padding-bottom: theme.$spacings-triple;
+}
+
+.orderedList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+  list-style-type: none;
+  padding: 0;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    grid-template-columns: repeat(auto-fill, minmax(50%, 1fr));
+  }
+}
+
+.listItem {
+  border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-black;
+  padding-bottom: theme.pixelsToRem-px-to-rem(15);
+  margin-bottom: theme.$spacings-full;
+  margin-inline-end: 0;
+  padding-inline-end: theme.pixelsToRem-px-to-rem(5);
+
+  time {
+    margin-bottom: theme.$spacings-full;
+    @include theme.fontSizes-gel-font-size(greatPrimer);
+  }
+
+  a,
+  a:focus {
+    color: theme.$palette-rhino;
+  }
+}
+
 a.cta div {
   display: block;
 }

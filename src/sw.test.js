@@ -223,8 +223,8 @@ describe('Service Worker', () => {
       'https://static.test.files.bbci.co.uk/ws/simorgh2-preview-assets/public/zhongwen/images/brand.svg',
       'https://static.files.bbci.co.uk/ws/simorgh-assets/public/fonts/NotoSansEthiopic/v1.901/normal.svg',
       'http://localhost/images/icons/close.svg',
-      'http://localhost:7080/images/icons/play.svg',
-      'http://localhost:7080/hindi/images/brand.svg',
+      'http://localhost:7081/images/icons/play.svg',
+      'http://localhost:7081/hindi/images/brand.svg',
       'http://127.0.0.1:7181/images/icons/close.svg',
       'https://www.bbc.com/mundo/images/brand.svg',
       'https://www.bbc.co.uk/images/icons/close.svg',
@@ -269,7 +269,7 @@ describe('Service Worker', () => {
 
           expect(responseBody).toBe(`${assetUrl}-cached`);
           expect(global.fetch).not.toHaveBeenCalled();
-          expect(caches.open).toHaveBeenCalledWith('simorghCache_v4');
+          expect(caches.open).toHaveBeenCalledWith('simorghCache_v5');
         },
       );
     });
@@ -697,8 +697,8 @@ describe('Service Worker', () => {
 
   describe('version', () => {
     const CURRENT_VERSION = {
-      number: 'v0.3.10',
-      fileContentHash: '0b5800684962f8cf7f85011f670f05c7',
+      number: 'v0.3.11',
+      fileContentHash: 'bee6f53509df6c733a05927cb98620a5',
     };
 
     it(`version number should be ${CURRENT_VERSION.number}`, async () => {

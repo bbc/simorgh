@@ -9,11 +9,12 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
-  assertLiteSiteSummaryComponentToMainSiteClick,
+  assertLiteSiteToMainSiteClick,
   assertPageView,
   assertResonancePageView,
 } from '../../specialFeatures/atiAnalytics/assertions';
@@ -29,6 +30,7 @@ type OnDemandTVPageData = {
   }>;
 };
 
+/* eslint-disable camelcase */
 type OnDemandTVWindow = Window & {
   __NEXT_DATA__?: {
     props?: {
@@ -39,6 +41,7 @@ type OnDemandTVWindow = Window & {
   };
   _sf_async_config?: unknown;
 };
+/* eslint-enable camelcase */
 
 type ServiceToggleConfig = {
   recentVideoEpisodes?: {
@@ -424,6 +427,10 @@ test.describe('onDemandTV ATI Analytics', () => {
           appEnv: appEnvFromProcess,
         };
 
+        test.beforeEach(async ({ page }) => {
+          await addConsentBannerHandlers(page);
+        });
+
         if (testSuite.tests.includes('assertPageView')) {
           test('should send a page view event', async ({ page }) => {
             test.skip(
@@ -549,11 +556,7 @@ test.describe('onDemandTV ATI Analytics Lite', () => {
           });
         }
 
-        if (
-          testSuite.tests.includes(
-            'assertLiteSiteSummaryComponentToMainSiteClick',
-          )
-        ) {
+        if (testSuite.tests.includes('assertLiteSiteToMainSiteClick')) {
           test('should send a click event for the Lite Site Summary component to main site link', async ({
             page,
           }) => {
@@ -562,7 +565,7 @@ test.describe('onDemandTV ATI Analytics Lite', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
-            await assertLiteSiteSummaryComponentToMainSiteClick({
+            await assertLiteSiteToMainSiteClick({
               page,
               ...atiProps,
             });

@@ -1,5 +1,5 @@
 import { use, MouseEvent } from 'react';
-import pathOr from 'ramda/src/pathOr';
+import clsx from 'clsx';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
@@ -9,7 +9,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import { Translations } from '../../models/types/translations';
 import useViewTracker from '../../hooks/useViewTracker';
 
-import consentBannerCss from './ConsentBanner.styles';
+import styles from './ConsentBanner.module.scss';
 import { ConsentBannerProviders, getEventTrackingData } from '.';
 
 type BannerUrls = {
@@ -59,23 +59,16 @@ const getTranslations = (
   translations: Translations,
   externalLinkText: string,
 ) => {
-  const headingTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.heading,
-    ['socialEmbed', 'consentBanner', 'heading'],
-    translations,
-  );
+  const headingTranslations =
+    translations?.socialEmbed?.consentBanner?.heading ??
+    DEFAULT_TRANSLATIONS.heading;
 
-  const bodyTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.body,
-    ['socialEmbed', 'consentBanner', 'body'],
-    translations,
-  );
+  const bodyTranslations =
+    translations?.socialEmbed?.consentBanner?.body ?? DEFAULT_TRANSLATIONS.body;
 
-  const buttonTranslations = pathOr(
-    DEFAULT_TRANSLATIONS.button,
-    ['socialEmbed', 'consentBanner', 'button'],
-    translations,
-  );
+  const buttonTranslations =
+    translations?.socialEmbed?.consentBanner?.button ??
+    DEFAULT_TRANSLATIONS.button;
 
   const providerName = getProviderName(provider);
   const providerNameDelimiter = '[social_media_site]';
@@ -187,10 +180,7 @@ const ConsentBanner = ({
     <div
       data-testid="consentBanner"
       id={`consentBanner${id ? `-${id}` : ''}`}
-      css={[
-        consentBannerCss.parent,
-        isLive && consentBannerCss.tranparentBorder,
-      ]}
+      className={clsx(styles.parent, isLive && styles.transparentBorder)}
       {...viewTracker}
     >
       <Text
@@ -201,7 +191,7 @@ const ConsentBanner = ({
       >
         {consentTranslations.heading}
       </Text>
-      <Paragraph data-testid="banner-body" css={consentBannerCss.textBody}>
+      <Paragraph data-testid="banner-body" className={styles.textBody}>
         {consentTranslations.body}
       </Paragraph>
       <Text
@@ -209,7 +199,7 @@ const ConsentBanner = ({
         type="button"
         data-testid="banner-button"
         fontVariant="sansBold"
-        css={consentBannerCss.button}
+        className={styles.button}
         {...clickHandler}
       >
         {consentTranslations.button}

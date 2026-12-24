@@ -1,9 +1,10 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
 import Label from './FieldLabel';
-import styles from './styles';
+import styles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -49,10 +50,10 @@ export default ({
       />
       {hasWordLimit && (
         <Paragraph
-          css={[
+          className={clsx(
             styles.maxWordLabel,
             useErrorTheme && styles.erroredMaxWordLabel,
-          ]}
+          )}
           fontVariant="sansRegular"
           size="brevier"
           id={describedByWordLimit}
@@ -65,13 +66,13 @@ export default ({
       )}
       <textarea
         id={id}
-        css={[
+        className={clsx(
           styles.textField,
           styles.textArea,
           styles.focusIndicatorInput,
           useErrorTheme && styles.textFieldError,
           !value && styles.overflowOverride,
-        ]}
+        )}
         name={name}
         value={value as string}
         onChange={e => handleChange(e.target.name, e.target.value)}

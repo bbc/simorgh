@@ -39,7 +39,10 @@ const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
               height={135}
               isPortraitImage={item.isPortraitImage}
             />
-            <LatestMediaIndicator duration={item.duration} />
+            <LatestMediaIndicator
+              duration={item.duration}
+              mediaType={item.type}
+            />
           </div>
           <div css={styles.textWrapper}>
             <Promo.Title as="h3" css={styles.promoTitle}>

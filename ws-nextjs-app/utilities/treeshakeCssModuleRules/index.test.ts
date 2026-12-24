@@ -1,5 +1,6 @@
 import loggerMock from '#testHelpers/loggerMock';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
+import postcss from 'postcss';
 import treeshakeCssModuleRules from '.';
 
 describe('treeshakeCssModuleRules', () => {
@@ -10,6 +11,27 @@ describe('treeshakeCssModuleRules', () => {
         '<span class="icons_mask__def"></span>',
       ),
     ).toBe('.icons_mask__def{display:block}');
+  });
+
+  it('reuses parsed stylesheets without sharing mutations between requests', () => {
+    const css =
+      '.TreeShakeCache_first__abc{color:red}.TreeShakeCache_second__def{color:blue}';
+    const parseSpy = jest.spyOn(postcss, 'parse');
+
+    const firstPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_first__abc"></div>',
+    );
+    const secondPageResult = treeshakeCssModuleRules(
+      css,
+      '<div class="TreeShakeCache_second__def"></div>',
+    );
+    const parseCount = parseSpy.mock.calls.length;
+    parseSpy.mockRestore();
+
+    expect(firstPageResult).toBe('.TreeShakeCache_first__abc{color:red}');
+    expect(secondPageResult).toBe('.TreeShakeCache_second__def{color:blue}');
+    expect(parseCount).toBe(1);
   });
 
   it('keeps element-qualified classes and their interactive states when present', () => {
@@ -46,6 +68,16 @@ describe('treeshakeCssModuleRules', () => {
     );
   });
 
+  it('prunes ErrorMain theme fallbacks when their matching markup is absent', () => {
+    const css =
+      'html [data-error-main-status]{font-size:1rem}html [data-error-main-heading]{font-family:serif}';
+
+    expect(treeshakeCssModuleRules(css, '<main></main>')).toBe('');
+    expect(
+      treeshakeCssModuleRules(css, '<span data-error-main-status=""></span>'),
+    ).toBe('html [data-error-main-status]{font-size:1rem}');
+  });
+
   it('keeps classes referenced by AMP actions even if absent from class attributes', () => {
     const css = '.Navigation_open__abc{display:block}';
     const html =
@@ -77,6 +109,22 @@ describe('treeshakeCssModuleRules', () => {
       '@layer components{}:root{--brand:red}@font-face{font-family:Reith;src:url(font.woff2)}@keyframes spin{to{transform:rotate(360deg)}}';
 
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
+  });
+
+  it('removes iOS standalone font faces and variants while preserving display-mode styles', () => {
+    const css =
+      '@font-face{font-family:"ReithSansIOSStandalone";src:url(ios-sans.woff2)}' +
+      '@font-face{font-family:"ReithSerifIOSStandalone";src:url(ios-serif.woff2)}' +
+      '@media (display-mode:standalone){@font-face{font-family:"ReithSans";src:url(pwa-sans.woff2)}:root{--font:"ReithSans"}}' +
+      ':root[data-is-ios-standalone=true]{--font:"ReithSerifIOSStandalone"}';
+
+    const result = treeshakeCssModuleRules(css, '<html><body></body></html>');
+
+    expect(result).not.toContain('ReithSansIOSStandalone');
+    expect(result).not.toContain('ReithSerifIOSStandalone');
+    expect(result).toContain('@media (display-mode:standalone)');
+    expect(result).toContain('font-family:"ReithSans"');
+    expect(result).toContain('--font:"ReithSans"');
   });
 
   it('removes empty container queries that are invalid in AMP', () => {
@@ -238,6 +286,17 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.Promo_compact__def{color:blue}');
   });
 
+  it('prunes the same selector list differently for different pages', () => {
+    const css = '.Promo_card__abc,.Promo_compact__def{color:red}';
+
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_card__abc"></div>'),
+    ).toBe('.Promo_card__abc{color:red}');
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Promo_compact__def"></div>'),
+    ).toBe('.Promo_compact__def{color:red}');
+  });
+
   it('keeps a stylesheet with unused component chunks below the AMP byte limit', () => {
     const unusedRules = Array.from(
       { length: 1600 },
@@ -274,6 +333,8 @@ describe('treeshakeCssModuleRules', () => {
     const css = '.Promo_card__abc::{color:red}';
 
     expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(treeshakeCssModuleRules(css, '')).toBe(css);
+    expect(loggerMock.error).toHaveBeenCalledTimes(2);
     expect(loggerMock.error).toHaveBeenCalledWith(
       'amp_lite_css_tree_shake_error',
       expect.objectContaining({ message: expect.any(String) }),

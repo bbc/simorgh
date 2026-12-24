@@ -476,6 +476,11 @@ export const service: DefaultServiceConfig = {
           'Envie email para {{emailLink}} caso você mude de ideia. Mencione o número de referência e diga apenas que você não quer que o material seja utilizado.',
         removalGuidelineText: undefined,
 
+        // Sign in required gate
+        signInRequiredHeading: 'Faça login ou crie uma conta para continuar',
+        signInRequiredDescription:
+          'É rápido e fácil fazer login com sua conta gratuita da BBC.',
+
         // Form Screen
         dataPolicyHeading: 'Nossa política de dados',
 

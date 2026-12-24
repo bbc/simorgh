@@ -1,16 +1,16 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import moment from 'moment';
 import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import detokenise from '#app/lib/utilities/detokenise';
 import LiveLabel from '#app/components/LiveLabel';
-import { Link } from '#psammead/psammead-story-promo/src';
+import Link from '#app/components/RadioSchedule/Link';
 import { GEL_SPACING } from '#psammead/gel-foundations/src/spacings';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 import durationDictionary, { programStateConfig } from '../utilities';
+import styles from './index.module.scss';
 
 const TitleWrapper = styled.span`
   color: ${({ titleColor }) => titleColor};
@@ -19,14 +19,6 @@ const TitleWrapper = styled.span`
   width: 100%;
   ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
   ${({ theme: { fontSizes } }) => fontSizes.pica};
-`;
-const StyledLink = styled(Link)`
-  &:hover ${TitleWrapper} {
-    text-decoration: underline;
-  }
-  &:focus ${TitleWrapper} {
-    text-decoration: underline;
-  }
 `;
 const NextLabel = styled.span`
   ${({ theme: { fontVariants } }) => fontVariants.sansBold};
@@ -57,21 +49,13 @@ const ScheduleItemHeader = ({
   } = props;
 
   const { locale, timezone, dir, translations } = use(ServiceContext);
-  const nextLabel = pathOr('NEXT', ['media', 'nextLabel'], translations);
+  const nextLabel = translations?.media?.nextLabel ?? 'NEXT';
   const isLive = state === 'live';
   const isNext = state === 'next';
 
-  const listenLive = pathOr(
-    'Listen Live',
-    ['media', 'listenLive'],
-    translations,
-  );
-  const listen = pathOr('Listen', ['media', 'listen'], translations);
-  const listenNext = pathOr(
-    'Listen Next',
-    ['media', 'listenNext'],
-    translations,
-  );
+  const listenLive = translations?.media?.listenLive ?? 'Listen Live';
+  const listen = translations?.media?.listen ?? 'Listen';
+  const listenNext = translations?.media?.listenNext ?? 'Listen Next';
 
   // The visible live label is read out after "Listen Live" rather than being
   // replaced by it, so it stays in the accessible name (WCAG 2.5.3)
@@ -129,7 +113,11 @@ const ScheduleItemHeader = ({
       )}
       {brandTitle}{' '}
       {/* Start time comes after the visible text so the accessible name contains the visible label (WCAG 2.5.3) */}
-      <TitleWrapper suppressHydrationWarning {...programStateConfig[state]}>
+      <TitleWrapper
+        className={styles.title}
+        suppressHydrationWarning
+        {...programStateConfig[state]}
+      >
         {episodeTitle}
       </TitleWrapper>
       <VisuallyHiddenText>
@@ -141,16 +129,16 @@ const ScheduleItemHeader = ({
   return state === 'next' ? (
     content
   ) : (
-    <StyledLink
+    <Link
       // This is a temporary fix for the a11y nested span's bug experienced in TalkBack, refer to the following issue: https://github.com/bbc/simorgh/issues/9652
       aria-labelledby={`scheduleItem-${id}`}
       as={linkComponent}
       {...linkProps}
-      className="focusIndicatorDisplayBlock"
+      className={`focusIndicatorDisplayBlock ${styles.link}`}
       {...clickTrackerHandler}
     >
       {content}
-    </StyledLink>
+    </Link>
   );
 };
 

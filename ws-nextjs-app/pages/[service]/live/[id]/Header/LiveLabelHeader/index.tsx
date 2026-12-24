@@ -1,8 +1,9 @@
 import { PropsWithChildren } from 'react';
+import clsx from 'clsx';
 import { LiveLabelProps } from '#app/components/LiveLabel/types';
 import LivePulse from '#app/components/LivePulse';
 import LiveText from '#app/components/LiveText';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 interface LiveLabelPromoProps extends LiveLabelProps {
   isHeaderImage: boolean;
@@ -21,23 +22,22 @@ const LiveLabelHeader = ({
   return (
     <div
       data-testid="live-label"
-      css={showSportData && styles.liveLabelContainer}
+      className={showSportData ? styles.liveLabelContainer : undefined}
     >
       <LivePulse
-        className={className}
+        className={clsx(className, styles.liveLabelPulse)}
         width="24"
         height="24"
-        css={styles.liveLabelPulse}
       />
       <LiveText
         lang={lang}
         id={id}
         offScreenText={offScreenText}
-        css={[
+        className={clsx(
           styles.liveLabelText,
           !showSportData && isHeaderImage && styles.liveLabelTextWithImage,
           !showSportData && !isHeaderImage && styles.liveLabelTextWithoutImage,
-        ]}
+        )}
       >
         {children}
       </LiveText>

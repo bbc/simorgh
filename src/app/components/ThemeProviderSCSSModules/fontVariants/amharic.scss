@@ -1,4 +1,6 @@
 @use './fontVariantAliases.scss';
+@use '../fontFamilies.scss' as fontFamilies;
+@use './errorMainFallback.scss' as errorMainFallback;
 
 :root {
   --sans-regular-font-family:
@@ -10,3 +12,5 @@
   --sans-bold-font-style: normal;
   --sans-bold-font-weight: 700;
 }
+
+@include errorMainFallback.heading(fontFamilies.$noto-sans-ethiopic, 700);

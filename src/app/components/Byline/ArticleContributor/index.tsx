@@ -1,20 +1,21 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import BylineCss from './index.styles';
+import styles from './index.module.scss';
 import Text from '../../Text';
 import Image from '../../Image';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
 import { RightChevron, LeftChevron } from '../../icons';
 
 const Comma = () => {
-  return <span aria-hidden="true" css={BylineCss.comma} />;
+  return <span aria-hidden="true" className={styles.comma} />;
 };
 
 const And = ({ andTranslation }) => {
   return (
     <span aria-hidden="true">
-      <Text css={BylineCss.and}>{` ${andTranslation} `}</Text>
+      <Text className={styles.and}>{` ${andTranslation} `}</Text>
     </span>
   );
 };
@@ -22,7 +23,7 @@ const And = ({ andTranslation }) => {
 const AuthorImage = ({ authorImage }) => {
   return (
     <Image
-      css={BylineCss.imageSrc}
+      className={styles.imageSrc}
       src={authorImage}
       alt=""
       placeholder={false}
@@ -42,36 +43,34 @@ const AuthorTopicUrl = ({
     <>
       <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
       <a
-        css={[
-          BylineCss.link,
+        className={clsx(
+          'focusIndicatorReducedWidth',
+          styles.link,
           isSingleContributor
-            ? BylineCss.linkSingleContributor
-            : BylineCss.linkMultipleContributor,
-        ]}
+            ? styles.linkSingleContributor
+            : styles.linkMultipleContributor,
+        )}
         href={authorTopicUrl}
-        className="focusIndicatorReducedWidth"
       >
         <Text
-          className="byline-link"
+          className={clsx(
+            'byline-link',
+            styles.author,
+            isSingleContributor && styles.authorSingleContributor,
+          )}
           size="bodyCopy"
           fontVariant="sansBold"
-          css={[
-            BylineCss.author,
-            isSingleContributor && BylineCss.authorSingleContributor,
-          ]}
         >
           {authorName}
         </Text>
         {isSingleContributor &&
           (isRtl ? (
             <LeftChevron
-              className="byline-link"
-              css={BylineCss.authorChevron}
+              className={clsx('byline-link', styles.authorChevron)}
             />
           ) : (
             <RightChevron
-              className="byline-link"
-              css={BylineCss.authorChevron}
+              className={clsx('byline-link', styles.authorChevron)}
             />
           ))}
       </a>
@@ -84,10 +83,10 @@ const AuthorName = ({ author, authorName, isSingleContributor }) => {
     <span role="text">
       <VisuallyHiddenText>{`${author}, `}</VisuallyHiddenText>
       <Text
-        css={[
-          BylineCss.author,
-          isSingleContributor && BylineCss.authorSingleContributor,
-        ]}
+        className={clsx(
+          styles.author,
+          isSingleContributor && styles.authorSingleContributor,
+        )}
         fontVariant="sansBold"
         size="bodyCopy"
       >
@@ -102,7 +101,7 @@ const AuthorRole = ({ jobRole, isSingleContributor, role }) => {
     <span role="text">
       <VisuallyHiddenText>{`${role}, `} </VisuallyHiddenText>
       <Text
-        css={BylineCss.jobRole}
+        className={styles.jobRole}
         {...(isSingleContributor ? { size: 'brevier' } : { size: 'bodyCopy' })}
       >
         {jobRole}
@@ -116,7 +115,7 @@ const AuthorLocation = ({ location, reportingFrom, isSingleContributor }) => {
     <span role="text">
       <VisuallyHiddenText>{`${reportingFrom}, `} </VisuallyHiddenText>
       <Text
-        css={[BylineCss.locationText]}
+        className={styles.locationText}
         {...(isSingleContributor ? { size: 'brevier' } : { size: 'bodyCopy' })}
       >
         {location}
@@ -156,10 +155,10 @@ const ArticleContributors = ({ contributorValues, isSingleContributor }) => {
 
         return (
           <ul
-            css={[
-              BylineCss.list,
-              hasMultipleContributors && BylineCss.contributorTextWrapper,
-            ]}
+            className={clsx(
+              styles.list,
+              hasMultipleContributors && styles.contributorTextWrapper,
+            )}
             role="list"
             key={authorName}
           >
@@ -167,12 +166,14 @@ const ArticleContributors = ({ contributorValues, isSingleContributor }) => {
               <And andTranslation={and} />
             )}
             {authorImage && isSingleContributor && (
-              <li css={[BylineCss.imageWrapper]}>
+              <li className={styles.imageWrapper}>
                 <AuthorImage authorImage={authorImage} />
               </li>
             )}
             <li
-              css={hasMultipleContributors && BylineCss.contributorTextWrapper}
+              className={clsx(
+                hasMultipleContributors && styles.contributorTextWrapper,
+              )}
             >
               {authorTopicUrl ? (
                 <AuthorTopicUrl
@@ -195,7 +196,7 @@ const ArticleContributors = ({ contributorValues, isSingleContributor }) => {
                 )}
             </li>
             {jobRole && (
-              <li css={BylineCss.contributorTextWrapper}>
+              <li className={styles.contributorTextWrapper}>
                 <AuthorRole
                   jobRole={jobRole}
                   role={role}
@@ -208,7 +209,7 @@ const ArticleContributors = ({ contributorValues, isSingleContributor }) => {
               </li>
             )}
             {location && (
-              <li css={BylineCss.contributorTextWrapper}>
+              <li className={styles.contributorTextWrapper}>
                 <AuthorLocation
                   location={location}
                   reportingFrom={reportingFrom}

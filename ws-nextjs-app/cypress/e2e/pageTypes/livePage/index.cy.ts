@@ -13,8 +13,12 @@ import runTestsForPage, {
 import {
   assertDropdownNavigationComponentClick,
   assertDropdownNavigationComponentView,
+  assertDropdownNavigationResonanceComponentClick,
+  assertDropdownNavigationResonanceComponentView,
   assertScrollableNavigationComponentClick,
   assertScrollableNavigationComponentView,
+  assertScrollableNavigationResonanceComponentClick,
+  assertScrollableNavigationResonanceComponentView,
 } from '../../specialFeatures/atiAnalytics/assertions/navigation';
 import assertStreamEmbeddedVideoComponentView from '../../specialFeatures/atiAnalytics/assertions/liveStreamVideo';
 import assertPortraitVideoCarouselComponentView from '../../specialFeatures/atiAnalytics/assertions/portraitVideoCarousel';
@@ -40,7 +44,7 @@ const testDetails = [
     service: 'urdu',
     tests: [testsThatAlwaysRunForAllPages, pageVisit, keyPoints],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const atiAnalyticsTestSuites = [
   {
@@ -58,6 +62,10 @@ const atiAnalyticsTestSuites = [
       assertScrollableNavigationComponentClick,
       assertDropdownNavigationComponentView,
       assertDropdownNavigationComponentClick,
+      assertScrollableNavigationResonanceComponentView,
+      assertScrollableNavigationResonanceComponentClick,
+      assertDropdownNavigationResonanceComponentView,
+      assertDropdownNavigationResonanceComponentClick,
     ],
   },
   {
@@ -140,7 +148,7 @@ const atiAnalyticsTestSuites = [
     expectedGroupType: 'portrait-video-modal',
     tests: [assertPortraitVideoModalComponentView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 describe('Live Page Spec', () => {
   runTestsForPage({

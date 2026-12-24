@@ -1,0 +1,52 @@
+@use '@scss/themeTokens' as theme;
+@use '@scss/fontMediaQueries' as fontMediaQueries;
+
+@mixin visuallyHidden {
+  clip-path: inset(100%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  margin: 0;
+}
+
+.wrapper {
+  position: relative;
+}
+
+.skipLink {
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-bold');
+
+  background-color: theme.$palette-white;
+  border: theme.pixelsToRem-px-to-rem(2) solid theme.$palette-ebon;
+  color: theme.$palette-ebon;
+  display: block;
+  left: 0;
+  padding: theme.$spacings-full + theme.$spacings-half;
+  position: absolute;
+  text-decoration: none;
+  top: 0;
+  z-index: 10;
+
+  &:not(:focus):not(:active) {
+    @include visuallyHidden;
+  }
+}
+
+// Match the legacy base line-height while retaining its responsive overrides.
+.wrapper .skipLink {
+  line-height: 1;
+
+  @media #{fontMediaQueries.$group-b-only} {
+    line-height: var(--line-height-brevier-group-b);
+  }
+
+  @media #{fontMediaQueries.$group-d-min-width} {
+    line-height: var(--line-height-brevier-group-d);
+  }
+}
+
+.endText {
+  @include visuallyHidden;
+}

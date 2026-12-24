@@ -19,3 +19,29 @@ button:focus > span.deleteIcon {
     color: ButtonText;
   }
 }
+
+.fileUploadButton {
+  display: block;
+  padding: theme.$spacings-half + theme.$spacings-full theme.$spacings-double;
+  border: theme.pixelsToRem-px-to-rem(1) solid transparent;
+  background-color: theme.$palette-service-neutral-core;
+  color: theme.$palette-white;
+  cursor: pointer;
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-bold');
+
+  &:hover,
+  &:focus {
+    background-color: #0e5ec5;
+    text-decoration: underline;
+  }
+
+  :global(.external-svg) {
+    vertical-align: middle;
+  }
+}
+
+.fileUploadIcon {
+  margin-inline-end: theme.$spacings-half + theme.$spacings-full;
+  width: theme.pixelsToRem-px-to-rem(14);
+  height: theme.pixelsToRem-px-to-rem(14);
+}

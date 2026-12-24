@@ -1,0 +1,77 @@
+@use '@scss/themeTokens' as theme;
+
+.contributor {
+  display: flex;
+}
+
+.contributorWithImage::after {
+  // Flex gap is unsupported in older supported browsers.
+  content: '';
+  width: theme.pixelsToRem-px-to-rem(8);
+  flex: none;
+  order: 1;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.imageWrapper {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  height: theme.pixelsToRem-px-to-rem(64);
+}
+
+div.imageSrc {
+  width: theme.pixelsToRem-px-to-rem(64);
+  height: theme.pixelsToRem-px-to-rem(64);
+  border-radius: 48px;
+  background-color: theme.$palette-grey-2;
+}
+
+.listWithImage {
+  display: flex;
+  flex-direction: column;
+  min-height: theme.pixelsToRem-px-to-rem(64);
+  flex: 1 1 0;
+  order: 2;
+}
+
+.nameAlignCenter,
+.nameAlignEnd,
+.roleAlignStart {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.nameAlignCenter {
+  align-items: center;
+}
+
+.nameAlignEnd {
+  align-items: flex-end;
+}
+
+.roleAlignStart {
+  align-items: flex-start;
+}
+
+span.author {
+  color: theme.$palette-grey-10;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}
+
+span.jobRole {
+  color: theme.$palette-grey-6;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}

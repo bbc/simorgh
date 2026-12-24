@@ -145,14 +145,20 @@ export default {
 ## Locales with Alternative Calendars
 
 Pashto & Persian use the Jalaali calendar to display dates according to both the Gregorian & Jalaali date formats.
+Promo timestamps with an alternative calendar retain the year in both dates.
+
+The Jalaali formatter uses `jalaali-js` to convert a Gregorian Moment with the
+`fa` or `ps` locale. `formatDate` returns the day, localized month and year
+using Eastern Arabic numerals (for example `۱۱ دی ۱۳۹۷`), or `null` for an
+invalid date or unsupported locale.
 
 The following configuration is required:
 
 - [Add or update a locale according to the instructions](#instructions-for-adding-and-updating-locales)
-- In the `src/app/lib/config/<service>.ts` file, import the Jalaali calendar
+- In the `src/app/lib/config/services/<service>.ts` file, import the Jalaali calendar
 
 ```jsx
-import jalaali from '#psammead/psammead-calendars/src';
+import jalaali from '#lib/locales/jalaali';
 
 export default {
   ...
@@ -161,4 +167,4 @@ export default {
 };
 ```
 
-- Add or import the Jalaali months for the locale and add to [`jalaaliMonths`](https://github.com/bbc/simorgh/blob/ad1fc108fd4ae237d61460a86aede2ac573e5a7c/src/app/legacy/psammead/psammead-calendars/src/calendars/jalaali.js#L8-L25)
+- Add or import the Jalaali months for the locale and add them to [`jalaaliMonths`](./jalaali/index.ts).

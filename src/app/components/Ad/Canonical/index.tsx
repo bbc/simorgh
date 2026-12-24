@@ -1,13 +1,13 @@
 import { useEffect, use } from 'react';
 import { Helmet } from 'react-helmet';
-import pathOr from 'ramda/src/pathOr';
+import clsx from 'clsx';
 import useLocation from '#hooks/useLocation';
 import isLive from '../../../lib/utilities/isLive';
 import useOperaMiniDetection from '../../../hooks/useOperaMiniDetection';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import getAdsAriaLabel from '../utilities/getAdsAriaLabel';
-import adStyles from '../utilities/adSlot.styles';
-import styles from './index.styles';
+import adStyles from '../utilities/adSlot.module.scss';
+import styles from './index.module.scss';
 import { AdProps, SLOT_TYPES } from '../types';
 
 const { LEADERBOARD } = SLOT_TYPES;
@@ -36,11 +36,7 @@ const CanonicalAd = ({ slotType, className, nonce }: AdProps) => {
   const location = useLocation();
   const queryString = location.search;
   const { translations, dir } = use(ServiceContext);
-  const label = pathOr(
-    'Advertisement',
-    ['ads', 'advertisementLabel'],
-    translations,
-  );
+  const label = translations?.ads?.advertisementLabel ?? 'Advertisement';
   const ariaLabel = getAdsAriaLabel({ label, dir, slotType });
 
   useEffect(() => {
@@ -87,15 +83,15 @@ const CanonicalAd = ({ slotType, className, nonce }: AdProps) => {
       </Helmet>
 
       <section
-        css={[
+        className={clsx(
           styles.section,
           slotType === LEADERBOARD ? adStyles.leaderboard : adStyles.mpu,
-        ]}
+          className,
+        )}
         aria-label={ariaLabel}
         aria-hidden="true"
         role="region"
         data-e2e="advertisement"
-        className={className}
       >
         <div id={`dotcom-${slotType}`} className="dotcom-ad" />
       </section>

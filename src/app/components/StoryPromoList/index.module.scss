@@ -1,0 +1,32 @@
+@use '@scss/themeTokens' as theme;
+
+.list {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  padding: theme.$spacings-full 0 theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding: theme.$spacings-double 0 theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: 0 0 theme.$spacings-triple;
+  }
+
+  &:first-child {
+    padding-top: 0;
+
+    @media #{theme.$mediaQueries-group-3-min-width} and #{theme.$mediaQueries-group-3-max-width} {
+      padding-top: theme.$spacings-double;
+    }
+  }
+
+  &:last-child {
+    border: none;
+    padding-bottom: 0;
+  }
+}

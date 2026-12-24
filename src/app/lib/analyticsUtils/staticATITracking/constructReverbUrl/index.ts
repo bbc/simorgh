@@ -2,6 +2,8 @@ import { use } from 'react';
 import { reverbUrlHelper } from '@bbc/reverb-url-helper';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
+import { ReverbParamsContext } from '#app/contexts/ReverbParamsContext';
+import { addArticleFreshnessToUrl } from '#app/lib/analyticsUtils/getArticleFreshness';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
 import { EventTrackingProps } from '#app/lib/analyticsUtils/types';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
@@ -15,6 +17,7 @@ export default ({
 }) => {
   const { pageType } = use(RequestContext);
   const { atiAnalyticsAppName, lang } = use(ServiceContext);
+  const { reverbParams: pageViewParams } = use(ReverbParamsContext);
   const atiTrackingParams = extractATITrackingProps({
     eventTrackingData,
     eventType,
@@ -35,5 +38,9 @@ export default ({
       env,
     });
 
-  return staticATITrackingURL;
+  return addArticleFreshnessToUrl({
+    url: staticATITrackingURL,
+    freshness:
+      pageViewParams?.params.page.additionalProperties?.experience_presentation,
+  });
 };

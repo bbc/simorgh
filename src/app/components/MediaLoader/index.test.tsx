@@ -15,6 +15,8 @@ import {
 import MediaPlayer from '.';
 import {
   aresMediaBlocks,
+  aresMediaPortraitBlocks,
+  audioClipMediaBlocks,
   livePageAudioClipMediaBlock,
   onDemandTvBlocks,
   onDemandTvBlocksWithOverrides,
@@ -137,7 +139,10 @@ describe('MediaLoader', () => {
         bind: jest.fn(),
       };
       const mockBump = {
-        player: jest.fn(() => mockPlayer),
+        player: jest.fn<
+          typeof mockPlayer,
+          [HTMLElement, Record<string, unknown>]
+        >(() => mockPlayer),
       };
 
       window.requirejs = mockRequire;
@@ -376,6 +381,48 @@ describe('MediaLoader', () => {
       });
 
       expect(screen.getByText('This is a caption!')).toBeVisible();
+    });
+
+    it('applies the audio caption class to audio captions', async () => {
+      await act(async () => {
+        render(<MediaPlayer blocks={audioClipMediaBlocks as MediaBlock[]} />, {
+          id: 'testId',
+          pageType: LIVE_PAGE,
+        });
+      });
+
+      expect(
+        screen.getByTestId('caption-paragraph').closest('figcaption'),
+      ).toHaveClass('captionAudio');
+    });
+
+    it('applies portrait caption classes to portrait video captions', async () => {
+      await act(async () => {
+        render(
+          <MediaPlayer blocks={aresMediaPortraitBlocks as MediaBlock[]} />,
+          { id: 'testId' },
+        );
+      });
+
+      expect(
+        screen.getByText('This is a caption!').closest('figcaption'),
+      ).toHaveClass('captionPortrait', 'portrait-caption');
+    });
+
+    it('does not apply audio or portrait caption classes to landscape video captions', async () => {
+      await act(async () => {
+        render(<MediaPlayer blocks={aresMediaBlocks as MediaBlock[]} />, {
+          id: 'testId',
+        });
+      });
+
+      const caption = screen
+        .getByText('This is a caption!')
+        .closest('figcaption');
+
+      expect(caption).not.toHaveClass('captionAudio');
+      expect(caption).not.toHaveClass('captionPortrait');
+      expect(caption).not.toHaveClass('portrait-caption');
     });
   });
 
