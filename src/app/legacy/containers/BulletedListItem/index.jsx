@@ -1,8 +1,8 @@
 import fragment from '#app/components/Fragment';
 import Blocks from '#app/components/Blocks';
+import UrlLinkBlock from '#app/components/UrlLinkBlock';
+import inline from '#app/components/InlineTextBlock';
 import { BulletedListItem } from '../../../components/BulletedList';
-import InlineLink from '../InlineLink';
-import inline from '../InlineContainer';
 
 const withClickHandler = (Component, clickHandler) => props => (
   <Component {...props} onClick={clickHandler} />
@@ -18,7 +18,9 @@ const BulletedListItemContainer = ({ blocks, onClick }) => {
         componentsToRender={{
           fragment,
           inline,
-          urlLink: onClick ? withClickHandler(InlineLink, onClick) : InlineLink,
+          urlLink: onClick
+            ? withClickHandler(UrlLinkBlock, onClick)
+            : UrlLinkBlock,
         }}
       />
     </BulletedListItem>
