@@ -1,0 +1,75 @@
+@use '@scss/themeTokens' as theme;
+
+.list {
+  border-bottom: 0.0625rem solid theme.$palette-shadow;
+  column-count: 4;
+  margin: 0;
+  padding: theme.$spacings-full 0;
+  list-style-type: none;
+
+  // Keep the column fallback for browsers with incomplete Grid support.
+  @supports (grid-template-columns: fit-content(200px)) {
+    display: grid;
+    grid-auto-flow: column;
+  }
+
+  @media #{theme.$mediaQueries-group-0-max-width} {
+    grid-auto-flow: row;
+    column-count: 1;
+  }
+
+  @media #{theme.$mediaQueries-group-1-min-width} and #{theme.$mediaQueries-group-2-max-width} {
+    grid-column-gap: theme.$spacings-full;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: var(--footer-list-rows-2);
+    column-count: 2;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} and #{theme.$mediaQueries-group-3-max-width} {
+    grid-column-gap: theme.$spacings-double;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: var(--footer-list-rows-3);
+    column-count: 3;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} and #{theme.$mediaQueries-group-4-max-width} {
+    grid-column-gap: theme.$spacings-double;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: var(--footer-list-rows-4);
+    column-count: 4;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    grid-column-gap: theme.$spacings-double;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: var(--footer-list-rows-5);
+    column-count: 5;
+  }
+}
+
+.listWithTrustProjectLink {
+  padding-top: 0;
+
+  > li:first-of-type {
+    border-bottom: 0.0625rem solid theme.$palette-shadow;
+    padding: theme.$spacings-full 0;
+    margin-bottom: theme.$spacings-full;
+    grid-column: 1 / -1;
+    width: 100%;
+    column-span: all;
+  }
+}
+
+.listItem {
+  min-width: 50%;
+  column-gap: theme.$spacings-double;
+  break-inside: avoid-column;
+}
+
+.list.listExtraLinks {
+  @media #{theme.$mediaQueries-group-2-max-width} {
+    grid-template-columns: repeat(1, 1fr);
+    column-count: 1;
+    grid-auto-flow: row;
+  }
+}
