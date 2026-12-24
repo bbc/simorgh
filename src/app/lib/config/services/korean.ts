@@ -2,6 +2,7 @@ import noAscendersOrDescenders from '../../../components/ThemeProvider/fontScrip
 import '#psammead/moment-timezone-include/tz/Asia/Seoul';
 import withContext from '../../../contexts/utils/withContext';
 import 'moment/locale/ko';
+import '#lib/locales/timestamp/ko';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {

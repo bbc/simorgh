@@ -2,6 +2,7 @@ import latinWithDiacritics from '../../../components/ThemeProvider/fontScripts/l
 import '#psammead/moment-timezone-include/tz/Europe/London';
 import withContext from '../../../contexts/utils/withContext';
 import 'moment/locale/gd';
+import '#lib/locales/timestamp/gd';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
 export const service: DefaultServiceConfig = {

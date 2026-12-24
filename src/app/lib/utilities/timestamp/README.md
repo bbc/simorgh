@@ -6,11 +6,14 @@ Import named utilities from `#app/lib/utilities/timestamp`. Rendering lives in
 ## Date formatting
 
 `formatUnixTimestamp({ timestamp, format, locale, timezone, isRelative })`
-accepts milliseconds or an ISO date string, a Moment locale and timezone. It
-defaults to the format `LL, LT z`; relative output uses Moment's `fromNow()`.
-The existing falsy-input contract is retained: missing timestamps and numeric
-zero return `undefined`. Service configuration registers the relevant Moment
-locales and timezone data.
+accepts milliseconds or an ISO date string, a locale and timezone. It
+defaults to the format `LL, LT z`. Absolute output uses the Intl-based
+`formatAbsoluteTimestamp`, which mirrors the service Moment locales for the
+supported format tokens. Month names come from the `#lib/locales/timestamp`
+files each service config imports, not the runtime's `Intl` data. Relative output still uses Moment's `fromNow()`, so
+service configuration continues to register the relevant Moment locales and
+timezone data. The existing falsy-input contract is retained: missing
+timestamps and numeric zero return `undefined`.
 
 Importing the utility configures Moment's shared relative-time rounding to
 `Math.floor`, and thresholds to seconds `0`, minutes `60`, hours `24`, days `30`
@@ -23,10 +26,10 @@ this existing contract. `isValidDateTime(dateTime)` retains the existing
 coercion-based date validation.
 
 `isTimestampInCurrentYear({ timestamp, timezone })` accepts milliseconds
-or an ISO date string, parses it consistently with Moment-based date formatting,
+or an ISO date string, parses it consistently with absolute date formatting,
 and compares its Gregorian year with the current year in the given timezone using
-Temporal. Invalid timestamps return `undefined`. If Temporal or the timezone is
-unavailable, it returns `false` so callers can display the full date.
+Intl. Invalid timestamps return `undefined`. If the timezone is missing, it
+returns `false` so callers can display the full date.
 
 ## Localised ISO durations
 
