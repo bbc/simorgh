@@ -63,6 +63,39 @@ describe('Media Loader - Metadata', () => {
     expect(container).toMatchSnapshot();
   });
 
+  it('should serialise titles containing markup', async () => {
+    const title = 'A title with </script> in it';
+    const [aresMedia] = aresMediaBlocks;
+    const [metadataBlock] = aresMedia.model.blocks;
+    const blocks = [
+      {
+        ...aresMedia,
+        model: {
+          ...aresMedia.model,
+          blocks: [
+            {
+              ...metadataBlock,
+              model: { ...metadataBlock.model, title },
+            },
+          ],
+        },
+      },
+    ] as unknown as MediaBlock[];
+
+    await act(async () => {
+      render(<Metadata blocks={blocks} embedURL={embedSource} />, {
+        pageType: ARTICLE_PAGE,
+      });
+    });
+
+    const [{ innerHTML }] = Helmet.peek().scriptTags as unknown as {
+      innerHTML: string;
+    }[];
+
+    expect(innerHTML).not.toContain('</script>');
+    expect(JSON.parse(innerHTML).name).toEqual(title);
+  });
+
   it.each([AUDIO_PAGE, TV_PAGE, LIVE_RADIO_PAGE])(
     'should not render metadata component as the %s page type is not supported',
     async pageType => {

@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { Helmet } from 'react-helmet';
 import filterForBlockType from '#app/lib/utilities/blockHandlers';
+import serialiseForScript from '#app/lib/utilities/serialiseForScript';
 import { RequestContext } from '#app/contexts/RequestContext';
 import {
   ARTICLE_PAGE,
@@ -87,7 +88,7 @@ const Metadata = ({ blocks, embedURL }: Props) => {
   return (
     <Helmet>
       <script type="application/ld+json" {...(nonce ? { nonce } : {})}>
-        {JSON.stringify(metadataJson)}
+        {serialiseForScript(metadataJson)}
       </script>
     </Helmet>
   );
