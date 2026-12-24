@@ -3,6 +3,7 @@
 
 // Plain values for Opera Mini, which ignores the theme's custom properties.
 .submit {
+  font-family: sans-serif;
   font-weight: 700;
   font-size: theme.pixelsToRem-px-to-rem(15);
   line-height: theme.pixelsToRem-px-to-rem(20);
