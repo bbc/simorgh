@@ -32,7 +32,7 @@ The initial batch, the revised early sequence and a parallel batch of three comp
 
 The shared SCSS setup is done: `ThemeProviderSCSSModules`, the shared tokens and mixins, and a theme for every service. The remaining work is converting components.
 
-The `CallToActionLink` migration also moved the CTA styles owned by `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary`, and `MessageBanner` into SCSS Modules, but those consumers still use Emotion for other elements. The `ArticleHeadline` and downloads page consumers were updated outside this programme's component scope.
+The `CallToActionLink` migration also moved the CTA styles owned by `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary`, and `MessageBanner` into SCSS Modules. `AccountActionButtons` no longer uses Emotion, because its unused `index.styles.tsx` was removed as dead code. `Embeds/Uploader` and `LiteSiteSummary` have since been fully migrated; `MessageBanner` still uses Emotion for its other elements. The `ArticleHeadline` and downloads page consumers were updated outside this programme's component scope.
 
 Counts of style files are an inventory rather than a count of fully migrated components: some components use both styling approaches, and Emotion can also be used without an `index.styles.*` file.
 
@@ -45,6 +45,14 @@ The parallel batch was merged on 27 November 2026:
 | `TopicTags` | [#14724](https://github.com/bbc/simorgh/pull/14724) | Responsive typography, interaction and dark UI states, RTL, and single/multiple-tag layouts. |
 
 All PR checks passed, and testers checked #14722 and #14724 on article and topic pages for several services. The batch-level checks have also been run; see [Parallel batch checks](#parallel-batch-checks).
+
+The next-steps batch, migrated in parallel on separate worktrees, was merged in early December 2026: `BulletedList` ([#14762](https://github.com/bbc/simorgh/pull/14762)), `LiveLabel` with `LivePulse` ([#14798](https://github.com/bbc/simorgh/pull/14798)), `LiteSiteSummary` ([#14801](https://github.com/bbc/simorgh/pull/14801)) and `Embeds/Uploader` ([#14799](https://github.com/bbc/simorgh/pull/14799)).
+
+The shared typography components are now SCSS Modules too: `Text` ([#14745](https://github.com/bbc/simorgh/pull/14745)), `Paragraph` ([#14807](https://github.com/bbc/simorgh/pull/14807)) and `Heading` ([#14820](https://github.com/bbc/simorgh/pull/14820)). Those PRs moved each consumer's typography overrides into a small `index.module.scss`, so `SocialLinks`, `PromotionalBanner`, `UsefulLinks`, `Disclaimer` and the `Byline` contributors now use SCSS for their text but Emotion for everything else. Passing styles into `Heading`, `Text` or `Paragraph` no longer blocks a migration.
+
+The December batch is in review, migrated in parallel on separate worktrees: `SocialLinks` ([#14835](https://github.com/bbc/simorgh/pull/14835), with a follow-up switching its list from CSS Grid to flexbox in [#14840](https://github.com/bbc/simorgh/pull/14840)), `PromotionalBanner` ([#14847](https://github.com/bbc/simorgh/pull/14847)), `Header/ScriptLink` ([#14849](https://github.com/bbc/simorgh/pull/14849)) and `ImageWithCaption` ([#14851](https://github.com/bbc/simorgh/pull/14851)). As of 22 December 2026, three have been tested and one is waiting for testing.
+
+Other migrations have also landed on `latest` outside this plan's batches: `UsefulLinks` ([#14877](https://github.com/bbc/simorgh/pull/14877)), `Billboard` with `BillboardCurationGrid` ([#14880](https://github.com/bbc/simorgh/pull/14880)), `Ad` with `Amp`, `Canonical` and `MPU` ([#14872](https://github.com/bbc/simorgh/pull/14872)), `MaskedImage` ([#14875](https://github.com/bbc/simorgh/pull/14875)), `Account/AccountPromotionalBanner`, and `Byline` with `ArticleContributor` and `PostContributor`.
 
 ### Parallel batch checks
 
@@ -196,7 +204,7 @@ imports its localised ISO-duration formatter from `#app/lib/utilities/timestamp`
 
 ## Deferred to the end
 
-- **AMP and Lite components** — `Ad/*`, `MostRead/Amp`, `AmpIframe`, `Embeds/AmpIframeEmbed`, `MediaLoader/Amp`. Grouping these lets them share a single round of manual testing on the AMP platform rather than requiring one per batch.
+- **AMP and Lite components** — `MostRead/Amp`, `AmpIframe`, `Embeds/AmpIframeEmbed`, `MediaLoader/Amp`. Grouping these lets them share a single round of manual testing on the AMP platform rather than requiring one per batch. `Ad/*` has since been migrated.
 - **The largest components** — `Curation/HierarchicalGrid`, `MostRead/Canonical/Rank`, `Navigation`, `CollapsibleNavigation`. Each warrants a dedicated PR rather than sharing one.
 - **Components with heavy legacy coupling** — `MostRead`, `Navigation` and `Curation` hold most of the remaining legacy imports.
 
@@ -226,10 +234,30 @@ The original batches grouped components by approximate size and cohesion. The fi
 
 ## Next steps
 
-1. **Finish partly migrated consumers.** `AccountActionButtons`, `Embeds/Uploader`, `LiteSiteSummary` and `MessageBanner` use SCSS for some elements but still use Emotion for others. Each can be a small follow-up PR; keep the SCSS they already have.
-2. **Plan `LiveLabel` and `LivePulse` together.** `LiveLabel` sets the pulse's size, and Billboard and the live-page header override it too, so they need checking as one piece of work. Keep reduced-motion behaviour, dark UI, translations and screen-reader text working.
-3. **Give `BulletedList` its own PR.** Check its legacy consumers first. It sets bullet shape and colour from props and has dark UI styles, and its class names, `ref` and list semantics must keep working.
-4. **Check `latest` and open PRs before picking the next components.** This list is a starting point, not a commitment, and doesn't cover every dependency.
+As of 22 December 2026, 48 Emotion `index.styles.*` files remain under `src/app/components`, 44 once the December batch merges. Most are blocked, deferred to the end, or changed by an open PR, so this batch is small. The two items below don't share files with each other or with any open PR, so they can be migrated in parallel, one worktree and PR each.
+
+1. **`MediaLoader/Message`.** 45 lines of styles. `MediaLoader`, `MediaLoader/Amp` and the legacy `episodeAvailability/ErrorMessage` render it, so check canonical and AMP media pages and an unavailable-episode message. Its colours depend on a runtime `isDarkUi` value, so move that to a `[data-is-dark-ui='true']` selector. Many open PRs change `MediaLoader/index.tsx` ([#14810](https://github.com/bbc/simorgh/pull/14810), [#14883](https://github.com/bbc/simorgh/pull/14883), [#14785](https://github.com/bbc/simorgh/pull/14785) and others), so keep edits inside the `Message` folder.
+2. **`MediaLoader/Placeholder` with `Guidance` and `PlayButton`, together.** 189 lines of styles between them, so split into two PRs if review gets large. `Placeholder` passes `css` overrides into `Guidance` and `PlayButton`, so they need migrating together; follow [Overrides across component boundaries](https://github.com/bbc/simorgh/blob/latest/.github/skills/migrate-component-to-scss-modules/SKILL.md#overrides-across-component-boundaries). Its large `__snapshots__` file records forced-colours rules, so review that only class names change, and check forced colours in a browser. Keep edits inside the `Placeholder` folder for the same reason as `Message`.
+3. **These are waiting for open PRs** that change their files. Coordinate with the authors or wait for the PRs to merge:
+   - `MessageBanner` and `Image`: [#14352](https://github.com/bbc/simorgh/pull/14352), and [#14210](https://github.com/bbc/simorgh/pull/14210) for `MessageBanner`'s styles.
+   - `Curation` and its children: [#14664](https://github.com/bbc/simorgh/pull/14664), [#14666](https://github.com/bbc/simorgh/pull/14666), [#14858](https://github.com/bbc/simorgh/pull/14858).
+   - `TopicDiscovery` and `ScrollableTabs`: [#14664](https://github.com/bbc/simorgh/pull/14664), [#14693](https://github.com/bbc/simorgh/pull/14693).
+   - `TopBarOJs` and its children: [#14539](https://github.com/bbc/simorgh/pull/14539).
+   - `MediaLoader` itself, `PortraitVideoCarousel` and `PortraitVideoModal`: [#14883](https://github.com/bbc/simorgh/pull/14883) (which also changes `MediaLoader/index.styles.ts`), [#14785](https://github.com/bbc/simorgh/pull/14785) and others.
+   - `Account/AccountSignInModal`: [#14886](https://github.com/bbc/simorgh/pull/14886).
+   - `Footer` and `Footer/List`, and `PageLayoutWrapper`: [#14895](https://github.com/bbc/simorgh/pull/14895), plus [#14845](https://github.com/bbc/simorgh/pull/14845) and [#14794](https://github.com/bbc/simorgh/pull/14794) for `PageLayoutWrapper`.
+   - `Embeds/EmbedHtml`: [#13669](https://github.com/bbc/simorgh/pull/13669).
+4. **Consider starting the blocked components.** With few styling-only components left, the next significant progress needs the legacy decisions in [Blocked components](#blocked-components), such as replacing `psammead-section-label` for `MostRead/Label`, `RelatedTopics` and `Recommendations`.
+5. **Check `latest` and open PRs before picking the next components.** This list is a starting point, not a commitment, and doesn't cover every dependency.
+
+### Components for Louise
+
+Louise is picking these up in parallel with the next steps above. As of 22 December 2026, none of them share component files with those steps or with any open PR. Follow [Coordinating parallel migrations](#coordinating-parallel-migrations), and check open PRs again before starting each one.
+
+1. **`Embeds/FlourishEmbed` and `Embeds/ClientSideRiddleEmbed`, in one PR.** Together they have 39 lines of styles, mostly for a single iframe each, with no snapshots or legacy imports. They only render on canonical pages: `OEmbed` renders nothing on Lite, and shows `AmpIframeEmbed` or `EmbedError` on AMP instead.
+2. **`Pagination`, in its own PR.** 110 lines of styles, used on topic, topics index, live and My News pages. Check the dark UI focus indicator, chevron direction in RTL, which page numbers show at each breakpoint, and the extra margin on live pages. Also check a live page now that `LiveLabel`, `LivePulse`, `BulletedList` and `Byline` are SCSS there too.
+
+`UsefulLinks` and `Byline`, previously on this list, have since been migrated on `latest`.
 
 ### Coordinating parallel migrations
 
