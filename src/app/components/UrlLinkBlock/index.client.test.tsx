@@ -36,8 +36,14 @@ describe('UrlLinkBlock live-link redirect', () => {
     assignSpy.mockRestore();
   });
 
-  it('closes Optimizely before redirecting tracked left clicks', async () => {
-    const close = jest.fn().mockResolvedValue(undefined);
+  it('waits for Optimizely to close before redirecting tracked left clicks', async () => {
+    let resolveClose: () => void = jest.fn();
+    const close = jest.fn(
+      () =>
+        new Promise<void>(resolve => {
+          resolveClose = resolve;
+        }),
+    );
     mockTrackLiveLink.mockReturnValue({ close });
 
     render(
@@ -52,10 +58,12 @@ describe('UrlLinkBlock live-link redirect', () => {
 
     expect(notPrevented).toBe(false);
     expect(mockTrackLiveLink).toHaveBeenCalledWith(liveHref);
+    await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    await Promise.resolve();
+    expect(assignSpy).not.toHaveBeenCalled();
+
+    resolveClose();
+
     await waitFor(() => expect(assignSpy).toHaveBeenCalledWith(liveHref));
-    expect(close).toHaveBeenCalledTimes(1);
-    expect(close.mock.invocationCallOrder[0]).toBeLessThan(
-      assignSpy.mock.invocationCallOrder[0],
-    );
   });
 });

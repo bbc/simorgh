@@ -1,7 +1,4 @@
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { blockContainingText, blockArrayModel } from '#models/blocks';
 import {
   render,
@@ -14,8 +11,11 @@ import ImageContainer from './index';
 describe('Image', () => {
   describe('with no data', () => {
     suppressPropWarnings(['blocks', 'array']);
-    // @ts-expect-error - image block is missing
-    isNull('should return null', <ImageContainer sizes="100vw" />);
+    it('should return null', () => {
+      // @ts-expect-error - image block is missing
+      const { container } = render(<ImageContainer sizes="100vw" />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
   describe('with data', () => {
     const rawImageBlock = {
@@ -68,10 +68,12 @@ describe('Image', () => {
 
     describe('with no rawImageBlock', () => {
       suppressPropWarnings(['Missing', 'rawImage']);
-      isNull(
-        'should return null',
-        <ImageContainer sizes="100vw" {...dataWithoutRawImageBlock} />,
-      );
+      it('should return null', () => {
+        const { container } = render(
+          <ImageContainer sizes="100vw" {...dataWithoutRawImageBlock} />,
+        );
+        expect(container).toBeEmptyDOMElement();
+      });
     });
 
     describe('with no altTextBlock', () => {

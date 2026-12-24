@@ -1,15 +1,11 @@
-import ThemeProvider from '#app/components/ThemeProvider';
 import SubmitButtonComponent from '.';
-
-const Component = () => (
-  <ThemeProvider service="pidgin">
-    <SubmitButtonComponent />
-  </ThemeProvider>
-);
 
 export default {
   title: 'Components/FormFields',
-  Component,
+  Component: SubmitButtonComponent,
+  globals: {
+    service: { service: 'pidgin', variant: 'default' },
+  },
 };
 
-export const SubmitButton = () => <Component />;
+export const SubmitButton = () => <SubmitButtonComponent />;
