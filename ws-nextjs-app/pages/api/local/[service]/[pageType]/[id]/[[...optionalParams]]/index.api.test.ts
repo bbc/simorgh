@@ -10,6 +10,16 @@ import russianAvEmbedDataWithPid from '#data/russian/av-embeds/features-49881797
 import * as pagesHandler from './index.api';
 
 describe('API Routes', () => {
+  const originalEnvironment = process.env.SIMORGH_APP_ENV;
+
+  beforeEach(() => {
+    process.env.SIMORGH_APP_ENV = 'local';
+  });
+
+  afterAll(() => {
+    process.env.SIMORGH_APP_ENV = originalEnvironment;
+  });
+
   it('should return Live Page data', async () => {
     await testApiHandler({
       pagesHandler,
@@ -120,4 +130,57 @@ describe('API Routes', () => {
       },
     });
   });
+
+  it.each([
+    {
+      service: '..',
+      pageType: 'ws-nextjs-app',
+      id: 'package',
+    },
+    {
+      service: 'pidgin',
+      pageType: 'live',
+      id: '../../../package',
+    },
+    {
+      service: 'pidgin',
+      pageType: 'live',
+      id: 'c7p765ynk9qt',
+      optionalParams: ['../../../../package'],
+    },
+  ])('should only return data from the data directory: %j', async params => {
+    await testApiHandler({
+      pagesHandler,
+      params,
+      test: async ({ fetch }) => {
+        const res = await fetch({ method: 'GET' });
+
+        expect(res.status).toEqual(404);
+        await expect(res.json()).resolves.toEqual({
+          error: 'Data not found',
+        });
+      },
+    });
+  });
+
+  it.each(['test', 'live'])(
+    'should return a 404 for existing data in the %s environment',
+    async environment => {
+      process.env.SIMORGH_APP_ENV = environment;
+
+      await testApiHandler({
+        pagesHandler,
+        params: {
+          service: 'pidgin',
+          pageType: 'live',
+          id: 'c7p765ynk9qt',
+        },
+        test: async ({ fetch }) => {
+          const res = await fetch({ method: 'GET' });
+
+          expect(res.status).toEqual(404);
+        },
+      });
+    },
+  );
 });
