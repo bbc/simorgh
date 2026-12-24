@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     'BBC Reith Qalam', 'Times New Roman', Arial, Verdana, Geneva, Helvetica,
     sans-serif;

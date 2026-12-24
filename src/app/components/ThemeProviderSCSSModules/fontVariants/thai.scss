@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     Tahoma, Helmet, freesans, Helvetica, Arial, sans-serif;
   --sans-regular-font-style: normal;

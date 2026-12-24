@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'burmese'
+);
+@use '../../fontFaces/padauk-regular.scss';
+@use '../../fontFaces/padauk-bold.scss';
+@use '../../fontVariants/burmese.scss';
+@use './palette.scss';
+@use '../../fontScripts/burmese.scss' as fontScript;

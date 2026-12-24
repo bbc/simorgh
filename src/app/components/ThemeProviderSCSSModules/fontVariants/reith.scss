@@ -2,8 +2,9 @@
 @use './reithVariants.scss' as reith;
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   @include reith.reith-font-variants;
 }
 

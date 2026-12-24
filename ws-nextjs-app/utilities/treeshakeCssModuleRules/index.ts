@@ -3,10 +3,13 @@ import selectorParser from 'postcss-selector-parser';
 import nodeLogger from '#lib/logger.node';
 import logCodes from '#app/lib/logger.const';
 
-const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
-// Only tokens containing "__" can match CSS_MODULE_CLASS. The lookbehind anchors
-// matches to token starts so long tokens without "__" are scanned in linear time.
-const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
+// webpack names classes `Card_link__a1B2c`. Turbopack production builds name them
+// `a1B2c3_link`, with an extra leading underscore when the hash starts with a digit.
+const CSS_MODULE_CLASS =
+  /^(?:[A-Za-z_][\w-]*_[\w-]+__[\w-]+|_?[\w-]{6}_[\w-]+)$/;
+// Only tokens containing "_" can match CSS_MODULE_CLASS. The lookbehind anchors
+// matches to token starts so long tokens without "_" are scanned in linear time.
+const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*_[\w-]*/g;
 const MAX_CACHED_SELECTORS = 20000;
 const MAX_CACHEABLE_STYLESHEET_LENGTH = 64 * 1024;
 const MAX_CACHED_STYLESHEETS = 32;
@@ -16,6 +19,7 @@ type CandidateSelector = {
   text: string;
   requiredClasses: string[];
   requiredAttributes: string[];
+  theme?: string;
 };
 
 const IOS_STANDALONE_ATTRIBUTE = 'data-is-ios-standalone';
@@ -72,6 +76,13 @@ const toCandidateSelectors = (selectorList: string) => {
             ? [node.attribute]
             : [],
         ),
+        theme: selector.nodes.flatMap(node =>
+          node.type === 'attribute' &&
+          node.attribute === 'data-theme' &&
+          [':root', 'html'].includes(node.prev()?.toString().trim() ?? '')
+            ? [node.value]
+            : [],
+        )[0],
       });
     });
 
@@ -105,6 +116,17 @@ const removeEmptyConditionalAtRules = (root: Root) => {
   });
 };
 
+// Turbopack repeats a module's CSS in every chunk that needs it. The last copy
+// already wins the cascade, so earlier identical copies are redundant.
+const removeDuplicateNodes = (root: Root) => {
+  const seen = new Set<string>();
+  [...root.nodes].reverse().forEach(node => {
+    const text = node.toString();
+    if (seen.has(text)) node.remove();
+    seen.add(text);
+  });
+};
+
 const removeIOSStandaloneFontFaces = (root: Root) => {
   root.walkAtRules('font-face', fontFace => {
     let family: string | undefined;
@@ -118,7 +140,11 @@ const removeIOSStandaloneFontFaces = (root: Root) => {
   });
 };
 
-const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
+const treeshakeCssModuleRules = (
+  css: string,
+  renderedHtml: string,
+  activeTheme?: string,
+): string => {
   // Include all HTML tokens, not just class attributes, to retain classes used
   // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
   const renderedTokens = new Set(renderedHtml.match(MODULE_CLASS_TOKEN));
@@ -127,15 +153,17 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     const root = parseStylesheet(css);
 
     root.walkRules(rule => {
-      const hasModuleClass = rule.selector.includes('__');
       const hasRenderedHtmlAttribute = [...RENDERED_HTML_ATTRIBUTES].some(
         attribute => rule.selector.includes(attribute),
       );
-      if (!hasModuleClass && !hasRenderedHtmlAttribute) return;
+      if (!/_|data-theme/.test(rule.selector) && !hasRenderedHtmlAttribute) {
+        return;
+      }
 
       const selectors = getCandidateSelectors(rule.selector);
       const usedSelectors = selectors.filter(
-        ({ requiredClasses, requiredAttributes }) =>
+        ({ requiredClasses, requiredAttributes, theme }) =>
+          (!activeTheme || !theme || theme === activeTheme) &&
           requiredClasses.every(className => renderedTokens.has(className)) &&
           requiredAttributes.every(attribute =>
             renderedHtml.includes(attribute),
@@ -156,6 +184,7 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
     }
 
     removeEmptyConditionalAtRules(root);
+    removeDuplicateNodes(root);
 
     return root.toString();
   } catch (e) {

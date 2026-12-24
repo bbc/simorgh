@@ -1,0 +1,6 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'punjabi'
+);
+@use '../../fontVariants/punjabi.scss';
+@use './palette.scss';
+@use '../../fontScripts/gurmukhi.scss';

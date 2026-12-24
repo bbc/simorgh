@@ -1,0 +1,6 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'vietnamese'
+);
+@use '../../fontVariants/helmet.scss';
+@use './palette.scss';
+@use '../../fontScripts/latinWithDiacritics.scss';

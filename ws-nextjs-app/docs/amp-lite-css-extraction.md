@@ -32,11 +32,13 @@ A custom webpack loader (`ws-nextjs-app/scripts/DevCssExtractLoader.cjs`) is inj
 4. Each module's extracted CSS is stored in an in-memory `Map` keyed by file path. The loader disables webpack caching so restarts replay CSS extraction instead of reusing JavaScript output without rebuilding the CSS file. The map retains previously extracted modules during HMR (Hot Module Rebuild) rebuilds.
 5. On every change, the full concatenated CSS is written to `build/dev-css-modules.css`.
 
-**Global (non-module) SCSS — theme variables and font faces:**
+**Global (non-module) SCSS:**
 
-Next.js uses `ignore-loader` (`next/dist/compiled/ignore-loader`) for global SCSS files on the server (e.g. `fontVariants/reith.scss`, `palette.scss`, `fontFaces/*.scss`) since the server doesn't inject stylesheets into the document. This means the CSS custom properties (`:root {}`) and `@font-face` declarations defined by theme files would never reach `DevCssExtractLoader` via the CSS-module path above.
+Next.js uses `ignore-loader` (`next/dist/compiled/ignore-loader`) for global SCSS files on the server since the server doesn't inject stylesheets into the document. This means their CSS would never reach `DevCssExtractLoader` via the CSS-module path above.
 
-To capture these, `next.config.js` also replaces `ignore-loader` rules for global SCSS files on the server dev build with a `sass-loader → css-loader → DevCssExtractLoader` chain. The resulting module is still discarded server-side (the JS export is unused), but `DevCssExtractLoader` intercepts the `css-loader` JS output and writes the CSS into `build/dev-css-modules.css` alongside the CSS module output.
+> **Not currently used:** no global (non-module) SCSS is imported anywhere. Theme files used to be global, but are now CSS modules, so all CSS reaches `DevCssExtractLoader` via the CSS-module path above. The workaround below (`replaceIgnoreLoaderForScss` in `webpackDevLoaderUtils.cjs`) can be removed along with its tests.
+
+To capture global SCSS, `next.config.js` replaces `ignore-loader` rules for global SCSS files on the server dev build with a `sass-loader → css-loader → DevCssExtractLoader` chain. The resulting module is still discarded server-side (the JS export is unused), but `DevCssExtractLoader` intercepts the `css-loader` JS output and writes the CSS into `build/dev-css-modules.css` alongside the CSS module output.
 
 > **Why after `css-loader` and not before?** Extracting before `css-loader` (e.g. from the raw SCSS output of `sass-loader`) would yield un-scoped class names (e.g. `.h2`) that don't match any elements in the rendered HTML. The hashed names are only available after `css-loader` has processed the file.
 
@@ -81,7 +83,7 @@ Shared components imported by `_app.tsx` can contribute CSS to every page, even 
 
 `next/dynamic` components can vary per-request based on runtime page data (e.g. a media player that only renders when an article contains video). These cannot be statically known from the page route alone, so they are not captured in `build-manifest.json`.
 
-Next.js tracks which dynamic components were rendered for each request via `__NEXT_DATA__.dynamicIds`. These IDs are cross-referenced against `build/react-loadable-manifest.json`, which maps each chunk ID to its emitted files. Any `.css` files found in matching entries are resolved to disk paths and their contents inlined.
+Next.js tracks which dynamic components were rendered for each request via `__NEXT_DATA__.dynamicIds`. These IDs are cross-referenced against `build/react-loadable-manifest.json`, which maps each chunk ID to its emitted files. Any `.css` files found in matching entries are resolved to disk paths and their contents inlined. Turbopack builds have no root manifest, so the `_app` and page manifests in `build/server/pages` are read instead.
 
 **CSS chunk file path resolution:** CSS chunk files are looked up in `public/_next/` first (the location used in production standalone mode, where the server chdir's into `build/standalone/ws-nextjs-app/`), then in `build/` as a fallback (used during development and at build time). This means the same code runs correctly in both environments. File contents are cached in-process after first read (`cssFileCache`), so repeated requests for the same chunk do not incur additional disk I/O.
 
@@ -107,6 +109,9 @@ faces, keyframes, and selectors without a required module class remain.
 Selectors in a comma-separated list are checked independently. Classes
 referenced by AMP actions or bindings are retained, even if they are absent from
 the initial `class` attributes. Canonical CSS is unchanged.
+
+Themes that don't match the page's `data-theme` are also removed. Bundled chunks,
+and the development CSS file in particular, can contain every service's theme.
 
 The two ErrorMain fallback attributes (`data-error-main-status` and
 `data-error-main-heading`) are also checked against rendered markup so their

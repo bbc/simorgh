@@ -1,7 +1,8 @@
 @use '../px-to-rem' as *;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --font-size-atlas-group-a: #{px-to-rem(78)};
   --line-height-atlas-group-a: #{px-to-rem(84)};
   --font-size-atlas-group-b: #{px-to-rem(96)};

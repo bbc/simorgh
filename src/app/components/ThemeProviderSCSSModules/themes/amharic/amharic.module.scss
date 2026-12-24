@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'amharic'
+);
+@use '../../fontFaces/noto-sans-ethiopic-regular.scss';
+@use '../../fontFaces/noto-sans-ethiopic-bold.scss';
+@use '../../fontVariants/amharic.scss';
+@use './palette.scss';
+@use '../../fontScripts/noAscOrDesc.scss';

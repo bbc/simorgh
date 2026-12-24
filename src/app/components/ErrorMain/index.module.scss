@@ -35,7 +35,9 @@
   font-weight: 600;
 }
 
-.main .statusCode {
+// Repeating the classes outranks the theme-scoped [data-error-main-*] fallbacks in
+// ThemeProviderSCSSModules, which only target browsers without custom properties.
+.main.main .statusCode.statusCode {
   @include theme.fontSizes-gel-font-size(paragon);
 }
 
@@ -57,7 +59,7 @@
   color: theme.$palette-shadow;
 }
 
-.main .heading {
+.main.main .heading.heading {
   @include theme.typography-from-scale-and-variant(canon, 'serif-medium');
 }
 

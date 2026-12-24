@@ -1,7 +1,7 @@
 @use '../../palette.scss' as palette;
+@use '../../themeRoot.scss';
 
-
-:root {
+#{themeRoot.$selector} {
   --brand-background: #{palette.$postbox};
   --brand-logo: #{palette.$white};
   --brand-foreground: #{palette.$ghost};

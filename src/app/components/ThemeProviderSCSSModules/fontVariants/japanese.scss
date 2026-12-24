@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     'Hiragino Kaku Gothic Pro', 'ﾋﾗギﾉ角ゴPro W3', 'MS PGothic', 'MS UI Gothic',
     Helvetica, Arial, sans-serif;

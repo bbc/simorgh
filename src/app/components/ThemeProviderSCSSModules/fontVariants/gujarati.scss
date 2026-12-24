@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     'Noto Sans Gujarati', Rasa, 'Hind vadodara', Shruti, Gautami,
     'Gujarati Sangam MN', 'Gujarati MT', sans-serif;

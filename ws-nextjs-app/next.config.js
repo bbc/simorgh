@@ -169,10 +169,10 @@ module.exports = {
       injectExtractLoader(config.module.rules, DevCssExtractLoader);
 
       if (isServer) {
-        // On the server, Next.js uses ignore-loader for global (non-module) SCSS
-        // files, so DevCssExtractLoader never runs for them and :root {} custom
-        // properties (CSS variables) and @font-face declarations from theme files
-        // are never written to dev-css-modules.css. Replace those ignore-loader
+        // Not currently used, as no global (non-module) SCSS is imported anywhere.
+        // On the server, Next.js uses ignore-loader for global SCSS files, so
+        // DevCssExtractLoader never runs for them and their CSS is never written
+        // to dev-css-modules.css. Replace those ignore-loader
         // rules with a sass-loader → css-loader → DevCssExtractLoader chain so
         // the global CSS is captured for AMP/Lite inlining alongside CSS modules.
         const sassLoaderPath = require.resolve('sass-loader');

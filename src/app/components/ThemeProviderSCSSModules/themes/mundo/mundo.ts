@@ -1,10 +1,4 @@
-import '../../fontFaces/reith-sans-bold.scss';
-import '../../fontFaces/reith-sans-regular.scss';
-import '../../fontFaces/reith-serif-medium.scss';
-import '../../fontFaces/reith-serif-light.scss';
-import '../../fontVariants/reith.scss';
-import './palette.scss';
-import '../../fontScripts/latinWithDiacritics.scss';
+import './mundo.module.scss';
 import withThemeProvider from '#app/components/ThemeProviderSCSSModules/withThemeProvider';
 import brandSVG from '../../chameleonLogos/mundo';
 
@@ -12,4 +6,4 @@ const mundoTheme = {
   brandSVG,
 };
 
-export default withThemeProvider(mundoTheme);
+export default withThemeProvider(mundoTheme, 'mundo');
