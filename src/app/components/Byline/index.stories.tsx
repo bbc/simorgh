@@ -2,7 +2,7 @@ import { PropsWithChildren } from 'react';
 import { OptimoBylineBlock } from '#app/models/types/optimo';
 // eslint-disable-next-line import/no-relative-packages
 import { PostContributor } from '../../../../ws-nextjs-app/pages/[service]/live/[id]/Post/types';
-import Timestamp from '../../legacy/containers/ArticleTimestamp';
+import Timestamp from '../ArticleTimestamp';
 import {
   bylineWithNameAndRole,
   bylineWithNameAndNoRoleAndLocation,

@@ -2,22 +2,18 @@ import { use } from 'react';
 import styled from '@emotion/styled';
 import moment from 'moment';
 import {
-  GEL_SPACING_HLF,
-  GEL_SPACING,
-  GEL_SPACING_DBL,
-} from '#psammead/gel-foundations/src/spacings';
-import {
   ServiceContext,
   ServiceContextProvider,
 } from '#app/contexts/ServiceContext';
 import services from '#utilities/serviceConfigs';
 import PromoTimestamp from '#components/Promo/timestamp';
-import ArticleTimestamp from '#containers/ArticleTimestamp';
+import ArticleTimestamp from '#app/components/ArticleTimestamp';
 import MostReadTimestamp from '#src/app/components/MostRead/Canonical/LastUpdated';
 
 import WithTimeMachine from '#src/testHelpers/withTimeMachine';
-import readme from '../../../lib/locales/README.md';
-import { REITH_SANS } from '../../../components/ThemeProvider/fontFamilies';
+import { REITH_SANS } from '#app/components/ThemeProvider/fontFamilies';
+import { HALF, FULL, DOUBLE } from '#app/components/ThemeProvider/spacings';
+import readme from './README.md';
 
 const ws = services.ws.default;
 
@@ -383,20 +379,20 @@ years.forEach(year => {
 });
 
 const Table = styled.table`
-  margin: ${GEL_SPACING_DBL};
+  margin: ${DOUBLE}rem;
   border: 1px solid ${props => props.theme.palette.PEBBLE};
   font-family: ${REITH_SANS};
 
   & td,
   th {
-    padding: ${GEL_SPACING_HLF} ${GEL_SPACING};
+    padding: ${HALF}rem ${FULL}rem;
     border: 1px solid ${props => props.theme.palette.PEBBLE};
   }
 `;
 
 const Paragraph = styled.p`
   font-family: ${REITH_SANS};
-  margin: ${GEL_SPACING_DBL};
+  margin: ${DOUBLE}rem;
 `;
 
 const issueHref = localeName =>

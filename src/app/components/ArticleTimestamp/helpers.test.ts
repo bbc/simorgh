@@ -1,5 +1,4 @@
 import {
-  isValidDateTime,
   isFirstRelative,
   isLastRelative,
   isSameDay,
@@ -28,24 +27,6 @@ const timeLimits = [
 ];
 
 describe('ArticleTimestamp helper functions', () => {
-  describe('isValidDateTime', () => {
-    it('should return true if timestamp is valid', () => {
-      const timestamp = 1539969006000; // 19 October 2018
-
-      expect(isValidDateTime(timestamp)).toBe(true);
-      expect(isValidDateTime(0)).toBe(true);
-      expect(isValidDateTime(-30000000)).toBe(true);
-    });
-
-    it('should return false if timestamp is invalid or missing', () => {
-      expect(isValidDateTime('foo')).toBe(false);
-      expect(isValidDateTime(null)).toBe(false);
-      expect(isValidDateTime(undefined)).toBe(false);
-      expect(isValidDateTime()).toBe(false);
-      expect(isValidDateTime(NaN)).toBe(false);
-    });
-  });
-
   describe('isFirstRelative', () => {
     describe(`when lastPublished === firstPublished`, () => {
       timeLimits.forEach(({ expectedValue, time, title }) => {

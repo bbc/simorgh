@@ -1,22 +1,36 @@
 import { isLastRelative, isSameDay, isToday } from './helpers';
 
-export const hasBeenUpdated = ({ timeDifferenceMinutes, minutesTolerance }) => {
-  return timeDifferenceMinutes > minutesTolerance;
-};
+interface PublishedTimestamps {
+  firstPublished: number;
+  lastPublished: number;
+}
 
-export const publishedAndUpdatedToday = ({ firstPublished, lastPublished }) =>
+export const hasBeenUpdated = ({
+  timeDifferenceMinutes,
+  minutesTolerance,
+}: {
+  timeDifferenceMinutes: number;
+  minutesTolerance: number;
+}): boolean => timeDifferenceMinutes > minutesTolerance;
+
+export const publishedAndUpdatedToday = ({
+  firstPublished,
+  lastPublished,
+}: PublishedTimestamps): boolean =>
   isToday(firstPublished) && isSameDay(firstPublished, lastPublished);
 
-export default ({ minutesTolerance, firstPublished, lastPublished }) => {
+const shouldDisplayLastUpdatedTimestamp = ({
+  minutesTolerance,
+  firstPublished,
+  lastPublished,
+}: PublishedTimestamps & { minutesTolerance: number }): boolean => {
   const timeDifferenceMinutes = (lastPublished - firstPublished) / 1000 / 60;
   const isUpdated = hasBeenUpdated({ timeDifferenceMinutes, minutesTolerance });
   const isPublishedAndUpdatedToday = publishedAndUpdatedToday({
     firstPublished,
     lastPublished,
   });
-
   const updatedWithinRelativeTimePeriod = isLastRelative(lastPublished);
-
   const publishedAndUpdatedOnDifferentDays = !isSameDay(
     firstPublished,
     lastPublished,
@@ -29,3 +43,5 @@ export default ({ minutesTolerance, firstPublished, lastPublished }) => {
       publishedAndUpdatedOnDifferentDays)
   );
 };
+
+export default shouldDisplayLastUpdatedTimestamp;

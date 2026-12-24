@@ -1,0 +1,22 @@
+@use '@scss/themeTokens' as theme;
+
+.articleTimestamp {
+  padding-inline: theme.$spacings-margin-below-400px;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline: theme.$spacings-margin-above-400px;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-inline: 0;
+  }
+}
+
+.popOut {
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    // Zero height stops the timestamp pushing the following sibling down.
+    max-height: 0;
+    padding-top: theme.$spacings-half;
+    margin-inline: theme.$spacings-double;
+  }
+}
