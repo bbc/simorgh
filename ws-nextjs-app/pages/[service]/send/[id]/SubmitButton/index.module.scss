@@ -1,7 +1,17 @@
 @use '@scss/themeTokens' as theme;
+@use '@scss/fontMediaQueries' as fontMediaQueries;
 
+// Plain values for Opera Mini, which ignores the theme's custom properties.
 .submit {
-  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-bold');
+  font-weight: 700;
+  font-size: theme.pixelsToRem-px-to-rem(15);
+  line-height: theme.pixelsToRem-px-to-rem(20);
+
+  @media #{fontMediaQueries.$group-b-min-width} {
+    font-size: theme.pixelsToRem-px-to-rem(16);
+    line-height: theme.pixelsToRem-px-to-rem(22);
+  }
+
   margin-top: theme.$spacings-double;
   background-color: theme.$palette-service-neutral-core;
   color: theme.$palette-white;
@@ -16,4 +26,8 @@
     text-decoration: underline;
     background-color: theme.$palette-service-neutral-dark;
   }
+}
+
+button.submit {
+  @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-bold');
 }
