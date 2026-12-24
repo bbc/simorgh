@@ -98,7 +98,7 @@ exports[`Canonical On Demand Audio Page Footer Anchors should match text and url
 exports[`Canonical On Demand Audio Page Footer Anchors should match text and url 7`] = `
 {
   "text": "Hubungi BBC",
-  "url": "https://www.bbc.co.uk/indonesia/send/u50853401",
+  "url": "https://www.bbc.com/indonesia/send/u50853401",
 }
 `;
 

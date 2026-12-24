@@ -451,7 +451,7 @@ export const service: DefaultServiceConfig = {
           text: 'Kuus-yaadannoo',
         },
         {
-          href: 'https://www.bbc.co.uk/afaanoromoo/send/u50777768',
+          href: 'https://www.bbc.com/afaanoromoo/send/u50777768',
           text: 'BBC qunnami',
         },
         {

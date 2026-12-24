@@ -140,7 +140,7 @@ exports[`AMP Media Asset Page Footer Anchors should match text and url 6`] = `
 exports[`AMP Media Asset Page Footer Anchors should match text and url 7`] = `
 {
   "text": "تماس با بی بی سی",
-  "url": "https://www.bbc.co.uk/persian/send/u50853555",
+  "url": "https://www.bbc.com/persian/send/u50853555",
 }
 `;
 

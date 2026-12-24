@@ -525,7 +525,7 @@ export const service: DefaultServiceConfig = {
           text: 'ملفات الارتباط Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/arabic/send/u50853203',
+          href: 'https://www.bbc.com/arabic/send/u50853203',
           text: 'اتصل بـ بي بي سي',
         },
         {

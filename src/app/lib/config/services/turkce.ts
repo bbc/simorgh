@@ -443,7 +443,7 @@ export const service: DefaultServiceConfig = {
           text: 'Çerezler',
         },
         {
-          href: 'https://www.bbc.co.uk/turkce/send/u50853841',
+          href: 'https://www.bbc.com/turkce/send/u50853841',
           text: "BBC'ye ulaş",
         },
         {

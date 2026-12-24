@@ -469,7 +469,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/afrique/send/u50853159',
+          href: 'https://www.bbc.com/afrique/send/u50853159',
           text: 'Contactez la BBC',
         },
         {

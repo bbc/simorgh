@@ -85,7 +85,7 @@ exports[`Canonical Listen Footer Anchors should match text and url 5`] = `
 exports[`Canonical Listen Footer Anchors should match text and url 6`] = `
 {
   "text": "联络BBC",
-  "url": "https://www.bbc.co.uk/zhongwen/send/u50778626",
+  "url": "https://www.bbc.com/zhongwen/send/u50778626",
 }
 `;
 

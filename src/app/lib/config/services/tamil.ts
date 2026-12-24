@@ -529,7 +529,7 @@ export const service: DefaultServiceConfig = {
           text: 'குக்கிகள்',
         },
         {
-          href: 'https://www.bbc.co.uk/tamil/send/u50853753',
+          href: 'https://www.bbc.com/tamil/send/u50853753',
           text: 'பிபிசியுடன் தொடர்பு கொள்ள',
         },
         {

@@ -442,7 +442,7 @@ export const service: DefaultServiceConfig = {
           text: 'කුකීස්',
         },
         {
-          href: 'https://www.bbc.co.uk/sinhala/send/u50853687',
+          href: 'https://www.bbc.com/sinhala/send/u50853687',
           text: 'බීබීසී ය අමතන්න',
         },
         {

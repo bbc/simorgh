@@ -447,7 +447,7 @@ export const service: DefaultServiceConfig = {
           text: 'কুকিজ',
         },
         {
-          href: 'https://www.bbc.co.uk/bengali/send/u50853247',
+          href: 'https://www.bbc.com/bengali/send/u50853247',
           text: 'বিবিসির সাথে যোগাযোগ করুন',
         },
         {

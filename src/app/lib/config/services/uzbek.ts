@@ -452,7 +452,7 @@ const defaultCyrillicConfig = {
         text: 'Куки(Cookies)',
       },
       {
-        href: 'https://www.bbc.co.uk/uzbek/send/u50853929',
+        href: 'https://www.bbc.com/uzbek/send/u50853929',
         text: "'Bi-bi-si bilan bolaninğ",
       },
       {
@@ -896,7 +896,7 @@ export const service: UzbekConfig = {
           text: 'Куки(Cookies)',
         },
         {
-          href: 'https://www.bbc.co.uk/uzbek/send/u50853929',
+          href: 'https://www.bbc.com/uzbek/send/u50853929',
           text: "'Bi-bi-si bilan boğlaninğ",
         },
         {

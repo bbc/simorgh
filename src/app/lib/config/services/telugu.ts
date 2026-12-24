@@ -432,7 +432,7 @@ export const service: DefaultServiceConfig = {
           text: 'కుకీలు',
         },
         {
-          href: 'https://www.bbc.co.uk/telugu/send/u50853775',
+          href: 'https://www.bbc.com/telugu/send/u50853775',
           text: 'BBCని సంప్రదించండి',
         },
         {

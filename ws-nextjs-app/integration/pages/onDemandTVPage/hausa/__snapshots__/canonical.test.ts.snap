@@ -86,7 +86,7 @@ exports[`Canonical On Demand T V Page Footer Anchors should match text and url 6
 exports[`Canonical On Demand T V Page Footer Anchors should match text and url 7`] = `
 {
   "text": "Tuntubi BBC",
-  "url": "https://www.bbc.co.uk/hausa/send/u50853335",
+  "url": "https://www.bbc.com/hausa/send/u50853335",
 }
 `;
 

@@ -430,7 +430,7 @@ export const service: DefaultServiceConfig = {
           text: 'कुकीज',
         },
         {
-          href: 'https://www.bbc.co.uk/nepali/send/u50853511',
+          href: 'https://www.bbc.com/nepali/send/u50853511',
           text: 'बीबीसीलाई सम्पर्क गर्नुहोस्',
         },
         {

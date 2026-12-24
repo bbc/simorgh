@@ -98,7 +98,7 @@ exports[`Canonical Photo Gallery Page Footer Anchors should match text and url 6
 exports[`Canonical Photo Gallery Page Footer Anchors should match text and url 7`] = `
 {
   "text": "ติดต่อบีบีซี",
-  "url": "https://www.bbc.co.uk/thai/send/u50853797",
+  "url": "https://www.bbc.com/thai/send/u50853797",
 }
 `;
 

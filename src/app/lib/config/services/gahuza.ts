@@ -449,7 +449,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/gahuza/send/u50853291',
+          href: 'https://www.bbc.com/gahuza/send/u50853291',
           text: 'Vugana na BBC',
         },
         {

@@ -452,7 +452,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/indonesia/send/u50853401',
+          href: 'https://www.bbc.com/indonesia/send/u50853401',
           text: 'Hubungi BBC',
         },
         {

@@ -659,7 +659,7 @@ export const service: DefaultServiceConfig = {
           text: 'Cookies',
         },
         {
-          href: 'https://www.bbc.co.uk/mundo/send/u50853489',
+          href: 'https://www.bbc.com/mundo/send/u50853489',
           text: 'Escribe a BBC Mundo',
         },
         {
