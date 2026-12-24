@@ -111,6 +111,16 @@ export const EXPERIMENTS = {
     type: 'client',
     pageTypesForMetrics: [HOME_PAGE],
   },
+  newswb_ws_topbarojs_read_more: {
+    variations: [
+      'control',
+      'top-bar-top-stories',
+      'read-more-a-and-top-stories',
+    ],
+    type: 'server',
+    services: ['polska'],
+    pageTypes: [ARTICLE_PAGE],
+  },
 } as const satisfies Record<string, ExperimentConfig>;
 
 type Registry = typeof EXPERIMENTS;

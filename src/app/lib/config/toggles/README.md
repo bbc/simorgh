@@ -53,6 +53,7 @@ Both commands enable remote toggle fetching (`FETCH_TOGGLES=true`) and set the `
 | `ads`                   | Display Advertisements on Front Pages                                               |                                                                          |                                                           |
 | `articleLiteSiteLink`   | Display the link to the lite site on Article pages                                  |                                                                          |                                                           |
 | `articlePortraitVideo`  | Display portrait video carousel on Article pages                                    |                                                                          |                                                           |
+| `clientSideOjs`         | Enable client-side article onward journeys via viewport fetch                       |                                                                          |                                                           |
 | `comscoreAnalytics`     | Capture Comscore Analytics                                                          |                                                                          |                                                           |
 | `enableFetchingToggles` | Enable fetching toggle values from remote Toggles Config API for specified services |                                                                          |                                                           |
 | `eventTracking`         | Enable event tracking across the app                                                |                                                                          |                                                           |
@@ -78,6 +79,16 @@ Both commands enable remote toggle fetching (`FETCH_TOGGLES=true`) and set the `
 > - If both `adsNonce` and `relaxedCsp` match the request country, `nonce` is applied.
 > - If neither matches, the request falls back to `strict` CSP.
 > - AMP and Lite pages always use `strict` CSP.
+
+## Article onward journey rollout
+
+`clientSideOjs` defaults to enabled in local and test environments and disabled in live. Use per-service iSite overrides to roll out or roll back the feature.
+
+When enabled, canonical article pages fetch onward journeys client-side as their placeholders approach the viewport. Eligible AMP articles fetch Top Stories, Features, Latest Media and generated mid-article recommendations client-side using AMP components. AMP lists may offer a show-more button when their content cannot expand automatically. Eligible Lite articles fetch their displayed journeys on page load using XMLHttpRequest, including browsers without IntersectionObserver.
+
+When disabled or missing from the resolved toggles, these journeys retain their existing server-rendered behavior. When enabled on Lite, journeys are not shown if JavaScript or the request fails. App pages are unaffected. The existing AMP Most Read component fetches its data independently of this toggle.
+
+The server and client use the same resolved toggle state for each page response. Changes take effect on subsequent page requests after the existing toggle and page caches refresh; they do not change pages already open in a browser.
 
 ## Default Toggle (Fallback) Values
 

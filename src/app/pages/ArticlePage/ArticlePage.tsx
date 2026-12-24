@@ -1,5 +1,6 @@
 import { useState, useCallback, use } from 'react';
 import { useTheme } from '@emotion/react';
+import pathOr from 'ramda/src/pathOr';
 import dynamic from 'next/dynamic';
 import useToggle from '#hooks/useToggle';
 import useMediaQuery from '#hooks/useMediaQuery';
@@ -63,6 +64,7 @@ import repositionCountryTopic from '#app/components/TopicDiscovery/RepositionCou
 import GooglePreferredSource from '#app/components/GooglePreferredSource/GooglePreferredSourceLink';
 import GooglePreferredSourceDivider from '#app/components/GooglePreferredSource/GooglePreferredSourceDivider';
 import isGoogleReferral from '#app/lib/utilities/isGoogleReferral';
+import isLiteArticleOnwardJourneyEnabled from '#app/utilities/isLiteArticleOnwardJourneyEnabled';
 import ArticleMessageBanner from './ArticleMessageBanner';
 import ImageWithCaption from '../../components/ImageWithCaption';
 import AdContainer from '../../components/Ad';
@@ -89,6 +91,17 @@ import {
   isPortraitVideoUnderHeadline,
 } from '../../components/MediaLoader/utils/isPortraitVideo';
 import LocationBasedTopicOJ from '../../components/LocationBasedTopicOJ';
+import OnwardJourneyPlaceholder from '../../components/OnwardJourneyPlaceholder/lazy';
+import {
+  OnwardJourney,
+  useOnwardJourneyRequest,
+} from '../../contexts/ArticleOnwardJourneysContext';
+import { MostReadData } from '../../components/MostRead/types';
+import { getArticleId as getArticleIdFromPath } from '../../routes/utils/constructPageFetchUrl';
+import AmpRecommendations from './AmpRecommendations';
+import LiteOnwardJourney, {
+  LiteOnwardJourneyScripts,
+} from './LiteOnwardJourneys';
 
 const SocialEmbedContainer = dynamic(() => import('#containers/SocialEmbed'));
 const Recommendations = dynamic(
@@ -184,21 +197,156 @@ const getMpuComponent =
   (allowAdvertising: boolean) => (props: ComponentToRenderProps) =>
     allowAdvertising ? <AdContainer {...props} slotType="mpu" /> : null;
 
+type RawImageModel = {
+  width: number;
+  height: number;
+  locator: string;
+  originCode: string;
+  copyrightHolder: string;
+};
+
+const isRawImageBlock = (
+  block: OptimoBlock,
+): block is OptimoBlock & { model: RawImageModel } =>
+  block.type === 'rawImage' &&
+  'locator' in block.model &&
+  'originCode' in block.model &&
+  'width' in block.model &&
+  'height' in block.model &&
+  'copyrightHolder' in block.model;
+
+const getRecommendationImage = (item: MostReadData['items'][number]) => {
+  if (item.indexImage) {
+    const {
+      width,
+      height,
+      altText,
+      originCode,
+      locator: indexImageLocator,
+      path,
+      copyrightHolder = '',
+    } = item.indexImage;
+    const [pathOriginCode, ...pathLocator] =
+      path?.split('/').filter(Boolean) ?? [];
+    const locator = indexImageLocator ?? pathLocator.join('/');
+    const resolvedOriginCode = originCode ?? pathOriginCode;
+
+    if (resolvedOriginCode && locator) {
+      return {
+        width,
+        height,
+        altText: altText === item.title ? '' : altText,
+        originCode: resolvedOriginCode,
+        locator,
+        copyrightHolder,
+      };
+    }
+  }
+
+  const promoImageBlocks =
+    item.images?.defaultPromoImage?.blocks?.filter(isRawImageBlock) ?? [];
+  const rawImage = promoImageBlocks[0];
+  const altTextBlock = item.images?.defaultPromoImage?.blocks?.find(
+    block => block.type === 'altText',
+  );
+  const altText = pathOr<string>(
+    '',
+    ['model', 'blocks', 0, 'model', 'blocks', 0, 'model', 'text'],
+    altTextBlock,
+  );
+
+  if (!rawImage || !altText) return undefined;
+
+  return {
+    ...rawImage.model,
+    altText: altText === item.title ? '' : altText,
+  };
+};
+
+export const getRecommendationsFromMostRead = ({
+  mostRead,
+  articleId,
+}: {
+  mostRead?: MostReadData;
+  articleId?: string;
+}): Recommendation[] => {
+  const articleIdParts = articleId?.split(':');
+  const currentArticleId = articleIdParts?.[articleIdParts.length - 1];
+
+  return (
+    mostRead?.items
+      ?.filter(({ id }) => {
+        const itemIdParts = id.split(':');
+        return itemIdParts[itemIdParts.length - 1] !== currentArticleId;
+      })
+      .slice(0, 4)
+      .map(item => {
+        const image = getRecommendationImage(item);
+
+        return {
+          id: item.id,
+          title: item.title,
+          href: item.href,
+          ...(image && { image }),
+        };
+      }) ?? []
+  );
+};
+
 const RecommendationsBlock = ({
   data,
+  onwardJourney,
   experimentProps,
 }: {
-  data: Recommendation[];
+  data?: Recommendation[];
+  onwardJourney?: OnwardJourney;
   experimentProps?: ComponentExperimentProps;
 }) => {
+  const onwardJourneyContext = useOnwardJourneyRequest();
+  const { isAmp, isLite, pathname } = use(RequestContext);
   const { mostRead } = use(ServiceContext);
   const { enabled } = useToggle('midArticleOnwardJourney');
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
+  const ampArticleId = pathname ? getArticleIdFromPath(pathname) : undefined;
+  const recommendations =
+    data ??
+    (onwardJourney === 'mostRead'
+      ? getRecommendationsFromMostRead({
+          mostRead: onwardJourneyContext?.article?.mostRead,
+          articleId: onwardJourneyContext?.article?.metadata.id,
+        })
+      : []);
 
-  if (!enabled || !mostRead?.hasMostRead || !data?.length) return null;
+  if (!enabled || !mostRead?.hasMostRead) return null;
+
+  if (isAmp && onwardJourney === 'mostRead' && ampArticleId) {
+    return <AmpRecommendations articleId={ampArticleId} />;
+  }
+
+  if (
+    isLite &&
+    clientSideOjsEnabled &&
+    onwardJourney === 'mostRead' &&
+    ampArticleId
+  ) {
+    return (
+      <LiteOnwardJourney kind="recommendations" articleId={ampArticleId} />
+    );
+  }
+
+  if (
+    onwardJourney === 'mostRead' &&
+    recommendations.length === 0 &&
+    onwardJourneyContext?.isEnabled
+  ) {
+    return <OnwardJourneyPlaceholder onwardJourney="mostRead" />;
+  }
+
+  if (!recommendations.length) return null;
 
   return (
     <Recommendations
-      data={data}
+      data={recommendations}
       {...(experimentProps && { experimentProps })}
     />
   );
@@ -256,7 +404,7 @@ const getContinueReadingButton =
 const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const [showAllContent, setShowAllContent] = useState(false);
   const [isDesktopViewport, setIsDesktopViewport] = useState(false);
-  const { isApp, isAmp, isLite, pageType } = use(RequestContext);
+  const { isApp, isAmp, isLite, pageType, pathname } = use(RequestContext);
 
   const {
     articleAuthor,
@@ -264,6 +412,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
     isTrustProjectParticipant,
     showRelatedTopics,
     translations,
+    mostRead: serviceMostRead,
   } = use(ServiceContext);
 
   // Track when viewport enters GROUP_4_MIN_WIDTH (1008px+) where button is hidden
@@ -307,6 +456,18 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
   const { enabled: countryCurationEnabled } = useToggle(
     'locationTopicCuration',
   );
+  const { enabled: mostReadEnabled } = useToggle('mostRead');
+  const { enabled: clientSideOjsEnabled } = useToggle('clientSideOjs');
+  const onwardJourneyContext = useOnwardJourneyRequest();
+  const liteArticleId = pathname ? getArticleIdFromPath(pathname) : undefined;
+  const useLiteOnwardJourneys = isLiteArticleOnwardJourneyEnabled({
+    enabled: clientSideOjsEnabled,
+    isAmp,
+    isApp,
+    isLite,
+    pathname,
+    articleType: pageData?.metadata?.type,
+  });
 
   const headline = getHeadline(pageData) ?? '';
   const description = getSummary(pageData) || getHeadline(pageData);
@@ -502,6 +663,7 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
 
   return (
     <div css={styles.pageWrapper}>
+      {useLiteOnwardJourneys && <LiteOnwardJourneyScripts />}
       <ATIAnalytics />
       <ChartbeatAnalytics
         sectionName={pageData?.relatedContent?.section?.name}
@@ -591,13 +753,25 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
               mobileDivider={false}
             />
           )}
-          {showCountryCuration && <LocationBasedTopicOJ pageData={pageData} />}
+          {showCountryCuration ? (
+            <LocationBasedTopicOJ pageData={pageData} />
+          ) : (
+            countryCurationEnabled &&
+            onwardJourneyContext?.isEnabled && (
+              <OnwardJourneyPlaceholder onwardJourney="countryCuration" />
+            )
+          )}
           {showPortraitVideoCarousel && (
             <PortraitVideoCarousel
               {...portraitVideoCarouselProps}
               css={styles.portraitVideoCarousel}
             />
           )}
+          {!showPortraitVideoCarousel &&
+            articlePortraitVideoEnabled &&
+            onwardJourneyContext?.isEnabled && (
+              <OnwardJourneyPlaceholder onwardJourney="portraitVideo" />
+            )}
           <RelatedContentSection content={blocks} />
           {showMediaCuration && (
             <div css={styles.mediaCurationRow}>
@@ -617,20 +791,40 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
               </div>
             </div>
           )}
+          {!showMediaCuration &&
+            articleVideoCurationEnabled &&
+            onwardJourneyContext?.isEnabled && (
+              <OnwardJourneyPlaceholder onwardJourney="videoCuration" />
+            )}
         </div>
 
         {!isApp && !isPGL && <SecondaryColumn pageData={pageData} />}
       </div>
 
       {!isApp && !isPGL && (
-        <MostRead
-          css={styles.mostReadSection}
-          data={mostReadInitialData}
-          columnLayout="twoColumn"
-          size="default"
-          headingBackgroundColour={GREY_2}
-          mobileDivider={showRelatedTopicsComponent}
-        />
+        <>
+          {!useLiteOnwardJourneys && (
+            <MostRead
+              css={styles.mostReadSection}
+              data={mostReadInitialData}
+              columnLayout="twoColumn"
+              size="default"
+              headingBackgroundColour={GREY_2}
+              mobileDivider={showRelatedTopicsComponent}
+            />
+          )}
+          {useLiteOnwardJourneys &&
+            mostReadEnabled &&
+            serviceMostRead?.hasMostRead &&
+            liteArticleId && (
+              <LiteOnwardJourney kind="mostRead" articleId={liteArticleId} />
+            )}
+          {!mostReadInitialData &&
+            mostReadEnabled &&
+            onwardJourneyContext?.isEnabled && (
+              <OnwardJourneyPlaceholder onwardJourney="mostRead" />
+            )}
+        </>
       )}
     </div>
   );

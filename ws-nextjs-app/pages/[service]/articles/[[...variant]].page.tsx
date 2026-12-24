@@ -4,6 +4,7 @@ import { PageTypes } from '#app/models/types/global';
 import withRequestProps from '#utilities/pageRequests/withRequestProps';
 import { ArticlePageProps } from './types';
 import handleArticleRoute from './handleArticleRoute';
+import ArticlePageWithOnwardJourneys from './ArticlePageWithOnwardJourneys';
 
 const ArticlePage = dynamic(() => import('#app/pages/ArticlePage/ArticlePage'));
 const MediaArticlePage = dynamic(
@@ -17,9 +18,11 @@ type PageProps = {
 const PageTypeToRender = ({ pageType, ...rest }: PageProps) => {
   switch (pageType) {
     case ARTICLE_PAGE:
-      return <ArticlePage {...rest} />;
+      return <ArticlePageWithOnwardJourneys Page={ArticlePage} {...rest} />;
     case MEDIA_ARTICLE_PAGE:
-      return <MediaArticlePage {...rest} />;
+      return (
+        <ArticlePageWithOnwardJourneys Page={MediaArticlePage} {...rest} />
+      );
     default:
       return null;
   }

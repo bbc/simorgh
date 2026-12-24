@@ -1,5 +1,5 @@
 /* eslint-disable react/no-danger */
-import { ReactElement } from 'react';
+import { Children, isValidElement, ReactElement } from 'react';
 import {
   AMP_SCRIPT,
   AMP_NO_SCRIPT,
@@ -7,6 +7,7 @@ import {
   AMP_ANALYTICS_JS,
 } from '#app/lib/amp/boilerplate';
 import { AMP_GEO_SCRIPT } from '#app/components/AmpGeo';
+import generateCSPHash from '#app/components/MostRead/utilities/generateCSPHash';
 import { BaseRendererProps } from './types';
 
 interface Props extends BaseRendererProps {
@@ -24,11 +25,63 @@ export default function AmpRenderer({
   styles,
   title,
 }: Props) {
+  const hashes = Children.toArray(helmetScriptTags).flatMap(tag => {
+    if (
+      !isValidElement<{
+        target?: string;
+        dangerouslySetInnerHTML?: { __html?: string };
+      }>(tag) ||
+      tag.type !== 'script' ||
+      tag.props.target !== 'amp-script'
+    ) {
+      return [];
+    }
+
+    // eslint-disable-next-line no-underscore-dangle
+    const script = tag.props.dangerouslySetInnerHTML?.__html;
+    if (typeof script !== 'string') {
+      throw new Error('AMP script must have inline content');
+    }
+
+    const hash = generateCSPHash({
+      script,
+      sha: 'sha384',
+      encoding: 'utf8',
+      base: 'base64',
+    });
+    if (!hash) throw new Error('Unable to generate AMP script hash');
+    return [hash];
+  });
+
+  const isScriptSrcMeta = (tag: React.ReactNode) =>
+    isValidElement<{ name?: string }>(tag) &&
+    tag.type === 'meta' &&
+    tag.props.name === 'amp-script-src';
+  const existingHashes = Children.toArray(helmetMetaTags).flatMap(tag => {
+    if (
+      isScriptSrcMeta(tag) &&
+      isValidElement<{ content?: string }>(tag) &&
+      typeof tag.props.content === 'string'
+    ) {
+      return tag.props.content.split(/\s+/).filter(Boolean);
+    }
+    return [];
+  });
+  const metaTags = hashes.length
+    ? Children.toArray(helmetMetaTags).filter(tag => !isScriptSrcMeta(tag))
+    : helmetMetaTags;
+
   return (
     <html lang="en-GB" {...htmlAttrs}>
       <head>
         {title}
-        {helmetMetaTags}
+        {metaTags}
+        {hashes.length > 0 && (
+          <meta
+            name="amp-script-src"
+            content={[...new Set([...existingHashes, ...hashes])].join(' ')}
+          />
+        )}
         {helmetLinkTags}
         {helmetScriptTags}
         <style

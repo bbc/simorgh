@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
+import dynamic from 'next/dynamic';
 import Navigation from '#psammead/psammead-navigation/src';
 import { ScrollableNavigation } from '#psammead/psammead-navigation/src/ScrollableNavigation';
 import {
@@ -15,7 +16,6 @@ import {
 import { GROUP_2_MAX_WIDTH_BP } from '#app/components/ThemeProvider/mediaQueries';
 import useMediaQuery from '#hooks/useMediaQuery';
 import { RequestContext } from '#app/contexts/RequestContext';
-import TopBarOJs from '#app/components/TopBarOJs';
 import LivePagePromoExperiment from '#app/components/LivePagePromoExperiment';
 import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
 import useToggle from '#app/hooks/useToggle';
@@ -32,6 +32,7 @@ import useStickyNavigation from './stickyNavigation/useStickyNavigation';
 import styles from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
+const TopBarOJs = dynamic(() => import('#app/components/TopBarOJs'));
 
 // Walks the document forwards from the navigation and stops at the first
 // focusable element outside it, rather than collecting every focusable
@@ -217,9 +218,10 @@ const CanonicalNavigationContainer = ({
 
   const topBarOJs = useMemo(
     () =>
+      !isLite &&
       topBarOJsEnabled &&
       !showLivePagePromo && <TopBarOJs blocks={blocks ?? []} />,
-    [topBarOJsEnabled, showLivePagePromo, blocks],
+    [isLite, topBarOJsEnabled, showLivePagePromo, blocks],
   );
   const livePagePromo = useMemo(
     () =>

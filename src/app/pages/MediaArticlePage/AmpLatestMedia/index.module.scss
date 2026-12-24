@@ -1,0 +1,106 @@
+@use '@scss/themeTokens' as theme;
+
+.section {
+  background: theme.$palette-grey-2;
+  color: theme.$palette-grey-10;
+  padding: theme.$spacings-double;
+
+  :global([data-is-dark-ui='true']) & {
+    background: theme.$palette-grey-10;
+    color: theme.$palette-white;
+  }
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: theme.$spacings-full;
+  padding-block: theme.$spacings-double;
+  border-block-end: 1px solid theme.$palette-grey-4;
+
+  &:last-child {
+    border: 0;
+  }
+}
+
+.image {
+  position: relative;
+  flex: 0 0 40%;
+  background: theme.$palette-black;
+  overflow: hidden;
+}
+
+.blurredBackground {
+  filter: blur(theme.$spacings-double);
+  transform: scale(1.1);
+
+  :global(img) {
+    object-fit: cover;
+  }
+}
+
+.promoImage[data-portrait='true'] :global(img) {
+  object-fit: contain;
+}
+
+.indicator {
+  @include theme.typography-from-scale-and-variant('minion', 'sans-regular');
+
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  display: flex;
+  gap: theme.$spacings-half;
+  padding: theme.$spacings-half;
+  color: theme.$palette-white;
+  background: theme.$palette-black;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:visited {
+    color: theme.$palette-metal;
+
+    :global([data-is-dark-ui='true']) & {
+      color: theme.$palette-grey-11;
+    }
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: theme.$spacings-half solid currentColor;
+    outline-offset: theme.$spacings-half;
+  }
+}
+
+.timestamp {
+  @include theme.typography-from-scale-and-variant('minion', 'sans-regular');
+
+  display: block;
+  padding-block-start: theme.$spacings-full;
+}

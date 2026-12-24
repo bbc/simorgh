@@ -1,9 +1,9 @@
-import { HTMLAttributes, ReactElement } from 'react';
+import { HTMLAttributes, ReactElement, ReactNode } from 'react';
 
 export type BaseRendererProps = {
-  helmetMetaTags: ReactElement;
+  helmetMetaTags: ReactNode;
   helmetLinkTags: ReactElement;
-  helmetScriptTags: ReactElement;
+  helmetScriptTags: ReactNode;
   htmlAttrs: HTMLAttributes<HTMLHtmlElement>;
   html?: string;
   ids?: string[];

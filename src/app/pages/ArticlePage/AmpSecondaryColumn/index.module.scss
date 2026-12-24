@@ -1,0 +1,66 @@
+@use '@scss/themeTokens' as theme;
+
+.section {
+  margin-block-end: theme.$spacings-triple;
+}
+
+.heading {
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+  border-block-start: 2px solid theme.$palette-grey-2;
+  padding-block-start: theme.$spacings-half;
+  margin: 0 0 theme.$spacings-double;
+  font-size: 1.25rem;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.topStory,
+.feature {
+  padding-block-end: theme.$spacings-double;
+  margin-block-end: theme.$spacings-double;
+  border-block-end: 1px solid theme.$palette-grey-3;
+}
+
+.title {
+  @include theme.fontVariants-gel-font-variant('serif-regular');
+  font-size: 1rem;
+  margin: theme.$spacings-full 0 0;
+
+  a {
+    color: theme.$palette-black;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      text-decoration: underline;
+    }
+    &:visited {
+      color: theme.$palette-metal;
+    }
+  }
+}
+
+.mediaIcon {
+  display: inline-block;
+  padding-inline-end: theme.$spacings-full;
+}
+.timestamp {
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+  display: block;
+  font-size: 0.875rem;
+  padding-block-start: theme.$spacings-full;
+}
+
+.overflow {
+  @include theme.typography-from-scale-and-variant('pica', 'sans-bold');
+
+  background: theme.$palette-ghost;
+  color: theme.$palette-grey-10;
+  border: 1px solid currentColor;
+  padding: theme.$spacings-double;
+  cursor: pointer;
+}

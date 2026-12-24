@@ -1,0 +1,73 @@
+@use '@scss/themeTokens' as theme;
+
+.section {
+  background: theme.$palette-grey-2;
+  color: theme.$palette-grey-10;
+  margin-block: theme.$spacings-triple;
+  padding: theme.$spacings-double theme.$spacings-full;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: theme.$spacings-double;
+  background: theme.$palette-ghost;
+  padding: theme.$spacings-full;
+  margin-block-start: theme.$spacings-full;
+}
+
+.image {
+  flex: 0 0 4.7rem;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    flex-basis: 6.8rem;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    flex-basis: 7.5rem;
+  }
+}
+
+.link {
+  @include theme.typography-from-scale-and-variant('pica', 'serif-medium');
+
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:visited {
+    color: theme.$palette-metal;
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: theme.$spacings-half solid theme.$palette-grey-10;
+  }
+}
+
+.overflow {
+  @include theme.typography-from-scale-and-variant('pica', 'sans-bold');
+
+  background: theme.$palette-ghost;
+  color: theme.$palette-grey-10;
+  border: 1px solid currentColor;
+  padding: theme.$spacings-double;
+  cursor: pointer;
+}

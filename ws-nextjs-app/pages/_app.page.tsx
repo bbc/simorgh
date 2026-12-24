@@ -24,6 +24,8 @@ import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
 import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
 import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import { IdctaConfig } from '#app/models/types/account';
+import { Article } from '#app/models/types/optimo';
+import { ArticleOnwardJourneysProvider } from '#app/contexts/ArticleOnwardJourneysContext';
 
 interface Props {
   pageProps: {
@@ -154,50 +156,55 @@ export default function CustomApp({
           primaryMediaType={primaryMediaType}
         >
           <IOSStandaloneDocumentAttribute />
-          <AppOptimizelyProvider>
-            {status === 200 && (
-              <ReturnVisitTracking
-                pageType={pageType}
-                url={router.asPath?.split('#')[0] ?? pathname}
-              />
-            )}
-            <AccountProvider initialConfig={idctaConfig}>
-              <ReverbParamsContextProvider
-                metadata={pageData?.metadata}
-                referenceTime={articleFreshnessReferenceTime}
-              >
-                <EventTrackingContextProvider atiData={atiAnalytics}>
-                  {isAvEmbeds ? (
-                    <ThemeProviderSCSSModules
-                      service={service}
-                      variant={variant}
-                    >
-                      <ThemeProvider service={service} variant={variant}>
-                        {RenderChildrenOrError}
-                      </ThemeProvider>
-                    </ThemeProviderSCSSModules>
-                  ) : (
-                    <UserContextProvider>
+          <ArticleOnwardJourneysProvider
+            pageData={pageData as Article}
+            pageType={pageType}
+          >
+            <AppOptimizelyProvider>
+              {status === 200 && (
+                <ReturnVisitTracking
+                  pageType={pageType}
+                  url={router.asPath?.split('#')[0] ?? pathname}
+                />
+              )}
+              <AccountProvider initialConfig={idctaConfig}>
+                <ReverbParamsContextProvider
+                  metadata={pageData?.metadata}
+                  referenceTime={articleFreshnessReferenceTime}
+                >
+                  <EventTrackingContextProvider atiData={atiAnalytics}>
+                    {isAvEmbeds ? (
                       <ThemeProviderSCSSModules
                         service={service}
                         variant={variant}
                       >
                         <ThemeProvider service={service} variant={variant}>
-                          <PageWrapper
-                            navItems={navItems}
-                            pageData={pageData}
-                            status={status}
-                          >
-                            {RenderChildrenOrError}
-                          </PageWrapper>
+                          {RenderChildrenOrError}
                         </ThemeProvider>
                       </ThemeProviderSCSSModules>
-                    </UserContextProvider>
-                  )}
-                </EventTrackingContextProvider>
-              </ReverbParamsContextProvider>
-            </AccountProvider>
-          </AppOptimizelyProvider>
+                    ) : (
+                      <UserContextProvider>
+                        <ThemeProviderSCSSModules
+                          service={service}
+                          variant={variant}
+                        >
+                          <ThemeProvider service={service} variant={variant}>
+                            <PageWrapper
+                              navItems={navItems}
+                              pageData={pageData}
+                              status={status}
+                            >
+                              {RenderChildrenOrError}
+                            </PageWrapper>
+                          </ThemeProvider>
+                        </ThemeProviderSCSSModules>
+                      </UserContextProvider>
+                    )}
+                  </EventTrackingContextProvider>
+                </ReverbParamsContextProvider>
+              </AccountProvider>
+            </AppOptimizelyProvider>
+          </ArticleOnwardJourneysProvider>
         </RequestContextProvider>
       </ServiceContextProvider>
     </ToggleContextProvider>

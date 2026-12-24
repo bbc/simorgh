@@ -14,9 +14,12 @@ import getMarkdownAlternateUrl from '#app/utilities/getMarkdownAlternateUrl';
 import getOriginContext from '#app/contexts/RequestContext/getOriginContext';
 import getEnv from '#app/contexts/RequestContext/getEnv';
 
-import { ArticleMetadata } from '#app/models/types/optimo';
+import { Article, ArticleMetadata } from '#app/models/types/optimo';
+import { MostReadData } from '#app/components/MostRead/types';
 import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
 import getRequestUrl from '#utilities/pageRequests/getRequestUrl';
+import isAmpArticleOnwardJourneyEnabled from '#app/utilities/isAmpArticleOnwardJourneyEnabled';
+import isLiteArticleOnwardJourneyEnabled from '#app/utilities/isLiteArticleOnwardJourneyEnabled';
 import augmentWithDisclaimer from './augmentWithDisclaimer';
 import shouldRender from '../../../utilities/shouldRender';
 import getPageData from '../../../utilities/pageRequests/getPageData';
@@ -25,6 +28,68 @@ const logger = nodeLogger(__filename);
 
 const transformPageData = () =>
   augmentWithDisclaimer({ positionFromTimestamp: 0 });
+
+const isMostReadWsojData = ({
+  data,
+  mostReadIds,
+}: {
+  data: unknown;
+  mostReadIds: Set<string>;
+}) =>
+  Array.isArray(data) &&
+  data.length > 0 &&
+  data.every(
+    item =>
+      typeof item === 'object' &&
+      item !== null &&
+      'id' in item &&
+      typeof item.id === 'string' &&
+      mostReadIds.has(item.id),
+  );
+
+const removeMostReadWsojData = ({
+  article,
+  mostRead,
+}: {
+  article: Article;
+  mostRead: MostReadData | null;
+}): Article => {
+  const mostReadIds = new Set(mostRead?.items?.map(({ id }) => id));
+
+  return {
+    ...article,
+    content: {
+      ...article.content,
+      model: {
+        ...article.content.model,
+        blocks: article.content.model.blocks.map(block => {
+          const model = block.model as {
+            type?: string;
+            data?: unknown;
+          };
+
+          if (
+            block.type !== 'wsoj' ||
+            model.type !== 'recommendations' ||
+            !isMostReadWsojData({ data: model.data, mostReadIds })
+          ) {
+            return block;
+          }
+
+          const { data: _, ...wsojModel } = model;
+
+          return {
+            ...block,
+            model: {
+              ...wsojModel,
+              onwardJourney: 'mostRead',
+            },
+          };
+        }),
+      },
+    },
+  };
+};
 
 const getDerivedArticleType = (metadata: ArticleMetadata) => {
   let pageType: PageTypes = metadata?.type;
@@ -150,6 +215,32 @@ export default async (
     `public, stale-if-error=90, stale-while-revalidate=30, max-age=${maxAge}`,
   );
 
+  const shouldFetchOnwardJourneysClient =
+    toggles.clientSideOjs?.enabled === true &&
+    !isAmp &&
+    !isPublicAmp &&
+    !isApp &&
+    !isLite;
+  const shouldFetchAmpOnwardJourneysClient = isAmpArticleOnwardJourneyEnabled({
+    enabled: toggles.clientSideOjs?.enabled,
+    isAmp: isAmp || isPublicAmp,
+    isApp,
+    isLite,
+    pathname: canonicalPathname,
+    articleType: article.metadata.type,
+  });
+  const shouldFetchLiteOnwardJourneysClient = isLiteArticleOnwardJourneyEnabled(
+    {
+      enabled: toggles.clientSideOjs?.enabled,
+      isAmp: isAmp || isPublicAmp,
+      isApp,
+      isLite,
+      pathname: canonicalPathname,
+      articleType: article.metadata.type,
+    },
+  );
+  const shouldFetchStaticOnwardJourneysClient =
+    shouldFetchAmpOnwardJourneysClient || shouldFetchLiteOnwardJourneysClient;
   if (isMarkdown) {
     const canonicalUrl =
       article.metadata.locators?.canonicalUrl ||
@@ -211,6 +302,10 @@ export default async (
   } = secondaryData || {};
 
   const transformedArticleData = transformPageData()(article);
+  const articlePageData =
+    shouldFetchOnwardJourneysClient || shouldFetchStaticOnwardJourneysClient
+      ? removeMostReadWsojData({ article: transformedArticleData, mostRead })
+      : transformedArticleData;
 
   routingInfoLogger(ROUTING_INFORMATION, {
     url: resolvedUrlWithoutQuery,
@@ -226,18 +321,24 @@ export default async (
       country,
       id: resolvedUrlWithoutQuery,
       pageData: {
-        ...transformedArticleData,
-        secondaryColumn: {
-          topStories,
-          features,
-          latestMedia,
-          mediaCuration,
-          billboardCuration,
-        },
-        mostRead,
-        portraitVideoItems,
-        countryCuration,
-        countryTopicIdToReorder,
+        ...articlePageData,
+        ...(!shouldFetchOnwardJourneysClient && {
+          secondaryColumn: {
+            topStories: shouldFetchStaticOnwardJourneysClient
+              ? null
+              : topStories,
+            features: shouldFetchStaticOnwardJourneysClient ? null : features,
+            latestMedia: shouldFetchStaticOnwardJourneysClient
+              ? null
+              : latestMedia,
+            mediaCuration,
+            billboardCuration,
+          },
+          ...(!shouldFetchStaticOnwardJourneysClient && { mostRead }),
+          portraitVideoItems,
+          countryCuration,
+          countryTopicIdToReorder,
+        }),
       },
       pageType: derivedPageType,
       pathname: canonicalPathname,
