@@ -1,5 +1,6 @@
 import { PropsWithChildren } from 'react';
 import {
+  act,
   renderHook,
   waitFor,
 } from '#app/components/react-testing-library-with-providers';
@@ -166,6 +167,45 @@ describe('useFetchTopicPromos', () => {
     );
 
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps cached promos when returning to a cached tab aborts an in-flight request', async () => {
+    mockUseNearViewport.mockReturnValue(true);
+
+    mockFetch
+      .mockResolvedValueOnce({
+        status: 200,
+        json: async () => ({ data: { items: topicItemsA } }),
+      })
+      .mockImplementationOnce(
+        (_url, { signal }: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener('abort', () => reject(signal.reason));
+          }),
+      );
+
+    const { result, rerender } = renderHook(
+      ({ activeTabId }) => useFetchTopicPromos({ activeTabId }),
+      {
+        initialProps: { activeTabId: topicIdA },
+        wrapper: createWrapper(),
+      },
+    );
+
+    await waitFor(() =>
+      expect(result.current.topicPromos).toEqual(topicItemsA),
+    );
+
+    rerender({ activeTabId: topicIdB });
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      rerender({ activeTabId: topicIdA });
+    });
+
+    expect(result.current.topicPromos).toEqual(topicItemsA);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isError).toBe(false);
   });
 
   it('should set topicPromos to an empty array and isLoading to false when fetch response is not ok', async () => {
