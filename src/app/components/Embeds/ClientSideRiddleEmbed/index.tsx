@@ -1,6 +1,7 @@
 /* eslint-disable camelcase */
+import clsx from 'clsx';
 import { OEmbedProps } from '../types';
-import style from './index.styles';
+import styles from './index.module.scss';
 
 export default ({ oembed }: OEmbedProps) => {
   const { url, iFrameTitle, riddleId } = oembed;
@@ -11,11 +12,10 @@ export default ({ oembed }: OEmbedProps) => {
 
   return (
     <div
-      className="riddle2-wrapper"
+      className={clsx('riddle2-wrapper', styles.wrapper)}
       data-rid-id={riddleId}
       data-auto-scroll="true"
       data-is-fixed-height-enabled="false"
-      css={style.iframe}
     >
       <iframe
         title={iFrameTitle}

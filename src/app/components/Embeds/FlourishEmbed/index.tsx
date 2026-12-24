@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import { OEmbedData } from '../types';
 
 const FlourishEmbed = (props: OEmbedData, nonce?: string | null) => {
@@ -16,7 +16,7 @@ const FlourishEmbed = (props: OEmbedData, nonce?: string | null) => {
         <script {...(nonce ? { nonce } : {})}>{sizeAdjustScript}</script>
       </Helmet>
       <iframe
-        css={styles.iframe}
+        className={styles.iframe}
         src={iFrameSrc}
         id={iFrameId}
         frameBorder="0"
