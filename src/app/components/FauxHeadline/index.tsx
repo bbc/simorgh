@@ -1,25 +1,16 @@
-import type { ComponentProps } from 'react';
 import clsx from 'clsx';
+import type { OptimoBlock } from '#models/types/optimo';
 import Blocks from '../Blocks';
 import Fragment from '../Fragment';
 import Heading from '../Heading';
 import legacyHeadingStyles from '../Heading/legacy.module.scss';
 import styles from './index.module.scss';
 
-type HeadlineBlock = {
-  model?: {
-    blocks?:
-      | readonly ({
-          model?: {
-            blocks?: ComponentProps<typeof Blocks>['blocks'] | null;
-          } | null;
-        } | null)[]
-      | null;
-  } | null;
-} | null;
+type ParagraphBlock = OptimoBlock & { model: { blocks?: OptimoBlock[] } };
+type TextBlock = OptimoBlock & { model: { blocks?: ParagraphBlock[] } };
 
 type FauxHeadlineProps = {
-  blocks?: readonly HeadlineBlock[] | null;
+  blocks?: TextBlock[];
 };
 
 const componentsToRender = { fragment: Fragment };

@@ -1,15 +1,16 @@
+import type { ComponentProps } from 'react';
 import { singleTextBlock } from '#models/blocks';
 import { render, screen } from '../react-testing-library-with-providers';
 import FauxHeadline from '.';
 
 describe('FauxHeadline', () => {
-  it.each([
+  it.each<[string, ComponentProps<typeof FauxHeadline>['blocks']]>([
     ['blocks are missing', undefined],
     [
       'the paragraph has no fragments',
-      [{ model: { blocks: [{ model: {} }] } }],
+      [{ type: 'text', model: { blocks: [{ type: 'paragraph', model: {} }] } }],
     ],
-  ] as const)('renders nothing when %s', (_, blocks) => {
+  ])('renders nothing when %s', (_, blocks) => {
     const { container } = render(<FauxHeadline blocks={blocks} />);
 
     expect(container).toBeEmptyDOMElement();
