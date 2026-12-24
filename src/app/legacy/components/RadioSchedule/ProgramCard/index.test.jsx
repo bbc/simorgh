@@ -1,4 +1,4 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../../components/react-testing-library-with-providers';
 import { renderProgramCard, uniqueStates } from '../testHelpers/helper';
 

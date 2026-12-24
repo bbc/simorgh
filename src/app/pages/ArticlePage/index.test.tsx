@@ -25,7 +25,7 @@ import { portraitVideoFixture } from '#app/components/PortraitVideoCarousel/fixt
 import { recommendationsFixtures } from '#app/components/Recommendations/fixtures';
 import { textBlock, singleTextBlock } from '#models/blocks/index';
 import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { suppressPropWarnings } from '#app/legacy/psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { Services } from '#app/models/types/global';
 import { Curation } from '#app/models/types/curationData';
 import { Article, OptimoBlock } from '#app/models/types/optimo';
