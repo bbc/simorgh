@@ -7,9 +7,9 @@ import { subtractTimeDifference, TimeDifference } from './testHelpers';
 import readme from './README.md';
 import metadata from './metadata.json';
 
-// 1 January 2025 22:00 UTC (GMT in London), late enough that the fixtures
-// 11 and 12 hours earlier are still "today".
-const storyNow = Date.UTC(2025, 0, 1, 22);
+// 1 January 2025 22:00 in the viewer's local time, because "today" is
+// compared in local time and the 11 and 12 hour fixtures must still be today.
+const storyNow = new Date(2025, 0, 1, 22).getTime();
 
 const before = (timeDifference: TimeDifference) =>
   subtractTimeDifference(storyNow, timeDifference);
