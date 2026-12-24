@@ -1,6 +1,7 @@
 import { interceptATIAnalyticsBeacons, COMPONENTS } from '../helpers';
 import { assertATIComponentClickEvent, assertATIComponentViewEvent } from '.';
 import interceptExternalLinks from '../../../../support/helpers/interceptExternalLinks';
+import interceptLocalTestRendererPages from '../../../../support/helpers/interceptLocalTestRendererPages';
 
 const { MESSAGE_BANNER } = COMPONENTS;
 
@@ -37,6 +38,7 @@ export const assertMessageBannerComponentClick = ({
     interceptATIAnalyticsBeacons();
     cy.visit(path);
     interceptExternalLinks({ httpCode: 200 });
+    interceptLocalTestRendererPages();
 
     cy.get('[data-testid="message-banner-1"]').scrollIntoView({
       duration: 1000,

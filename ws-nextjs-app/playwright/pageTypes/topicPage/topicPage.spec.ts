@@ -14,6 +14,7 @@ import {
   baseURL,
   shouldRunForEnv,
 } from '../../utilities/env';
+import interceptLocalTestRendererPages from '../../utilities/interceptLocalTestRendererPages';
 import addConsentBannerHandlers from '../../utilities/consent';
 import assert200HtmlResponse from '../../utilities/response';
 import {
@@ -77,9 +78,11 @@ type TopicPageWindow = Window & {
 };
 
 const SERVICES_PATTERN = SERVICES.join('|');
+const appOrigin = new URL(baseURL).origin;
+const escapedAppOrigin = appOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const VALID_HREF_REGEX = new RegExp(
-  `^https://www\\.bbc\\.com/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?$`,
+  `^(?:https://www\\.bbc\\.com|${escapedAppOrigin})/(?:${SERVICES_PATTERN}|usingthebbc/[^/]+(?:/.*)?|programmes/[a-z0-9]{8,15})(?:/.*)?(?:[?#].*)?$`,
 );
 
 const twoTierNavServices: Record<string, string[] | null> = {
@@ -150,7 +153,9 @@ const gotoTopicPage = async ({
 
 const assertUrlValidation = async (page: Page) => {
   const hrefs = await page
-    .locator('main a[href^="https://www.bbc.com"]')
+    .locator(
+      `main a[href^="https://www.bbc.com"], main a[href^="${appOrigin}"]`,
+    )
     .evaluateAll(links => links.map(link => link.getAttribute('href')));
 
   hrefs.forEach(href => {
@@ -371,6 +376,7 @@ test.describe('topicPage', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
+            await interceptLocalTestRendererPages(page);
             await openTopicPage({ page });
             const firstItemLink = await page
               .locator('[data-testid="topic-promos"]')
@@ -403,6 +409,7 @@ test.describe('topicPage', () => {
               `Skipped for APP_ENV=${appEnvFromProcess}`,
             );
 
+            await interceptLocalTestRendererPages(page);
             const topicPageState = await openTopicPageAndGetState({
               page,
             });
