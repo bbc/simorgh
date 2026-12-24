@@ -17,7 +17,7 @@ const toMilliseconds = (timeDifference: TimeDifference) =>
     0,
   );
 
-const subtractTimeDifference = (
+export const subtractTimeDifference = (
   timestamp: number,
   timeDifference: TimeDifference,
 ) => timestamp - toMilliseconds(timeDifference);

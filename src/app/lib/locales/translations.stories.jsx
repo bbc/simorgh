@@ -54,8 +54,8 @@ timeFunctions.push(
       return (
         <WithService service={service} variant={variant}>
           <ArticleTimestamp
-            firstPublished={firstPublished}
-            lastPublished={lastPublished}
+            firstPublished={firstPublished.getTime()}
+            lastPublished={lastPublished.getTime()}
           />
         </WithService>
       );
@@ -72,7 +72,7 @@ timeFunctions.push(
         <WithService service={service} variant={variant}>
           <ArticleTimestamp
             firstPublished={dayBefore}
-            lastPublished={lastPublished}
+            lastPublished={lastPublished.getTime()}
           />
         </WithService>
       );
@@ -86,6 +86,8 @@ timeFunctions.push(
       const firstPublished = new Date(date);
       const lastPublished = new Date(firstPublished);
 
+      moment.now = () => date;
+
       return (
         <WithService service={service} variant={variant}>
           <WithTimeMachine
@@ -93,8 +95,8 @@ timeFunctions.push(
             timestamp={date.getTime()}
           >
             <ArticleTimestamp
-              firstPublished={firstPublished}
-              lastPublished={lastPublished}
+              firstPublished={firstPublished.getTime()}
+              lastPublished={lastPublished.getTime()}
             />
           </WithTimeMachine>
         </WithService>
@@ -122,8 +124,8 @@ timeFunctions.push(
             timestamp={date.getTime()}
           >
             <ArticleTimestamp
-              firstPublished={firstPublished}
-              lastPublished={lastPublished}
+              firstPublished={firstPublished.getTime()}
+              lastPublished={lastPublished.getTime()}
             />
           </WithTimeMachine>
         </WithService>
@@ -151,8 +153,8 @@ timeFunctions.push(
             timestamp={date.getTime()}
           >
             <ArticleTimestamp
-              firstPublished={firstPublished}
-              lastPublished={lastPublished}
+              firstPublished={firstPublished.getTime()}
+              lastPublished={lastPublished.getTime()}
             />
           </WithTimeMachine>
         </WithService>
@@ -180,8 +182,8 @@ timeFunctions.push(
             timestamp={date.getTime()}
           >
             <ArticleTimestamp
-              firstPublished={firstPublished}
-              lastPublished={lastPublished}
+              firstPublished={firstPublished.getTime()}
+              lastPublished={lastPublished.getTime()}
             />
           </WithTimeMachine>
         </WithService>
@@ -209,8 +211,8 @@ timeFunctions.push(
             timestamp={date.getTime()}
           >
             <ArticleTimestamp
-              firstPublished={firstPublished}
-              lastPublished={lastPublished}
+              firstPublished={firstPublished.getTime()}
+              lastPublished={lastPublished.getTime()}
             />
           </WithTimeMachine>
         </WithService>

@@ -3,28 +3,36 @@ import WithTimeMachine from '#testHelpers/withTimeMachine';
 import { ServiceContextProvider } from '#app/contexts/ServiceContext';
 import { Services } from '#app/models/types/global';
 import ArticleTimestamp from '.';
-import { timestampGenerator } from './testHelpers';
+import { subtractTimeDifference, TimeDifference } from './testHelpers';
 import readme from './README.md';
 import metadata from './metadata.json';
 
-const threeHoursAgo = timestampGenerator({ hours: 3 });
-const fiveHoursAgo = timestampGenerator({ hours: 5 });
-const elevenHoursAgo = timestampGenerator({ hours: 11 });
-const twelveHoursAgo = timestampGenerator({ hours: 12 });
-const twentyFourHoursAgo = timestampGenerator({
-  hours: 24,
-  seconds: 1,
-});
-const twoDaysAgo = timestampGenerator({ days: 2 });
-const threeDaysAgo = timestampGenerator({ days: 3 });
+// 1 January 2025 22:00 UTC (GMT in London), late enough that the fixtures
+// 11 and 12 hours earlier are still "today".
+const storyNow = Date.UTC(2025, 0, 1, 22);
+
+const before = (timeDifference: TimeDifference) =>
+  subtractTimeDifference(storyNow, timeDifference);
+
+const threeHoursAgo = before({ hours: 3 });
+const fiveHoursAgo = before({ hours: 5 });
+const elevenHoursAgo = before({ hours: 11 });
+const twelveHoursAgo = before({ hours: 12 });
+const twentyFourHoursAgo = before({ hours: 24, seconds: 1 });
+const twoDaysAgo = before({ days: 2 });
+const threeDaysAgo = before({ days: 3 });
 
 export default {
   title: 'Components/ArticleTimestamp',
   component: ArticleTimestamp,
   decorators: [
     (story: () => ReactNode) => (
-      // @ts-expect-error use default params
-      <WithTimeMachine>{story()}</WithTimeMachine>
+      <WithTimeMachine
+        dateString={new Date(storyNow).toISOString()}
+        timestamp={storyNow}
+      >
+        {story()}
+      </WithTimeMachine>
     ),
   ],
   parameters: { docs: { readme }, metadata, chromatic: { disable: true } },

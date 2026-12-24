@@ -10,7 +10,15 @@ jest.mock('#utilities/serviceConfigs', () => ({
   },
 }));
 
+type WriteFileCallback = (error: NodeJS.ErrnoException | null) => void;
+
 const mockedWriteFile = jest.mocked(writeFile);
+
+const completeWriteWith = (error: NodeJS.ErrnoException | null) =>
+  mockedWriteFile.mockImplementationOnce(((...args: unknown[]) => {
+    const callback = args.at(-1) as WriteFileCallback;
+    callback(error);
+  }) as typeof writeFile);
 
 const requireGenerateTimeFormats = () =>
   jest.isolateModules(() => {
@@ -19,19 +27,31 @@ const requireGenerateTimeFormats = () =>
   });
 
 describe('generateTimeFormats', () => {
+  const consoleInfo = jest.spyOn(console, 'info').mockImplementation();
+
   afterEach(jest.clearAllMocks);
 
-  it('should run without errors', () => {
-    expect(requireGenerateTimeFormats).not.toThrow();
-    expect(mockedWriteFile).toHaveBeenCalled();
+  afterAll(() => consoleInfo.mockRestore());
+
+  it('writes the generated formats to expectedFormats.json', () => {
+    completeWriteWith(null);
+
+    requireGenerateTimeFormats();
+
+    expect(mockedWriteFile).toHaveBeenCalledWith(
+      expect.stringMatching(/expectedFormats\.json$/),
+      expect.stringContaining('"service"'),
+      'utf8',
+      expect.any(Function),
+    );
+    expect(consoleInfo).toHaveBeenCalledWith('done');
   });
 
-  it('should catch errors', () => {
-    mockedWriteFile.mockImplementation(() => {
-      throw new Error();
-    });
+  it('reports a write error without throwing', () => {
+    const error = new Error('write failed');
+    completeWriteWith(error);
 
-    expect(requireGenerateTimeFormats).toThrow();
-    expect(mockedWriteFile).toHaveBeenCalled();
+    expect(requireGenerateTimeFormats).not.toThrow();
+    expect(consoleInfo).toHaveBeenCalledWith('An Error Occurred -- ', error);
   });
 });
