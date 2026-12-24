@@ -904,113 +904,12 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 .emotion-143 {
-  border-bottom: 0.0625rem solid #3F3F42;
-  -webkit-column-count: 4;
-  column-count: 4;
-  margin: 0;
-  list-style-type: none;
-  padding: 0 0 0.5rem;
-}
-
-@supports (grid-template-columns: fit-content(200px)) {
-  .emotion-143 {
-    display: grid;
-    grid-auto-flow: column;
-  }
-}
-
-@media (max-width: 14.9375rem) {
-  .emotion-143 {
-    grid-auto-flow: row;
-    -webkit-column-count: 1;
-    column-count: 1;
-  }
-}
-
-@media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-143 {
-    grid-column-gap: 0.5rem;
-    grid-template-columns: repeat(2, 1fr);
-    -webkit-column-count: 2;
-    column-count: 2;
-  }
-}
-
-@media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-143 {
-    grid-column-gap: 1rem;
-    grid-template-columns: repeat(3, 1fr);
-    -webkit-column-count: 3;
-    column-count: 3;
-  }
-}
-
-@media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-143 {
-    grid-column-gap: 1rem;
-    grid-template-columns: repeat(4, 1fr);
-    -webkit-column-count: 4;
-    column-count: 4;
-  }
-}
-
-@media (min-width: 80rem) {
-  .emotion-143 {
-    grid-column-gap: 1rem;
-    grid-template-columns: repeat(5, 1fr);
-    -webkit-column-count: 5;
-    column-count: 5;
-  }
-}
-
-.emotion-143>li:first-of-type {
-  border-bottom: 0.0625rem solid #3F3F42;
-  padding: 0.5rem 0;
-  margin-bottom: 0.5rem;
-  grid-column: 1/-1;
-  width: 100%;
-  -webkit-column-span: all;
-  column-span: all;
-}
-
-@media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-143 {
-    grid-template-rows: repeat(4, auto);
-  }
-}
-
-@media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-143 {
-    grid-template-rows: repeat(3, auto);
-  }
-}
-
-@media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-143 {
-    grid-template-rows: repeat(3, auto);
-  }
-}
-
-@media (min-width: 80rem) {
-  .emotion-143 {
-    grid-template-rows: repeat(3, auto);
-  }
-}
-
-.emotion-144 {
-  min-width: 50%;
-  -webkit-column-gap: 1rem;
-  column-gap: 1rem;
-  break-inside: avoid-column;
-}
-
-.emotion-145 {
   color: #FFFFFF;
   margin: 0;
   padding: 1rem 0;
 }
 
-.emotion-145 a {
+.emotion-143 a {
   padding: 0;
 }
 
@@ -1570,11 +1469,12 @@ body.simorgh-player-fullscreen .emotion-1 {
           class="emotion-142"
         >
           <ul
-            class="emotion-143"
+            class="list listWithTrustProjectLink"
             role="list"
+            style="--footer-list-rows-2: repeat(4, auto); --footer-list-rows-3: repeat(3, auto); --footer-list-rows-4: repeat(3, auto); --footer-list-rows-5: repeat(3, auto);"
           >
             <li
-              class="emotion-144"
+              class="listItem"
             >
               <a
                 class="link focusIndicatorInvert"
@@ -1633,7 +1533,7 @@ body.simorgh-player-fullscreen .emotion-1 {
             </li>
           </ul>
           <p
-            class="emotion-145"
+            class="emotion-143"
           >
             <span
               lang="en-GB"
