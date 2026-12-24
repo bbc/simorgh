@@ -1,0 +1,25 @@
+@use '@scss/themeTokens' as theme;
+
+.notice {
+  margin: 0;
+  color: theme.$palette-grey-10;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.link {
+  color: theme.$palette-service-neutral-dark;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}
+
+.distressMessage {
+  margin: 0;
+  padding: theme.$spacings-double;
+  border-inline-start: theme.pixelsToRem-px-to-rem(4) solid
+    theme.$palette-service-neutral-core;
+  background-color: theme.$palette-white;
+  color: theme.$palette-grey-10;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}

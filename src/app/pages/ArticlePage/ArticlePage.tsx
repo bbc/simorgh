@@ -81,6 +81,7 @@ import RelatedContentSection from '../../components/RelatedContentSection';
 import TopicDiscovery from '../../components/TopicDiscovery';
 import Disclaimer from '../../components/Disclaimer';
 import SecondaryColumn from './SecondaryColumn';
+import ArticleComments from './ArticleComments';
 import styles from './ArticlePage.styles';
 import { ComponentToRenderProps, TimeStampProps } from './types';
 import ArticleHeadline from './ArticleHeadline';
@@ -569,6 +570,10 @@ const ArticlePage = ({ pageData }: { pageData: Article }) => {
             <OptimizelyPageMetrics trackPageComplete />
           </main>
           <OptimizelyPageMetrics trackPageDepth />
+          <ArticleComments
+            pageData={pageData}
+            isCollapsed={shouldApplyCollapsedArticleSpacing}
+          />
           {showTopicDiscovery && (
             <TopicDiscovery
               css={[

@@ -1,0 +1,31 @@
+@use '@scss/themeTokens' as theme;
+
+.avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: theme.pixelsToRem-px-to-rem(48);
+  height: theme.pixelsToRem-px-to-rem(48);
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: theme.$palette-metal;
+  color: theme.$palette-white;
+  font-size: theme.pixelsToRem-px-to-rem(24);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.currentUser {
+  background-color: theme.$palette-service-neutral-core;
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

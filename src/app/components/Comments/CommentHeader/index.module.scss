@@ -1,0 +1,27 @@
+@use '@scss/themeTokens' as theme;
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: theme.$spacings-double;
+  min-width: 0;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  scroll-margin-top: theme.pixelsToRem-px-to-rem(100);
+}
+
+.name {
+  color: theme.$palette-grey-10;
+  white-space: pre-wrap;
+  word-break: break-all;
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
+}
+
+.secondary {
+  color: theme.$palette-grey-6;
+  @include theme.typography-from-scale-and-variant(brevier, 'sans-regular');
+}
