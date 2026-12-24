@@ -42,8 +42,14 @@ export const isOptimoIdCheck = (path: string) =>
   /\/(articles|sgeulachdan|erthyglau|watch|listen)\/(c[a-zA-Z0-9]{10,}o)/.test(
     path,
   );
-export const isCpsIdCheck = (path: string) =>
-  /[a-z0-9\-_]*[0-9]{5,9}[a-z0-9\-_]*(\/[a-z]+)?$/.test(path);
+export const isCpsIdCheck = (path: string) => {
+  const [trailingId = ''] = path
+    .replace(/\/[a-z]+$/, '')
+    .split(/[^a-z0-9\-_]/)
+    .slice(-1);
+
+  return /[0-9]{5}/.test(trailingId);
+};
 export const isTipoIdCheck = (path: string) =>
   /(c[a-zA-Z0-9]{10,}t)/.test(path);
 
