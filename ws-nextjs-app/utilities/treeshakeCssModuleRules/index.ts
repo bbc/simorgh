@@ -19,11 +19,7 @@ type CandidateSelector = {
 };
 
 const IOS_STANDALONE_ATTRIBUTE = 'data-is-ios-standalone';
-const RENDERED_HTML_ATTRIBUTES = new Set([
-  'data-error-main-heading',
-  'data-error-main-status',
-  IOS_STANDALONE_ATTRIBUTE,
-]);
+const RENDERED_HTML_ATTRIBUTES = new Set([IOS_STANDALONE_ATTRIBUTE]);
 const IOS_STANDALONE_FONT_FAMILIES = new Set([
   'ReithSansIOSStandalone',
   'ReithSerifIOSStandalone',

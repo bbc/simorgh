@@ -28,19 +28,10 @@ const ErrorMain = ({
 }: ErrorMainProps) => (
   <main className={styles.main} role="main">
     <div className={styles.content}>
-      <span
-        className={styles.statusCode}
-        data-e2e="status-code"
-        data-error-main-status=""
-      >
+      <span className={styles.statusCode} data-e2e="status-code">
         {statusCode}
       </span>
-      <h1
-        className={styles.heading}
-        data-error-main-heading=""
-        id="content"
-        tabIndex={-1}
-      >
+      <h1 className={styles.heading} id="content" tabIndex={-1}>
         {title}
       </h1>
       <Paragraph legacy className={styles.paragraph}>

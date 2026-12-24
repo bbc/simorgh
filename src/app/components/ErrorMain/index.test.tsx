@@ -26,9 +26,7 @@ describe('ErrorMain', () => {
     expect(main).toBeInTheDocument();
     expect(heading).toHaveAttribute('id', 'content');
     expect(heading).toHaveAttribute('tabindex', '-1');
-    expect(heading).toHaveAttribute('data-error-main-heading');
     expect(statusCode).toHaveAttribute('data-e2e', 'status-code');
-    expect(statusCode).toHaveAttribute('data-error-main-status');
     expect(screen.getByText(messaging.message)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(main).toHaveTextContent(
