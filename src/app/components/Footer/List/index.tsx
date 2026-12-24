@@ -1,37 +1,48 @@
-import { FooterLink } from '#app/models/types/serviceConfig';
-import { ReactElement } from 'react';
+import clsx from 'clsx';
+import type { CSSProperties, ReactElement } from 'react';
+import type { FooterLink } from '../../../models/types/serviceConfig';
 import Link from '../Link';
-import styles, { gridTemplateRows } from './index.styles';
+import styles from './index.module.scss';
 
-export default ({
-  elements = [],
-  trustProjectLink,
-  extraLinks,
-}: {
+type Props = {
   elements?: (ReactElement | null)[];
   trustProjectLink?: FooterLink;
   extraLinks?: boolean;
-}) => {
+};
+
+type ListStyles = CSSProperties & {
+  '--footer-list-rows-2': string;
+  '--footer-list-rows-3': string;
+  '--footer-list-rows-4': string;
+  '--footer-list-rows-5': string;
+};
+
+const List = ({ elements = [], trustProjectLink, extraLinks }: Props) => {
+  const getGridRows = (columns: number) => {
+    const rowCount =
+      Math.ceil(elements.length / columns) + (trustProjectLink ? 1 : 0);
+    return rowCount ? `repeat(${rowCount}, auto)` : 'none';
+  };
+
+  const gridRows: ListStyles = {
+    '--footer-list-rows-2': getGridRows(2),
+    '--footer-list-rows-3': getGridRows(3),
+    '--footer-list-rows-4': getGridRows(4),
+    '--footer-list-rows-5': getGridRows(5),
+  };
+
   return (
     <ul
       role="list"
-      css={[
+      className={clsx(
         styles.list,
-        trustProjectLink
-          ? [
-              styles.listPaddingWithTrustProjectLink,
-              styles.listItemWithBottomBorder,
-            ]
-          : styles.listPaddingWithoutTrustProjectLink,
-        gridTemplateRows({
-          itemCount: elements.length,
-          trustProjectLink,
-        }),
+        trustProjectLink && styles.listWithTrustProjectLink,
         extraLinks && styles.listExtraLinks,
-      ]}
+      )}
+      style={gridRows}
     >
       {trustProjectLink && (
-        <li css={styles.listItem}>
+        <li className={styles.listItem}>
           <Link text={trustProjectLink.text} href={trustProjectLink.href} />
         </li>
       )}
@@ -42,3 +53,5 @@ export default ({
     </ul>
   );
 };
+
+export default List;
