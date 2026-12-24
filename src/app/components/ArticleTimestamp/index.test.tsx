@@ -112,6 +112,25 @@ describe('ArticleTimestamp', () => {
     ).toBeInTheDocument();
   });
 
+  it.each`
+    service       | expectedText
+    ${'japanese'} | ${'2018年7月7日'}
+    ${'korean'}   | ${'2018년 7월 7일'}
+  `(
+    'should render the long locale date format for $service',
+    ({ service, expectedText }) => {
+      render(
+        <ArticleTimestamp
+          firstPublished={SAT_7_JULY_2018}
+          lastPublished={SAT_7_JULY_2018}
+        />,
+        { service },
+      );
+
+      expect(screen.getByText(expectedText)).toBeInTheDocument();
+    },
+  );
+
   describe('daylight savings time', () => {
     it.each`
       descriptor | date            | longName
@@ -179,6 +198,81 @@ describe('ArticleTimestamp', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  it.each`
+    scenario                       | firstPublished     | lastPublished
+    ${'firstPublished is NaN'}     | ${NaN}             | ${SAT_7_JULY_2018}
+    ${'lastPublished is NaN'}      | ${SAT_7_JULY_2018} | ${NaN}
+    ${'firstPublished is missing'} | ${undefined}       | ${SAT_7_JULY_2018}
+    ${'lastPublished is missing'}  | ${SAT_7_JULY_2018} | ${undefined}
+  `(
+    'should render nothing when $scenario',
+    ({ firstPublished, lastPublished }) => {
+      const { container } = render(
+        <ArticleTimestamp
+          firstPublished={firstPublished}
+          lastPublished={lastPublished}
+        />,
+      );
+
+      expect(container).toBeEmptyDOMElement();
+    },
+  );
+
+  it('should fall back to an English published label when the service has no translation', () => {
+    const { container } = render(
+      <ArticleTimestamp
+        firstPublished={SAT_7_JULY_2018}
+        lastPublished={SAT_7_JULY_2018}
+      />,
+      { service: 'news' },
+    );
+
+    expect(container.textContent).toBe('Published 7 July 2018');
+  });
+
+  it.each`
+    service     | dir
+    ${'arabic'} | ${'rtl'}
+    ${'news'}   | ${'ltr'}
+  `('should set dir="$dir" on the wrapper for $service', ({ service, dir }) => {
+    const { container } = render(
+      <ArticleTimestamp
+        firstPublished={SAT_7_JULY_2018}
+        lastPublished={SAT_7_JULY_2018}
+      />,
+      { service },
+    );
+
+    expect(container.firstChild).toHaveAttribute('dir', dir);
+  });
+
+  it.each`
+    hasReadTime | expectedTimestampClasses
+    ${false}    | ${['timestamp', 'padding']}
+    ${true}     | ${['timestamp']}
+  `(
+    'should render timestamps with $expectedTimestampClasses classes when hasReadTime is $hasReadTime',
+    ({ hasReadTime, expectedTimestampClasses }) => {
+      const { container } = render(
+        <ArticleTimestamp
+          firstPublished={SAT_7_JULY_2018}
+          lastPublished={FRI_15_MARCH_2019}
+          hasReadTime={hasReadTime}
+        />,
+      );
+
+      const timestampClassLists = Array.from(
+        container.querySelectorAll('time'),
+        time => Array.from(time.classList),
+      );
+
+      expect(timestampClassLists).toEqual([
+        expectedTimestampClasses,
+        expectedTimestampClasses,
+      ]);
+    },
+  );
 
   it('should render one timestamp with relative time when firstPublished < 10 hours ago and lastPublished === firstPublished', () => {
     const [threeHoursAgo, mockCurrentTimestamp] = sameDayTimestampsGenerator({

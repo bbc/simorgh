@@ -41,6 +41,15 @@ describe('shouldDisplayLastUpdatedTimestamp functions', () => {
         hasBeenUpdated({ timeDifferenceMinutes, minutesTolerance }),
       ).toEqual(false);
     });
+
+    it('should return false when the time difference equals the minutes tolerance', () => {
+      expect(
+        hasBeenUpdated({
+          timeDifferenceMinutes: minutesTolerance,
+          minutesTolerance,
+        }),
+      ).toEqual(false);
+    });
   });
 
   describe('publishedAndUpdatedToday', () => {
