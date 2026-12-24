@@ -1,8 +1,8 @@
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import {
   render,
   screen,
 } from '../../../components/react-testing-library-with-providers';
-import { suppressPropWarnings } from '../../psammead/psammead-test-helpers/src';
 import BrandContainer, { getBrandPath } from '.';
 
 const BrandContainerWithContext = (props = {}) => {

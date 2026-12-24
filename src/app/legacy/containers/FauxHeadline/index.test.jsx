@@ -1,8 +1,5 @@
 import { screen } from '@testing-library/react';
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../components/react-testing-library-with-providers';
 import { textBlock } from '../../../models/blocks';
 import FauxHeadlineContainer from '.';
@@ -11,7 +8,10 @@ import blocksSingleFragment from '../Headings/testHelpers';
 describe('FauxHeadline', () => {
   describe('with no data', () => {
     suppressPropWarnings(['blocks', 'supplied']);
-    isNull('should not render anything', <FauxHeadlineContainer />);
+    it('should not render anything', () => {
+      const { container } = render(<FauxHeadlineContainer />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 
   describe('with headline data', () => {

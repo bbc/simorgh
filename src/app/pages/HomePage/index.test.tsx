@@ -6,6 +6,7 @@ import { data as pidginHomePageDataFixture } from '#data/pidgin/homePage/index.j
 import { data as portugueseHomePageDataFixture } from '#data/portuguese/homePage/index.json';
 import { data as wsHomePageData } from '#data/ws/homePage/index.json';
 import { service as pidginServiceConfig } from '#app/lib/config/services/pidgin';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import useViewTracker from '../../hooks/useViewTracker';
 import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
 import {
@@ -13,7 +14,6 @@ import {
   screen,
 } from '../../components/react-testing-library-with-providers';
 import HomePage from './HomePage';
-import { suppressPropWarnings } from '../../legacy/psammead/psammead-test-helpers/src';
 
 jest.mock('../../hooks/useClickTrackerHandler', () => ({
   __esModule: true,

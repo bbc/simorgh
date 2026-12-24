@@ -1,4 +1,7 @@
-import { shouldMatchSnapshot } from '#psammead/psammead-test-helpers/src';
+import {
+  render,
+  screen,
+} from '#app/components/react-testing-library-with-providers';
 import Grid, { CPSPageGrid } from '.';
 
 const outerGridProps = {
@@ -25,30 +28,46 @@ const gridItemProps = {
 };
 
 describe('Grid', () => {
-  shouldMatchSnapshot(
-    'should render Grid with columns',
-    <Grid {...outerGridProps}>
-      <Grid {...gridItemProps}>
-        <p>item spanning 2 out of 6 columns</p>
-      </Grid>
-    </Grid>,
-  );
+  it('renders nested grid content in the service direction', () => {
+    render(
+      <Grid {...outerGridProps} as="section" aria-label="Example grid">
+        <Grid {...gridItemProps} as="article">
+          <p>Grid item</p>
+        </Grid>
+      </Grid>,
+      { service: 'arabic' },
+    );
 
-  shouldMatchSnapshot(
-    'should render CPSPageGrid',
-    <CPSPageGrid>
-      <Grid {...gridItemProps}>
-        <p>CPS page grid</p>
-      </Grid>
-    </CPSPageGrid>,
-  );
+    const grid = screen.getByRole('region', { name: 'Example grid' });
+    const item = screen.getByRole('article');
+    expect(grid).toHaveAttribute('dir', 'rtl');
+    expect(item).toHaveAttribute('dir', 'rtl');
+    expect(grid).toContainElement(item);
+    expect(item).toHaveTextContent('Grid item');
+  });
 
-  shouldMatchSnapshot(
-    'should render CPSPageGrid with additional props',
-    <CPSPageGrid as="main" role="main">
-      <Grid {...gridItemProps}>
-        <p>CPS page grid</p>
-      </Grid>
-    </CPSPageGrid>,
-  );
+  it('renders CPSPageGrid content without adding a main landmark by default', () => {
+    render(
+      <CPSPageGrid>
+        <Grid {...gridItemProps}>
+          <p>CPS page grid</p>
+        </Grid>
+      </CPSPageGrid>,
+    );
+
+    expect(screen.getByText('CPS page grid')).toBeInTheDocument();
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  });
+
+  it('renders CPSPageGrid as a main landmark when requested', () => {
+    render(
+      <CPSPageGrid as="main" role="main">
+        <Grid {...gridItemProps}>
+          <p>CPS page grid</p>
+        </Grid>
+      </CPSPageGrid>,
+    );
+
+    expect(screen.getByRole('main')).toHaveTextContent('CPS page grid');
+  });
 });
