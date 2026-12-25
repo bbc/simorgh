@@ -76,6 +76,37 @@ describe('CanonicalSocialEmbed', () => {
       ).toBeFalsy();
     });
 
+    it('should render a skip link with a tokenised destination and caption description', () => {
+      render(
+        <CanonicalSocialEmbed
+          provider={fixtures.facebook.source}
+          oEmbed={fixtures.facebook.embed.oembed}
+          caption={{
+            articleText: 'Caption text',
+            textPrefixVisuallyHidden: 'Caption, ',
+          }}
+          skipLink={{
+            text: 'Skip %provider_name% content',
+            endTextId: 'skip-%provider%-content',
+            endTextVisuallyHidden: 'End of %provider_name% content',
+          }}
+          fallback={{ text: 'Fallback', linkText: 'View', linkHref: 'url' }}
+        />,
+        { pageType: ARTICLE_PAGE },
+      );
+
+      const skipLink = screen.getByRole('link', {
+        name: 'Skip Facebook content',
+      });
+
+      expect(skipLink).toHaveAttribute('href', '#skip-facebook-content');
+      expect(skipLink).toHaveAttribute('aria-describedby');
+      expect(screen.getByText('End of Facebook content')).toHaveAttribute(
+        'id',
+        'skip-facebook-content',
+      );
+    });
+
     it('should not render Facebook for CPS pages', async () => {
       render(facebookSocialEmbed, {
         pageType: STORY_PAGE,

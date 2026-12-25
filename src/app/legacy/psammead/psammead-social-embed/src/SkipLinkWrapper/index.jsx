@@ -1,54 +1,7 @@
-import styled from '@emotion/styled';
-
-import { detokenise, dictionaryFactory } from '../utilities';
-
-import { visuallyHiddenStyle } from '../../../../../lib/styles.const';
-
-const BORDER_WEIGHT = '0.125rem';
-const GEL_SPACING_THREE_QRTS = `0.75rem`;
-
-const Wrapper = styled.div`
-  position: relative;
-
-  .no-js & {
-    display: none;
-  }
-`;
-
-const SkipLink = styled.a`
-  ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
-  ${({ theme: { fontSizes } }) => fontSizes.brevier};
-  background-color: ${props => props.theme.palette.WHITE};
-  border: ${BORDER_WEIGHT} solid ${props => props.theme.palette.EBON};
-  display: block;
-  left: 0;
-  line-height: 1;
-  padding: ${GEL_SPACING_THREE_QRTS};
-  position: absolute;
-  text-decoration: none;
-  top: 0;
-  z-index: 10;
-
-  span {
-    color: ${props => props.theme.palette.EBON};
-  }
-
-  &:hover,
-  &:focus {
-    span {
-      color: ${props => props.theme.palette.POSTBOX};
-      border-bottom: 2px solid ${props => props.theme.palette.POSTBOX};
-    }
-  }
-
-  &:not(:focus):not(:active) {
-    ${visuallyHiddenStyle}
-  }
-`;
-
-const EndText = styled.p`
-  ${visuallyHiddenStyle}
-`;
+import SharedSkipLinkWrapper from '#app/components/SkipLinkWrapper';
+import detokenise from '#app/lib/utilities/detokenise';
+import { dictionaryFactory } from '../utilities';
+import styles from './index.module.scss';
 
 const SkipLinkWrapper = ({
   provider,
@@ -56,23 +9,22 @@ const SkipLinkWrapper = ({
   text,
   children,
   endTextVisuallyHidden,
-  describedById = null,
+  describedById = undefined,
 }) => {
-  const dictionary = dictionaryFactory({ provider });
+  const terms = dictionaryFactory({ provider });
+
   return (
-    <Wrapper>
-      <SkipLink
-        href={`#${detokenise(endTextId, dictionary)}`}
-        className="focusIndicatorRemove"
-        {...(describedById && { 'aria-describedby': describedById })}
+    <div className={styles.noJsHidden}>
+      <SharedSkipLinkWrapper
+        endTextId={detokenise(endTextId, terms)}
+        text={text}
+        endTextVisuallyHidden={endTextVisuallyHidden}
+        terms={terms}
+        describedById={describedById}
       >
-        <span>{detokenise(text, dictionary)}</span>
-      </SkipLink>
-      {children}
-      <EndText tabIndex="-1" id={detokenise(endTextId, dictionary)}>
-        {detokenise(endTextVisuallyHidden, dictionary)}
-      </EndText>
-    </Wrapper>
+        {children}
+      </SharedSkipLinkWrapper>
+    </div>
   );
 };
 

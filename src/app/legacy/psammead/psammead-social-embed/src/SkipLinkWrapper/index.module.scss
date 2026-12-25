@@ -1,0 +1,5 @@
+.noJsHidden {
+  :global(.no-js) & {
+    display: none;
+  }
+}
