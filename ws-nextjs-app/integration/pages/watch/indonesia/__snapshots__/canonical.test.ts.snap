@@ -112,7 +112,7 @@ exports[`Canonical Watch Footer Anchors should match text and url 9`] = `
 
 exports[`Canonical Watch Footer I can click on the BBC branding and it would take me to the homepage 1`] = `"/indonesia"`;
 
-exports[`Canonical Watch Footer Paragraphs should match text 1`] = `"© 2026 BBC. BBC tidak bertanggung jawab atas konten dari situs eksternal. Baca tentang peraturan baru terkait link eksternal."`;
+exports[`Canonical Watch Footer Paragraphs should match text 1`] = `"© 2027 BBC. BBC tidak bertanggung jawab atas konten dari situs eksternal. Baca tentang peraturan baru terkait link eksternal."`;
 
 exports[`Canonical Watch Header Navigation link should match text and url 1`] = `
 {

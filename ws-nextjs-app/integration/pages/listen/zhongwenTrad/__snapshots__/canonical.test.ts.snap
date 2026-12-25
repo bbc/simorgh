@@ -105,7 +105,7 @@ exports[`Canonical Listen Footer Anchors should match text and url 8`] = `
 
 exports[`Canonical Listen Footer I can click on the BBC branding and it would take me to the homepage 1`] = `"/zhongwen/trad"`;
 
-exports[`Canonical Listen Footer Paragraphs should match text 1`] = `"© 2026 BBC. BBC對外部網站內容不負責任。 閱讀了解我們對待外部鏈接的做法。"`;
+exports[`Canonical Listen Footer Paragraphs should match text 1`] = `"© 2027 BBC. BBC對外部網站內容不負責任。 閱讀了解我們對待外部鏈接的做法。"`;
 
 exports[`Canonical Listen Header Navigation link should match text and url 1`] = `
 {
