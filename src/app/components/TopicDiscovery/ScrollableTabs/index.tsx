@@ -36,8 +36,8 @@ const ScrollableTabs = ({
   const { dir } = use(ServiceContext);
   const tabListRef = useRef<HTMLDivElement>(null);
   const [hasOverflow, setHasOverflow] = useState(false);
-  const [canScrollStart, setCanScrollStart] = useState(false);
-  const [canScrollEnd, setCanScrollEnd] = useState(false);
+  const [canScrollPrevious, setCanScrollPrevious] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
 
   const getClickTrackerHandler = useClickTrackerHandler;
 
@@ -50,8 +50,8 @@ const ScrollableTabs = ({
     const isOverflowing = scrollWidth > clientWidth + SCROLL_TOLERANCE_PX;
 
     setHasOverflow(isOverflowing);
-    setCanScrollStart(isOverflowing && absScroll > SCROLL_TOLERANCE_PX);
-    setCanScrollEnd(
+    setCanScrollPrevious(isOverflowing && absScroll > SCROLL_TOLERANCE_PX);
+    setCanScrollNext(
       isOverflowing &&
         absScroll + clientWidth + SCROLL_TOLERANCE_PX < scrollWidth,
     );
@@ -76,20 +76,44 @@ const ScrollableTabs = ({
     };
   }, [checkOverflow]);
 
-  const scroll = (direction: 'start' | 'end') => {
+  const scroll = (direction: 'previous' | 'next') => {
     const el = tabListRef.current;
     if (!el) return;
 
     const scrollAmount = el.clientWidth * 0.75;
     const isForward =
-      (direction === 'end' && dir === 'ltr') ||
-      (direction === 'start' && dir === 'rtl');
+      (direction === 'next' && dir === 'ltr') ||
+      (direction === 'previous' && dir === 'rtl');
 
     el.scrollBy({
       left: isForward ? scrollAmount : -scrollAmount,
       behavior: 'smooth',
     });
   };
+
+  const scrollPreviousClickTracker = getClickTrackerHandler({
+    componentName: 'topic-discovery-tab',
+    groupTracker,
+    itemTracker: {
+      type: 'topic-discovery-tab-navigation',
+      text: 'previous',
+      position: 1,
+    },
+    preventNavigation: true,
+    ...(experimentProps && experimentProps),
+  });
+
+  const scrollNextClickTracker = getClickTrackerHandler({
+    componentName: 'topic-discovery-tab',
+    groupTracker,
+    itemTracker: {
+      type: 'topic-discovery-tab-navigation',
+      text: 'next',
+      position: 2,
+    },
+    preventNavigation: true,
+    ...(experimentProps && experimentProps),
+  });
 
   return (
     <div css={styles.wrapper}>
@@ -102,14 +126,17 @@ const ScrollableTabs = ({
         <button
           type="button"
           css={styles.scrollButton}
-          onClick={() => scroll('start')}
-          disabled={!canScrollStart}
+          onClick={event => {
+            scroll('previous');
+            scrollPreviousClickTracker?.onClick?.(event);
+          }}
+          disabled={!canScrollPrevious}
           aria-label="Scroll tabs left"
-          data-testid="scroll-start"
+          data-testid="scroll-previous"
         >
           <Chevron orientation={ChevronOrientation.BACKWARD} dir={dir} />
         </button>
-        {canScrollStart && (
+        {canScrollPrevious && (
           <span css={styles.scrollButtonFadeStart} aria-hidden="true" />
         )}
       </div>
@@ -172,16 +199,19 @@ const ScrollableTabs = ({
           !hasOverflow && styles.scrollButtonWrapperHidden,
         ]}
       >
-        {canScrollEnd && (
+        {canScrollNext && (
           <span css={styles.scrollButtonFadeEnd} aria-hidden="true" />
         )}
         <button
           type="button"
           css={styles.scrollButton}
-          onClick={() => scroll('end')}
-          disabled={!canScrollEnd}
+          onClick={event => {
+            scroll('next');
+            scrollNextClickTracker?.onClick?.(event);
+          }}
+          disabled={!canScrollNext}
           aria-label="Scroll tabs right"
-          data-testid="scroll-end"
+          data-testid="scroll-next"
         >
           <Chevron orientation={ChevronOrientation.FORWARD} dir={dir} />
         </button>

@@ -5,9 +5,13 @@ import {
   useState,
   RefObject,
   CSSProperties,
+  MouseEvent,
 } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { Chevron, ChevronOrientation } from '#app/components/icons';
+import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import useViewTracker from '#app/hooks/useViewTracker';
+import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import styles from './index.module.scss';
 import { PROMO_ITEM_WIDTH_MIN } from '../utils/styleUtils';
 
@@ -16,16 +20,30 @@ const DEFAULT_TRANSLATION = {
   next: 'Scroll to next item',
 };
 
+const PREVIOUS_ITEM_TRACKER = {
+  type: 'portrait-video-carousel-navigation',
+  text: 'previous',
+  position: 1,
+};
+
+const NEXT_ITEM_TRACKER = {
+  type: 'portrait-video-carousel-navigation',
+  text: 'next',
+  position: 2,
+};
+
 type ScrollDirection = 'left' | 'right';
 
 type PortraitVideoCarouselNavigationProps = {
   scrollPaneRef: RefObject<HTMLUListElement | null>;
   backgroundColor?: string;
+  eventTrackingData?: EventTrackingData;
 };
 
 export default ({
   scrollPaneRef,
   backgroundColor,
+  eventTrackingData,
 }: PortraitVideoCarouselNavigationProps) => {
   const {
     dir,
@@ -35,6 +53,32 @@ export default ({
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const { previous: isScrollableLeft, next: isScrollableRight } = carousel;
+
+  const previousTrackingData = eventTrackingData && {
+    ...eventTrackingData,
+    componentName: 'portrait-video-navigation',
+    itemTracker: PREVIOUS_ITEM_TRACKER,
+    alwaysInView: false,
+  };
+  const nextTrackingData = eventTrackingData && {
+    ...eventTrackingData,
+    componentName: 'portrait-video-navigation',
+    itemTracker: NEXT_ITEM_TRACKER,
+    alwaysInView: false,
+  };
+
+  const previousViewTracker = useViewTracker(previousTrackingData);
+  const nextViewTracker = useViewTracker(nextTrackingData);
+  const previousClickTracker = useClickTrackerHandler({
+    ...previousTrackingData,
+    itemTracker: PREVIOUS_ITEM_TRACKER,
+    preventNavigation: true,
+  });
+  const nextClickTracker = useClickTrackerHandler({
+    ...nextTrackingData,
+    itemTracker: NEXT_ITEM_TRACKER,
+    preventNavigation: true,
+  });
 
   const checkScrollButtons = useCallback(() => {
     if (!scrollPaneRef.current) return;
@@ -54,6 +98,15 @@ export default ({
       behavior: 'smooth',
     });
     setTimeout(checkScrollButtons, 100);
+  };
+
+  const handleClick = (
+    event: MouseEvent<HTMLButtonElement>,
+    buttonTriggered: ScrollDirection,
+    clickTracker: ReturnType<typeof useClickTrackerHandler>,
+  ) => {
+    scroll(buttonTriggered);
+    clickTracker?.onClick?.(event);
   };
 
   useEffect(() => {
@@ -80,9 +133,16 @@ export default ({
     >
       <div className={styles.buttonGroup}>
         <button
+          {...previousViewTracker}
           type="button"
           aria-label={isScrollableLeft}
-          onClick={() => scroll(dir === 'ltr' ? 'left' : 'right')}
+          onClick={event =>
+            handleClick(
+              event,
+              dir === 'ltr' ? 'left' : 'right',
+              previousClickTracker,
+            )
+          }
           disabled={!canScrollLeft}
           className={styles.navButton}
           tabIndex={-1}
@@ -95,9 +155,16 @@ export default ({
           />
         </button>
         <button
+          {...nextViewTracker}
           type="button"
           aria-label={isScrollableRight}
-          onClick={() => scroll(dir === 'ltr' ? 'right' : 'left')}
+          onClick={event =>
+            handleClick(
+              event,
+              dir === 'ltr' ? 'right' : 'left',
+              nextClickTracker,
+            )
+          }
           disabled={!canScrollRight}
           className={styles.navButton}
           tabIndex={-1}

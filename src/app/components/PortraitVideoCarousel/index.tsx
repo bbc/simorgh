@@ -1,4 +1,4 @@
-import { use, useCallback, useRef, useState } from 'react';
+import { use, useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
@@ -54,12 +54,28 @@ const PortraitVideoCarousel = ({
 
   const isHydrated = useHydrationDetection();
 
+  const {
+    name,
+    type,
+    position,
+    resourceId,
+    link: groupLink,
+  } = eventTrackingData?.groupTracker || {};
+  const groupTracker = useMemo(
+    () => ({
+      ...(name !== undefined && { name }),
+      ...(type !== undefined && { type }),
+      ...(position !== undefined && { position }),
+      ...(resourceId !== undefined && { resourceId }),
+      ...(groupLink !== undefined && { link: groupLink }),
+      itemCount: blocks.length,
+    }),
+    [name, type, position, resourceId, groupLink, blocks.length],
+  );
+
   const eventTrackingDataExtended = {
     ...eventTrackingData,
-    groupTracker: {
-      ...eventTrackingData?.groupTracker,
-      itemCount: blocks.length,
-    },
+    groupTracker,
   };
 
   const viewTracker = useViewTracker(eventTrackingDataExtended);
@@ -120,6 +136,7 @@ const PortraitVideoCarousel = ({
             <PortraitCarouselNavigation
               scrollPaneRef={scrollRef}
               backgroundColor={backgroundColor}
+              eventTrackingData={eventTrackingDataExtended}
             />
             <ul
               ref={scrollRef}
