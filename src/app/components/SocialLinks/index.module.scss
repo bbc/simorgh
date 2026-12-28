@@ -15,20 +15,31 @@ h2.heading {
   margin-bottom: theme.$spacings-triple;
 }
 
+$list-gap: theme.$spacings-double;
+$list-gap-group-4: theme.$spacings-triple;
+
 .unorderedList {
   padding: 0;
   margin: 0;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   list-style-type: none;
-  gap: theme.$spacings-double;
+  gap: $list-gap;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    gap: $list-gap-group-4;
+  }
+}
+
+.unorderedList > .item {
+  flex: 0 1 100%;
 
   @media #{theme.$mediaQueries-group-2-min-width} {
-    grid-template-columns: repeat(2, 1fr);
+    flex-basis: calc((100% - #{$list-gap}) / 2);
   }
 
   @media #{theme.$mediaQueries-group-4-min-width} {
-    grid-template-columns: repeat(4, 1fr);
-    gap: theme.$spacings-triple;
+    flex-basis: calc((100% - 3 * #{$list-gap-group-4}) / 4);
   }
 }
 
