@@ -5,32 +5,12 @@ import {
   within,
 } from '#app/components/react-testing-library-with-providers';
 import { ServiceContext } from '#app/contexts/ServiceContext';
-import { Tag } from '#app/components/Metadata/types';
-import { MetadataTaggings } from '#app/models/types/metadata';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
 import { ElectionStatus } from '#app/models/types/elections';
 import electionResultsFixture from './fixtures';
 import ArticleElectionResults from '.';
 
 const ELECTION_THING_ID = 'c5f2a1d4-0000-4000-8000-000000000001';
-
-const electionAboutTags = [
-  { thingId: ELECTION_THING_ID, thingLabel: 'Election 2027' },
-] as Tag[];
-
-const otherAboutTags = [
-  { thingId: 'c5f2a1d4-0000-4000-8000-000000000002', thingLabel: 'Football' },
-] as Tag[];
-
-const taggings: MetadataTaggings = [];
-
-const sensitiveTaggings: MetadataTaggings = [
-  {
-    predicate: 'http://www.bbc.co.uk/ontologies/bbc/editorialSensitivity',
-    value:
-      'http://www.bbc.co.uk/things/f2b5dd0e-dda0-454c-893d-792d46ff48c3#id',
-  },
-];
 
 const hausaTranslations = {
   electionResultsBanner: {
@@ -56,8 +36,6 @@ const lastUpdatedText =
     element.textContent === text;
 
 const renderWithConfig = ({
-  aboutTags = electionAboutTags,
-  articleTaggings = taggings,
   results = electionResultsFixture,
   toggleEnabled = true,
   isLite = false,
@@ -65,8 +43,6 @@ const renderWithConfig = ({
   variant,
   translations = {},
 }: {
-  aboutTags?: Tag[];
-  articleTaggings?: MetadataTaggings;
   results?: typeof electionResultsFixture | null;
   toggleEnabled?: boolean;
   isLite?: boolean;
@@ -84,12 +60,7 @@ const renderWithConfig = ({
         } as unknown as ServiceConfig
       }
     >
-      <ArticleElectionResults
-        results={results}
-        aboutTags={aboutTags}
-        taggings={articleTaggings}
-        variant={variant}
-      />
+      <ArticleElectionResults results={results} variant={variant} />
     </ServiceContext.Provider>,
     {
       toggles: { electionBanner: { enabled: toggleEnabled } },
@@ -99,8 +70,7 @@ const renderWithConfig = ({
   );
 
 // TODO: the skipped tests cover checks ArticleElectionResults doesn't do yet
-// (topic tag, electionBanner toggle, editorial sensitivity, AMP and Lite).
-// Un-skip them when those checks are added back.
+// (electionBanner toggle, AMP and Lite). The page wrappers gate on these.
 describe('ArticleElectionResults', () => {
   it('should render when the article is tagged with a configured election', () => {
     renderWithConfig();
@@ -108,14 +78,6 @@ describe('ArticleElectionResults', () => {
     expect(
       screen.getByTestId('election-results-wireframe'),
     ).toBeInTheDocument();
-  });
-
-  it.skip('should not render when no about-tag matches', () => {
-    renderWithConfig({ aboutTags: otherAboutTags });
-
-    expect(
-      screen.queryByTestId('election-results-wireframe'),
-    ).not.toBeInTheDocument();
   });
 
   it('should not render when the BFF sends no results', () => {
@@ -128,14 +90,6 @@ describe('ArticleElectionResults', () => {
 
   it.skip('should not render when the electionBanner toggle is off', () => {
     renderWithConfig({ toggleEnabled: false });
-
-    expect(
-      screen.queryByTestId('election-results-wireframe'),
-    ).not.toBeInTheDocument();
-  });
-
-  it.skip('should not render on editorially sensitive articles', () => {
-    renderWithConfig({ articleTaggings: sensitiveTaggings });
 
     expect(
       screen.queryByTestId('election-results-wireframe'),

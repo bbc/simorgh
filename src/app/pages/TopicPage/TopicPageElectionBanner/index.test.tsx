@@ -80,7 +80,7 @@ describe('TopicPageElectionBanner', () => {
       );
 
       expect(
-        getByRole('region', { name: electionResultsFixture.title }),
+        getByRole('region', { name: 'Presidential election 2027' }),
       ).toBeInTheDocument();
       expect(queryByTestId(ELEMENT_ID)).not.toBeInTheDocument();
     });
