@@ -103,13 +103,35 @@ describe('Navigation - Canonical', () => {
       expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
       const lastLink = getByRole('link', { name: 'Item 2' });
-      lastLink.focus();
+      const firstArticle = getByRole('link', { name: 'First article' });
+
+      act(() => lastLink.focus());
+      expect(lastLink).toHaveFocus();
+
       fireEvent.keyDown(lastLink, { key: 'Tab' });
 
       expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-      expect(document.activeElement).toBe(
-        getByRole('link', { name: 'First article' }),
+      expect(firstArticle).toHaveFocus();
+    });
+
+    it('closes the dropdown when focus moves outside it without moving focus back', () => {
+      const { getByRole } = render(
+        <>
+          {navigation}
+          <main>
+            <a href="/first-article">First article</a>
+          </main>
+        </>,
       );
+      const menuButton = getByRole('button', { name: 'menu' });
+      const firstArticle = getByRole('link', { name: 'First article' });
+      fireEvent.click(menuButton);
+      expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+      act(() => firstArticle.focus());
+
+      expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+      expect(firstArticle).toHaveFocus();
     });
 
     it('pressing Shift+Tab moves backward through the dropdown menu items, then back to the hamburger button', () => {
@@ -1024,7 +1046,9 @@ describe('Navigation - Canonical', () => {
         const menuButton = screen.getByRole('button', { name: 'menu' });
         fireEvent.click(menuButton);
         fireEvent.keyDown(window, { key: 'Tab' });
-        screen.getByRole('link', { name: 'Top of page link' }).focus();
+        act(() => {
+          screen.getByRole('link', { name: 'Top of page link' }).focus();
+        });
 
         // Tab carrying focus onto an element back at the top of the page is
         // a real, deliberate scroll, not an incidental nudge — but it still
@@ -1089,8 +1113,9 @@ describe('Navigation - Canonical', () => {
           fireEvent.click(menuButton);
           expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
-          if (releaseAction === 'focus leaves navigation') articleLink.focus();
-          else if (releaseAction === 'the reader presses outside navigation')
+          if (releaseAction === 'focus leaves navigation') {
+            act(() => articleLink.focus());
+          } else if (releaseAction === 'the reader presses outside navigation')
             fireEvent.pointerDown(articleLink);
           else if (releaseAction === 'the reader scrolls by touch') {
             fireEvent.touchStart(articleLink, {
@@ -1803,10 +1828,16 @@ describe('Navigation - Canonical', () => {
 
             expect(menuButton).toHaveAttribute('tabindex', '-1');
             expect(
-              screen.getByRole('link', { name: 'Primary navigation link' }),
+              screen.getByRole('link', {
+                name: 'Primary navigation link',
+                hidden: true,
+              }),
             ).toHaveAttribute('tabindex', '-1');
             expect(
-              screen.getByRole('link', { name: 'Secondary navigation link' }),
+              screen.getByRole('link', {
+                name: 'Secondary navigation link',
+                hidden: true,
+              }),
             ).toHaveAttribute('tabindex', '-1');
           },
         );
