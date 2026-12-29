@@ -18,6 +18,7 @@ type Props = {
   results: ElectionResultsData | null;
   variant?: 'article' | 'live' | 'topic';
   showCtas?: boolean;
+  showLiveLabel?: boolean;
 };
 
 const MISSING_NUMBER = '–';
@@ -124,9 +125,30 @@ const deriveStatus = ({
     : ElectionStatus.COUNTING;
 };
 
-const checkTopTwoTied = (votes: number[]) => {
-  const [first = 0, second = 0] = [...votes].sort((a, b) => b - a);
+// rounded percentages can look equal when the votes aren't, so only raw totals count
+const checkTopTwoTied = (totals: (number | null | undefined)[]) => {
+  if (totals.some(isMissing)) return false;
+  const [first = 0, second = 0] = totals.map(Number).sort((a, b) => b - a);
   return first > 0 && first === second;
+};
+
+const relativeLuminance = (hex: string) => {
+  const [red, green, blue] = [1, 3, 5].map(start => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+
+// black text unless white gives more contrast on the party colour
+const isDarkColour = (colour?: string | null) => {
+  if (!colour || !HEX_COLOUR.test(colour)) return false;
+  const luminance = relativeLuminance(colour);
+  return 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05;
 };
 
 const candidateLabel = ({ name, party, isOthers }: ElectionCandidate) => {
@@ -171,6 +193,7 @@ const ArticleElectionResults = ({
   results,
   variant = 'article',
   showCtas = true,
+  showLiveLabel = true,
 }: Props) => {
   // hooks first, before any early return
   const { translations } = use(ServiceContext);
@@ -192,6 +215,8 @@ const ArticleElectionResults = ({
   const isLive = variant === 'live';
   const isTopic = variant === 'topic';
   const resultsLink = CTA?.link?.trim();
+  const resultsLinkText =
+    [CTA?.text, t?.seeFullResults].find(hasText)?.trim() ?? 'See full results';
   const liveLink = results.translations?.liveResultsLink?.trim();
   const hasResultsLink = showCtas && hasText(resultsLink);
   const hasLiveLink = showCtas && hasText(liveLink);
@@ -208,7 +233,7 @@ const ArticleElectionResults = ({
       spread,
       votesPercentage: vote?.votesPercentage,
       percent: Number(vote?.votesPercentage) || 0,
-      votes: Number(vote?.totalVotes ?? vote?.votesPercentage) || 0,
+      totalVotes: vote?.totalVotes,
     };
   });
 
@@ -220,7 +245,7 @@ const ArticleElectionResults = ({
     isTopTwoTied: checkTopTwoTied(
       rows
         .filter(({ candidate }) => !candidate.isOthers)
-        .map(({ votes }) => votes),
+        .map(({ totalVotes }) => totalVotes),
     ),
   });
   const isPreResults = currentStatus === ElectionStatus.NOT_YET_STARTED;
@@ -257,12 +282,12 @@ const ArticleElectionResults = ({
       !isMissing(votesPercentage) &&
         `${t?.votes ?? 'Votes'}: ${showPercent(votesPercentage)}`,
       !isFinal &&
-        !isMissing(spread?.achievedAreas ?? reporting?.returned) &&
+        !isMissing(spread?.achievedAreas) &&
         !isMissing(reporting?.total) &&
         `${t?.spread ?? 'Spread'}: ${fill(
           t?.spreadDescription ?? '{achieved} of {total} states',
           {
-            achieved: spread?.achievedAreas ?? reporting?.returned,
+            achieved: spread?.achievedAreas,
             total: reporting?.total,
           },
         )}`,
@@ -349,12 +374,14 @@ const ArticleElectionResults = ({
         <header
           className={`${styles.header} ${isLive ? styles.headerLive : ''}`}
         >
-          {isLive && (
+          {isLive && (showLiveLabel || lastUpdatedLine) && (
             <div className={styles.liveRow}>
-              <p className={styles.liveLabel}>
-                <LiveIcon />
-                <strong>{t?.live ?? 'LIVE'}</strong>
-              </p>
+              {showLiveLabel && (
+                <p className={styles.liveLabel}>
+                  <LiveIcon />
+                  <strong>{t?.live ?? 'LIVE'}</strong>
+                </p>
+              )}
               {lastUpdatedLine}
             </div>
           )}
@@ -375,7 +402,11 @@ const ArticleElectionResults = ({
         <>
           {winner && (
             <div
-              className={styles.winner}
+              className={clsx(styles.winner, {
+                [styles.winnerOnDark]: isDarkColour(
+                  winner.candidate.party?.colour,
+                ),
+              })}
               style={
                 {
                   '--party-colour': winner.candidate.party?.colour,
@@ -449,8 +480,8 @@ const ArticleElectionResults = ({
                   {!isFinal && (
                     <span className={styles.spread}>
                       {t?.spread ?? 'Spread'}{' '}
-                      {showNumber(spread?.achievedAreas ?? reporting?.returned)}
-                      /{showNumber(reporting?.total)}
+                      {showNumber(spread?.achievedAreas)}/
+                      {showNumber(reporting?.total)}
                     </span>
                   )}
                 </div>
@@ -487,7 +518,7 @@ const ArticleElectionResults = ({
                   {hasResultsLink && (
                     <a className={styles.button} href={resultsLink}>
                       <span className={styles.buttonLabel}>
-                        {CTA?.text || t?.seeFullResults}
+                        {resultsLinkText}
                       </span>
                     </a>
                   )}

@@ -157,7 +157,10 @@ const Header = ({
           </div>
         </div>
         {shouldShowElectionBanner && (
-          <LiveElectionBanner results={electionResults} />
+          <LiveElectionBanner
+            results={electionResults}
+            showLiveLabel={showLiveLabel}
+          />
         )}
       </>
     );

@@ -5,14 +5,19 @@ import styles from './index.module.scss';
 
 type Props = {
   results?: ElectionResults | null;
+  showLiveLabel?: boolean;
 };
 
 // Live page composition: renders the BFF-driven results banner when the page
 // data includes it, otherwise the iframe ElectionBanner with the style
 // overrides this page needs.
-const LiveElectionBanner = ({ results }: Props) =>
+const LiveElectionBanner = ({ results, showLiveLabel = true }: Props) =>
   results ? (
-    <ArticleElectionResults results={results} variant="live" />
+    <ArticleElectionResults
+      results={results}
+      variant="live"
+      showLiveLabel={showLiveLabel}
+    />
   ) : (
     <div className={styles.background}>
       <ElectionBanner

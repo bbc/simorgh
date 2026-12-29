@@ -170,6 +170,16 @@ describe('Live Page Header', () => {
       expect(getAllByText(/^live$/i)).toHaveLength(1);
     });
 
+    it('should not render any live label with results when the page is no longer live', async () => {
+      const { queryByTestId, queryByText } = await renderElectionHeader({
+        showLiveLabel: false,
+        electionResults: electionResultsFixture,
+      });
+
+      expect(queryByTestId('live-label')).not.toBeInTheDocument();
+      expect(queryByText(/^live$/i)).not.toBeInTheDocument();
+    });
+
     it('should keep the header live label when the iframe banner is shown', async () => {
       const { getByTestId } = await renderElectionHeader();
 

@@ -62,14 +62,16 @@ $meta-min-width-wide: 25%;
 
 @mixin header-row {
   @media #{theme.$mediaQueries-group-3-min-width} {
-    display: flex;
+    flex-direction: row;
     align-items: flex-start;
     column-gap: theme.$spacings-double;
   }
 }
 
+// flex rather than grid: Opera Mini falls back to inline layout for grid
 .header {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: theme.$spacings-half;
   @include header-row;
 }
@@ -79,13 +81,15 @@ $meta-min-width-wide: 25%;
   row-gap: theme.$spacings-full;
 
   @media #{theme.$mediaQueries-group-3-min-width} {
-    display: grid;
+    flex-direction: column;
+    align-items: stretch;
     row-gap: theme.$spacings-double;
   }
 }
 
 .liveRow {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: theme.$spacings-half;
   @include header-row;
 }
@@ -204,6 +208,11 @@ $subtitle-divider-width: rem(1);
   }
 }
 
+// white text when black wouldn't meet contrast on a dark party colour
+.winnerOnDark {
+  color: $text;
+}
+
 .winnerImage {
   flex: 0 0 rem(56);
   align-self: stretch;
@@ -241,7 +250,8 @@ $subtitle-divider-width: rem(1);
 
 // Candidates and bars
 .candidates {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: rem(12);
   margin: 0;
   padding: 0;
@@ -254,7 +264,8 @@ $subtitle-divider-width: rem(1);
 
 .candidate {
   position: relative;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: theme.$spacings-half;
 }
 
@@ -323,8 +334,12 @@ $subtitle-divider-width: rem(1);
   font-weight: 700;
   text-box: trim-both cap alphabetic;
   color: #000;
-  background: color-mix(in srgb, var(--party-colour, #bbb) 25%, #fff);
+  background: #fff; // browsers without color-mix()
   border-inline-start: rem(1) solid #000;
+
+  @supports (background: color-mix(in srgb, #000 25%, #fff)) {
+    background: color-mix(in srgb, var(--party-colour, #bbb) 25%, #fff);
+  }
 
   @media #{theme.$mediaQueries-forced-colours} {
     color: Canvas;
@@ -375,13 +390,13 @@ $subtitle-divider-width: rem(1);
 
 // Buttons + "How this election works"
 .actions {
-  display: grid;
+  display: flex;
+  flex-direction: column; // groups 0-1: stacked full width
   gap: rem(12);
-  grid-template-columns: 1fr; // groups 0-1: stacked full width
 
   // groups 2-4: buttons hug their labels and wrap when they don't fit
   @media #{theme.$mediaQueries-group-2-min-width} {
-    display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between; // group 2: LIVE left, Full results right
     align-items: center;
@@ -457,8 +472,7 @@ $subtitle-divider-width: rem(1);
 }
 
 .howItWorks {
-  grid-column: 1 / -1; // groups 0-1: own row, centred
-  justify-self: center;
+  align-self: center; // groups 0-1: own row, centred
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -498,18 +512,11 @@ $subtitle-divider-width: rem(1);
 }
 
 // Live page: no buttons, toggle centred at every breakpoint
-// a lone CTA fills the row instead of one of the two group 1 columns
-.button:only-of-type {
-  grid-column: 1 / -1;
-}
-
 .actionsLive {
-  display: grid;
-  grid-template-columns: 1fr;
+  flex-direction: column;
 
   .howItWorks {
-    grid-column: 1 / -1;
-    justify-self: center;
+    flex-basis: auto;
     margin-inline-start: 0;
   }
 }

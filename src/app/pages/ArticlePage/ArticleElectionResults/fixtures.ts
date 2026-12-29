@@ -12,6 +12,7 @@ const candidate = ({
   colour,
   totalVotes,
   votesPercentage,
+  achievedAreas,
 }: {
   id: number;
   name: string;
@@ -19,6 +20,7 @@ const candidate = ({
   colour: string;
   totalVotes: number;
   votesPercentage: number;
+  achievedAreas: number;
 }): ElectionCandidate => ({
   id,
   name,
@@ -28,7 +30,7 @@ const candidate = ({
   result: {
     conditions: [
       { id: ElectionMetric.VOTE, totalVotes, votesPercentage },
-      { id: ElectionMetric.GEOGRAPHIC_SPREAD, achievedAreas: null },
+      { id: ElectionMetric.GEOGRAPHIC_SPREAD, achievedAreas },
     ],
     outcome: false,
   },
@@ -65,6 +67,7 @@ const electionResultsFixture: ElectionResults = {
       colour: '#2E8B57',
       totalVotes: 6800000,
       votesPercentage: 34,
+      achievedAreas: 18,
     }),
     candidate({
       id: 2,
@@ -73,6 +76,7 @@ const electionResultsFixture: ElectionResults = {
       colour: '#8A2BE2',
       totalVotes: 5800000,
       votesPercentage: 29,
+      achievedAreas: 15,
     }),
     candidate({
       id: 3,
@@ -81,6 +85,7 @@ const electionResultsFixture: ElectionResults = {
       colour: '#E67E22',
       totalVotes: 4800000,
       votesPercentage: 24,
+      achievedAreas: 9,
     }),
     candidate({
       id: 4,
@@ -89,6 +94,7 @@ const electionResultsFixture: ElectionResults = {
       colour: '#C62828',
       totalVotes: 2600000,
       votesPercentage: 13,
+      achievedAreas: 2,
     }),
   ],
   explainer:

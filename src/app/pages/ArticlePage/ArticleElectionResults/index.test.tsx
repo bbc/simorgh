@@ -6,7 +6,7 @@ import {
 } from '#app/components/react-testing-library-with-providers';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
-import { ElectionStatus } from '#app/models/types/elections';
+import { ElectionMetric, ElectionStatus } from '#app/models/types/elections';
 import electionResultsFixture from './fixtures';
 import ArticleElectionResults from '.';
 
@@ -41,6 +41,7 @@ const renderWithConfig = ({
   isLite = false,
   isAmp = false,
   variant,
+  showLiveLabel,
   translations = {},
 }: {
   results?: typeof electionResultsFixture | null;
@@ -48,6 +49,7 @@ const renderWithConfig = ({
   isLite?: boolean;
   isAmp?: boolean;
   variant?: 'article' | 'live' | 'topic';
+  showLiveLabel?: boolean;
   translations?: object;
 } = {}) =>
   render(
@@ -60,7 +62,11 @@ const renderWithConfig = ({
         } as unknown as ServiceConfig
       }
     >
-      <ArticleElectionResults results={results} variant={variant} />
+      <ArticleElectionResults
+        results={results}
+        variant={variant}
+        showLiveLabel={showLiveLabel}
+      />
     </ServiceContext.Provider>,
     {
       toggles: { electionBanner: { enabled: toggleEnabled } },
@@ -746,9 +752,37 @@ describe('ArticleElectionResults', () => {
 
         expect(
           within(getRows()[1]).getByText(
-            'Bayo Sample (NDX), Votes: 29%, Spread: 18 of 36 states',
+            'Bayo Sample (NDX), Votes: 29%, Spread: 15 of 36 states',
           ),
         ).toBeInTheDocument();
+      });
+
+      it('shows a missing marker and leaves out spread when a candidate has no spread data', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            candidates: electionResultsFixture.candidates.map(candidate => ({
+              ...candidate,
+              result: {
+                ...candidate.result,
+                conditions: candidate.result.conditions.map(condition =>
+                  condition.id === ElectionMetric.GEOGRAPHIC_SPREAD
+                    ? { ...condition, achievedAreas: null }
+                    : condition,
+                ),
+              },
+            })),
+          },
+        });
+
+        const [firstRow] = getRows();
+
+        expect(
+          within(firstRow).getByText('Amina Example (APX), Votes: 34%'),
+        ).toBeInTheDocument();
+        expect(within(firstRow).getByText(/^Spread/)).toHaveTextContent(
+          'Spread –/36',
+        );
       });
 
       it('includes the winner and leaves out spread for final results', () => {
@@ -1065,6 +1099,31 @@ describe('ArticleElectionResults', () => {
         expect(screen.queryByText('No clear winner')).not.toBeInTheDocument();
       });
 
+      it('keeps the declared winner when equal percentages have no vote totals', () => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            status: ElectionStatus.FINISHED,
+            candidates: electionResultsFixture.candidates.map(
+              (candidate, index) => ({
+                ...candidate,
+                result: {
+                  outcome: index === 0,
+                  conditions: candidate.result.conditions.map(condition => ({
+                    ...condition,
+                    totalVotes: null,
+                    votesPercentage: index < 2 ? 40 : 10,
+                  })),
+                },
+              }),
+            ),
+          },
+        });
+
+        expect(screen.queryByText('No clear winner')).not.toBeInTheDocument();
+        expect(screen.getByText('Winner')).toBeInTheDocument();
+      });
+
       it('uses the config tie translation', () => {
         renderWithConfig({
           results: {
@@ -1105,6 +1164,55 @@ describe('ArticleElectionResults', () => {
       expect(
         screen.getByText('Bayo Sample', { selector: 'strong' }),
       ).toBeInTheDocument();
+    });
+
+    it.each([
+      ['#8A2BE2', true],
+      ['#2E8B57', false],
+    ])(
+      'picks the winner text colour for contrast on %s',
+      (colour, isOnDark) => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            status: ElectionStatus.FINISHED,
+            candidates: electionResultsFixture.candidates.map(
+              (candidate, index) => ({
+                ...candidate,
+                party: { ...candidate.party, colour },
+                result: { ...candidate.result, outcome: index === 0 },
+              }),
+            ),
+          },
+        });
+
+        const winnerBanner = screen.getByText('Winner').closest('div');
+        expect(winnerBanner?.classList.contains('winnerOnDark')).toBe(isOnDark);
+      },
+    );
+
+    it.each([
+      ['null', null],
+      ['blank', '   '],
+    ])('names the results link in English when CTA.text is %s', (_, text) => {
+      renderWithConfig({
+        results: {
+          ...electionResultsFixture,
+          CTA: { ...electionResultsFixture.CTA, text },
+          translations: null,
+        },
+      });
+
+      expect(
+        screen.getByRole('link', { name: 'See full results' }),
+      ).toBeInTheDocument();
+    });
+
+    it('leaves out the live label on a live page that has ended', () => {
+      renderWithConfig({ variant: 'live', showLiveLabel: false });
+
+      expect(screen.queryByText('LIVE')).not.toBeInTheDocument();
+      expect(screen.getByText(/Last updated/)).toBeInTheDocument();
     });
 
     it('does not render links without a destination', () => {
