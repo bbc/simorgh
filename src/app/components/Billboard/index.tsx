@@ -1,4 +1,5 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import useViewTracker from '#app/hooks/useViewTracker';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
 import { Summary, VISUAL_PROMINENCE } from '#app/models/types/curationData';
@@ -7,8 +8,7 @@ import Image from '#app/components/Image';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
 import Heading from '../Heading';
 import MaskedImage from '../MaskedImage';
-import styles from './index.styles';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 import Text from '../Text';
 import LivePulse from '../LivePulse';
 import LiveText from '../LiveText';
@@ -93,7 +93,7 @@ export default ({
     });
 
     return (
-      <div css={styles.imageContainer}>
+      <div className={styles.imageContainer}>
         <Image
           alt={altText}
           src={srcWebp}
@@ -114,47 +114,49 @@ export default ({
 
   return (
     <section role="region" aria-labelledby={id} data-testid={id}>
-      <div css={styles.headerContainer} {...viewTracker}>
+      <div className={styles.headerContainer} {...viewTracker}>
         <div
-          css={[
+          className={clsx(
             styles.backgroundContainer,
             isHighProminence
               ? styles.backgroundPlainBlack
               : styles.backgroundRedGradient,
-          ]}
+          )}
         />
         <div
-          css={[
+          className={clsx(
             styles.contentContainer,
             hasPromoItems && styles.contentContainerWithPromos,
-          ]}
+          )}
         >
-          <div css={[isHighProminence && styles.highProminenceRow]}>
+          <div
+            className={isHighProminence ? styles.highProminenceRow : undefined}
+          >
             {(!isLite || isHighProminence) && renderImage()}
             <div
-              css={[
+              className={clsx(
                 styles.textContainer,
                 isLite && !isHighProminence
                   ? styles.textContainerLite
                   : styles.textContainerWithImage,
                 isHighProminence && styles.textContainerHighProminence,
-              ]}
+              )}
             >
               <Heading
                 level={2}
                 size="paragon"
-                className={textStyles.heading}
+                className={styles.heading}
                 id={id}
               >
-                <a href={link} css={styles.link} {...clickTrackerHandler}>
+                <a href={link} className={styles.link} {...clickTrackerHandler}>
                   {showLiveLabel ? (
                     <div data-testid="billboard-live-label">
                       <LivePulse
                         width="24"
                         height="24"
-                        className={textStyles.liveLabelPulse}
+                        className={styles.liveLabelPulse}
                       />
-                      <LiveText css={styles.liveLabelText}>
+                      <LiveText className={styles.liveLabelText}>
                         <div>{heading}</div>
                       </LiveText>
                     </div>
@@ -164,23 +166,19 @@ export default ({
                 </a>
               </Heading>
               {description && (
-                <Text
-                  as="p"
-                  className={textStyles.description}
-                  css={styles.description}
-                >
+                <Text as="p" className={styles.description}>
                   {description}
                 </Text>
               )}
             </div>
           </div>
           {hasPromoItems && (
-            <div css={styles.curationGridSection}>
+            <div className={styles.curationGridSection}>
               {showMoreOnThisTitle && (
                 <Heading
                   level={2}
                   size="greatPrimer"
-                  className={textStyles.moreOnThisHeading}
+                  className={styles.moreOnThisHeading}
                 >
                   {showMoreOnThisTitle}
                 </Heading>

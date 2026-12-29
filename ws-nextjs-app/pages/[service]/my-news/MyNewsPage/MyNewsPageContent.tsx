@@ -18,7 +18,8 @@ import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import useUASRecentActivity from '#app/hooks/useUASRecentActivity';
 import useUASFollowedTopics from '#app/hooks/useUASFollowedTopics';
 import Text from '#app/components/Text';
-import styles from './styles';
+import clsx from 'clsx';
+import styles from './index.module.scss';
 import headingStyles from './headings.module.scss';
 
 const ITEMS_PER_PAGE = 24;
@@ -168,7 +169,7 @@ const MyNewsPageContent = ({
     }));
 
   const renderFollowedTopicsSection = () => (
-    <section ref={followedTopicsSectionRef} css={styles.section}>
+    <section ref={followedTopicsSectionRef} className={styles.section}>
       <Heading level={2} className={headingStyles.subheading} size="doublePica">
         {topicsLoading || topicsError || !hasTopics
           ? followedTopicsTitle
@@ -190,7 +191,7 @@ const MyNewsPageContent = ({
           {hasMoreTopicsThanLimit && (
             <button
               type="button"
-              css={styles.seeMoreButton}
+              className={styles.seeMoreButton}
               aria-expanded={areAllTopicsVisible}
               onClick={handleSeeMoreClick}
               onKeyDown={handleSeeMoreKeyDown}
@@ -198,10 +199,10 @@ const MyNewsPageContent = ({
             >
               {areAllTopicsVisible ? seeLessTopics : seeMoreTopics}
               <RightChevron
-                css={[
+                className={clsx(
                   styles.seeMoreIcon,
                   areAllTopicsVisible && styles.seeMoreIconFlipped,
-                ]}
+                )}
               />
             </button>
           )}
@@ -214,7 +215,7 @@ const MyNewsPageContent = ({
   );
 
   const renderSavedArticlesSection = () => (
-    <section css={styles.section}>
+    <section className={styles.section}>
       <Heading level={2} className={headingStyles.subheading} size="doublePica">
         {description}
       </Heading>

@@ -1,7 +1,7 @@
-import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
+import jalaali from '#lib/locales/jalaali';
 import '#lib/locales/moment/ps';
 import '#psammead/moment-timezone-include/tz/GMT';
-import jalaali from '../../../legacy/psammead/psammead-calendars/src';
+import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 

@@ -1,0 +1,31 @@
+@use '@scss/themeTokens' as theme;
+
+.link {
+  position: static;
+  color: theme.$palette-ebon;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  // inline-block resolves a focus indicator bug in Firefox high contrast mode
+  display: inline-block;
+
+  &::before {
+    bottom: 0;
+    content: '';
+    left: 0;
+    overflow: hidden;
+    position: absolute;
+    right: 0;
+    top: 0;
+    white-space: nowrap;
+    z-index: 1;
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+
+  &:visited {
+    color: theme.$palette-metal;
+  }
+}

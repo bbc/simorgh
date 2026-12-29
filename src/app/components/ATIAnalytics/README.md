@@ -2,6 +2,27 @@
 
 This directory contains code for logging events to ATI (Piano) Analytics.
 
+## Opera Mini page views
+
+Canonical and Lite pages use a separate ES5-compatible inline beacon for Opera
+Mini. It runs without hydration or the modern Lite device-processing script.
+Lite skips its normal page-view handler on Opera Mini to avoid double-counting;
+the fallback retains the Lite page's attribution.
+
+AMP keeps `amp-analytics` for browsers that support the AMP runtime. A native
+tracking image provides a JavaScript-free fallback for browsers without `srcset`,
+including Opera Mini. Its `src` is a static AMP page-view URL; its sole `srcset`
+candidate is an embedded transparent image. Other supported browsers select that
+data URI instead of requesting the fallback beacon, avoiding duplicate page views.
+The native image is permitted by the current AMP validator.
+
+The fallback preserves service, content and article freshness metadata, but omits
+the source URL and referrer macros that require the AMP runtime to expand them.
+It measures image loads rather than AMP's visibility event. This is capability
+detection, not a general AMP failure detector: a browser with `srcset` whose AMP
+runtime fails still will not send this fallback. Opera Mini proxy-mode delivery
+and AMP-cache transformations need real-device verification before release.
+
 ## Temporary article freshness tracking
 
 Articles temporarily repurpose `experience_presentation` on Reverb page views

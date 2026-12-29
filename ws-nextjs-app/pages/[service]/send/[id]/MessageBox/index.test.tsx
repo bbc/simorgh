@@ -120,6 +120,43 @@ describe('ErrorSummaryBox', () => {
 
     expect(unorderedList).not.toBeInTheDocument();
     expect(name).toBeInTheDocument();
+    expect(name?.parentElement).toHaveClass('singleItem');
+  });
+
+  it('applies the arrow and summary styles only when needed', () => {
+    const { container, rerender } = render(
+      <InvalidMessageBox
+        id="error"
+        messageCode={InvalidMessageCodes.FieldRequired}
+      />,
+    );
+
+    expect(container.querySelector('.errorArrow')).toBeInTheDocument();
+    expect(container.querySelector('.errorMessageBox')).not.toHaveClass(
+      'hasArrowStyle',
+    );
+    expect(container.querySelector('.errorMessageBox')).not.toHaveClass(
+      'focusIndicatorErrorSummary',
+    );
+
+    rerender(
+      <InvalidMessageBox
+        id="error"
+        messageCode={InvalidMessageCodes.ErrorSummary}
+        hasArrowStyle={false}
+        isErrorSummary
+      />,
+    );
+
+    expect(container.querySelector('.errorArrow')).not.toBeInTheDocument();
+    expect(container.querySelector('.errorMessageBox')).toHaveClass(
+      'hasArrowStyle',
+      'focusIndicatorErrorSummary',
+    );
+    expect(container.querySelector('.errorMessageBox')).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
   });
 
   it('should render links with href to input id and label name', async () => {

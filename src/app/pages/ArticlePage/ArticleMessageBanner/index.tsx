@@ -7,8 +7,7 @@ import { ArticleMessageBannerConfig } from '#app/models/types/serviceConfig';
 import MessageBanner from '#app/components/MessageBanner';
 import Text from '#app/components/Text';
 import { RequestContext } from '#app/contexts/RequestContext';
-import styles from './index.styles';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 
 type Props = {
   aboutTags: Tag[];
@@ -65,7 +64,7 @@ const ArticleMessageBanner = ({ aboutTags, taggings }: Props) => {
   return (
     <div
       data-testid="article-message-banner"
-      css={styles.articleMessageBannerWrapper}
+      className={styles.articleMessageBannerWrapper}
     >
       <MessageBanner
         description={bannerDefinition.description}
@@ -77,8 +76,7 @@ const ArticleMessageBanner = ({ aboutTags, taggings }: Props) => {
           as="strong"
           size="paragon"
           fontVariant="sansBold"
-          className={textStyles.mainText}
-          css={styles.mainText}
+          className={styles.mainText}
         >
           {bannerDefinition.heading}
         </Text>

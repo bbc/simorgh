@@ -1,4 +1,3 @@
-import { matchers } from '@emotion/jest';
 import {
   fireEvent,
   render,
@@ -11,8 +10,6 @@ import * as MaskedImage from '../MaskedImage';
 import * as viewTracking from '../../hooks/useViewTracker';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
 import { service as pidginService } from '../../lib/config/services/pidgin';
-
-expect.extend(matchers);
 
 jest.mock('../MaskedImage', () => ({
   __esModule: true,
@@ -140,12 +137,8 @@ describe('Billboard', () => {
       summaries.length > 1,
     );
     expect(maskedImageSpy).not.toHaveBeenCalled();
-    expect(heading.parentElement).toHaveStyleRule('min-height', '0', {
-      media: '(min-width: 63rem)',
-    });
-    expect(heading.parentElement).toHaveStyleRule('max-width', '100%', {
-      media: '(min-width: 63rem)',
-    });
+    expect(heading.parentElement).toHaveClass('textContainerLite');
+    expect(heading.parentElement).not.toHaveClass('textContainerWithImage');
 
     maskedImageSpy.mockRestore();
   });
@@ -165,12 +158,8 @@ describe('Billboard', () => {
       level: 2,
       name: title,
     }).parentElement;
-    expect(textContainer).toHaveStyleRule('min-height', '27.5rem', {
-      media: '(min-width: 63rem)',
-    });
-    expect(textContainer).toHaveStyleRule('max-width', '50%', {
-      media: '(min-width: 63rem)',
-    });
+    expect(textContainer).toHaveClass('textContainerWithImage');
+    expect(textContainer).not.toHaveClass('textContainerLite');
   });
 
   it('should have an masked image with the correct alt text', () => {
@@ -352,6 +341,34 @@ describe('Billboard', () => {
   });
 
   describe('High Prominence', () => {
+    it('retains the high prominence layout and plain background on Lite', () => {
+      render(
+        <Billboard
+          heading={title}
+          description={description}
+          link={link}
+          image={imageUrl}
+          altText={imageAlt}
+          prominence={VISUAL_PROMINENCE.HIGH}
+        />,
+        { service: 'pidgin', isLite: true },
+      );
+
+      const region = screen.getByRole('region');
+      const textContainer = screen.getByRole('heading', {
+        level: 2,
+        name: title,
+      }).parentElement;
+
+      expect(region.querySelector('.backgroundPlainBlack')).toBeInTheDocument();
+      expect(textContainer).toHaveClass(
+        'textContainerWithImage',
+        'textContainerHighProminence',
+      );
+      expect(textContainer).not.toHaveClass('textContainerLite');
+      expect(region.querySelector('.imageContainer')).toBeInTheDocument();
+    });
+
     it('renders a plain image without the masked image treatment', () => {
       const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
 

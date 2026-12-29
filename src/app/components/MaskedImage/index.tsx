@@ -1,8 +1,9 @@
-import { use } from 'react';
+import { use, type CSSProperties } from 'react';
+import clsx from 'clsx';
 import { ServiceContext } from '#contexts/ServiceContext';
 import Image from '#app/components/Image';
 import { prepareIchefImage } from '#app/utilities/imageSrcSets';
-import styles from './styles';
+import styles from './index.module.scss';
 
 type Props = {
   imageUrl?: string;
@@ -12,28 +13,6 @@ type Props = {
   showPlaceholder?: boolean;
   showVignette?: boolean;
   singleImageLayout?: boolean;
-};
-
-const getGradientStyles = ({
-  isRtl,
-  showVignette,
-  disableExtraWideMask,
-}: {
-  isRtl: boolean;
-  showVignette: boolean;
-  disableExtraWideMask: boolean;
-}) => {
-  if (showVignette) return [styles.vignette(isRtl)];
-
-  const gradients = [
-    isRtl ? styles.linearGradientRtl : styles.linearGradientLtr,
-  ];
-
-  if (disableExtraWideMask) {
-    gradients.push(styles.disableExtraWideMask(isRtl));
-  }
-
-  return gradients;
 };
 
 const MaskedImage = ({
@@ -46,7 +25,9 @@ const MaskedImage = ({
   singleImageLayout = false,
 }: Props) => {
   const { dir } = use(ServiceContext);
-  const isRtl = dir === 'rtl';
+  const maskDirection: CSSProperties & { '--mask-direction': string } = {
+    '--mask-direction': dir === 'rtl' ? '90deg' : '270deg',
+  };
 
   const { primarySrcset, primaryMimeType, fallbackSrcset, fallbackMimeType } =
     prepareIchefImage({
@@ -54,22 +35,14 @@ const MaskedImage = ({
       originalImageWidth: imageWidth,
     });
 
-  const shouldFillHeight = singleImageLayout;
-  const shouldDisableExtraWideMask = singleImageLayout;
-
-  const gradientStyles = getGradientStyles({
-    isRtl,
-    showVignette,
-    disableExtraWideMask: shouldDisableExtraWideMask,
-  });
-
   return (
     <div
-      css={[
+      className={clsx(
         styles.maskedImageWrapper,
-        ...gradientStyles,
-        shouldFillHeight && styles.fullHeight,
-      ]}
+        showVignette ? styles.vignette : styles.linearGradient,
+        singleImageLayout && styles.fullHeight,
+      )}
+      style={maskDirection}
     >
       <Image
         alt={altText}
@@ -79,7 +52,7 @@ const MaskedImage = ({
         mediaType={primaryMimeType || undefined}
         fallbackMediaType={fallbackMimeType || undefined}
         sizes="(min-width: 1008px) 660px, 100vw"
-        {...(shouldFillHeight ? {} : { width: 800, height: 533 })}
+        {...(singleImageLayout ? {} : { width: 800, height: 533 })}
         fetchPriority="high"
         preload
         placeholder={showPlaceholder}

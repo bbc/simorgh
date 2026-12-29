@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/aria-role */
 import styled from '@emotion/styled';
-import MediaIndicator from './MediaIndicator';
+import RoundedPlayButton from '#app/components/RoundedPlayButton';
 import { withEpisodeContext } from './helpers';
 
 const MediaIndicatorWrapper = styled.div`
@@ -69,7 +69,7 @@ const Link = ({
     >
       {showMediaIndicator && (
         <MediaIndicatorWrapper dir={dir} aria-hidden="true">
-          <MediaIndicator size="2.5rem" />
+          <RoundedPlayButton />
         </MediaIndicatorWrapper>
       )}
       <span

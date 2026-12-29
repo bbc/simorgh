@@ -84,15 +84,14 @@ const CanonicalATIAnalytics = ({
       {isLite &&
         addScript({
           script: sendPageViewBeaconLite,
-          parameters: [liteSiteReverbURL],
+          parameters: [liteSiteReverbURL, isOperaProxy],
           nonce,
         })}
-      {!isLite &&
-        addScript({
-          script: sendPageViewBeaconOperaMini,
-          parameters: [operaMiniPageViewReverbURL, isOperaProxy],
-          nonce,
-        })}
+      {addScript({
+        script: sendPageViewBeaconOperaMini,
+        parameters: [operaMiniPageViewReverbURL, isOperaProxy],
+        nonce,
+      })}
       {renderNoScriptTrackingPixel({ reverbParams })}
     </>
   );

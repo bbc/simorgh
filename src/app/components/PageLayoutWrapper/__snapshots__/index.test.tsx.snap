@@ -830,36 +830,7 @@ body.simorgh-player-fullscreen .emotion-1 {
   position: relative;
 }
 
-.emotion-134 {
-  content-visibility: auto;
-  contain-intrinsic-size: 33.125rem;
-}
-
-@media (min-width:15rem) {
-  .emotion-134 {
-    contain-intrinsic-size: 26.563rem;
-  }
-}
-
-@media (min-width:20) {
-  .emotion-134 {
-    contain-intrinsic-size: 23.438rem;
-  }
-}
-
-@media (min-width:25rem) {
-  .emotion-134 {
-    contain-intrinsic-size: 21.875rem;
-  }
-}
-
-@media (min-width:37.5rem) {
-  .emotion-134 {
-    contain-intrinsic-size: 17.188rem;
-  }
-}
-
-.emotion-137 {
+.emotion-135 {
   background-color: #B80000;
   min-height: 2.75rem;
   width: 100%;
@@ -877,26 +848,26 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width:15rem) {
-  .emotion-137 {
+  .emotion-135 {
     min-height: 3.75rem;
     padding: 0 0.5rem;
   }
 }
 
 @media (min-width:25rem) {
-  .emotion-137 {
+  .emotion-135 {
     min-height: 3.75rem;
     padding: 0 1rem;
   }
 }
 
 @media (min-width:37.5rem) {
-  .emotion-137 {
+  .emotion-135 {
     min-height: 4rem;
   }
 }
 
-.emotion-143 {
+.emotion-141 {
   font-size: 0.875rem;
   line-height: 1.125rem;
   font-family: ReithSans,Helvetica,Arial,sans-serif;
@@ -907,32 +878,32 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 20rem) and (max-width: 37.4375rem) {
-  .emotion-143 {
+  .emotion-141 {
     font-size: 0.875rem;
     line-height: 1.125rem;
   }
 }
 
 @media (min-width: 37.5rem) {
-  .emotion-143 {
+  .emotion-141 {
     font-size: 0.8125rem;
     line-height: 1rem;
   }
 }
 
 @media (max-width: 24.9375rem) {
-  .emotion-143 {
+  .emotion-141 {
     padding: 0 0.5rem;
   }
 }
 
-.emotion-144 {
+.emotion-142 {
   max-width: 63rem;
   margin: 0 auto;
   padding-top: 0.5rem;
 }
 
-.emotion-145 {
+.emotion-143 {
   border-bottom: 0.0625rem solid #3F3F42;
   -webkit-column-count: 4;
   column-count: 4;
@@ -942,14 +913,14 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @supports (grid-template-columns: fit-content(200px)) {
-  .emotion-145 {
+  .emotion-143 {
     display: grid;
     grid-auto-flow: column;
   }
 }
 
 @media (max-width: 14.9375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-auto-flow: row;
     -webkit-column-count: 1;
     column-count: 1;
@@ -957,7 +928,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-column-gap: 0.5rem;
     grid-template-columns: repeat(2, 1fr);
     -webkit-column-count: 2;
@@ -966,7 +937,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(3, 1fr);
     -webkit-column-count: 3;
@@ -975,7 +946,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(4, 1fr);
     -webkit-column-count: 4;
@@ -984,7 +955,7 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 80rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-column-gap: 1rem;
     grid-template-columns: repeat(5, 1fr);
     -webkit-column-count: 5;
@@ -992,7 +963,7 @@ body.simorgh-player-fullscreen .emotion-1 {
   }
 }
 
-.emotion-145>li:first-of-type {
+.emotion-143>li:first-of-type {
   border-bottom: 0.0625rem solid #3F3F42;
   padding: 0.5rem 0;
   margin-bottom: 0.5rem;
@@ -1003,43 +974,43 @@ body.simorgh-player-fullscreen .emotion-1 {
 }
 
 @media (min-width: 15rem) and (max-width: 37.4375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-template-rows: repeat(4, auto);
   }
 }
 
 @media (min-width: 37.5rem) and (max-width: 62.9375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
 @media (min-width: 63rem) and (max-width: 79.9375rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
 @media (min-width: 80rem) {
-  .emotion-145 {
+  .emotion-143 {
     grid-template-rows: repeat(3, auto);
   }
 }
 
-.emotion-146 {
+.emotion-144 {
   min-width: 50%;
   -webkit-column-gap: 1rem;
   column-gap: 1rem;
   break-inside: avoid-column;
 }
 
-.emotion-147 {
+.emotion-145 {
   color: #FFFFFF;
   margin: 0;
   padding: 1rem 0;
 }
 
-.emotion-147 a {
+.emotion-145 a {
   padding: 0;
 }
 
@@ -1550,11 +1521,11 @@ body.simorgh-player-fullscreen .emotion-1 {
       </h2>
     </div>
     <footer
-      class="emotion-134 emotion-135"
+      class="footer"
       role="contentinfo"
     >
       <div
-        class="emotion-17 emotion-137 emotion-19"
+        class="emotion-17 emotion-135 emotion-19"
       >
         <div
           class="brand-svg-wrapper emotion-20 emotion-21"
@@ -1593,17 +1564,17 @@ body.simorgh-player-fullscreen .emotion-1 {
         </div>
       </div>
       <div
-        class="emotion-143"
+        class="emotion-141"
       >
         <div
-          class="emotion-144"
+          class="emotion-142"
         >
           <ul
-            class="emotion-145"
+            class="emotion-143"
             role="list"
           >
             <li
-              class="emotion-146"
+              class="emotion-144"
             >
               <a
                 class="link focusIndicatorInvert"
@@ -1662,7 +1633,7 @@ body.simorgh-player-fullscreen .emotion-1 {
             </li>
           </ul>
           <p
-            class="emotion-147"
+            class="emotion-145"
           >
             <span
               lang="en-GB"

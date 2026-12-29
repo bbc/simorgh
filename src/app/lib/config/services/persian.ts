@@ -1,6 +1,6 @@
 import 'moment/locale/fa';
 import '#psammead/moment-timezone-include/tz/GMT';
-import jalaali from '#psammead/psammead-calendars/src';
+import jalaali from '#lib/locales/jalaali';
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';

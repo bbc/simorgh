@@ -1,0 +1,6 @@
+@mixin heading($font-family, $font-weight) {
+  html [data-error-main-heading] {
+    font-family: $font-family;
+    font-weight: $font-weight;
+  }
+}

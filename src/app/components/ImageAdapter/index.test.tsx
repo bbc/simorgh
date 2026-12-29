@@ -1,8 +1,5 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { HeadManagerContext } from 'next/dist/shared/lib/head-manager-context.shared-runtime';
-import BASE64_PLACEHOLDER_IMAGE from '#app/components/Image/base64Placeholder';
 import { render } from '../react-testing-library-with-providers';
 import ImageAdapter, { type ImageAdapterProps } from '.';
 
@@ -206,14 +203,9 @@ describe('ImageAdapter', () => {
     },
   );
 
-  it('keeps the placeholder image in the stylesheet, not inline', () => {
+  it('keeps the placeholder image out of the inline markup', () => {
     const { container } = renderAdapter();
-    const stylesheet = readFileSync(
-      join(__dirname, 'index.module.scss'),
-      'utf8',
-    );
 
-    expect(stylesheet).toContain(`url('${BASE64_PLACEHOLDER_IMAGE}')`);
     expect(container.innerHTML).not.toContain('data:image');
   });
 

@@ -1,6 +1,6 @@
 import SportBadge from './sport-badge/index';
 import TeamName from './team-name';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { Alignment, BadgeSize } from '../types';
 
 interface TeamProps {
@@ -30,7 +30,12 @@ const Team = ({
 
   if (alignment === 'home') {
     return (
-      <div css={styles.team(isConciseView, shouldHideBadges, 'home')}>
+      <div
+        className={styles.team}
+        data-alignment="home"
+        data-concise={isConciseView}
+        data-hide-badges={shouldHideBadges}
+      >
         <TeamName
           fullName={name}
           shortName={shortName}
@@ -49,7 +54,12 @@ const Team = ({
     );
   }
   return (
-    <div css={styles.team(isConciseView, shouldHideBadges, 'away')}>
+    <div
+      className={styles.team}
+      data-alignment="away"
+      data-concise={isConciseView}
+      data-hide-badges={shouldHideBadges}
+    >
       {!shouldHideBadges && (
         <SportBadge
           urn={urn}

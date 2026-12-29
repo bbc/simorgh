@@ -1,4 +1,5 @@
 import { use, MouseEvent } from 'react';
+import clsx from 'clsx';
 
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
@@ -8,8 +9,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import { Translations } from '../../models/types/translations';
 import useViewTracker from '../../hooks/useViewTracker';
 
-import consentBannerCss from './ConsentBanner.styles';
-import textStyles from './ConsentBanner.module.scss';
+import styles from './ConsentBanner.module.scss';
 import { ConsentBannerProviders, getEventTrackingData } from '.';
 
 type BannerUrls = {
@@ -180,10 +180,7 @@ const ConsentBanner = ({
     <div
       data-testid="consentBanner"
       id={`consentBanner${id ? `-${id}` : ''}`}
-      css={[
-        consentBannerCss.parent,
-        isLive && consentBannerCss.tranparentBorder,
-      ]}
+      className={clsx(styles.parent, isLive && styles.transparentBorder)}
       {...viewTracker}
     >
       <Text
@@ -194,7 +191,7 @@ const ConsentBanner = ({
       >
         {consentTranslations.heading}
       </Text>
-      <Paragraph data-testid="banner-body" className={textStyles.textBody}>
+      <Paragraph data-testid="banner-body" className={styles.textBody}>
         {consentTranslations.body}
       </Paragraph>
       <Text
@@ -202,8 +199,7 @@ const ConsentBanner = ({
         type="button"
         data-testid="banner-button"
         fontVariant="sansBold"
-        css={consentBannerCss.button}
-        className={textStyles.button}
+        className={styles.button}
         {...clickHandler}
       >
         {consentTranslations.button}

@@ -1,5 +1,57 @@
 @use '@scss/themeTokens' as theme;
 
+.liveLabelContainer {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-inline-start: theme.$spacings-double;
+}
+
+.liveLabelText {
+  :global(span:first-of-type) {
+    color: theme.$palette-live-light;
+    vertical-align: middle;
+    position: relative;
+
+    @media #{theme.$mediaQueries-group-3-min-width} {
+      @include theme.typography-from-scale-and-variant(paragon, 'sans-bold');
+    }
+  }
+}
+
+.liveLabelTextWithImage {
+  :global(span:first-of-type) {
+    display: inline;
+  }
+
+  :global(span:nth-of-type(3)) {
+    margin-top: theme.$spacings-double;
+  }
+}
+
+.liveLabelTextWithoutImage {
+  :global(span:first-of-type) {
+    display: inline-flex;
+    overflow-wrap: anywhere;
+    margin-inline-end: 0;
+
+    @media #{theme.$mediaQueries-group-0-max-width} {
+      display: inline;
+    }
+
+    @media #{theme.$mediaQueries-group-4-min-width} {
+      width: calc(
+        100% / 3 - (theme.$spacings-half + theme.$spacings-quadruple)
+      );
+      @include theme.typography-from-scale-and-variant(paragon, 'sans-bold');
+    }
+
+    @media #{theme.$mediaQueries-group-5-min-width} {
+      width: calc(25% - (theme.$spacings-half + theme.$spacings-quadruple));
+    }
+  }
+}
+
 // Qualified with `svg` so it beats LivePulse's own `.pulseContainer` rule
 svg.liveLabelPulse {
   width: theme.$spacings-half + theme.$spacings-double;

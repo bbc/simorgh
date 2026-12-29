@@ -1,5 +1,102 @@
 @use '@scss/themeTokens' as theme;
+@use '../Image/base64Placeholder' as placeholder;
+
+$image-size-group-1: theme.pixelsToRem-px-to-rem(80);
+$image-size-group-2: theme.pixelsToRem-px-to-rem(55);
+$image-size-group-3: theme.pixelsToRem-px-to-rem(80);
+$image-size-group-4: theme.pixelsToRem-px-to-rem(67);
+
+.container {
+  margin-top: theme.$spacings-quadruple;
+  margin-bottom: theme.$spacings-triple;
+}
 
 h2.heading {
   margin-bottom: theme.$spacings-triple;
+}
+
+.unorderedList {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  list-style-type: none;
+  gap: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    grid-template-columns: repeat(4, 1fr);
+    gap: theme.$spacings-triple;
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    gap: theme.$spacings-double;
+  }
+}
+
+// Qualified by .item to beat the Image wrapper's own single-class height.
+.item .image {
+  width: $image-size-group-1;
+  height: $image-size-group-1;
+  flex-shrink: 0;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    width: $image-size-group-2;
+    height: $image-size-group-2;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: $image-size-group-3;
+    height: $image-size-group-3;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: $image-size-group-4;
+    height: $image-size-group-4;
+  }
+}
+
+.placeholder {
+  background-image: placeholder.$image;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: 75%;
+  background-color: theme.$palette-lunar;
+  border: theme.pixelsToRem-px-to-rem(1) theme.$palette-stone solid;
+}
+
+.link {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+  color: theme.$palette-grey-10;
+  text-decoration: none;
+  overflow: hidden;
+
+  &:visited {
+    color: theme.$palette-grey-6;
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+    text-decoration-thickness: theme.pixelsToRem-px-to-rem(2);
+  }
+
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    content: '';
+  }
 }

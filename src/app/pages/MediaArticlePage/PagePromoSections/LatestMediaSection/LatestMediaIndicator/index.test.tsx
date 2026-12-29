@@ -1,11 +1,9 @@
-import { useMemo } from 'react';
 import {
   render,
   screen,
 } from '../../../../../components/react-testing-library-with-providers';
 
 import LatestMediaIndicator from '.';
-import PromoContext from '../../../../../legacy/components/OptimoPromos/PromoContext';
 import { Media } from '../types';
 
 interface FixtureProps {
@@ -13,14 +11,9 @@ interface FixtureProps {
   mediaType?: Media;
 }
 
-const Fixture = ({ duration, mediaType }: FixtureProps) => {
-  const memoizedValue = useMemo(() => ({ mediaType }), [mediaType]);
-  return (
-    <PromoContext.Provider value={memoizedValue}>
-      <LatestMediaIndicator duration={duration} />
-    </PromoContext.Provider>
-  );
-};
+const Fixture = ({ duration, mediaType }: FixtureProps) => (
+  <LatestMediaIndicator duration={duration} mediaType={mediaType} />
+);
 
 describe('Latest Media Indicator', () => {
   it('should render formatted duration when a valid duration is provided', () => {

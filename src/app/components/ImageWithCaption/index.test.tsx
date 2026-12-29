@@ -1,7 +1,4 @@
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { blockContainingText, blockArrayModel } from '#models/blocks';
 import {
   render,
@@ -14,8 +11,11 @@ import ImageContainer from './index';
 describe('Image', () => {
   describe('with no data', () => {
     suppressPropWarnings(['blocks', 'array']);
-    // @ts-expect-error - image block is missing
-    isNull('should return null', <ImageContainer sizes="100vw" />);
+    it('should return null', () => {
+      // @ts-expect-error - image block is missing
+      const { container } = render(<ImageContainer sizes="100vw" />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
   describe('with data', () => {
     const rawImageBlock = {
@@ -68,10 +68,12 @@ describe('Image', () => {
 
     describe('with no rawImageBlock', () => {
       suppressPropWarnings(['Missing', 'rawImage']);
-      isNull(
-        'should return null',
-        <ImageContainer sizes="100vw" {...dataWithoutRawImageBlock} />,
-      );
+      it('should return null', () => {
+        const { container } = render(
+          <ImageContainer sizes="100vw" {...dataWithoutRawImageBlock} />,
+        );
+        expect(container).toBeEmptyDOMElement();
+      });
     });
 
     describe('with no altTextBlock', () => {
@@ -96,6 +98,13 @@ describe('Image', () => {
       const sourceEl = document.querySelector('img');
       const sizesAttribute = sourceEl?.getAttribute('sizes');
       expect(sizesAttribute).toBe('100vw');
+    });
+    it('should combine its own figure class with a consumer className', () => {
+      render(
+        <ImageContainer sizes="100vw" className="consumerClass" {...data} />,
+      );
+      const figureEl = document.querySelector('figure');
+      expect(figureEl).toHaveClass('figure', 'consumerClass');
     });
     it('should preload an image if the image is before the 5th block', async () => {
       render(

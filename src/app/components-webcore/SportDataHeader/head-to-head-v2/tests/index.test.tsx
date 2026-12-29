@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import {
   render,
   screen,
+  within,
 } from '#app/components/react-testing-library-with-providers';
 import * as fetchPolledData from '#app/lib/utilities/fetchPolledData';
 import sportData from '../fixture/sportData';
@@ -67,6 +68,9 @@ const renderHeadToHead = ({
   );
 
 const asH2HData = (data: unknown) => data as HeadToHeadV2Data;
+
+const getProgressText = (text: string) =>
+  within(screen.getByTestId('match-progress-full')).getByText(text);
 
 describe('Skipped Tests for MVP', () => {
   // skipped - we do not support concise view in MVP
@@ -290,7 +294,7 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTime = screen.getByText('FT 2-2');
-    const extraTime = screen.getByText("98' ET");
+    const extraTime = getProgressText("98' ET");
     const minsInProgress = screen.getByText(
       '98 minutes extra time , in progress',
     );
@@ -314,7 +318,7 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTime = screen.getByText('FT 2-2');
-    const pens = screen.getByText('Penalties 1-1');
+    const pens = getProgressText('Penalties 1-1');
     const a11yFTScore = screen.getByText('Full Time Liepāja 2 , Gjilani 2');
     const a11yHTScore = screen.getByText('Half Time Liepāja 1 , Gjilani 1');
     const a11ySummary = screen.getByText(
@@ -334,9 +338,9 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTime = screen.getByText('FT 2-2');
-    const pens = screen.getByText('Penalties');
+    const pens = getProgressText('Penalties');
     const excludedPensScore = screen.queryByText('Penalties 1-0');
-    const a11yPenPeriod = screen.getByText('Penalties');
+    const a11yPenPeriod = getProgressText('Penalties');
     const a11yFTScore = screen.getByText('Full Time Liepāja 2 , Gjilani 2');
     const a11yHTScore = screen.getByText('Half Time Liepāja 1 , Gjilani 1');
     const a11ySummary = screen.getByText(
@@ -357,7 +361,7 @@ describe('Head to Head Component', () => {
     renderHeadToHead({ data: asH2HData(inPens90Data) });
 
     const halfTimeScore = screen.getByText('HT 2-3');
-    const pens = screen.getByText('Penalties 2-3');
+    const pens = getProgressText('Penalties 2-3');
     const a11yPenPeriod = screen.getByText('Penalties Liepāja 2 , Gjilani 3');
     const a11yHTScore = screen.getByText('Half Time Liepāja 2 , Gjilani 3');
     const a11ySummary = screen.getByText(
@@ -405,7 +409,7 @@ describe('Head to Head Component', () => {
     renderHeadToHead({ data: asH2HData(inPens90Data) });
 
     const halfTimeScore = screen.queryByText('HT 2-3');
-    const pens = screen.queryByText('Penalties 2-3');
+    const pens = getProgressText('Penalties 2-3');
     const a11yPenPeriod = screen.queryByText('Penalties Liepāja 2 , Gjilani 3');
     const a11yHTScore = screen.queryByText('Half Time Liepāja 2 , Gjilani 3');
     const a11ySummary = screen.queryByText(
@@ -424,9 +428,9 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.queryByText('HT 1-1');
     const fullTime = screen.queryByText('FT 2-2');
-    const pens = screen.queryByText('Penalties');
+    const pens = getProgressText('Penalties');
     const excludedPensScore = screen.queryByText('Penalties 1-0');
-    const a11yPenPeriod = screen.queryByText('Penalties');
+    const a11yPenPeriod = getProgressText('Penalties');
     const a11yFTScore = screen.queryByText('Full Time Liepāja 2 , Gjilani 2');
     const a11yHTScore = screen.queryByText('Half Time Liepāja 1 , Gjilani 1');
     const a11ySummary = screen.queryByText(
@@ -480,7 +484,7 @@ describe('Head to Head Component', () => {
 
     const homeTeam = screen.getAllByText('Liepāja');
     const awayTeam = screen.getAllByText('Gjilani');
-    const matchProgress = screen.getByText('Suspended');
+    const matchProgress = getProgressText('Suspended');
     const runningScore = screen.getAllByText('0');
 
     expect(homeTeam).toHaveLength(3);
@@ -513,7 +517,7 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 0-0');
     const fullTimeScore = screen.getByText('FT 1-1');
-    const period = screen.getByText('AET');
+    const period = getProgressText('AET');
     const a11yAETPeriod = screen.getByText('After extra time');
     const a11yFTScore = screen.getByText(
       'Full Time Southampton 1 , Liverpool 1',
@@ -537,7 +541,7 @@ describe('Head to Head Component', () => {
   test('renders head to head with the full time scores of PostEvent aet', () => {
     renderHeadToHead({ data: asH2HData(postEventAETData) });
 
-    const period = screen.queryByText('AET');
+    const period = getProgressText('AET');
     const homeScore = screen.getByText('1');
     const awayScore = screen.getByText('2');
     const a11yAETPeriod = screen.queryByText('After extra time');
@@ -594,8 +598,8 @@ describe('Head to Head Component', () => {
     });
 
     const halfTimeScore = screen.getByText('HT 1-1');
-    const aggScore = screen.getByText('(Agg 1-2)');
-    const period = screen.getByText('FT');
+    const aggScore = getProgressText('(Agg 1-2)');
+    const period = getProgressText('FT');
     const a11yAggScore = screen.getByText(
       'Aggregate score Southampton 1 , Liverpool 2',
     );
@@ -630,8 +634,8 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 2-1');
     const fullTimeScore = screen.getByText('FT 2-2');
-    const aggScore = screen.getByText('(Agg 5-3)');
-    const period = screen.getByText('AET');
+    const aggScore = getProgressText('(Agg 5-3)');
+    const period = getProgressText('AET');
     const a11yAggScore = screen.getByText(
       'Aggregate score Southampton 5 , Liverpool 3',
     );
@@ -664,7 +668,7 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTimeScore = screen.queryByText('FT 1-1');
-    const period = screen.getByText('FT');
+    const period = getProgressText('FT');
     const a11yFTPeriod = screen.getByText('Full time');
     const a11yPenScore = screen.getByText('Liverpool win 5 - 3 on penalties');
     const a11yHTScore = screen.getByText(
@@ -709,7 +713,7 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTime = screen.getByText('FT 1-1');
-    const aet = screen.getByText('AET');
+    const aet = getProgressText('AET');
     const a11yAetPeriod = screen.getByText('After extra time');
     const a11yPenScore = screen.getByText('Southampton win 5 - 3 on penalties');
     const a11yFTScore = screen.getByText(
@@ -748,8 +752,8 @@ describe('Head to Head Component', () => {
 
     const halfTimeScore = screen.getByText('HT 1-1');
     const fullTime = screen.getByText('FT 1-1');
-    const aet = screen.getByText('AET');
-    const agg = screen.getByText('(Agg 2-2)');
+    const aet = getProgressText('AET');
+    const agg = getProgressText('(Agg 2-2)');
     const a11yAetPeriod = screen.getByText('After extra time');
     const a11yAggScore = screen.getByText(
       'Aggregate score Southampton 2 , Liverpool 2',

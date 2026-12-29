@@ -1,5 +1,175 @@
 @use '@scss/themeTokens' as theme;
 
+.link {
+  text-decoration: none;
+  display: block;
+  color: theme.$palette-white;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    content: '';
+  }
+}
+
+.headerContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    border: solid theme.pixelsToRem-px-to-rem(3) transparent;
+  }
+}
+
+.backgroundContainer {
+  z-index: 2;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.backgroundRedGradient {
+  background: linear-gradient(
+    to left bottom,
+    rgba(80, 0, 0, 1) 10%,
+    rgba(40, 0, 0, 1) 50%
+  );
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    background: linear-gradient(
+      to left,
+      rgba(80, 0, 0, 1) 10%,
+      rgba(40, 0, 0, 1) 50%
+    );
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    background: linear-gradient(
+      to bottom,
+      rgba(130, 0, 0, 1) 10%,
+      rgba(40, 0, 0, 1) 70%
+    );
+  }
+}
+
+.backgroundPlainBlack {
+  background: theme.$palette-black;
+}
+
+.imageContainer {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-quadruple 0;
+    padding-inline-end: theme.$spacings-double;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+}
+
+.highProminenceRow {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+}
+
+.contentContainer {
+  z-index: 3;
+  overflow: hidden;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: theme.$gridWidths-grid-width-1280;
+    margin: 0 auto;
+    position: relative;
+    width: 100%;
+  }
+}
+
+.contentContainerWithPromos {
+  padding-bottom: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-bottom: 0;
+  }
+}
+
+.liveLabelText span:first-of-type {
+  color: theme.$palette-live-light;
+  padding-bottom: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding-bottom: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-bottom: theme.$spacings-full;
+  }
+}
+
+.textContainer {
+  padding: theme.$spacings-full theme.$spacings-full theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-full theme.$spacings-double theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-double;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.textContainerWithImage {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: theme.pixelsToRem-px-to-rem(440);
+    max-width: 50%;
+  }
+}
+
+.textContainerLite {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: 0;
+    max-width: 100%;
+  }
+}
+
+.textContainerHighProminence {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: 0;
+    width: 50%;
+  }
+}
+
+.curationGridSection {
+  width: 100%;
+  padding: theme.$spacings-full theme.$spacings-double 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+
+  @media #{theme.$mediaQueries-group-1-max-width} {
+    padding-left: theme.$spacings-full;
+    padding-right: theme.$spacings-full;
+  }
+}
+
 h2.heading,
 h2.moreOnThisHeading {
   color: theme.$palette-white;
@@ -24,6 +194,7 @@ h2.moreOnThisHeading {
 
 p.description {
   color: theme.$palette-grey-2;
+  margin: 0;
 }
 
 h2.heading svg.liveLabelPulse {

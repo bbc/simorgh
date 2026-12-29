@@ -8,7 +8,7 @@ import {
   ValidationConditions,
 } from '../../../types';
 import { useFormContext } from '../../../FormContext';
-import styles from '../styles';
+import styles from './index.module.scss';
 import {
   AUDIO_SVG_DATA_URI,
   DOCUMENT_SVG_DATA_URI,
@@ -108,12 +108,12 @@ export default ({
     const showErrorBox = fileData.messageCode && hasAttemptedSubmit;
 
     return (
-      <li css={styles.fileListItem} key={key}>
-        <div css={styles.fileDetails}>
-          <div css={styles.fileThumbnailContainer}>
+      <li className={styles.fileListItem} key={key}>
+        <div className={styles.fileDetails}>
+          <div className={styles.fileThumbnailContainer}>
             <img
               data-testid="thumbnail"
-              css={
+              className={
                 isThumbnailSvg
                   ? styles.fileThumbnailSvg
                   : styles.fileThumbnailImg
@@ -132,7 +132,7 @@ export default ({
             {file.name}
           </span>
           <button
-            css={styles.focusIndicatorInput}
+            className={styles.focusIndicatorInput}
             type="button"
             aria-describedby={ariaDescribedById}
             onClick={() =>
@@ -157,7 +157,7 @@ export default ({
   });
 
   return (
-    <ul role="list" css={styles.fileList}>
+    <ul role="list" className={styles.fileList}>
       {listItems}
     </ul>
   );

@@ -17,7 +17,7 @@ import {
   ACCOUNT_BANNER_LAST_DISMISS_KEY,
   isAccountPromoBannerVisible,
 } from './utilities';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 type AccountPromotionalBannerProps = {
   experimentName?: string;
@@ -116,7 +116,7 @@ const AccountPromotionalBanner = ({
           })}
         </Helmet>
       )}
-      <div css={styles.bannerWrapper} {...viewTracker}>
+      <div className={styles.bannerWrapper} {...viewTracker}>
         <PromotionalBanner
           id="account-promotional-banner"
           title={title}

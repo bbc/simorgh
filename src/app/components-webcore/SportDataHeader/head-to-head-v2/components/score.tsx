@@ -1,5 +1,5 @@
 import { isLiveStatus } from '../helpers/event-status-groups';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { EventStatusType } from '../types';
 
 const MATCH_STATUS_LETTERS: Record<string, string> = {
@@ -27,10 +27,10 @@ const Score = ({
   const awayScore = awayScoreUnconfirmed || away;
 
   return (
-    <div css={styles.score} data-testid="score" aria-hidden="true">
-      <div css={styles.homeScore}>{matchStatusLetter || homeScore}</div>
-      <div css={styles.verticalLine({ isLive: isLiveStatus(status) })} />
-      <div css={styles.awayScore}>{matchStatusLetter || awayScore}</div>
+    <div className={styles.score} data-testid="score" aria-hidden="true">
+      <div className={styles.homeScore}>{matchStatusLetter || homeScore}</div>
+      <div className={styles.verticalLine} data-live={isLiveStatus(status)} />
+      <div className={styles.awayScore}>{matchStatusLetter || awayScore}</div>
     </div>
   );
 };

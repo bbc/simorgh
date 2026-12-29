@@ -55,9 +55,6 @@ exports[`Toggles Config when application environment is live should contain corr
   "nextJsImageAdapter": {
     "enabled": false,
   },
-  "nielsenAnalytics": {
-    "enabled": true,
-  },
   "onDemandRadioSchedule": {
     "enabled": false,
   },
@@ -181,9 +178,6 @@ exports[`Toggles Config when application environment is local should contain cor
   "nextJsImageAdapter": {
     "enabled": false,
   },
-  "nielsenAnalytics": {
-    "enabled": true,
-  },
   "onDemandRadioSchedule": {
     "enabled": true,
   },
@@ -301,9 +295,6 @@ exports[`Toggles Config when application environment is test should contain corr
   },
   "nextJsImageAdapter": {
     "enabled": false,
-  },
-  "nielsenAnalytics": {
-    "enabled": true,
   },
   "onDemandRadioSchedule": {
     "enabled": true,

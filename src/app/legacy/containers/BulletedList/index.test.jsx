@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import * as viewTracking from '#hooks/useViewTracker';
 import * as clickTracking from '#hooks/useClickTrackerHandler';
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../components/react-testing-library-with-providers';
 import BulletedListContainer from './index';
 import { listItemD, listItemE, orderedList } from './fixtures';

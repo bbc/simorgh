@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { createContext, PropsWithChildren, useMemo } from 'react';
 import {
   Environments,

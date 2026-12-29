@@ -1,5 +1,18 @@
 @use '@scss/themeTokens' as theme;
 
+.topStoriesWrapper {
+  border: theme.pixelsToRem-px-to-rem(3) solid transparent;
+  height: 100%;
+}
+
+.title {
+  @include theme.fontSizes-gel-font-size(pica);
+}
+
+.inlineTitle {
+  display: inline;
+}
+
 time.timestamp {
   padding-top: theme.$spacings-full;
 }

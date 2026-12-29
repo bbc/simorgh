@@ -1,9 +1,10 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import useToggle from '#hooks/useToggle';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { SERVICES_WITH_NEW_NAV } from '../../Navigation/config';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 const ScriptLink = () => {
   const { scriptLink, service } = use(ServiceContext);
@@ -28,19 +29,20 @@ const ScriptLink = () => {
   pathPartsWithoutExtension[currentVariantIndex] = alternateVariant;
   const pathToVariant = pathPartsWithoutExtension.join('/');
   const useNewNavigationStyles = SERVICES_WITH_NEW_NAV.includes(service);
-  const linkStyles = useNewNavigationStyles ? styles.newNavLink : styles.link;
-  const containerStyles = useNewNavigationStyles
+  const linkClassName = useNewNavigationStyles
+    ? styles.newNavLink
+    : styles.link;
+  const containerClassName = useNewNavigationStyles
     ? styles.newNavContainer
     : styles.container;
 
   return (
     <a
-      css={linkStyles}
       href={pathToVariant}
       data-variant={alternateVariant}
-      className="focusIndicatorRemove"
+      className={clsx(linkClassName, 'focusIndicatorRemove')}
     >
-      <span css={containerStyles}>{text}</span>
+      <span className={containerClassName}>{text}</span>
     </a>
   );
 };

@@ -8,13 +8,48 @@ const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
 // matches to token starts so long tokens without "__" are scanned in linear time.
 const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
 const MAX_CACHED_SELECTORS = 20000;
+const MAX_CACHEABLE_STYLESHEET_LENGTH = 64 * 1024;
+const MAX_CACHED_STYLESHEETS = 32;
 const logger = nodeLogger(__filename);
 
-type CandidateSelector = { text: string; requiredClasses: string[] };
+type CandidateSelector = {
+  text: string;
+  requiredClasses: string[];
+  requiredAttributes: string[];
+};
+
+const IOS_STANDALONE_ATTRIBUTE = 'data-is-ios-standalone';
+const RENDERED_HTML_ATTRIBUTES = new Set([
+  'data-error-main-heading',
+  'data-error-main-status',
+  IOS_STANDALONE_ATTRIBUTE,
+]);
+const IOS_STANDALONE_FONT_FAMILIES = new Set([
+  'ReithSansIOSStandalone',
+  'ReithSerifIOSStandalone',
+]);
+
+const parsedStylesheetCache = new Map<string, Root>();
 
 // Selectors come from static build chunks, so parse each one once rather than
 // on every AMP/Lite request.
 const candidateSelectorCache = new Map<string, CandidateSelector[]>();
+
+const parseStylesheet = (css: string): Root => {
+  const cachedRoot = parsedStylesheetCache.get(css);
+  // Tree-shaking mutates the root, so each request must work on its own clone.
+  if (cachedRoot) return cachedRoot.clone();
+
+  const root = postcss.parse(css);
+  if (css.length <= MAX_CACHEABLE_STYLESHEET_LENGTH) {
+    if (parsedStylesheetCache.size >= MAX_CACHED_STYLESHEETS) {
+      parsedStylesheetCache.clear();
+    }
+    parsedStylesheetCache.set(css, root.clone());
+  }
+
+  return root;
+};
 
 const toCandidateSelectors = (selectorList: string) => {
   const selectors: CandidateSelector[] = [];
@@ -29,6 +64,12 @@ const toCandidateSelectors = (selectorList: string) => {
         requiredClasses: selector.nodes.flatMap(node =>
           node.type === 'class' && CSS_MODULE_CLASS.test(node.value)
             ? [node.value]
+            : [],
+        ),
+        requiredAttributes: selector.nodes.flatMap(node =>
+          node.type === 'attribute' &&
+          RENDERED_HTML_ATTRIBUTES.has(node.attribute)
+            ? [node.attribute]
             : [],
         ),
       });
@@ -64,20 +105,41 @@ const removeEmptyConditionalAtRules = (root: Root) => {
   });
 };
 
+const removeIOSStandaloneFontFaces = (root: Root) => {
+  root.walkAtRules('font-face', fontFace => {
+    let family: string | undefined;
+    fontFace.walkDecls('font-family', declaration => {
+      family = declaration.value.replace(/^['"]|['"]$/g, '');
+    });
+
+    if (family && IOS_STANDALONE_FONT_FAMILIES.has(family)) {
+      fontFace.remove();
+    }
+  });
+};
+
 const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
   // Include all HTML tokens, not just class attributes, to retain classes used
   // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
   const renderedTokens = new Set(renderedHtml.match(MODULE_CLASS_TOKEN));
 
   try {
-    const root = postcss.parse(css);
+    const root = parseStylesheet(css);
 
     root.walkRules(rule => {
-      if (!rule.selector.includes('__')) return;
+      const hasModuleClass = rule.selector.includes('__');
+      const hasRenderedHtmlAttribute = [...RENDERED_HTML_ATTRIBUTES].some(
+        attribute => rule.selector.includes(attribute),
+      );
+      if (!hasModuleClass && !hasRenderedHtmlAttribute) return;
 
       const selectors = getCandidateSelectors(rule.selector);
-      const usedSelectors = selectors.filter(({ requiredClasses }) =>
-        requiredClasses.every(className => renderedTokens.has(className)),
+      const usedSelectors = selectors.filter(
+        ({ requiredClasses, requiredAttributes }) =>
+          requiredClasses.every(className => renderedTokens.has(className)) &&
+          requiredAttributes.every(attribute =>
+            renderedHtml.includes(attribute),
+          ),
       );
 
       if (!usedSelectors.length) {
@@ -88,6 +150,10 @@ const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
         });
       }
     });
+
+    if (!renderedHtml.includes(IOS_STANDALONE_ATTRIBUTE)) {
+      removeIOSStandaloneFontFaces(root);
+    }
 
     removeEmptyConditionalAtRules(root);
 

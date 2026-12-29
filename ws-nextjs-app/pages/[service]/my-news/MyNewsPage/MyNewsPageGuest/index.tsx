@@ -2,7 +2,7 @@ import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
 import useMyNewsLabelTranslations from '#app/hooks/useMyNewsLabelTranslations';
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
-import styles from './styles';
+import styles from './index.module.scss';
 import headingStyles from '../headings.module.scss';
 
 const MyNewsPageGuest = () => {
@@ -20,7 +20,7 @@ const MyNewsPageGuest = () => {
         {translations?.myNews?.guestTitle}
       </Heading>
       <Text size="longPrimer">{translations?.myNews?.guestDescription}</Text>
-      <div css={styles.actionButtonsContainer}>
+      <div className={styles.actionButtonsContainer}>
         <AccountActionButtons
           registerComponentName="my-news-register-link"
           signInComponentName="my-news-guest-sign-in-link"

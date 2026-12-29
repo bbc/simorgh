@@ -2,7 +2,7 @@ import { use } from 'react';
 import { OptimoBlock } from '#models/types/optimo';
 import Heading from '#app/components/Heading';
 import Text from '#app/components/Text';
-import Blocks from '#app/legacy/containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Paragraph from '#app/legacy/containers/Paragraph';
 import UnorderedList from '#app/legacy/containers/BulletedList';
 import MediaLoader from '#app/components/MediaLoader';
@@ -19,7 +19,6 @@ import dynamic from 'next/dynamic';
 import clsx from 'clsx';
 import moduleStyles from './index.module.scss';
 import StreamVideoPost from './StreamVideoPost';
-import styles from './styles';
 import {
   Post as PostType,
   PostHeadline,
@@ -66,7 +65,6 @@ const PostBreakingNewsLabel = ({
   return isBreakingNews ? (
     <>
       <Text
-        css={styles.breakingNewsLabel}
         className={moduleStyles.breakingNewsLabel}
         size="brevier"
         fontVariant="sansBold"
@@ -104,8 +102,10 @@ const PostHeaderBanner = ({
   const isRelative = isTenHoursAgo(new Date(curated).getTime());
   return (
     <span
-      className={moduleStyles.postHeaderBanner}
-      css={[styles.postHeaderBanner, isBreakingNews && styles.fullWidth]}
+      className={clsx(
+        moduleStyles.postHeaderBanner,
+        isBreakingNews && moduleStyles.breakingNews,
+      )}
     >
       <TimeStampContainer
         className={moduleStyles.timeStamp}
@@ -136,8 +136,11 @@ const postHeadingComponentsToRender = {
       <Text
         fontVariant="sansBold"
         size="greatPrimer"
-        className={clsx('headingStyling', moduleStyles.postHeadings)}
-        css={[styles.postHeadings, styles.postHeadline]}
+        className={clsx(
+          'headingStyling',
+          moduleStyles.postHeadings,
+          moduleStyles.postHeadline,
+        )}
       >
         {headingText}
       </Text>
@@ -159,7 +162,6 @@ const postHeadingComponentsToRender = {
             moduleStyles.postHeadings,
             moduleStyles.postSubHeadline,
           )}
-          css={[styles.postHeadings, styles.postSubHeadline]}
         >
           {headingText}
         </Text>
@@ -201,8 +203,7 @@ const postContentComponentsToRender = {
       blocks={props.blocks}
       blockGroupType={props.blockGroupType}
       blockGroupIndex={props.blockGroupIndex}
-      className="postStyles"
-      css={styles.bodyText}
+      className={clsx('postStyles', moduleStyles.bodyText)}
     />
   ),
   orderedList: (props: ComponentToRenderProps) => (
@@ -210,16 +211,14 @@ const postContentComponentsToRender = {
       blocks={props.blocks}
       blockGroupType={props.blockGroupType}
       blockGroupIndex={props.blockGroupIndex}
-      className="postStyles"
-      css={styles.bodyText}
+      className={clsx('postStyles', moduleStyles.bodyText)}
     />
   ),
   image: (props: { blocks: OptimoBlock[] }) => (
     <ImageWithCaption
       {...props}
       sizes="(min-width: 1008px) 760px, 100vw"
-      className="mediaStyles"
-      css={styles.bodyMedia}
+      className={clsx('mediaStyles', moduleStyles.bodyMedia)}
       position={[9]}
     />
   ),
@@ -227,7 +226,7 @@ const postContentComponentsToRender = {
     <StreamVideoPost blocks={props.blocks} />
   ),
   audio: (props: { blocks: MediaBlock[] }) => (
-    <MediaLoader blocks={props.blocks} css={styles.audioPost} />
+    <MediaLoader blocks={props.blocks} className={moduleStyles.audioPost} />
   ),
   social: SocialEmbedContainer,
   oEmbed: OEmbed,
@@ -270,7 +269,7 @@ const Post = ({
   const timestamp = post?.dates?.curated ?? '';
 
   return (
-    <article css={styles.postContainer}>
+    <article className={moduleStyles.postContainer}>
       <Heading
         id={urn}
         tabIndex={-1}
@@ -289,7 +288,7 @@ const Post = ({
       {postContributorBlocks && (
         <PostByline postContributorBlocks={postContributorBlocks} />
       )}
-      <div css={styles.postContent} className={moduleStyles.postContent}>
+      <div className={moduleStyles.postContent}>
         <PostContent contentBlocks={contentBlocks} />
       </div>
       {hasShareApi && firstHeadingText && (

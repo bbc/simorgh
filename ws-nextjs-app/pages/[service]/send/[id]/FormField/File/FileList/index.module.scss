@@ -1,0 +1,81 @@
+@use '@scss/themeTokens' as theme;
+
+.fileList {
+  padding: 0;
+  margin: 0;
+}
+
+.fileListItem {
+  list-style-type: none;
+}
+
+.fileDetails {
+  display: flex;
+  align-items: center;
+  background-color: theme.$palette-grey-2;
+  margin-block-start: theme.$spacings-full;
+  padding-block: theme.pixelsToRem-px-to-rem(13);
+  padding-inline-end: theme.pixelsToRem-px-to-rem(17);
+  height: theme.$spacings-quadruple * 2;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: 85%;
+  }
+
+  span {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    flex: 1;
+    margin-inline-end: theme.$spacings-double;
+    @include theme.typography-from-scale-and-variant(bodyCopy, 'sans-bold');
+  }
+
+  button {
+    width: theme.$spacings-quadruple;
+    height: theme.$spacings-quadruple;
+    background-color: #e11b52;
+    border: theme.pixelsToRem-px-to-rem(1) solid transparent;
+    cursor: pointer;
+
+    :global(.external-svg) {
+      vertical-align: middle;
+    }
+
+    &:hover,
+    &:focus {
+      :global(.external-svg) {
+        filter: none;
+
+        @media #{theme.$mediaQueries-forced-colours} {
+          stroke: theme.$palette-white;
+        }
+      }
+    }
+  }
+}
+
+.fileThumbnailContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: theme.$spacings-quadruple * 2;
+  height: theme.$spacings-quadruple * 2;
+  margin-inline-end: theme.$spacings-double;
+}
+
+.fileThumbnailImg {
+  max-width: theme.$spacings-quadruple * 2;
+  max-height: theme.$spacings-quadruple * 2;
+}
+
+.fileThumbnailSvg {
+  width: theme.$spacings-quadruple;
+  height: theme.$spacings-quadruple;
+}
+
+.focusIndicatorInput:focus {
+  outline: theme.pixelsToRem-px-to-rem(3) solid theme.$palette-white;
+  box-shadow: 0 0 0 theme.pixelsToRem-px-to-rem(3) theme.$palette-black;
+  outline-offset: theme.pixelsToRem-px-to-rem(3);
+}

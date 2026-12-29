@@ -1,5 +1,192 @@
 @use '@scss/themeTokens' as theme;
 
+$focus-indicator-thickness: theme.pixelsToRem-px-to-rem(3);
+$check-image: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 117.65 98.87'%3E%3Cpath d='M96.64 0L46.11 60.23 17.63 36.34 0 57.35l28.47 23.89 21.01 17.63 17.63-21.01 50.54-60.22L96.64 0z'/%3E%3C/svg%3E";
+
+.formField {
+  margin-top: theme.$spacings-double;
+
+  &:nth-child(5) {
+    border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-5;
+    padding-bottom: theme.$spacings-double;
+    margin-bottom: theme.$spacings-double;
+
+    @media #{theme.$mediaQueries-group-2-min-width} {
+      padding-bottom: theme.$spacings-triple;
+      margin-bottom: theme.$spacings-triple;
+    }
+  }
+}
+
+.fieldLabel {
+  display: inline-block;
+  margin-bottom: theme.pixelsToRem-px-to-rem(6);
+  color: theme.$palette-grey-10;
+
+  a {
+    color: theme.$palette-ebon;
+    border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-postbox;
+    text-decoration: none;
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+
+    &:visited {
+      color: theme.$palette-metal;
+      border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-metal;
+    }
+
+    &:focus,
+    &:hover {
+      border-bottom: theme.pixelsToRem-px-to-rem(2) solid theme.$palette-postbox;
+      color: theme.$palette-postbox;
+    }
+  }
+}
+
+.focusIndicatorInput:focus {
+  outline: $focus-indicator-thickness solid theme.$palette-white;
+  box-shadow: 0 0 0 $focus-indicator-thickness theme.$palette-black;
+  outline-offset: $focus-indicator-thickness;
+}
+
+.textField {
+  // Ensures the label is visible after using error summary links
+  scroll-margin-top: theme.pixelsToRem-px-to-rem(44);
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-grey-10;
+  outline: solid theme.pixelsToRem-px-to-rem(1) transparent;
+  width: 100%;
+  min-height: theme.pixelsToRem-px-to-rem(44);
+  padding: theme.$spacings-full;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    border-color: canvasText;
+    outline: 0;
+  }
+}
+
+.textFieldError {
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-error-core;
+}
+
+.textArea {
+  resize: none;
+  display: block;
+}
+
+// Clips overflow on an empty textarea to fix a Chrome a11y issue with scroll-margin-top
+.overflowOverride {
+  overflow: clip;
+}
+
+.checkboxContainer {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.checkboxLabel {
+  flex: auto;
+  margin-inline-start: theme.$spacings-double;
+  cursor: pointer;
+}
+
+.checkbox {
+  // Provides spacing after using error summary links
+  scroll-margin-top: theme.$spacings-full;
+  display: inline-block;
+  flex: initial;
+  flex-shrink: 0;
+  width: theme.pixelsToRem-px-to-rem(30);
+  height: theme.pixelsToRem-px-to-rem(30);
+  cursor: pointer;
+  box-sizing: border-box;
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-grey-10;
+  appearance: none;
+
+  &:checked::after {
+    content: '';
+    background-image: url($check-image);
+    background-repeat: no-repeat;
+    background-position: 50%;
+    background-size: 0.889rem;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    appearance: auto;
+
+    &:checked::after {
+      content: none;
+    }
+  }
+}
+
+.checkboxError {
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-error-core;
+}
+
+.constrainedListFieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.constrainedListOptions {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+}
+
+.constrainedListContainer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.constrainedListLabel {
+  flex: auto;
+  margin-inline-start: theme.$spacings-double;
+  padding-block-start: theme.pixelsToRem-px-to-rem(5);
+  cursor: pointer;
+}
+
+.radioButton {
+  scroll-margin-top: theme.$spacings-full;
+  display: inline-block;
+  flex: initial;
+  flex-shrink: 0;
+  width: theme.$spacings-quadruple;
+  height: theme.$spacings-quadruple;
+  cursor: pointer;
+  box-sizing: border-box;
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-grey-10;
+  border-radius: 50%;
+  appearance: none;
+
+  &:checked::after {
+    content: '';
+    display: block;
+    width: theme.$spacings-double;
+    height: theme.$spacings-double;
+    margin: theme.pixelsToRem-px-to-rem(7);
+    background-color: theme.$palette-grey-10;
+    border-radius: 50%;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    appearance: auto;
+
+    &:checked::after {
+      content: none;
+    }
+  }
+}
+
+.radioButtonError {
+  border: solid theme.pixelsToRem-px-to-rem(1) theme.$palette-error-core;
+}
+
 p.maxWordLabel {
   margin-bottom: theme.pixelsToRem-px-to-rem(6);
   color: theme.$palette-grey-10;

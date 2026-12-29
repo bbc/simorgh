@@ -1,7 +1,7 @@
 import { use } from 'react';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import Card from './card';
 import type { PlayerActions } from '../types';
 
@@ -50,7 +50,7 @@ const ActionsTime = ({ player }: ActionsTimeProps) => {
       {times.map((time, index) => (
         // eslint-disable-next-line react/no-array-index-key
         <span aria-hidden key={index}>
-          <span css={styles.textBlock}>
+          <span className={styles.textBlock}>
             {index === 0 && '('}
             {player.actionType === 'card' && <Card player={player} />}
             {time}

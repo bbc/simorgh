@@ -1,7 +1,7 @@
 import { use } from 'react';
 import Helmet from 'react-helmet';
 import { ServiceContext } from '#contexts/ServiceContext';
-import ErrorMain from '#app/legacy/components/ErrorMain';
+import ErrorMain from '#app/components/ErrorMain';
 import { useOfflinePageFlag } from '#app/hooks/useOfflinePageFlag';
 
 const OfflinePage = () => {

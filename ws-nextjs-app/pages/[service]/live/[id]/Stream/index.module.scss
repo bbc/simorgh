@@ -1,8 +1,21 @@
 @use '@scss/themeTokens' as theme;
 
 h2.heading {
+  padding: theme.$spacings-double 0;
+
   @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-top: theme.$spacings-triple;
     @include theme.fontSizes-gel-font-size(doublePica);
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-top: theme.$spacings-double;
+  }
+}
+
+h2.headingNoContributors {
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-bottom: theme.$spacings-triple;
   }
 }
 
@@ -12,4 +25,13 @@ h2.heading {
   @media #{theme.$mediaQueries-group-3-min-width} {
     padding-bottom: theme.$spacings-triple;
   }
+}
+
+.orderedList {
+  margin-block: 0;
+  padding-inline: 0;
+}
+
+.listItem {
+  list-style-type: none;
 }

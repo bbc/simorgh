@@ -5,6 +5,7 @@ import GroupedEvents from './grouped-events';
 import ActionGrid from './action-grid';
 import ScoreDetails from './score-details';
 import { KeyEvents } from './key-events';
+import styles from '../index.module.scss';
 import type { HeadToHeadV2Data } from '../types';
 
 interface ActionsProps {
@@ -24,13 +25,15 @@ export const Actions = ({ data }: ActionsProps) => {
   return (
     <>
       <ActionGrid>
-        <ScoreDetails
-          homeName={data.home.fullName}
-          awayName={data.away.fullName}
-          homeRunningScores={data.home.runningScores}
-          awayRunningScores={data.away.runningScores}
-          translations={sportTranslations}
-        />
+        <div className={styles.actionCentre}>
+          <ScoreDetails
+            homeName={data.home.fullName}
+            awayName={data.away.fullName}
+            homeRunningScores={data.home.runningScores}
+            awayRunningScores={data.away.runningScores}
+            translations={sportTranslations}
+          />
+        </div>
         {hasKeyEvents && (
           <KeyEvents
             homeKeyEvents={homeKeyEvents}

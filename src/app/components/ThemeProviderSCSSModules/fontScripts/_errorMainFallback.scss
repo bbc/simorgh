@@ -1,0 +1,29 @@
+@use 'sass:map';
+@use '../fontMediaQueries.scss' as fontMediaQueries;
+@use '../px-to-rem' as *;
+
+@mixin apply($groupA, $groupB, $groupD) {
+  @include applyToGroup($groupA);
+
+  @media #{fontMediaQueries.$group-b-min-width} {
+    @include applyToGroup($groupB);
+  }
+
+  @media #{fontMediaQueries.$group-d-min-width} {
+    @include applyToGroup($groupD);
+  }
+}
+
+@mixin applyToGroup($metrics) {
+  // These selectors outrank the component's generic fallbacks, while its theme
+  // typography selectors outrank these in browsers that support custom properties.
+  html [data-error-main-status] {
+    font-size: px-to-rem(map.get(map.get($metrics, status), font-size));
+    line-height: px-to-rem(map.get(map.get($metrics, status), line-height));
+  }
+
+  html [data-error-main-heading] {
+    font-size: px-to-rem(map.get(map.get($metrics, heading), font-size));
+    line-height: px-to-rem(map.get(map.get($metrics, heading), line-height));
+  }
+}

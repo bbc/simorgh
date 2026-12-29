@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
 import useIsPWA from './index';
 
 describe('useIsPWA', () => {
@@ -44,6 +45,21 @@ describe('useIsPWA', () => {
       .mockImplementation(() => ({ standalone: true }) as unknown as Navigator);
     const { result } = renderHook(() => useIsPWA());
     expect(result.current).toBe(true);
+  });
+
+  it('identifies iOS standalone separately from display modes', () => {
+    mockMatchMedia({});
+    jest
+      .spyOn(window, 'navigator', 'get')
+      .mockImplementation(() => ({ standalone: true }) as unknown as Navigator);
+    const { result } = renderHook(() => useIsIOSStandalone());
+    expect(result.current).toBe(true);
+  });
+
+  it('does not identify browser display modes as iOS standalone', () => {
+    mockMatchMedia({ '(display-mode: fullscreen)': true });
+    const { result } = renderHook(() => useIsIOSStandalone());
+    expect(result.current).toBe(false);
   });
 
   it.each([

@@ -145,4 +145,17 @@ describe('SocialLinks', () => {
     const images = document.querySelectorAll('img');
     expect(images.length).toBe(0);
   });
+
+  it('keeps the placeholder image out of the inline markup', () => {
+    const summaryWithoutImage: Summary = {
+      ...mockSummaries[0],
+      imageUrl: '',
+    };
+
+    const { container } = render(
+      <SocialLinks title="Social Links" summaries={[summaryWithoutImage]} />,
+    );
+
+    expect(container.innerHTML).not.toContain('data:image');
+  });
 });

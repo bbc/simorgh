@@ -1,9 +1,9 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import Text from '#app/components/Text';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { InputProps } from '../types';
-import styles from './styles';
-import textStyles from './index.module.scss';
+import styles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 import fallbackTranslations from '../fallbackTranslations';
 
@@ -35,7 +35,7 @@ export default ({
       <fieldset
         id={id}
         tabIndex={-1}
-        css={styles.constrainedListFieldset}
+        className={styles.constrainedListFieldset}
         {...(hasAttemptedSubmit && {
           ...(wasInvalid && { 'aria-invalid': !isValid }),
           ...(required && !isValid && { 'aria-required': required }),
@@ -44,24 +44,29 @@ export default ({
       >
         <Text
           as="legend"
-          className={useErrorTheme ? textStyles.fieldLabelError : undefined}
-          css={styles.fieldLabel}
+          className={clsx(
+            styles.fieldLabel,
+            useErrorTheme && styles.fieldLabelError,
+          )}
           dangerouslySetInnerHTML={{
             __html: required ? label : `${label} (${optional})`,
           }}
         />
-        <div css={styles.constrainedListOptions}>
+        <div className={styles.constrainedListOptions}>
           {options.map((option, index) => {
             const optionId = `${id}-${index}`;
 
             return (
-              <div key={option.value} css={styles.constrainedListContainer}>
+              <div
+                key={option.value}
+                className={styles.constrainedListContainer}
+              >
                 <input
-                  css={[
+                  className={clsx(
                     styles.radioButton,
                     styles.focusIndicatorInput,
                     useErrorTheme && styles.radioButtonError,
-                  ]}
+                  )}
                   id={optionId}
                   name={name}
                   type="radio"
@@ -75,7 +80,7 @@ export default ({
                 <Text
                   as="label"
                   htmlFor={optionId}
-                  css={styles.constrainedListLabel}
+                  className={styles.constrainedListLabel}
                 >
                   {option.label}
                 </Text>
