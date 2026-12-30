@@ -1,13 +1,15 @@
 import {
   getUrl,
+  MIN_PACKAGE_CHANGE_BYTES,
   MIN_SIZE_CHANGE_BYTES,
   MIN_TIMING_CHANGE,
+  MIN_TOTAL_JS_CHANGE_BYTES,
   PAGES,
   REQUESTS_PER_ROUND,
 } from './config.ts';
 import { compareTimings, getSizeVerdict } from './stats.ts';
 import type { Comparison, Verdict } from './stats.ts';
-import type { PageResult, PerVersion, Platform } from './types.ts';
+import type { BuildSizes, PageResult, PerVersion, Platform } from './types.ts';
 
 type Summary = {
   verdict: Verdict;
@@ -29,21 +31,33 @@ const PLATFORM_HEADINGS: Record<Platform, string> = {
 };
 const PLATFORMS = Object.keys(PLATFORM_HEADINGS) as Platform[];
 
+const formatThreshold = (bytes: number) => `${bytes / 1024} KB`;
+
 const minTimingChange = `${MIN_TIMING_CHANGE * 100}%`;
-const minSizeChange = `${MIN_SIZE_CHANGE_BYTES / 1024} KB`;
+const minSizeChange = formatThreshold(MIN_SIZE_CHANGE_BYTES);
 
 const percent = (value: number) =>
   `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)}%`;
 
-const wholePercent = (value: number) => `${Math.abs(value * 100).toFixed(0)}%`;
-
 const beforeAndAfter = (
   { base, head }: PerVersion<number>,
-  unit: 'ms' | 'KB',
+  unit: 'ms' | 'KB' | 'MB',
 ) => `${base.toFixed(1)} → ${head.toFixed(1)} ${unit}`;
 
-const formatSizes = ({ base, head }: PerVersion<number>) =>
-  beforeAndAfter({ base: base / 1024, head: head / 1024 }, 'KB');
+const formatSizes = ({ base, head }: PerVersion<number>) => {
+  const [unit, bytesPerUnit] =
+    base < 10 * 1024 ** 2
+      ? (['KB', 1024] as const)
+      : (['MB', 1024 ** 2] as const);
+
+  return beforeAndAfter(
+    { base: base / bytesPerUnit, head: head / bytesPerUnit },
+    unit,
+  );
+};
+
+const describeSizeChange = ({ base, head }: PerVersion<number>) =>
+  `${(Math.abs(head - base) / 1024).toFixed(1)} KB ${head > base ? 'larger' : 'smaller'}`;
 
 const createTable = (headings: string[], rows: string[][]) =>
   [headings, headings.map(() => '---'), ...rows]
@@ -80,22 +94,18 @@ const createOverview = (
   return `${ICONS['no-regression']} No regressions detected`;
 };
 
-const summariseTimings = (latency: Comparison, cpu: Comparison): Summary => {
+const summariseTiming = (latency: Comparison): Summary => {
+  const change = `${Math.abs(latency.change * 100).toFixed(0)}%`;
   const descriptions: Partial<Record<Verdict, string>> = {
-    regression: `<br>**${wholePercent(latency.change)} slower**`,
-    improvement: `<br>**${wholePercent(latency.change)} faster**`,
+    regression: `<br>**${change} slower**`,
+    improvement: `<br>**${change} faster**`,
     inconclusive: '<br>**Too noisy to tell**',
   };
-  const cell = `${ICONS[latency.verdict]} ${beforeAndAfter(latency, 'ms')}${descriptions[latency.verdict] ?? ''}`;
-  const hasOnlyCpuRegressed =
-    cpu.verdict === 'regression' && latency.verdict !== 'regression';
 
-  return hasOnlyCpuRegressed
-    ? {
-        verdict: 'regression',
-        cell: `${cell}<br>${ICONS.regression} **${wholePercent(cpu.change)} more CPU time**`,
-      }
-    : { verdict: latency.verdict, cell };
+  return {
+    verdict: latency.verdict,
+    cell: `${ICONS[latency.verdict]} ${beforeAndAfter(latency, 'ms')}${descriptions[latency.verdict] ?? ''}`,
+  };
 };
 
 const getSizeParts = ({ sizes: { base, head } }: PageResult) =>
@@ -121,7 +131,7 @@ const summariseSizes = (result: PageResult): Summary => {
     .filter(part => part.verdict !== 'no-regression')
     .map(
       ({ name, base, head }) =>
-        `<br>**${name} ${(Math.abs(head - base) / 1024).toFixed(1)} KB ${head > base ? 'larger' : 'smaller'}**`,
+        `<br>**${name} ${describeSizeChange({ base, head })}**`,
     );
 
   return {
@@ -130,30 +140,62 @@ const summariseSizes = (result: PageResult): Summary => {
   };
 };
 
-const formatDetailedTiming = (timing: Comparison) =>
-  `${ICONS[timing.verdict]} ${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
+const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
+  [
+    {
+      name: 'All JS',
+      sizes: { base: base.js, head: head.js },
+      minChange: MIN_TOTAL_JS_CHANGE_BYTES,
+    },
+    {
+      name: 'Lambda package',
+      sizes: { base: base.lambdaPackage, head: head.lambdaPackage },
+      minChange: MIN_PACKAGE_CHANGE_BYTES,
+    },
+  ].map(({ name, sizes, minChange }) => {
+    const verdict = getSizeVerdict(sizes, minChange);
 
-export default (results: PageResult[]) => {
+    return {
+      name,
+      sizes,
+      minChange,
+      verdict,
+      result:
+        verdict === 'no-regression'
+          ? `Under the ${formatThreshold(minChange)} limit`
+          : `**${describeSizeChange(sizes)}**`,
+    };
+  });
+
+const formatDetailedTiming = (timing: Comparison) =>
+  `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
+
+export default (results: PageResult[], buildSizes: PerVersion<BuildSizes>) => {
   const timings = results.map(({ url, rounds }) => ({
     url,
     latency: compareTimings(rounds, 'latency'),
     cpu: compareTimings(rounds, 'cpu'),
   }));
   const timingSummaries = new Map(
-    timings.map(({ url, latency, cpu }) => [
-      url,
-      summariseTimings(latency, cpu),
-    ]),
+    timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
   );
   const sizeSummaries = new Map(
     results.map(result => [result.url, summariseSizes(result)]),
   );
+  const buildSummaries = summariseBuildSizes(buildSizes);
+  const largerBuilds = buildSummaries.filter(
+    ({ verdict }) => verdict === 'regression',
+  );
+  const buildOverview = largerBuilds.length
+    ? `${ICONS.regression} ${largerBuilds.map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`).join(', ')}`
+    : `${ICONS['no-regression']} No regressions detected`;
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return `# Benchmark results
 
 - **Server rendering:** ${createOverview(timingSummaries, 'slower')}
 - **Page weight:** ${createOverview(sizeSummaries, 'heavier')}
+- **Build output:** ${buildOverview}
 
 ## Server rendering
 
@@ -168,11 +210,13 @@ Medians from ${requests} requests per page to each version. The range in bracket
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
+CPU time is only for information, as it's too noisy to flag regressions reliably.
+
 ${createTable(
   ['URL', 'Response time', 'CPU time'],
   timings.map(({ url, latency, cpu }) => [
     `\`${url}\``,
-    formatDetailedTiming(latency),
+    `${ICONS[latency.verdict]} ${formatDetailedTiming(latency)}`,
     formatDetailedTiming(cpu),
   ]),
 )}
@@ -181,7 +225,7 @@ ${createTable(
 
 ## Page weight
 
-Total gzipped HTML, JS and CSS, before → after the PR. JS and CSS files that are only loaded later by JS aren't included.
+Total gzipped HTML, JS and CSS, before → after the PR. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
 
@@ -199,6 +243,19 @@ ${createTable(
 )}
 
 </details>
+
+## Build output
+
+Gzipped size of everything we build, before → after the PR. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip.
+
+${createTable(
+  ['Output', 'Before → after', 'Result'],
+  buildSummaries.map(({ name, sizes, verdict, result }) => [
+    `**${name}**`,
+    formatSizes(sizes),
+    `${ICONS[verdict]} ${result}`,
+  ]),
+)}
 
 ## Key
 
