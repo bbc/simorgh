@@ -21,6 +21,20 @@ export type BuildSizes = {
   lambdaPackage: number;
 };
 
+export type BrowserMetrics = {
+  requests: number;
+  images: number;
+  layoutShift: number;
+  blockingTime: number;
+  mainThreadTime: number;
+};
+
+export type BrowserResult = {
+  name: string;
+  path: string;
+  rounds: PerVersion<BrowserMetrics>[];
+};
+
 export type PageResult = {
   url: string;
   rounds: Round[];

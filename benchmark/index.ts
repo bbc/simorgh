@@ -1,6 +1,7 @@
 import { cpSync, existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import measureInBrowser from './browser.ts';
 import {
   getUrl,
   PAGES,
@@ -8,6 +9,7 @@ import {
   REQUESTS_PER_ROUND,
   ROUNDS_PER_SESSION,
   SESSIONS,
+  VERSIONS,
   WARM_UP_REQUESTS,
 } from './config.ts';
 import createReport from './report.ts';
@@ -15,9 +17,14 @@ import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import { getBuildSizes, getPageSizes } from './sizes.ts';
 import { median } from './stats.ts';
-import type { PageResult, PerVersion, Round, Version } from './types.ts';
+import type {
+  BrowserResult,
+  PageResult,
+  PerVersion,
+  Round,
+  Version,
+} from './types.ts';
 
-const VERSIONS: Version[] = ['base', 'head'];
 const URLS = PAGES.flatMap(({ path, platforms }) =>
   platforms.map(platform => getUrl(path, platform)),
 );
@@ -149,12 +156,16 @@ VERSIONS.forEach(version => useHeadFixtures(appDirs[version]));
 
 const results = new Map<string, PageResult>();
 const bffStub = await startBffStub();
+let browserResults: BrowserResult[];
 
 try {
   for (let session = 0; session < SESSIONS; session += 1) {
     console.log(`Running session ${session + 1} of ${SESSIONS}`);
     await runSession(session, bffStub.url, results);
   }
+
+  console.log('Running browser checks');
+  browserResults = await measureInBrowser(appDirs, bffStub.url);
 } finally {
   bffStub.stop();
 }
@@ -163,7 +174,7 @@ const buildSizes = {
   base: getBuildSizes(appDirs.base),
   head: getBuildSizes(appDirs.head),
 };
-const report = createReport([...results.values()], buildSizes);
+const report = createReport([...results.values()], buildSizes, browserResults);
 
 if (options.output) writeFileSync(options.output, report);
 console.log(report);

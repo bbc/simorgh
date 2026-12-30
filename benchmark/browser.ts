@@ -1,0 +1,247 @@
+import { chromium } from '@playwright/test';
+import type { Browser, BrowserContext } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import {
+  BROWSER_ROUNDS,
+  CPU_SLOWDOWN,
+  PAGES,
+  PORTS,
+  VERSIONS,
+} from './config.ts';
+import { startAppServer } from './servers.ts';
+import type { AppServer } from './servers.ts';
+import type {
+  BrowserMetrics,
+  BrowserResult,
+  PerVersion,
+  Version,
+} from './types.ts';
+
+// Set in envConfig/local.env, so it's part of every local build
+const STATIC_ASSETS_ORIGIN = 'http://localhost:7081';
+const IMAGE_ORIGIN = 'https://ichef.bbci.co.uk';
+const IMAGE_ATTEMPTS = 3;
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.css': 'text/css',
+  '.js': 'application/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+type ImageResponse = {
+  status: number;
+  contentType: string;
+  body: Buffer;
+};
+
+type PageMetrics = Pick<BrowserMetrics, 'layoutShift' | 'blockingTime'>;
+
+declare global {
+  interface Window {
+    benchmarkMetrics: PageMetrics;
+  }
+}
+
+// Shared by both versions, so that they always get the same image for a URL
+const images = new Map<string, Promise<ImageResponse>>();
+
+const fetchImage = async (url: string, attempt = 1): Promise<ImageResponse> => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+
+  if (response.status >= 500) {
+    if (attempt === IMAGE_ATTEMPTS) {
+      throw new Error(`${url} returned ${response.status}`);
+    }
+    await sleep(attempt * 1000);
+    return fetchImage(url, attempt + 1);
+  }
+
+  return {
+    status: response.status,
+    contentType: response.headers.get('content-type') ?? '',
+    body: Buffer.from(await response.arrayBuffer()),
+  };
+};
+
+const getImage = (url: string) => {
+  const image = images.get(url) ?? fetchImage(url);
+  images.set(url, image);
+  return image;
+};
+
+const getStaticAssetPath = (appDir: string, pathname: string) => {
+  const path = decodeURIComponent(pathname);
+
+  return path.startsWith('/_next/static/')
+    ? join(appDir, 'build', path.replace('/_next/', ''))
+    : join(appDir, 'public', path);
+};
+
+const handleRequests = async (
+  context: BrowserContext,
+  appDir: string,
+  appOrigin: string,
+) => {
+  const totals = { requests: 0, images: 0 };
+  const errors: unknown[] = [];
+
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    totals.requests += 1;
+
+    if (url.origin === appOrigin) return route.continue();
+
+    if (url.origin === STATIC_ASSETS_ORIGIN) {
+      const path = getStaticAssetPath(appDir, url.pathname);
+      if (!existsSync(path)) return route.fulfill({ status: 404 });
+
+      return route.fulfill({
+        body: readFileSync(path),
+        contentType: CONTENT_TYPES[extname(path)],
+      });
+    }
+
+    if (url.origin === IMAGE_ORIGIN) {
+      try {
+        const image = await getImage(url.href);
+        if (image.status === 200) totals.images += image.body.length;
+        return await route.fulfill(image);
+      } catch (error) {
+        // Rethrown once the page has loaded, as Playwright can't pass it on
+        errors.push(error);
+      }
+    }
+
+    return route.abort();
+  });
+
+  return { totals, errors };
+};
+
+const collectMetrics = () => {
+  const metrics = { layoutShift: 0, blockingTime: 0 };
+  window.benchmarkMetrics = metrics;
+
+  new PerformanceObserver(list => {
+    (
+      list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[]
+    ).forEach(({ value, hadRecentInput }) => {
+      if (!hadRecentInput) metrics.layoutShift += value;
+    });
+  }).observe({ type: 'layout-shift', buffered: true });
+
+  new PerformanceObserver(list => {
+    list.getEntries().forEach(({ duration }) => {
+      metrics.blockingTime += Math.max(0, duration - 50);
+    });
+  }).observe({ type: 'longtask', buffered: true });
+};
+
+const loadPage = async (
+  browser: Browser,
+  appDir: string,
+  appOrigin: string,
+  path: string,
+): Promise<BrowserMetrics> => {
+  const context = await browser.newContext({
+    viewport: { width: 412, height: 823 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: 'block',
+  });
+
+  try {
+    const { totals, errors } = await handleRequests(context, appDir, appOrigin);
+    const page = await context.newPage();
+    await page.addInitScript(collectMetrics);
+
+    const devTools = await context.newCDPSession(page);
+    await devTools.send('Performance.enable');
+    await devTools.send('Emulation.setCPUThrottlingRate', {
+      rate: CPU_SLOWDOWN,
+    });
+
+    await page.goto(`${appOrigin}${path}`, { waitUntil: 'networkidle' });
+    if (errors.length) throw errors[0];
+
+    const { layoutShift, blockingTime } = await page.evaluate(
+      () => window.benchmarkMetrics,
+    );
+    const { metrics } = await devTools.send('Performance.getMetrics');
+    const taskDuration = metrics.find(({ name }) => name === 'TaskDuration');
+    if (!taskDuration) throw new Error('Chrome did not report TaskDuration');
+
+    return {
+      ...totals,
+      layoutShift,
+      blockingTime,
+      mainThreadTime: taskDuration.value * 1000,
+    };
+  } finally {
+    await context.close();
+  }
+};
+
+export default async (
+  appDirs: PerVersion<string>,
+  bffUrl: string,
+): Promise<BrowserResult[]> => {
+  const servers: AppServer[] = [];
+  // Uses the installed Chrome, which GitHub's runners already include
+  const browser = await chromium.launch({ channel: 'chrome' });
+
+  try {
+    for (const version of VERSIONS) {
+      servers.push(
+        await startAppServer({
+          appDir: appDirs[version],
+          port: PORTS[version],
+          bffUrl,
+        }),
+      );
+    }
+
+    const load = (version: Version, path: string) =>
+      loadPage(
+        browser,
+        appDirs[version],
+        `http://127.0.0.1:${PORTS[version]}`,
+        path,
+      );
+
+    const results: BrowserResult[] = [];
+    for (const { name, path } of PAGES.filter(page => page.isTestedInBrowser)) {
+      // Fills the image cache, so that neither version waits for the network
+      await load('base', path);
+      await load('head', path);
+      results.push({ name, path, rounds: [] });
+    }
+
+    for (let round = 0; round < BROWSER_ROUNDS; round += 1) {
+      for (const { path, rounds } of results) {
+        const isHeadFirst = round % 2 === 1;
+        const first = await load(isHeadFirst ? 'head' : 'base', path);
+        const second = await load(isHeadFirst ? 'base' : 'head', path);
+        rounds.push(
+          isHeadFirst
+            ? { base: second, head: first }
+            : { base: first, head: second },
+        );
+      }
+    }
+
+    return results;
+  } finally {
+    await browser.close();
+    await Promise.all(servers.map(server => server.stop()));
+  }
+};

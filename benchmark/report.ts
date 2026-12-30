@@ -1,15 +1,28 @@
 import {
+  BROWSER_ROUNDS,
+  CPU_SLOWDOWN,
   getUrl,
+  MIN_IMAGES_CHANGE_BYTES,
+  MIN_LAYOUT_SHIFT_CHANGE,
+  MIN_MAIN_THREAD_CHANGE,
   MIN_PACKAGE_CHANGE_BYTES,
+  MIN_REQUESTS_CHANGE,
   MIN_SIZE_CHANGE_BYTES,
   MIN_TIMING_CHANGE,
   MIN_TOTAL_JS_CHANGE_BYTES,
   PAGES,
   REQUESTS_PER_ROUND,
 } from './config.ts';
-import { compareTimings, getSizeVerdict } from './stats.ts';
+import { compareTimings, getChangeVerdict, median } from './stats.ts';
 import type { Comparison, Verdict } from './stats.ts';
-import type { BuildSizes, PageResult, PerVersion, Platform } from './types.ts';
+import type {
+  BrowserMetrics,
+  BrowserResult,
+  BuildSizes,
+  PageResult,
+  PerVersion,
+  Platform,
+} from './types.ts';
 
 type Summary = {
   verdict: Verdict;
@@ -75,11 +88,7 @@ const createPlatformTable = (summaries: Map<string, Summary>) =>
     ]),
   );
 
-const createOverview = (
-  summaries: Map<string, Summary>,
-  regressionDescription: string,
-) => {
-  const verdicts = [...summaries.values()].map(({ verdict }) => verdict);
+const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
   const count = (verdict: Verdict) =>
     verdicts.filter(value => value === verdict).length;
   const describeCount = (matching: number) =>
@@ -93,6 +102,9 @@ const createOverview = (
   }
   return `${ICONS['no-regression']} No regressions detected`;
 };
+
+const getVerdicts = (summaries: Map<string, Summary>) =>
+  [...summaries.values()].map(({ verdict }) => verdict);
 
 const summariseTiming = (latency: Comparison): Summary => {
   const change = `${Math.abs(latency.change * 100).toFixed(0)}%`;
@@ -113,7 +125,7 @@ const getSizeParts = ({ sizes: { base, head } }: PageResult) =>
     { name: 'JS', base: base.js, head: head.js },
     { name: 'CSS', base: base.css, head: head.css },
     { name: 'HTML', base: base.html, head: head.html },
-  ].map(part => ({ ...part, verdict: getSizeVerdict(part) }));
+  ].map(part => ({ ...part, verdict: getChangeVerdict(part) }));
 
 const summariseSizes = (result: PageResult): Summary => {
   const parts = getSizeParts(result);
@@ -153,7 +165,7 @@ const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
       minChange: MIN_PACKAGE_CHANGE_BYTES,
     },
   ].map(({ name, sizes, minChange }) => {
-    const verdict = getSizeVerdict(sizes, minChange);
+    const verdict = getChangeVerdict(sizes, minChange);
 
     return {
       name,
@@ -163,14 +175,92 @@ const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
     };
   });
 
+const summariseBrowserResult = ({
+  name,
+  rounds,
+}: BrowserResult): { verdict: Verdict; row: string[] } => {
+  const getMedians = (metric: keyof BrowserMetrics) => ({
+    base: median(rounds.map(({ base }) => base[metric])),
+    head: median(rounds.map(({ head }) => head[metric])),
+  });
+  const createCell = (
+    metric: keyof BrowserMetrics,
+    minChange: number,
+    format: (values: PerVersion<number>) => string,
+    describeChange: (values: PerVersion<number>) => string,
+  ): Summary => {
+    const medians = getMedians(metric);
+    const verdict = getChangeVerdict(medians, minChange);
+
+    return {
+      verdict,
+      cell: `${ICONS[verdict]} ${format(medians)}${verdict === 'no-regression' ? '' : `<br>**${describeChange(medians)}**`}`,
+    };
+  };
+
+  const cells = [
+    summariseTiming(
+      compareTimings(
+        rounds.map(({ base, head }, session) => ({
+          session,
+          base: base.mainThreadTime,
+          head: head.mainThreadTime,
+        })),
+        MIN_MAIN_THREAD_CHANGE,
+      ),
+    ),
+    createCell(
+      'requests',
+      MIN_REQUESTS_CHANGE,
+      ({ base, head }) => `${base} → ${head}`,
+      ({ base, head }) =>
+        `${Math.abs(head - base)} ${head > base ? 'more' : 'fewer'}`,
+    ),
+    createCell(
+      'images',
+      MIN_IMAGES_CHANGE_BYTES,
+      formatSizes,
+      describeSizeChange,
+    ),
+    createCell(
+      'layoutShift',
+      MIN_LAYOUT_SHIFT_CHANGE,
+      ({ base, head }) => `${base.toFixed(3)} → ${head.toFixed(3)}`,
+      ({ base, head }) =>
+        `${Math.abs(head - base).toFixed(3)} ${head > base ? 'more' : 'less'}`,
+    ),
+  ];
+  const verdicts = cells.map(({ verdict }) => verdict);
+
+  return {
+    verdict:
+      (['regression', 'inconclusive', 'improvement'] as const).find(value =>
+        verdicts.includes(value),
+      ) ?? 'no-regression',
+    row: [
+      name,
+      ...cells.map(({ cell }) => cell),
+      beforeAndAfter(getMedians('blockingTime'), 'ms'),
+    ],
+  };
+};
+
 const formatDetailedTiming = (timing: Comparison) =>
   `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
-export default (results: PageResult[], buildSizes: PerVersion<BuildSizes>) => {
+export default (
+  results: PageResult[],
+  buildSizes: PerVersion<BuildSizes>,
+  browserResults: BrowserResult[],
+) => {
   const timings = results.map(({ url, rounds }) => ({
     url,
-    latency: compareTimings(rounds, 'latency'),
-    cpu: compareTimings(rounds, 'cpu'),
+    latency: compareTimings(
+      rounds.map(({ session, latency }) => ({ session, ...latency })),
+    ),
+    cpu: compareTimings(
+      rounds.map(({ session, cpu }) => ({ session, ...cpu })),
+    ),
   }));
   const timingSummaries = new Map(
     timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
@@ -178,6 +268,7 @@ export default (results: PageResult[], buildSizes: PerVersion<BuildSizes>) => {
   const sizeSummaries = new Map(
     results.map(result => [result.url, summariseSizes(result)]),
   );
+  const browserSummaries = browserResults.map(summariseBrowserResult);
   const buildSummaries = summariseBuildSizes(buildSizes);
   const largerBuilds = buildSummaries.filter(
     ({ verdict }) => verdict === 'regression',
@@ -189,8 +280,12 @@ export default (results: PageResult[], buildSizes: PerVersion<BuildSizes>) => {
 
   return `# Benchmark results
 
-- **Server rendering:** ${createOverview(timingSummaries, 'slower')}
-- **Page weight:** ${createOverview(sizeSummaries, 'heavier')}
+- **Server rendering:** ${createOverview(getVerdicts(timingSummaries), 'slower')}
+- **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
+- **In the browser:** ${createOverview(
+    browserSummaries.map(({ verdict }) => verdict),
+    'worse',
+  )}
 - **Build output:** ${buildOverview}
 
 ## Server rendering
@@ -240,6 +335,24 @@ ${createTable(
 
 </details>
 
+## In the browser
+
+Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times, before → after the PR. Medians of ${BROWSER_ROUNDS} loads.
+
+${createTable(
+  [
+    'Page',
+    'Main thread time',
+    'Requests',
+    'Images',
+    'Layout shift',
+    'Blocking time',
+  ],
+  browserSummaries.map(({ row }) => row),
+)}
+
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} requests, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+
 ## Build output
 
 Gzipped size of everything we build, before → after the PR. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
@@ -253,7 +366,7 @@ ${createTable(
 
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
-- ${ICONS['no-regression']} Within normal range: no regression above ${minTimingChange}, or a size change under ${minSizeChange}
+- ${ICONS['no-regression']} Within normal range: no regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits
 - ${ICONS.inconclusive} Too noisy to tell: a regression above ${minTimingChange} can't be ruled out, so try running it again
 - – Not benchmarked
 

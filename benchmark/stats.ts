@@ -1,5 +1,5 @@
 import { MIN_SIZE_CHANGE_BYTES, MIN_TIMING_CHANGE } from './config.ts';
-import type { PerVersion, Round } from './types.ts';
+import type { PerVersion } from './types.ts';
 
 const BOOTSTRAP_SAMPLES = 2000;
 const CONFIDENCE = 0.95;
@@ -42,24 +42,25 @@ const createRandom = () => {
   };
 };
 
-const getTimingVerdict = ({
-  change,
-  low,
-  high,
-}: Pick<Comparison, 'change' | 'low' | 'high'>): Verdict => {
-  if (low > 0 && change > MIN_TIMING_CHANGE) return 'regression';
-  if (high < 0 && change < -MIN_TIMING_CHANGE) return 'improvement';
-  if (high < MIN_TIMING_CHANGE) return 'no-regression';
+const getTimingVerdict = (
+  { change, low, high }: Pick<Comparison, 'change' | 'low' | 'high'>,
+  minChange: number,
+): Verdict => {
+  if (low > 0 && change > minChange) return 'regression';
+  if (high < 0 && change < -minChange) return 'improvement';
+  if (high < minChange) return 'no-regression';
   return 'inconclusive';
 };
 
+type Sample = PerVersion<number> & { session: number };
+
 export const compareTimings = (
-  rounds: Round[],
-  metric: 'cpu' | 'latency',
+  samples: Sample[],
+  minChange = MIN_TIMING_CHANGE,
 ): Comparison => {
   const sessions = new Map<number, number[]>();
 
-  rounds.forEach(({ session, [metric]: { base, head } }) => {
+  samples.forEach(({ session, base, head }) => {
     const ratios = sessions.get(session) ?? [];
     ratios.push(head / base);
     sessions.set(session, ratios);
@@ -84,14 +85,14 @@ export const compareTimings = (
   };
 
   return {
-    base: median(rounds.map(round => round[metric].base)),
-    head: median(rounds.map(round => round[metric].head)),
+    base: median(samples.map(({ base }) => base)),
+    head: median(samples.map(({ head }) => head)),
     ...interval,
-    verdict: getTimingVerdict(interval),
+    verdict: getTimingVerdict(interval, minChange),
   };
 };
 
-export const getSizeVerdict = (
+export const getChangeVerdict = (
   { base, head }: PerVersion<number>,
   minChange = MIN_SIZE_CHANGE_BYTES,
 ): Verdict => {
