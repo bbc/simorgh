@@ -79,6 +79,6 @@ export const MIN_TOTAL_JS_CHANGE_BYTES = 5 * 1024;
 export const MIN_PACKAGE_CHANGE_BYTES = 100 * 1024;
 
 export const MIN_MAIN_THREAD_CHANGE = 0.1;
-export const MIN_REQUESTS_CHANGE = 3;
+export const MIN_REQUESTS_CHANGE = 1;
 export const MIN_IMAGES_CHANGE_BYTES = 5 * 1024;
 export const MIN_LAYOUT_SHIFT_CHANGE = 0.01;
