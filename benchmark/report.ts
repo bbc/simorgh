@@ -423,8 +423,8 @@ const KEY = `## Key
 
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
-- ${ICONS['no-regression']} No change: no regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
-- ${ICONS.inconclusive} Too noisy to tell: a regression above ${minTimingChange} can't be ruled out, so try running it again
+- ${ICONS['no-regression']} No change: no sign of a regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
+- ${ICONS.inconclusive} Too noisy to tell: at least ${(MIN_TIMING_CHANGE / 2) * 100}% slower, but the measurements varied too much to be sure, so try running it again
 - – Not benchmarked
 
 These are local measurements using fixture data, so use them to compare the two versions, not to predict production timings.`;
