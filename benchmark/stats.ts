@@ -1,0 +1,100 @@
+import { MIN_SIZE_CHANGE_BYTES, MIN_TIMING_CHANGE } from './config.ts';
+import type { PerVersion, Round } from './types.ts';
+
+const BOOTSTRAP_SAMPLES = 2000;
+const CONFIDENCE = 0.95;
+
+export type Verdict =
+  | 'regression'
+  | 'improvement'
+  | 'no-regression'
+  | 'inconclusive';
+
+export type Comparison = {
+  base: number;
+  head: number;
+  change: number;
+  low: number;
+  high: number;
+  verdict: Verdict;
+};
+
+export const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+// A fixed seed (mulberry32) means the same measurements always give the same report
+const createRandom = () => {
+  let state = 1;
+
+  return () => {
+    /* eslint-disable no-bitwise */
+    state = (state + 0x6d2b79f5) | 0;
+    let hash = Math.imul(state ^ (state >>> 15), 1 | state);
+    hash ^= hash + Math.imul(hash ^ (hash >>> 7), 61 | hash);
+    return ((hash ^ (hash >>> 14)) >>> 0) / 4294967296;
+    /* eslint-enable no-bitwise */
+  };
+};
+
+export const getTimingVerdict = ({
+  change,
+  low,
+  high,
+}: Pick<Comparison, 'change' | 'low' | 'high'>): Verdict => {
+  if (low > 0 && change > MIN_TIMING_CHANGE) return 'regression';
+  if (high < 0 && change < -MIN_TIMING_CHANGE) return 'improvement';
+  if (high < MIN_TIMING_CHANGE) return 'no-regression';
+  return 'inconclusive';
+};
+
+export const compareTimings = (
+  rounds: Round[],
+  metric: 'cpu' | 'latency',
+): Comparison => {
+  const sessions = new Map<number, number[]>();
+
+  rounds.forEach(({ session, [metric]: { base, head } }) => {
+    const ratios = sessions.get(session) ?? [];
+    ratios.push(head / base);
+    sessions.set(session, ratios);
+  });
+
+  const sessionRatios = [...sessions.values()];
+  const random = createRandom();
+  const resample = <T>(values: T[]) =>
+    values.map(() => values[Math.floor(random() * values.length)]);
+
+  // Rounds in a session share the same processes, so they aren't independent.
+  // Resampling sessions first stops the interval from being misleadingly narrow.
+  const estimates = Array.from({ length: BOOTSTRAP_SAMPLES }, () =>
+    median(resample(sessionRatios).flatMap(resample)),
+  ).sort((a, b) => a - b);
+
+  const tail = (1 - CONFIDENCE) / 2;
+  const interval = {
+    change: median(sessionRatios.flat()) - 1,
+    low: estimates[Math.floor(tail * BOOTSTRAP_SAMPLES)] - 1,
+    high: estimates[Math.ceil((1 - tail) * BOOTSTRAP_SAMPLES) - 1] - 1,
+  };
+
+  return {
+    base: median(rounds.map(round => round[metric].base)),
+    head: median(rounds.map(round => round[metric].head)),
+    ...interval,
+    verdict: getTimingVerdict(interval),
+  };
+};
+
+export const getSizeVerdict = ({ base, head }: PerVersion<number>): Verdict => {
+  const change = head - base;
+
+  if (change >= MIN_SIZE_CHANGE_BYTES) return 'regression';
+  if (change <= -MIN_SIZE_CHANGE_BYTES) return 'improvement';
+  return 'no-regression';
+};
