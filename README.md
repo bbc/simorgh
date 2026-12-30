@@ -328,6 +328,20 @@ LIGHTHOUSE_APP_ENV=test yarn lighthouse
 
 Local reports are written to `.lighthouseci/`.
 
+### Benchmarks
+
+Add the `benchmark` label to a PR to check whether it makes our pages slower or heavier. The results appear in the summary of the `Simorgh CI - Benchmark` workflow run and don't block merging. To run it again, remove the label and add it back.
+
+It builds the PR and its base branch on the same machine, then compares their server rendering and page weight using our local fixtures. Both versions use the PR's fixtures, so changing one isn't reported as a regression.
+
+To run it locally, build two checkouts with `yarn build`, then run this from the one with your changes:
+
+```
+yarn benchmark --base ../path-to-base-checkout
+```
+
+Close other apps first, as they can make the timings less reliable. The pages, number of requests and thresholds are set in [`benchmark/config.ts`](./benchmark/config.ts).
+
 ### Why is it called Simorgh?!
 
 Named Simorgh after the Persian mythological bird. The Simorgh is the amalgam of many birds (and in some accounts other animals) into one.

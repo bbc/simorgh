@@ -1,0 +1,76 @@
+name: Simorgh CI - Benchmark
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    if: github.event.label.name == 'benchmark'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: true
+      LOG_LEVEL: 'error'
+      BASE_DIR: ${{ github.workspace }}/../simorgh-base
+
+    steps:
+      - name: Checkout the PR merged into its base branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The merge commit's first parent is the base branch, so the PR is the only difference
+      - name: Checkout the base branch
+        run: git worktree add --detach "$BASE_DIR" HEAD^1
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Cache Node Modules
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            ws-nextjs-app/node_modules
+          key: node-modules-${{ hashFiles('yarn.lock', 'ws-nextjs-app/yarn.lock') }}
+
+      - name: Install Node Modules
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: ./scripts/installNodeModules.sh
+
+      - name: Install Node Modules - Base
+        run: |
+          if cmp --silent yarn.lock "$BASE_DIR/yarn.lock"; then
+            cp -a node_modules "$BASE_DIR/node_modules"
+            if [ -d ws-nextjs-app/node_modules ]; then
+              cp -a ws-nextjs-app/node_modules "$BASE_DIR/ws-nextjs-app/node_modules"
+            fi
+          else
+            cd "$BASE_DIR"
+            ./scripts/installNodeModules.sh
+          fi
+
+      - name: Build Simorgh - Base
+        run: |
+          cd "$BASE_DIR/ws-nextjs-app"
+          yarn build
+
+      - name: Build Simorgh - PR
+        working-directory: ./ws-nextjs-app
+        run: yarn build
+
+      - name: Run Benchmark
+        run: yarn benchmark --base "$BASE_DIR" --output "$RUNNER_TEMP/benchmark.md"
+
+      - name: Add Results To Job Summary
+        run: cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
