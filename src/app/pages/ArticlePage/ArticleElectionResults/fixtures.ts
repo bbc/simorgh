@@ -58,6 +58,7 @@ const electionResultsFixture: ElectionResults = {
   },
   translations: {
     liveResultsLink: 'https://www.bbc.com/news/live/election-results',
+    spreadLabel: 'Spread 35/36',
   },
   candidates: [
     candidate({

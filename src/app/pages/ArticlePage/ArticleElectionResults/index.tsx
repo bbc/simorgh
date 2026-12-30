@@ -225,12 +225,8 @@ const ArticleElectionResults = ({
     const vote = candidate.result?.conditions?.find(
       condition => condition?.id === ElectionMetric.VOTE,
     );
-    const spread = candidate.result?.conditions?.find(
-      condition => condition?.id === ElectionMetric.GEOGRAPHIC_SPREAD,
-    );
     return {
       candidate,
-      spread,
       votesPercentage: vote?.votesPercentage,
       percent: Number(vote?.votesPercentage) || 0,
       totalVotes: vote?.totalVotes,
@@ -265,14 +261,15 @@ const ArticleElectionResults = ({
   );
   const subtitleParts = splitTimestamp(subtitle);
 
+  // the election config sends one spread label for every candidate; no label, no spread
+  const spreadLabel = isFinal ? '' : t?.spreadLabel?.trim();
+
   const describeCandidate = ({
     candidate,
-    spread,
     votesPercentage,
     isWinner,
   }: {
     candidate: ElectionCandidate;
-    spread?: (typeof rows)[number]['spread'];
     votesPercentage?: number | null;
     isWinner: boolean;
   }) =>
@@ -281,16 +278,7 @@ const ArticleElectionResults = ({
       isWinner && (t?.winner ?? 'Winner'),
       !isMissing(votesPercentage) &&
         `${t?.votes ?? 'Votes'}: ${showPercent(votesPercentage)}`,
-      !isFinal &&
-        !isMissing(spread?.achievedAreas) &&
-        !isMissing(reporting?.total) &&
-        `${t?.spread ?? 'Spread'}: ${fill(
-          t?.spreadDescription ?? '{achieved} of {total} states',
-          {
-            achieved: spread?.achievedAreas,
-            total: reporting?.total,
-          },
-        )}`,
+      spreadLabel,
     ]
       .filter(Boolean)
       .join(', ');
@@ -437,7 +425,7 @@ const ArticleElectionResults = ({
           )}
 
           <ul className={styles.candidates}>
-            {rows.map(({ candidate, spread, votesPercentage, percent }) => (
+            {rows.map(({ candidate, votesPercentage, percent }) => (
               <li
                 key={candidate.id}
                 className={`${styles.candidate} ${
@@ -447,7 +435,6 @@ const ArticleElectionResults = ({
                 <VisuallyHiddenText>
                   {describeCandidate({
                     candidate,
-                    spread,
                     votesPercentage,
                     isWinner: winner?.candidate.id === candidate.id,
                   })}
@@ -477,12 +464,8 @@ const ArticleElectionResults = ({
                       {showPercent(votesPercentage)}
                     </span>
                   </div>
-                  {!isFinal && (
-                    <span className={styles.spread}>
-                      {t?.spread ?? 'Spread'}{' '}
-                      {showNumber(spread?.achievedAreas)}/
-                      {showNumber(reporting?.total)}
-                    </span>
+                  {spreadLabel && (
+                    <span className={styles.spread}>{spreadLabel}</span>
                   )}
                 </div>
               </li>

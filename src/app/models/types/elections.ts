@@ -47,7 +47,7 @@ export type WinningCondition = {
   } | null;
 };
 
-type ElectionConfigOnlyTranslationKey = 'statesCounted';
+type ElectionConfigOnlyTranslationKey = 'statesCounted' | 'spreadLabel';
 
 export type ElectionTranslationKey =
   | keyof NonNullable<Translations['electionResultsBanner']>

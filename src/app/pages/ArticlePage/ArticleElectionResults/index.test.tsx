@@ -6,7 +6,7 @@ import {
 } from '#app/components/react-testing-library-with-providers';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import { ServiceConfig } from '#app/models/types/serviceConfig';
-import { ElectionMetric, ElectionStatus } from '#app/models/types/elections';
+import { ElectionStatus } from '#app/models/types/elections';
 import electionResultsFixture from './fixtures';
 import ArticleElectionResults from '.';
 
@@ -14,7 +14,6 @@ const ELECTION_THING_ID = 'c5f2a1d4-0000-4000-8000-000000000001';
 
 const hausaTranslations = {
   electionResultsBanner: {
-    spread: 'Yaɗuwa',
     live: 'Kai tsaye',
     liveUpdates: 'sabbin bayanai',
     howItWorks: 'Yadda wannan zaɓen ke aiki',
@@ -302,7 +301,7 @@ describe('ArticleElectionResults', () => {
         expect(within(firstRow).getByText('APX')).toBeInTheDocument();
         expect(within(firstRow).getByText('–')).toBeInTheDocument();
         expect(
-          within(firstRow).getByText('APX, Yaɗuwa: 18 of 36 states'),
+          within(firstRow).getByText('APX, Spread 35/36'),
         ).toBeInTheDocument();
         expect(container).not.toHaveTextContent(/null/);
       });
@@ -507,7 +506,6 @@ describe('ArticleElectionResults', () => {
         screen.getByRole('heading', { name: 'Results' }),
       ).toBeInTheDocument();
       expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
-      expect(screen.getAllByText(/^Yaɗuwa/)).toHaveLength(4);
       expect(
         screen.getByRole('link', { name: 'Kai tsaye' }),
       ).toBeInTheDocument();
@@ -549,7 +547,6 @@ describe('ArticleElectionResults', () => {
             translations: {
               ...electionResultsFixture.translations,
               live: value,
-              spread: value,
             },
           },
         });
@@ -557,7 +554,6 @@ describe('ArticleElectionResults', () => {
         expect(
           screen.getByRole('link', { name: 'Kai tsaye' }),
         ).toBeInTheDocument();
-        expect(screen.getAllByText(/^Yaɗuwa/)).toHaveLength(4);
       },
     );
 
@@ -736,7 +732,7 @@ describe('ArticleElectionResults', () => {
 
         expect(
           within(firstRow).getByText(
-            'Amina Example (APX), Votes: 34%, Spread: 18 of 36 states',
+            'Amina Example (APX), Votes: 34%, Spread 35/36',
           ),
         ).toBeInTheDocument();
         expect(
@@ -752,38 +748,56 @@ describe('ArticleElectionResults', () => {
 
         expect(
           within(getRows()[1]).getByText(
-            'Bayo Sample (NDX), Votes: 29%, Spread: 15 of 36 states',
+            'Bayo Sample (NDX), Votes: 29%, Spread 35/36',
           ),
         ).toBeInTheDocument();
       });
 
-      it('shows a missing marker and leaves out spread when a candidate has no spread data', () => {
+      it('shows the config spread label for every candidate', () => {
         renderWithConfig({
           results: {
             ...electionResultsFixture,
-            candidates: electionResultsFixture.candidates.map(candidate => ({
-              ...candidate,
-              result: {
-                ...candidate.result,
-                conditions: candidate.result.conditions.map(condition =>
-                  condition.id === ElectionMetric.GEOGRAPHIC_SPREAD
-                    ? { ...condition, achievedAreas: null }
-                    : condition,
-                ),
-              },
-            })),
+            translations: {
+              ...electionResultsFixture.translations,
+              spreadLabel: ' Spread 35/36 ',
+            },
           },
         });
 
-        const [firstRow] = getRows();
-
+        getRows().forEach(row => {
+          expect(within(row).getByText('Spread 35/36')).toBeInTheDocument();
+        });
         expect(
-          within(firstRow).getByText('Amina Example (APX), Votes: 34%'),
+          within(getRows()[1]).getByText(
+            'Bayo Sample (NDX), Votes: 29%, Spread 35/36',
+          ),
         ).toBeInTheDocument();
-        expect(within(firstRow).getByText(/^Spread/)).toHaveTextContent(
-          'Spread –/36',
-        );
       });
+
+      it.each([
+        ['missing', undefined],
+        ['empty', ''],
+        ['blank', '   '],
+      ])(
+        'leaves out spread when the config spread label is %s',
+        (_, spreadLabel) => {
+          renderWithConfig({
+            translations: hausaTranslations,
+            results: {
+              ...electionResultsFixture,
+              translations: {
+                ...electionResultsFixture.translations,
+                spreadLabel,
+              },
+            },
+          });
+
+          expect(screen.queryByText(/Spread/)).not.toBeInTheDocument();
+          expect(
+            within(getRows()[1]).getByText('Bayo Sample (NDX), Votes: 29%'),
+          ).toBeInTheDocument();
+        },
+      );
 
       it('includes the winner and leaves out spread for final results', () => {
         renderWithConfig({
@@ -814,42 +828,21 @@ describe('ArticleElectionResults', () => {
         ).toBeInTheDocument();
       });
 
-      it('uses the translated votes and spread labels', () => {
+      it('uses the translated votes label', () => {
         renderWithConfig({
           translations: hausaTranslations,
           results: {
             ...electionResultsFixture,
             translations: {
               votes: 'Ƙuri’u',
-              spreadDescription: '{achieved} cikin {total}',
+              spreadLabel: 'Yaɗuwa 35/36',
             },
           },
         });
 
         expect(
           within(getRows()[0]).getByText(
-            'Amina Example (APX), Ƙuri’u: 34%, Yaɗuwa: 18 cikin 36',
-          ),
-        ).toBeInTheDocument();
-      });
-
-      it('falls back to the service spread template when the config one is empty', () => {
-        renderWithConfig({
-          translations: {
-            electionResultsBanner: {
-              ...hausaTranslations.electionResultsBanner,
-              spreadDescription: '{achieved} out of {total} states',
-            },
-          },
-          results: {
-            ...electionResultsFixture,
-            translations: { spreadDescription: '' },
-          },
-        });
-
-        expect(
-          within(getRows()[0]).getByText(
-            'Amina Example (APX), Votes: 34%, Yaɗuwa: 18 out of 36 states',
+            'Amina Example (APX), Ƙuri’u: 34%, Yaɗuwa 35/36',
           ),
         ).toBeInTheDocument();
       });
