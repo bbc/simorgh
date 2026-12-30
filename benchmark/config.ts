@@ -13,13 +13,13 @@ export const PAGES: Page[] = [
   {
     name: '**Article** (Pidgin)',
     path: '/pidgin/articles/ce9wk6glg4lo',
-    platforms: ['canonical', 'amp', 'lite', 'app'],
+    platforms: ['canonical', 'lite', 'amp', 'app'],
     isTestedInBrowser: true,
   },
   {
     name: '**Long article** (Hindi)',
     path: '/hindi/articles/c9w59wnx27ro',
-    platforms: ['canonical', 'amp', 'lite', 'app'],
+    platforms: ['canonical', 'lite', 'amp', 'app'],
   },
   {
     name: '**Home** (Hindi)',
@@ -30,7 +30,7 @@ export const PAGES: Page[] = [
   {
     name: '**Home** (Arabic)',
     path: '/arabic',
-    platforms: ['canonical'],
+    platforms: ['canonical', 'lite'],
   },
   {
     name: '**Live** (Pidgin)',
@@ -47,12 +47,12 @@ export const PAGES: Page[] = [
   {
     name: '**Most Read** (Pidgin)',
     path: '/pidgin/popular/read',
-    platforms: ['canonical'],
+    platforms: ['canonical', 'lite'],
   },
   {
     name: '**Audio** (Korean)',
     path: '/korean/bbc_korean_radio/w3ct1vk5',
-    platforms: ['canonical'],
+    platforms: ['canonical', 'lite'],
     isTestedInBrowser: true,
   },
 ];

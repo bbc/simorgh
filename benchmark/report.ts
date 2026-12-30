@@ -38,8 +38,8 @@ const ICONS: Record<Verdict, string> = {
 
 const PLATFORM_HEADINGS: Record<Platform, string> = {
   canonical: 'Canonical',
-  amp: 'AMP',
   lite: 'Lite',
+  amp: 'AMP',
   app: 'App',
 };
 const BROWSER_HEADINGS = [
