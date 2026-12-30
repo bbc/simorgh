@@ -47,6 +47,7 @@ interface Props {
     pageLang?: string;
     pageType: PageTypes;
     pathname: string;
+    headerRendererEnv?: 'live' | 'test';
     service: Services;
     showAdsBasedOnLocation: boolean;
     showCookieBannerBasedOnCountry?: boolean;
@@ -102,6 +103,7 @@ export default function CustomApp({
     pageLang = '',
     pageType,
     pathname,
+    headerRendererEnv,
     service,
     showAdsBasedOnLocation,
     showCookieBannerBasedOnCountry = true,
@@ -145,6 +147,7 @@ export default function CustomApp({
           service={service}
           statusCode={status}
           pathname={pathname}
+          headerRendererEnv={headerRendererEnv}
           variant={variant}
           showAdsBasedOnLocation={showAdsBasedOnLocation}
           showCookieBannerBasedOnCountry={showCookieBannerBasedOnCountry}

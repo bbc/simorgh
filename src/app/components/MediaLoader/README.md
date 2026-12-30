@@ -82,7 +82,7 @@ First, run the command (you only need to run this once):
 Then, access local pages using `localhost.bbc.com:7081/`, eg.
 `http://localhost.bbc.com:7081/pidgin/articles/cw0x29n2railo`
 
-Currently, the EMP is set to only load Live video assets by default. To load test assets, append the query `?renderer_env=test` to the url. Eg. `http://localhost.bbc.com:7081/pidgin/articles/cw0x29n2railo?renderer_env=test`
+The EMP loads live assets by default. On local and test servers, send the `X-Renderer-Env: test` request header to load test assets without changing the URL. An explicit `renderer_env` query parameter takes precedence, e.g. `http://localhost.bbc.com:7081/pidgin/articles/cw0x29n2railo?renderer_env=test`.
 
 ## Note on playback in local development
 

@@ -5,7 +5,9 @@ import { LIVE_TV_PAGE } from '#app/routes/utils/pageTypes';
 import { BuildConfigProps, PlayerConfig } from '../types';
 import configForMediaBlockType from '../configs';
 
-const isTestRequested = () => {
+const isTestRequested = (
+  headerRendererEnv: BuildConfigProps['headerRendererEnv'],
+) => {
   if (isLive()) {
     return false;
   }
@@ -15,9 +17,9 @@ const isTestRequested = () => {
     const isTest = testLiterals && testLiterals.length > 0;
 
     const queryParams = new URLSearchParams(window.location.search);
-    const isRenderEnvTest = queryParams.get('renderer_env') === 'test';
+    const effectiveEnv = queryParams.get('renderer_env') ?? headerRendererEnv;
 
-    return isTest && isRenderEnvTest;
+    return isTest && effectiveEnv === 'test';
   }
 
   return false;
@@ -34,6 +36,7 @@ const buildSettings = ({
   isAmp,
   lang,
   pageType,
+  headerRendererEnv,
   service,
   translations,
   adsEnabled = false,
@@ -61,7 +64,7 @@ const buildSettings = ({
     },
     ...(!embedded && { superResponsive: true }),
     ...(counterName && { counterName }),
-    ...(isTestRequested() && {
+    ...(isTestRequested(headerRendererEnv) && {
       mediator: {
         host:
           dazzlerStreamLangs.includes(lang) && pageType === LIVE_TV_PAGE
