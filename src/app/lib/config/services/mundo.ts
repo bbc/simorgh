@@ -1,6 +1,6 @@
 import latinWithDiacritics from '../../../components/ThemeProvider/fontScripts/latinWithDiacritics';
 import '#psammead/moment-timezone-include/tz/GMT';
-import '#psammead/psammead-locales/moment/es';
+import '#lib/locales/moment/es';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
@@ -499,6 +499,11 @@ export const service: DefaultServiceConfig = {
           'Y recuerda que tu información está protegida. Lee nuestra {{privacyInfoLink}} para más detalles.',
         emailToHtml:
           'Si tienes alguna duda o cambias de opinión, escríbenos a {{emailLink}} incluyendo el número de referencia.',
+
+        // Sign in required gate
+        signInRequiredHeading: 'Inicia sesión o regístrate para continuar',
+        signInRequiredDescription:
+          'Es rápido y fácil iniciar sesión con tu cuenta gratuita de la BBC.',
 
         // Form Screen
         dataPolicyHeading: 'Nuestra política de manejo de datos',

@@ -1,6 +1,10 @@
 import { use, useCallback } from 'react';
 import { VIEW_EVENT } from '#app/lib/analyticsUtils/analytics.const';
 import extractATITrackingProps from '#app/lib/analyticsUtils/extractATITrackingProps';
+import {
+  ExperimentContext,
+  getExperimentAttribution,
+} from '#app/contexts/ExperimentContext';
 import { sendEventBeacon } from '../../components/ATIAnalytics/beacon';
 import useTrackingToggle from '../useTrackingToggle';
 import { ServiceContext } from '../../contexts/ServiceContext';
@@ -26,9 +30,12 @@ type TrackEventFunction = (stringifiedData?: string) => Promise<void>;
 
 const useCustomEventTracker = ({
   eventName,
-  experimentName,
-  experimentVariant,
+  ...directExperiment
 }: CustomEventData): TrackEventFunction => {
+  const { experimentName, experimentVariant } = getExperimentAttribution(
+    use(ExperimentContext),
+    directExperiment,
+  );
   const {
     pageIdentifier,
     producerId,
@@ -44,7 +51,7 @@ const useCustomEventTracker = ({
   });
 
   const { trackingIsEnabled } = useTrackingToggle();
-  const { service, resonanceEnabled } = use(ServiceContext);
+  const { service } = use(ServiceContext);
 
   const trackEvent = useCallback(
     async (stringifiedData = '') => {
@@ -62,25 +69,22 @@ const useCustomEventTracker = ({
       ].every(Boolean);
 
       if (shouldSendEvent) {
-        // Temporary Resonance dual-run, independent of the Reverb beacon below (see ticket).
-        if (resonanceEnabled) {
-          dispatchViewabilityEvent(
-            buildResonanceEventConfig({
-              type: VIEW_EVENT,
-              componentName: eventName,
-              ...(stringifiedData && {
-                itemTracker: { label: stringifiedData },
-              }),
-              campaignID,
-              pageIdentifier,
-              platform,
-              producerName,
-              experimentName,
-              experimentVariant,
-              isSignedIn,
+        dispatchViewabilityEvent(
+          buildResonanceEventConfig({
+            type: VIEW_EVENT,
+            componentName: eventName,
+            ...(stringifiedData && {
+              itemTracker: { label: stringifiedData },
             }),
-          );
-        }
+            campaignID,
+            pageIdentifier,
+            platform,
+            producerName,
+            experimentName,
+            experimentVariant,
+            isSignedIn,
+          }),
+        );
 
         try {
           await sendEventBeacon({
@@ -115,7 +119,6 @@ const useCustomEventTracker = ({
       producerId,
       producerName,
       service,
-      resonanceEnabled,
       statsDestination,
       experimentName,
       experimentVariant,

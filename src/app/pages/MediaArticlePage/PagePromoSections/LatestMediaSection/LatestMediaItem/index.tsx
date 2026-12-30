@@ -5,6 +5,7 @@ import Promo from '../../../../../legacy/components/OptimoPromos';
 import { LatestMediaItemProp } from '../types';
 import LatestMediaIndicator from '../LatestMediaIndicator';
 import styles from './index.styles';
+import timestampStyles from './index.module.scss';
 
 const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
   ({ item, ariaLabelledBy, eventTrackingData }, viewTracker) => {
@@ -38,7 +39,10 @@ const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
               height={135}
               isPortraitImage={item.isPortraitImage}
             />
-            <LatestMediaIndicator duration={item.duration} />
+            <LatestMediaIndicator
+              duration={item.duration}
+              mediaType={item.type}
+            />
           </div>
           <div css={styles.textWrapper}>
             <Promo.Title as="h3" css={styles.promoTitle}>
@@ -54,7 +58,7 @@ const LatestMediaItem = forwardRef<HTMLDivElement, LatestMediaItemProp>(
                 />
               </Promo.Link>
             </Promo.Title>
-            <Promo.Timestamp css={styles.timeStamp}>
+            <Promo.Timestamp className={timestampStyles.timeStamp}>
               {timestamp}
             </Promo.Timestamp>
           </div>

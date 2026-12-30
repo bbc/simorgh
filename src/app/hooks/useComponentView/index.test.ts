@@ -192,6 +192,45 @@ describe('useComponentView', () => {
     expect(observer.disconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('supports a custom rootMargin', () => {
+    const { result } = renderHook(() =>
+      useComponentView({ threshold: 0, rootMargin: '250px 0px' }),
+    );
+    const element = document.createElement('div');
+
+    act(() => {
+      result.current.ref(element);
+    });
+
+    expect(intersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
+      threshold: [0],
+      rootMargin: '250px 0px',
+    });
+  });
+
+  it('disconnects and keeps isInView true once visible when once is true', () => {
+    const { result } = renderHook(() =>
+      useComponentView({ threshold: 0, once: true }),
+    );
+    const element = document.createElement('div');
+
+    act(() => {
+      result.current.ref(element);
+    });
+
+    act(() => {
+      triggerIntersection({ intersectionRatio: 0, isIntersecting: false });
+    });
+    expect(result.current.isInView).toBe(false);
+    expect(observer.disconnect).not.toHaveBeenCalled();
+
+    act(() => {
+      triggerIntersection({ intersectionRatio: 0, isIntersecting: true });
+    });
+    expect(result.current.isInView).toBe(true);
+    expect(observer.disconnect).toHaveBeenCalledTimes(1);
+  });
+
   it('does not fail when IntersectionObserver is unavailable', () => {
     global.IntersectionObserver =
       undefined as unknown as typeof IntersectionObserver;

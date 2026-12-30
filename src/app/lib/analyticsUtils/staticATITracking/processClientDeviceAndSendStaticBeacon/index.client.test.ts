@@ -1,4 +1,38 @@
-import { addProcessClientDeviceAndSendStaticBeaconToWindow } from '.';
+import sendPageViewBeaconLite, {
+  addProcessClientDeviceAndSendStaticBeaconToWindow,
+} from '.';
+
+describe('Lite page-view script', () => {
+  it('does not register the modern tracker on Opera Mini', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+
+    sendPageViewBeaconLite('https://ati-host.example.com', () => true);
+
+    expect(addEventListenerSpy).not.toHaveBeenCalled();
+    addEventListenerSpy.mockRestore();
+  });
+
+  it('sends a page view on load in other browsers', () => {
+    const processBeacon = jest.fn();
+    window.processClientDeviceAndSendStaticBeacon = processBeacon;
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+
+    sendPageViewBeaconLite('https://ati-host.example.com', () => false);
+
+    const loadCallback = addEventListenerSpy.mock.calls.find(
+      ([event]) => event === 'load',
+    )?.[1] as EventListener;
+    window.dispatchEvent(new Event('load'));
+
+    expect(processBeacon).toHaveBeenCalledTimes(1);
+    expect(processBeacon).toHaveBeenCalledWith({
+      reverbUrl: 'https://ati-host.example.com',
+    });
+
+    window.removeEventListener('load', loadCallback);
+    addEventListenerSpy.mockRestore();
+  });
+});
 
 describe('addProcessClientDeviceAndSendStaticBeaconToWindow script', () => {
   const testSystemTime = new Date('2024-11-13T16:30:02.000Z');

@@ -51,6 +51,24 @@ describe('Captions', () => {
     expect(getByRole('text').textContent).toBe('Caption, Some caption text...');
   });
 
+  it('should render the caption with the Text typography and the caption colour class', () => {
+    const { getByRole } = render(
+      CaptionWithContext({
+        block: captionBlock,
+        contextStub: newsServiceContextStub as ServiceConfig,
+        type: 'caption',
+      }),
+    );
+
+    const caption = getByRole('text').closest('figcaption') as HTMLElement;
+
+    expect(caption.className).toContain('text');
+    expect(caption.className).toContain('caption');
+    expect(caption.style.getPropertyValue('--gel-font-size')).toBe(
+      'var(--font-size-long-primer, inherit)',
+    );
+  });
+
   it('should render caption text with example Farsi offscreen text', () => {
     const { getByRole, getByTestId } = render(
       CaptionWithContext({

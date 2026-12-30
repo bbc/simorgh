@@ -1,11 +1,12 @@
 import { use } from 'react';
+import clsx from 'clsx';
 import { createIchefSrcSet } from '#app/utilities/imageSrcSets';
 import urlWithPageAnchor from '../../lib/utilities/pageAnchor';
 import filterForBlockType from '../../lib/utilities/blockHandlers';
 import Copyright from '../Copyright';
 import Caption from '../Caption';
 import Image from '../Image';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import { RequestContext } from '../../contexts/RequestContext';
 
 const DEFAULT_IMAGE_RES = 640;
@@ -85,7 +86,7 @@ const ImageWithCaption = ({
   const lazyLoad = shouldLazyLoad(position);
 
   return (
-    <figure className={className} css={styles.figure}>
+    <figure className={clsx(styles.figure, className)}>
       <Image
         alt={alt}
         attribution={copyright}

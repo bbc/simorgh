@@ -1,9 +1,6 @@
 import { screen } from '@testing-library/react';
 import { textBlock } from '#models/blocks';
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../components/react-testing-library-with-providers';
 import HeadingsContainer from '.';
 import blocksSingleFragment from './testHelpers';
@@ -69,7 +66,10 @@ describe('Headings', () => {
   describe('with no data', () => {
     suppressPropWarnings(['type', 'undefined']);
     suppressPropWarnings(['blocks', 'supplied']);
-    isNull('should not render anything', <HeadingsContainer />);
+    it('should not render anything', () => {
+      const { container } = render(<HeadingsContainer />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 
   template('with headline data', 'This is a headline!', 'headline');

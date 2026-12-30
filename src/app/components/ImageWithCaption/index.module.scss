@@ -1,0 +1,7 @@
+@use '@scss/themeTokens' as theme;
+
+.figure {
+  margin: 0;
+  padding-bottom: theme.$spacings-triple;
+  width: 100%;
+}

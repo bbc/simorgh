@@ -1,0 +1,38 @@
+@use '@scss/themeTokens' as theme;
+
+// Mirrors the legacy LiveRadioPage grid column so both layouts line up
+.content {
+  padding-left: theme.$spacings-margin-below-400px;
+  padding-right: theme.$spacings-margin-below-400px;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-left: theme.$spacings-margin-above-400px;
+    padding-right: theme.$spacings-margin-above-400px;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: theme.pixelsToRem-px-to-rem(752);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    max-width: theme.pixelsToRem-px-to-rem(762);
+  }
+}
+
+.heading {
+  padding-top: theme.$spacings-quadruple;
+  padding-bottom: theme.$spacings-quadruple;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    padding-top: theme.$spacings-quintuple;
+    padding-bottom: theme.$spacings-quintuple;
+  }
+}
+
+.description {
+  padding-bottom: theme.$spacings-triple;
+}

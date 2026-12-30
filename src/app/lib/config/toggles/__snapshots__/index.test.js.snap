@@ -52,8 +52,8 @@ exports[`Toggles Config when application environment is live should contain corr
   "mostRead": {
     "enabled": false,
   },
-  "nielsenAnalytics": {
-    "enabled": true,
+  "nextJsImageAdapter": {
+    "enabled": false,
   },
   "onDemandRadioSchedule": {
     "enabled": false,
@@ -89,6 +89,9 @@ exports[`Toggles Config when application environment is live should contain corr
     "enabled": false,
   },
   "sportDataPolling": {
+    "enabled": false,
+  },
+  "stickyNavigation": {
     "enabled": false,
   },
   "topBarOJs": {
@@ -172,8 +175,8 @@ exports[`Toggles Config when application environment is local should contain cor
   "mostRead": {
     "enabled": true,
   },
-  "nielsenAnalytics": {
-    "enabled": true,
+  "nextJsImageAdapter": {
+    "enabled": false,
   },
   "onDemandRadioSchedule": {
     "enabled": true,
@@ -213,6 +216,9 @@ exports[`Toggles Config when application environment is local should contain cor
     "enabled": true,
   },
   "sportDataPolling": {
+    "enabled": true,
+  },
+  "stickyNavigation": {
     "enabled": true,
   },
   "topBarOJs": {
@@ -287,8 +293,8 @@ exports[`Toggles Config when application environment is test should contain corr
   "mostRead": {
     "enabled": true,
   },
-  "nielsenAnalytics": {
-    "enabled": true,
+  "nextJsImageAdapter": {
+    "enabled": false,
   },
   "onDemandRadioSchedule": {
     "enabled": true,
@@ -325,6 +331,9 @@ exports[`Toggles Config when application environment is test should contain corr
   },
   "sportDataPolling": {
     "enabled": false,
+  },
+  "stickyNavigation": {
+    "enabled": true,
   },
   "topBarOJs": {
     "enabled": true,

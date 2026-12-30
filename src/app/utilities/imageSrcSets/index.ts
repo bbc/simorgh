@@ -36,6 +36,9 @@ type ResponsiveSrcSetParams = {
   srcSetSeparator?: string;
 };
 
+export const removeMediaQueryPrefix = (mediaQuery: string) =>
+  mediaQuery.replace('@media ', '');
+
 export const getMimeType = (srcset?: string | null) => {
   if (!srcset || typeof srcset !== 'string') return null;
 
@@ -153,7 +156,7 @@ const defaultSizesBuilder = ({
     );
   }
 
-  return `${mq.GROUP_2_MAX_WIDTH.replace('@media ', '')} ${widths[0]}px, ${widths[2]}px`;
+  return `${removeMediaQueryPrefix(mq.GROUP_2_MAX_WIDTH)} ${widths[0]}px, ${widths[2]}px`;
 };
 
 export const createResponsiveSrcSet = ({

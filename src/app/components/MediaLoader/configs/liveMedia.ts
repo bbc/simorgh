@@ -50,6 +50,7 @@ export default ({
     playerConfig: {
       ...basePlayerConfig,
       autoplay: shouldAutoplay,
+      ...(shouldAutoplay && { muted: true }),
       supportFakeFullscreen: true,
       statsObject: {
         ...basePlayerConfig.statsObject,

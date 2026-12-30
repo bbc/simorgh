@@ -1,0 +1,9 @@
+@use '@scss/themeTokens' as theme;
+
+h1.heading:focus {
+  outline: none;
+}
+
+h1.heading {
+  margin-bottom: theme.$spacings-full;
+}

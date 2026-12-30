@@ -22,10 +22,9 @@ const styles = {
       borderBottom: `0.0625rem solid transparent`,
     }),
 
-  date: (theme: Theme) =>
+  date: () =>
     css({
       alignSelf: 'flex-end',
-      color: theme.palette.SHADOW,
     }),
 
   icon: { height: '100%', width: `100%` },
@@ -36,11 +35,6 @@ const styles = {
     marginRight: '0.5em',
     display: 'block',
   },
-
-  title: (theme: Theme) =>
-    css({
-      color: theme.palette.SHADOW,
-    }),
 
   actionIcon: (theme: Theme) =>
     css({

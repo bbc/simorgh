@@ -1,4 +1,5 @@
 import russianArticle from '#data/russian/articles/c6wyzl2xdyz2o.json';
+import { Article } from '#app/models/types/optimo';
 import blocksToMarkdown from '.';
 
 describe('blocksToMarkdown', () => {
@@ -207,7 +208,7 @@ describe('blocksToMarkdown', () => {
 
   it('renders the Russian article fixture without missing text placeholders', () => {
     const markdown = blocksToMarkdown(
-      russianArticle.data.article.content.model.blocks,
+      (russianArticle.data.article as unknown as Article).content.model.blocks,
     );
 
     expect(markdown).toContain('# ');

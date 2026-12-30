@@ -2,6 +2,50 @@
 
 This directory contains code for logging events to ATI (Piano) Analytics.
 
+## Opera Mini page views
+
+Canonical and Lite pages use a separate ES5-compatible inline beacon for Opera
+Mini. It runs without hydration or the modern Lite device-processing script.
+Lite skips its normal page-view handler on Opera Mini to avoid double-counting;
+the fallback retains the Lite page's attribution.
+
+AMP keeps `amp-analytics` for browsers that support the AMP runtime. A native
+tracking image provides a JavaScript-free fallback for browsers without `srcset`,
+including Opera Mini. Its `src` is a static AMP page-view URL; its sole `srcset`
+candidate is an embedded transparent image. Other supported browsers select that
+data URI instead of requesting the fallback beacon, avoiding duplicate page views.
+The native image is permitted by the current AMP validator.
+
+The fallback preserves service, content and article freshness metadata, but omits
+the source URL and referrer macros that require the AMP runtime to expand them.
+It measures image loads rather than AMP's visibility event. This is capability
+detection, not a general AMP failure detector: a browser with `srcset` whose AMP
+runtime fails still will not send this fallback. Opera Mini proxy-mode delivery
+and AMP-cache transformations need real-device verification before release.
+
+## Temporary article freshness tracking
+
+Articles temporarily repurpose `experience_presentation` on Reverb page views
+and `experience.presentation` on events to measure behaviour by article freshness.
+This is not a layout value in Simorgh.
+
+The cohort uses `metadata.atiAnalytics.timeUpdated`: `superFresh` for articles
+under 24 hours old, `Fresh` from 24 to under 72 hours, and `stale` from 72 hours.
+Only article pages and legacy text stories are tracked. Homepages, topics and
+other page types omit the field, as do missing, invalid or future update timestamps.
+Article page props include a server-selected reference time, which is reused
+during hydration so cached HTML, pre-hydration tracking and the client page view
+share the same cohort even across an age boundary. The cohort is retained across
+re-renders for the same article, update timestamp and reference time.
+
+`ReverbParamsContext` supplies the page-view property and `sendBeacon` copies it
+from the current `bbcpage` into every Reverb user-action event, preserving other
+experience fields such as experiment attribution. No Reverb library change is
+required. The static URL helper drops custom properties, so Lite, AMP, Opera Mini
+and no-JavaScript page-view URLs, and Lite event URLs, append
+`experience_presentation` explicitly. Remove this temporary mapping when
+dedicated freshness reporting is available.
+
 ## Logging Click Events
 
 There is a custom hook within Simorgh that handles logging click events.

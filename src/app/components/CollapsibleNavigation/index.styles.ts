@@ -119,9 +119,8 @@ const styles = {
     alignItems: 'center',
   }),
 
-  subNavTitle: ({ spacings, fontSizes }: Theme) =>
+  subNavTitle: ({ spacings }: Theme) =>
     css({
-      ...fontSizes.doublePica,
       padding: `${spacings.FULL}rem`,
     }),
 

@@ -1,6 +1,7 @@
+import clsx from 'clsx';
 import { InputProps } from '../types';
 import Label from './FieldLabel';
-import styles from './styles';
+import styles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 
 export default ({
@@ -35,11 +36,11 @@ export default ({
       <div>
         <input
           id={id}
-          css={[
+          className={clsx(
             styles.textField,
             styles.focusIndicatorInput,
             useErrorTheme && styles.textFieldError,
-          ]}
+          )}
           name={name}
           type="tel"
           value={value as string}

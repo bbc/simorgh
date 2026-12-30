@@ -239,7 +239,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article-media-asset',
     tests: [assertResonancePageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 // TC2 MAPs  do not support AMP pages
 const tc2CanonicalTestSuites = Cypress.env('SMOKE')

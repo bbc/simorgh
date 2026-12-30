@@ -1,6 +1,7 @@
 import Text from '../../../../src/app/components/Text';
 import { Confirm, Close, ExternalLink, Help } from '../Icons';
 import styles from './index.styles';
+import textStyles from './index.module.scss';
 import VisuallyHiddenText from '../../../../src/app/components/VisuallyHiddenText';
 import idSanitiser from '../../../../src/app/lib/utilities/idSanitiser';
 
@@ -42,7 +43,7 @@ const SingleDoc = ({ label, status, url, urlLabel }: SingleDocProps) => {
         </span>
 
         <Text
-          css={styles.sidebarText}
+          className={textStyles.sidebarText}
           size="bodyCopy"
           fontVariant="sansRegular"
           aria-labelledby={ariaLabelId}

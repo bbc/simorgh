@@ -1,9 +1,6 @@
 import { screen } from '@testing-library/react';
 import { ToggleContextProvider } from '#contexts/ToggleContext';
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../components/react-testing-library-with-providers';
 import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import TextContainer from './index';
@@ -34,7 +31,10 @@ const listBlock = (id, blocks, type = 'unorderedList') => ({
 describe('TextContainer', () => {
   describe('with no data', () => {
     suppressPropWarnings(['blocks', 'undefined']);
-    isNull('should return null', <TextContainer />);
+    it('should return null', () => {
+      const { container } = render(<TextContainer />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 
   describe('with data', () => {

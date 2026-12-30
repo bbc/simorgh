@@ -109,6 +109,59 @@ describe('Billboard', () => {
     );
   });
 
+  it.each([
+    ['without promos', []],
+    ['with promos', pidginLiveBillboard.summaries],
+  ])('uses a compact text layout on Lite %s', (_, summaries) => {
+    const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
+
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+        summaries={summaries}
+      />,
+      { service: 'pidgin', isLite: true },
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: title });
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute(
+      'href',
+      link,
+    );
+    expect(screen.getByText(description)).toBeInTheDocument();
+    expect(Boolean(screen.queryByTestId('billboard-curation-grid'))).toBe(
+      summaries.length > 1,
+    );
+    expect(maskedImageSpy).not.toHaveBeenCalled();
+    expect(heading.parentElement).toHaveClass('textContainerLite');
+    expect(heading.parentElement).not.toHaveClass('textContainerWithImage');
+
+    maskedImageSpy.mockRestore();
+  });
+
+  it('retains the image layout at desktop widths on canonical', () => {
+    render(
+      <Billboard
+        heading={title}
+        description={description}
+        link={link}
+        image={imageUrl}
+        altText={imageAlt}
+      />,
+    );
+
+    const textContainer = screen.getByRole('heading', {
+      level: 2,
+      name: title,
+    }).parentElement;
+    expect(textContainer).toHaveClass('textContainerWithImage');
+    expect(textContainer).not.toHaveClass('textContainerLite');
+  });
+
   it('should have an masked image with the correct alt text', () => {
     const { getByAltText } = render(
       <Billboard
@@ -288,6 +341,34 @@ describe('Billboard', () => {
   });
 
   describe('High Prominence', () => {
+    it('retains the high prominence layout and plain background on Lite', () => {
+      render(
+        <Billboard
+          heading={title}
+          description={description}
+          link={link}
+          image={imageUrl}
+          altText={imageAlt}
+          prominence={VISUAL_PROMINENCE.HIGH}
+        />,
+        { service: 'pidgin', isLite: true },
+      );
+
+      const region = screen.getByRole('region');
+      const textContainer = screen.getByRole('heading', {
+        level: 2,
+        name: title,
+      }).parentElement;
+
+      expect(region.querySelector('.backgroundPlainBlack')).toBeInTheDocument();
+      expect(textContainer).toHaveClass(
+        'textContainerWithImage',
+        'textContainerHighProminence',
+      );
+      expect(textContainer).not.toHaveClass('textContainerLite');
+      expect(region.querySelector('.imageContainer')).toBeInTheDocument();
+    });
+
     it('renders a plain image without the masked image treatment', () => {
       const maskedImageSpy = jest.spyOn(MaskedImage, 'default');
 

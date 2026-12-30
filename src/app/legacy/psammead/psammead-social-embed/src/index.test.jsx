@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import {
   render,
   screen,

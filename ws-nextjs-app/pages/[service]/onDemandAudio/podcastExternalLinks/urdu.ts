@@ -35,4 +35,17 @@ export default {
       linkType: 'apple',
     },
   ],
+  p0k49mzt: [
+    {
+      linkText: 'Spotify',
+      linkUrl: 'https://open.spotify.com/show/45npitN9KXI1gq8ZN9c4oa',
+      linkType: 'spotify',
+    },
+    {
+      linkText: 'Apple',
+      linkUrl:
+        'https://podcasts.apple.com/us/podcast/bbc-news-filter-%D8%A8%DB%8C-%D8%A8%DB%8C-%D8%B3%DB%8C-%D9%86%DB%8C%D9%88%D8%B2-%D9%81%D9%84%D9%B9%D8%B1/id1779700873',
+      linkType: 'apple',
+    },
+  ],
 };

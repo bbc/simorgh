@@ -60,7 +60,7 @@ global.ResizeObserver = class ResizeObserver {
 // Mock RequireJS globally and let individual tests mock it as needed
 window.require = jest.fn();
 
-process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN = 'http://localhost:7080';
+process.env.SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN = 'http://localhost:7081';
 process.env.SIMORGH_PUBLIC_STATIC_ASSETS_PATH = '/';
 process.env.SIMORGH_ASSETS_MANIFEST_PATH = path.resolve(
   __dirname,
@@ -69,4 +69,4 @@ process.env.SIMORGH_ASSETS_MANIFEST_PATH = path.resolve(
 process.env.SIMORGH_OPTIMIZELY_SDK_KEY = 'LptPKDnHyAFu9V12s5xCz';
 process.env.SIMORGH_ATI_BASE_URL = 'https://logws1363.ati-host.net?';
 process.env.SIMORGH_CONFIG_URL = 'https://config.test.api.bbci.co.uk/';
-process.env.SIMORGH_BASE_URL = 'http://localhost:7080';
+process.env.SIMORGH_BASE_URL = 'http://localhost:7081';

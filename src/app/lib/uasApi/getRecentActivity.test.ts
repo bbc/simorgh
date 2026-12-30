@@ -68,6 +68,7 @@ describe('getRecentActivity', () => {
     const result = await getRecentActivity({
       itemsPerPage: 10,
       startIndex: 0,
+      isRefreshAvailable: true,
     });
 
     expect(result.savedArticles).toHaveLength(2);
@@ -93,6 +94,7 @@ describe('getRecentActivity', () => {
     await getRecentActivity({
       itemsPerPage: 10,
       startIndex: 10,
+      isRefreshAvailable: true,
     });
 
     expect(mockUasApiRequest).toHaveBeenCalledWith('GET', 'favourites', {
@@ -104,6 +106,7 @@ describe('getRecentActivity', () => {
         action: 'favourited',
       },
       signal: undefined,
+      isRefreshAvailable: true,
     });
   });
 
@@ -112,7 +115,7 @@ describe('getRecentActivity', () => {
       json: jest.fn().mockResolvedValueOnce(mockActivityResponse),
     } as unknown as Response);
 
-    await getRecentActivity({});
+    await getRecentActivity({ isRefreshAvailable: true });
 
     expect(mockUasApiRequest).toHaveBeenCalledWith('GET', 'favourites', {
       queryParams: {
@@ -123,6 +126,7 @@ describe('getRecentActivity', () => {
         action: 'favourited',
       },
       signal: undefined,
+      isRefreshAvailable: true,
     });
   });
 
@@ -135,7 +139,7 @@ describe('getRecentActivity', () => {
       }),
     } as unknown as Response);
 
-    const result = await getRecentActivity({});
+    const result = await getRecentActivity({ isRefreshAvailable: true });
 
     expect(result.savedArticles).toHaveLength(0);
     expect(result.total).toBe(0);
@@ -162,7 +166,7 @@ describe('getRecentActivity', () => {
       json: jest.fn().mockResolvedValueOnce(responseWithMissingMetaData),
     } as unknown as Response);
 
-    const result = await getRecentActivity({});
+    const result = await getRecentActivity({ isRefreshAvailable: true });
 
     expect(result.savedArticles).toHaveLength(0);
   });
@@ -203,7 +207,7 @@ describe('getRecentActivity', () => {
       json: jest.fn().mockResolvedValueOnce(mixedResponse),
     } as unknown as Response);
 
-    const result = await getRecentActivity({});
+    const result = await getRecentActivity({ isRefreshAvailable: true });
 
     expect(result.savedArticles).toHaveLength(1);
     expect(result.savedArticles[0].id).toBe('article-with-metadata');
@@ -218,6 +222,7 @@ describe('getRecentActivity', () => {
 
     await getRecentActivity({
       signal: abortController.signal,
+      isRefreshAvailable: true,
     });
 
     expect(mockUasApiRequest).toHaveBeenCalledWith('GET', 'favourites', {
@@ -229,6 +234,7 @@ describe('getRecentActivity', () => {
         action: 'favourited',
       },
       signal: abortController.signal,
+      isRefreshAvailable: true,
     });
   });
 
@@ -236,7 +242,9 @@ describe('getRecentActivity', () => {
     const error = new Error('API Error');
     mockUasApiRequest.mockRejectedValueOnce(error);
 
-    await expect(getRecentActivity({})).rejects.toThrow('API Error');
+    await expect(
+      getRecentActivity({ isRefreshAvailable: true }),
+    ).rejects.toThrow('API Error');
     expect(mockLoggerError).toHaveBeenCalledWith(UAS_API_ERROR, {
       error: 'API Error',
     });
@@ -300,7 +308,10 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(mixedServiceResponse),
       } as unknown as Response);
 
-      const result = await getRecentActivity({ service: 'hindi' });
+      const result = await getRecentActivity({
+        service: 'hindi',
+        isRefreshAvailable: true,
+      });
 
       expect(result.savedArticles).toHaveLength(1);
       expect(result.savedArticles[0].id).toBe('hindi-article');
@@ -311,7 +322,7 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(mixedServiceResponse),
       } as unknown as Response);
 
-      const result = await getRecentActivity({});
+      const result = await getRecentActivity({ isRefreshAvailable: true });
 
       expect(result.savedArticles).toHaveLength(2);
     });
@@ -321,7 +332,10 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(mixedServiceResponse),
       } as unknown as Response);
 
-      const result = await getRecentActivity({ service: 'mundo' });
+      const result = await getRecentActivity({
+        service: 'mundo',
+        isRefreshAvailable: true,
+      });
 
       expect(result.savedArticles).toHaveLength(0);
     });
@@ -348,7 +362,10 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(responseWithMissingMetaData),
       } as unknown as Response);
 
-      const result = await getRecentActivity({ service: 'hindi' });
+      const result = await getRecentActivity({
+        service: 'hindi',
+        isRefreshAvailable: true,
+      });
 
       expect(result.savedArticles).toHaveLength(0);
     });
@@ -379,7 +396,10 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(responseWithoutResourceTitle),
       } as unknown as Response);
 
-      const result = await getRecentActivity({ service: 'hindi' });
+      const result = await getRecentActivity({
+        service: 'hindi',
+        isRefreshAvailable: true,
+      });
 
       expect(result.savedArticles).toHaveLength(1);
       expect(result.savedArticles[0].id).toBe('legacy-hindi-article');
@@ -411,7 +431,10 @@ describe('getRecentActivity', () => {
         json: jest.fn().mockResolvedValueOnce(responseWithoutResourceTitle),
       } as unknown as Response);
 
-      const result = await getRecentActivity({ service: 'hindi' });
+      const result = await getRecentActivity({
+        service: 'hindi',
+        isRefreshAvailable: true,
+      });
 
       expect(result.savedArticles).toHaveLength(0);
     });

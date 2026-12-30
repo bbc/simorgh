@@ -18,7 +18,6 @@ const advertisingDirectives = {
     'https://*.google.com',
     'https://*.googlesyndication.com',
     'https://*.gstatic.com',
-    'https://*.imrworldwide.com',
     'https://sb.scorecardresearch.com',
     'https://*.amazon-adsystem.com',
     'https://www.googleadservices.com',
@@ -35,7 +34,6 @@ const advertisingDirectives = {
     'https://www.googletagservices.com',
     'https://bbc.gscontxt.net',
     'https://sb.scorecardresearch.com',
-    'https://*.imrworldwide.com',
     'https://cdn.privacy-mgmt.com',
     'https://*.permutive.com',
     'https://*.webcontentassessor.com',
@@ -252,7 +250,7 @@ const directives = {
       'https://*.chartbeat.com',
       'http://*.chartbeat.com', // for localhost canonical connecting via http
       'http://localhost:1124', // for localhost canonical JavaScript
-      'http://localhost:7080', // for localhost self-hosted Reverb JavaScript
+      'http://localhost:7081', // for localhost self-hosted Reverb JavaScript
       'https://*.twitter.com', // Social Embeds
       'https://www.instagram.com', // Social Embeds
       'https://www.tiktok.com', // Social Embeds

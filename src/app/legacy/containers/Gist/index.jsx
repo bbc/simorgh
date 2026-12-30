@@ -1,5 +1,4 @@
 import { use } from 'react';
-import pathOr from 'ramda/src/pathOr';
 import styled from '@emotion/styled';
 import { useTheme } from '@emotion/react';
 import {
@@ -10,7 +9,7 @@ import {
   GEL_SPACING_HLF_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
 import { GEL_GROUP_3_SCREEN_WIDTH_MIN } from '#psammead/gel-foundations/src/breakpoints';
-import Blocks from '#containers/Blocks';
+import Blocks from '#app/components/Blocks';
 import Text from '#containers/Text';
 import { GridItemLarge } from '#components/Grid';
 import { ServiceContext } from '../../../contexts/ServiceContext';
@@ -107,7 +106,7 @@ const Gist = ({ blocks }) => {
   const {
     palette: { GREY_6: bulletPointColour },
   } = useTheme();
-  const gistTitle = pathOr('At a glance', ['gist'], translations);
+  const gistTitle = translations?.gist ?? 'At a glance';
   return (
     <GridItemLarge role="region" aria-labelledby="gist-title">
       <GistWrapper dir={dir}>

@@ -1,44 +1,22 @@
-import { render } from '@testing-library/react';
-import { RequestContextProvider } from '#contexts/RequestContext';
-import { ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
-import { shouldMatchSnapshot } from '#psammead/psammead-test-helpers/src';
+import {
+  render,
+  screen,
+} from '#app/components/react-testing-library-with-providers';
+import ConsentBanner from '.';
 
 jest.mock('./index.canonical', () => () => <div>Canonical Cookie banner</div>);
 
-const ConsentBanner = require('./index').default;
-
 describe('Consent Banner Container', () => {
-  it('should return null on AMP pages', () => {
-    const { container } = render(
-      <RequestContextProvider
-        bbcOrigin="https://www.test.bbc.co.uk"
-        id="c0000000000o"
-        isAmp
-        pageType={ARTICLE_PAGE}
-        service="news"
-        statusCode={200}
-        pathname="/pathname"
-        showCookieBannerBasedOnCountry
-      >
-        <ConsentBanner />
-      </RequestContextProvider>,
-    );
-
-    expect(container.firstChild).toBeNull();
+  it.each([
+    ['AMP', { isAmp: true }],
+    ['Lite', { isLite: true }],
+  ])('should return null on %s pages', (_, options) => {
+    const { container } = render(<ConsentBanner />, options);
+    expect(container).toBeEmptyDOMElement();
   });
 
-  shouldMatchSnapshot(
-    'should correctly render canonical banner',
-    <RequestContextProvider
-      bbcOrigin="https://www.test.bbc.co.uk"
-      id="c0000000000o"
-      isAmp={false}
-      pageType={ARTICLE_PAGE}
-      service="news"
-      statusCode={200}
-      pathname="/pathname"
-    >
-      <ConsentBanner />
-    </RequestContextProvider>,
-  );
+  it('should render the canonical banner on canonical pages', () => {
+    render(<ConsentBanner />);
+    expect(screen.getByText('Canonical Cookie banner')).toBeInTheDocument();
+  });
 });

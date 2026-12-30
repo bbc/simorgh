@@ -75,7 +75,6 @@ const getRequestProps = async (
     isApp,
     isAmp,
     isLite,
-    isNextJs: true,
     serverSideExperiments,
     toggles,
     idctaConfig: idctaConfig

@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
 import { EffectiveNetworkType } from '#app/models/types/global';
 import usePWAOfflineTracking from './index';
 import useNetworkStatusTracker from '../useNetworkStatusTracker';
@@ -192,18 +191,6 @@ describe('usePWAOfflineTracking', () => {
       'usePWAOfflineTracking',
       expect.any(Error),
     );
-    expect(mockTrackOfflinePageViewEvent).not.toHaveBeenCalled();
-  });
-
-  it('should not track on server side', () => {
-    mockUseNetworkStatusTracker.mockReturnValue({
-      isOnline: true,
-      networkType: '4g',
-    });
-    Storage.prototype.getItem = jest.fn().mockReturnValue('true');
-
-    renderSSRHook(() => usePWAOfflineTracking());
-
     expect(mockTrackOfflinePageViewEvent).not.toHaveBeenCalled();
   });
 

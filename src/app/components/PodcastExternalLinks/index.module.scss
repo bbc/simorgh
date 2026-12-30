@@ -1,0 +1,57 @@
+@use '@scss/themeTokens' as theme;
+
+.wrapper {
+  border-top: 0.0625rem theme.$palette-cloud-light solid;
+  border-bottom: 0.0625rem theme.$palette-cloud-light solid;
+  margin: 0 0 theme.$spacings-full;
+  padding: 0;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    margin-bottom: theme.$spacings-double;
+  }
+}
+
+.title {
+  @include theme.typography-from-scale-and-variant(greatPrimer, 'sans-regular');
+  color: theme.$palette-shadow;
+  margin: theme.$spacings-double 0 0;
+}
+
+.list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.listItem {
+  display: inline-block;
+
+  &:not(:first-of-type) > a > span {
+    padding-inline-start: theme.$spacings-double;
+    border-inline-start: 0.0625rem theme.$palette-cloud-light solid;
+  }
+}
+
+.link {
+  @include theme.typography-from-scale-and-variant(longPrimer, 'sans-bold');
+  padding-inline-end: theme.$spacings-double;
+  color: theme.$palette-ebon;
+  text-decoration: none;
+  display: inline-block;
+  margin: 0.1875rem 0;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+
+  > span {
+    display: inline-block;
+  }
+
+  &:visited {
+    color: theme.$palette-metal;
+  }
+
+  &:focus > span,
+  &:hover > span {
+    text-decoration: underline;
+  }
+}

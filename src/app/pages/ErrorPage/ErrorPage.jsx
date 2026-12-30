@@ -1,6 +1,6 @@
 import { use } from 'react';
 import { Helmet } from 'react-helmet';
-import ErrorMain from '#components/ErrorMain';
+import ErrorMain from '#app/components/ErrorMain';
 import { useTheme } from '@emotion/react';
 import { ARTICLE_PAGE, MEDIA_ARTICLE_PAGE } from '#app/routes/utils/pageTypes';
 import ArticleNotFoundUASCleanup from '#app/components/ArticleNotFoundUASCleanup';
@@ -61,7 +61,7 @@ const ErrorPage = ({ errorCode }) => {
         messaging={messaging}
         themeColor={BRAND_BACKGROUND}
       />
-      <ErrorMain {...messaging} dir={dir} />
+      <ErrorMain {...messaging} />
     </>
   );
 };

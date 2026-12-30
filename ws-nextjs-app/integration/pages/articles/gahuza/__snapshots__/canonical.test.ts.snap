@@ -53,6 +53,9 @@ exports[`Canonical Articles Analytics ATI tracking pixel search params 1`] = `
   {
     "x17": "[Russia~Politics]",
   },
+  {
+    "experience_presentation": "stale",
+  },
 ]
 `;
 

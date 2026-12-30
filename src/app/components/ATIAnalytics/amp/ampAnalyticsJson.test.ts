@@ -4,6 +4,10 @@ import { ReverbBeaconConfig } from '../types';
 import ampAnalyticsJson from './ampAnalyticsJson';
 
 describe('AMP ATI Analytics', () => {
+  it('omits AMP requests when no analytics parameters are available', () => {
+    expect(ampAnalyticsJson({}).requests).toEqual({});
+  });
+
   describe('Reverb URL Helper - getAmpAnalyticsPageViewUrl', () => {
     const mockReverbParams = {
       params: {
@@ -39,6 +43,28 @@ describe('AMP ATI Analytics', () => {
           'pageView' as ReverbBeaconConfig['eventDetails']['eventName'],
       },
     };
+
+    it('includes article freshness without changing AMP substitutions', () => {
+      const { requests } = ampAnalyticsJson({
+        reverbParams: {
+          ...mockReverbParams,
+          params: {
+            ...mockReverbParams.params,
+            page: {
+              ...mockReverbParams.params.page,
+              additionalProperties: {
+                ...mockReverbParams.params.page.additionalProperties,
+                experience_presentation: 'stale',
+              },
+            },
+          },
+        },
+      });
+
+      expect(requests.pageview).toContain('&experience_presentation=stale');
+      expect(requests.pageview).toContain('${base}s=');
+      expect(requests.pageview).toContain('ref=${documentReferrer}');
+    });
 
     it.each`
       environment | destination                  | appName                | service           | baseUrl

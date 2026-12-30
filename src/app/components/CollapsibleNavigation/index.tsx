@@ -128,6 +128,7 @@ const CollapsibleNavigation = ({
                   <div css={styles.subNavHeader}>
                     <Heading
                       level={2}
+                      size="doublePica"
                       id={subNavigationTitleId}
                       css={styles.subNavTitle}
                     >

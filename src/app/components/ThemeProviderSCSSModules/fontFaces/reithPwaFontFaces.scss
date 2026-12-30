@@ -21,3 +21,18 @@
     300
   );
 }
+
+@mixin reith-ios-standalone-font-faces {
+  @include reith-font-face('ReithSansIOSStandalone', 'BBCReithSans_W_Rg', 400);
+  @include reith-font-face('ReithSansIOSStandalone', 'BBCReithSans_W_Bd', 700);
+  @include reith-font-face(
+    'ReithSerifIOSStandalone',
+    'BBCReithSerif_W_Md',
+    500
+  );
+  @include reith-font-face(
+    'ReithSerifIOSStandalone',
+    'subsets/BBCReithSerif_WNumbers_Lt',
+    300
+  );
+}

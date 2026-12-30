@@ -1,0 +1,89 @@
+@use '@scss/themeTokens' as theme;
+
+.parent {
+  background-color: theme.$palette-white;
+  padding: theme.pixelsToRem-px-to-rem(16);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-5;
+
+  :global([data-is-dark-ui='true']) & {
+    background-color: theme.$palette-grey-3;
+    border-color: theme.$palette-grey-2;
+  }
+}
+
+.parent.transparentBorder,
+:global([data-is-dark-ui='true']) .parent.transparentBorder {
+  border-color: transparent;
+}
+
+p.textBody {
+  margin: theme.$spacings-double 0;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-10;
+
+    &:visited {
+      color: theme.$palette-grey-6;
+      border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-6;
+    }
+
+    &:hover,
+    &:focus {
+      color: theme.$palette-postbox;
+      border-bottom: theme.pixelsToRem-px-to-rem(2) solid theme.$palette-postbox;
+    }
+  }
+}
+
+button.button {
+  color: theme.$palette-black;
+  background-color: theme.$palette-white;
+  border: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-philippine-grey;
+  border-radius: 0;
+  padding: theme.$spacings-full;
+  cursor: pointer;
+
+  :global([data-is-dark-ui='true']) & {
+    background-color: theme.$palette-grey-3;
+    border-color: theme.$palette-grey-10;
+  }
+
+  &:hover,
+  &:focus,
+  :global([data-is-dark-ui='true']) &:hover,
+  :global([data-is-dark-ui='true']) &:focus {
+    background-color: theme.$palette-postbox;
+    color: theme.$palette-white;
+    border: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-postbox;
+    text-decoration: underline;
+  }
+
+  // Overrides the dotted Mozilla focus ring applied by Normalize global styles.
+  &:focus-visible {
+    outline: theme.pixelsToRem-px-to-rem(3) solid theme.$palette-black;
+  }
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    &,
+    :global([data-is-dark-ui='true']) & {
+      color: canvasText;
+      background-color: canvas;
+      border: theme.pixelsToRem-px-to-rem(1) solid canvasText;
+    }
+
+    &:hover,
+    &:focus,
+    :global([data-is-dark-ui='true']) &:hover,
+    :global([data-is-dark-ui='true']) &:focus {
+      background-color: canvas;
+      color: canvasText;
+      border: theme.pixelsToRem-px-to-rem(1) solid canvasText;
+    }
+  }
+}

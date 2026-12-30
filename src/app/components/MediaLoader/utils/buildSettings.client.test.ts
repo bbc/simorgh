@@ -10,6 +10,7 @@ import {
 } from '#app/routes/utils/pageTypes';
 import hausaLiveRadio from '#data/hausa/bbc_hausa_radio/liveradio.json';
 import afriqueRadio from '#data/afrique/bbc_afrique_radio/p030s6dq.json';
+import afriqueLiveRadioTipo from '#data/afrique/bbc_afrique_radio/liveradioTipo.json';
 import { service as hausaServiceConfig } from '#app/lib/config/services/hausa';
 import { service as hindiServiceConfig } from '#app/lib/config/services/hindi';
 import { service as afriqueServiceConfig } from '#app/lib/config/services/afrique';
@@ -334,7 +335,7 @@ describe('buildSettings', () => {
           plugins: {
             toLoad: [
               {
-                html: 'http://localhost:7080/smpPlugins/fullscreen.js',
+                html: 'http://localhost:7081/smpPlugins/fullscreen.js',
                 playerOnly: true,
               },
             ],
@@ -1157,7 +1158,7 @@ describe('buildSettings', () => {
       describe('should be set', () => {
         it.each`
           hostname                           | rendererEnv | reason
-          ${'http://localhost.bbc.com:7080'} | ${'test'}   | ${'host is local and renderer_env is test'}
+          ${'http://localhost.bbc.com:7081'} | ${'test'}   | ${'host is local and renderer_env is test'}
           ${'http://www.test.bbc.com'}       | ${'test'}   | ${'host is test and renderer_env is test'}
           ${'http://test.bbc.com'}           | ${'test'}   | ${'host is test and renderer_env is test'}
         `(
@@ -1189,8 +1190,8 @@ describe('buildSettings', () => {
       describe('should not be set', () => {
         it.each`
           hostname                           | rendererEnv | reason
-          ${'http://localhost.bbc.com:7080'} | ${'live'}   | ${'host is local and renderer_env is live'}
-          ${'http://localhost.bbc.com:7080'} | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
+          ${'http://localhost.bbc.com:7081'} | ${'live'}   | ${'host is local and renderer_env is live'}
+          ${'http://localhost.bbc.com:7081'} | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
           ${'https://test.bbc.com'}          | ${'live'}   | ${'host is test and renderer_env is live'}
           ${'https://test.bbc.com'}          | ${null}     | ${'host is local and renderer_env is not set, therefore defaulted to live'}
           ${'https://www.test.bbc.com'}      | ${'live'}   | ${'host is test and renderer_env is live'}
@@ -1288,6 +1289,30 @@ describe('buildSettings', () => {
         mediaType: 'liveRadio',
         showAds: false,
       });
+    });
+
+    it('Should process a TIPO Live Radio block into a valid playlist item.', () => {
+      const result = buildSettings({
+        ...hausaLiveRadioBaseSettings,
+        blocks: afriqueLiveRadioTipo.data.curations[0]
+          .mediaCollection as MediaBlock[],
+        pageType: LIVE_RADIO_PAGE,
+      });
+
+      expect(result?.playerConfig.playlistObject).toStrictEqual({
+        items: [
+          {
+            kind: 'radioProgramme',
+            live: true,
+            serviceID: 'bbc_afrique_radio',
+          },
+        ],
+        liveRewind: true,
+        simulcast: true,
+        title: 'BBC Afrique Radio',
+        summary: 'Infos, musique et sports',
+      });
+      expect(result?.mediaType).toBe('liveRadio');
     });
   });
 
@@ -1653,6 +1678,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(true);
+        expect(result?.playerConfig.muted).toBe(true);
       });
 
       it('Should not autoplay media if referrer is external and pageType is LIVE_TV_PAGE.', () => {
@@ -1667,6 +1693,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
 
       it('Should not autoplay media if referrer is empty and pageType is LIVE_TV_PAGE.', () => {
@@ -1679,6 +1706,7 @@ describe('buildSettings', () => {
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
 
       it('Should not autoplay media if referrer is internal and pageType is not LIVE_TV_PAGE.', () => {
@@ -1688,11 +1716,12 @@ describe('buildSettings', () => {
 
         const result = buildSettings({
           ...baseSettings,
-          blocks: [livePageVideoClipMediaBlock as MediaBlock],
+          blocks: [liveTvPageMediaBlock as MediaBlock],
           pageType: LIVE_PAGE,
         });
 
         expect(result?.playerConfig.autoplay).toBe(false);
+        expect(result?.playerConfig.muted).toBeUndefined();
       });
     });
 

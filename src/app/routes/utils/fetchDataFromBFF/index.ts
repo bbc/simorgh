@@ -17,6 +17,7 @@ interface FetchDataFromBffParams {
   variant?: Variants | null;
   isAmp?: boolean;
   disableRadioSchedule?: boolean;
+  useTipo?: boolean;
   page?: string;
   getAgent?: GetAgent;
   country?: string | null;
@@ -29,6 +30,7 @@ export default async ({
   variant,
   isAmp,
   disableRadioSchedule,
+  useTipo,
   page,
   getAgent,
   country,
@@ -45,6 +47,7 @@ export default async ({
     variant,
     isAmp,
     disableRadioSchedule,
+    useTipo,
     page,
     country,
   });

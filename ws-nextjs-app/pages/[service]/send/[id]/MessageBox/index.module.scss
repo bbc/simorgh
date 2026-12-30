@@ -1,9 +1,109 @@
 @use '@scss/themeTokens' as theme;
 
+.errorSvg {
+  fill: theme.$palette-white;
+  vertical-align: middle;
+  margin-inline-end: theme.pixelsToRem-px-to-rem(12);
+  min-width: theme.pixelsToRem-px-to-rem(24);
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    path {
+      fill: currentColor;
+    }
+  }
+}
+
 .errorIcon {
   color: theme.$palette-white;
 
   @media (forced-colors: active) {
     color: CanvasText;
+  }
+}
+
+// Element-qualified so these beat BulletedList's own single-class rules.
+ul.errorSummaryList {
+  margin-bottom: 0;
+  padding-inline-start: 0; // reset
+  margin-top: theme.$spacings-half;
+}
+
+li.errorSummaryListItem {
+  margin-bottom: 0; // reset
+}
+
+strong.errorText,
+span.plainLabel,
+a.plainLabel {
+  color: theme.$palette-white;
+}
+
+span.plainLabel,
+a.plainLabel {
+  display: inline-block;
+  padding: theme.pixelsToRem-px-to-rem(6) 0;
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    text-decoration: none;
+  }
+}
+
+a.plainLabel {
+  @include theme.fontSizes-gel-font-size(minion);
+
+  &:focus,
+  &:hover {
+    color: theme.$palette-error-core;
+    background-color: theme.$palette-white;
+    background-clip: content-box;
+
+    @media #{theme.$mediaQueries-forced-colours} {
+      text-decoration: underline;
+    }
+  }
+
+  &:focus-visible {
+    background-clip: padding-box;
+  }
+}
+
+.singleItem {
+  display: inline-block;
+  margin-top: theme.$spacings-half;
+}
+
+.errorMessageBox {
+  background-color: theme.$palette-error-core;
+  outline: solid theme.pixelsToRem-px-to-rem(1) transparent;
+  padding: theme.pixelsToRem-px-to-rem(12);
+}
+
+.focusIndicatorErrorSummary:focus {
+  outline: theme.pixelsToRem-px-to-rem(3) solid theme.$palette-black;
+  box-shadow: 0 0 0 theme.pixelsToRem-px-to-rem(3) theme.$palette-white;
+  outline-offset: theme.pixelsToRem-px-to-rem(3);
+}
+
+.strongWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.hasArrowStyle {
+  margin-top: theme.$spacings-full;
+  margin-bottom: theme.$spacings-full;
+}
+
+.errorArrow {
+  background-color: theme.$palette-error-core;
+  clip-path: polygon(0px 100%, 50% 0px, 100% 100%);
+  width: theme.$spacings-double;
+  height: theme.pixelsToRem-px-to-rem(12);
+  margin-inline-start: theme.$spacings-double;
+  margin-top: theme.$spacings-full;
+
+  &::after {
+    content: '';
+    border: theme.$spacings-full solid transparent;
   }
 }

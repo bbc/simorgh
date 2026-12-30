@@ -1,13 +1,12 @@
-import path from 'ramda/src/path';
 import count from 'ramda/src/count';
 import HealthFactorsMetadata from '../../DocsDecorator/types';
 
 export const getActionCount = (metadata: HealthFactorsMetadata | undefined) => {
-  const uxAccessibility = path(['uxAccessibilityDoc'], metadata);
-  const uxSwarm = path(['swarm'], metadata);
-  const acceptanceCriteria = path(['acceptanceCriteria'], metadata);
+  const uxAccessibility = metadata?.uxAccessibilityDoc;
+  const uxSwarm = metadata?.swarm;
+  const acceptanceCriteria = metadata?.acceptanceCriteria;
 
-  const getDone = path(['done']);
+  const getDone = action => action?.done;
 
   return count(
     action => typeof action === 'undefined' || !getDone(action),
@@ -24,7 +23,7 @@ export const isExempt = (context: any) => {
     'coding standards',
   ];
 
-  const kind = path(['kind'], context) as string;
+  const kind = context?.kind as string;
   if (!kind) return false;
 
   const lowerCaseKind = kind.toLowerCase();

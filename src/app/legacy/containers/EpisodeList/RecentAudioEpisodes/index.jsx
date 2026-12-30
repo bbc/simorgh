@@ -1,12 +1,11 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
 import {
   formatDuration,
   formatUnixTimestamp,
-} from '#psammead/psammead-timestamp-container/src/utilities';
-import Timestamp from '#psammead/psammead-timestamp-container/src';
+} from '#app/lib/utilities/timestamp';
+import Timestamp from '#app/components/TimestampContainer';
 import SectionLabel from '#psammead/psammead-section-label/src';
 import {
   GEL_SPACING_DBL,
@@ -21,6 +20,7 @@ import { RequestContext } from '#contexts/RequestContext';
 import EpisodeList from '#containers/EpisodeList';
 import useViewTracker from '#hooks/useViewTracker';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
+import timestampStyles from './index.module.scss';
 import { ServiceContext } from '../../../../contexts/ServiceContext';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
 
@@ -37,10 +37,6 @@ const StyledSectionLabel = styled(SectionLabel)`
     margin-bottom: ${GEL_SPACING_TRPL};
   }
 `;
-const StyledTimestamp = styled(Timestamp)`
-  display: inline;
-`;
-
 const InlineDiv = styled.div`
   display: inline;
 `;
@@ -83,13 +79,10 @@ const RecentAudioEpisodes = ({
       isRelative: false,
     });
 
-  const recentEpisodesTranslation = pathOr(
-    'Recent Episodes',
-    ['media', 'recentEpisodes'],
-    translations,
-  );
-  const durationLabel = pathOr('Duration', ['media', 'duration'], translations);
-  const audioLabel = pathOr('Audio', ['media', 'audio'], translations);
+  const recentEpisodesTranslation =
+    translations?.media?.recentEpisodes ?? 'Recent Episodes';
+  const durationLabel = translations?.media?.duration ?? 'Duration';
+  const audioLabel = translations?.media?.audio ?? 'Audio';
   const getUrl = episodeId =>
     '/'.concat(
       [
@@ -156,7 +149,8 @@ const RecentAudioEpisodes = ({
                   <EpisodeList.DateTimeDuration
                     hasBorder
                     dir={dir}
-                    as={StyledTimestamp}
+                    as={Timestamp}
+                    className={timestampStyles.timestamp}
                     timestamp={episode.timestamp}
                     format="LL"
                     dateTimeFormat="YYYY-MM-DD"

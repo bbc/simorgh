@@ -7,12 +7,13 @@ import {
   useRef,
   useState,
 } from 'react';
+import clsx from 'clsx';
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
 import { ServiceContext } from '#contexts/ServiceContext';
 import { StreamResponse } from '../Post/types';
 import Post from '../Post';
-import styles from './styles';
+import styles from './index.module.scss';
 
 type Props = {
   streamData: StreamResponse['data'] | null;
@@ -91,27 +92,30 @@ const Stream = ({
   return (
     <div id="stream-container" ref={streamRef}>
       <Heading
-        css={[
+        className={clsx(
           styles.heading,
-          !contributors && styles.headingNoContributorsPadding,
-        ]}
+          !contributors && styles.headingNoContributors,
+        )}
         level={2}
       >
         {liveCoverage}
       </Heading>
       {contributors && (
-        <Paragraph data-testid="live-contributors" css={styles.subHeading}>
+        <Paragraph
+          data-testid="live-contributors"
+          className={styles.subHeading}
+        >
           {contributors}
         </Paragraph>
       )}
       {hasSinglePost ? (
         <Post post={streamResults[0]} hasShareApi={hasShareApi} />
       ) : (
-        <ol role="list" css={styles.orderedList}>
+        <ol role="list" className={styles.orderedList}>
           {streamResults.map((post, index) => (
             <li
               key={post.urn}
-              css={styles.listItem}
+              className={styles.listItem}
               {...(index === 0 && { ref: firstPostRef })}
             >
               <Post post={post} hasShareApi={hasShareApi} />

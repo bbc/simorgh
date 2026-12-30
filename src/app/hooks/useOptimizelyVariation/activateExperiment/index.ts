@@ -3,25 +3,39 @@ import { ReactSDKClient } from '@optimizely/react-sdk';
 
 // Module-level (not per hook-instance) so concurrent renders of the same
 // experiment can't each independently pass the guard and call activate().
-const activatedExperiments = new Set<string>();
+const activatedExperiments = new Map<string, string>();
 
 const resetActivatedExperiments = () => activatedExperiments.clear();
+const noteInactivePage = (experimentName: string, activationKey: string) => {
+  const previousKey = activatedExperiments.get(experimentName);
+  if (previousKey !== undefined && previousKey !== activationKey) {
+    activatedExperiments.delete(experimentName);
+  }
+};
 
 type Props = {
   optimizely: ReactSDKClient;
   experimentName: string;
   experimentVariation: string;
+  shouldActivate?: () => boolean;
+  activationKey?: string;
 };
 
 const activateExperiment = async ({
   optimizely,
   experimentName,
   experimentVariation,
+  shouldActivate = () => true,
+  activationKey = '',
 }: Props) => {
   if (onClient() && optimizely) {
     const { success } = await optimizely.onReady();
-    if (success && !activatedExperiments.has(experimentName)) {
-      activatedExperiments.add(experimentName);
+    if (
+      success &&
+      shouldActivate() &&
+      activatedExperiments.get(experimentName) !== activationKey
+    ) {
+      activatedExperiments.set(experimentName, activationKey);
 
       // The routing layer provides the server-side experiment's rule key as
       // experimentName, while decide() requires the flag key. Our
@@ -42,4 +56,4 @@ const activateExperiment = async ({
 };
 
 export default activateExperiment;
-export { resetActivatedExperiments };
+export { noteInactivePage, resetActivatedExperiments };

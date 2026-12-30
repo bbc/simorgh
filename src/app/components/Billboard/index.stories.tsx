@@ -104,6 +104,10 @@ export const PidginWithThreeSummaries = () => {
   );
 };
 
+PidginWithThreeSummaries.globals = {
+  service: { service, variant },
+};
+
 export const PidginLiveWithFourSummaries = () => {
   const summary = pidginLiveBillboard.summaries[0];
   return (
@@ -170,6 +174,10 @@ export const PersianBillboard = () => {
   );
 };
 
+PersianBillboard.globals = {
+  service: { service: 'persian', variant: 'default' },
+};
+
 export const PersianBillboardWithPVPromos = () => {
   const summary = persianData.data.curations[2].summaries[0];
   return (
@@ -188,6 +196,10 @@ export const PersianBillboardWithPVPromos = () => {
       </ThemeProvider>
     </div>
   );
+};
+
+PersianBillboardWithPVPromos.globals = {
+  service: { service: 'persian', variant: 'default' },
 };
 
 export const HighProminence = (_: StoryArgs, globalArgs: Props) => {
@@ -219,4 +231,8 @@ export const HighProminenceWithSummaries = () => {
       </ServiceContextProvider>
     </ThemeProvider>
   );
+};
+
+HighProminenceWithSummaries.globals = {
+  service: { service, variant },
 };

@@ -1,7 +1,4 @@
-import {
-  isNull,
-  suppressPropWarnings,
-} from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { render } from '../../../components/react-testing-library-with-providers';
 import { ServiceContextProvider } from '../../../contexts/ServiceContext';
 import ArticleTimestamp from '.';
@@ -140,17 +137,22 @@ describe('ArticleTimestamp', () => {
   describe('with no data', () => {
     suppressPropWarnings(['firstPublished', 'undefined']);
     suppressPropWarnings(['lastPublished', 'undefined']);
-    isNull('should return null', <WrappedArticleTimestamp />);
+    it('should return null', () => {
+      const { container } = render(<WrappedArticleTimestamp />);
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 
   describe('with invalid data', () => {
-    isNull(
-      'should return null',
-      <WrappedArticleTimestamp
-        firstPublished={8640000000000001} // undefined
-        lastPublished={8640000000000001} // undefined
-      />,
-    );
+    it('should return null', () => {
+      const { container } = render(
+        <WrappedArticleTimestamp
+          firstPublished={8640000000000001} // undefined
+          lastPublished={8640000000000001} // undefined
+        />,
+      );
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 
   it('should render one timestamp with relative time when firstPublished < 10 hours ago and lastPublished === firstPublished', () => {

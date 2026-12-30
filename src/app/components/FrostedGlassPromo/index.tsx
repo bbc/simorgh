@@ -2,11 +2,12 @@
 import type { ReactNode } from 'react';
 
 import { PropsWithChildren, use } from 'react';
-import Lazyload from 'react-lazyload';
+import clsx from 'clsx';
 
 import IMAGE from '../Image';
 import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import useClickTrackerHandler from '../../hooks/useClickTrackerHandler';
+import useComponentView from '../../hooks/useComponentView';
 import { RequestContext } from '../../contexts/RequestContext';
 
 import FrostedGlassPanel from './FrostedGlassPanel';
@@ -49,8 +50,14 @@ const FrostedGlassPromo = ({
   minimumContrast = 8,
   paletteSize = 10,
 }: PropsWithChildren<FrostedGlassPromoProps>) => {
-  const { isAmp } = use(RequestContext);
+  const { isAmp, isLite } = use(RequestContext);
   const isCanonical = !isAmp;
+  const { isInView: isPanelVisible, ref: panelWrapperRef } = useComponentView({
+    enabled: !isAmp && !isLite,
+    threshold: 0,
+    rootMargin: `${PANEL_OFFSET}px 0px`,
+    once: true,
+  });
   const relativeUrl = makeRelativeUrlPath(url);
   const {
     src,
@@ -73,7 +80,7 @@ const FrostedGlassPromo = ({
     <>
       <h3 className={styles.header}>
         <a
-          className={`${styles.anchor} ${isAmp ? styles.anchorAmp : ''}`}
+          className={clsx(styles.anchor, isAmp && styles.anchorAmp)}
           href={relativeUrl}
           {...(eventTrackingData && clickTracker)}
         >
@@ -82,6 +89,18 @@ const FrostedGlassPromo = ({
       </h3>
       {footer}
     </>
+  );
+
+  const staticPanel = (
+    <div
+      className={clsx(
+        styles.lazyloadPlaceholder,
+        isAmp && styles.lazyloadPlaceholderAmp,
+      )}
+      data-testid="frosted-glass-lazyload-placeholder"
+    >
+      {promoText}
+    </div>
   );
 
   // The ClickableArea component is an anchor ("a") element
@@ -114,30 +133,23 @@ const FrostedGlassPromo = ({
           height,
         }}
       />
-      <Lazyload
-        css={{ height: '100%' }}
-        offset={PANEL_OFFSET}
-        once
-        placeholder={
-          // Placeholder always gets rendered on AMP
-          <div
-            className={`${styles.lazyloadPlaceholder} ${
-              isAmp ? styles.lazyloadPlaceholderAmp : ''
-            }`}
-            data-testid="frosted-glass-lazyload-placeholder"
-          >
-            {promoText}
-          </div>
-        }
-      >
-        <FrostedGlassPanel
-          image={image.src}
-          minimumContrast={minimumContrast}
-          paletteSize={paletteSize}
-        >
-          {promoText}
-        </FrostedGlassPanel>
-      </Lazyload>
+      {isAmp || isLite ? (
+        staticPanel
+      ) : (
+        <div ref={panelWrapperRef} className={styles.lazyloadWrapper}>
+          {isPanelVisible ? (
+            <FrostedGlassPanel
+              image={image.src}
+              minimumContrast={minimumContrast}
+              paletteSize={paletteSize}
+            >
+              {promoText}
+            </FrostedGlassPanel>
+          ) : (
+            staticPanel
+          )}
+        </div>
+      )}
     </div>
   );
 };

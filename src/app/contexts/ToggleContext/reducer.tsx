@@ -1,18 +1,21 @@
 import { Toggles } from '#app/models/types/global';
-import pathOr from 'ramda/src/pathOr';
 
 type ReducerProps = {
   toggleState: Toggles;
   action: {
     type: string;
     data: {
-      toggles: object;
+      toggles: Record<string, unknown> & {
+        ads?: {
+          enabled?: boolean | null;
+        };
+      };
     };
   };
 };
 
 const adsEnabled = ({ data }: { data: ReducerProps['action']['data'] }) =>
-  pathOr(false, ['toggles', 'ads', 'enabled'], data);
+  data?.toggles?.ads?.enabled ?? false;
 
 export default (
   toggleState: ReducerProps['toggleState'],

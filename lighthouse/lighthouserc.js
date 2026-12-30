@@ -24,7 +24,7 @@ const AUDIT_URLS = {
 
   LIVE_RADIO: {
     live: ['https://www.bbc.com/korean/bbc_korean_radio/liveradio'],
-    test: ['https://www.test.bbc.com/korean/bbc_korean_radio/liveradio'],
+    test: ['https://www.test.bbc.com/afrique/bbc_afrique_radio/liveradio'],
   },
 
   OD_RADIO: {

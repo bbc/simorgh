@@ -1,0 +1,18 @@
+@use '@scss/themeTokens' as theme;
+
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 33.125rem;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    contain-intrinsic-size: 26.563rem;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    contain-intrinsic-size: 21.875rem;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    contain-intrinsic-size: 17.188rem;
+  }
+}

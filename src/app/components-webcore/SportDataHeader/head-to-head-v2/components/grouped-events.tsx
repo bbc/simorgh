@@ -1,6 +1,6 @@
 import ActionGrid from './action-grid';
 import VisuallyHiddenText from '../../../../components/VisuallyHiddenText';
-import styles from '../index.styles';
+import styles from '../index.module.scss';
 import type { GroupedActions as GroupedActionsType } from '../types';
 
 interface ActionsDisplayProps {
@@ -37,7 +37,7 @@ const GroupedEvents = ({
   homeName,
   awayName,
 }: GroupedEventsProps) => (
-  <div css={styles.groupedEventsWrapper}>
+  <div className={styles.groupedEventsWrapper}>
     {groupedEvents.map(
       ({
         groupName,
@@ -46,10 +46,10 @@ const GroupedEvents = ({
         awayTeamActions,
         awayTeamAccessibleActions,
       }) => (
-        <div css={styles.actionWrapper} key={groupName.fullName}>
+        <div className={styles.actionWrapper} key={groupName.fullName}>
           <ActionGrid>
-            <div css={styles.groupLabel}>{groupName.fullName}</div>
-            <div css={styles.groupedHomeEvent}>
+            <div className={styles.groupLabel}>{groupName.fullName}</div>
+            <div className={styles.groupedHomeEvent}>
               {homeTeamActions.length > 0 && (
                 <>
                   <VisuallyHiddenText>{`${homeName},`}</VisuallyHiddenText>
@@ -60,7 +60,7 @@ const GroupedEvents = ({
                 </>
               )}
             </div>
-            <div css={styles.groupedAwayEvent}>
+            <div className={styles.groupedAwayEvent}>
               {awayTeamActions.length > 0 && (
                 <>
                   <VisuallyHiddenText>{`${awayName},`}</VisuallyHiddenText>

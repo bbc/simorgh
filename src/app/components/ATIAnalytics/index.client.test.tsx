@@ -87,6 +87,7 @@ describe('ATI Analytics Container', () => {
               app_name: 'news',
               app_type: 'responsive',
               content_language: 'en-gb',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x5: 'http%3A%2F%2Flocalhost%2F',
@@ -145,6 +146,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news',
           app_type: 'amp',
           content_language: 'en-gb',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: '${documentReferrer}',
           x5: '${sourceUrl}',
@@ -488,6 +490,7 @@ describe('ATI Analytics Container', () => {
               app_name: 'news-mundo',
               app_type: 'responsive',
               content_language: 'es',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x5: 'http%3A%2F%2Flocalhost%2F',
@@ -543,6 +546,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news-mundo',
           app_type: 'amp',
           content_language: 'es',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: '${documentReferrer}',
           x5: '${sourceUrl}',
@@ -648,6 +652,7 @@ describe('ATI Analytics Container', () => {
               app_name: 'news-ukrainian',
               app_type: 'responsive',
               content_language: 'uk',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x5: 'http%3A%2F%2Flocalhost%2F',
@@ -705,6 +710,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news-ukrainian',
           app_type: 'amp',
           content_language: 'uk',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: '${documentReferrer}',
           x5: '${sourceUrl}',
@@ -755,6 +761,7 @@ describe('ATI Analytics Container', () => {
               app_name: 'news-ukrainian',
               app_type: 'responsive',
               content_language: 'ru',
+              experience_presentation: 'stale',
               product_platform: null,
               referrer_url: null,
               x5: 'http%3A%2F%2Flocalhost%2F',
@@ -812,6 +819,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news-ukrainian',
           app_type: 'amp',
           content_language: 'ru',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: '${documentReferrer}',
           x5: '${sourceUrl}',
@@ -861,6 +869,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news-pidgin',
           app_type: 'responsive',
           content_language: 'en-gb',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: null,
           x5: 'http%3A%2F%2Flocalhost%2F',
@@ -909,6 +918,7 @@ describe('ATI Analytics Container', () => {
           app_name: 'news-pidgin',
           app_type: 'amp',
           content_language: 'en-gb',
+          experience_presentation: 'stale',
           product_platform: null,
           referrer_url: '${documentReferrer}',
           x5: '${sourceUrl}',
@@ -950,7 +960,7 @@ describe('ATI Analytics Container', () => {
   });
 
   describe('Resonance', () => {
-    it('should pass resonanceParams to CanonicalATIAnalytics for services with resonanceEnabled', () => {
+    it('should pass resonanceParams to CanonicalATIAnalytics', () => {
       const mockCanonical = jest.fn().mockReturnValue('canonical-return-value');
       // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
       canonical.default = mockCanonical;
@@ -986,38 +996,13 @@ describe('ATI Analytics Container', () => {
           ldpIds:
             '2351f2b2-ce36-4f44-996d-c3c4f7f90eaa~803eaeb9-c0c3-4f1b-9a66-90efac3df2dc',
           ldpTags: 'Royal+Wedding+2018~Duchess+of+Sussex',
-          pageTitle: 'Article%20Headline%20for%20SEO',
-          pubUpdateDate: '2018-01-01T14:00:00.000Z',
-          publicationDate: '2018-01-01T12:01:00.000Z',
-          url: 'http://localhost/',
+          pubUpdateDate: '2018-01-01T14:00:00Z',
+          publicationDate: '2018-01-01T12:01:00Z',
         },
         resonanceProperties: {
           mode: 'test',
         },
       });
-    });
-
-    it('should pass null resonanceParams to CanonicalATIAnalytics for services without resonanceEnabled', () => {
-      const mockCanonical = jest.fn().mockReturnValue('canonical-return-value');
-      // @ts-expect-error - we need to mock these functions to ensure tests are deterministic
-      canonical.default = mockCanonical;
-
-      const {
-        metadata: { atiAnalytics, type },
-      } = articleDataNews;
-
-      render(<ATIAnalytics />, {
-        ...defaultRenderProps,
-        pageMetadata: { atiAnalytics, type },
-        isAmp: false,
-        pageData: articleDataNews,
-        pageType: ARTICLE_PAGE,
-        service: 'news',
-      });
-
-      const { resonanceParams } = mockCanonical.mock.calls[0][0];
-
-      expect(resonanceParams).toBeNull();
     });
 
     it('should not pass resonanceParams to AmpATIAnalytics', () => {

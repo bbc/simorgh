@@ -1,0 +1,185 @@
+@use '@scss/themeTokens' as theme;
+
+:global(body):has(.modal) {
+  overflow: hidden;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  :global(body.simorgh-player-fullscreen) & {
+    z-index: -1;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 20, 20, 0.9);
+  backdrop-filter: blur(0.2rem);
+  z-index: 0;
+}
+
+.modalContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  margin: auto;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom left,
+    theme.$palette-postbox 0%,
+    theme.$palette-black 50%,
+    theme.$palette-postbox 100%
+  );
+  padding-top: theme.$spacings-double;
+  padding-bottom: theme.pixelsToRem-px-to-rem(20);
+  padding-inline: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    width: theme.pixelsToRem-px-to-rem(288);
+    padding-top: theme.$spacings-quadruple;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: theme.pixelsToRem-px-to-rem(510);
+    padding-top: theme.pixelsToRem-px-to-rem(46);
+    padding-inline: theme.pixelsToRem-px-to-rem(56);
+    padding-bottom: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: theme.pixelsToRem-px-to-rem(792);
+    min-height: theme.pixelsToRem-px-to-rem(488);
+    flex-direction: row;
+    align-items: stretch;
+    text-align: start;
+    padding-top: theme.pixelsToRem-px-to-rem(44);
+    padding-bottom: 0;
+  }
+}
+
+.imageSection {
+  display: none;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    display: block;
+    width: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    aspect-ratio: 256 / 242;
+    background-image: var(--mobile-image);
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    aspect-ratio: 395 / 328;
+    background-image: var(--tablet-image);
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    order: 1;
+    align-self: flex-end;
+    aspect-ratio: 680 / 802;
+    background-image: var(--desktop-image);
+  }
+}
+
+.textSection {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-bottom: theme.$spacings-triple;
+  }
+}
+
+h2.title {
+  color: theme.$palette-white;
+  margin: 0;
+  margin-top: theme.pixelsToRem-px-to-rem(30);
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    margin-top: theme.pixelsToRem-px-to-rem(20);
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    margin-top: theme.pixelsToRem-px-to-rem(80);
+  }
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+  padding-top: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding-top: theme.$spacings-double;
+  }
+}
+
+.actionsContainer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: theme.$spacings-full;
+  margin-top: theme.pixelsToRem-px-to-rem(20);
+  justify-content: center;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    margin-top: theme.$spacings-quadruple;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    justify-content: flex-start;
+  }
+}
+
+.closeButton {
+  position: absolute;
+  top: theme.pixelsToRem-px-to-rem(6);
+  inset-inline-end: theme.pixelsToRem-px-to-rem(6);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: theme.pixelsToRem-px-to-rem(44);
+  height: theme.pixelsToRem-px-to-rem(44);
+  color: theme.$palette-white;
+
+  &:hover,
+  &:focus {
+    outline-offset: theme.pixelsToRem-px-to-rem(2);
+    background-color: theme.$palette-postbox;
+  }
+}
+
+// Qualified by .closeButton to beat the icon's own .mask size and forced-colours rules.
+.closeButton .closeButtonIcon {
+  position: absolute;
+  color: theme.$palette-white;
+  width: theme.pixelsToRem-px-to-rem(14);
+  height: theme.pixelsToRem-px-to-rem(14);
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+}

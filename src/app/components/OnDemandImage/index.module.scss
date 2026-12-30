@@ -1,0 +1,10 @@
+@use '@scss/themeTokens' as theme;
+
+.imageContainer {
+  padding: theme.$spacings-quadruple 0 theme.$spacings-triple;
+  padding-inline-end: theme.$spacings-double;
+
+  @media (max-width: #{theme.pixelsToRem-px-to-rem(359)}) {
+    display: none;
+  }
+}

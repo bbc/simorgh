@@ -9,7 +9,6 @@ import Title from './Title';
 import Description from './Description';
 import DateTimeDuration from './DateTimeDuration';
 import Image from './Image';
-import MediaIndicator from './MediaIndicator';
 
 const StyledEpisodeList = styled.ul`
   list-style: none;
@@ -63,7 +62,6 @@ EpisodeList.Episode = Episode;
 EpisodeList.Link = Link;
 EpisodeList.Title = Title;
 EpisodeList.Image = Image;
-EpisodeList.MediaIndicator = MediaIndicator;
 EpisodeList.Description = Description;
 EpisodeList.DateTimeDuration = DateTimeDuration;
 

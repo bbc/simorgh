@@ -35,6 +35,28 @@ const mockReverbParams = {
 } as unknown as ReverbBeaconConfig;
 
 describe('trackingPixelUrl', () => {
+  it('includes article freshness in the no-JavaScript page-view URL', () => {
+    const url = getNoScriptTrackingPixelUrl({
+      reverbParams: {
+        ...mockReverbParams,
+        params: {
+          ...mockReverbParams.params,
+          page: {
+            ...mockReverbParams.params.page,
+            additionalProperties: {
+              ...mockReverbParams.params.page.additionalProperties,
+              experience_presentation: 'Fresh',
+            },
+          },
+        },
+      },
+    });
+
+    expect(new URL(url).searchParams.get('experience_presentation')).toBe(
+      'Fresh',
+    );
+  });
+
   it('should return the correct tracking pixel URL', () => {
     const { origin, pathname, searchParams } = new URL(
       getNoScriptTrackingPixelUrl({ reverbParams: mockReverbParams }),

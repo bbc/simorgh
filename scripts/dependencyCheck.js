@@ -6,11 +6,9 @@ const options = {
   specials: ['bin', 'eslint', 'jest', 'babel', 'webpack'],
   ignoreDirs: ['build', '.storybook', '.yarn', 'cypress'],
   ignoreMatches: [
-    'puppeteer',
     'isarray',
     'jest-environment-jsdom',
     '@testing-library/dom',
-    '@storybook/addon-knobs',
     'next',
     '@emotion/cache',
     '@emotion/server',

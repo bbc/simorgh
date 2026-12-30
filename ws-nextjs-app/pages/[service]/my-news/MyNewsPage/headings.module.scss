@@ -1,0 +1,24 @@
+@use '@scss/themeTokens' as theme;
+
+h1.heading {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-top: theme.$spacings-quintuple;
+    margin-bottom: theme.$spacings-sextuple;
+  }
+}
+
+h2.subheading {
+  margin-bottom: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin-bottom: #{theme.pixelsToRem-px-to-rem(20)};
+  }
+}
+
+h1.guestHeading {
+  margin-top: theme.$spacings-triple;
+  margin-bottom: theme.$spacings-triple;
+}

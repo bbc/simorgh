@@ -239,7 +239,7 @@ const atiAnalyticsTestSuites = [
     contentType: 'article',
     tests: [assertResonancePageView],
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const canonicalTestSuites = Cypress.env('SMOKE')
   ? canonicalSmokeTestSuites

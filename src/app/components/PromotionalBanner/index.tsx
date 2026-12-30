@@ -1,10 +1,14 @@
+import clsx from 'clsx';
+import pixelsToRem from '#app/utilities/pixelsToRem';
 import type { PromotionalBannerProps } from './index.types';
-import styles from './index.styles';
+import styles from './index.module.scss';
 import { Close } from '../icons';
 import Text from '../Text';
 import Paragraph from '../Paragraph';
 import Heading from '../Heading';
 import VisuallyHiddenText from '../VisuallyHiddenText';
+
+const CLOSE_ICON_SIZE = `${pixelsToRem(14)}rem`;
 
 const PromotionalBanner = ({
   title,
@@ -22,37 +26,41 @@ const PromotionalBanner = ({
   children,
 }: PromotionalBannerProps) => {
   return (
-    <aside css={styles.banner} role="complementary" aria-labelledby={id}>
+    <aside className={styles.banner} role="complementary" aria-labelledby={id}>
       <VisuallyHiddenText as="strong" id={id}>
         {bannerLabel}
       </VisuallyHiddenText>
-      <div css={styles.innerContainer}>
-        <div css={styles.content}>
-          <div css={styles.textContainer}>
-            <Heading level={2} css={styles.title} size="paragon">
+      <div className={styles.innerContainer}>
+        <div className={styles.content}>
+          <div className={styles.textContainer}>
+            <Heading level={2} className={styles.title} size="paragon">
               {title}
             </Heading>
-            <Paragraph css={styles.description} size="longPrimer">
+            <Paragraph className={styles.description} size="longPrimer">
               {description}
             </Paragraph>
           </div>
 
-          <div css={styles.actionsContainer}>
+          <div className={styles.actionsContainer}>
             {children ?? (
               <>
                 {primaryButton && (
                   <Text
                     as="button"
                     type="button"
-                    css={styles.primaryButton}
-                    className="focusIndicatorInvert"
+                    className={clsx(
+                      'focusIndicatorInvert',
+                      styles.primaryButton,
+                    )}
                     onClick={onPrimaryClick}
                     size="bodyCopy"
                     fontVariant="sansBold"
                   >
-                    <span className="short-text">{primaryButton.text}</span>
+                    <span className={styles.shortText}>
+                      {primaryButton.text}
+                    </span>
                     {primaryButton.longText && (
-                      <span className="long-text">
+                      <span className={styles.longText}>
                         {primaryButton.longText}
                       </span>
                     )}
@@ -60,7 +68,7 @@ const PromotionalBanner = ({
                 )}
 
                 {primaryButton && secondaryButton && (
-                  <Paragraph size="bodyCopy" css={styles.dividerText}>
+                  <Paragraph size="bodyCopy" className={styles.dividerText}>
                     {buttonSeparatorText}
                   </Paragraph>
                 )}
@@ -69,8 +77,10 @@ const PromotionalBanner = ({
                   <Text
                     as="button"
                     type="button"
-                    css={styles.secondaryButton}
-                    className="focusIndicatorInvert"
+                    className={clsx(
+                      'focusIndicatorInvert',
+                      styles.secondaryButton,
+                    )}
                     size="bodyCopy"
                     fontVariant="sansBold"
                     onClick={onSecondaryClick}
@@ -86,11 +96,16 @@ const PromotionalBanner = ({
           <Text
             as="button"
             type="button"
-            css={styles.closeButton}
+            className={styles.closeButton}
             onClick={onClose}
           >
             <VisuallyHiddenText>{closeLabel}</VisuallyHiddenText>
-            <Close css={styles.closeButtonIcon} isInverted />
+            <Close
+              className={styles.closeButtonIcon}
+              width={CLOSE_ICON_SIZE}
+              height={CLOSE_ICON_SIZE}
+              isInverted
+            />
           </Text>
         )}
       </div>

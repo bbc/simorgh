@@ -4,7 +4,7 @@ import {
   Services,
 } from '#app/models/types/global';
 import { IncomingHttpHeaders } from 'node:http';
-import enabledExperimentList from '../enabledExperimentsList';
+import { isServerSideExperimentEnabled } from '#app/components/Experiment/selectors';
 
 type Props = {
   headers: IncomingHttpHeaders;
@@ -18,12 +18,11 @@ export default ({ headers, service, pageType }: Props) => {
       if (header.startsWith('mvt-')) {
         const experimentName = header.slice(4);
 
-        const enabled = enabledExperimentList.some(
-          ({ name, services, pageTypes }) =>
-            experimentName === name &&
-            services.includes(service) &&
-            pageTypes.includes(pageType),
-        );
+        const enabled = isServerSideExperimentEnabled({
+          name: experimentName,
+          service,
+          pageType,
+        });
 
         const isString = typeof content === 'string';
         const hasType = isString && content.includes(';');

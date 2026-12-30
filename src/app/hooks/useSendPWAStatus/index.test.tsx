@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
 import useSendPWAStatus from './index';
 
 describe('useSendPWAStatus', () => {
@@ -174,11 +173,5 @@ describe('useSendPWAStatus', () => {
       type: 'PWA_STATUS',
       isPWA: true,
     });
-  });
-
-  it('should handle server-side rendering gracefully', () => {
-    renderSSRHook(() => useSendPWAStatus(true));
-
-    expect(mockPostMessage).not.toHaveBeenCalled();
   });
 });

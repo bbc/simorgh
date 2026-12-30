@@ -1,6 +1,7 @@
+import clsx from 'clsx';
 import { InputProps } from '../types';
 import Label from './FieldLabel';
-import styles from './styles';
+import styles from './index.module.scss';
 import InvalidMessageBox from '../MessageBox/InvalidMessageBox';
 
 export default ({
@@ -25,13 +26,13 @@ export default ({
 
   return (
     <>
-      <div css={[styles.checkboxContainer]}>
+      <div className={styles.checkboxContainer}>
         <input
-          css={[
+          className={clsx(
             styles.checkbox,
             styles.focusIndicatorInput,
             useErrorTheme && styles.checkboxError,
-          ]}
+          )}
           id={id}
           name={name}
           type="checkbox"
@@ -49,7 +50,7 @@ export default ({
           required={required}
           forId={id}
           id={labelId}
-          css={[styles.checkboxLabel]}
+          className={styles.checkboxLabel}
           useErrorTheme={useErrorTheme}
           labelText={label}
         />

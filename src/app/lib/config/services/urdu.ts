@@ -1,6 +1,6 @@
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import '#psammead/moment-timezone-include/tz/Asia/Karachi';
-import '#psammead/psammead-locales/moment/ur';
+import '#lib/locales/moment/ur';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';
 
@@ -112,6 +112,10 @@ export const service: DefaultServiceConfig = {
         dataSaving: 'کم ڈیٹا استعمال کرنے کے لیے صرف تحریر پڑھیں',
         articleDataSavingLinkText:
           'کم ڈیٹا استعمال کرنے کے لیے صرف تحریر پڑھیں',
+        switch: {
+          textOnly: 'صرف متن والی سائٹ',
+          fullSite: 'مکمل ورژن',
+        },
       },
       mediaAssetPage: {
         mediaPlayer: 'Media player',

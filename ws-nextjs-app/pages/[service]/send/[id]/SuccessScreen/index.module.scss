@@ -1,0 +1,42 @@
+@use '@scss/themeTokens' as theme;
+
+h1.heading:focus {
+  outline: none;
+}
+
+.outerContainer a {
+  color: theme.$palette-ebon;
+  border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-postbox;
+  text-decoration: none;
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+
+  &:visited {
+    color: theme.$palette-metal;
+    border-bottom: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-metal;
+  }
+
+  &:focus,
+  &:hover {
+    border-bottom: theme.pixelsToRem-px-to-rem(2) solid theme.$palette-postbox;
+    color: theme.$palette-postbox;
+  }
+}
+
+.messageContainer {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.messageTextContainer {
+  display: flex;
+  align-items: center;
+}
+
+.tickIcon {
+  margin-inline-end: theme.$spacings-full;
+}
+
+.descriptionContainer > p,
+.descriptionContainer > div {
+  margin-top: theme.$spacings-double;
+}

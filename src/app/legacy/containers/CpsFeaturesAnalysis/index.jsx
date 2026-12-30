@@ -1,11 +1,5 @@
 import { use } from 'react';
 import styled from '@emotion/styled';
-import pathOr from 'ramda/src/pathOr';
-import {
-  StoryPromoLi,
-  StoryPromoUl,
-} from '#psammead/psammead-story-promo-list/src';
-import useViewTracker from '#hooks/useViewTracker';
 import {
   GEL_GROUP_3_SCREEN_WIDTH_MIN,
   GEL_GROUP_3_SCREEN_WIDTH_MAX,
@@ -14,9 +8,14 @@ import {
   GEL_SPACING_DBL,
   GEL_SPACING_TRPL,
 } from '#psammead/gel-foundations/src/spacings';
+import useViewTracker from '#hooks/useViewTracker';
+import StoryPromoList, {
+  StoryPromoListItem,
+} from '#app/components/StoryPromoList';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import CpsOnwardJourney from '../CpsOnwardJourney';
 import FrostedGlassPromo from '../../../components/FrostedGlassPromo/lazy';
+import styles from './index.module.scss';
 
 const eventTrackingData = {
   block: {
@@ -24,39 +23,12 @@ const eventTrackingData = {
   },
 };
 
-const StoryPromoUlFeatures = styled(StoryPromoUl)`
+const StoryPromoUlFeatures = styled.ul`
   @media (min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) and (max-width: ${GEL_GROUP_3_SCREEN_WIDTH_MAX}) {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     column-gap: ${GEL_SPACING_DBL};
     row-gap: ${GEL_SPACING_TRPL};
-  }
-`;
-
-const StoryPromoLiFeatures = styled(StoryPromoLi)`
-  line-height: 0;
-  height: 100%;
-
-  &:first-child {
-    padding: 0 0 0.5rem 0;
-  }
-
-  &:last-child {
-    padding: 0.5rem 0 0 0;
-  }
-
-  &:not(:first-child):not(:last-child) {
-    padding: 0.5rem 0 0.5rem 0;
-  }
-
-  @media (min-width: ${GEL_GROUP_3_SCREEN_WIDTH_MIN}) and (max-width: ${GEL_GROUP_3_SCREEN_WIDTH_MAX}) {
-    padding: 0;
-
-    &:first-child,
-    &:last-child,
-    &:not(:first-child):not(:last-child) {
-      padding: 0;
-    }
   }
 `;
 
@@ -73,13 +45,17 @@ const PromoListComponent = ({ promoItems, dir = 'ltr', experimentProps }) => {
   const viewTracker = useViewTracker(eventTrackingDataWithOptimizely.block);
 
   return (
-    <StoryPromoUlFeatures role="list">
+    <StoryPromoUlFeatures
+      as={StoryPromoList}
+      className={styles.list}
+      role="list"
+    >
       {promoItems.map((item, promoIndex) => {
         return (
-          <StoryPromoLiFeatures
+          <StoryPromoListItem
             key={item.id || item.uri}
             {...viewTracker}
-            border={false}
+            className={styles.item}
             role="listitem"
           >
             <FrostedGlassPromo
@@ -92,7 +68,7 @@ const PromoListComponent = ({ promoItems, dir = 'ltr', experimentProps }) => {
               eventTrackingData={eventTrackingDataWithOptimizely}
               sectionType="features-and-analysis"
             />
-          </StoryPromoLiFeatures>
+          </StoryPromoListItem>
         );
       })}
     </StoryPromoUlFeatures>
@@ -133,11 +109,7 @@ const FeaturesAnalysis = ({
 }) => {
   const { translations } = use(ServiceContext);
 
-  const title = pathOr(
-    'Features & Analysis',
-    ['featuresAnalysisTitle'],
-    translations,
-  );
+  const title = translations?.featuresAnalysisTitle ?? 'Features & Analysis';
 
   return (
     <CpsOnwardJourney

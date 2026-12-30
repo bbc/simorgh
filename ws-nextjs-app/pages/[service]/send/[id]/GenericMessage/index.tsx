@@ -1,7 +1,7 @@
 import { forwardRef, ReactNode } from 'react';
 import Heading from '#app/components/Heading';
 import Paragraph from '#app/components/Paragraph';
-import styles from './styles';
+import headingStyles from './index.module.scss';
 
 interface Props {
   heading: string;
@@ -16,7 +16,7 @@ const GenericMessage = forwardRef<HTMLElement, Props>(
           level={1}
           id="content"
           tabIndex={-1}
-          css={styles.heading}
+          className={headingStyles.heading}
           size="trafalgar"
           {...(ref && { ref })}
         >

@@ -1,0 +1,67 @@
+@use '@scss/themeTokens' as theme;
+
+h2.heading,
+h3.heading,
+h4.heading,
+h1.heading {
+  margin-bottom: #{theme.pixelsToRem-px-to-rem(12)};
+}
+
+.container {
+  margin-top: theme.$spacings-quadruple;
+  margin-bottom: theme.$spacings-triple;
+}
+
+.unorderedList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+
+  .item {
+    flex: 0 0 100%;
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: theme.$spacings-full;
+}
+
+.link {
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+
+  width: 100%;
+  padding-top: #{theme.pixelsToRem-px-to-rem(12)};
+  padding-bottom: #{theme.pixelsToRem-px-to-rem(12)};
+  color: theme.$palette-grey-10;
+  text-decoration: none;
+
+  &:visited {
+    color: theme.$palette-grey-6;
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+
+    &:visited {
+      color: theme.$palette-grey-4;
+    }
+  }
+}
+
+@media #{theme.$mediaQueries-group-2-min-width} {
+  .unorderedList[data-layout='double'] .item {
+    flex-basis: calc((100% - theme.$spacings-triple) / 2);
+  }
+}

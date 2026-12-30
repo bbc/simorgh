@@ -1,0 +1,13 @@
+@use '@scss/themeTokens' as theme;
+
+.bannerWrapper {
+  display: none;
+
+  :global(.display-account-promotional-banner) & {
+    display: block;
+  }
+}
+
+.modalButton {
+  padding: theme.$spacings-full;
+}

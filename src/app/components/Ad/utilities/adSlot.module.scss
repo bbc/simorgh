@@ -1,0 +1,101 @@
+@use '@scss/themeTokens' as theme;
+
+$ad-unit-margin: 2.0625rem;
+$mpu-small-height: 3.125rem + $ad-unit-margin;
+$mpu-large-height: 15.625rem + $ad-unit-margin;
+$leaderboard-small-height: 3.125rem + $ad-unit-margin;
+$leaderboard-medium-height: 3.75rem + $ad-unit-margin;
+$leaderboard-large-height: 5.625rem + $ad-unit-margin;
+$leaderboard-extra-large-height: 16.625rem + $ad-unit-margin;
+
+.leaderboard {
+  display: none;
+  visibility: hidden;
+
+  @media (min-width: 20rem) {
+    min-height: $leaderboard-small-height;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    visibility: visible;
+  }
+
+  @media (min-width: 21rem) {
+    padding: theme.$spacings-double 0;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    min-height: $leaderboard-medium-height;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    min-height: $leaderboard-large-height;
+    padding: theme.$spacings-quadruple 0;
+  }
+
+  @media (min-width: 58.75rem) {
+    min-height: $leaderboard-extra-large-height;
+    padding: theme.$spacings-triple 0;
+  }
+}
+
+.ampLeaderboard {
+  display: none;
+  visibility: hidden;
+
+  @media (min-width: 20rem) {
+    min-height: $leaderboard-small-height;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    visibility: visible;
+    padding: theme.$spacings-double 0;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: $leaderboard-extra-large-height;
+    padding: theme.$spacings-triple 0;
+  }
+}
+
+.mpu {
+  display: none;
+  visibility: hidden;
+  padding: 0;
+  margin-bottom: theme.$spacings-triple;
+
+  :global(#dotcom-mpu) {
+    margin-inline: auto !important;
+  }
+
+  @media (min-width: 18.75rem) {
+    min-height: $mpu-small-height;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    visibility: visible;
+  }
+
+  @media (min-width: 19.75rem) {
+    padding: theme.$spacings-double 0 theme.$spacings-full;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    min-height: $mpu-large-height;
+  }
+}
+
+.ampMpu {
+  display: none;
+  visibility: hidden;
+  padding: 0;
+
+  @media (min-width: 18.75rem) {
+    min-height: $mpu-large-height;
+    padding: theme.$spacings-double 0 theme.$spacings-full;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    visibility: visible;
+  }
+}

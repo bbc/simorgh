@@ -1,0 +1,5 @@
+@use '@scss/themeTokens' as theme;
+
+span.sidebarText {
+  color: theme.$palette-shadow;
+}

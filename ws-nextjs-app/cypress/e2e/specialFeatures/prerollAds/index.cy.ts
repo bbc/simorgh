@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
-import path from 'ramda/src/path';
 import getAppEnv from '../../../support/helpers/getAppEnv';
 import { mapsWithPreroll, mapsWithoutPreroll } from './config';
 
@@ -39,7 +38,7 @@ describe('Media Asset Pages - Preroll Ads', () => {
             it(url, () => {
               cy.fetchToggles(service).then(() => {
                 cy.fixture(`toggles/${service}.json`).then(toggles => {
-                  const adsEnabled = path(['preroll', 'enabled'], toggles);
+                  const adsEnabled = toggles?.preroll?.enabled;
 
                   if (adsEnabled) {
                     cy.visit(url);

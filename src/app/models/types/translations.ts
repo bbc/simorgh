@@ -424,6 +424,10 @@ export type UgcTranslations = {
   emailToHtml: string;
   removalGuidelineText: string;
 
+  // Sign in required gate
+  signInRequiredHeading: string;
+  signInRequiredDescription: string;
+
   // Form Screen
   dataPolicyHeading: string;
 
@@ -453,6 +457,10 @@ export interface LiteSiteTranslations {
   informationPageLink?: string;
   dataSaving: string;
   articleDataSavingLinkText?: string;
+  switch?: {
+    textOnly: string;
+    fullSite: string;
+  };
 }
 
 export type WorldCupTeamNameTranslations = {

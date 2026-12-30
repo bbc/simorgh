@@ -1,0 +1,6 @@
+@use '@scss/themeTokens' as theme;
+
+span.duration,
+span.title {
+  color: theme.$palette-white;
+}

@@ -90,7 +90,7 @@ const testSuites = [
     pageType: TV_PAGE,
     tests,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 const articleRelatedTestSuites = [
   {
@@ -127,7 +127,7 @@ const articleRelatedTestSuites = [
     tests,
     headers,
   },
-] as unknown as TestDataType[];
+] as TestDataType[];
 
 runTestsForPage({
   testSuites,

@@ -1,0 +1,244 @@
+@use '@scss/themeTokens' as theme;
+
+.headerContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.headerContainerForcedColours {
+  @media #{theme.$mediaQueries-forced-colours} {
+    border-bottom: solid theme.pixelsToRem-px-to-rem(1) transparent;
+  }
+}
+
+.hideImage {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    display: none;
+  }
+}
+
+.backgroundContainer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.backgroundColor {
+  background-color: theme.$palette-grey-10;
+  width: 100%;
+  top: 0;
+  bottom: 0;
+  position: absolute;
+}
+
+.backgroundColorSportData {
+  background-color: theme.$palette-grey-16;
+}
+
+.backgroundColorElectionBanner {
+  background-color: #2d0059;
+}
+
+.contentContainer {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: theme.$gridWidths-grid-width-1280;
+    margin: 0 auto;
+    position: relative;
+    width: 100%;
+  }
+}
+
+.contentWithImageContainer {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 theme.$spacings-double;
+    margin: 0 auto;
+    max-width: theme.$gridWidths-grid-width-1280;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} and
+    #{theme.$mediaQueries-group-4-max-width} {
+    align-items: center;
+  }
+}
+
+.contentWithImageGap {
+  gap: theme.$spacings-quadruple;
+}
+
+.headerImage {
+  aspect-ratio: 16 / 9;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    aspect-ratio: auto;
+    display: flex;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} and
+    #{theme.$mediaQueries-group-4-max-width} {
+    padding-inline-end: theme.$spacings-double;
+  }
+}
+
+.liveMedia {
+  padding: 0 theme.$spacings-full theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: 0 theme.$spacings-double theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding: theme.$spacings-double theme.$spacings-double
+      theme.pixelsToRem-px-to-rem(40);
+    max-width: 50%;
+  }
+}
+
+.liveMediaOpen {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    max-width: 80rem;
+  }
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.liveMediaAndTextContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.textWrapper {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: 50%;
+  }
+}
+
+.textContainerWithoutImage {
+  position: relative;
+  padding: theme.$spacings-double theme.$spacings-full;
+  max-width: theme.$gridWidths-grid-width-1280;
+  margin: 0 auto;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-top: theme.$spacings-triple;
+    padding-bottom: theme.$spacings-quadruple;
+  }
+}
+
+.textContainerWithImage {
+  position: relative;
+  padding: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: theme.pixelsToRem-px-to-rem(440);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+.fixedHeight {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    min-height: 0;
+    padding: theme.pixelsToRem-px-to-rem(40) theme.$spacings-double 0;
+  }
+}
+
+.titleWithImage {
+  display: block;
+  color: theme.$palette-grey-1;
+  width: 100%;
+}
+
+.titleWithoutImage {
+  display: block;
+  color: theme.$palette-grey-1;
+  margin-top: theme.$spacings-double;
+
+  @media #{theme.$mediaQueries-group-0-max-width} {
+    margin-top: theme.$spacings-full;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    width: calc(100% / 3 * 2);
+    display: inline-flex;
+    margin-top: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    display: inline-flex;
+    width: 75%;
+  }
+}
+
+.singleColumnTitleRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: theme.$spacings-full;
+  position: relative;
+  width: 100%;
+  margin-top: theme.$spacings-full;
+  padding-block-end: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    margin-top: theme.$spacings-double;
+    padding-block-end: theme.$spacings-double;
+  }
+}
+
+.sportTitleRow::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  width: calc(100vw - #{theme.$spacings-triple * 2});
+  transform: translateX(-50%);
+  border-block-end: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-6;
+}
+
+.singleColumnTitleText {
+  display: block;
+  width: 100%;
+  color: theme.$palette-grey-1;
+  padding-inline: theme.$spacings-double;
+}
+
+.description {
+  margin: 0;
+  margin-top: theme.$spacings-double;
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+}
+
+.layoutWithLiveLabelNoImage {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    margin-inline-start: calc(100% / 3);
+  }
+
+  @media #{theme.$mediaQueries-group-5-min-width} {
+    margin-inline-start: calc(100% / 4);
+  }
+}
+
+h1.heading:focus {
+  outline: none;
+}

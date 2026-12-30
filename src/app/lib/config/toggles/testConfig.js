@@ -49,8 +49,8 @@ export default {
   mostRead: {
     enabled: true,
   },
-  nielsenAnalytics: {
-    enabled: true,
+  nextJsImageAdapter: {
+    enabled: false,
   },
   onDemandRadioSchedule: {
     enabled: true,
@@ -87,6 +87,9 @@ export default {
   },
   showSportDataHeader: {
     enabled: false,
+  },
+  stickyNavigation: {
+    enabled: true,
   },
   topBarOJs: {
     enabled: true,

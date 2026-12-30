@@ -8,7 +8,7 @@ import { ServiceContextProvider } from '../../contexts/ServiceContext';
 import { HOME_PAGE, STORY_PAGE } from '../../routes/utils/pageTypes';
 import makeRelativeUrlPath from '../../lib/utilities/makeRelativeUrlPath';
 import * as clickTracking from '../../hooks/useClickTrackerHandler';
-import { render } from '../react-testing-library-with-providers';
+import { act, render } from '../react-testing-library-with-providers';
 import { Services, Variants } from '../../models/types/global';
 
 import {
@@ -67,6 +67,46 @@ const Component = ({
 };
 
 describe('Frosted Glass Promo', () => {
+  const originalIntersectionObserver = global.IntersectionObserver;
+  let intersectionObserverCallback: IntersectionObserverCallback | undefined;
+  let mockObserve: jest.Mock;
+  let mockDisconnect: jest.Mock;
+
+  const triggerIntersectionObserver = (isIntersecting = true) => {
+    const callback = intersectionObserverCallback;
+
+    if (!callback) return;
+
+    act(() => {
+      callback(
+        [{ isIntersecting, intersectionRatio: 0 } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+    });
+  };
+
+  beforeEach(() => {
+    intersectionObserverCallback = undefined;
+    mockObserve = jest.fn();
+    mockDisconnect = jest.fn();
+
+    global.IntersectionObserver = jest.fn(callback => {
+      intersectionObserverCallback = callback;
+
+      return {
+        observe: mockObserve,
+        disconnect: mockDisconnect,
+        unobserve: jest.fn(),
+        takeRecords: jest.fn(),
+      };
+    }) as unknown as typeof IntersectionObserver;
+  });
+
+  afterEach(() => {
+    global.IntersectionObserver = originalIntersectionObserver;
+    jest.clearAllMocks();
+  });
+
   it('maps prepared primary and fallback sources to typed homepage picture sources', () => {
     const { container } = render(
       <Component {...cpsPromoFixture} pageType={HOME_PAGE} />,
@@ -100,6 +140,80 @@ describe('Frosted Glass Promo', () => {
       'https://ichef.bbci.co.uk/ace/ws/400/cpsdevpb/DDFC/test/_63482865_orange2.jpg.webp 400w',
     );
     expect(container.querySelector('picture')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { mode: 'AMP', isAmp: true, isLite: false },
+    { mode: 'Lite', isAmp: false, isLite: true },
+  ])(
+    'keeps the static text panel in $mode without observing visibility',
+    ({ isAmp, isLite }) => {
+      const { container, getByTestId, getByRole, getByText } = render(
+        <Promo {...cpsPromoFixture} />,
+        { service: 'mundo', isAmp, isLite },
+      );
+
+      expect(mockObserve).not.toHaveBeenCalled();
+      expect(
+        getByTestId('frosted-glass-lazyload-placeholder'),
+      ).toBeInTheDocument();
+      expect(
+        getByRole('link', { name: cpsPromoFixture.item.headlines.headline }),
+      ).toHaveAttribute('href', cpsPromoFixture.item.locators.assetUri);
+      expect(getByText('5 mayo 2016')).toBeInTheDocument();
+      expect(
+        container.querySelector('.lazyloadWrapper'),
+      ).not.toBeInTheDocument();
+      expect(
+        container.querySelector('[style*="background-image"]'),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it('does not render images in Lite mode', () => {
+    const { container } = render(<Promo {...cpsPromoFixture} />, {
+      service: 'mundo',
+      isLite: true,
+    });
+
+    expect(
+      container.querySelector('img, amp-img, picture'),
+    ).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[style*="background-image"]'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('still loads the frosted panel on canonical pages when intersecting', () => {
+    const { container, queryByTestId } = render(
+      <Promo {...cpsPromoFixture} />,
+      {
+        service: 'mundo',
+      },
+    );
+
+    expect(global.IntersectionObserver).toHaveBeenCalledWith(
+      expect.any(Function),
+      { threshold: [0], rootMargin: '250px 0px' },
+    );
+    expect(mockObserve).toHaveBeenCalledTimes(1);
+
+    triggerIntersectionObserver(false);
+
+    expect(
+      queryByTestId('frosted-glass-lazyload-placeholder'),
+    ).toBeInTheDocument();
+
+    triggerIntersectionObserver(true);
+
+    expect(mockDisconnect).toHaveBeenCalledTimes(1);
+    expect(
+      queryByTestId('frosted-glass-lazyload-placeholder'),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('[style*="background-image"]')).toHaveStyle({
+      backgroundImage:
+        "url('https://ichef.bbci.co.uk/ace/ws/400/cpsdevpb/DDFC/test/_63482865_orange2.jpg.webp')",
+    });
   });
 
   it('when given props directly', () => {

@@ -1,0 +1,26 @@
+@use '@scss/themeTokens' as theme;
+
+.liveLabelPulse {
+  width: theme.pixelsToRem-px-to-rem(15);
+  height: theme.pixelsToRem-px-to-rem(15);
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    width: theme.$spacings-double;
+    height: theme.$spacings-double;
+  }
+}
+
+.firstPromo {
+  width: theme.pixelsToRem-px-to-rem(20);
+  height: theme.pixelsToRem-px-to-rem(20);
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    width: theme.pixelsToRem-px-to-rem(22);
+    height: theme.pixelsToRem-px-to-rem(22);
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    width: theme.pixelsToRem-px-to-rem(28);
+    height: theme.pixelsToRem-px-to-rem(28);
+  }
+}

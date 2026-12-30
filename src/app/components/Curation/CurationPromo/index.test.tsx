@@ -1,4 +1,4 @@
-import { suppressPropWarnings } from '#psammead/psammead-test-helpers/src';
+import suppressPropWarnings from '#testHelpers/suppressPropWarnings';
 import { EventTrackingData } from '#app/lib/analyticsUtils/types';
 import * as clickTracking from '#app/hooks/useClickTrackerHandler';
 import userEvent from '@testing-library/user-event';
@@ -82,6 +82,65 @@ describe('Curation Promo', () => {
     const { getByText } = render(<Fixture />, { service: 'mundo' });
 
     expect(getByText('17 abril 2023')).toBeInTheDocument();
+  });
+
+  describe('Next.js Image adapter', () => {
+    // Production BFF shape: content summaries return WebP iChef templates.
+    const TEMPLATE =
+      'https://ichef.bbci.co.uk/ace/ws/{width}/cpsprodpb/17CDB/production/_123699479_indigena.jpg.webp';
+    const toggleOn = { nextJsImageAdapter: { enabled: true } };
+
+    const getImage = () => screen.getByAltText('Campesino indígena peruano.');
+
+    it('should keep the existing renderer when the toggle is off', () => {
+      render(<Fixture imageUrl={TEMPLATE} lazy />, {
+        toggles: { nextJsImageAdapter: { enabled: false } },
+      });
+
+      expect(getImage()).toHaveAttribute(
+        'src',
+        TEMPLATE.replace('{width}', '240'),
+      );
+      expect(getImage()).not.toHaveAttribute('data-nimg');
+    });
+
+    it('should render through the adapter when the toggle is on', () => {
+      const { container } = render(<Fixture imageUrl={TEMPLATE} lazy />, {
+        toggles: toggleOn,
+      });
+
+      expect(getImage()).toHaveAttribute('data-nimg', '1');
+      expect(getImage()).toHaveAttribute('loading', 'lazy');
+      expect(getImage().closest('picture')).not.toBeNull();
+      expect(
+        container.querySelector('source[type="image/webp"]'),
+      ).toHaveAttribute('sizes', getImage().getAttribute('sizes'));
+    });
+
+    it('should map lazy={false} to eager loading', () => {
+      render(<Fixture imageUrl={TEMPLATE} lazy={false} />, {
+        toggles: toggleOn,
+      });
+
+      expect(getImage()).toHaveAttribute('loading', 'eager');
+    });
+
+    it('should keep the existing renderer on AMP', () => {
+      const { container } = render(<Fixture imageUrl={TEMPLATE} />, {
+        toggles: toggleOn,
+        isAmp: true,
+      });
+
+      expect(container.querySelector('amp-img')).toBeInTheDocument();
+    });
+
+    it('should keep the existing renderer for unsupported sources', () => {
+      const programmeImage =
+        'https://ichef.bbci.co.uk/images/ic/{width}xn/p01k6mtv.jpg';
+      render(<Fixture imageUrl={programmeImage} />, { toggles: toggleOn });
+
+      expect(getImage()).not.toHaveAttribute('data-nimg');
+    });
   });
 
   describe('Lazy loading', () => {

@@ -2,6 +2,43 @@ import Footer from '#app/components/Footer';
 import { render, screen } from '../react-testing-library-with-providers';
 
 describe('Footer', () => {
+  it('should render the brand link', () => {
+    render(<Footer />, { service: 'pidgin' });
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.querySelector('#brandSvgFooter')).toBeInTheDocument();
+  });
+
+  it('should not render when isApp is true', () => {
+    render(<Footer />, { isApp: true });
+
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+
+  it('should render the copyright text and external linking link', () => {
+    jest.useFakeTimers().setSystemTime(new Date('3000-01-01T12:00:00Z'));
+
+    render(<Footer />);
+
+    expect(
+      screen.getByText(
+        '3000 BBC. The BBC is not responsible for the content of external sites.',
+        { exact: false },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('©', { exact: false })).toHaveAttribute(
+      'lang',
+      'en-GB',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'Read about our approach to external linking.',
+      }),
+    ).toBeInTheDocument();
+
+    jest.useRealTimers();
+  });
+
   it('should render extra links when they are present', () => {
     render(<Footer />, { service: 'ws' });
 

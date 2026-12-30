@@ -1,0 +1,19 @@
+@use '@scss/themeTokens' as theme;
+
+// The ad's own slot styles also set margins and padding.
+.mpu.mpu {
+  @media #{theme.$mediaQueries-group-1-max-width} {
+    margin: theme.$spacings-quadruple (theme.$spacings-margin-below-400px * -1)
+      0;
+    padding: 0;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    margin: theme.$spacings-quadruple (theme.$spacings-margin-above-400px * -1)
+      0;
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    margin: theme.$spacings-triple (theme.$spacings-margin-above-400px * -1) 0;
+  }
+}

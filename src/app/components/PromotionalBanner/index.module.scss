@@ -1,0 +1,160 @@
+@use '@scss/themeTokens' as theme;
+
+$button-size: theme.pixelsToRem-px-to-rem(44);
+
+.banner {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to bottom left,
+    theme.$palette-postbox 0%,
+    theme.$palette-black 50%,
+    theme.$palette-postbox 100%
+  );
+  width: 100%;
+}
+
+.innerContainer {
+  width: 100%;
+  position: relative;
+  max-width: theme.pixelsToRem-px-to-rem(1008);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  padding-top: theme.$spacings-triple;
+  padding-bottom: theme.$spacings-double;
+  padding-inline-start: theme.$spacings-full;
+  padding-inline-end: theme.pixelsToRem-px-to-rem(52);
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    padding-bottom: theme.$spacings-triple;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline-start: theme.$spacings-double;
+  }
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.actionsContainer {
+  display: flex;
+  align-items: center;
+  gap: theme.$spacings-full;
+  margin-top: theme.$spacings-double;
+  flex-wrap: wrap;
+}
+
+.primaryButton,
+.secondaryButton {
+  border: none;
+  height: $button-size;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  background-color: theme.$palette-white;
+  padding: theme.$spacings-full;
+  position: relative;
+
+  &:focus,
+  &:hover {
+    color: theme.$palette-black;
+    text-decoration: underline;
+  }
+}
+
+.shortText {
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    display: none;
+  }
+}
+
+.longText {
+  display: none;
+
+  @media #{theme.$mediaQueries-group-1-min-width} {
+    display: inline;
+  }
+}
+
+.secondaryButton {
+  background-color: transparent;
+  text-decoration: underline;
+  padding: theme.$spacings-half;
+
+  &:focus,
+  &:hover {
+    background-color: theme.$palette-white;
+    color: theme.$palette-black;
+  }
+}
+
+.closeButton {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $button-size;
+  height: $button-size;
+
+  &:hover,
+  &:focus {
+    outline-offset: theme.pixelsToRem-px-to-rem(2);
+    background-color: theme.$palette-postbox;
+    color: theme.$palette-white;
+  }
+}
+
+// Scoped to the button so it beats the icon's own .mask size and forced colours.
+.closeButton .closeButtonIcon {
+  position: absolute;
+  color: theme.$palette-white;
+  width: theme.pixelsToRem-px-to-rem(14);
+  height: theme.pixelsToRem-px-to-rem(14);
+
+  @media #{theme.$mediaQueries-forced-colours} {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+}
+
+h2.title,
+p.dividerText,
+button.secondaryButton,
+button.closeButton {
+  color: theme.$palette-white;
+}
+
+h2.title {
+  margin: 0;
+}
+
+p.description {
+  color: theme.$palette-grey-2;
+  margin-top: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-0-max-width} {
+    display: none;
+  }
+}
+
+button.primaryButton {
+  color: theme.$palette-black;
+}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
 
 /**
  * A hook to determine if the application is running in a PWA display mode.
@@ -6,7 +7,8 @@ import { useState, useEffect } from 'react';
  */
 
 const useIsPWA = (): boolean => {
-  const [isPWA, setIsPWA] = useState(false);
+  const isIOSStandalone = useIsIOSStandalone();
+  const [isDisplayMode, setIsDisplayMode] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -23,20 +25,14 @@ const useIsPWA = (): boolean => {
       const isWindowControlsOverlay = window.matchMedia(
         '(display-mode: window-controls-overlay)',
       ).matches;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const isIOSStandalone = (window.navigator as any)?.standalone === true;
 
-      setIsPWA(
-        isStandalone ||
-          isMinimalUi ||
-          isIOSStandalone ||
-          isFullscreen ||
-          isWindowControlsOverlay,
+      setIsDisplayMode(
+        isStandalone || isMinimalUi || isFullscreen || isWindowControlsOverlay,
       );
     }
   }, []);
 
-  return isPWA;
+  return isIOSStandalone || isDisplayMode;
 };
 
 export default useIsPWA;

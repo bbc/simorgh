@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
-import { renderHook as renderSSRHook } from '@testing-library/react-hooks/server';
+import { renderToString } from 'react-dom/server';
+import useIsIOSStandalone from '#app/hooks/useIsIOSStandalone';
 import useIsPWA from './index';
 
 describe('useIsPWA', () => {
@@ -24,9 +25,17 @@ describe('useIsPWA', () => {
     expect(result.current).toBe(false);
   });
 
-  it('returns false when on server side rendered', () => {
-    const { result } = renderSSRHook(() => useIsPWA());
-    expect(result.current).toBe(false);
+  it('returns false on initial render (server-side), even in a PWA display mode', () => {
+    mockMatchMedia({ '(display-mode: standalone)': true });
+    let isPWA: boolean | undefined;
+    const Probe = () => {
+      isPWA = useIsPWA();
+      return null;
+    };
+
+    renderToString(<Probe />);
+
+    expect(isPWA).toBe(false);
   });
 
   it('returns true when iOS standalone', () => {
@@ -36,6 +45,21 @@ describe('useIsPWA', () => {
       .mockImplementation(() => ({ standalone: true }) as unknown as Navigator);
     const { result } = renderHook(() => useIsPWA());
     expect(result.current).toBe(true);
+  });
+
+  it('identifies iOS standalone separately from display modes', () => {
+    mockMatchMedia({});
+    jest
+      .spyOn(window, 'navigator', 'get')
+      .mockImplementation(() => ({ standalone: true }) as unknown as Navigator);
+    const { result } = renderHook(() => useIsIOSStandalone());
+    expect(result.current).toBe(true);
+  });
+
+  it('does not identify browser display modes as iOS standalone', () => {
+    mockMatchMedia({ '(display-mode: fullscreen)': true });
+    const { result } = renderHook(() => useIsIOSStandalone());
+    expect(result.current).toBe(false);
   });
 
   it.each([
