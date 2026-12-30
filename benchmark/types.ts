@@ -1,3 +1,5 @@
+export type Platform = 'canonical' | 'amp' | 'lite' | 'app';
+
 export type Version = 'base' | 'head';
 
 export type PerVersion<T> = Record<Version, T>;
@@ -15,7 +17,7 @@ export type PageSizes = {
 };
 
 export type PageResult = {
-  page: string;
+  url: string;
   rounds: Round[];
   sizes: PerVersion<PageSizes>;
 };

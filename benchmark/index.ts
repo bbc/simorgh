@@ -2,6 +2,7 @@ import { cpSync, existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  getUrl,
   PAGES,
   PORTS,
   REQUESTS_PER_ROUND,
@@ -17,6 +18,9 @@ import { median } from './stats.ts';
 import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
 const VERSIONS: Version[] = ['base', 'head'];
+const URLS = PAGES.flatMap(({ path, platforms }) =>
+  platforms.map(platform => getUrl(path, platform)),
+);
 
 const { values: options } = parseArgs({
   options: {
@@ -52,12 +56,12 @@ const useHeadFixtures = (appDir: string) => {
   });
 };
 
-const measureBatch = async (server: AppServer, page: string) => {
+const measureBatch = async (server: AppServer, url: string) => {
   const latencies: number[] = [];
   const cpuBefore = await server.getCpuMs();
 
   for (let request = 0; request < REQUESTS_PER_ROUND; request += 1) {
-    const { latency } = await server.getPage(page);
+    const { latency } = await server.getPage(url);
     latencies.push(latency);
   }
 
@@ -71,11 +75,11 @@ const measureBatch = async (server: AppServer, page: string) => {
 
 const measureRound = async (
   servers: PerVersion<AppServer>,
-  page: string,
+  url: string,
   session: number,
   isHeadFirst: boolean,
 ): Promise<Round> => {
-  const measure = (version: Version) => measureBatch(servers[version], page);
+  const measure = (version: Version) => measureBatch(servers[version], url);
 
   // Alternating which version goes first stops either benefiting from the order
   const first = await measure(isHeadFirst ? 'head' : 'base');
@@ -89,9 +93,9 @@ const measureRound = async (
   };
 };
 
-const measureSizes = async (servers: PerVersion<AppServer>, page: string) => {
+const measureSizes = async (servers: PerVersion<AppServer>, url: string) => {
   const measure = async (version: Version) => {
-    const { html } = await servers[version].getPage(page);
+    const { html } = await servers[version].getPage(url);
     return getPageSizes(html, join(appDirs[version], 'build/static'));
   };
 
@@ -118,22 +122,22 @@ const runSession = async (
     const servers = { base: await start('base'), head: await start('head') };
 
     for (let request = 0; request < WARM_UP_REQUESTS; request += 1) {
-      for (const page of PAGES) {
-        for (const version of VERSIONS) await servers[version].getPage(page);
+      for (const url of URLS) {
+        for (const version of VERSIONS) await servers[version].getPage(url);
       }
     }
 
-    for (const page of PAGES) {
-      if (!results.has(page)) {
-        const sizes = await measureSizes(servers, page);
-        results.set(page, { page, rounds: [], sizes });
+    for (const url of URLS) {
+      if (!results.has(url)) {
+        const sizes = await measureSizes(servers, url);
+        results.set(url, { url, rounds: [], sizes });
       }
     }
 
     for (let round = 0; round < ROUNDS_PER_SESSION; round += 1) {
-      for (const [page, { rounds }] of results) {
+      for (const [url, { rounds }] of results) {
         const isHeadFirst = (session + round) % 2 === 1;
-        rounds.push(await measureRound(servers, page, session, isHeadFirst));
+        rounds.push(await measureRound(servers, url, session, isHeadFirst));
       }
     }
   } finally {

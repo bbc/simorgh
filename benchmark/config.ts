@@ -1,19 +1,40 @@
-export const PAGES = [
-  '/pidgin/articles/ce9wk6glg4lo',
-  '/pidgin/articles/ce9wk6glg4lo.amp',
-  '/pidgin/articles/ce9wk6glg4lo.lite',
-  '/pidgin/articles/ce9wk6glg4lo.app',
-  '/hindi/articles/c0469479x9xo',
-  '/hindi/articles/c0469479x9xo.lite',
-  '/hindi',
-  '/hindi.lite',
-  '/arabic',
-  '/pidgin/live/c7p765ynk9qt',
-  '/pidgin/live/c7p765ynk9qt.lite',
-  '/pidgin/live/c7p765ynk9qt.app',
-  '/pidgin/topics/c95y35941vrt',
-  '/pidgin/topics/c95y35941vrt.lite',
+import type { Platform } from './types.ts';
+
+export const PAGES: { name: string; path: string; platforms: Platform[] }[] = [
+  {
+    name: '**Article** (Pidgin)',
+    path: '/pidgin/articles/ce9wk6glg4lo',
+    platforms: ['canonical', 'amp', 'lite', 'app'],
+  },
+  {
+    name: '**Article** (Hindi)',
+    path: '/hindi/articles/c0469479x9xo',
+    platforms: ['canonical', 'lite'],
+  },
+  {
+    name: '**Home** (Hindi)',
+    path: '/hindi',
+    platforms: ['canonical', 'lite'],
+  },
+  {
+    name: '**Home** (Arabic)',
+    path: '/arabic',
+    platforms: ['canonical'],
+  },
+  {
+    name: '**Live** (Pidgin)',
+    path: '/pidgin/live/c7p765ynk9qt',
+    platforms: ['canonical', 'lite', 'app'],
+  },
+  {
+    name: '**Topic** (Pidgin)',
+    path: '/pidgin/topics/c95y35941vrt',
+    platforms: ['canonical', 'lite'],
+  },
 ];
+
+export const getUrl = (path: string, platform: Platform) =>
+  platform === 'canonical' ? path : `${path}.${platform}`;
 
 export const PORTS = { base: 7181, head: 7182 };
 
