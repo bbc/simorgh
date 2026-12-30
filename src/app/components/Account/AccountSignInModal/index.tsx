@@ -1,5 +1,4 @@
-import { Global } from '@emotion/react';
-import { use, useCallback } from 'react';
+import { use, useCallback, type CSSProperties } from 'react';
 import { Close } from '#app/components/icons';
 import useTrappedFocus from '#app/hooks/useTrappedFocus';
 import useDismissOnOutsideInteraction from '#app/hooks/useDismissOnOutsideInteraction';
@@ -9,8 +8,28 @@ import Paragraph from '#app/components/Paragraph';
 import AccountActionButtons from '#app/components/Account/AccountActionButtons';
 import useViewTracker from '#app/hooks/useViewTracker';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
-import styles from './index.styles';
-import textStyles from './index.module.scss';
+import { getEnvConfig } from '#app/lib/utilities/getEnvConfig';
+import styles from './index.module.scss';
+
+type ImageSectionStyle = CSSProperties & {
+  '--mobile-image': string;
+  '--tablet-image': string;
+  '--desktop-image': string;
+};
+
+const getImageSectionStyle = (): ImageSectionStyle => {
+  const {
+    SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN,
+    SIMORGH_PUBLIC_STATIC_ASSETS_PATH,
+  } = getEnvConfig();
+  const imagesPath = `${SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN}${SIMORGH_PUBLIC_STATIC_ASSETS_PATH}images`;
+
+  return {
+    '--mobile-image': `url(${imagesPath}/news_mobile_image.webp)`,
+    '--tablet-image': `url(${imagesPath}/news_tablet_image.webp)`,
+    '--desktop-image': `url(${imagesPath}/news_desktop_image.webp)`,
+  };
+};
 
 type AccountSignInModalProps = {
   onClose: () => void;
@@ -60,53 +79,54 @@ const AccountSignInModal = ({
   });
 
   return (
-    <>
-      <Global styles={styles.bodyOverflowHidden} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="account-sign-in-modal-title"
-        css={styles.modal}
-        {...viewTracker}
-      >
-        <div aria-hidden="true" css={styles.backdrop} />
-        <div ref={containerRef} css={styles.modalContainer}>
-          <div aria-hidden="true" css={styles.imageSection} />
-          <div css={styles.textSection}>
-            <Heading
-              id="account-sign-in-modal-title"
-              level={2}
-              size="trafalgar"
-              className={textStyles.title}
-            >
-              {title}
-            </Heading>
-            <Paragraph size="bodyCopy" className={textStyles.description}>
-              {description}
-            </Paragraph>
-            <div css={styles.actionsContainer}>
-              <AccountActionButtons
-                signInRef={firstElementRef}
-                signInAccessibleLabel={
-                  translations?.account?.signInAccessibleLabel
-                }
-                signInComponentName="account-sign-in-modal-sign-in"
-                registerComponentName="account-sign-in-modal-register"
-              />
-            </div>
-          </div>
-          <button
-            ref={lastElementRef}
-            type="button"
-            onClick={handleClose}
-            css={styles.closeButton}
-            aria-label={closeLabel}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="account-sign-in-modal-title"
+      className={styles.modal}
+      {...viewTracker}
+    >
+      <div aria-hidden="true" className={styles.backdrop} />
+      <div ref={containerRef} className={styles.modalContainer}>
+        <div
+          aria-hidden="true"
+          className={styles.imageSection}
+          style={getImageSectionStyle()}
+        />
+        <div className={styles.textSection}>
+          <Heading
+            id="account-sign-in-modal-title"
+            level={2}
+            size="trafalgar"
+            className={styles.title}
           >
-            <Close css={styles.closeButtonIcon} />
-          </button>
+            {title}
+          </Heading>
+          <Paragraph size="bodyCopy" className={styles.description}>
+            {description}
+          </Paragraph>
+          <div className={styles.actionsContainer}>
+            <AccountActionButtons
+              signInRef={firstElementRef}
+              signInAccessibleLabel={
+                translations?.account?.signInAccessibleLabel
+              }
+              signInComponentName="account-sign-in-modal-sign-in"
+              registerComponentName="account-sign-in-modal-register"
+            />
+          </div>
         </div>
+        <button
+          ref={lastElementRef}
+          type="button"
+          onClick={handleClose}
+          className={styles.closeButton}
+          aria-label={closeLabel}
+        >
+          <Close className={styles.closeButtonIcon} />
+        </button>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -3,6 +3,8 @@ import {
   screen,
   within,
 } from '../../react-testing-library-with-providers';
+import { ServiceContext } from '../../../contexts/ServiceContext';
+import { ServiceConfig } from '../../../models/types/serviceConfig';
 import Contributors from '.';
 import bylineExtractor from '../utilities/bylineExtractor';
 import {
@@ -192,5 +194,131 @@ describe('Article Contributors', () => {
     const findTranslation = screen.getByText(translation);
 
     expect(findTranslation).toBeInTheDocument();
+  });
+
+  it('renders linked contributors with role and location separators', () => {
+    const contributorValues = [
+      {
+        authorName: 'First Contributor',
+        authorTopicUrl: '/topics/first',
+        jobRole: 'First Reporter',
+        location: 'London',
+      },
+      {
+        authorName: 'Second Contributor',
+        authorTopicUrl: '/topics/second',
+        jobRole: 'Second Reporter',
+        location: 'Nairobi',
+      },
+    ];
+
+    const { container } = render(
+      <Contributors
+        contributorValues={contributorValues}
+        isSingleContributor={false}
+      />,
+    );
+
+    const [firstContributor, secondContributor] = screen.getAllByRole('list');
+
+    expect(
+      within(firstContributor).getByRole('link', { name: 'First Contributor' }),
+    ).toHaveAttribute('href', '/topics/first');
+    expect(within(firstContributor).getByText('First Reporter')).toBeVisible();
+    expect(within(firstContributor).getByText('London')).toBeVisible();
+    expect(
+      within(secondContributor).getByRole('link', {
+        name: 'Second Contributor',
+      }),
+    ).toHaveAttribute('href', '/topics/second');
+    expect(
+      within(secondContributor).getByText('Second Reporter'),
+    ).toBeVisible();
+    expect(within(secondContributor).getByText('Nairobi')).toBeVisible();
+
+    const [andSeparator] = secondContributor.querySelectorAll(
+      'span[aria-hidden="true"]:not(:empty)',
+    );
+    expect(andSeparator).toHaveTextContent('and');
+    expect(
+      firstContributor.querySelectorAll('span[aria-hidden="true"]:empty'),
+    ).toHaveLength(2);
+    expect(
+      secondContributor.querySelectorAll('span[aria-hidden="true"]:empty'),
+    ).toHaveLength(2);
+    expect(
+      container.querySelectorAll('span[aria-hidden="true"]:empty'),
+    ).toHaveLength(4);
+  });
+
+  it('uses a left-facing chevron for a linked author in an RTL service', () => {
+    const { container } = render(
+      <Contributors
+        contributorValues={[
+          {
+            authorName: 'RTL Author',
+            authorTopicUrl: '/topics/rtl-author',
+          },
+        ]}
+        isSingleContributor
+      />,
+      { service: 'arabic' },
+    );
+
+    const authorLink = screen.getByRole('link', { name: 'RTL Author' });
+    const chevron = authorLink.querySelector('img');
+
+    expect(chevron).toHaveAttribute(
+      'src',
+      expect.stringContaining('/images/icons/chevron-backward.svg'),
+    );
+    expect(
+      container.querySelector('img[src*="chevron-forward.svg"]'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('uses default labels when translations are unavailable', () => {
+    render(
+      <ServiceContext.Provider value={{} as ServiceConfig}>
+        <Contributors
+          contributorValues={[
+            {
+              authorName: 'Contributor',
+              jobRole: 'Reporter',
+              location: 'Kigali',
+            },
+          ]}
+          isSingleContributor
+        />
+      </ServiceContext.Provider>,
+    );
+
+    expect(screen.getByText('Author,')).toBeInTheDocument();
+    expect(screen.getByText('Role,')).toBeInTheDocument();
+    expect(screen.getByText('Reporting from,')).toBeInTheDocument();
+    expect(screen.getByText('Contributor')).toBeVisible();
+    expect(screen.getByText('Reporter')).toBeVisible();
+    expect(screen.getByText('Kigali')).toBeVisible();
+  });
+
+  it('skips null contributors without dropping the remaining contributors', () => {
+    const { container } = render(
+      <Contributors
+        contributorValues={[
+          { authorName: 'First Contributor' },
+          null,
+          { authorName: 'Last Contributor' },
+        ]}
+        isSingleContributor={false}
+      />,
+    );
+
+    expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(screen.getByText('First Contributor')).toBeVisible();
+    expect(screen.getByText('Last Contributor')).toBeVisible();
+    expect(screen.getByText('and')).toBeInTheDocument();
+    expect(
+      container.querySelectorAll('span[aria-hidden="true"]:empty'),
+    ).toHaveLength(1);
   });
 });

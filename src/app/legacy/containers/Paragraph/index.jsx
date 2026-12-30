@@ -6,11 +6,11 @@ import { GEL_SPACING_QUIN } from '#psammead/gel-foundations/src/spacings';
 import fragment from '#app/components/Fragment';
 import { GridItemMedium } from '#components/Grid';
 import Blocks from '#app/components/Blocks';
+import UrlLinkBlock from '#app/components/UrlLinkBlock';
+import Inline from '#app/components/InlineTextBlock';
 import { ServiceContext } from '../../../contexts/ServiceContext';
-import InlineLink from '../InlineLink';
-import Inline from '../InlineContainer';
 
-const componentsToRender = { fragment, urlLink: InlineLink, inline: Inline };
+const componentsToRender = { fragment, urlLink: UrlLinkBlock, inline: Inline };
 
 const StyledParagraph = styled(Paragraph)`
   @media (min-width: ${GEL_GROUP_4_SCREEN_WIDTH_MIN}) {

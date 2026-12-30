@@ -1,7 +1,8 @@
-import { PropsWithChildren, use } from 'react';
-import useToggle from '#app/hooks/useToggle';
+import { use, type PropsWithChildren } from 'react';
+import clsx from 'clsx';
 import { RequestContext } from '../../../contexts/RequestContext';
-import styles from './index.styles';
+import useToggle from '../../../hooks/useToggle';
+import styles from './index.module.scss';
 
 type Props = {
   embeddableContent: string;
@@ -26,10 +27,10 @@ const EmbedHtml = ({ embeddableContent }: PropsWithChildren<Props>) => {
 
   return (
     <div
-      css={[
+      className={clsx(
         styles.embedDiv,
         isUSElectionBanner && styles.electionBannerOverrides,
-      ]}
+      )}
       suppressHydrationWarning
       // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: embeddableContent }}

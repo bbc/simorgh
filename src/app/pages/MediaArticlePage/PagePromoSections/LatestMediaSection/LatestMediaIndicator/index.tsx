@@ -1,18 +1,21 @@
 import moment from 'moment';
 
-import Promo from '../../../../../legacy/components/OptimoPromos';
+import MediaIndicator from '#app/components/MediaIndicator';
 import formatDuration from '../../../../../lib/utilities/formatDuration';
 import { LatestMediaIndicatorProp } from '../types';
 import styles from './index.styles';
 
-const LatestMediaIndicator = ({ duration }: LatestMediaIndicatorProp) => {
+const LatestMediaIndicator = ({
+  duration,
+  mediaType,
+}: LatestMediaIndicatorProp) => {
   const momentDuration = moment.duration(duration, 'seconds');
   const durationString = formatDuration({ duration: momentDuration });
   const isoDuration = momentDuration.toISOString();
 
   return (
     <div css={styles.placeholderInfo}>
-      <Promo.MediaIndicator css={styles.promoMediaIndicator} />
+      <MediaIndicator mediaType={mediaType} css={styles.promoMediaIndicator} />
       {duration ? (
         <time
           dateTime={isoDuration}
