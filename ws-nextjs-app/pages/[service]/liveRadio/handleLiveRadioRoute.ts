@@ -45,9 +45,6 @@ export default async (context: GetServerSidePropsContext) => {
     resolvedUrl: resolvedUrlWithoutQuery,
     pageType: LIVE_RADIO_PAGE,
     disableRadioSchedule,
-    // TODO: `useTipo` is temporary. Remove it and the legacy Live Radio layout
-    // once WS-3690 makes the TIPO response the default in the BFF.
-    useTipo: true,
   });
 
   const { pageData, status } = data;

@@ -161,8 +161,6 @@ export interface UrlConstructParams {
   page?: string;
   isAmp?: boolean;
   disableRadioSchedule?: boolean;
-  // TODO: Temporary. Remove once WS-3690 makes the TIPO response the default in the BFF.
-  useTipo?: boolean;
   mediaId?: string | null;
   lang?: string | null;
   country?: string | null;
@@ -176,7 +174,6 @@ const constructPageFetchUrl = ({
   page,
   isAmp,
   disableRadioSchedule,
-  useTipo,
   mediaId,
   lang,
   country,
@@ -207,9 +204,6 @@ const constructPageFetchUrl = ({
     }),
     ...(disableRadioSchedule && {
       disableRadioSchedule,
-    }),
-    ...(useTipo && {
-      useTipo,
     }),
     // MediaId can be supplied by av-embeds routes to determine which media asset to return
     ...(mediaId && {

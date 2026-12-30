@@ -19,7 +19,6 @@ type Props = {
   pageType: PageTypes;
   isAmp?: boolean;
   disableRadioSchedule?: boolean;
-  useTipo?: boolean;
   country?: string | null;
 };
 
@@ -33,7 +32,6 @@ const getPageData = async ({
   pageType,
   isAmp,
   disableRadioSchedule,
-  useTipo,
   country,
 }: Props) => {
   const path = `${id}${rendererEnv ? `?renderer_env=${rendererEnv}` : ''}`;
@@ -55,7 +53,6 @@ const getPageData = async ({
       getAgent,
       isAmp,
       disableRadioSchedule,
-      useTipo,
       country,
     }));
   } catch (error: unknown) {
