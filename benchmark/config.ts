@@ -9,7 +9,7 @@ export const PAGES: { name: string; path: string; platforms: Platform[] }[] = [
   {
     name: '**Long article** (Hindi)',
     path: '/hindi/articles/c9w59wnx27ro',
-    platforms: ['canonical', 'lite'],
+    platforms: ['canonical', 'amp', 'lite', 'app'],
   },
   {
     name: '**Home** (Hindi)',
