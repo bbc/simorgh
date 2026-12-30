@@ -63,14 +63,18 @@ jobs:
             ./scripts/installNodeModules.sh
           fi
 
-      - name: Build Simorgh - Base
+      - name: Build Simorgh - Base And PR
         run: |
-          cd "$BASE_DIR/ws-nextjs-app"
-          yarn build
+          (cd "$BASE_DIR/ws-nextjs-app" && yarn build) > "$RUNNER_TEMP/base-build.log" 2>&1 &
+          BASE_BUILD_PID=$!
 
-      - name: Build Simorgh - PR
-        working-directory: ./ws-nextjs-app
-        run: yarn build
+          (cd ws-nextjs-app && yarn build)
+
+          if ! wait "$BASE_BUILD_PID"; then
+            echo "Base build failed"
+            cat "$RUNNER_TEMP/base-build.log"
+            exit 1
+          fi
 
       - name: Run Benchmark
         run: yarn benchmark --base "$BASE_DIR" --output "$RUNNER_TEMP/benchmark.md"
