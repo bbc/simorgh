@@ -12,18 +12,17 @@ import {
   VERSIONS,
   WARM_UP_REQUESTS,
 } from './config.ts';
-import createReport from './report.ts';
+import {
+  createBrowserReport,
+  createServerReport,
+  joinReports,
+} from './report.ts';
+import type { ReportPart } from './report.ts';
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import { getBuildSizes, getPageSizes } from './sizes.ts';
 import { median } from './stats.ts';
-import type {
-  BrowserResult,
-  PageResult,
-  PerVersion,
-  Round,
-  Version,
-} from './types.ts';
+import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
 const URLS = PAGES.flatMap(({ path, platforms }) =>
   platforms.map(platform => getUrl(path, platform)),
@@ -33,13 +32,18 @@ const { values: options } = parseArgs({
   options: {
     base: { type: 'string' },
     head: { type: 'string', default: '.' },
+    only: { type: 'string' },
     output: { type: 'string' },
+    json: { type: 'string' },
   },
 });
 
-if (!options.base) {
+const PARTS = ['server', 'browser'];
+const parts = options.only ? [options.only] : PARTS;
+
+if (!options.base || !parts.every(part => PARTS.includes(part))) {
   throw new Error(
-    'Usage: yarn benchmark --base <checkout> [--head <checkout>] [--output <file>]',
+    'Usage: yarn benchmark --base <checkout> [--head <checkout>] [--only server|browser] [--output <file>] [--json <file>]',
   );
 }
 
@@ -152,29 +156,45 @@ const runSession = async (
   }
 };
 
-VERSIONS.forEach(version => useHeadFixtures(appDirs[version]));
+const runServerChecks = async (bffUrl: string) => {
+  const results = new Map<string, PageResult>();
 
-const results = new Map<string, PageResult>();
-const bffStub = await startBffStub();
-let browserResults: BrowserResult[];
-
-try {
   for (let session = 0; session < SESSIONS; session += 1) {
     console.log(`Running session ${session + 1} of ${SESSIONS}`);
-    await runSession(session, bffStub.url, results);
+    await runSession(session, bffUrl, results);
   }
 
+  return createServerReport([...results.values()], {
+    base: getBuildSizes(appDirs.base),
+    head: getBuildSizes(appDirs.head),
+  });
+};
+
+const runBrowserChecks = async (bffUrl: string) => {
   console.log('Running browser checks');
-  browserResults = await measureInBrowser(appDirs, bffStub.url);
+  return createBrowserReport(await measureInBrowser(appDirs, bffUrl));
+};
+
+VERSIONS.forEach(version => useHeadFixtures(appDirs[version]));
+
+const bffStub = await startBffStub();
+const reports: ReportPart[] = [];
+
+try {
+  // One at a time, so that they don't compete for CPU
+  if (parts.includes('server')) {
+    reports.push(await runServerChecks(bffStub.url));
+  }
+  if (parts.includes('browser')) {
+    reports.push(await runBrowserChecks(bffStub.url));
+  }
 } finally {
   bffStub.stop();
 }
 
-const buildSizes = {
-  base: getBuildSizes(appDirs.base),
-  head: getBuildSizes(appDirs.head),
-};
-const report = createReport([...results.values()], buildSizes, browserResults);
+const report = joinReports(reports);
+const markdown = `# Benchmark results\n\n${report.overview}\n\n${report.sections}\n\n${report.key}\n`;
 
-if (options.output) writeFileSync(options.output, report);
-console.log(report);
+if (options.output) writeFileSync(options.output, markdown);
+if (options.json) writeFileSync(options.json, JSON.stringify(report));
+console.log(markdown);

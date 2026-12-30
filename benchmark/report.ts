@@ -276,11 +276,15 @@ const summariseBrowserResult = ({
   };
 };
 
-export default (
+export type ReportPart = {
+  overview: string;
+  sections: string;
+};
+
+export const createServerReport = (
   results: PageResult[],
   buildSizes: PerVersion<BuildSizes>,
-  browserResults: BrowserResult[],
-) => {
+): ReportPart => {
   const timings = results.map(({ url, rounds }) => ({
     url,
     latency: compareTimings(
@@ -296,7 +300,6 @@ export default (
   const sizeSummaries = new Map(
     results.map(result => [result.url, summariseSizes(result)]),
   );
-  const browserSummaries = browserResults.map(summariseBrowserResult);
   const buildSummaries = summariseBuildSizes(buildSizes);
   const largerBuilds = buildSummaries.filter(
     ({ verdict }) => verdict === 'regression',
@@ -306,17 +309,11 @@ export default (
     : `${ICONS['no-regression']} No regressions detected`;
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
-  return `# Benchmark results
-
-- **Server rendering:** ${createOverview(getVerdicts(timingSummaries), 'slower')}
+  return {
+    overview: `- **Server rendering:** ${createOverview(getVerdicts(timingSummaries), 'slower')}
 - **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
-- **In the browser:** ${createOverview(
-    browserSummaries.map(({ verdict }) => verdict),
-    'worse',
-  )}
-- **Build output:** ${buildOverview}
-
-## Server rendering
+- **Build output:** ${buildOverview}`,
+    sections: `## Server rendering
 
 Typical response time.
 
@@ -365,29 +362,6 @@ ${createTable(
 
 </details>
 
-## In the browser
-
-Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
-
-${createTable(
-  ['Page', ...BROWSER_HEADINGS],
-  browserSummaries.map(({ row }) => row),
-)}
-
-<details>
-<summary>Detailed browser figures</summary>
-
-Medians of ${BROWSER_ROUNDS} loads, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
-
-${createTable(
-  ['Page', ...BROWSER_HEADINGS, 'Blocking time'],
-  browserSummaries.map(({ detailedRow }) => detailedRow),
-)}
-
-A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} requests, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
-
-</details>
-
 ## Build output
 
 Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
@@ -410,9 +384,42 @@ ${createTable(
   ]),
 )}
 
-</details>
+</details>`,
+  };
+};
 
-## Key
+export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
+  const browserSummaries = results.map(summariseBrowserResult);
+  const verdicts = browserSummaries.map(({ verdict }) => verdict);
+
+  return {
+    overview: `- **In the browser:** ${createOverview(verdicts, 'worse')}`,
+    sections: `## In the browser
+
+Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
+
+${createTable(
+  ['Page', ...BROWSER_HEADINGS],
+  browserSummaries.map(({ row }) => row),
+)}
+
+<details>
+<summary>Detailed browser figures</summary>
+
+Medians of ${BROWSER_ROUNDS} loads, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
+
+${createTable(
+  ['Page', ...BROWSER_HEADINGS, 'Blocking time'],
+  browserSummaries.map(({ detailedRow }) => detailedRow),
+)}
+
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} requests, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+
+</details>`,
+  };
+};
+
+const KEY = `## Key
 
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
@@ -420,6 +427,11 @@ ${createTable(
 - ${ICONS.inconclusive} Too noisy to tell: a regression above ${minTimingChange} can't be ruled out, so try running it again
 - – Not benchmarked
 
-These are local measurements using fixture data, so use them to compare the two versions, not to predict production timings.
-`;
-};
+These are local measurements using fixture data, so use them to compare the two versions, not to predict production timings.`;
+
+// The workflow runs each part in its own job, then joins them in the same way
+export const joinReports = (parts: ReportPart[]) => ({
+  overview: parts.map(({ overview }) => overview).join('\n'),
+  sections: parts.map(({ sections }) => sections).join('\n\n'),
+  key: KEY,
+});

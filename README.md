@@ -340,7 +340,7 @@ To run it locally, you'll need Chrome installed. Build two checkouts with `yarn 
 yarn benchmark --base ../path-to-base-checkout
 ```
 
-Close other apps first, as they can make the timings less reliable. The pages, number of requests and thresholds are set in [`benchmark/config.ts`](./benchmark/config.ts).
+Add `--only server` or `--only browser` to run just part of it. Close other apps first, as they can make the timings less reliable. The pages, number of requests and thresholds are set in [`benchmark/config.ts`](./benchmark/config.ts).
 
 ### Why is it called Simorgh?!
 
