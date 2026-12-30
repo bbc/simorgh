@@ -23,6 +23,7 @@ import type {
 const STATIC_ASSETS_ORIGIN = 'http://localhost:7081';
 const IMAGE_ORIGIN = 'https://ichef.bbci.co.uk';
 const IMAGE_ATTEMPTS = 3;
+const SETTLE_MS = 1000;
 
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -171,14 +172,18 @@ const loadPage = async (
     });
 
     await page.goto(`${appOrigin}${path}`, { waitUntil: 'networkidle' });
-    if (errors.length) throw errors[0];
 
-    const { layoutShift, blockingTime } = await page.evaluate(
-      () => window.benchmarkMetrics,
-    );
+    const getPageMetrics = () => page.evaluate(() => window.benchmarkMetrics);
+    const { blockingTime } = await getPageMetrics();
     const { metrics } = await devTools.send('Performance.getMetrics');
     const taskDuration = metrics.find(({ name }) => name === 'TaskDuration');
     if (!taskDuration) throw new Error('Chrome did not report TaskDuration');
+
+    // On slower machines the network can go idle before the last requests start
+    await devTools.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await sleep(SETTLE_MS);
+    if (errors.length) throw errors[0];
+    const { layoutShift } = await getPageMetrics();
 
     return {
       ...totals,
