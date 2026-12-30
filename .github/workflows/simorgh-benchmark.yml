@@ -121,7 +121,7 @@ jobs:
             const report =
               process.env.REPORT ||
               '# Benchmark results\n\n❌ The benchmark failed to run. Check the workflow run for details.\n';
-            const body = `${marker}\n${report}\nMeasured at ${head.sha} in [this workflow run](${runUrl}).`;
+            const body = `${marker}\n${report.trim()}\n\nMeasured at ${head.sha} in [this workflow run](${runUrl}).`;
 
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner,
