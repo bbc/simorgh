@@ -42,6 +42,13 @@ const PLATFORM_HEADINGS: Record<Platform, string> = {
   lite: 'Lite',
   app: 'App',
 };
+const BROWSER_HEADINGS = [
+  'Main thread time',
+  'Requests',
+  'Images',
+  'Layout shift',
+];
+
 const PLATFORMS = Object.keys(PLATFORM_HEADINGS) as Platform[];
 
 const formatThreshold = (bytes: number) => `${bytes / 1024} KB`;
@@ -71,6 +78,14 @@ const formatSizes = ({ base, head }: PerVersion<number>) => {
 
 const describeSizeChange = ({ base, head }: PerVersion<number>) =>
   `${(Math.abs(head - base) / 1024).toFixed(1)} KB ${head > base ? 'larger' : 'smaller'}`;
+
+const createCell = (verdict: Verdict, figures: string, changes: string[]) =>
+  verdict === 'no-regression'
+    ? `${ICONS[verdict]} No change`
+    : [
+        `${ICONS[verdict]} ${figures}`,
+        ...changes.map(change => `**${change}**`),
+      ].join('<br>');
 
 const createTable = (headings: string[], rows: string[][]) =>
   [headings, headings.map(() => '---'), ...rows]
@@ -108,15 +123,18 @@ const getVerdicts = (summaries: Map<string, Summary>) =>
 
 const summariseTiming = (latency: Comparison): Summary => {
   const change = `${Math.abs(latency.change * 100).toFixed(0)}%`;
-  const descriptions: Partial<Record<Verdict, string>> = {
-    regression: `<br>**${change} slower**`,
-    improvement: `<br>**${change} faster**`,
-    inconclusive: '<br>**Too noisy to tell**',
+  const descriptions: Record<Verdict, string> = {
+    regression: `${change} slower`,
+    improvement: `${change} faster`,
+    inconclusive: 'Too noisy to tell',
+    'no-regression': '',
   };
 
   return {
     verdict: latency.verdict,
-    cell: `${ICONS[latency.verdict]} ${beforeAndAfter(latency, 'ms')}${descriptions[latency.verdict] ?? ''}`,
+    cell: createCell(latency.verdict, beforeAndAfter(latency, 'ms'), [
+      descriptions[latency.verdict],
+    ]),
   };
 };
 
@@ -142,13 +160,12 @@ const summariseSizes = (result: PageResult): Summary => {
   const changes = parts
     .filter(part => part.verdict !== 'no-regression')
     .map(
-      ({ name, base, head }) =>
-        `<br>**${name} ${describeSizeChange({ base, head })}**`,
+      ({ name, base, head }) => `${name} ${describeSizeChange({ base, head })}`,
     );
 
   return {
     verdict,
-    cell: `${ICONS[verdict]} ${formatSizes(totals)}${changes.join('')}`,
+    cell: createCell(verdict, formatSizes(totals), changes),
   };
 };
 
@@ -171,58 +188,71 @@ const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
       name,
       sizes,
       verdict,
-      cell: `${ICONS[verdict]} ${formatSizes(sizes)}${verdict === 'no-regression' ? '' : `<br>**${describeSizeChange(sizes)}**`}`,
+      cell: createCell(verdict, formatSizes(sizes), [
+        describeSizeChange(sizes),
+      ]),
     };
   });
+
+const formatDetailedTiming = (timing: Comparison) =>
+  `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
 const summariseBrowserResult = ({
   name,
   rounds,
-}: BrowserResult): { verdict: Verdict; row: string[] } => {
+}: BrowserResult): {
+  verdict: Verdict;
+  row: string[];
+  detailedRow: string[];
+} => {
   const getMedians = (metric: keyof BrowserMetrics) => ({
     base: median(rounds.map(({ base }) => base[metric])),
     head: median(rounds.map(({ head }) => head[metric])),
   });
-  const createCell = (
+  const summarise = (
     metric: keyof BrowserMetrics,
     minChange: number,
     format: (values: PerVersion<number>) => string,
     describeChange: (values: PerVersion<number>) => string,
-  ): Summary => {
+  ) => {
     const medians = getMedians(metric);
     const verdict = getChangeVerdict(medians, minChange);
+    const figures = format(medians);
 
     return {
       verdict,
-      cell: `${ICONS[verdict]} ${format(medians)}${verdict === 'no-regression' ? '' : `<br>**${describeChange(medians)}**`}`,
+      cell: createCell(verdict, figures, [describeChange(medians)]),
+      detail: `${ICONS[verdict]} ${figures}`,
     };
   };
 
+  const mainThreadTime = compareTimings(
+    rounds.map(({ base, head }, session) => ({
+      session,
+      base: base.mainThreadTime,
+      head: head.mainThreadTime,
+    })),
+    MIN_MAIN_THREAD_CHANGE,
+  );
   const cells = [
-    summariseTiming(
-      compareTimings(
-        rounds.map(({ base, head }, session) => ({
-          session,
-          base: base.mainThreadTime,
-          head: head.mainThreadTime,
-        })),
-        MIN_MAIN_THREAD_CHANGE,
-      ),
-    ),
-    createCell(
+    {
+      ...summariseTiming(mainThreadTime),
+      detail: `${ICONS[mainThreadTime.verdict]} ${formatDetailedTiming(mainThreadTime)}`,
+    },
+    summarise(
       'requests',
       MIN_REQUESTS_CHANGE,
       ({ base, head }) => `${base} → ${head}`,
       ({ base, head }) =>
         `${Math.abs(head - base)} ${head > base ? 'more' : 'fewer'}`,
     ),
-    createCell(
+    summarise(
       'images',
       MIN_IMAGES_CHANGE_BYTES,
       formatSizes,
       describeSizeChange,
     ),
-    createCell(
+    summarise(
       'layoutShift',
       MIN_LAYOUT_SHIFT_CHANGE,
       ({ base, head }) => `${base.toFixed(3)} → ${head.toFixed(3)}`,
@@ -237,16 +267,14 @@ const summariseBrowserResult = ({
       (['regression', 'inconclusive', 'improvement'] as const).find(value =>
         verdicts.includes(value),
       ) ?? 'no-regression',
-    row: [
+    row: [name, ...cells.map(({ cell }) => cell)],
+    detailedRow: [
       name,
-      ...cells.map(({ cell }) => cell),
+      ...cells.map(({ detail }) => detail),
       beforeAndAfter(getMedians('blockingTime'), 'ms'),
     ],
   };
 };
-
-const formatDetailedTiming = (timing: Comparison) =>
-  `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
 export default (
   results: PageResult[],
@@ -290,14 +318,14 @@ export default (
 
 ## Server rendering
 
-Typical response time, before → after the PR.
+Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
 <details>
 <summary>Detailed timings</summary>
 
-Medians from ${requests} requests per page to each version. The range in brackets is where the real change is likely to be (95% confidence interval).
+Medians from ${requests} requests per page to each version, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
@@ -316,12 +344,14 @@ ${createTable(
 
 ## Page weight
 
-Total gzipped HTML, JS and CSS, before → after the PR. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
+Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
 
 <details>
-<summary>JS, CSS and HTML breakdown</summary>
+<summary>Detailed page weights</summary>
+
+Before → after the PR.
 
 ${createTable(
   ['URL', 'JS', 'CSS', 'HTML'],
@@ -337,36 +367,56 @@ ${createTable(
 
 ## In the browser
 
-Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times, before → after the PR. Medians of ${BROWSER_ROUNDS} loads.
+Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
 
 ${createTable(
-  [
-    'Page',
-    'Main thread time',
-    'Requests',
-    'Images',
-    'Layout shift',
-    'Blocking time',
-  ],
+  ['Page', ...BROWSER_HEADINGS],
   browserSummaries.map(({ row }) => row),
+)}
+
+<details>
+<summary>Detailed browser figures</summary>
+
+Medians of ${BROWSER_ROUNDS} loads, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
+
+${createTable(
+  ['Page', ...BROWSER_HEADINGS, 'Blocking time'],
+  browserSummaries.map(({ detailedRow }) => detailedRow),
 )}
 
 A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} requests, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
+</details>
+
 ## Build output
 
-Gzipped size of everything we build, before → after the PR. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
+Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
 
 ${createTable(
   ['Output', 'Size'],
   buildSummaries.map(({ name, cell }) => [`**${name}**`, cell]),
 )}
 
+<details>
+<summary>Detailed build sizes</summary>
+
+Before → after the PR.
+
+${createTable(
+  ['Output', 'Size'],
+  buildSummaries.map(({ name, sizes, verdict }) => [
+    `**${name}**`,
+    `${ICONS[verdict]} ${formatSizes(sizes)}`,
+  ]),
+)}
+
+</details>
+
 ## Key
 
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
-- ${ICONS['no-regression']} Within normal range: no regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits
+- ${ICONS['no-regression']} No change: no regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
 - ${ICONS.inconclusive} Too noisy to tell: a regression above ${minTimingChange} can't be ruled out, so try running it again
 - – Not benchmarked
 
