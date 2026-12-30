@@ -332,7 +332,7 @@ Local reports are written to `.lighthouseci/`.
 
 Add the `benchmark` label to a PR to check whether it makes our pages slower or heavier. The results are posted as a comment on the PR and don't block merging. While the label is on, it runs again each time you push and updates the comment. For PRs from forks, the results only appear in the summary of the `Simorgh CI - Benchmark` workflow run. To repeat a run without pushing, use "Re-run all jobs" on the workflow run.
 
-It builds the PR and its base branch on the same machine, then compares their server rendering, page weight and build output (total JS and Lambda package size) using our local fixtures. It also loads some pages in Chrome to compare main thread time, requests, image weight and layout shift. Both versions use the PR's fixtures, so changing one isn't reported as a regression.
+It builds the PR and its base branch on the same machine, then compares their server rendering, page weight and build output (total JS and Lambda package size) using our local fixtures. It also loads the canonical version of each page in Chrome to compare main thread time, requests, image weight and layout shift. Both versions use the PR's fixtures, so changing one isn't reported as a regression.
 
 To run it locally, you'll need Chrome installed. Build two checkouts with `yarn build`, then run this from the one with your changes:
 
@@ -340,7 +340,7 @@ To run it locally, you'll need Chrome installed. Build two checkouts with `yarn 
 yarn benchmark --base ../path-to-base-checkout
 ```
 
-Add `--only server` or `--only browser` to run just part of it. Close other apps first, as they can make the timings less reliable. The pages, number of requests and thresholds are set in [`benchmark/config.ts`](./benchmark/config.ts).
+Add `--only server` or `--only browser` to run just part of it. Close other apps first, as they can make the timings less reliable. The pages, which every check shares, are listed in [`benchmark/config.ts`](./benchmark/config.ts), along with the number of requests and thresholds.
 
 ### Why is it called Simorgh?!
 

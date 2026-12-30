@@ -6,53 +6,33 @@ type Page = {
   name: string;
   path: string;
   platforms: Platform[];
-  isTestedInBrowser?: boolean;
 };
 
+// Every check uses this list. The browser checks only load the canonical version
 export const PAGES: Page[] = [
   {
     name: '**Article** (Pidgin)',
     path: '/pidgin/articles/ce9wk6glg4lo',
     platforms: ['canonical', 'lite', 'amp', 'app'],
-    isTestedInBrowser: true,
   },
   {
     name: '**Long article** (Hindi)',
     path: '/hindi/articles/c9w59wnx27ro',
     platforms: ['canonical', 'lite', 'amp', 'app'],
-    isTestedInBrowser: true,
   },
   {
     name: '**Home** (Hindi)',
     path: '/hindi',
-    platforms: ['canonical', 'lite'],
-    isTestedInBrowser: true,
-  },
-  {
-    name: '**Home** (Arabic)',
-    path: '/arabic',
     platforms: ['canonical', 'lite'],
   },
   {
     name: '**Live** (Pidgin)',
     path: '/pidgin/live/c7p765ynk9qt',
     platforms: ['canonical', 'lite', 'app'],
-    isTestedInBrowser: true,
   },
   {
     name: '**Topic** (Pidgin)',
     path: '/pidgin/topics/c95y35941vrt',
-    platforms: ['canonical', 'lite'],
-    isTestedInBrowser: true,
-  },
-  {
-    name: '**Most Read** (Pidgin)',
-    path: '/pidgin/popular/read',
-    platforms: ['canonical', 'lite'],
-  },
-  {
-    name: '**Audio** (Korean)',
-    path: '/korean/bbc_korean_radio/w3ct1vk5',
     platforms: ['canonical', 'lite'],
   },
 ];

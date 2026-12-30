@@ -224,7 +224,7 @@ export default async (
       );
 
     const results: BrowserResult[] = [];
-    for (const { name, path } of PAGES.filter(page => page.isTestedInBrowser)) {
+    for (const { name, path } of PAGES) {
       // Fills the image cache, so that neither version waits for the network
       await load('base', path);
       await load('head', path);
