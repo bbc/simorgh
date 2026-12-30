@@ -125,9 +125,9 @@ describe('getRequestProps', () => {
     ],
   ] as const)(
     'uses the header environment for navigation at %s without changing the rendered path',
-    async (asPath, rendererEnv, suffix) => {
+    async (asPath, headerRendererEnv, suffix) => {
       const ctx = createContext(asPath);
-      const props = await getRequestProps({ ...ctx, rendererEnv });
+      const props = await getRequestProps({ ...ctx, headerRendererEnv });
 
       expect(mockFetchConfig).toHaveBeenCalledWith({
         service: 'serbian',
@@ -139,6 +139,7 @@ describe('getRequestProps', () => {
         service: 'serbian',
         isAmp: false,
       });
+      expect(props.headerRendererEnv).toBe(headerRendererEnv);
       expect(props.pathname).toBe(asPath.split('?')[0]);
       expect(ctx.res.getHeader('onion-location')).not.toContain('renderer_env');
     },

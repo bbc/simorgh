@@ -376,6 +376,7 @@ export type MediaBlock =
   | MediaCollection;
 
 export type BuildConfigProps = {
+  headerRendererEnv?: 'live' | 'test';
   id: string;
   blocks: MediaBlock[];
   counterName: string | null;

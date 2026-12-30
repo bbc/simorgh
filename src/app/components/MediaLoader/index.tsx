@@ -319,6 +319,7 @@ const MediaLoader = ({
   const {
     id,
     pageType,
+    headerRendererEnv,
     statsDestination,
     isAmp,
     isLite,
@@ -360,6 +361,7 @@ const MediaLoader = ({
         isAmp,
         lang,
         pageType,
+        headerRendererEnv,
         service,
         translations,
         adsEnabled,
@@ -377,6 +379,7 @@ const MediaLoader = ({
       isAmp,
       lang,
       pageType,
+      headerRendererEnv,
       service,
       translations,
       adsEnabled,

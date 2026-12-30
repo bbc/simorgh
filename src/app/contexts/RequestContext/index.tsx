@@ -31,6 +31,7 @@ export type RequestContextProps = {
   pageType: PageTypes;
   derivedPageType: string | null;
   pathname: string;
+  headerRendererEnv?: 'live' | 'test';
   platform: Platforms;
   service: Services;
   showAdsBasedOnLocation: boolean;
@@ -59,6 +60,7 @@ type RequestProviderProps = {
   isLite?: boolean;
   pageType: PageTypes;
   pathname: string;
+  headerRendererEnv?: 'live' | 'test';
   service: Services;
   showAdsBasedOnLocation?: boolean;
   showCookieBannerBasedOnCountry?: boolean;
@@ -82,6 +84,7 @@ export const RequestContextProvider = ({
   serverSideExperiments = null,
   pageType,
   pathname,
+  headerRendererEnv,
   service,
   showAdsBasedOnLocation = false,
   showCookieBannerBasedOnCountry = true,
@@ -139,6 +142,7 @@ export const RequestContextProvider = ({
       showCookieBannerBasedOnCountry,
       service,
       pathname,
+      headerRendererEnv,
       ...getMetaUrls(origin, pathname),
       serverSideExperiments,
       country,
@@ -158,6 +162,7 @@ export const RequestContextProvider = ({
       origin,
       pageType,
       pathname,
+      headerRendererEnv,
       platform,
       service,
       showAdsBasedOnLocation,

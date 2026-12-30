@@ -16,12 +16,12 @@ import getIdctaConfig from '#app/lib/idcta/getIdctaConfig';
 
 const getRequestProps = async (
   ctx: Pick<NextPageContext, 'req' | 'res' | 'asPath' | 'pathname'> & {
-    rendererEnv?: 'live' | 'test';
+    headerRendererEnv?: 'live' | 'test';
   },
 ) => {
-  const { asPath = '' } = ctx;
-  const pagePath = ctx.rendererEnv
-    ? `${asPath}${asPath.includes('?') ? '&' : '?'}renderer_env=${ctx.rendererEnv}`
+  const { asPath = '', headerRendererEnv } = ctx;
+  const pagePath = headerRendererEnv
+    ? `${asPath}${asPath.includes('?') ? '&' : '?'}renderer_env=${headerRendererEnv}`
     : asPath;
   const { isApp, isAmp, isLite } = getPathExtension(asPath);
   const { service: routeService, variant } = parseRoute(asPath);
@@ -84,6 +84,7 @@ const getRequestProps = async (
     service,
     variant,
     pageType,
+    ...(headerRendererEnv && { headerRendererEnv }),
     pathname: asPath.split('?')[0],
   };
 };

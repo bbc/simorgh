@@ -190,7 +190,10 @@ describe('withRequestProps', () => {
         expect.any(Object),
       );
       expect(mockGetRequestProps).toHaveBeenCalledWith(
-        expect.objectContaining({ asPath: request.url, rendererEnv: 'live' }),
+        expect.objectContaining({
+          asPath: request.url,
+          headerRendererEnv: 'live',
+        }),
       );
       expect(requestContext.query).not.toHaveProperty('renderer_env');
     },
@@ -213,7 +216,7 @@ describe('withRequestProps', () => {
 
       expect(handler.mock.calls[0][0]).toBe(requestContext);
       expect(mockGetRequestProps.mock.calls[0][0]).not.toHaveProperty(
-        'rendererEnv',
+        'headerRendererEnv',
       );
     },
   );
@@ -263,7 +266,7 @@ describe('withRequestProps', () => {
 
   it.each(['live', 'test'])(
     'selects %s BFF data for an article and its onward Next.js data request',
-    async rendererEnv => {
+    async headerRendererEnv => {
       jest.mocked(fetchPageData).mockResolvedValue({
         status: 200,
         json: { data: {} },
@@ -282,12 +285,12 @@ describe('withRequestProps', () => {
       const onwardPath = '/pidgin/articles/c0000000001o';
       const firstRequest = Object.assign(new IncomingMessage(new Socket()), {
         url: articlePath,
-        headers: { 'x-renderer-env': rendererEnv },
+        headers: { 'x-renderer-env': headerRendererEnv },
         cookies: {},
       });
       const onwardRequest = Object.assign(new IncomingMessage(new Socket()), {
         url: `/_next/data/build${onwardPath}.json`,
-        headers: { 'x-renderer-env': rendererEnv },
+        headers: { 'x-renderer-env': headerRendererEnv },
         cookies: {},
       });
 
@@ -307,18 +310,18 @@ describe('withRequestProps', () => {
         1,
         expect.objectContaining({
           path: expect.stringContaining('id=c0000000000o'),
-          optHeaders: { 'ctx-service-env': rendererEnv },
+          optHeaders: { 'ctx-service-env': headerRendererEnv },
         }),
       );
       expect(fetchPageData).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
           path: expect.stringContaining('id=c0000000001o'),
-          optHeaders: { 'ctx-service-env': rendererEnv },
+          optHeaders: { 'ctx-service-env': headerRendererEnv },
         }),
       );
       expect(mockGetRequestProps).toHaveBeenLastCalledWith(
-        expect.objectContaining({ asPath: onwardPath, rendererEnv }),
+        expect.objectContaining({ asPath: onwardPath, headerRendererEnv }),
       );
     },
   );

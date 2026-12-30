@@ -41,11 +41,11 @@ const withRequestProps =
     ) => Promise<Result>,
   ) =>
   async (context: GetServerSidePropsContext) => {
-    const rendererEnv = getHeaderRendererEnv(context);
-    const pageContext = rendererEnv
+    const headerRendererEnv = getHeaderRendererEnv(context);
+    const pageContext = headerRendererEnv
       ? {
           ...context,
-          query: { ...context.query, renderer_env: rendererEnv },
+          query: { ...context.query, renderer_env: headerRendererEnv },
         }
       : context;
     const asPath = getRequestUrl(context);
@@ -53,7 +53,7 @@ const withRequestProps =
       ...pageContext,
       asPath,
       pathname: asPath.split('?')[0],
-      ...(rendererEnv && { rendererEnv }),
+      ...(headerRendererEnv && { headerRendererEnv }),
     });
     const result = await handler(pageContext, requestProps);
 

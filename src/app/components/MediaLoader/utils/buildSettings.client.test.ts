@@ -1143,6 +1143,7 @@ describe('buildSettings', () => {
 
       const result = buildSettings({
         ...baseSettings,
+        headerRendererEnv: 'test',
         blocks: videoClipMediaBlocks as MediaBlock[],
         pageType: 'live',
       });
@@ -1154,6 +1155,31 @@ describe('buildSettings', () => {
       beforeEach(() => {
         (isLive as jest.Mock).mockImplementationOnce(() => false);
       });
+
+      it.each`
+        headerRendererEnv | search                  | expectedHost
+        ${'test'}         | ${''}                   | ${'open.test.bbc.co.uk'}
+        ${'live'}         | ${''}                   | ${undefined}
+        ${'test'}         | ${'?renderer_env=live'} | ${undefined}
+        ${'live'}         | ${'?renderer_env=test'} | ${'open.test.bbc.co.uk'}
+      `(
+        'selects the mediator for header $headerRendererEnv and search "$search"',
+        ({ headerRendererEnv, search, expectedHost }) => {
+          jest
+            .spyOn(window.location, 'hostname', 'get')
+            .mockReturnValue('localhost.bbc.com');
+          jest.spyOn(window.location, 'search', 'get').mockReturnValue(search);
+
+          const result = buildSettings({
+            ...baseSettings,
+            headerRendererEnv,
+            blocks: videoClipMediaBlocks as MediaBlock[],
+            pageType: 'live',
+          });
+
+          expect(result?.playerConfig.mediator?.host).toBe(expectedHost);
+        },
+      );
 
       describe('should be set', () => {
         it.each`
