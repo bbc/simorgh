@@ -17,6 +17,8 @@ jobs:
       (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'benchmark'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      report: ${{ steps.report.outputs.report }}
     env:
       CI: true
       LOG_LEVEL: 'error'
@@ -80,4 +82,71 @@ jobs:
         run: yarn benchmark --base "$BASE_DIR" --output "$RUNNER_TEMP/benchmark.md"
 
       - name: Add Results To Job Summary
-        run: cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
+        id: report
+        run: |
+          cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
+
+          DELIMITER="$(uuidgen)"
+          {
+            echo "report<<$DELIMITER"
+            cat "$RUNNER_TEMP/benchmark.md"
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
+
+  # Kept separate from the benchmark job so that code from the PR never runs with write access.
+  # Forks and Dependabot only get a read-only token, so their results stay in the job summary.
+  comment:
+    needs: benchmark
+    if: >-
+      !cancelled() &&
+      contains(fromJSON('["success", "failure"]'), needs.benchmark.result) &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Create Or Update PR Comment
+        uses: actions/github-script@v9
+        env:
+          REPORT: ${{ needs.benchmark.outputs.report }}
+        with:
+          script: |
+            const marker = '<!-- simorgh-benchmark -->';
+            const { owner, repo } = context.repo;
+            const { number, head } = context.payload.pull_request;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            const report =
+              process.env.REPORT ||
+              '# Benchmark results\n\n❌ The benchmark failed to run. Check the workflow run for details.\n';
+            const body = `${marker}\n${report}\nMeasured at ${head.sha} in [this workflow run](${runUrl}).`;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: number,
+              per_page: 100,
+            });
+            const existingComment = comments.find(
+              comment =>
+                comment.user?.login === 'github-actions[bot]' &&
+                comment.body?.startsWith(marker),
+            );
+
+            if (existingComment) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existingComment.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: number,
+                body,
+              });
+            }
