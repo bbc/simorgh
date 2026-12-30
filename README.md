@@ -332,7 +332,7 @@ Local reports are written to `.lighthouseci/`.
 
 Add the `benchmark` label to a PR to check whether it makes our pages slower or heavier. The results are posted as a comment on the PR and don't block merging. While the label is on, it runs again each time you push and updates the comment. For PRs from forks, the results only appear in the summary of the `Simorgh CI - Benchmark` workflow run. To repeat a run without pushing, use "Re-run all jobs" on the workflow run.
 
-It builds the PR and its base branch on the same machine, then compares their server rendering and page weight using our local fixtures. Both versions use the PR's fixtures, so changing one isn't reported as a regression.
+It builds the PR and its base branch on the same machine, then compares their server rendering, page weight and build output (total JS and Lambda package size) using our local fixtures. Both versions use the PR's fixtures, so changing one isn't reported as a regression.
 
 To run it locally, build two checkouts with `yarn build`, then run this from the one with your changes:
 

@@ -91,10 +91,13 @@ export const compareTimings = (
   };
 };
 
-export const getSizeVerdict = ({ base, head }: PerVersion<number>): Verdict => {
+export const getSizeVerdict = (
+  { base, head }: PerVersion<number>,
+  minChange = MIN_SIZE_CHANGE_BYTES,
+): Verdict => {
   const change = head - base;
 
-  if (change >= MIN_SIZE_CHANGE_BYTES) return 'regression';
-  if (change <= -MIN_SIZE_CHANGE_BYTES) return 'improvement';
+  if (change >= minChange) return 'regression';
+  if (change <= -minChange) return 'improvement';
   return 'no-regression';
 };

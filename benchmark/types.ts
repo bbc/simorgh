@@ -16,6 +16,11 @@ export type PageSizes = {
   html: number;
 };
 
+export type BuildSizes = {
+  js: number;
+  lambdaPackage: number;
+};
+
 export type PageResult = {
   url: string;
   rounds: Round[];

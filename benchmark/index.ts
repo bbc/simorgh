@@ -13,7 +13,7 @@ import {
 import createReport from './report.ts';
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
-import getPageSizes from './sizes.ts';
+import { getBuildSizes, getPageSizes } from './sizes.ts';
 import { median } from './stats.ts';
 import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
@@ -159,7 +159,11 @@ try {
   bffStub.stop();
 }
 
-const report = createReport([...results.values()]);
+const buildSizes = {
+  base: getBuildSizes(appDirs.base),
+  head: getBuildSizes(appDirs.head),
+};
+const report = createReport([...results.values()], buildSizes);
 
 if (options.output) writeFileSync(options.output, report);
 console.log(report);

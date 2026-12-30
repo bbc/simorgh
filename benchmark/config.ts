@@ -57,3 +57,6 @@ export const REQUESTS_PER_ROUND = 5;
 
 export const MIN_TIMING_CHANGE = 0.05;
 export const MIN_SIZE_CHANGE_BYTES = 1024;
+// These cover the whole app, so small changes are expected in most PRs
+export const MIN_TOTAL_JS_CHANGE_BYTES = 5 * 1024;
+export const MIN_PACKAGE_CHANGE_BYTES = 100 * 1024;
