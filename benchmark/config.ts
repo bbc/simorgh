@@ -7,8 +7,8 @@ export const PAGES: { name: string; path: string; platforms: Platform[] }[] = [
     platforms: ['canonical', 'amp', 'lite', 'app'],
   },
   {
-    name: '**Article** (Hindi)',
-    path: '/hindi/articles/c0469479x9xo',
+    name: '**Long article** (Hindi)',
+    path: '/hindi/articles/c9w59wnx27ro',
     platforms: ['canonical', 'lite'],
   },
   {
@@ -30,6 +30,16 @@ export const PAGES: { name: string; path: string; platforms: Platform[] }[] = [
     name: '**Topic** (Pidgin)',
     path: '/pidgin/topics/c95y35941vrt',
     platforms: ['canonical', 'lite'],
+  },
+  {
+    name: '**Most Read** (Pidgin)',
+    path: '/pidgin/popular/read',
+    platforms: ['canonical'],
+  },
+  {
+    name: '**Audio** (Korean)',
+    path: '/korean/bbc_korean_radio/w3ct1vk5',
+    platforms: ['canonical'],
   },
 ];
 
