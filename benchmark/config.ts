@@ -21,7 +21,7 @@ export const PORTS = { base: 7181, head: 7182 };
 // so the servers are restarted for each session to average that out.
 export const SESSIONS = 4;
 export const WARM_UP_REQUESTS = 15;
-export const ROUNDS_PER_SESSION = 10;
+export const ROUNDS_PER_SESSION = 6;
 export const REQUESTS_PER_ROUND = 5;
 
 export const MIN_TIMING_CHANGE = 0.05;
