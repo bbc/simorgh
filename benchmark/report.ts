@@ -158,12 +158,8 @@ const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
     return {
       name,
       sizes,
-      minChange,
       verdict,
-      result:
-        verdict === 'no-regression'
-          ? `Under the ${formatThreshold(minChange)} limit`
-          : `**${describeSizeChange(sizes)}**`,
+      cell: `${ICONS[verdict]} ${formatSizes(sizes)}${verdict === 'no-regression' ? '' : `<br>**${describeSizeChange(sizes)}**`}`,
     };
   });
 
@@ -246,15 +242,11 @@ ${createTable(
 
 ## Build output
 
-Gzipped size of everything we build, before → after the PR. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip.
+Gzipped size of everything we build, before → after the PR. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
 
 ${createTable(
-  ['Output', 'Before → after', 'Result'],
-  buildSummaries.map(({ name, sizes, verdict, result }) => [
-    `**${name}**`,
-    formatSizes(sizes),
-    `${ICONS[verdict]} ${result}`,
-  ]),
+  ['Output', 'Size'],
+  buildSummaries.map(({ name, cell }) => [`**${name}**`, cell]),
 )}
 
 ## Key
