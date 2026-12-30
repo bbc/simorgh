@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { PageSizes } from './types.ts';
 
-export const getStaticAssets = (html: string) => {
+const getStaticAssets = (html: string) => {
   const paths = [
     ...html.matchAll(
       /(?:src|href)="[^"]*\/_next\/static\/([^"?]+\.(?:js|css))[^"]*"/g,
@@ -15,7 +15,7 @@ export const getStaticAssets = (html: string) => {
 
 const gzippedSize = (content: string | Buffer) => gzipSync(content).length;
 
-export const getPageSizes = (html: string, staticDir: string): PageSizes => {
+export default (html: string, staticDir: string): PageSizes => {
   const assets = getStaticAssets(html);
   const totalSize = (extension: string) =>
     assets

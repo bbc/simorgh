@@ -42,7 +42,7 @@ const createRandom = () => {
   };
 };
 
-export const getTimingVerdict = ({
+const getTimingVerdict = ({
   change,
   low,
   high,

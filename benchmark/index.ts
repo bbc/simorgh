@@ -12,7 +12,7 @@ import {
 import createReport from './report.ts';
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
-import { getPageSizes } from './sizes.ts';
+import getPageSizes from './sizes.ts';
 import { median } from './stats.ts';
 import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
