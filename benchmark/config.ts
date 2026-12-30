@@ -20,6 +20,7 @@ export const PAGES: Page[] = [
     name: '**Long article** (Hindi)',
     path: '/hindi/articles/c9w59wnx27ro',
     platforms: ['canonical', 'lite', 'amp', 'app'],
+    isTestedInBrowser: true,
   },
   {
     name: '**Home** (Hindi)',
@@ -53,7 +54,6 @@ export const PAGES: Page[] = [
     name: '**Audio** (Korean)',
     path: '/korean/bbc_korean_radio/w3ct1vk5',
     platforms: ['canonical', 'lite'],
-    isTestedInBrowser: true,
   },
 ];
 
