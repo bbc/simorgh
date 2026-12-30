@@ -22,16 +22,52 @@ const signed = (value: number, digits: number) =>
 
 const percent = (value: number) => `${signed(value * 100, 1)}%`;
 
-const formatTiming = ({ base, head, change, low, high, verdict }: Comparison) =>
-  `${ICONS[verdict]} ${base.toFixed(1)} → ${head.toFixed(1)} ms, **${percent(change)}** (${percent(low)} to ${percent(high)})`;
+const beforeAndAfter = (
+  { base, head }: PerVersion<number>,
+  unit: 'ms' | 'KB',
+) => `${base.toFixed(1)} → ${head.toFixed(1)} ${unit}`;
+
+const describeTiming = (
+  { change, verdict }: Comparison,
+  { increase, decrease }: { increase: string; decrease: string },
+) => {
+  const size = `${Math.abs(change * 100).toFixed(0)}%`;
+  const descriptions: Record<Verdict, string> = {
+    regression: `${size} ${increase}`,
+    improvement: `${size} ${decrease}`,
+    'no-regression': 'Within normal range',
+    inconclusive: 'Too noisy to tell',
+  };
+
+  return `${ICONS[verdict]} ${descriptions[verdict]}`;
+};
+
+const describePage = (latency: Comparison, cpu: Comparison) => {
+  const result = describeTiming(latency, {
+    increase: 'slower',
+    decrease: 'faster',
+  });
+  const hasOnlyCpuRegressed =
+    cpu.verdict === 'regression' && latency.verdict !== 'regression';
+
+  return hasOnlyCpuRegressed
+    ? `${result}<br>${describeTiming(cpu, { increase: 'more CPU time', decrease: 'less CPU time' })}`
+    : result;
+};
+
+const formatDetailedTiming = (timing: Comparison) =>
+  `${ICONS[timing.verdict]} ${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
 const formatSize = ({ base, head }: PerVersion<number>) => {
-  const icon = ICONS[getSizeVerdict({ base, head })];
-  const sizes = `${icon} ${(base / 1024).toFixed(1)} → ${(head / 1024).toFixed(1)} KB`;
-  const change = signed((head - base) / 1024, 1);
-  const isNegligible = Number(change) === 0;
+  const verdict = getSizeVerdict({ base, head });
+  const change = `${(Math.abs(head - base) / 1024).toFixed(1)} KB`;
+  const descriptions: Partial<Record<Verdict, string>> = {
+    regression: `<br>**${change} larger**`,
+    improvement: `<br>**${change} smaller**`,
+  };
+  const sizes = beforeAndAfter({ base: base / 1024, head: head / 1024 }, 'KB');
 
-  return isNegligible ? sizes : `${sizes}, **${change} KB**`;
+  return `${ICONS[verdict]} ${sizes}${descriptions[verdict] ?? ''}`;
 };
 
 const table = (headings: string[], rows: string[][]) =>
@@ -89,16 +125,34 @@ export default (results: PageResult[]) => {
 
 ## Server rendering
 
-Median per request, from ${requests} requests per page to each version. The range in brackets is the 95% confidence interval.
+Typical response time for each page, before and after the PR.
 
 ${table(
-  ['Page', 'CPU time', 'Response time'],
+  ['Page', 'Before → after', 'Result'],
   timings.map(({ page, cpu, latency }) => [
     `\`${page}\``,
-    formatTiming(cpu),
-    formatTiming(latency),
+    beforeAndAfter(latency, 'ms'),
+    describePage(latency, cpu),
   ]),
 )}
+
+<details>
+<summary>Detailed timings</summary>
+
+Medians from ${requests} requests per page to each version. The range in brackets is where the real change is likely to be (95% confidence interval).
+
+The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
+
+${table(
+  ['Page', 'Response time', 'CPU time'],
+  timings.map(({ page, cpu, latency }) => [
+    `\`${page}\``,
+    formatDetailedTiming(latency),
+    formatDetailedTiming(cpu),
+  ]),
+)}
+
+</details>
 
 ## Page weight
 
@@ -118,8 +172,8 @@ ${table(
 
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
-- ${ICONS['no-regression']} No regression detected above ${minTimingChange} or ${minSizeChange}
-- ${ICONS.inconclusive} Inconclusive: too noisy to rule out a regression above ${minTimingChange}
+- ${ICONS['no-regression']} Within normal range: no regression above ${minTimingChange}, or a size change under ${minSizeChange}
+- ${ICONS.inconclusive} Too noisy to tell: a regression above ${minTimingChange} can't be ruled out, so try running it again
 
 These are local measurements using fixture data, so use them to compare the two versions, not to predict production timings.
 `;
