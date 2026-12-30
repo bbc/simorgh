@@ -26,13 +26,12 @@ const formatTiming = ({ base, head, change, low, high, verdict }: Comparison) =>
   `${ICONS[verdict]} ${base.toFixed(1)} → ${head.toFixed(1)} ms, **${percent(change)}** (${percent(low)} to ${percent(high)})`;
 
 const formatSize = ({ base, head }: PerVersion<number>) => {
-  const size = `${(head / 1024).toFixed(1)} KB`;
+  const icon = ICONS[getSizeVerdict({ base, head })];
+  const sizes = `${icon} ${(base / 1024).toFixed(1)} → ${(head / 1024).toFixed(1)} KB`;
   const change = signed((head - base) / 1024, 1);
   const isNegligible = Number(change) === 0;
 
-  return isNegligible
-    ? size
-    : `${ICONS[getSizeVerdict({ base, head })]} ${size}, **${change} KB**`;
+  return isNegligible ? sizes : `${sizes}, **${change} KB**`;
 };
 
 const table = (headings: string[], rows: string[][]) =>
@@ -103,7 +102,7 @@ ${table(
 
 ## Page weight
 
-Gzipped size of the HTML and of the JS and CSS files it references. Files that are only loaded later by JS aren't included.
+Gzipped size of the HTML and of the JS and CSS files it references, before and after the PR. Files that are only loaded later by JS aren't included.
 
 ${table(
   ['Page', 'JS', 'CSS', 'HTML'],
