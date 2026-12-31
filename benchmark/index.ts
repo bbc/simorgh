@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import measureInBrowser from './browser.ts';
 import {
   getUrl,
+  MIN_TOTAL_WARM_UP_REQUESTS,
   PAGES,
   RECHECK_SESSIONS,
   RECHECK_TIMING_CHANGE,
@@ -133,8 +134,13 @@ const runSession = async (
   try {
     const servers = { base: await start('base'), head: await start('head') };
 
-    for (let request = 0; request < WARM_UP_REQUESTS; request += 1) {
-      for (const url of URLS) {
+    const warmUpRequests = Math.max(
+      WARM_UP_REQUESTS,
+      Math.ceil(MIN_TOTAL_WARM_UP_REQUESTS / urls.length),
+    );
+
+    for (let request = 0; request < warmUpRequests; request += 1) {
+      for (const url of urls) {
         for (const version of VERSIONS) await servers[version].getPage(url);
       }
     }

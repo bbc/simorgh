@@ -45,6 +45,8 @@ export const SESSIONS = 4;
 // Extra sessions for any pages that are still unclear after that
 export const RECHECK_SESSIONS = 4;
 export const WARM_UP_REQUESTS = 15;
+// Rechecks only warm up a few pages, so each one needs more requests to make up for it
+export const MIN_TOTAL_WARM_UP_REQUESTS = 120;
 export const ROUNDS_PER_SESSION = 6;
 export const REQUESTS_PER_ROUND = 5;
 
