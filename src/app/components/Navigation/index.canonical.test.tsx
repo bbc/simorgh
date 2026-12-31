@@ -7,6 +7,7 @@ import {
   TOPIC_PAGE,
 } from '#app/routes/utils/pageTypes';
 import { ComponentProps } from 'react';
+import { matchers } from '@emotion/jest';
 import useShowLivePagePromoExperiment from '#app/components/LivePagePromoExperiment/useShowLivePagePromoExperiment';
 import { topStoriesBlocksWithLiveItem } from '#app/components/TopBarOJs/helpers/fixtureData';
 import MockIntersectionObserver from '../intersection-observer-testing-library';
@@ -16,6 +17,7 @@ import {
   STICKY_NAV_HIDE_SCROLL_DISTANCE_PX,
   STICKY_NAV_SHOW_SCROLL_DISTANCE_PX,
 } from './config';
+import { STICKY_DROPDOWN_CLASS_NAME } from './index.styles';
 import {
   dropdownTestId,
   scrollableTestId,
@@ -49,6 +51,8 @@ const showLivePagePromoExperimentMock = jest.mocked(
   useShowLivePagePromoExperiment,
 );
 const mockIntersectionObserver = new MockIntersectionObserver();
+
+expect.extend(matchers);
 
 const blocks = [{ id: '1', title: 'Story' }];
 
@@ -1040,7 +1044,520 @@ describe('Navigation - Canonical', () => {
         expect(navigationRowWheelEvent.defaultPrevented).toBe(false);
       });
 
-      it('closes the dropdown and hides the bar when downward scrolling reaches the hide threshold', () => {
+      describe('dropdown scrolling', () => {
+        const originalSupports = window.CSS.supports;
+        const mockCssSupports = (
+          supports: typeof window.CSS.supports | undefined,
+        ) =>
+          Object.defineProperty(window.CSS, 'supports', {
+            configurable: true,
+            writable: true,
+            value: supports,
+          });
+
+        beforeEach(() => {
+          mockCssSupports(jest.fn().mockReturnValue(true));
+        });
+
+        afterEach(() => {
+          mockCssSupports(originalSupports);
+        });
+
+        const setDropdownHeights = (
+          dropdown: HTMLElement,
+          {
+            scrollHeight,
+            clientHeight,
+          }: { scrollHeight: number; clientHeight: number },
+        ) => {
+          Object.defineProperty(dropdown, 'scrollHeight', {
+            configurable: true,
+            value: scrollHeight,
+          });
+          Object.defineProperty(dropdown, 'clientHeight', {
+            configurable: true,
+            value: clientHeight,
+          });
+        };
+
+        const setScrollTop = (dropdown: HTMLElement, scrollTop: number) =>
+          Object.defineProperty(dropdown, 'scrollTop', {
+            configurable: true,
+            writable: true,
+            value: scrollTop,
+          });
+
+        const renderOpenDropdown = () => {
+          const { container, getByTestId, rerender } = render(
+            articleNavigation,
+            stickyOptions,
+          );
+          revealBar();
+          const menuButton = screen.getByRole('button', { name: 'menu' });
+          fireEvent.click(menuButton);
+          const scrollableDropdown = getByTestId(dropdownTestId)
+            .parentElement as HTMLElement;
+          return {
+            stickyNav: container.querySelector('[data-e2e="sticky-nav"]'),
+            menuButton,
+            scrollableDropdown,
+            rerender,
+          };
+        };
+
+        const dispatchGesture = (
+          target: HTMLElement,
+          gesture: 'wheel' | 'touchmove',
+        ) => {
+          const event =
+            gesture === 'wheel'
+              ? new WheelEvent('wheel', {
+                  deltaY: 80,
+                  bubbles: true,
+                  cancelable: true,
+                })
+              : new TouchEvent('touchmove', {
+                  bubbles: true,
+                  cancelable: true,
+                });
+          target.dispatchEvent(event);
+          return event;
+        };
+
+        it.each(['wheel', 'touchmove'] as const)(
+          'allows %s gestures within an overflowing dropdown',
+          gesture => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 600,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, gesture).defaultPrevented,
+            ).toBe(false);
+          },
+        );
+
+        it.each(['wheel', 'touchmove'] as const)(
+          'prevents %s gestures within a non-overflowing dropdown',
+          gesture => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 400,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, gesture).defaultPrevented,
+            ).toBe(true);
+          },
+        );
+
+        it.each([
+          { outcome: 'prevents', heightDifference: 1, isPrevented: true },
+          { outcome: 'allows', heightDifference: 2, isPrevented: false },
+        ])(
+          '$outcome wheel events when the dropdown overflows by $heightDifference px',
+          ({ heightDifference, isPrevented }) => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 400 + heightDifference,
+              clientHeight: 400,
+            });
+
+            expect(
+              dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+            ).toBe(isPrevented);
+          },
+        );
+
+        it('reassesses dropdown overflow on each scroll gesture', () => {
+          const { scrollableDropdown } = renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(false);
+
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 400,
+            clientHeight: 400,
+          });
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(true);
+        });
+
+        it('stops preventing wheel gestures when the dropdown closes', () => {
+          const { scrollableDropdown, menuButton } = renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 400,
+            clientHeight: 400,
+          });
+          fireEvent.click(menuButton);
+
+          expect(
+            dispatchGesture(scrollableDropdown, 'wheel').defaultPrevented,
+          ).toBe(false);
+        });
+
+        it('keeps the navigation visible and the dropdown open when a wheel gesture does not scroll the page', () => {
+          const { stickyNav, menuButton, scrollableDropdown } =
+            renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+
+          dispatchGesture(scrollableDropdown, 'wheel');
+          act(() => {
+            jest.advanceTimersByTime(100);
+          });
+
+          expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'true');
+        });
+
+        it('closes the dropdown and hides the sticky nav when scrolling down outside the dropdown', () => {
+          const { stickyNav, menuButton, scrollableDropdown } =
+            renderOpenDropdown();
+          setDropdownHeights(scrollableDropdown, {
+            scrollHeight: 600,
+            clientHeight: 400,
+          });
+
+          fireEvent.wheel(window, { deltaY: 100 });
+          scrollTo(HIDE_Y);
+
+          expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+          expect(stickyNav).toHaveAttribute('data-sticky-visible', 'false');
+        });
+
+        it('only applies the dropdown scrolling styles while the navigation is pinned', () => {
+          const { container, getByTestId } = render(
+            articleNavigation,
+            stickyOptions,
+          );
+          const stickyNav = container.querySelector(
+            '[data-e2e="sticky-nav"]',
+          ) as HTMLElement;
+          const dropdown = getByTestId(dropdownTestId)
+            .parentElement as HTMLElement;
+          const scrollingRule = {
+            target: ` .${STICKY_DROPDOWN_CLASS_NAME}`,
+            media: `not all and (max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`,
+          };
+
+          expect(dropdown).toHaveClass(STICKY_DROPDOWN_CLASS_NAME);
+          expect(stickyNav).not.toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
+
+          revealBar();
+          expect(stickyNav).toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
+
+          fireEvent.wheel(window, { deltaY: -100 });
+          scrollTo(SLOT_REACHED_Y);
+          expect(stickyNav).not.toHaveStyleRule(
+            'overflow-y',
+            'auto',
+            scrollingRule,
+          );
+        });
+
+        it.each([
+          {
+            route: 'the menu button',
+            close: () =>
+              fireEvent.click(screen.getByRole('button', { name: 'menu' })),
+          },
+          {
+            route: 'Escape',
+            close: () => fireEvent.keyDown(document, { key: 'Escape' }),
+          },
+          {
+            route: 'scrolling the sticky navigation out of view',
+            close: () => {
+              fireEvent.wheel(window, { deltaY: 100 });
+              scrollTo(HIDE_Y);
+              revealBar();
+            },
+          },
+        ])(
+          'resets the dropdown scroll position on reopening after closing via $route',
+          ({ close }) => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setScrollTop(scrollableDropdown, 120);
+
+            close();
+            expect(scrollableDropdown.scrollTop).toBe(120);
+
+            fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+
+            expect(scrollableDropdown.scrollTop).toBe(0);
+          },
+        );
+
+        it('keeps the scroll position when the navigation re-renders while the dropdown is open', () => {
+          const { scrollableDropdown, rerender } = renderOpenDropdown();
+          setScrollTop(scrollableDropdown, 120);
+
+          rerender(
+            <>
+              <CanonicalNavigation {...navigationProps} />
+              <main>
+                <h1>Article headline</h1>
+                <p>Image caption before the article body</p>
+                <p data-sticky-nav-anchor>First line of article body text</p>
+              </main>
+            </>,
+          );
+
+          expect(screen.getByTestId(dropdownTestId).parentElement).toBe(
+            scrollableDropdown,
+          );
+          expect(scrollableDropdown.scrollTop).toBe(120);
+        });
+
+        describe('without overscroll-behavior support', () => {
+          const OVERFLOW = { scrollHeight: 600, clientHeight: 400 };
+          const MAX_SCROLL_TOP = OVERFLOW.scrollHeight - OVERFLOW.clientHeight;
+
+          const renderOverflowingDropdown = (scrollTop: number) => {
+            const rendered = renderOpenDropdown();
+            setDropdownHeights(rendered.scrollableDropdown, OVERFLOW);
+            setScrollTop(rendered.scrollableDropdown, scrollTop);
+            return rendered;
+          };
+
+          const isWheelPrevented = (dropdown: HTMLElement, deltaY: number) =>
+            !fireEvent.wheel(dropdown, { deltaY });
+
+          const isTouchMovePrevented = (
+            dropdown: HTMLElement,
+            clientY: number,
+          ) => !fireEvent.touchMove(dropdown, { touches: [{ clientY }] });
+
+          const touchStart = (dropdown: HTMLElement, clientY: number) =>
+            fireEvent.touchStart(dropdown, { touches: [{ clientY }] });
+
+          beforeEach(() => {
+            mockCssSupports(jest.fn().mockReturnValue(false));
+          });
+
+          it.each([
+            {
+              outcome: 'prevents',
+              position: 'top',
+              scrollTop: 0,
+              deltaY: -50,
+              isPrevented: true,
+            },
+            {
+              outcome: 'allows',
+              position: 'top',
+              scrollTop: 0,
+              deltaY: 50,
+              isPrevented: false,
+            },
+            {
+              outcome: 'prevents',
+              position: 'bottom',
+              scrollTop: MAX_SCROLL_TOP,
+              deltaY: 50,
+              isPrevented: true,
+            },
+            {
+              outcome: 'allows',
+              position: 'bottom',
+              scrollTop: MAX_SCROLL_TOP,
+              deltaY: -50,
+              isPrevented: false,
+            },
+            {
+              outcome: 'allows',
+              position: 'middle',
+              scrollTop: 100,
+              deltaY: -50,
+              isPrevented: false,
+            },
+            {
+              outcome: 'allows',
+              position: 'middle',
+              scrollTop: 100,
+              deltaY: 50,
+              isPrevented: false,
+            },
+            {
+              outcome: 'prevents',
+              position: 'fractional top',
+              scrollTop: 0.6,
+              deltaY: -50,
+              isPrevented: true,
+            },
+            {
+              outcome: 'prevents',
+              position: 'fractional bottom',
+              scrollTop: MAX_SCROLL_TOP - 0.6,
+              deltaY: 50,
+              isPrevented: true,
+            },
+          ])(
+            '$outcome wheel scrolling with deltaY $deltaY at the $position of the dropdown',
+            ({ scrollTop, deltaY, isPrevented }) => {
+              const { scrollableDropdown } =
+                renderOverflowingDropdown(scrollTop);
+
+              expect(isWheelPrevented(scrollableDropdown, deltaY)).toBe(
+                isPrevented,
+              );
+            },
+          );
+
+          it.each([
+            { position: 'top', scrollTop: 0, endY: 150, isPrevented: true },
+            { position: 'top', scrollTop: 0, endY: 50, isPrevented: false },
+            {
+              position: 'bottom',
+              scrollTop: MAX_SCROLL_TOP,
+              endY: 50,
+              isPrevented: true,
+            },
+            {
+              position: 'bottom',
+              scrollTop: MAX_SCROLL_TOP,
+              endY: 150,
+              isPrevented: false,
+            },
+            {
+              position: 'middle',
+              scrollTop: 100,
+              endY: 150,
+              isPrevented: false,
+            },
+            {
+              position: 'middle',
+              scrollTop: 100,
+              endY: 50,
+              isPrevented: false,
+            },
+            {
+              position: 'fractional top',
+              scrollTop: 0.6,
+              endY: 150,
+              isPrevented: true,
+            },
+            {
+              position: 'fractional bottom',
+              scrollTop: MAX_SCROLL_TOP - 0.6,
+              endY: 50,
+              isPrevented: true,
+            },
+          ])(
+            '$outcome touch movement from 100 to $endY at the $position of the dropdown',
+            ({ scrollTop, endY, isPrevented }) => {
+              const { scrollableDropdown } =
+                renderOverflowingDropdown(scrollTop);
+
+              touchStart(scrollableDropdown, 100);
+
+              expect(isTouchMovePrevented(scrollableDropdown, endY)).toBe(
+                isPrevented,
+              );
+            },
+          );
+
+          it('uses the latest scroll direction when a touch gesture changes direction', () => {
+            const { scrollableDropdown } = renderOverflowingDropdown(100);
+
+            touchStart(scrollableDropdown, 100);
+            expect(isTouchMovePrevented(scrollableDropdown, 150)).toBe(false);
+
+            setScrollTop(scrollableDropdown, 0);
+            expect(isTouchMovePrevented(scrollableDropdown, 120)).toBe(false);
+            expect(isTouchMovePrevented(scrollableDropdown, 160)).toBe(true);
+          });
+
+          it('allows touch movement when the scroll direction cannot be determined', () => {
+            const { scrollableDropdown } = renderOverflowingDropdown(0);
+
+            expect(isTouchMovePrevented(scrollableDropdown, 150)).toBe(false);
+            expect(
+              !fireEvent.touchMove(scrollableDropdown, { touches: [] }),
+            ).toBe(false);
+          });
+
+          it('continues tracking touch movement when the dropdown content fits within the available space', () => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setScrollTop(scrollableDropdown, 0);
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 400,
+              clientHeight: 400,
+            });
+            touchStart(scrollableDropdown, 100);
+            isTouchMovePrevented(scrollableDropdown, 200);
+
+            setDropdownHeights(scrollableDropdown, OVERFLOW);
+
+            expect(isTouchMovePrevented(scrollableDropdown, 190)).toBe(false);
+          });
+
+          it('uses the fallback when CSS.supports is unavailable', () => {
+            mockCssSupports(undefined);
+            const { scrollableDropdown } = renderOverflowingDropdown(0);
+
+            expect(isWheelPrevented(scrollableDropdown, -50)).toBe(true);
+          });
+
+          it('stops preventing boundary gestures once the dropdown closes', () => {
+            const { scrollableDropdown, menuButton } =
+              renderOverflowingDropdown(0);
+            fireEvent.click(menuButton);
+
+            expect(isWheelPrevented(scrollableDropdown, -50)).toBe(false);
+            touchStart(scrollableDropdown, 100);
+            expect(isTouchMovePrevented(scrollableDropdown, 150)).toBe(false);
+          });
+        });
+
+        describe('with overscroll-behavior support', () => {
+          it('does not prevent boundary scroll gestures when native scroll containment is supported', () => {
+            const { scrollableDropdown } = renderOpenDropdown();
+            setDropdownHeights(scrollableDropdown, {
+              scrollHeight: 600,
+              clientHeight: 400,
+            });
+            setScrollTop(scrollableDropdown, 0);
+
+            expect(window.CSS.supports).toHaveBeenCalledWith(
+              'overscroll-behavior',
+              'contain',
+            );
+            expect(fireEvent.wheel(scrollableDropdown, { deltaY: -50 })).toBe(
+              true,
+            );
+            fireEvent.touchStart(scrollableDropdown, {
+              touches: [{ clientY: 100 }],
+            });
+            expect(
+              fireEvent.touchMove(scrollableDropdown, {
+                touches: [{ clientY: 150 }],
+              }),
+            ).toBe(true);
+          });
+        });
+      });
+
+      it('closes the dropdown and hides the navigation when downward scrolling reaches the hide threshold', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const stickyNav = container.querySelector('[data-e2e="sticky-nav"]');
         revealBar();
@@ -1084,7 +1601,7 @@ describe('Navigation - Canonical', () => {
         expect(secondaryScroll.scrollLeft).toBe(0);
       });
 
-      it('resets the secondary scroll position each time the bar hides', () => {
+      it('resets the secondary scroll position each time the navigation hides', () => {
         const { container } = render(articleNavigation, stickyOptions);
         const secondaryScroll = container.querySelector(
           '[data-e2e="scrollable-nav-secondary"]',

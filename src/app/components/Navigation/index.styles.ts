@@ -7,8 +7,13 @@ import {
 } from './config';
 
 export const HIDDEN_CLASS_NAME = 'si-nav-scrollable-hidden';
+export const STICKY_DROPDOWN_CLASS_NAME = 'si-nav-sticky-dropdown';
 
 export const MAX_NAV_ITEM_HEIGHT = 44;
+
+const DROPDOWN_BORDER_WIDTH = `${pixelsToRem(3)}rem`;
+
+const SHORT_VIEWPORT_QUERY = `(max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`;
 
 export default {
   stickyContainer: ({ palette }: Theme) =>
@@ -26,6 +31,25 @@ export default {
       // own compositor layer for the slide and drops the layer afterwards.
       willChange: 'transform',
 
+      // Allow the pinned dropdown to scroll within the available viewport height.
+      [`& .${STICKY_DROPDOWN_CLASS_NAME}`]: {
+        // Exclude short viewports using the inverse of the static navigation query.
+        [`@media not all and ${SHORT_VIEWPORT_QUERY}`]: {
+          // The measured dropdown height excludes its border.
+          boxSizing: 'content-box',
+
+          // Subtract the top row height (100%) and dropdown border.
+          maxHeight: `calc(100vh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+
+          // Keep the dropdown clear of mobile browser toolbars.
+          '@supports (height: 100svh)': {
+            maxHeight: `calc(100svh - 100% - ${DROPDOWN_BORDER_WIDTH})`,
+          },
+        },
+      },
+
       // When a user zooms in a lot (roughly 200% or more), the browser
       // reports a much shorter viewport. We don't want the bar fixed to the
       // top of the screen in that case, because it would cover too much of
@@ -40,7 +64,7 @@ export default {
       // for STICKY_MIN_VIEWPORT_HEIGHT) and avoid pinning the bar there too.
       // This CSS rule exists as a backup, in case there is ever a brief
       // moment where the JavaScript state has not updated yet.
-      [`@media (max-height: ${STICKY_MIN_VIEWPORT_HEIGHT - 1}px)`]: {
+      [`@media ${SHORT_VIEWPORT_QUERY}`]: {
         position: 'static',
         transform: 'none',
         boxShadow: 'none',
@@ -215,7 +239,7 @@ export default {
       width: '100%',
       zIndex: 99999,
 
-      borderBottom: `${pixelsToRem(3)}rem solid ${palette.POSTBOX}`,
+      borderBottom: `${DROPDOWN_BORDER_WIDTH} solid ${palette.POSTBOX}`,
 
       ul: {
         padding: 0,

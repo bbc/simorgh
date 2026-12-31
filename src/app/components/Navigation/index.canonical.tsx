@@ -29,9 +29,11 @@ import {
   NAVIGATION_TRACKING_COMPONENT,
 } from './config';
 import useStickyNavigation from './stickyNavigation/useStickyNavigation';
-import styles from './index.styles';
+import styles, { STICKY_DROPDOWN_CLASS_NAME } from './index.styles';
 
 const DROPDOWN_MAX_WIDTH_QUERY = `(max-width: ${GROUP_2_MAX_WIDTH_BP}rem)`;
+
+const SCROLL_ROUNDING_TOLERANCE_PX = 1;
 
 // Walks the document forwards from the navigation and stops at the first
 // focusable element outside it, rather than collecting every focusable
@@ -106,8 +108,58 @@ const CanonicalNavigationContainer = ({
     const dropdown = dropDownNavRef.current;
     if (!sticky.isVisible || !isOpen || !dropdown) return undefined;
 
+    // Reset the scroll position on opening so the first item is visible.
+    if (dropdown.firstElementChild) dropdown.firstElementChild.scrollTop = 0;
+
+    // Use a fallback to prevent scroll chaining in unsupported browsers.
+    const supportsOverscrollContain = window.CSS?.supports?.(
+      'overscroll-behavior',
+      'contain',
+    );
+
+    let previousTouchY: number | undefined;
+    const trackTouchStart = ({ touches }: TouchEvent) => {
+      previousTouchY = touches[0]?.clientY;
+    };
+
+    // A positive direction indicates scrolling down the dropdown.
+    const getScrollDirection = (event: WheelEvent | TouchEvent) => {
+      if ('deltaY' in event) return event.deltaY;
+      const touchY = event.touches[0]?.clientY;
+      const direction =
+        touchY === undefined || previousTouchY === undefined
+          ? 0
+          : previousTouchY - touchY;
+      previousTouchY = touchY;
+      return direction;
+    };
+
     const preventPageScroll = (event: WheelEvent | TouchEvent) => {
-      event.preventDefault();
+      // Track touch movement before checking for overflow.
+      const direction = supportsOverscrollContain
+        ? 0
+        : getScrollDirection(event);
+
+      const scrollable = dropdown.firstElementChild;
+      if (!(scrollable instanceof HTMLElement)) {
+        event.preventDefault();
+        return;
+      }
+
+      // Recalculate overflow on each gesture to account for viewport changes.
+      const overflow = scrollable.scrollHeight - scrollable.clientHeight;
+      if (overflow <= SCROLL_ROUNDING_TOLERANCE_PX) {
+        event.preventDefault();
+        return;
+      }
+      if (supportsOverscrollContain) return;
+
+      const { scrollTop } = scrollable;
+      const isAtTop = scrollTop <= SCROLL_ROUNDING_TOLERANCE_PX;
+      const isAtBottom = overflow - scrollTop <= SCROLL_ROUNDING_TOLERANCE_PX;
+      if ((direction < 0 && isAtTop) || (direction > 0 && isAtBottom)) {
+        event.preventDefault();
+      }
     };
 
     dropdown.addEventListener('wheel', preventPageScroll, {
@@ -116,10 +168,16 @@ const CanonicalNavigationContainer = ({
     dropdown.addEventListener('touchmove', preventPageScroll, {
       passive: false,
     });
+    if (!supportsOverscrollContain) {
+      dropdown.addEventListener('touchstart', trackTouchStart, {
+        passive: true,
+      });
+    }
 
     return () => {
       dropdown.removeEventListener('wheel', preventPageScroll);
       dropdown.removeEventListener('touchmove', preventPageScroll);
+      dropdown.removeEventListener('touchstart', trackTouchStart);
     };
   }, [isOpen, sticky.isVisible, dropDownNavRef]);
 
@@ -329,7 +387,11 @@ const CanonicalNavigationContainer = ({
               )}
             </div>
             <div role="presentation" ref={dropDownNavRef}>
-              <CanonicalDropdown isOpen={isOpen} css={styles.dropdown}>
+              <CanonicalDropdown
+                isOpen={isOpen}
+                className={STICKY_DROPDOWN_CLASS_NAME}
+                css={styles.dropdown}
+              >
                 {stickyDropdownListItems}
               </CanonicalDropdown>
             </div>
