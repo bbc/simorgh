@@ -36,13 +36,29 @@ describe('LiteSiteSummary', () => {
   });
 
   it(`Should have click tracking on the 'Back to canonical' link.`, () => {
-    const { container } = render(<LiteSiteSummary />, { isLite: true });
+    const { container } = render(<LiteSiteSummary />, {
+      isLite: true,
+      toggles: { eventTracking: { enabled: true } },
+    });
 
     const [ctaLink] = container.querySelectorAll('a');
     const atiUrl = ctaLink.getAttribute(STATIC_REVERB_CLICK_TRACKING);
 
     expect(atiUrl).toContain('lite-site-summary');
   });
+
+  it.each([{ enabled: false }, { enabled: true, value: 'lite-site-summary' }])(
+    'omits click tracking when excluded or disabled: %j',
+    eventTracking => {
+      const { container } = render(<LiteSiteSummary />, {
+        isLite: true,
+        toggles: { eventTracking },
+      });
+
+      const [ctaLink] = container.querySelectorAll('a');
+      expect(ctaLink).not.toHaveAttribute(STATIC_REVERB_CLICK_TRACKING);
+    },
+  );
 
   it('Should render the information page link if informationPageLink exists with a service that has a translation.', () => {
     const { container } = render(<LiteSiteSummary />, {
