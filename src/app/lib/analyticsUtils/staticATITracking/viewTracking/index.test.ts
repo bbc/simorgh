@@ -80,14 +80,14 @@ describe('View tracking script', () => {
       });
 
     evaluateStringifiedTracker(viewTracker)();
-    const setVisibility = (isIntersecting: boolean) =>
+    const setVisibility = (intersectionRatio: number) =>
       callback(
         [
           {
             target: element,
-            isIntersecting,
+            isIntersecting: intersectionRatio > 0,
             boundingClientRect: new DOMRect(),
-            intersectionRatio: isIntersecting ? 1 : 0,
+            intersectionRatio,
             intersectionRect: new DOMRect(),
             rootBounds: null,
             time: 0,
@@ -96,17 +96,17 @@ describe('View tracking script', () => {
         observer as unknown as IntersectionObserver,
       );
 
-    setVisibility(true);
+    setVisibility(1);
     jest.advanceTimersByTime(4999);
     expect(
       window.processClientDeviceAndSendStaticBeacon,
     ).not.toHaveBeenCalled();
-    setVisibility(false);
+    setVisibility(0.25);
     jest.advanceTimersByTime(5000);
     expect(
       window.processClientDeviceAndSendStaticBeacon,
     ).not.toHaveBeenCalled();
-    setVisibility(true);
+    setVisibility(0.5);
     jest.advanceTimersByTime(5000);
     expect(window.processClientDeviceAndSendStaticBeacon).toHaveBeenCalledTimes(
       1,

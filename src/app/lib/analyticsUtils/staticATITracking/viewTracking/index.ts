@@ -14,7 +14,10 @@ export default () => {
         const customDuration = target.getAttribute(
           'data-static-reverb-view-duration',
         );
-        if (entry.isIntersecting) {
+        if (
+          entry.isIntersecting &&
+          (!customDuration || entry.intersectionRatio >= MIN_VIEWED_PERCENT)
+        ) {
           if (timers.has(target)) return;
           const reverbUrl = target.getAttribute(
             STATIC_REVERB_VIEW_TRACKING,

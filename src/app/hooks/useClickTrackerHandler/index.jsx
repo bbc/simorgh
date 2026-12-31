@@ -120,10 +120,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
           if (!isDismissal) {
             event.stopPropagation();
 
-            if (
-              !isNavigationHandledByApp &&
-              (!preventNavigation || isNotModifiedLeftClick(event))
-            ) {
+            if (!isNavigationHandledByApp && isNotModifiedLeftClick(event)) {
               event.preventDefault();
             }
           }
@@ -219,7 +216,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             if (
               nextPageUrl &&
               !preventNavigation &&
-              !isNavigationHandledByApp
+              !isNavigationHandledByApp &&
+              isNotModifiedLeftClick(event)
             ) {
               try {
                 if (optimizely) {
@@ -279,10 +277,13 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 export default (eventTrackingData = {}) => {
   const { isAmp } = use(RequestContext);
   const isHydrated = useHydrationDetection();
+  const { trackingIsEnabled } = useTrackingToggle(
+    eventTrackingData.componentName,
+  );
 
   const clickTracker = useClickTrackerHandler(eventTrackingData);
 
-  const enableStaticTracking = !isHydrated && !isAmp;
+  const enableStaticTracking = trackingIsEnabled && !isHydrated && !isAmp;
   const reverbStaticUrl = constructReverbUrl({
     eventTrackingData,
     eventType: CLICK_EVENT,

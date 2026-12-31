@@ -144,6 +144,45 @@ const TestComponentSingleLink = ({ hookProps }) => {
   );
 };
 
+describe('modified link clicks', () => {
+  it.each([
+    { ctrlKey: true },
+    { metaKey: true },
+    { shiftKey: true },
+    { button: 1 },
+  ])('tracks without redirecting for %j', async modifiers => {
+    const platform = jest.spyOn(window.navigator, 'platform', 'get');
+    platform.mockReturnValue(modifiers.metaKey ? 'MacIntel' : 'Win32');
+    // eslint-disable-next-line no-underscore-dangle
+    window.__reverb = {
+      __reverbLoadedPromise: Promise.resolve(reverbMock),
+    };
+    const { getByRole } = render(
+      <TestComponentSingleLink hookProps={{ componentName: 'gist' }} />,
+      { wrapper: trackingWrapper },
+    );
+    const link = getByRole('link');
+    const event = createEvent.click(link, { button: 0, ...modifiers });
+
+    await act(async () => {
+      fireEvent(link, event);
+    });
+    expect(event.defaultPrevented).toBe(false);
+    expect(windowLocationAssignSpy).not.toHaveBeenCalled();
+    expect(reverbMock.userActionEvent).toHaveBeenCalledWith(
+      'viewability',
+      '',
+      expect.objectContaining({
+        item: expect.objectContaining({ name: 'gist', link: link.href }),
+      }),
+      undefined,
+      undefined,
+      true,
+    );
+    platform.mockRestore();
+  });
+});
+
 const TestCombinedLink = () => {
   const handleClick = useCombinedClickTrackerHandler({
     block: eventTrackingData,

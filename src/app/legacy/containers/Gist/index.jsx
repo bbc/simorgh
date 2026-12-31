@@ -1,4 +1,4 @@
-import { use } from 'react';
+import { use, useMemo } from 'react';
 import styled from '@emotion/styled';
 import { useTheme } from '@emotion/react';
 import {
@@ -116,24 +116,22 @@ const GistListItem = props => (
   />
 );
 
-const componentsToRender = (dir, bulletPointColour) => ({
-  text: props => (
-    <Text
-      {...props}
-      componentsToRender={{
-        unorderedList: innerProps => (
-          <GistList
-            {...innerProps}
-            direction={dir === 'rtl' ? 'right' : 'left'}
-            bulletPointShape="square"
-            bulletPointColour={bulletPointColour}
-            listItemComponent={GistListItem}
-          />
-        ),
-      }}
-    />
-  ),
-});
+const componentsToRender = (dir, bulletPointColour) => {
+  const textRenderers = {
+    unorderedList: props => (
+      <GistList
+        {...props}
+        direction={dir === 'rtl' ? 'right' : 'left'}
+        bulletPointShape="square"
+        bulletPointColour={bulletPointColour}
+        listItemComponent={GistListItem}
+      />
+    ),
+  };
+  return {
+    text: props => <Text {...props} componentsToRender={textRenderers} />,
+  };
+};
 
 const Gist = ({ blocks }) => {
   const { dir, translations } = use(ServiceContext);
@@ -142,14 +140,15 @@ const Gist = ({ blocks }) => {
   } = useTheme();
   const gistTitle = translations?.gist ?? 'At a glance';
   const viewTracker = useViewTracker(eventTrackingData, 5000);
+  const renderers = useMemo(
+    () => componentsToRender(dir, bulletPointColour),
+    [dir, bulletPointColour],
+  );
   return (
     <GridItemLarge role="region" aria-labelledby="gist-title">
       <GistWrapper dir={dir} {...viewTracker}>
         <GistIntroduction id="gist-title">{gistTitle}</GistIntroduction>
-        <Blocks
-          blocks={blocks}
-          componentsToRender={componentsToRender(dir, bulletPointColour)}
-        />
+        <Blocks blocks={blocks} componentsToRender={renderers} />
       </GistWrapper>
     </GridItemLarge>
   );

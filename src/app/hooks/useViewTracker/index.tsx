@@ -225,6 +225,7 @@ const getComponentViewTracker = (
           // @ts-expect-error current element won't be null
           observer.current = await getIntersectionObserver({
             threshold: viewThreshold,
+            requireVisibilityThreshold: viewDurationMs !== VIEWED_DURATION_MS,
             componentViewStateSetter: setComponentHasComeIntoView,
           });
         }
@@ -240,6 +241,7 @@ const getComponentViewTracker = (
       alwaysInView,
       viewTrackerKey,
       attributedExperiment,
+      viewDurationMs,
     ],
   );
 
@@ -251,6 +253,9 @@ export default (
   viewDurationMs = VIEWED_DURATION_MS,
 ): any => {
   const { isLite } = use(RequestContext);
+  const { trackingIsEnabled } = useTrackingToggle(
+    eventTrackingData?.componentName,
+  );
 
   const viewTracker = getComponentViewTracker(
     eventTrackingData,
@@ -261,6 +266,8 @@ export default (
     eventTrackingData,
     eventType: VIEW_EVENT,
   });
+
+  if (isLite && !trackingIsEnabled) return {};
 
   return isLite
     ? {

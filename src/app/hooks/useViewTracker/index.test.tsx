@@ -297,7 +297,7 @@ describe('useViewTracker', () => {
 
         act(() => {
           triggerIntersection({
-            changes: [{ isIntersecting: true }],
+            changes: [{ isIntersecting: true, intersectionRatio: 1 }],
             observer,
           });
         });
@@ -308,7 +308,7 @@ describe('useViewTracker', () => {
 
         act(() => {
           triggerIntersection({
-            changes: [{ isIntersecting: false }],
+            changes: [{ isIntersecting: true, intersectionRatio: 0.25 }],
             observer,
           });
         });
@@ -319,7 +319,7 @@ describe('useViewTracker', () => {
 
         act(() => {
           triggerIntersection({
-            changes: [{ isIntersecting: true }],
+            changes: [{ isIntersecting: true, intersectionRatio: 0.5 }],
             observer,
           });
         });

@@ -106,9 +106,13 @@ describe('Gist', () => {
     await act(async () => {
       await Promise.resolve();
     });
+    const link = getByRole('link', { name: /^links,/i });
+    link.focus();
     act(() => {
-      onIntersection([{ isIntersecting: true }]);
+      onIntersection([{ isIntersecting: true, intersectionRatio: 1 }]);
     });
+    expect(getByRole('link', { name: /^links,/i })).toBe(link);
+    expect(link).toHaveFocus();
     act(() => {
       jest.advanceTimersByTime(4999);
     });
@@ -119,6 +123,8 @@ describe('Gist', () => {
     expect(sendEventBeacon).toHaveBeenCalledWith(
       expect.objectContaining({ componentName: 'gist', type: 'view' }),
     );
+    expect(getByRole('link', { name: /^links,/i })).toBe(link);
+    expect(link).toHaveFocus();
     expect(reverb.userActionEvent).toHaveBeenCalledWith(
       'viewability',
       '',
@@ -197,9 +203,31 @@ describe('Gist', () => {
     await act(async () => {
       fireEvent.click(getByRole('link', { name: /^links,/i }));
     });
+
     expect(global.IntersectionObserver).not.toHaveBeenCalled();
     expect(sendEventBeacon).not.toHaveBeenCalled();
   });
+
+  it.each([{ enabled: false }, { enabled: true, value: 'gist' }])(
+    'omits Lite view and click tracking with toggle %j',
+    eventTracking => {
+      const toggles = { eventTracking };
+      const markup = renderToStaticMarkup(
+        <AllTheProviders isLite toggles={toggles}>
+          <GistWithContext toggles={toggles} />
+        </AllTheProviders>,
+      );
+      const container = document.createElement('div');
+      container.innerHTML = markup;
+
+      expect(container.querySelector('[data-static-reverb-view]')).toBeNull();
+      expect(
+        container.querySelector('[data-static-reverb-view-duration]'),
+      ).toBeNull();
+      expect(container.querySelector('[data-static-reverb-click]')).toBeNull();
+      expect(container.querySelectorAll('a')).toHaveLength(2);
+    },
+  );
 
   it('tracks links nested inside inline language blocks', async () => {
     const blocks = JSON.parse(JSON.stringify(fixtureData));
