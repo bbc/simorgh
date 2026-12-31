@@ -70,8 +70,7 @@ export const service: DefaultServiceConfig = {
         live: 'Toos',
         liveUpdates: 'warar cusub',
         howItWorks: 'Sida doorashadani u shaqeyso',
-        lastUpdated:
-          'Markii ugu dambeysay la cusbooneysiiyay: {date} (GMT+1)',
+        lastUpdated: 'Markii ugu dambeysay la cusbooneysiiyay: {date} (GMT+1)',
         resultsAwaiting: 'Natiijooyin la sugayo',
         results: 'Results',
         winner: 'Guuleystaha',
