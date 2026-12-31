@@ -302,10 +302,7 @@ export type ReportPart = {
   sections: string;
 };
 
-export const createServerReport = (
-  results: PageResult[],
-  buildSizes: PerVersion<BuildSizes>,
-): ReportPart => {
+const createTimingReport = (results: PageResult[]): ReportPart => {
   const timings = results.map(({ url, rounds }) => ({
     url,
     latency: compareTimings(
@@ -341,27 +338,14 @@ export const createServerReport = (
     average.verdict === 'regression'
       ? `${ICONS.regression} ${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`
       : createOverview(timingVerdicts, 'slower');
-  const sizeSummaries = new Map(
-    results.map(result => [result.url, summariseSizes(result)]),
-  );
-  const buildSummaries = summariseBuildSizes(buildSizes);
-  const largerBuilds = buildSummaries.filter(
-    ({ verdict }) => verdict === 'regression',
-  );
-  const buildOverview = largerBuilds.length
-    ? `${ICONS.regression} ${largerBuilds.map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`).join(', ')}`
-    : `${ICONS['no-regression']} No regressions detected`;
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return {
-    overview: `- **Server rendering:** ${timingOverview}
-- **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
-- **Build output:** ${buildOverview}`,
-    sections: [
-      createSection(
-        'Server rendering',
-        [average.verdict, ...timingVerdicts],
-        `Typical response time.
+    overview: `- **Server rendering:** ${timingOverview}`,
+    sections: createSection(
+      'Server rendering',
+      [average.verdict, ...timingVerdicts],
+      `Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
@@ -390,11 +374,22 @@ ${createTable(
 )}
 
 </details>`,
-      ),
-      createSection(
-        'Page weight',
-        getVerdicts(sizeSummaries),
-        `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
+    ),
+  };
+};
+
+const createPageWeightReport = (results: PageResult[]): ReportPart => {
+  const sizeSummaries = new Map(
+    results.map(result => [result.url, summariseSizes(result)]),
+  );
+  const verdicts = getVerdicts(sizeSummaries);
+
+  return {
+    overview: `- **Page weight:** ${createOverview(verdicts, 'heavier')}`,
+    sections: createSection(
+      'Page weight',
+      verdicts,
+      `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
 
@@ -414,11 +409,25 @@ ${createTable(
 )}
 
 </details>`,
-      ),
-      createSection(
-        'Build output',
-        buildSummaries.map(({ verdict }) => verdict),
-        `Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
+    ),
+  };
+};
+
+const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
+  const buildSummaries = summariseBuildSizes(buildSizes);
+  const largerBuilds = buildSummaries.filter(
+    ({ verdict }) => verdict === 'regression',
+  );
+  const buildOverview = largerBuilds.length
+    ? `${ICONS.regression} ${largerBuilds.map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`).join(', ')}`
+    : `${ICONS['no-regression']} No regressions detected`;
+
+  return {
+    overview: `- **Build output:** ${buildOverview}`,
+    sections: createSection(
+      'Build output',
+      buildSummaries.map(({ verdict }) => verdict),
+      `Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
 
 ${createTable(
   ['Output', 'Size'],
@@ -439,10 +448,24 @@ ${createTable(
 )}
 
 </details>`,
-      ),
-    ].join('\n\n'),
+    ),
   };
 };
+
+const joinParts = (parts: ReportPart[]): ReportPart => ({
+  overview: parts.map(({ overview }) => overview).join('\n'),
+  sections: parts.map(({ sections }) => sections).join('\n\n'),
+});
+
+export const createServerReport = (
+  results: PageResult[],
+  buildSizes: PerVersion<BuildSizes>,
+) =>
+  joinParts([
+    createTimingReport(results),
+    createPageWeightReport(results),
+    createBuildReport(buildSizes),
+  ]);
 
 export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
   const browserSummaries = results.map(summariseBrowserResult);
@@ -492,7 +515,6 @@ Timings are only useful for comparing before and after, not for predicting produ
 
 // The workflow runs each part in its own job, then joins them in the same way
 export const joinReports = (parts: ReportPart[]) => ({
-  overview: parts.map(({ overview }) => overview).join('\n'),
-  sections: parts.map(({ sections }) => sections).join('\n\n'),
+  ...joinParts(parts),
   key: KEY,
 });
