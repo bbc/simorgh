@@ -86,15 +86,14 @@ export const startAppServer = async ({
 }): Promise<AppServer> => {
   const port = await getFreePort();
   const origin = `http://127.0.0.1:${port}`;
-  const preload = pathToFileURL(join(import.meta.dirname, 'reportCpuUsage.ts'));
+  const preloads = ['reportCpuUsage.ts', 'stubRequests.ts'].flatMap(file => [
+    '--import',
+    pathToFileURL(join(import.meta.dirname, file)).href,
+  ]);
 
   const child = spawn(
     process.execPath,
-    [
-      '--import',
-      preload.href,
-      join(appDir, 'build/standalone/ws-nextjs-app/server.js'),
-    ],
+    [...preloads, join(appDir, 'build/standalone/ws-nextjs-app/server.js')],
     {
       // Only these variables are passed on, so that a developer's own shell
       // settings (e.g. BFF_PATH) can't affect the results
