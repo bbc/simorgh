@@ -16,7 +16,6 @@ import {
   createServerReport,
   joinReports,
 } from './report.ts';
-import type { ReportPart } from './report.ts';
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import { getBuildSizes, getPageSizes } from './sizes.ts';
@@ -177,7 +176,7 @@ const runBrowserChecks = async (bffUrl: string) => {
 VERSIONS.forEach(version => useHeadFixtures(appDirs[version]));
 
 const bffStub = await startBffStub();
-const reports: ReportPart[] = [];
+const reports: string[] = [];
 
 try {
   // One at a time, so that they don't compete for CPU
@@ -192,7 +191,7 @@ try {
 }
 
 const report = joinReports(reports);
-const markdown = `# Benchmark results\n\n${report.overview}\n\n${report.sections}\n\n${report.key}\n`;
+const markdown = `# Benchmark results\n\n${report.sections}\n\n${report.key}\n`;
 
 if (options.output) writeFileSync(options.output, markdown);
 if (options.json) writeFileSync(options.json, JSON.stringify(report));

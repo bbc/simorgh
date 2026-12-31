@@ -35,11 +35,6 @@ type Overview = {
   description: string;
 };
 
-export type ReportPart = {
-  overview: string;
-  sections: string;
-};
-
 const ICONS: Record<Verdict, string> = {
   regression: '🔴',
   improvement: '🟢',
@@ -154,15 +149,12 @@ const createSection = (
   title: string,
   { verdict, description }: Overview,
   content: string,
-): ReportPart => ({
-  overview: `- **${title}:** ${ICONS[verdict]} ${description}`,
-  sections: `<details${verdict === 'no-regression' ? '' : ' open'}>
+) => `<details${verdict === 'no-regression' ? '' : ' open'}>
 <summary><h3>${ICONS[verdict]} ${title}<br><sub>${description}</sub></h3></summary>
 
 ${content}
 
-</details>`,
-});
+</details>`;
 
 const getVerdicts = (summaries: Map<string, Summary>) =>
   [...summaries.values()].map(({ verdict }) => verdict);
@@ -320,7 +312,7 @@ const summariseBrowserResult = ({
   };
 };
 
-const createTimingReport = (results: PageResult[]): ReportPart => {
+const createTimingReport = (results: PageResult[]) => {
   const timings = results.map(({ url, rounds }) => ({
     url,
     latency: compareTimings(
@@ -406,7 +398,7 @@ ${createTable(
   );
 };
 
-const createPageWeightReport = (results: PageResult[]): ReportPart => {
+const createPageWeightReport = (results: PageResult[]) => {
   const sizeSummaries = new Map(
     results.map(result => [result.url, summariseSizes(result)]),
   );
@@ -438,7 +430,7 @@ ${createTable(
   );
 };
 
-const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
+const createBuildReport = (buildSizes: PerVersion<BuildSizes>) => {
   const buildSummaries = summariseBuildSizes(buildSizes);
   const buildVerdict = getMostSevere(
     buildSummaries.map(({ verdict }) => verdict),
@@ -478,22 +470,17 @@ ${createTable(
   );
 };
 
-const joinParts = (parts: ReportPart[]): ReportPart => ({
-  overview: parts.map(({ overview }) => overview).join('\n'),
-  sections: parts.map(({ sections }) => sections).join('\n\n'),
-});
-
 export const createServerReport = (
   results: PageResult[],
   buildSizes: PerVersion<BuildSizes>,
 ) =>
-  joinParts([
+  [
     createTimingReport(results),
     createPageWeightReport(results),
     createBuildReport(buildSizes),
-  ]);
+  ].join('\n\n');
 
-export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
+export const createBrowserReport = (results: BrowserResult[]) => {
   const browserSummaries = results.map(summariseBrowserResult);
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
 
@@ -537,7 +524,7 @@ ${[
 Timings are only useful for comparing before and after, not for predicting production.`;
 
 // The workflow runs each part in its own job, then joins them in the same way
-export const joinReports = (parts: ReportPart[]) => ({
-  ...joinParts(parts),
+export const joinReports = (parts: string[]) => ({
+  sections: parts.join('\n\n'),
   key: KEY,
 });
