@@ -61,6 +61,7 @@ const optimiseInlineCss = (css: string, renderedHtml: string): string =>
 
 export default class AppDocument extends Document<DocProps> {
   static async getInitialProps(ctx: DocumentContext) {
+    const renderStart = performance.now();
     const url = ctx.asPath || '';
     const pageType = derivePageType(url);
 
@@ -111,6 +112,11 @@ export default class AppDocument extends Document<DocProps> {
     const clientSideEnvVariables = getProcessEnvAppVariables();
 
     handleServerLogging({ ctx, pageType });
+
+    // Deliberately slows rendering by a few percent to test the benchmark
+    const slowUntil =
+      performance.now() + (performance.now() - renderStart) * 0.1;
+    while (performance.now() < slowUntil);
 
     return {
       ...initialProps,

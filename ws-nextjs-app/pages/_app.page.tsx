@@ -24,6 +24,7 @@ import { ReverbParamsContextProvider } from '#app/contexts/ReverbParamsContext';
 import AppOptimizelyProvider from '#app/contexts/AppOptimizelyProvider';
 import ReturnVisitTracking from '#app/components/LivePagePromoExperiment/ReturnVisitTracking';
 import { IdctaConfig } from '#app/models/types/account';
+import BenchmarkTest from '../utilities/benchmarkTest';
 
 interface Props {
   pageProps: {
@@ -154,6 +155,7 @@ export default function CustomApp({
           primaryMediaType={primaryMediaType}
         >
           <IOSStandaloneDocumentAttribute />
+          <BenchmarkTest />
           <AppOptimizelyProvider>
             {status === 200 && (
               <ReturnVisitTracking
