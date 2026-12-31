@@ -284,6 +284,51 @@ describe('useViewTracker', () => {
     });
 
     describe('View tracking - Reverb', () => {
+      it('requires the configured duration continuously in view before sending a view', async () => {
+        const { result } = renderHook(
+          () => useViewTracker(trackingData, 5000),
+          {
+            wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+          },
+        );
+        const element = document.createElement('div');
+        await result.current.ref(element);
+        const observer = getObserverInstance(element);
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true }],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(4999);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: false }],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(5000);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true }],
+            observer,
+          });
+        });
+        await act(async () => {
+          jest.advanceTimersByTime(5000);
+        });
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      });
+
       it('should return a function that can be assigned to an element to observe for intersections', async () => {
         const { result } = renderHook(() => useViewTracker(trackingData), {
           wrapper,

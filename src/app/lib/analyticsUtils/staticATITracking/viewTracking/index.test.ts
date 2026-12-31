@@ -61,4 +61,60 @@ describe('View tracking script', () => {
       window.processClientDeviceAndSendStaticBeacon as jest.Mock,
     ).toHaveBeenCalledTimes(1);
   });
+
+  it('uses the configured duration and cancels the timer when the element leaves view', () => {
+    const element = document.createElement('div');
+    element.setAttribute(STATIC_REVERB_VIEW_TRACKING, 'https://example.com');
+    element.setAttribute('data-static-reverb-view-duration', '5000');
+    document.body.appendChild(element);
+    let callback: IntersectionObserverCallback;
+    const observer = {
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+    };
+    const observerSpy = jest
+      .spyOn(window, 'IntersectionObserver')
+      .mockImplementation(cb => {
+        callback = cb;
+        return observer as unknown as IntersectionObserver;
+      });
+
+    evaluateStringifiedTracker(viewTracker)();
+    const setVisibility = (isIntersecting: boolean) =>
+      callback(
+        [
+          {
+            target: element,
+            isIntersecting,
+            boundingClientRect: new DOMRect(),
+            intersectionRatio: isIntersecting ? 1 : 0,
+            intersectionRect: new DOMRect(),
+            rootBounds: null,
+            time: 0,
+          },
+        ],
+        observer as unknown as IntersectionObserver,
+      );
+
+    setVisibility(true);
+    jest.advanceTimersByTime(4999);
+    expect(
+      window.processClientDeviceAndSendStaticBeacon,
+    ).not.toHaveBeenCalled();
+    setVisibility(false);
+    jest.advanceTimersByTime(5000);
+    expect(
+      window.processClientDeviceAndSendStaticBeacon,
+    ).not.toHaveBeenCalled();
+    setVisibility(true);
+    jest.advanceTimersByTime(5000);
+    expect(window.processClientDeviceAndSendStaticBeacon).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(window.processClientDeviceAndSendStaticBeacon).toHaveBeenCalledWith({
+      reverbUrl: 'https://example.com',
+    });
+    expect(observer.unobserve).toHaveBeenCalledWith(element);
+    observerSpy.mockRestore();
+  });
 });

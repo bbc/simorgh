@@ -29,6 +29,7 @@ type ViewTrackerEventTrackingData = EventTrackingData & {
 
 const getComponentViewTracker = (
   eventTrackingData?: ViewTrackerEventTrackingData,
+  viewDurationMs = VIEWED_DURATION_MS,
 ) => {
   const { viewTrackerKey } = eventTrackingData || {};
   const {
@@ -165,7 +166,7 @@ const getComponentViewTracker = (
         }
 
         timer.current = null;
-      }, VIEWED_DURATION_MS);
+      }, viewDurationMs);
     } else {
       // @ts-expect-error current timer will not be null
       clearTimeout(timer.current);
@@ -205,6 +206,7 @@ const getComponentViewTracker = (
     isPersonalisationOn,
     viewThreshold,
     optimizelyComponentName,
+    viewDurationMs,
   ]);
   const viewTracker = useCallback(
     async (element: HTMLElement | null) => {
@@ -244,10 +246,16 @@ const getComponentViewTracker = (
   return viewTracker;
 };
 
-export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
+export default (
+  eventTrackingData?: ViewTrackerEventTrackingData,
+  viewDurationMs = VIEWED_DURATION_MS,
+): any => {
   const { isLite } = use(RequestContext);
 
-  const viewTracker = getComponentViewTracker(eventTrackingData);
+  const viewTracker = getComponentViewTracker(
+    eventTrackingData,
+    viewDurationMs,
+  );
 
   const reverbStaticUrl = constructReverbUrl({
     eventTrackingData,
@@ -257,6 +265,9 @@ export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
   return isLite
     ? {
         [STATIC_REVERB_VIEW_TRACKING]: reverbStaticUrl,
+        ...(viewDurationMs !== VIEWED_DURATION_MS && {
+          'data-static-reverb-view-duration': viewDurationMs,
+        }),
       }
     : {
         ref: viewTracker,

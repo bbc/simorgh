@@ -10,10 +10,16 @@ import {
 } from '#psammead/gel-foundations/src/spacings';
 import { GEL_GROUP_3_SCREEN_WIDTH_MIN } from '#psammead/gel-foundations/src/breakpoints';
 import Blocks from '#app/components/Blocks';
+import fragment from '#app/components/Fragment';
+import InlineSpan from '#app/components/InlineSpan';
+import UrlLinkBlock from '#app/components/UrlLinkBlock';
+import useViewTracker from '#hooks/useViewTracker';
+import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
 import Text from '#containers/Text';
 import { GridItemLarge } from '#components/Grid';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import UnorderedList from '../BulletedList';
+import BulletedListItem from '../BulletedListItem';
 
 const GistWrapper = styled.div`
   color: ${props => props.theme.palette.GREY_6};
@@ -83,6 +89,33 @@ const GistList = styled(UnorderedList)`
   }
 `;
 
+const eventTrackingData = { componentName: 'gist' };
+
+const GistLink = ({ locator, ...props }) => {
+  const clickTracker = useClickTrackerHandler({
+    ...eventTrackingData,
+    url: locator,
+  });
+  return <UrlLinkBlock locator={locator} {...props} {...clickTracker} />;
+};
+
+const GistInline = ({ blocks, language }) => (
+  <InlineSpan lang={language}>
+    <Blocks
+      blocks={blocks}
+      componentsToRender={{ fragment, urlLink: GistLink }}
+    />
+  </InlineSpan>
+);
+
+const GistListItem = props => (
+  <BulletedListItem
+    {...props}
+    urlLinkComponent={GistLink}
+    inlineComponent={GistInline}
+  />
+);
+
 const componentsToRender = (dir, bulletPointColour) => ({
   text: props => (
     <Text
@@ -94,6 +127,7 @@ const componentsToRender = (dir, bulletPointColour) => ({
             direction={dir === 'rtl' ? 'right' : 'left'}
             bulletPointShape="square"
             bulletPointColour={bulletPointColour}
+            listItemComponent={GistListItem}
           />
         ),
       }}
@@ -107,9 +141,10 @@ const Gist = ({ blocks }) => {
     palette: { GREY_6: bulletPointColour },
   } = useTheme();
   const gistTitle = translations?.gist ?? 'At a glance';
+  const viewTracker = useViewTracker(eventTrackingData, 5000);
   return (
     <GridItemLarge role="region" aria-labelledby="gist-title">
-      <GistWrapper dir={dir}>
+      <GistWrapper dir={dir} {...viewTracker}>
         <GistIntroduction id="gist-title">{gistTitle}</GistIntroduction>
         <Blocks
           blocks={blocks}
