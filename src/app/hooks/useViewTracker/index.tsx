@@ -72,6 +72,7 @@ const getComponentViewTracker = (
   const [componentHasComeIntoView, setComponentHasComeIntoView] =
     useState(alwaysInView);
   const [eventSent, setEventSent] = useState(false);
+  const [visibilityReset, setVisibilityReset] = useState(0);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
   const { service } = use(ServiceContext);
@@ -207,6 +208,7 @@ const getComponentViewTracker = (
     viewThreshold,
     optimizelyComponentName,
     viewDurationMs,
+    visibilityReset,
   ]);
   const viewTracker = useCallback(
     async (element: HTMLElement | null) => {
@@ -226,6 +228,13 @@ const getComponentViewTracker = (
           observer.current = await getIntersectionObserver({
             threshold: viewThreshold,
             requireVisibilityThreshold: viewDurationMs !== VIEWED_DURATION_MS,
+            onVisibilityLoss: () => {
+              if (timer.current) {
+                clearTimeout(timer.current);
+                timer.current = null;
+                setVisibilityReset(value => value + 1);
+              }
+            },
             componentViewStateSetter: setComponentHasComeIntoView,
           });
         }

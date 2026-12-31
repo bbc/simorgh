@@ -57,7 +57,10 @@ describe('UrlLinkBlock live-link redirect', () => {
     });
 
     expect(notPrevented).toBe(false);
-    expect(mockTrackLiveLink).toHaveBeenCalledWith(liveHref);
+    expect(mockTrackLiveLink).toHaveBeenCalledWith(
+      liveHref,
+      expect.any(Object),
+    );
     await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(assignSpy).not.toHaveBeenCalled();

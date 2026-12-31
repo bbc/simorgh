@@ -154,7 +154,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             });
           }
 
-          const liveLinkOptimizely = !isDismissal && trackLiveLink(nextPageUrl);
+          const liveLinkOptimizely =
+            !isDismissal && trackLiveLink(nextPageUrl, event);
 
           try {
             const pianoClickTrackingData = {

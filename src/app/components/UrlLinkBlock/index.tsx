@@ -40,7 +40,7 @@ const UrlLinkBlock = ({
     if (event.defaultPrevented || !isValidClick(event)) return;
 
     const { href } = event.currentTarget as HTMLAnchorElement;
-    const optimizely = trackLiveLink(href);
+    const optimizely = trackLiveLink(href, event);
     if (!optimizely || !isNotModifiedLeftClick(event)) return;
 
     event.preventDefault();
