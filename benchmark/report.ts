@@ -127,8 +127,11 @@ const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
   return `${ICONS['no-regression']} No regressions detected`;
 };
 
-const isUnchanged = (verdicts: Verdict[]) =>
-  verdicts.every(verdict => verdict === 'no-regression');
+// Sections where nothing changed are collapsed, so that any changes stand out
+const createSection = (title: string, verdicts: Verdict[], content: string) =>
+  verdicts.every(verdict => verdict === 'no-regression')
+    ? `<details>\n<summary><strong>${title}</strong></summary>\n\n${content}\n\n</details>`
+    : `## ${title}\n\n${content}`;
 
 const getVerdicts = (summaries: Map<string, Summary>) =>
   [...summaries.values()].map(({ verdict }) => verdict);
@@ -297,7 +300,6 @@ const summariseBrowserResult = ({
 export type ReportPart = {
   overview: string;
   sections: string;
-  unchanged: boolean;
 };
 
 export const createServerReport = (
@@ -352,18 +354,14 @@ export const createServerReport = (
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return {
-    unchanged: isUnchanged([
-      average.verdict,
-      ...timingVerdicts,
-      ...getVerdicts(sizeSummaries),
-      ...buildSummaries.map(({ verdict }) => verdict),
-    ]),
     overview: `- **Server rendering:** ${timingOverview}
 - **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
 - **Build output:** ${buildOverview}`,
-    sections: `## Server rendering
-
-Typical response time.
+    sections: [
+      createSection(
+        'Server rendering',
+        [average.verdict, ...timingVerdicts],
+        `Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
@@ -391,11 +389,12 @@ ${createTable(
   ]),
 )}
 
-</details>
-
-## Page weight
-
-Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
+</details>`,
+      ),
+      createSection(
+        'Page weight',
+        getVerdicts(sizeSummaries),
+        `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
 
@@ -414,11 +413,12 @@ ${createTable(
   ]),
 )}
 
-</details>
-
-## Build output
-
-Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
+</details>`,
+      ),
+      createSection(
+        'Build output',
+        buildSummaries.map(({ verdict }) => verdict),
+        `Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
 
 ${createTable(
   ['Output', 'Size'],
@@ -439,6 +439,8 @@ ${createTable(
 )}
 
 </details>`,
+      ),
+    ].join('\n\n'),
   };
 };
 
@@ -447,11 +449,11 @@ export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
 
   return {
-    unchanged: isUnchanged(verdicts),
     overview: `- **In the browser:** ${createOverview(verdicts, 'worse')}`,
-    sections: `## In the browser
-
-Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
+    sections: createSection(
+      'In the browser',
+      verdicts,
+      `Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
 
 ${createTable(
   ['Page', ...BROWSER_HEADINGS],
@@ -471,6 +473,7 @@ ${createTable(
 A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
+    ),
   };
 };
 
@@ -492,5 +495,4 @@ export const joinReports = (parts: ReportPart[]) => ({
   overview: parts.map(({ overview }) => overview).join('\n'),
   sections: parts.map(({ sections }) => sections).join('\n\n'),
   key: KEY,
-  unchanged: parts.every(({ unchanged }) => unchanged),
 });
