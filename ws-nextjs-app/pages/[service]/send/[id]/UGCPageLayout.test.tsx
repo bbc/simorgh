@@ -541,6 +541,49 @@ describe('UGC Page Layout', () => {
       expect(xhrSend).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('Lite', () => {
+    it.each([
+      {
+        scenario: 'an open campaign',
+        service: 'mundo' as const,
+        fixture: mundoFixture,
+        noJsHeading: mundoTranslations.ugc?.noJsHeading,
+        noJsDescription: mundoTranslations.ugc?.noJsDescription,
+      },
+      {
+        scenario: 'a sign-in required campaign, using fallback translations',
+        service: 'hindi' as const,
+        fixture: hindiSignInRequiredFixture,
+        noJsHeading: fallbackTranslations.noJsHeading,
+        noJsDescription: fallbackTranslations.noJsDescription,
+      },
+    ])(
+      'Shows the no-JS message instead of the form for $scenario',
+      async ({ service, fixture, noJsHeading, noJsDescription }) => {
+        const { container: liteContainer } = await act(() =>
+          render(
+            <UGCPageLayout pageData={fixture.data as PageProps['pageData']} />,
+            { ...renderOptions, service, isLite: true },
+          ),
+        );
+
+        expect(liteContainer.querySelector('form')).not.toBeInTheDocument();
+        expect(
+          liteContainer.querySelector('main noscript'),
+        ).not.toBeInTheDocument();
+        expect(
+          within(liteContainer).getByRole('heading', {
+            level: 1,
+            name: noJsHeading,
+          }),
+        ).toBeInTheDocument();
+        expect(
+          within(liteContainer).getByText(noJsDescription as string),
+        ).toBeInTheDocument();
+      },
+    );
+  });
 });
 
 describe('UGC Page Layout background', () => {
