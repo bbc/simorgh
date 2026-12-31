@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import {
   render,
   screen,
@@ -78,7 +79,9 @@ describe('UrlLinkBlock', () => {
   describe('onClick', () => {
     it('calls the consumer onClick before live-link tracking', () => {
       const calls: string[] = [];
-      const onClick = jest.fn(() => calls.push('onClick'));
+      const onClick = jest.fn<void, [MouseEvent<HTMLElement>]>(() => {
+        calls.push('onClick');
+      });
       mockTrackLiveLink.mockImplementation(() => {
         calls.push('track');
         return null;
@@ -97,6 +100,7 @@ describe('UrlLinkBlock', () => {
       expect(calls).toEqual(['onClick', 'track']);
       expect(mockTrackLiveLink).toHaveBeenCalledWith(
         'http://localhost/news/live/c0000000000o',
+        onClick.mock.calls[0][0],
       );
     });
 
