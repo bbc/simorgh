@@ -53,6 +53,8 @@ const ICONS: Record<Verdict, string> = {
   inconclusive: '🟡',
 };
 
+const NOT_BENCHMARKED = '⏭️';
+
 const PLATFORM_HEADINGS: Record<Platform, string> = {
   canonical: 'Canonical',
   lite: 'Lite',
@@ -123,7 +125,8 @@ const createPlatformTable = (summaries: Map<string, Summary>) =>
     PAGES.map(({ name, path }) => [
       name,
       ...PLATFORMS.map(
-        platform => summaries.get(getUrl(path, platform))?.cell ?? '–',
+        platform =>
+          summaries.get(getUrl(path, platform))?.cell ?? NOT_BENCHMARKED,
       ),
     ]),
   );
@@ -163,8 +166,11 @@ const createSection = (
   title: string,
   { verdict, description }: Overview,
   content: string,
-) => `<details${verdict === 'no-regression' ? '' : ' open'}>
-<summary><h3>${title}<br><sub>${ICONS[verdict]} ${description}</sub></h3></summary>
+) => `### ${title}
+
+<details${verdict === 'no-regression' ? '' : ' open'}>
+<summary>${ICONS[verdict]} ${description}</summary>
+<br>
 
 ${content}
 
@@ -565,7 +571,7 @@ ${[
   `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
-  '– Not benchmarked',
+  `${NOT_BENCHMARKED} Not benchmarked`,
 ].join('<br>')}
 
 Timings are only useful for comparing before and after, not for predicting production.`;
