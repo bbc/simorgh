@@ -3,13 +3,7 @@ import type { Browser, BrowserContext } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import {
-  BROWSER_ROUNDS,
-  CPU_SLOWDOWN,
-  PAGES,
-  PORTS,
-  VERSIONS,
-} from './config.ts';
+import { BROWSER_ROUNDS, CPU_SLOWDOWN, PAGES } from './config.ts';
 import { startAppServer } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import type {
@@ -149,7 +143,7 @@ const collectMetrics = () => {
 const loadPage = async (
   browser: Browser,
   appDir: string,
-  appOrigin: string,
+  server: AppServer,
   path: string,
 ): Promise<BrowserMetrics> => {
   const context = await browser.newContext({
@@ -161,7 +155,11 @@ const loadPage = async (
   });
 
   try {
-    const { totals, errors } = await handleRequests(context, appDir, appOrigin);
+    const { totals, errors } = await handleRequests(
+      context,
+      appDir,
+      server.origin,
+    );
     const page = await context.newPage();
     await page.addInitScript(collectMetrics);
 
@@ -171,7 +169,12 @@ const loadPage = async (
       rate: CPU_SLOWDOWN,
     });
 
-    await page.goto(`${appOrigin}${path}`, { waitUntil: 'networkidle' });
+    const response = await page.goto(`${server.origin}${path}`, {
+      waitUntil: 'networkidle',
+    });
+    if (!response?.ok()) {
+      throw server.createError(`${path} returned ${response?.status()}`);
+    }
 
     const getPageMetrics = () => page.evaluate(() => window.benchmarkMetrics);
     const { blockingTime } = await getPageMetrics();
@@ -200,28 +203,19 @@ export default async (
   appDirs: PerVersion<string>,
   bffUrl: string,
 ): Promise<BrowserResult[]> => {
-  const servers: AppServer[] = [];
+  const running: AppServer[] = [];
+  const start = async (version: Version) => {
+    const server = await startAppServer({ appDir: appDirs[version], bffUrl });
+    running.push(server);
+    return server;
+  };
   // Uses the installed Chrome, which GitHub's runners already include
   const browser = await chromium.launch({ channel: 'chrome' });
 
   try {
-    for (const version of VERSIONS) {
-      servers.push(
-        await startAppServer({
-          appDir: appDirs[version],
-          port: PORTS[version],
-          bffUrl,
-        }),
-      );
-    }
-
+    const servers = { base: await start('base'), head: await start('head') };
     const load = (version: Version, path: string) =>
-      loadPage(
-        browser,
-        appDirs[version],
-        `http://127.0.0.1:${PORTS[version]}`,
-        path,
-      );
+      loadPage(browser, appDirs[version], servers[version], path);
 
     const results: BrowserResult[] = [];
     for (const { name, path } of PAGES) {
@@ -247,6 +241,6 @@ export default async (
     return results;
   } finally {
     await browser.close();
-    await Promise.all(servers.map(server => server.stop()));
+    await Promise.all(running.map(server => server.stop()));
   }
 };

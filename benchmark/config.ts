@@ -40,8 +40,6 @@ export const PAGES: Page[] = [
 export const getUrl = (path: string, platform: Platform) =>
   platform === 'canonical' ? path : `${path}.${platform}`;
 
-export const PORTS = { base: 7181, head: 7182 };
-
 // Two processes running identical code can settle at slightly different speeds,
 // so the servers are restarted for each session to average that out.
 export const SESSIONS = 4;

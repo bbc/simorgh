@@ -5,7 +5,6 @@ import measureInBrowser from './browser.ts';
 import {
   getUrl,
   PAGES,
-  PORTS,
   REQUESTS_PER_ROUND,
   ROUNDS_PER_SESSION,
   SESSIONS,
@@ -122,7 +121,6 @@ const runSession = async (
   const start = async (version: Version) => {
     const server = await startAppServer({
       appDir: appDirs[version],
-      port: PORTS[version],
       bffUrl,
     });
     running.push(server);

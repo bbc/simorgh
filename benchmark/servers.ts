@@ -8,8 +8,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const START_TIMEOUT_MS = 30_000;
+const MAX_LOG_LENGTH = 5000;
 
 export type AppServer = {
+  origin: string;
+  createError: (message: string) => Error;
   getCpuMs: () => Promise<number>;
   getPage: (page: string) => Promise<{ html: string; latency: number }>;
   stop: () => Promise<void>;
@@ -43,6 +46,17 @@ export const startBffStub = async () => {
   };
 };
 
+// A fixed port could already be in use by an old server, which would then be
+// benchmarked instead
+const getFreePort = async () => {
+  const server = createServer().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  server.close();
+  await once(server, 'close');
+  return port;
+};
+
 const waitUntilReady = async (origin: string, child: ChildProcess) => {
   const deadline = Date.now() + START_TIMEOUT_MS;
 
@@ -64,13 +78,12 @@ const waitUntilReady = async (origin: string, child: ChildProcess) => {
 
 export const startAppServer = async ({
   appDir,
-  port,
   bffUrl,
 }: {
   appDir: string;
-  port: number;
   bffUrl: string;
 }): Promise<AppServer> => {
+  const port = await getFreePort();
   const origin = `http://127.0.0.1:${port}`;
   const preload = pathToFileURL(join(import.meta.dirname, 'reportCpuUsage.ts'));
 
@@ -93,9 +106,18 @@ export const startAppServer = async ({
         LOG_LEVEL: 'error',
         NEXT_TELEMETRY_DISABLED: '1',
       },
-      stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+      stdio: ['ignore', 'pipe', 'inherit', 'ipc'],
     },
   );
+
+  let recentLogs = '';
+  child.stdout?.setEncoding('utf8').on('data', (logs: string) => {
+    recentLogs = (recentLogs + logs).slice(-MAX_LOG_LENGTH);
+  });
+  const createError = (message: string, cause?: unknown) =>
+    new Error(`${message}\nRecent logs from ${appDir}:\n${recentLogs}`, {
+      cause,
+    });
 
   const stop = async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;
@@ -107,10 +129,12 @@ export const startAppServer = async ({
     await waitUntilReady(origin, child);
   } catch (error) {
     await stop();
-    throw error;
+    throw createError('The app did not start', error);
   }
 
   return {
+    origin,
+    createError,
     stop,
     getCpuMs: async () => {
       const response = once(child, 'message', {
@@ -129,7 +153,7 @@ export const startAppServer = async ({
       const latency = performance.now() - start;
 
       if (!response.ok) {
-        throw new Error(`${origin}${page} returned ${response.status}`);
+        throw createError(`${page} returned ${response.status}`);
       }
       return { html, latency };
     },
