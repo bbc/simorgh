@@ -52,6 +52,8 @@ export const BROWSER_ROUNDS = 6;
 export const CPU_SLOWDOWN = 4;
 
 export const MIN_TIMING_CHANGE = 0.05;
+// A page is also rechecked if its slowdown could be more than this
+export const RECHECK_TIMING_CHANGE = 0.075;
 // The average across every page is much steadier than any single page
 export const MIN_AVERAGE_TIMING_CHANGE = 0.02;
 export const MIN_SIZE_CHANGE_BYTES = 1024;

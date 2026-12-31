@@ -368,7 +368,7 @@ ${createPlatformTable(timingSummaries)}
 
 Average change across all pages: ${percent(average.change)} (${percent(average.low)} to ${percent(average.high)}). This is flagged from ${MIN_AVERAGE_TIMING_CHANGE * 100}%, as it varies much less than any single page. It shows up changes to shared code that slow every page down a little.
 
-Medians from ${requests} requests per page to each version, before → after the PR. Pages that were still unclear after that were measured again, so they have more. The range in brackets is where the real change is likely to be (95% confidence interval).
+Medians from ${requests} requests per page to each version, before → after the PR. Unless the average was already flagged, pages that were still unclear after that were measured again, so they have more. The range in brackets is where the real change is likely to be (95% confidence interval).
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 

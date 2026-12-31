@@ -6,6 +6,7 @@ import {
   getUrl,
   PAGES,
   RECHECK_SESSIONS,
+  RECHECK_TIMING_CHANGE,
   REQUESTS_PER_ROUND,
   ROUNDS_PER_SESSION,
   SESSIONS,
@@ -20,7 +21,7 @@ import {
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import { getBuildSizes, getPageSizes } from './sizes.ts';
-import { compareRounds, median } from './stats.ts';
+import { compareAverages, compareRounds, median } from './stats.ts';
 import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
 const URLS = PAGES.flatMap(({ path, platforms }) =>
@@ -158,10 +159,14 @@ const runSession = async (
   }
 };
 
-const isUnclear = ({ rounds }: PageResult) =>
-  ['inconclusive', 'slightly-slower'].includes(
-    compareRounds(rounds, 'latency').verdict,
+const isUnclear = ({ rounds }: PageResult) => {
+  const { verdict, high } = compareRounds(rounds, 'latency');
+
+  return (
+    ['inconclusive', 'slightly-slower'].includes(verdict) ||
+    (verdict === 'no-regression' && high > RECHECK_TIMING_CHANGE)
   );
+};
 
 const runServerChecks = async (bffUrl: string) => {
   const results = new Map<string, PageResult>();
@@ -171,11 +176,12 @@ const runServerChecks = async (bffUrl: string) => {
     await runSession(session, bffUrl, results);
   }
 
-  const unclearUrls = [...results.values()]
-    .filter(isUnclear)
-    .map(({ url }) => url);
+  const pages = [...results.values()];
+  const unclearUrls = pages.filter(isUnclear).map(({ url }) => url);
+  // Rechecks wouldn't change the outcome if the pages are clearly slower overall
+  const isSlower = compareAverages(pages).verdict === 'regression';
 
-  if (unclearUrls.length) {
+  if (unclearUrls.length && !isSlower) {
     console.log(`Rechecking ${unclearUrls.join(', ')}`);
 
     for (let session = 0; session < RECHECK_SESSIONS; session += 1) {
@@ -183,7 +189,7 @@ const runServerChecks = async (bffUrl: string) => {
     }
   }
 
-  return createServerReport([...results.values()], {
+  return createServerReport(pages, {
     base: getBuildSizes(appDirs.base),
     head: getBuildSizes(appDirs.head),
   });
