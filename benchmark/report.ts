@@ -29,6 +29,7 @@ import type {
   BrowserResult,
   BuildSizes,
   PageResult,
+  PageSizes,
   PerVersion,
   Platform,
 } from './types.ts';
@@ -188,12 +189,16 @@ const summariseTiming = (latency: Comparison): Summary => {
   };
 };
 
-const getSizeParts = ({ sizes: { base, head } }: PageResult) =>
-  [
+const getSizeParts = ({ sizes: { base, head } }: PageResult) => {
+  const getTotal = ({ js, css, html }: PageSizes) => js + css + html;
+
+  return [
     { name: 'JS', base: base.js, head: head.js },
     { name: 'CSS', base: base.css, head: head.css },
     { name: 'HTML', base: base.html, head: head.html },
+    { name: 'Total', base: getTotal(base), head: getTotal(head) },
   ].map(part => ({ ...part, verdict: getChangeVerdict(part) }));
+};
 
 const summariseSizes = (result: PageResult): Summary => {
   const parts = getSizeParts(result);
@@ -203,19 +208,18 @@ const summariseSizes = (result: PageResult): Summary => {
       verdicts.includes(value),
     ) ?? 'no-regression';
 
-  const totals = {
-    base: parts.reduce((total, { base }) => total + base, 0),
-    head: parts.reduce((total, { head }) => total + head, 0),
-  };
-  const changes = parts
-    .filter(part => part.verdict !== 'no-regression')
+  const total = parts[parts.length - 1];
+  const flagged = parts.filter(part => part.verdict !== 'no-regression');
+  // The cell already shows the total, so it's only described if it's the reason
+  const changes = flagged
+    .filter(part => part !== total || flagged.length === 1)
     .map(
       ({ name, base, head }) => `${name} ${describeSizeChange({ base, head })}`,
     );
 
   return {
     verdict,
-    cell: createCell(verdict, formatSizes(totals), changes),
+    cell: createCell(verdict, formatSizes(total), changes),
   };
 };
 
@@ -427,7 +431,10 @@ const createPageWeightReport = (results: PageResult[]) => {
 
   return createSection(
     'Page weight',
-    createOverview(verdicts, { worse: 'heavier', better: 'lighter' }),
+    createOverview(verdicts, {
+      worse: 'loading more JS, CSS or HTML',
+      better: 'loading less JS, CSS or HTML',
+    }),
     `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
@@ -435,10 +442,10 @@ ${createPlatformTable(sizeSummaries)}
 <details>
 <summary>Detailed page weights</summary>
 
-Before → after the PR. Changes are flagged from ${minSizeChange} for each of JS, CSS and HTML.
+Before → after the PR. Changes are flagged from ${minSizeChange} for each of JS, CSS and HTML, and for the total.
 
 ${createTable(
-  ['URL', 'JS', 'CSS', 'HTML'],
+  ['URL', 'JS', 'CSS', 'HTML', 'Total'],
   results.map(result => [
     `\`${result.url}\``,
     ...getSizeParts(result).map(
