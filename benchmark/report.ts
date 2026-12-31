@@ -141,10 +141,10 @@ const createOverview = (
 
 // Sections where nothing changed are collapsed, so that any changes stand out
 const createSection = (title: string, verdicts: Verdict[], content: string) => {
-  const hasChanges = verdicts.some(verdict => verdict !== 'no-regression');
+  const verdict = getMostSevere(verdicts);
 
-  return `<details${hasChanges ? ' open' : ''}>
-<summary><h2>${title}</h2></summary>
+  return `<details${verdict === 'no-regression' ? '' : ' open'}>
+<summary><h2>${ICONS[verdict]} ${title}</h2></summary>
 
 ${content}
 
