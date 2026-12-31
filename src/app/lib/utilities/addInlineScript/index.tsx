@@ -3,7 +3,7 @@ import serialiseForScript from '../serialiseForScript';
 export type InlineScriptParameter =
   | string
   | Record<string, unknown>
-  | (() => boolean);
+  | (() => unknown);
 
 export type InlineScriptProps = {
   script: string | { toString: () => string };
