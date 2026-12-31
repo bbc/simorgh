@@ -1,5 +1,5 @@
 import { MIN_SIZE_CHANGE_BYTES, MIN_TIMING_CHANGE } from './config.ts';
-import type { PerVersion } from './types.ts';
+import type { PerVersion, Round } from './types.ts';
 
 const BOOTSTRAP_SAMPLES = 2000;
 const CONFIDENCE = 0.95;
@@ -97,6 +97,11 @@ export const compareTimings = (
     verdict: getTimingVerdict(interval, minChange),
   };
 };
+
+export const compareRounds = (rounds: Round[], metric: 'cpu' | 'latency') =>
+  compareTimings(
+    rounds.map(({ session, ...metrics }) => ({ session, ...metrics[metric] })),
+  );
 
 export const getChangeVerdict = (
   { base, head }: PerVersion<number>,

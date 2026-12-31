@@ -13,8 +13,16 @@ import {
   MIN_TOTAL_JS_CHANGE_BYTES,
   PAGES,
   REQUESTS_PER_ROUND,
+  ROUNDS_PER_SESSION,
+  SESSIONS,
 } from './config.ts';
-import { compareTimings, getChangeVerdict, mean, median } from './stats.ts';
+import {
+  compareRounds,
+  compareTimings,
+  getChangeVerdict,
+  mean,
+  median,
+} from './stats.ts';
 import type { Comparison, Verdict } from './stats.ts';
 import type {
   BrowserMetrics,
@@ -315,28 +323,27 @@ const summariseBrowserResult = ({
 const createTimingReport = (results: PageResult[]) => {
   const timings = results.map(({ url, rounds }) => ({
     url,
-    latency: compareTimings(
-      rounds.map(({ session, latency }) => ({ session, ...latency })),
-    ),
-    cpu: compareTimings(
-      rounds.map(({ session, cpu }) => ({ session, ...cpu })),
-    ),
+    latency: compareRounds(rounds, 'latency'),
+    cpu: compareRounds(rounds, 'cpu'),
   }));
   const timingSummaries = new Map(
     timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
   );
-  // Every page has the same rounds in the same order, so each one can be averaged
+  // Every page has the same rounds in the same order, apart from any rechecks,
+  // so each one can be averaged
   const average = compareTimings(
-    results[0].rounds.map(({ session }, index) => ({
-      session,
-      base: 1,
-      head: mean(
-        results.map(({ rounds }) => {
-          const { base, head } = rounds[index].latency;
-          return head / base;
-        }),
-      ),
-    })),
+    results[0].rounds
+      .filter(({ session }) => session < SESSIONS)
+      .map(({ session }, index) => ({
+        session,
+        base: 1,
+        head: mean(
+          results.map(({ rounds }) => {
+            const { base, head } = rounds[index].latency;
+            return head / base;
+          }),
+        ),
+      })),
     MIN_AVERAGE_TIMING_CHANGE,
   );
   const describedAverage = `${Math.abs(average.change * 100).toFixed(1)}% ${average.change > 0 ? 'slower' : 'faster'} on average`;
@@ -361,7 +368,7 @@ const createTimingReport = (results: PageResult[]) => {
         description: averageOverviews[average.verdict],
       }
     : createOverview(timingVerdicts, { worse: 'slower', better: 'faster' });
-  const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
+  const requests = SESSIONS * ROUNDS_PER_SESSION * REQUESTS_PER_ROUND;
 
   return createSection(
     'Server rendering',
@@ -377,7 +384,7 @@ ${createPlatformTable(timingSummaries)}
 
 Average change across all pages: ${percent(average.change)} (${percent(average.low)} to ${percent(average.high)}). This is flagged from ${MIN_AVERAGE_TIMING_CHANGE * 100}%, as it varies much less than any single page. It shows up changes to shared code that slow every page down a little.
 
-Medians from ${requests} requests per page to each version, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
+Medians from ${requests} requests per page to each version, before → after the PR. Pages that were still unclear after that were measured again, so they have more. The range in brackets is where the real change is likely to be (95% confidence interval).
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 

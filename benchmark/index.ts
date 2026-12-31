@@ -5,6 +5,7 @@ import measureInBrowser from './browser.ts';
 import {
   getUrl,
   PAGES,
+  RECHECK_SESSIONS,
   REQUESTS_PER_ROUND,
   ROUNDS_PER_SESSION,
   SESSIONS,
@@ -19,7 +20,7 @@ import {
 import { startAppServer, startBffStub } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import { getBuildSizes, getPageSizes } from './sizes.ts';
-import { median } from './stats.ts';
+import { compareRounds, median } from './stats.ts';
 import type { PageResult, PerVersion, Round, Version } from './types.ts';
 
 const URLS = PAGES.flatMap(({ path, platforms }) =>
@@ -116,6 +117,7 @@ const runSession = async (
   session: number,
   bffUrl: string,
   results: Map<string, PageResult>,
+  urls = URLS,
 ) => {
   const running: AppServer[] = [];
   const start = async (version: Version) => {
@@ -143,8 +145,10 @@ const runSession = async (
       }
     }
 
+    const pages = [...results.values()].filter(({ url }) => urls.includes(url));
+
     for (let round = 0; round < ROUNDS_PER_SESSION; round += 1) {
-      for (const [url, { rounds }] of results) {
+      for (const { url, rounds } of pages) {
         const isHeadFirst = (session + round) % 2 === 1;
         rounds.push(await measureRound(servers, url, session, isHeadFirst));
       }
@@ -154,12 +158,29 @@ const runSession = async (
   }
 };
 
+const isUnclear = ({ rounds }: PageResult) =>
+  ['inconclusive', 'slightly-slower'].includes(
+    compareRounds(rounds, 'latency').verdict,
+  );
+
 const runServerChecks = async (bffUrl: string) => {
   const results = new Map<string, PageResult>();
 
   for (let session = 0; session < SESSIONS; session += 1) {
     console.log(`Running session ${session + 1} of ${SESSIONS}`);
     await runSession(session, bffUrl, results);
+  }
+
+  const unclearUrls = [...results.values()]
+    .filter(isUnclear)
+    .map(({ url }) => url);
+
+  if (unclearUrls.length) {
+    console.log(`Rechecking ${unclearUrls.join(', ')}`);
+
+    for (let session = 0; session < RECHECK_SESSIONS; session += 1) {
+      await runSession(SESSIONS + session, bffUrl, results, unclearUrls);
+    }
   }
 
   return createServerReport([...results.values()], {

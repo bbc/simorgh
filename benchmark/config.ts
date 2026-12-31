@@ -42,6 +42,8 @@ export const getUrl = (path: string, platform: Platform) =>
 // Two processes running identical code can settle at slightly different speeds,
 // so the servers are restarted for each session to average that out.
 export const SESSIONS = 4;
+// Extra sessions for any pages that are still unclear after that
+export const RECHECK_SESSIONS = 4;
 export const WARM_UP_REQUESTS = 15;
 export const ROUNDS_PER_SESSION = 6;
 export const REQUESTS_PER_ROUND = 5;
