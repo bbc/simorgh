@@ -347,8 +347,8 @@ const summariseBrowserResult = ({
     ),
     {
       verdict: errorVerdict,
-      cell: createCell(errorVerdict, `${newErrors.length} new`, []),
-      detail: `${ICONS[errorVerdict]} ${newErrors.length} new`,
+      cell: createCell(errorVerdict, `${newErrors.length} flagged`, []),
+      detail: `${ICONS[errorVerdict]} ${newErrors.length} flagged`,
     },
   ];
   const verdicts = cells.map(({ verdict }) => verdict);
@@ -525,7 +525,7 @@ export const createBrowserReport = (results: BrowserResult[]) => {
   const newErrors = browserSummaries.flatMap(summary => summary.newErrors);
   const errorList = newErrors.length
     ? `
-**New errors**, which could mean the page is broken. That can also make its other figures look better.
+**New or more frequent errors**, which could mean the page is broken. That can also make its other figures look better.
 
 ${newErrors.join('\n')}
 `
@@ -551,7 +551,7 @@ ${createTable(
   browserSummaries.map(({ detailedRow }) => detailedRow),
 )}
 
-A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Errors are JS errors, redirects and any of our own files that fail to load, and are only flagged if they're new. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Errors are JS errors, redirects and any of our own files that fail to load, and are only flagged if they're new or happen much more often. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
   );
