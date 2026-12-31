@@ -519,7 +519,7 @@ ${[
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
   '– Not benchmarked',
-].join(' · ')}
+].join('<br>')}
 
 Timings are only useful for comparing before and after, not for predicting production.`;
 
