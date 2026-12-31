@@ -21,7 +21,7 @@ const BulletedListContainer = ({
   className = '',
   blockGroupType,
   blockGroupIndex,
-  listItemComponent,
+  listItemComponent = undefined,
   ...rest
 }) => {
   const eventTrackingData = {
