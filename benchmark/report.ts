@@ -32,6 +32,7 @@ import type {
   PageSizes,
   PerVersion,
   Platform,
+  Version,
 } from './types.ts';
 
 type Summary = {
@@ -252,15 +253,15 @@ const formatDetailedTiming = (timing: Comparison) =>
   `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
 const getNewErrors = (rounds: BrowserResult['rounds']) => {
-  const baseErrors = new Set(rounds.flatMap(({ base }) => base.errors));
+  const countLoads = (version: Version, error: string) =>
+    rounds.filter(round => round[version].errors.includes(error)).length;
   const headErrors = new Set(rounds.flatMap(({ head }) => head.errors));
 
-  // An error in a single load could be a one-off
+  // A smaller increase could be down to a few one-offs
   return [...headErrors].filter(
     error =>
-      !baseErrors.has(error) &&
-      rounds.filter(({ head }) => head.errors.includes(error)).length >=
-        rounds.length / 2,
+      countLoads('head', error) - countLoads('base', error) >=
+      rounds.length / 2,
   );
 };
 
