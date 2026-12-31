@@ -453,7 +453,7 @@ describe('ArticleElectionResults', () => {
     it('should format a translated last updated time in the service locale', () => {
       renderWithConfig({
         datetimeLocale: 'ha',
-        translations: { electionResultsBanner: { lastUpdated: '|date|' } },
+        translations: { electionResultsBanner: { lastUpdated: '{date}' } },
       });
 
       expect(screen.getByText(/16 Janairu 2027/)).toBeInTheDocument();
@@ -509,10 +509,10 @@ describe('ArticleElectionResults', () => {
     );
 
     it.each([
-      ['Last updated: |date|', 'Last updated: 16 January 2027, 14:30 GMT'],
       ['Last updated: {date}', 'Last updated: 16 January 2027, 14:30 GMT'],
+      ['Last updated: {{date}}', 'Last updated: 16 January 2027, 14:30 GMT'],
       ['آخر تحديث', 'آخر تحديث'],
-      ['Last updated: |time|', 'Last updated: |time|'],
+      ['Last updated: {time}', 'Last updated: {time}'],
     ])(
       'should render the lastUpdated template %s as %s',
       (lastUpdated, expected) => {
@@ -531,10 +531,9 @@ describe('ArticleElectionResults', () => {
     );
 
     it.each([
-      ['|returned| of |total| states', '18 of 36 states'],
       ['{returned} of {{total}} states', '18 of 36 states'],
       ['Counting is under way', 'Counting is under way'],
-      ['|returned| of |states|', '18 of |states|'],
+      ['{returned} of {states}', '18 of {states}'],
     ])(
       'should render the config spreadDescription %s as %s under the bars',
       (spreadDescription, expected) => {
@@ -554,18 +553,18 @@ describe('ArticleElectionResults', () => {
       },
     );
 
-    it('should not fill |returned| or |total| in statesCounted', () => {
+    it('should keep unknown placeholders in statesCounted as written', () => {
       renderWithConfig({
         results: {
           ...electionResultsFixture,
           translations: {
             ...electionResultsFixture.translations,
-            statesCounted: '|returned| of |total|',
+            statesCounted: '{returned} of {states}',
           },
         },
       });
 
-      expect(screen.getByText('|returned| of |total|')).toBeInTheDocument();
+      expect(screen.getByText('18 of {states}')).toBeInTheDocument();
     });
 
     it('should render the service translations', () => {

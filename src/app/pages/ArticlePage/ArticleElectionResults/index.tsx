@@ -35,20 +35,15 @@ const showNumber = (value: unknown) =>
 const showPercent = (value: unknown) =>
   isMissing(value) ? MISSING_NUMBER : `${value}%`;
 
-// lastUpdated uses the election config's {{key}} style, other strings use {key}
+// translations use {key} or {{key}}; unknown keys are left as written
 const fill = (template: string, values: Record<string, unknown>) =>
-  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (_, doubleKey, key) =>
-    showNumber(values[doubleKey ?? key]),
+  template.replace(
+    /\{\{(\w+)\}\}|\{(\w+)\}/g,
+    (placeholder, doubleKey, key) => {
+      const name = doubleKey ?? key;
+      return name in values ? showNumber(values[name]) : placeholder;
+    },
   );
-
-// the election config's |key| placeholders; unknown keys are left as written
-const fillPipes = (template: string, values: Record<string, unknown>) =>
-  template.replace(/\|(\w+)\|/g, (placeholder, key) =>
-    key in values ? showNumber(values[key]) : placeholder,
-  );
-
-const fillAll = (template: string, values: Record<string, unknown>) =>
-  fill(fillPipes(template, values), values);
 
 // BFF has sent both seconds and milliseconds, so accept either
 const toMs = (value: number) => (value > 1e11 ? value : value * 1000);
@@ -263,7 +258,7 @@ const ArticleElectionResults = ({
 
   const lastUpdatedTemplate = t?.lastUpdated;
   const subtitle = hasText(lastUpdatedTemplate)
-    ? fillAll(lastUpdatedTemplate, {
+    ? fill(lastUpdatedTemplate, {
         date: formatTime({
           epoch: lastUpdated,
           locale: datetimeLocale,
@@ -275,7 +270,7 @@ const ArticleElectionResults = ({
   const counted = { returned: reporting?.returned, total: reporting?.total };
   const spreadDescription = results.translations?.spreadDescription;
   const countedText = hasText(spreadDescription)
-    ? fillAll(spreadDescription, counted)
+    ? fill(spreadDescription, counted)
     : fill(t?.statesCounted ?? '{returned} of {total} counted', counted);
   const subtitleParts = splitTimestamp(subtitle);
 
