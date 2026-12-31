@@ -53,8 +53,9 @@ const getTimingVerdict = (
   if (low > 0 && change > minChange) return 'regression';
   if (high < 0 && change < -minChange) return 'improvement';
   // A wide interval alone isn't worth raising if the typical change is small
-  if (high < minChange || change < minChange / 2) return 'no-regression';
-  return low > 0 ? 'slightly-slower' : 'inconclusive';
+  if (change < minChange / 2) return 'no-regression';
+  if (low > 0) return 'slightly-slower';
+  return high < minChange ? 'no-regression' : 'inconclusive';
 };
 
 type Sample = PerVersion<number> & { session: number };

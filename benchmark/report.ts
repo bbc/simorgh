@@ -58,8 +58,12 @@ const formatThreshold = (bytes: number) => `${bytes / 1024} KB`;
 const minTimingChange = `${MIN_TIMING_CHANGE * 100}%`;
 const minSizeChange = formatThreshold(MIN_SIZE_CHANGE_BYTES);
 
-const percent = (value: number) =>
-  `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)}%`;
+const percent = (value: number) => {
+  // Rounding can give -0, which would be shown as "-0.0%"
+  const rounded = Number((value * 100).toFixed(1)) || 0;
+
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}%`;
+};
 
 const beforeAndAfter = (
   { base, head }: PerVersion<number>,
@@ -308,18 +312,27 @@ export const createServerReport = (
   const timingSummaries = new Map(
     timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
   );
-  const averageChange = mean(timings.map(({ latency }) => latency.change));
-  const averageVerdict = getChangeVerdict(
-    { base: 0, head: averageChange },
+  // Every page has the same rounds in the same order, so each one can be averaged
+  const average = compareTimings(
+    results[0].rounds.map(({ session }, index) => ({
+      session,
+      base: 1,
+      head: mean(
+        results.map(({ rounds }) => {
+          const { base, head } = rounds[index].latency;
+          return head / base;
+        }),
+      ),
+    })),
     MIN_AVERAGE_TIMING_CHANGE,
   );
-  const describedAverage = `${Math.abs(averageChange * 100).toFixed(1)}% ${averageChange > 0 ? 'slower' : 'faster'} on average`;
+  const describedAverage = `${Math.abs(average.change * 100).toFixed(1)}% ${average.change > 0 ? 'slower' : 'faster'} on average`;
   const timingVerdicts = getVerdicts(timingSummaries);
   const slowerPages = timingVerdicts.filter(
     verdict => verdict === 'regression',
   ).length;
   const timingOverview =
-    averageVerdict === 'regression'
+    average.verdict === 'regression'
       ? `${ICONS.regression} ${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`
       : createOverview(timingVerdicts, 'slower');
   const sizeSummaries = new Map(
@@ -344,12 +357,12 @@ Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
-**All pages:** ${createCell(averageVerdict, describedAverage, [])}
+**All pages:** ${createCell(average.verdict, describedAverage, average.verdict === 'inconclusive' ? ['Too noisy to tell'] : [])}
 
 <details>
 <summary>Detailed timings</summary>
 
-Average change across all pages: ${percent(averageChange)}. This is flagged from ${MIN_AVERAGE_TIMING_CHANGE * 100}%, as it varies much less than any single page. It shows up changes to shared code that slow every page down a little.
+Average change across all pages: ${percent(average.change)} (${percent(average.low)} to ${percent(average.high)}). This is flagged from ${MIN_AVERAGE_TIMING_CHANGE * 100}%, as it varies much less than any single page. It shows up changes to shared code that slow every page down a little.
 
 Medians from ${requests} requests per page to each version, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
 
@@ -453,7 +466,7 @@ const KEY = `## Key
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
 - ${ICONS['no-regression']} No change: no sign of a regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
-- ${ICONS['slightly-slower']} Slightly slower: likely to be a real slowdown, but not clearly above the ${minTimingChange} limit
+- ${ICONS['slightly-slower']} Slightly slower: likely to be a real slowdown of at least ${(MIN_TIMING_CHANGE / 2) * 100}%, but under the ${minTimingChange} limit
 - ${ICONS.inconclusive} Too noisy to tell: at least ${(MIN_TIMING_CHANGE / 2) * 100}% slower, but the measurements varied too much to be sure, so try running it again
 - – Not benchmarked
 
