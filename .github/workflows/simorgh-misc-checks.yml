@@ -117,6 +117,11 @@ jobs:
         if: github.ref != 'refs/heads/latest'
         run: yarn test:lint
 
+      # Node runs the benchmark's TypeScript without checking its types
+      - name: Type-check Benchmark
+        if: github.ref != 'refs/heads/latest'
+        run: yarn tsc -p benchmark --noEmit
+
       - name: NPM Audit
         if: github.ref != 'refs/heads/latest'
         env:
