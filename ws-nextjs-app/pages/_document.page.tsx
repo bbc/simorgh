@@ -20,6 +20,7 @@ import {
 } from '#lib/utilities/getEnvConfig';
 
 import NO_JS_CLASSNAME from '#app/lib/noJs.const';
+import { UGC_PAGE } from '#app/routes/utils/pageTypes';
 
 import getPathExtension from '#app/utilities/getPathExtension';
 import CanonicalToLiteRedirect from '#utilities/CanonicalToLiteRedirect';
@@ -197,6 +198,7 @@ export default class AppDocument extends Document<DocProps> {
             htmlAttrs={htmlAttrs}
             styles={getInlineCss()}
             title={title}
+            hasNoJsFallback={pageType === UGC_PAGE}
           />
         );
       }
