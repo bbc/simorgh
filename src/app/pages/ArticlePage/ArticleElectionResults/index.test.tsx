@@ -1,3 +1,4 @@
+import '#lib/locales/moment/ha';
 import {
   fireEvent,
   render,
@@ -42,6 +43,7 @@ const renderWithConfig = ({
   variant,
   showLiveLabel,
   translations = {},
+  datetimeLocale = 'en-gb',
 }: {
   results?: typeof electionResultsFixture | null;
   toggleEnabled?: boolean;
@@ -50,12 +52,15 @@ const renderWithConfig = ({
   variant?: 'article' | 'live' | 'topic';
   showLiveLabel?: boolean;
   translations?: object;
+  datetimeLocale?: string;
 } = {}) =>
   render(
     <ServiceContext.Provider
       value={
         {
-          service: 'news',
+          service: 'hausa',
+          datetimeLocale,
+          timezone: 'GMT',
           translations,
           electionResults: { thingIds: [ELECTION_THING_ID] },
         } as unknown as ServiceConfig
@@ -199,7 +204,7 @@ describe('ArticleElectionResults', () => {
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(
           container.querySelector('section')?.lastElementChild,
-        ).toHaveTextContent(/states counted/);
+        ).toHaveTextContent(/of 36 counted/);
       });
 
       it('hides the links but keeps the explainer when showCtas is false', () => {
@@ -377,7 +382,7 @@ describe('ArticleElectionResults', () => {
     it('should render how many states have been counted', () => {
       renderWithConfig();
 
-      expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
+      expect(screen.getByText('18 of 36 counted')).toBeInTheDocument();
     });
 
     it('should link the results button to the CTA', () => {
@@ -435,12 +440,31 @@ describe('ArticleElectionResults', () => {
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('should render the last updated time in GMT+1', () => {
+    it('should render the last updated time in the service timezone', () => {
       renderWithConfig();
 
       expect(
         screen.getByText(
-          lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+          lastUpdatedText('Last updated: 16 January 2027, 14:30 GMT'),
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('should format a translated last updated time in the service locale', () => {
+      renderWithConfig({
+        datetimeLocale: 'ha',
+        translations: { electionResultsBanner: { lastUpdated: '|date|' } },
+      });
+
+      expect(screen.getByText(/16 Janairu 2027/)).toBeInTheDocument();
+    });
+
+    it('should fall back to an English last updated time in UK format', () => {
+      renderWithConfig({ datetimeLocale: 'ha' });
+
+      expect(
+        screen.getByText(
+          lastUpdatedText('Last updated: 16 January 2027, 14:30 GMT'),
         ),
       ).toBeInTheDocument();
     });
@@ -449,16 +473,24 @@ describe('ArticleElectionResults', () => {
       const { container } = renderWithConfig();
 
       expect(container.querySelector('bdi[dir="ltr"]')).toHaveTextContent(
-        /^15:30 local time \(GMT\+1\)$/,
+        /^14:30 GMT$/,
       );
     });
 
     it.each([
-      ['an interpolated template', 'آخر تحديث:{{date}} (GMT+1)'],
-      ['a pre-filled template', 'آخر تحديث: 15:30 (GMT+1)'],
+      [
+        'آخر تحديث: {{date}}',
+        'آخر تحديث: 16 January 2027, 14:30 GMT',
+        /^14:30 GMT$/,
+      ],
+      [
+        'آخر تحديث: 15:30 (GMT+1)',
+        'آخر تحديث: 15:30 (GMT+1)',
+        /^15:30 \(GMT\+1\)$/,
+      ],
     ])(
-      'should keep the RTL label, colon and space before the time for %s',
-      (_, lastUpdated) => {
+      'should keep the RTL label before the time for %s',
+      (lastUpdated, expected, timestamp) => {
         const { container } = renderWithConfig({
           results: {
             ...electionResultsFixture,
@@ -469,29 +501,71 @@ describe('ArticleElectionResults', () => {
           },
         });
 
-        expect(
-          screen.getByText(lastUpdatedText('آخر تحديث: 15:30 (GMT+1)')),
-        ).toBeInTheDocument();
+        expect(screen.getByText(lastUpdatedText(expected))).toBeInTheDocument();
         expect(container.querySelector('bdi[dir="ltr"]')).toHaveTextContent(
-          /^15:30 \(GMT\+1\)$/,
+          timestamp,
         );
       },
     );
 
-    it('should add the time after a label-only template', () => {
+    it.each([
+      ['Last updated: |date|', 'Last updated: 16 January 2027, 14:30 GMT'],
+      ['Last updated: {date}', 'Last updated: 16 January 2027, 14:30 GMT'],
+      ['آخر تحديث', 'آخر تحديث'],
+      ['Last updated: |time|', 'Last updated: |time|'],
+    ])(
+      'should render the lastUpdated template %s as %s',
+      (lastUpdated, expected) => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            translations: {
+              ...electionResultsFixture.translations,
+              lastUpdated,
+            },
+          },
+        });
+
+        expect(screen.getByText(lastUpdatedText(expected))).toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      ['|returned| of |total| states', '18 of 36 states'],
+      ['{returned} of {{total}} states', '18 of 36 states'],
+      ['Counting is under way', 'Counting is under way'],
+      ['|returned| of |states|', '18 of |states|'],
+    ])(
+      'should render the config spreadDescription %s as %s under the bars',
+      (spreadDescription, expected) => {
+        renderWithConfig({
+          results: {
+            ...electionResultsFixture,
+            translations: {
+              ...electionResultsFixture.translations,
+              statesCounted: '{returned}/{total} jihohi',
+              spreadDescription,
+            },
+          },
+        });
+
+        expect(screen.getByText(expected)).toBeInTheDocument();
+        expect(screen.queryByText('18/36 jihohi')).not.toBeInTheDocument();
+      },
+    );
+
+    it('should not fill |returned| or |total| in statesCounted', () => {
       renderWithConfig({
         results: {
           ...electionResultsFixture,
           translations: {
             ...electionResultsFixture.translations,
-            lastUpdated: 'آخر تحديث',
+            statesCounted: '|returned| of |total|',
           },
         },
       });
 
-      expect(
-        screen.getByText(lastUpdatedText('آخر تحديث: 15:30')),
-      ).toBeInTheDocument();
+      expect(screen.getByText('|returned| of |total|')).toBeInTheDocument();
     });
 
     it('should render the service translations', () => {
@@ -499,13 +573,15 @@ describe('ArticleElectionResults', () => {
 
       expect(
         screen.getByText(
-          lastUpdatedText('Lokacin da aka sabunta bayani 15:30 lokaci (GMT+1)'),
+          lastUpdatedText(
+            'Lokacin da aka sabunta bayani 16 January 2027, 14:30 GMT lokaci (GMT+1)',
+          ),
         ),
       ).toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: 'Results' }),
       ).toBeInTheDocument();
-      expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
+      expect(screen.getByText('18 of 36 counted')).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: 'Kai tsaye' }),
       ).toBeInTheDocument();
@@ -928,7 +1004,7 @@ describe('ArticleElectionResults', () => {
           });
 
           const lastUpdated = screen.getByText(
-            lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+            lastUpdatedText('Last updated: 16 January 2027, 14:30 GMT'),
           );
           expect(lastUpdated.parentElement).toHaveTextContent(refreshText);
         },
@@ -965,7 +1041,7 @@ describe('ArticleElectionResults', () => {
 
       expect(
         screen.getByText(
-          lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+          lastUpdatedText('Last updated: 16 January 2027, 14:30 GMT'),
         ),
       ).toBeInTheDocument();
 
@@ -985,13 +1061,13 @@ describe('ArticleElectionResults', () => {
         expect(screen.getByText(message)).toBeInTheDocument();
         expect(
           screen.getByText(
-            lastUpdatedText('Last updated: 15:30 local time (GMT+1)'),
+            lastUpdatedText('Last updated: 16 January 2027, 14:30 GMT'),
           ),
         ).toBeInTheDocument();
         expect(screen.queryByRole('list')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
-        expect(screen.queryByText(/states counted/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/of 36 counted/)).not.toBeInTheDocument();
       },
     );
 
@@ -1007,7 +1083,7 @@ describe('ArticleElectionResults', () => {
         screen.getByRole('heading', { level: 3, name: 'No clear winner' }),
       ).toBeInTheDocument();
       expect(screen.getAllByRole('listitem')).toHaveLength(4);
-      expect(screen.getByText('18 of 36 states counted')).toBeInTheDocument();
+      expect(screen.getByText('18 of 36 counted')).toBeInTheDocument();
       expect(
         screen.getByRole('button', { name: 'How this election works' }),
       ).toBeInTheDocument();

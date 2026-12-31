@@ -11,6 +11,7 @@ import {
   ElectionTranslations,
 } from '#app/models/types/elections';
 import { RefreshClock, TriangleDown } from '#app/components/icons';
+import { formatUnixTimestamp } from '#app/lib/utilities/timestamp';
 import VisuallyHiddenText from '#app/components/VisuallyHiddenText';
 import styles from './index.module.scss';
 
@@ -40,34 +41,39 @@ const fill = (template: string, values: Record<string, unknown>) =>
     showNumber(values[doubleKey ?? key]),
   );
 
+// the election config's |key| placeholders; unknown keys are left as written
+const fillPipes = (template: string, values: Record<string, unknown>) =>
+  template.replace(/\|(\w+)\|/g, (placeholder, key) =>
+    key in values ? showNumber(values[key]) : placeholder,
+  );
+
+const fillAll = (template: string, values: Record<string, unknown>) =>
+  fill(fillPipes(template, values), values);
+
 // BFF has sent both seconds and milliseconds, so accept either
 const toMs = (value: number) => (value > 1e11 ? value : value * 1000);
 
-// lastUpdated translations state GMT+1; a fixed zone also keeps server and client in sync
-const RESULTS_TIME_ZONE = 'Africa/Lagos';
+const formatTime = ({
+  epoch,
+  locale,
+  timezone,
+}: {
+  epoch?: number | null;
+  locale?: string;
+  timezone?: string;
+}) =>
+  (epoch &&
+    formatUnixTimestamp({
+      timestamp: toMs(epoch),
+      locale,
+      timezone: timezone ?? 'Europe/London',
+    })) ||
+  '';
 
-const formatTime = (epoch?: number | null) =>
-  epoch
-    ? new Date(toMs(epoch)).toLocaleTimeString('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: RESULTS_TIME_ZONE,
-      })
-    : '';
-
-const DATE_PLACEHOLDER = /\{\{date\}\}/;
 const TIME_PATTERN = /\d{1,2}:\d{2}/;
 const RTL_CHARACTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
-const ENDS_WITH_COLON = /[:：፦]\s*$/;
 
-const withTime = (template: string, time: string) => {
-  if (DATE_PLACEHOLDER.test(template) || TIME_PATTERN.test(template) || !time)
-    return fill(template, { date: time });
-  const separator = ENDS_WITH_COLON.test(template) ? ' ' : ': ';
-  return `${template.trimEnd()}${separator}${time}`;
-};
-
-// the time and any Latin text after it, e.g. "15:30 (GMT+1)", is isolated as one LTR run so RTL bidi can't reorder it
+// the time and any Latin text after it, e.g. "14:30 GMT", is isolated as one LTR run so RTL bidi can't reorder it
 const splitTimestamp = (text: string) => {
   const match = TIME_PATTERN.exec(text);
   if (!match) return null;
@@ -196,7 +202,7 @@ const ArticleElectionResults = ({
   showLiveLabel = true,
 }: Props) => {
   // hooks first, before any early return
-  const { translations } = use(ServiceContext);
+  const { translations, datetimeLocale, timezone } = use(ServiceContext);
   const { isAmp } = use(RequestContext);
   const t = mergeTranslations({
     config: results?.translations,
@@ -255,10 +261,22 @@ const ArticleElectionResults = ({
     ? rows.find(({ candidate }) => Boolean(candidate.result?.outcome))
     : undefined;
 
-  const subtitle = withTime(
-    t?.lastUpdated ?? 'Last updated: {{date}} local time (GMT+1)',
-    formatTime(lastUpdated),
-  );
+  const lastUpdatedTemplate = t?.lastUpdated;
+  const subtitle = hasText(lastUpdatedTemplate)
+    ? fillAll(lastUpdatedTemplate, {
+        date: formatTime({
+          epoch: lastUpdated,
+          locale: datetimeLocale,
+          timezone,
+        }),
+      })
+    : `Last updated: ${formatTime({ epoch: lastUpdated, locale: 'en-gb', timezone })}`;
+
+  const counted = { returned: reporting?.returned, total: reporting?.total };
+  const spreadDescription = results.translations?.spreadDescription;
+  const countedText = hasText(spreadDescription)
+    ? fillAll(spreadDescription, counted)
+    : fill(t?.statesCounted ?? '{returned} of {total} counted', counted);
   const subtitleParts = splitTimestamp(subtitle);
 
   // the election config sends one spread label for every candidate; no label, no spread
@@ -472,12 +490,7 @@ const ArticleElectionResults = ({
             ))}
           </ul>
 
-          <p className={styles.statesCounted}>
-            {fill(t?.statesCounted ?? '{returned} of {total} states counted', {
-              returned: reporting?.returned,
-              total: reporting?.total,
-            })}
-          </p>
+          <p className={styles.statesCounted}>{countedText}</p>
 
           {isLive
             ? explainerToggle && (
