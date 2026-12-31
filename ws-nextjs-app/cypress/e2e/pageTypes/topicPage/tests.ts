@@ -1,6 +1,7 @@
 import serviceConfigs from '#utilities/serviceConfigs';
 import idSanitiser from '#src/app/lib/utilities/idSanitiser';
 import getAppEnv from '../../../support/helpers/getAppEnv';
+import interceptLocalTestRendererPages from '../../../support/helpers/interceptLocalTestRendererPages';
 
 export default ({ service, pageType, variant = 'default', path }) => {
   let topicId;
@@ -94,6 +95,8 @@ export default ({ service, pageType, variant = 'default', path }) => {
       });
 
       it('Clicking the first item should navigate to the correct page (goes to live item)', () => {
+        interceptLocalTestRendererPages();
+
         // Goes down into the first item's href
         cy.get('[data-testid="topic-promos"]')
           .first()
@@ -112,6 +115,8 @@ export default ({ service, pageType, variant = 'default', path }) => {
 
       it('clicking the message banner should navigate to the correct page', () => {
         if (messageBanner) {
+          interceptLocalTestRendererPages();
+
           cy.get(
             `[data-testid="${`message-banner-${idSanitiser(
               messageBanner.title,
