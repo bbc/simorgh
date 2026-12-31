@@ -131,7 +131,7 @@ const createOverview = (
   const descriptions: Record<Verdict, string> = {
     regression: `${count} ${worse}`,
     'slightly-slower': `${count} slightly slower, but under the limit`,
-    inconclusive: `${count} too noisy to tell`,
+    inconclusive: `${count} inconclusive`,
     improvement: `${count} ${better}`,
     'no-regression': 'No change',
   };
@@ -160,7 +160,7 @@ const summariseTiming = (latency: Comparison): Summary => {
     regression: `${change} slower`,
     improvement: `${change} faster`,
     'slightly-slower': 'Slightly slower',
-    inconclusive: 'Too noisy to tell',
+    inconclusive: 'Inconclusive',
     'no-regression': '',
   };
 
@@ -347,7 +347,7 @@ const createTimingReport = (results: PageResult[]): ReportPart => {
   const averageOverviews: Record<Verdict, string> = {
     regression: `${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`,
     'slightly-slower': `${describedAverage} across all pages, but under the limit`,
-    inconclusive: 'The average across all pages is too noisy to tell',
+    inconclusive: 'The average across all pages is inconclusive',
     improvement: `${describedAverage} across all pages`,
     'no-regression': 'No change',
   };
@@ -369,7 +369,7 @@ const createTimingReport = (results: PageResult[]): ReportPart => {
 
 ${createPlatformTable(timingSummaries)}
 
-**All pages:** ${createCell(average.verdict, describedAverage, average.verdict === 'inconclusive' ? ['Too noisy to tell'] : [])}
+**All pages:** ${createCell(average.verdict, describedAverage, average.verdict === 'inconclusive' ? ['Inconclusive'] : [])}
 
 <details>
 <summary>Detailed timings</summary>
@@ -380,9 +380,9 @@ Medians from ${requests} requests per page to each version, before → after the
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
-A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be noise. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly slower or too noisy to tell.
+A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be down to normal variation. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly slower or inconclusive.
 
-CPU time is only for information, as it's too noisy to flag regressions reliably.
+CPU time is only for information, as it varies too much to flag regressions reliably.
 
 ${createTable(
   ['URL', 'Response time', 'CPU time'],
@@ -517,7 +517,7 @@ ${createTable(
   browserSummaries.map(({ detailedRow }) => detailedRow),
 )}
 
-A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Blocking time is only for information, as it's too noisy to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
     ),
@@ -529,7 +529,7 @@ const KEY = `## Key
 ${[
   `${ICONS.regression} Worse`,
   `${ICONS['slightly-slower']} Slightly slower`,
-  `${ICONS.inconclusive} Too noisy to tell, try re-running`,
+  `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
   '– Not benchmarked',
