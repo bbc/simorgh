@@ -1,0 +1,133 @@
+@use '@scss/themeTokens' as theme;
+
+.nav {
+  display: block;
+  margin: 0 auto 2.5rem auto;
+  text-align: center;
+
+  &.liveNavMargin {
+    margin: 0 auto 2rem auto;
+  }
+}
+
+.unorderedList {
+  position: relative;
+  top: 0.1rem;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+
+  @media #{theme.$mediaQueries-group-1-max-width} {
+    display: none;
+  }
+}
+
+.activeA {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.0625rem 0.625rem 0 0.625rem;
+  border-bottom: 0.25rem theme.$palette-postbox solid;
+  color: theme.$palette-grey-10;
+  text-decoration: none;
+
+  &:focus,
+  &:hover {
+    padding: 0;
+    border: 0.0625rem theme.$palette-postbox solid;
+    border-bottom-width: 0.25rem;
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}
+
+.inactiveA {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.0625rem;
+  color: theme.$palette-grey-10;
+  text-decoration: none;
+
+  &:focus,
+  &:hover {
+    padding: 0;
+    border: 0.0625rem theme.$palette-postbox solid;
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}
+
+.textSummary {
+  @include theme.fontVariants-gel-font-variant('sans-regular');
+
+  display: inline-block;
+  margin: 0 1.375rem;
+  color: theme.$palette-grey-6;
+
+  b {
+    @include theme.fontVariants-gel-font-variant('sans-bold');
+  }
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    display: none;
+  }
+}
+
+.block,
+.elipsisBlock {
+  @include theme.fontVariants-gel-font-variant('sans-bold');
+
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 0.125rem;
+  line-height: 2.75rem;
+  text-align: center;
+
+  &[data-visibility='ALL'] {
+    display: inline-block;
+  }
+
+  @media #{theme.$mediaQueries-group-2-min-width} and #{theme.$mediaQueries-group-2-max-width} {
+    &[data-visibility='MOBILE_ONLY'] {
+      display: inline-block;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-3-max-width} {
+    &[data-visibility='TABLET_DOWN'] {
+      display: inline-block;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-3-min-width} {
+    &[data-visibility='TABLET_UP'] {
+      display: inline-block;
+    }
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    &[data-visibility='DESKTOP_ONLY'] {
+      display: inline-block;
+    }
+  }
+}
+
+.elipsisBlock {
+  color: theme.$palette-grey-5;
+
+  :global([data-is-dark-ui='true']) & {
+    color: theme.$palette-grey-2;
+  }
+}

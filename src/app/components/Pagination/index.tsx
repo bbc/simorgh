@@ -1,11 +1,5 @@
 import { PropsWithChildren, use } from 'react';
-import {
-  GROUP_2_MIN_WIDTH_BP,
-  GROUP_2_MAX_WIDTH_BP,
-  GROUP_3_MIN_WIDTH_BP,
-  GROUP_3_MAX_WIDTH_BP,
-  GROUP_4_MIN_WIDTH_BP,
-} from '#app/components/ThemeProvider/mediaQueries';
+import clsx from 'clsx';
 import { RequestContext } from '#app/contexts/RequestContext';
 import { LIVE_PAGE } from '#app/routes/utils/pageTypes';
 import { Direction } from '#app/models/types/global';
@@ -14,7 +8,7 @@ import { ServiceContext } from '../../contexts/ServiceContext';
 import buildBlocks, { VISIBILITY } from './buildBlocks';
 import { Ellipsis, LeftChevron, RightChevron } from '../icons';
 import VisuallyHiddenText from '../VisuallyHiddenText';
-import styles from './index.styles';
+import styles from './index.module.scss';
 
 interface LinkComponentProps {
   pageNumber: number;
@@ -43,23 +37,6 @@ interface PaginationProps {
   page: string;
 }
 
-const visibilityToMediaQuery = (visibility: string) =>
-  ({
-    [VISIBILITY.MOBILE_ONLY]: `display: none; @media (min-width: ${GROUP_2_MIN_WIDTH_BP}rem) and (max-width: ${GROUP_2_MAX_WIDTH_BP}rem) {
-      display: inline-block;
-    }`,
-    [VISIBILITY.TABLET_DOWN]: `display: none; @media (max-width: ${GROUP_3_MAX_WIDTH_BP}rem) {
-      display: inline-block;
-    }`,
-    [VISIBILITY.TABLET_UP]: `display: none; @media (min-width: ${GROUP_3_MIN_WIDTH_BP}rem) {
-      display: inline-block;
-    }`,
-    [VISIBILITY.DESKTOP_ONLY]: `display: none; @media (min-width: ${GROUP_4_MIN_WIDTH_BP}rem) {
-      display: inline-block;
-    }`,
-    [VISIBILITY.ALL]: `display: inline-block;`,
-  })[visibility] || 'display: none;';
-
 const LinkComponent = ({
   children,
   pageNumber,
@@ -74,9 +51,11 @@ const LinkComponent = ({
 
   return (
     <a
-      css={isActive ? styles.activeA : styles.inactiveA}
       href={`?page=${pageNumber}`}
-      className={focusIndicatorClassName}
+      className={clsx(
+        isActive ? styles.activeA : styles.inactiveA,
+        focusIndicatorClassName,
+      )}
       {...(isActive && { 'aria-current': 'page' })}
       {...rest}
     >
@@ -90,7 +69,7 @@ const PreviousArrow = ({
   children,
   dir,
 }: PropsWithChildren<ArrowProps>) => (
-  <span css={() => [styles.block, visibilityToMediaQuery(VISIBILITY.ALL)]}>
+  <span className={styles.block} data-visibility={VISIBILITY.ALL}>
     <LinkComponent
       pageNumber={activePage - 1}
       aria-labelledby="pagination-previous-page"
@@ -108,7 +87,7 @@ const NextArrow = ({
   children,
   dir,
 }: PropsWithChildren<ArrowProps>) => (
-  <span css={() => [styles.block, visibilityToMediaQuery(VISIBILITY.ALL)]}>
+  <span className={styles.block} data-visibility={VISIBILITY.ALL}>
     <LinkComponent
       pageNumber={activePage + 1}
       aria-labelledby="pagination-next-page"
@@ -130,10 +109,7 @@ const renderBlock = ({
 }: RenderBlockProps) => {
   if (type === 'NUMBER') {
     return (
-      <li
-        css={() => [styles.block, visibilityToMediaQuery(visibility)]}
-        key={key}
-      >
+      <li className={styles.block} data-visibility={visibility} key={key}>
         <LinkComponent
           isActive={pageNumber === activePage}
           pageNumber={pageNumber}
@@ -146,7 +122,8 @@ const renderBlock = ({
 
   return (
     <li
-      css={() => [styles.elipsisBlock, visibilityToMediaQuery(visibility)]}
+      className={styles.elipsisBlock}
+      data-visibility={visibility}
       role="separator"
       data-testid="topic-pagination-ellipsis"
       key={key}
@@ -182,7 +159,7 @@ const Pagination = ({
 
   return (
     <nav
-      css={[styles.nav, isLive && styles.liveNavMargin]}
+      className={clsx(styles.nav, isLive && styles.liveNavMargin)}
       role="navigation"
       aria-label={page}
       data-testid="topic-pagination"
@@ -193,14 +170,14 @@ const Pagination = ({
         </PreviousArrow>
       )}
       <div
-        css={styles.textSummary}
+        className={styles.textSummary}
         data-testid="topic-pagination-summary"
         // eslint-disable-next-line jsx-a11y/aria-role
         role="text"
       >
         {tokens}
       </div>
-      <ul css={styles.unorderedList} role="list">
+      <ul className={styles.unorderedList} role="list">
         {blocks.map(block => renderBlock({ ...block, activePage }))}
       </ul>
       {showNextArrow && (
