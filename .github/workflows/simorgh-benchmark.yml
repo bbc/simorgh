@@ -130,7 +130,7 @@ jobs:
             ].map(({ name, json }) =>
               json
                 ? JSON.parse(json)
-                : { sections: `### ❌ ${name}\n\nFailed to run. Check the workflow run for details.` },
+                : { sections: `### ${name}\n\n❌ Failed to run. Check the workflow run for details.` },
             );
             const body = [
               `${marker}\n# Benchmark results`,
