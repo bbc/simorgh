@@ -1,5 +1,6 @@
 import { OptimizelyContext } from '@optimizely/react-sdk';
 import { EventTrackingContext } from '#contexts/EventTrackingContext';
+import { sendEventBeacon } from '#app/components/ATIAnalytics/beacon';
 import {
   act,
   createEvent,
@@ -35,6 +36,35 @@ describe('Gist live links', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('tracks an editorial link click on a canonical page', async () => {
+    const assign = jest.spyOn(window.location, 'assign').mockImplementation();
+    const { getByRole } = render(
+      <EventTrackingContext.Provider value={trackingContext}>
+        <Gist blocks={fixtureData} />
+      </EventTrackingContext.Provider>,
+      {
+        service: 'hausa',
+        pageType: 'article',
+        toggles: { eventTracking: { enabled: true } },
+      },
+    );
+    const link = getByRole('link', { name: /^links,/i });
+
+    await act(async () => {
+      fireEvent.click(link);
+    });
+
+    expect(sendEventBeacon).toHaveBeenCalledWith(
+      expect.objectContaining({
+        componentName: 'gist',
+        type: 'click',
+        url: 'https://www.google.com',
+      }),
+    );
+    expect(assign).toHaveBeenCalledWith(link.href);
+    assign.mockRestore();
   });
 
   it.each([{ enabled: true }, { enabled: true, value: 'gist' }])(
