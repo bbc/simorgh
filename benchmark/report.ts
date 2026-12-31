@@ -109,22 +109,34 @@ const createPlatformTable = (summaries: Map<string, Summary>) =>
     ]),
   );
 
-const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
-  const count = (verdict: Verdict) =>
-    verdicts.filter(value => value === verdict).length;
-  const describeCount = (matching: number) =>
-    `${matching} of ${verdicts.length} pages ${matching === 1 ? 'is' : 'are'}`;
+const VERDICTS_BY_SEVERITY: Verdict[] = [
+  'regression',
+  'slightly-slower',
+  'inconclusive',
+  'improvement',
+  'no-regression',
+];
 
-  if (count('regression')) {
-    return `${ICONS.regression} ${describeCount(count('regression'))} ${regressionDescription}`;
-  }
-  if (count('slightly-slower')) {
-    return `${ICONS['slightly-slower']} ${describeCount(count('slightly-slower'))} slightly slower, but under the limit`;
-  }
-  if (count('inconclusive')) {
-    return `${ICONS.inconclusive} No regressions detected, but ${describeCount(count('inconclusive'))} too noisy to be sure`;
-  }
-  return `${ICONS['no-regression']} No regressions detected`;
+const getMostSevere = (verdicts: Verdict[]) =>
+  VERDICTS_BY_SEVERITY.find(verdict => verdicts.includes(verdict)) ??
+  'no-regression';
+
+const createOverview = (
+  verdicts: Verdict[],
+  { worse, better }: { worse: string; better: string },
+) => {
+  const verdict = getMostSevere(verdicts);
+  const matching = verdicts.filter(value => value === verdict).length;
+  const count = `${matching} of ${verdicts.length} pages ${matching === 1 ? 'is' : 'are'}`;
+  const descriptions: Record<Verdict, string> = {
+    regression: `${count} ${worse}`,
+    'slightly-slower': `${count} slightly slower, but under the limit`,
+    inconclusive: `${count} too noisy to tell`,
+    improvement: `${count} ${better}`,
+    'no-regression': 'No change',
+  };
+
+  return `${ICONS[verdict]} ${descriptions[verdict]}`;
 };
 
 // Sections where nothing changed are collapsed, so that any changes stand out
@@ -285,15 +297,7 @@ const summariseBrowserResult = ({
   const verdicts = cells.map(({ verdict }) => verdict);
 
   return {
-    verdict:
-      (
-        [
-          'regression',
-          'slightly-slower',
-          'inconclusive',
-          'improvement',
-        ] as const
-      ).find(value => verdicts.includes(value)) ?? 'no-regression',
+    verdict: getMostSevere(verdicts),
     row: [name, ...cells.map(({ cell }) => cell)],
     detailedRow: [
       name,
@@ -340,10 +344,20 @@ const createTimingReport = (results: PageResult[]): ReportPart => {
   const slowerPages = timingVerdicts.filter(
     verdict => verdict === 'regression',
   ).length;
-  const timingOverview =
-    average.verdict === 'regression'
-      ? `${ICONS.regression} ${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`
-      : createOverview(timingVerdicts, 'slower');
+  const averageOverviews: Record<Verdict, string> = {
+    regression: `${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`,
+    'slightly-slower': `${describedAverage} across all pages, but under the limit`,
+    inconclusive: 'The average across all pages is too noisy to tell',
+    improvement: `${describedAverage} across all pages`,
+    'no-regression': 'No change',
+  };
+  const isAverageMostSevere =
+    average.verdict === 'regression' ||
+    (!timingVerdicts.includes(average.verdict) &&
+      getMostSevere([average.verdict, ...timingVerdicts]) === average.verdict);
+  const timingOverview = isAverageMostSevere
+    ? `${ICONS[average.verdict]} ${averageOverviews[average.verdict]}`
+    : createOverview(timingVerdicts, { worse: 'slower', better: 'faster' });
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return {
@@ -391,7 +405,7 @@ const createPageWeightReport = (results: PageResult[]): ReportPart => {
   const verdicts = getVerdicts(sizeSummaries);
 
   return {
-    overview: `- **Page weight:** ${createOverview(verdicts, 'heavier')}`,
+    overview: `- **Page weight:** ${createOverview(verdicts, { worse: 'heavier', better: 'lighter' })}`,
     sections: createSection(
       'Page weight',
       verdicts,
@@ -421,15 +435,19 @@ ${createTable(
 
 const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
   const buildSummaries = summariseBuildSizes(buildSizes);
-  const largerBuilds = buildSummaries.filter(
-    ({ verdict }) => verdict === 'regression',
+  const buildVerdict = getMostSevere(
+    buildSummaries.map(({ verdict }) => verdict),
   );
-  const buildOverview = largerBuilds.length
-    ? `${ICONS.regression} ${largerBuilds.map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`).join(', ')}`
-    : `${ICONS['no-regression']} No regressions detected`;
+  const buildOverview =
+    buildVerdict === 'no-regression'
+      ? 'No change'
+      : buildSummaries
+          .filter(({ verdict }) => verdict === buildVerdict)
+          .map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`)
+          .join(', ');
 
   return {
-    overview: `- **Build output:** ${buildOverview}`,
+    overview: `- **Build output:** ${ICONS[buildVerdict]} ${buildOverview}`,
     sections: createSection(
       'Build output',
       buildSummaries.map(({ verdict }) => verdict),
@@ -478,7 +496,7 @@ export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
 
   return {
-    overview: `- **In the browser:** ${createOverview(verdicts, 'worse')}`,
+    overview: `- **In the browser:** ${createOverview(verdicts, { worse: 'worse', better: 'better' })}`,
     sections: createSection(
       'In the browser',
       verdicts,
