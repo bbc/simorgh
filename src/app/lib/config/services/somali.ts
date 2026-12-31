@@ -71,7 +71,7 @@ export const service: DefaultServiceConfig = {
         liveUpdates: 'warar cusub',
         howItWorks: 'Sida doorashadani u shaqeyso',
         lastUpdated:
-          'Markii ugu dambeysay la cusbooneysiiyay: {{date}} (GMT+1)',
+          'Markii ugu dambeysay la cusbooneysiiyay: {date} (GMT+1)',
         resultsAwaiting: 'Natiijooyin la sugayo',
         results: 'Results',
         winner: 'Guuleystaha',
@@ -79,7 +79,7 @@ export const service: DefaultServiceConfig = {
         dataNotAvailable: 'The data is currently unavailable',
         tieCondition: 'No clear winner',
         seeFullResults: 'See full results',
-        spreadDescription: '{achieved} of {total} states',
+        spreadDescription: '{returned} of {total} states',
         title: 'Natiijooyinka doorashada madaxtinimada Nigeria 2027',
         votes: 'Codadka',
         refreshText: 'Refresh the page to update',
