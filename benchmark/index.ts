@@ -1,4 +1,4 @@
-import { cpSync, existsSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import measureInBrowser from './browser.ts';
@@ -61,9 +61,10 @@ const useHeadFixtures = (appDir: string) => {
   if (!existsSync(standaloneDir)) {
     throw new Error(`No build found in ${appDir}. Run \`yarn build\` there.`);
   }
-  cpSync(join(checkouts.head, 'data'), join(standaloneDir, 'data'), {
-    recursive: true,
-  });
+  const fixturesDir = join(standaloneDir, 'data');
+  // Copying alone would keep any fixtures that the PR deletes
+  rmSync(fixturesDir, { recursive: true, force: true });
+  cpSync(join(checkouts.head, 'data'), fixturesDir, { recursive: true });
 };
 
 const measureBatch = async (server: AppServer, url: string) => {
