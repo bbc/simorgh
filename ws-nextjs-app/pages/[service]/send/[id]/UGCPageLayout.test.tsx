@@ -569,7 +569,10 @@ describe('UGC Page Layout', () => {
         expect(
           getByRole('heading', { level: 1, name: noJsHeading }),
         ).toBeInTheDocument();
-        expect(liteContainer.querySelector('form')).not.toBeInTheDocument();
+        expect(liteContainer.querySelectorAll('#content')).toHaveLength(1);
+        expect(
+          liteContainer.querySelector('main noscript'),
+        ).not.toBeInTheDocument();
       },
     );
   });
