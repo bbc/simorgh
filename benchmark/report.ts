@@ -128,10 +128,16 @@ const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
 };
 
 // Sections where nothing changed are collapsed, so that any changes stand out
-const createSection = (title: string, verdicts: Verdict[], content: string) =>
-  verdicts.every(verdict => verdict === 'no-regression')
-    ? `<details>\n<summary><strong>${title}</strong></summary>\n\n${content}\n\n</details>`
-    : `## ${title}\n\n${content}`;
+const createSection = (title: string, verdicts: Verdict[], content: string) => {
+  const hasChanges = verdicts.some(verdict => verdict !== 'no-regression');
+
+  return `<details${hasChanges ? ' open' : ''}>
+<summary><h2>${title}</h2></summary>
+
+${content}
+
+</details>`;
+};
 
 const getVerdicts = (summaries: Map<string, Summary>) =>
   [...summaries.values()].map(({ verdict }) => verdict);
