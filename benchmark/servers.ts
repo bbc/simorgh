@@ -8,6 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const START_TIMEOUT_MS = 30_000;
+const PAGE_TIMEOUT_MS = 10_000;
 const MAX_LOG_LENGTH = 5000;
 
 export type AppServer = {
@@ -132,6 +133,18 @@ export const startAppServer = async ({
     throw createError('The app did not start', error);
   }
 
+  const fetchPage = async (page: string) => {
+    try {
+      const response = await fetch(`${origin}${page}`, {
+        headers: { 'accept-encoding': 'identity' },
+        signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
+      });
+      return { response, html: await response.text() };
+    } catch (error) {
+      throw createError(`${page} failed to load`, error);
+    }
+  };
+
   return {
     origin,
     createError,
@@ -146,10 +159,7 @@ export const startAppServer = async ({
     },
     getPage: async page => {
       const start = performance.now();
-      const response = await fetch(`${origin}${page}`, {
-        headers: { 'accept-encoding': 'identity' },
-      });
-      const html = await response.text();
+      const { response, html } = await fetchPage(page);
       const latency = performance.now() - start;
 
       if (!response.ok) {
