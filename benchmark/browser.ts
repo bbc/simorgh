@@ -17,6 +17,7 @@ import type {
 const STATIC_ASSETS_ORIGIN = 'http://localhost:7081';
 const IMAGE_ORIGIN = 'https://ichef.bbci.co.uk';
 const IMAGE_ATTEMPTS = 3;
+const IMAGE_TIMEOUT_MS = 5000;
 const SETTLE_MS = 1000;
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -45,15 +46,12 @@ declare global {
 // Shared by both versions, so that they always get the same image for a URL
 const images = new Map<string, Promise<ImageResponse>>();
 
-const fetchImage = async (url: string, attempt = 1): Promise<ImageResponse> => {
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-
+const fetchImage = async (url: string): Promise<ImageResponse> => {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+  });
   if (response.status >= 500) {
-    if (attempt === IMAGE_ATTEMPTS) {
-      throw new Error(`${url} returned ${response.status}`);
-    }
-    await sleep(attempt * 1000);
-    return fetchImage(url, attempt + 1);
+    throw new Error(`${url} returned ${response.status}`);
   }
 
   return {
@@ -63,8 +61,24 @@ const fetchImage = async (url: string, attempt = 1): Promise<ImageResponse> => {
   };
 };
 
+const fetchImageWithRetries = async (
+  url: string,
+  attempt = 1,
+): Promise<ImageResponse> => {
+  try {
+    return await fetchImage(url);
+  } catch (error) {
+    if (attempt === IMAGE_ATTEMPTS) {
+      throw new Error(`Could not fetch ${url}`, { cause: error });
+    }
+    console.warn(`Retrying ${url} after: ${error}`);
+    await sleep(attempt * 1000);
+    return fetchImageWithRetries(url, attempt + 1);
+  }
+};
+
 const getImage = (url: string) => {
-  const image = images.get(url) ?? fetchImage(url);
+  const image = images.get(url) ?? fetchImageWithRetries(url);
   images.set(url, image);
   return image;
 };
