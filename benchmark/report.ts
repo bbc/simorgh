@@ -127,6 +127,9 @@ const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
   return `${ICONS['no-regression']} No regressions detected`;
 };
 
+const isUnchanged = (verdicts: Verdict[]) =>
+  verdicts.every(verdict => verdict === 'no-regression');
+
 const getVerdicts = (summaries: Map<string, Summary>) =>
   [...summaries.values()].map(({ verdict }) => verdict);
 
@@ -294,6 +297,7 @@ const summariseBrowserResult = ({
 export type ReportPart = {
   overview: string;
   sections: string;
+  unchanged: boolean;
 };
 
 export const createServerReport = (
@@ -348,6 +352,12 @@ export const createServerReport = (
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return {
+    unchanged: isUnchanged([
+      average.verdict,
+      ...timingVerdicts,
+      ...getVerdicts(sizeSummaries),
+      ...buildSummaries.map(({ verdict }) => verdict),
+    ]),
     overview: `- **Server rendering:** ${timingOverview}
 - **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
 - **Build output:** ${buildOverview}`,
@@ -437,6 +447,7 @@ export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
 
   return {
+    unchanged: isUnchanged(verdicts),
     overview: `- **In the browser:** ${createOverview(verdicts, 'worse')}`,
     sections: `## In the browser
 
@@ -481,4 +492,5 @@ export const joinReports = (parts: ReportPart[]) => ({
   overview: parts.map(({ overview }) => overview).join('\n'),
   sections: parts.map(({ sections }) => sections).join('\n\n'),
   key: KEY,
+  unchanged: parts.every(({ unchanged }) => unchanged),
 });

@@ -132,11 +132,18 @@ jobs:
                 ? JSON.parse(json)
                 : { overview: `- **${name}:** ❌ Failed to run. Check the workflow run for details.` },
             );
+            const results = [
+              ...reports.map(({ sections }) => sections),
+              reports.find(({ key }) => key)?.key,
+            ]
+              .filter(Boolean)
+              .join('\n\n');
             const body = [
               `${marker}\n# Benchmark results`,
               reports.map(({ overview }) => overview).join('\n'),
-              ...reports.map(({ sections }) => sections),
-              reports.find(({ key }) => key)?.key,
+              reports.every(({ unchanged }) => unchanged)
+                ? `<details>\n<summary>Full results</summary>\n\n${results}\n\n</details>`
+                : results,
               `Measured at ${head.sha} in [this workflow run](${runUrl}).`,
             ]
               .filter(Boolean)
