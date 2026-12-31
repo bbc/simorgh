@@ -30,6 +30,16 @@ type Summary = {
   cell: string;
 };
 
+type Overview = {
+  verdict: Verdict;
+  description: string;
+};
+
+export type ReportPart = {
+  overview: string;
+  sections: string;
+};
+
 const ICONS: Record<Verdict, string> = {
   regression: '🔴',
   improvement: '🟢',
@@ -124,7 +134,7 @@ const getMostSevere = (verdicts: Verdict[]) =>
 const createOverview = (
   verdicts: Verdict[],
   { worse, better }: { worse: string; better: string },
-) => {
+): Overview => {
   const verdict = getMostSevere(verdicts);
   const matching = verdicts.filter(value => value === verdict).length;
   const count = `${matching} of ${verdicts.length} pages ${matching === 1 ? 'is' : 'are'}`;
@@ -136,20 +146,23 @@ const createOverview = (
     'no-regression': 'No change',
   };
 
-  return `${ICONS[verdict]} ${descriptions[verdict]}`;
+  return { verdict, description: descriptions[verdict] };
 };
 
 // Sections where nothing changed are collapsed, so that any changes stand out
-const createSection = (title: string, verdicts: Verdict[], content: string) => {
-  const verdict = getMostSevere(verdicts);
-
-  return `<details${verdict === 'no-regression' ? '' : ' open'}>
-<summary><h3>${ICONS[verdict]} ${title}</h3></summary>
+const createSection = (
+  title: string,
+  { verdict, description }: Overview,
+  content: string,
+): ReportPart => ({
+  overview: `- **${title}:** ${ICONS[verdict]} ${description}`,
+  sections: `<details${verdict === 'no-regression' ? '' : ' open'}>
+<summary><h3>${ICONS[verdict]} ${title}<br><sub>${description}</sub></h3></summary>
 
 ${content}
 
-</details>`;
-};
+</details>`,
+});
 
 const getVerdicts = (summaries: Map<string, Summary>) =>
   [...summaries.values()].map(({ verdict }) => verdict);
@@ -307,11 +320,6 @@ const summariseBrowserResult = ({
   };
 };
 
-export type ReportPart = {
-  overview: string;
-  sections: string;
-};
-
 const createTimingReport = (results: PageResult[]): ReportPart => {
   const timings = results.map(({ url, rounds }) => ({
     url,
@@ -356,16 +364,17 @@ const createTimingReport = (results: PageResult[]): ReportPart => {
     (!timingVerdicts.includes(average.verdict) &&
       getMostSevere([average.verdict, ...timingVerdicts]) === average.verdict);
   const timingOverview = isAverageMostSevere
-    ? `${ICONS[average.verdict]} ${averageOverviews[average.verdict]}`
+    ? {
+        verdict: average.verdict,
+        description: averageOverviews[average.verdict],
+      }
     : createOverview(timingVerdicts, { worse: 'slower', better: 'faster' });
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
-  return {
-    overview: `- **Server rendering:** ${timingOverview}`,
-    sections: createSection(
-      'Server rendering',
-      [average.verdict, ...timingVerdicts],
-      `Typical response time.
+  return createSection(
+    'Server rendering',
+    timingOverview,
+    `Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
@@ -394,8 +403,7 @@ ${createTable(
 )}
 
 </details>`,
-    ),
-  };
+  );
 };
 
 const createPageWeightReport = (results: PageResult[]): ReportPart => {
@@ -404,12 +412,10 @@ const createPageWeightReport = (results: PageResult[]): ReportPart => {
   );
   const verdicts = getVerdicts(sizeSummaries);
 
-  return {
-    overview: `- **Page weight:** ${createOverview(verdicts, { worse: 'heavier', better: 'lighter' })}`,
-    sections: createSection(
-      'Page weight',
-      verdicts,
-      `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
+  return createSection(
+    'Page weight',
+    createOverview(verdicts, { worse: 'heavier', better: 'lighter' }),
+    `Total gzipped HTML, JS and CSS. JS and CSS files that are only loaded later by JS aren't included, but that JS is counted in the build output below.
 
 ${createPlatformTable(sizeSummaries)}
 
@@ -429,8 +435,7 @@ ${createTable(
 )}
 
 </details>`,
-    ),
-  };
+  );
 };
 
 const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
@@ -438,7 +443,7 @@ const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
   const buildVerdict = getMostSevere(
     buildSummaries.map(({ verdict }) => verdict),
   );
-  const buildOverview =
+  const buildDescription =
     buildVerdict === 'no-regression'
       ? 'No change'
       : buildSummaries
@@ -446,12 +451,10 @@ const createBuildReport = (buildSizes: PerVersion<BuildSizes>): ReportPart => {
           .map(({ name, sizes }) => `${name} ${describeSizeChange(sizes)}`)
           .join(', ');
 
-  return {
-    overview: `- **Build output:** ${ICONS[buildVerdict]} ${buildOverview}`,
-    sections: createSection(
-      'Build output',
-      buildSummaries.map(({ verdict }) => verdict),
-      `Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
+  return createSection(
+    'Build output',
+    { verdict: buildVerdict, description: buildDescription },
+    `Gzipped size of everything we build. **All JS** covers every page and service, including code that's only loaded later. **Lambda package** is close to the size of the release zip. Changes are flagged from ${formatThreshold(MIN_TOTAL_JS_CHANGE_BYTES)} for JS and ${formatThreshold(MIN_PACKAGE_CHANGE_BYTES)} for the package.
 
 ${createTable(
   ['Output', 'Size'],
@@ -472,8 +475,7 @@ ${createTable(
 )}
 
 </details>`,
-    ),
-  };
+  );
 };
 
 const joinParts = (parts: ReportPart[]): ReportPart => ({
@@ -495,12 +497,10 @@ export const createBrowserReport = (results: BrowserResult[]): ReportPart => {
   const browserSummaries = results.map(summariseBrowserResult);
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
 
-  return {
-    overview: `- **In the browser:** ${createOverview(verdicts, { worse: 'worse', better: 'better' })}`,
-    sections: createSection(
-      'In the browser',
-      verdicts,
-      `Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
+  return createSection(
+    'In the browser',
+    createOverview(verdicts, { worse: 'worse', better: 'better' }),
+    `Canonical pages loaded in Chrome at a mobile size with the CPU slowed down ${CPU_SLOWDOWN} times.
 
 ${createTable(
   ['Page', ...BROWSER_HEADINGS],
@@ -520,8 +520,7 @@ ${createTable(
 A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
-    ),
-  };
+  );
 };
 
 const KEY = `---
