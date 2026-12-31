@@ -124,6 +124,17 @@ jobs:
             const { number, head } = context.payload.pull_request;
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
 
+            // Re-running an old workflow would otherwise replace newer results
+            const { data: pullRequest } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: number,
+            });
+            if (pullRequest.head.sha !== head.sha) {
+              core.notice(`Not commenting, as ${head.sha} is no longer the latest commit`);
+              return;
+            }
+
             const reports = [
               { name: 'Server checks', json: process.env.SERVER_REPORT },
               { name: 'Browser checks', json: process.env.BROWSER_REPORT },
