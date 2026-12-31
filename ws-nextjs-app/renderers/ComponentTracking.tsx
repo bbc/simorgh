@@ -10,34 +10,67 @@ type Props = {
   nonce?: string;
 };
 
-type TrackingOptions = Pick<
-  Props,
-  'enableStaticClickTrackingOnOperaMiniOnly' | 'trackComponentViews'
->;
+type TrackingScriptsProps = {
+  isOperaProxyFn: () => boolean;
+  addProcessClientDeviceAndSendStaticBeaconToWindowFn: () => void;
+  viewTrackingFn: () => void;
+  clickTrackingFn: () => void;
+  options: Pick<
+    Props,
+    'enableStaticClickTrackingOnOperaMiniOnly' | 'trackComponentViews'
+  >;
+};
 
-const trackingScripts = (
-  isOperaProxyFn: () => boolean,
-  addProcessClientDeviceAndSendStaticBeaconFn: () => void,
-  viewTrackingFn: () => void,
-  clickTrackingFn: () => void,
-  options: TrackingOptions,
-) => {
-  function onWindowLoad() {
-    const isComponentTrackingEnabled =
-      !options.enableStaticClickTrackingOnOperaMiniOnly || isOperaProxyFn();
+// eslint-disable-next-line func-names
+const onWindowLoad = function (
+  enableStaticClickTrackingOnOperaMiniOnly,
+  trackComponentViews,
+  isOperaProxyFn,
+  addProcessClientDeviceAndSendStaticBeaconToWindowFn,
+  viewTrackingFn,
+  clickTrackingFn,
+) {
+  // eslint-disable-next-line no-var
+  var isComponentTrackingEnabled = true;
+  // eslint-disable-next-line no-var
+  var isStaticClickTrackingOnOperaMiniOnlyEnabled =
+    enableStaticClickTrackingOnOperaMiniOnly;
+  // eslint-disable-next-line no-var
+  var isComponentViewTrackingEnabled = trackComponentViews;
 
-    if (!isComponentTrackingEnabled) return;
+  if (isStaticClickTrackingOnOperaMiniOnlyEnabled) {
+    isComponentTrackingEnabled = isOperaProxyFn();
+  }
 
-    addProcessClientDeviceAndSendStaticBeaconFn();
+  if (isComponentTrackingEnabled) {
+    addProcessClientDeviceAndSendStaticBeaconToWindowFn();
 
-    if (options.trackComponentViews) {
+    if (isComponentViewTrackingEnabled) {
       viewTrackingFn();
     }
 
     clickTrackingFn();
   }
+};
 
-  window.addEventListener('load', onWindowLoad);
+const trackingScripts = ({
+  isOperaProxyFn,
+  addProcessClientDeviceAndSendStaticBeaconToWindowFn,
+  viewTrackingFn,
+  clickTrackingFn,
+  options,
+}: TrackingScriptsProps) => {
+  // eslint-disable-next-line func-names
+  window.addEventListener('load', function () {
+    onWindowLoad(
+      options.enableStaticClickTrackingOnOperaMiniOnly,
+      options.trackComponentViews,
+      isOperaProxyFn,
+      addProcessClientDeviceAndSendStaticBeaconToWindowFn,
+      viewTrackingFn,
+      clickTrackingFn,
+    );
+  });
 };
 
 /**
