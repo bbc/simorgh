@@ -8,7 +8,6 @@ type Page = {
   platforms: Platform[];
 };
 
-// Every check uses this list. The browser checks only load the canonical version
 export const PAGES: Page[] = [
   {
     name: '**Article** (Pidgin)',

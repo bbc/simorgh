@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 import type { Browser, BrowserContext } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BROWSER_ROUNDS, CPU_SLOWDOWN, PAGES } from './config.ts';
@@ -107,7 +107,8 @@ const handleRequests = async (
 
     if (url.origin === STATIC_ASSETS_ORIGIN) {
       const path = getStaticAssetPath(appDir, url.pathname);
-      if (!existsSync(path)) return route.fulfill({ status: 404 });
+      if (!statSync(path, { throwIfNoEntry: false })?.isFile())
+        return route.fulfill({ status: 404 });
 
       return route.fulfill({
         body: readFileSync(path),

@@ -43,13 +43,12 @@ const getTotalSize = (
     .filter(shouldInclude)
     .reduce((total, path) => total + gzippedSize(readFileSync(path)), 0);
 
-// Local builds include client JS that isn't deployed to the Lambda
-const isClientJs = (path: string) =>
-  path.includes(join('public/_next/static', sep)) && path.endsWith('.js');
+// Local builds copy every static file, but only the CSS is deployed to the Lambda
+const isDeployed = (path: string) =>
+  !path.includes(join('public/_next/static', sep)) || path.endsWith('.css');
 
 export const getBuildSizes = (appDir: string): BuildSizes => {
   const standaloneDir = join(appDir, 'build/standalone');
-  // The folders that are zipped for release
   const packageDirs = ['node_modules', 'ws-nextjs-app'];
 
   return {
@@ -58,8 +57,7 @@ export const getBuildSizes = (appDir: string): BuildSizes => {
     ),
     lambdaPackage: packageDirs.reduce(
       (total, directory) =>
-        total +
-        getTotalSize(join(standaloneDir, directory), path => !isClientJs(path)),
+        total + getTotalSize(join(standaloneDir, directory), isDeployed),
       0,
     ),
   };
