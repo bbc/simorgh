@@ -104,7 +104,7 @@ jobs:
     needs: benchmark
     if: >-
       !cancelled() &&
-      contains(fromJSON('["success", "failure"]'), needs.benchmark.result) &&
+      needs.benchmark.result != 'skipped' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
