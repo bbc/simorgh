@@ -212,20 +212,20 @@ const loadPage = async (
       throw server.createError(`${path} returned ${response?.status()}`);
     }
 
-    const getPageMetrics = () => page.evaluate(() => window.benchmarkMetrics);
-    const { blockingTime } = await getPageMetrics();
+    // On slower machines the network can go idle before the last requests start
+    await sleep(SETTLE_MS);
+    if (imageErrors.length) throw imageErrors[0];
+
+    const { blockingTime, layoutShift } = await page.evaluate(
+      () => window.benchmarkMetrics,
+    );
     const { metrics } = await devTools.send('Performance.getMetrics');
     const taskDuration = metrics.find(({ name }) => name === 'TaskDuration');
     if (!taskDuration) throw new Error('Chrome did not report TaskDuration');
 
-    // On slower machines the network can go idle before the last requests start
-    await devTools.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    await sleep(SETTLE_MS);
-    if (imageErrors.length) throw imageErrors[0];
     if (page.url() !== `${server.origin}${path}`) {
       errors.add(`Redirected to ${page.url().replace(server.origin, '')}`);
     }
-    const { layoutShift } = await getPageMetrics();
 
     return {
       ...totals,
