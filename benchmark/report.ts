@@ -368,6 +368,8 @@ Medians from ${requests} requests per page to each version, before → after the
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
+A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be noise. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly slower or too noisy to tell.
+
 CPU time is only for information, as it's too noisy to flag regressions reliably.
 
 ${createTable(
@@ -390,7 +392,7 @@ ${createPlatformTable(sizeSummaries)}
 <details>
 <summary>Detailed page weights</summary>
 
-Before → after the PR.
+Before → after the PR. Changes are flagged from ${minSizeChange} for each of JS, CSS and HTML.
 
 ${createTable(
   ['URL', 'JS', 'CSS', 'HTML'],
@@ -463,14 +465,16 @@ A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thr
 
 const KEY = `## Key
 
-- ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
-- ${ICONS.improvement} Improvement: the same limits in the other direction
-- ${ICONS['no-regression']} No change: no sign of a regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
-- ${ICONS['slightly-slower']} Slightly slower: likely to be a real slowdown of at least ${(MIN_TIMING_CHANGE / 2) * 100}%, but under the ${minTimingChange} limit
-- ${ICONS.inconclusive} Too noisy to tell: at least ${(MIN_TIMING_CHANGE / 2) * 100}% slower, but the measurements varied too much to be sure, so try running it again
-- – Not benchmarked
+${[
+  `${ICONS.regression} Worse`,
+  `${ICONS['slightly-slower']} Slightly slower`,
+  `${ICONS.inconclusive} Too noisy to tell, try re-running`,
+  `${ICONS['no-regression']} No change, or too small to flag`,
+  `${ICONS.improvement} Better`,
+  '– Not benchmarked',
+].join(' · ')}
 
-These are local measurements using fixture data, so use them to compare the two versions, not to predict production timings.`;
+Timings are only useful for comparing before and after, not for predicting production.`;
 
 // The workflow runs each part in its own job, then joins them in the same way
 export const joinReports = (parts: ReportPart[]) => ({
