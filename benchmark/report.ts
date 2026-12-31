@@ -144,7 +144,7 @@ const createSection = (title: string, verdicts: Verdict[], content: string) => {
   const verdict = getMostSevere(verdicts);
 
   return `<details${verdict === 'no-regression' ? '' : ' open'}>
-<summary><h2>${ICONS[verdict]} ${title}</h2></summary>
+<summary><h3>${ICONS[verdict]} ${title}</h3></summary>
 
 ${content}
 
@@ -524,7 +524,7 @@ A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thr
   };
 };
 
-const KEY = `## Key
+const KEY = `---
 
 ${[
   `${ICONS.regression} Worse`,
