@@ -278,13 +278,9 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 export default (eventTrackingData = {}) => {
   const { isAmp } = use(RequestContext);
   const isHydrated = useHydrationDetection();
-  const { trackingIsEnabled } = useTrackingToggle(
-    eventTrackingData.componentName,
-  );
-
   const clickTracker = useClickTrackerHandler(eventTrackingData);
 
-  const enableStaticTracking = trackingIsEnabled && !isHydrated && !isAmp;
+  const enableStaticTracking = !isHydrated && !isAmp;
   const reverbStaticUrl = constructReverbUrl({
     eventTrackingData,
     eventType: CLICK_EVENT,

@@ -166,31 +166,69 @@ describe('Gist', () => {
     );
   });
 
-  it('renders Lite tracking attributes for the box and each link', () => {
-    const blocks = JSON.parse(JSON.stringify(fixtureData));
-    const paragraph = blocks[0].model.blocks[0].model.blocks[1].model.blocks[0];
-    paragraph.model.blocks[8].model.locator = 'https://www.bbc.com/news';
+  it('renders Lite without Gist tracking attributes', () => {
     const markup = renderToStaticMarkup(
       <AllTheProviders isLite toggles={defaultToggles}>
-        <GistWithContext blocks={blocks} />
+        <GistWithContext />
       </AllTheProviders>,
     );
     const container = document.createElement('div');
     container.innerHTML = markup;
-    const trackedView = container.querySelector('[data-static-reverb-view]');
-    const links = container.querySelectorAll('a');
+    expect(container.querySelector('[data-static-reverb-view]')).toBeNull();
+    expect(container.querySelector('[data-static-reverb-click]')).toBeNull();
+    expect(container.querySelectorAll('a')).toHaveLength(2);
+  });
 
-    expect(trackedView).toHaveAttribute(
-      'data-static-reverb-view-duration',
-      '5000',
+  it.each([
+    { enabled: true },
+    { enabled: false },
+    { enabled: true, value: 'gist' },
+  ])(
+    'respects the Gist toggle for static canonical link tracking: %j',
+    eventTracking => {
+      const toggles = { eventTracking };
+      const markup = renderToStaticMarkup(
+        <AllTheProviders toggles={toggles}>
+          <GistWithContext toggles={toggles} />
+        </AllTheProviders>,
+      );
+      const container = document.createElement('div');
+      container.innerHTML = markup;
+      const links = container.querySelectorAll('a');
+
+      expect(links).toHaveLength(2);
+      links.forEach(link => {
+        if (eventTracking.enabled && eventTracking.value !== 'gist') {
+          expect(link).toHaveAttribute('data-static-reverb-click');
+        } else {
+          expect(link).not.toHaveAttribute('data-static-reverb-click');
+        }
+      });
+    },
+  );
+
+  it('does not track Gist views or clicks in hydrated Lite', async () => {
+    global.IntersectionObserver = jest.fn();
+    const trackingContext = {
+      campaignID: 'article',
+      pageIdentifier: 'news::article',
+      platform: 'lite',
+      producerId: '1',
+      producerName: 'NEWS',
+      statsDestination: 'NEWS_GNL',
+    };
+    const { getByRole } = render(
+      <EventTrackingContext.Provider value={trackingContext}>
+        <GistWithContext />
+      </EventTrackingContext.Provider>,
+      { isLite: true, isApp: true },
     );
-    expect(links).toHaveLength(2);
-    links.forEach(link =>
-      expect(link).toHaveAttribute('data-static-reverb-click'),
-    );
-    expect(links[0].getAttribute('data-static-reverb-click')).not.toEqual(
-      links[1].getAttribute('data-static-reverb-click'),
-    );
+
+    await act(async () => {
+      fireEvent.click(getByRole('link', { name: /^links,/i }));
+    });
+    expect(global.IntersectionObserver).not.toHaveBeenCalled();
+    expect(sendEventBeacon).not.toHaveBeenCalled();
   });
 
   it('does not track views or clicks when event tracking is disabled', async () => {
@@ -207,27 +245,6 @@ describe('Gist', () => {
     expect(global.IntersectionObserver).not.toHaveBeenCalled();
     expect(sendEventBeacon).not.toHaveBeenCalled();
   });
-
-  it.each([{ enabled: false }, { enabled: true, value: 'gist' }])(
-    'omits Lite view and click tracking with toggle %j',
-    eventTracking => {
-      const toggles = { eventTracking };
-      const markup = renderToStaticMarkup(
-        <AllTheProviders isLite toggles={toggles}>
-          <GistWithContext toggles={toggles} />
-        </AllTheProviders>,
-      );
-      const container = document.createElement('div');
-      container.innerHTML = markup;
-
-      expect(container.querySelector('[data-static-reverb-view]')).toBeNull();
-      expect(
-        container.querySelector('[data-static-reverb-view-duration]'),
-      ).toBeNull();
-      expect(container.querySelector('[data-static-reverb-click]')).toBeNull();
-      expect(container.querySelectorAll('a')).toHaveLength(2);
-    },
-  );
 
   it('tracks links nested inside inline language blocks', async () => {
     const blocks = JSON.parse(JSON.stringify(fixtureData));

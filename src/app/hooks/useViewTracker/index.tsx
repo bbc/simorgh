@@ -262,10 +262,6 @@ export default (
   viewDurationMs = VIEWED_DURATION_MS,
 ): any => {
   const { isLite } = use(RequestContext);
-  const { trackingIsEnabled } = useTrackingToggle(
-    eventTrackingData?.componentName,
-  );
-
   const viewTracker = getComponentViewTracker(
     eventTrackingData,
     viewDurationMs,
@@ -276,14 +272,9 @@ export default (
     eventType: VIEW_EVENT,
   });
 
-  if (isLite && !trackingIsEnabled) return {};
-
   return isLite
     ? {
         [STATIC_REVERB_VIEW_TRACKING]: reverbStaticUrl,
-        ...(viewDurationMs !== VIEWED_DURATION_MS && {
-          'data-static-reverb-view-duration': viewDurationMs,
-        }),
       }
     : {
         ref: viewTracker,

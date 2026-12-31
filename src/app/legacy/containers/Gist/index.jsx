@@ -15,8 +15,10 @@ import InlineSpan from '#app/components/InlineSpan';
 import UrlLinkBlock from '#app/components/UrlLinkBlock';
 import useViewTracker from '#hooks/useViewTracker';
 import useClickTrackerHandler from '#hooks/useClickTrackerHandler';
+import useTrackingToggle from '#hooks/useTrackingToggle';
 import Text from '#containers/Text';
 import { GridItemLarge } from '#components/Grid';
+import { RequestContext } from '#contexts/RequestContext';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import UnorderedList from '../BulletedList';
 import BulletedListItem from '../BulletedListItem';
@@ -92,11 +94,18 @@ const GistList = styled(UnorderedList)`
 const eventTrackingData = { componentName: 'gist' };
 
 const GistLink = ({ locator, ...props }) => {
+  const { trackingIsEnabled } = useTrackingToggle('gist');
   const clickTracker = useClickTrackerHandler({
     ...eventTrackingData,
     url: locator,
   });
-  return <UrlLinkBlock locator={locator} {...props} {...clickTracker} />;
+  return (
+    <UrlLinkBlock
+      locator={locator}
+      {...props}
+      {...(trackingIsEnabled && clickTracker)}
+    />
+  );
 };
 
 const GistInline = ({ blocks, language }) => (
@@ -116,7 +125,7 @@ const GistListItem = props => (
   />
 );
 
-const componentsToRender = (dir, bulletPointColour) => {
+const componentsToRender = (dir, bulletPointColour, isLite) => {
   const textRenderers = {
     unorderedList: props => (
       <GistList
@@ -124,7 +133,7 @@ const componentsToRender = (dir, bulletPointColour) => {
         direction={dir === 'rtl' ? 'right' : 'left'}
         bulletPointShape="square"
         bulletPointColour={bulletPointColour}
-        listItemComponent={GistListItem}
+        listItemComponent={isLite ? undefined : GistListItem}
       />
     ),
   };
@@ -135,18 +144,19 @@ const componentsToRender = (dir, bulletPointColour) => {
 
 const Gist = ({ blocks }) => {
   const { dir, translations } = use(ServiceContext);
+  const { isLite } = use(RequestContext);
   const {
     palette: { GREY_6: bulletPointColour },
   } = useTheme();
   const gistTitle = translations?.gist ?? 'At a glance';
   const viewTracker = useViewTracker(eventTrackingData, 5000);
   const renderers = useMemo(
-    () => componentsToRender(dir, bulletPointColour),
-    [dir, bulletPointColour],
+    () => componentsToRender(dir, bulletPointColour, isLite),
+    [dir, bulletPointColour, isLite],
   );
   return (
     <GridItemLarge role="region" aria-labelledby="gist-title">
-      <GistWrapper dir={dir} {...viewTracker}>
+      <GistWrapper dir={dir} {...(!isLite && viewTracker)}>
         <GistIntroduction id="gist-title">{gistTitle}</GistIntroduction>
         <Blocks blocks={blocks} componentsToRender={renderers} />
       </GistWrapper>
