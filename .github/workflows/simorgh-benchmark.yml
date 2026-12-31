@@ -136,7 +136,7 @@ jobs:
               `${marker}\n# Benchmark results`,
               ...reports.map(({ sections }) => sections),
               reports.find(({ key }) => key)?.key,
-              `Measured at ${head.sha} in [this workflow run](${runUrl}).`,
+              `Measured at ${head.sha} in [this workflow run](${runUrl}). To re-run it, open the run and choose "Re-run all jobs".`,
             ]
               .filter(Boolean)
               .join('\n\n');
