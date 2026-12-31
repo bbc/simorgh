@@ -150,7 +150,7 @@ const createSection = (
   { verdict, description }: Overview,
   content: string,
 ) => `<details${verdict === 'no-regression' ? '' : ' open'}>
-<summary><h3>${ICONS[verdict]} ${title}<br><sub>${description}</sub></h3></summary>
+<summary><h3>${title}<br><sub>${ICONS[verdict]} ${description}</sub></h3></summary>
 
 ${content}
 
