@@ -2,6 +2,7 @@ import {
   BROWSER_ROUNDS,
   CPU_SLOWDOWN,
   getUrl,
+  MIN_AVERAGE_TIMING_CHANGE,
   MIN_IMAGES_CHANGE_BYTES,
   MIN_LAYOUT_SHIFT_CHANGE,
   MIN_MAIN_THREAD_CHANGE,
@@ -13,7 +14,7 @@ import {
   PAGES,
   REQUESTS_PER_ROUND,
 } from './config.ts';
-import { compareTimings, getChangeVerdict, median } from './stats.ts';
+import { compareTimings, getChangeVerdict, mean, median } from './stats.ts';
 import type { Comparison, Verdict } from './stats.ts';
 import type {
   BrowserMetrics,
@@ -33,6 +34,7 @@ const ICONS: Record<Verdict, string> = {
   regression: '🔴',
   improvement: '🟢',
   'no-regression': '⚪',
+  'slightly-slower': '🟠',
   inconclusive: '🟡',
 };
 
@@ -112,6 +114,9 @@ const createOverview = (verdicts: Verdict[], regressionDescription: string) => {
   if (count('regression')) {
     return `${ICONS.regression} ${describeCount(count('regression'))} ${regressionDescription}`;
   }
+  if (count('slightly-slower')) {
+    return `${ICONS['slightly-slower']} ${describeCount(count('slightly-slower'))} slightly slower, but under the limit`;
+  }
   if (count('inconclusive')) {
     return `${ICONS.inconclusive} No regressions detected, but ${describeCount(count('inconclusive'))} too noisy to be sure`;
   }
@@ -126,6 +131,7 @@ const summariseTiming = (latency: Comparison): Summary => {
   const descriptions: Record<Verdict, string> = {
     regression: `${change} slower`,
     improvement: `${change} faster`,
+    'slightly-slower': 'Slightly slower',
     inconclusive: 'Too noisy to tell',
     'no-regression': '',
   };
@@ -264,9 +270,14 @@ const summariseBrowserResult = ({
 
   return {
     verdict:
-      (['regression', 'inconclusive', 'improvement'] as const).find(value =>
-        verdicts.includes(value),
-      ) ?? 'no-regression',
+      (
+        [
+          'regression',
+          'slightly-slower',
+          'inconclusive',
+          'improvement',
+        ] as const
+      ).find(value => verdicts.includes(value)) ?? 'no-regression',
     row: [name, ...cells.map(({ cell }) => cell)],
     detailedRow: [
       name,
@@ -297,6 +308,20 @@ export const createServerReport = (
   const timingSummaries = new Map(
     timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
   );
+  const averageChange = mean(timings.map(({ latency }) => latency.change));
+  const averageVerdict = getChangeVerdict(
+    { base: 0, head: averageChange },
+    MIN_AVERAGE_TIMING_CHANGE,
+  );
+  const describedAverage = `${Math.abs(averageChange * 100).toFixed(1)}% ${averageChange > 0 ? 'slower' : 'faster'} on average`;
+  const timingVerdicts = getVerdicts(timingSummaries);
+  const slowerPages = timingVerdicts.filter(
+    verdict => verdict === 'regression',
+  ).length;
+  const timingOverview =
+    averageVerdict === 'regression'
+      ? `${ICONS.regression} ${describedAverage} across all pages, with ${slowerPages} of ${timingVerdicts.length} over the ${minTimingChange} limit`
+      : createOverview(timingVerdicts, 'slower');
   const sizeSummaries = new Map(
     results.map(result => [result.url, summariseSizes(result)]),
   );
@@ -310,7 +335,7 @@ export const createServerReport = (
   const requests = results[0].rounds.length * REQUESTS_PER_ROUND;
 
   return {
-    overview: `- **Server rendering:** ${createOverview(getVerdicts(timingSummaries), 'slower')}
+    overview: `- **Server rendering:** ${timingOverview}
 - **Page weight:** ${createOverview(getVerdicts(sizeSummaries), 'heavier')}
 - **Build output:** ${buildOverview}`,
     sections: `## Server rendering
@@ -319,8 +344,12 @@ Typical response time.
 
 ${createPlatformTable(timingSummaries)}
 
+**All pages:** ${createCell(averageVerdict, describedAverage, [])}
+
 <details>
 <summary>Detailed timings</summary>
+
+Average change across all pages: ${percent(averageChange)}. This is flagged from ${MIN_AVERAGE_TIMING_CHANGE * 100}%, as it varies much less than any single page. It shows up changes to shared code that slow every page down a little.
 
 Medians from ${requests} requests per page to each version, before → after the PR. The range in brackets is where the real change is likely to be (95% confidence interval).
 
@@ -424,6 +453,7 @@ const KEY = `## Key
 - ${ICONS.regression} Regression: more than ${minTimingChange} slower and unlikely to be noise, or at least ${minSizeChange} larger
 - ${ICONS.improvement} Improvement: the same limits in the other direction
 - ${ICONS['no-regression']} No change: no sign of a regression above ${minTimingChange}, or a size change under ${minSizeChange}. The browser and build output sections have their own limits. Smaller differences are in the detailed figures
+- ${ICONS['slightly-slower']} Slightly slower: likely to be a real slowdown, but not clearly above the ${minTimingChange} limit
 - ${ICONS.inconclusive} Too noisy to tell: at least ${(MIN_TIMING_CHANGE / 2) * 100}% slower, but the measurements varied too much to be sure, so try running it again
 - – Not benchmarked
 

@@ -8,6 +8,7 @@ export type Verdict =
   | 'regression'
   | 'improvement'
   | 'no-regression'
+  | 'slightly-slower'
   | 'inconclusive';
 
 export type Comparison = {
@@ -18,6 +19,9 @@ export type Comparison = {
   high: number;
   verdict: Verdict;
 };
+
+export const mean = (values: number[]) =>
+  values.reduce((total, value) => total + value, 0) / values.length;
 
 export const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -50,7 +54,7 @@ const getTimingVerdict = (
   if (high < 0 && change < -minChange) return 'improvement';
   // A wide interval alone isn't worth raising if the typical change is small
   if (high < minChange || change < minChange / 2) return 'no-regression';
-  return 'inconclusive';
+  return low > 0 ? 'slightly-slower' : 'inconclusive';
 };
 
 type Sample = PerVersion<number> & { session: number };

@@ -51,6 +51,8 @@ export const BROWSER_ROUNDS = 6;
 export const CPU_SLOWDOWN = 4;
 
 export const MIN_TIMING_CHANGE = 0.05;
+// The average across every page is much steadier than any single page
+export const MIN_AVERAGE_TIMING_CHANGE = 0.02;
 export const MIN_SIZE_CHANGE_BYTES = 1024;
 // These cover the whole app, so small changes are expected in most PRs
 export const MIN_TOTAL_JS_CHANGE_BYTES = 5 * 1024;
