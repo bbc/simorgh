@@ -17,10 +17,10 @@ import {
   SESSIONS,
 } from './config.ts';
 import {
+  compareAverages,
   compareRounds,
   compareTimings,
   getChangeVerdict,
-  mean,
   median,
 } from './stats.ts';
 import type { Comparison, Verdict } from './stats.ts';
@@ -329,23 +329,7 @@ const createTimingReport = (results: PageResult[]) => {
   const timingSummaries = new Map(
     timings.map(({ url, latency }) => [url, summariseTiming(latency)]),
   );
-  // Every page has the same rounds in the same order, apart from any rechecks,
-  // so each one can be averaged
-  const average = compareTimings(
-    results[0].rounds
-      .filter(({ session }) => session < SESSIONS)
-      .map(({ session }, index) => ({
-        session,
-        base: 1,
-        head: mean(
-          results.map(({ rounds }) => {
-            const { base, head } = rounds[index].latency;
-            return head / base;
-          }),
-        ),
-      })),
-    MIN_AVERAGE_TIMING_CHANGE,
-  );
+  const average = compareAverages(results);
   const describedAverage = `${Math.abs(average.change * 100).toFixed(1)}% ${average.change > 0 ? 'slower' : 'faster'} on average`;
   const timingVerdicts = getVerdicts(timingSummaries);
   const slowerPages = timingVerdicts.filter(

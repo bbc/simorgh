@@ -1,5 +1,10 @@
-import { MIN_SIZE_CHANGE_BYTES, MIN_TIMING_CHANGE } from './config.ts';
-import type { PerVersion, Round } from './types.ts';
+import {
+  MIN_AVERAGE_TIMING_CHANGE,
+  MIN_SIZE_CHANGE_BYTES,
+  MIN_TIMING_CHANGE,
+  SESSIONS,
+} from './config.ts';
+import type { PageResult, PerVersion, Round } from './types.ts';
 
 const BOOTSTRAP_SAMPLES = 2000;
 const CONFIDENCE = 0.95;
@@ -20,7 +25,7 @@ export type Comparison = {
   verdict: Verdict;
 };
 
-export const mean = (values: number[]) =>
+const mean = (values: number[]) =>
   values.reduce((total, value) => total + value, 0) / values.length;
 
 export const median = (values: number[]) => {
@@ -101,6 +106,28 @@ export const compareTimings = (
 export const compareRounds = (rounds: Round[], metric: 'cpu' | 'latency') =>
   compareTimings(
     rounds.map(({ session, ...metrics }) => ({ session, ...metrics[metric] })),
+  );
+
+// Every page has the same rounds in the same order, apart from any rechecks, so
+// each one can be averaged. Averaging the ratios directly would make identical
+// versions look slightly slower, as a doubling outweighs a halving.
+export const compareAverages = (results: PageResult[]) =>
+  compareTimings(
+    results[0].rounds
+      .filter(({ session }) => session < SESSIONS)
+      .map(({ session }, index) => ({
+        session,
+        base: 1,
+        head: Math.exp(
+          mean(
+            results.map(({ rounds }) => {
+              const { base, head } = rounds[index].latency;
+              return Math.log(head / base);
+            }),
+          ),
+        ),
+      })),
+    MIN_AVERAGE_TIMING_CHANGE,
   );
 
 export const getChangeVerdict = (
