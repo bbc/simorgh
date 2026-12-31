@@ -68,6 +68,7 @@ const BROWSER_HEADINGS = [
 ];
 
 const MAX_ERROR_LENGTH = 200;
+const MAX_ERRORS_PER_PAGE = 5;
 
 const PLATFORMS = Object.keys(PLATFORM_HEADINGS) as Platform[];
 
@@ -268,6 +269,15 @@ const getNewErrors = (rounds: BrowserResult['rounds']) => {
 const formatError = (error: string) =>
   `\`${error.replace(/[`\s]+/g, ' ').slice(0, MAX_ERROR_LENGTH)}\``;
 
+const listErrors = (name: string, errors: string[]) => {
+  const hidden = errors.length - MAX_ERRORS_PER_PAGE;
+
+  return [
+    ...errors.slice(0, MAX_ERRORS_PER_PAGE).map(formatError),
+    ...(hidden > 0 ? [`and ${hidden} more`] : []),
+  ].map(error => `- ${name}: ${error}`);
+};
+
 const summariseBrowserResult = ({
   name,
   rounds,
@@ -344,7 +354,7 @@ const summariseBrowserResult = ({
   const verdicts = cells.map(({ verdict }) => verdict);
 
   return {
-    newErrors: newErrors.map(error => `- ${name}: ${formatError(error)}`),
+    newErrors: listErrors(name, newErrors),
     verdict: getMostSevere(verdicts),
     row: [name, ...cells.map(({ cell }) => cell)],
     detailedRow: [
