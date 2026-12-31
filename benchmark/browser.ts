@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import type { Browser, BrowserContext } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -7,6 +7,7 @@ import { BROWSER_ROUNDS, CPU_SLOWDOWN, PAGES } from './config.ts';
 import { startAppServer } from './servers.ts';
 import type { AppServer } from './servers.ts';
 import type {
+  BrowserLoad,
   BrowserMetrics,
   BrowserResult,
   PerVersion,
@@ -97,7 +98,7 @@ const handleRequests = async (
   appOrigin: string,
 ) => {
   const totals = { requests: 0, images: 0 };
-  const errors: unknown[] = [];
+  const imageErrors: unknown[] = [];
 
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -123,14 +124,33 @@ const handleRequests = async (
         return await route.fulfill(image);
       } catch (error) {
         // Rethrown once the page has loaded, as Playwright can't pass it on
-        errors.push(error);
+        imageErrors.push(error);
       }
     }
 
     return route.abort();
   });
 
-  return { totals, errors };
+  return { totals, imageErrors };
+};
+
+const collectErrors = (page: Page, appOrigin: string) => {
+  const errors = new Set<string>();
+
+  page.on('pageerror', ({ message }) => {
+    // The port is different for each version, so would look like a new error
+    errors.add(message.replaceAll(appOrigin, ''));
+  });
+  page.on('response', response => {
+    const { origin, pathname } = new URL(response.url());
+    const isFirstParty = [appOrigin, STATIC_ASSETS_ORIGIN].includes(origin);
+
+    if (isFirstParty && response.status() >= 400) {
+      errors.add(`${pathname} returned ${response.status()}`);
+    }
+  });
+
+  return errors;
 };
 
 const collectMetrics = () => {
@@ -160,7 +180,7 @@ const loadPage = async (
   appDir: string,
   server: AppServer,
   path: string,
-): Promise<BrowserMetrics> => {
+): Promise<BrowserLoad> => {
   const context = await browser.newContext({
     viewport: { width: 412, height: 823 },
     deviceScaleFactor: 2,
@@ -170,12 +190,13 @@ const loadPage = async (
   });
 
   try {
-    const { totals, errors } = await handleRequests(
+    const { totals, imageErrors } = await handleRequests(
       context,
       appDir,
       server.origin,
     );
     const page = await context.newPage();
+    const errors = collectErrors(page, server.origin);
     await page.addInitScript(collectMetrics);
 
     const devTools = await context.newCDPSession(page);
@@ -200,11 +221,15 @@ const loadPage = async (
     // On slower machines the network can go idle before the last requests start
     await devTools.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await sleep(SETTLE_MS);
-    if (errors.length) throw errors[0];
+    if (imageErrors.length) throw imageErrors[0];
+    if (page.url() !== `${server.origin}${path}`) {
+      errors.add(`Redirected to ${page.url().replace(server.origin, '')}`);
+    }
     const { layoutShift } = await getPageMetrics();
 
     return {
       ...totals,
+      errors: [...errors],
       layoutShift,
       blockingTime,
       mainThreadTime: taskDuration.value * 1000,

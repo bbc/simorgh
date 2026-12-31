@@ -62,7 +62,10 @@ const BROWSER_HEADINGS = [
   'Requests',
   'Images',
   'Layout shift',
+  'Errors',
 ];
+
+const MAX_ERROR_LENGTH = 200;
 
 const PLATFORMS = Object.keys(PLATFORM_HEADINGS) as Platform[];
 
@@ -244,6 +247,22 @@ const summariseBuildSizes = ({ base, head }: PerVersion<BuildSizes>) =>
 const formatDetailedTiming = (timing: Comparison) =>
   `${beforeAndAfter(timing, 'ms')}, ${percent(timing.change)} (${percent(timing.low)} to ${percent(timing.high)})`;
 
+const getNewErrors = (rounds: BrowserResult['rounds']) => {
+  const baseErrors = new Set(rounds.flatMap(({ base }) => base.errors));
+  const headErrors = new Set(rounds.flatMap(({ head }) => head.errors));
+
+  // An error in a single load could be a one-off
+  return [...headErrors].filter(
+    error =>
+      !baseErrors.has(error) &&
+      rounds.filter(({ head }) => head.errors.includes(error)).length >=
+        rounds.length / 2,
+  );
+};
+
+const formatError = (error: string) =>
+  `\`${error.replace(/[`\s]+/g, ' ').slice(0, MAX_ERROR_LENGTH)}\``;
+
 const summariseBrowserResult = ({
   name,
   rounds,
@@ -251,7 +270,12 @@ const summariseBrowserResult = ({
   verdict: Verdict;
   row: string[];
   detailedRow: string[];
+  newErrors: string[];
 } => {
+  const newErrors = getNewErrors(rounds);
+  const errorVerdict: Verdict = newErrors.length
+    ? 'regression'
+    : 'no-regression';
   const getMedians = (metric: keyof BrowserMetrics) => ({
     base: median(rounds.map(({ base }) => base[metric])),
     head: median(rounds.map(({ head }) => head[metric])),
@@ -306,10 +330,16 @@ const summariseBrowserResult = ({
       ({ base, head }) =>
         `${Math.abs(head - base).toFixed(3)} ${head > base ? 'more' : 'less'}`,
     ),
+    {
+      verdict: errorVerdict,
+      cell: createCell(errorVerdict, `${newErrors.length} new`, []),
+      detail: `${ICONS[errorVerdict]} ${newErrors.length} new`,
+    },
   ];
   const verdicts = cells.map(({ verdict }) => verdict);
 
   return {
+    newErrors: newErrors.map(error => `- ${name}: ${formatError(error)}`),
     verdict: getMostSevere(verdicts),
     row: [name, ...cells.map(({ cell }) => cell)],
     detailedRow: [
@@ -474,6 +504,14 @@ export const createServerReport = (
 export const createBrowserReport = (results: BrowserResult[]) => {
   const browserSummaries = results.map(summariseBrowserResult);
   const verdicts = browserSummaries.map(({ verdict }) => verdict);
+  const newErrors = browserSummaries.flatMap(summary => summary.newErrors);
+  const errorList = newErrors.length
+    ? `
+**New errors**, which could mean the page is broken. That can also make its other figures look better.
+
+${newErrors.join('\n')}
+`
+    : '';
 
   return createSection(
     'In the browser',
@@ -484,7 +522,7 @@ ${createTable(
   ['Page', ...BROWSER_HEADINGS],
   browserSummaries.map(({ row }) => row),
 )}
-
+${errorList}
 <details>
 <summary>Detailed browser figures</summary>
 
@@ -495,7 +533,7 @@ ${createTable(
   browserSummaries.map(({ detailedRow }) => detailedRow),
 )}
 
-A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Errors are JS errors, redirects and any of our own files that fail to load, and are only flagged if they're new. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
   );

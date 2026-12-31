@@ -164,6 +164,9 @@ export const startAppServer = async ({
       if (!response.ok) {
         throw createError(`${page} returned ${response.status}`);
       }
+      if (response.redirected) {
+        throw createError(`${page} redirected to ${response.url}`);
+      }
       return { html, latency };
     },
   };

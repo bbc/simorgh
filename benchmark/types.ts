@@ -29,10 +29,12 @@ export type BrowserMetrics = {
   mainThreadTime: number;
 };
 
+export type BrowserLoad = BrowserMetrics & { errors: string[] };
+
 export type BrowserResult = {
   name: string;
   path: string;
-  rounds: PerVersion<BrowserMetrics>[];
+  rounds: PerVersion<BrowserLoad>[];
 };
 
 export type PageResult = {
