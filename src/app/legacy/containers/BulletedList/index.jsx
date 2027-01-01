@@ -21,6 +21,7 @@ const BulletedListContainer = ({
   className = '',
   blockGroupType,
   blockGroupIndex,
+  listItemComponent = undefined,
   ...rest
 }) => {
   const eventTrackingData = {
@@ -43,9 +44,10 @@ const BulletedListContainer = ({
           blocks={blocks}
           componentsToRender={{
             listItem:
-              blockGroupType === 'listWithLink'
+              listItemComponent ||
+              (blockGroupType === 'listWithLink'
                 ? withClickHandler(listItem, handleClickTracking)
-                : listItem,
+                : listItem),
           }}
         />
       </BulletedList>

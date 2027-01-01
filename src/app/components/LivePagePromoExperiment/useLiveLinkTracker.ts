@@ -8,6 +8,8 @@ import makeRelativeUrlPath from '#app/lib/utilities/makeRelativeUrlPath';
 import { LIVE_PAGE_PROMO_EXPERIMENT_SERVICES } from './config';
 import { hasEnrolled, isWithinActivationVisit } from './engagementTracking';
 
+const trackedEvents = new WeakSet<object>();
+
 const isLivePageUrl = (href: string) => {
   const destination = new URL(href, window.location.origin);
   const isBBCUrl =
@@ -25,7 +27,7 @@ const useLiveLinkTracker = () => {
   const { trackingIsEnabled } = useTrackingToggle('live-link-click');
 
   return useCallback(
-    (href?: string) => {
+    (href?: string, event?: object) => {
       const userId = optimizely?.user.id;
       if (
         !href ||
@@ -45,7 +47,9 @@ const useLiveLinkTracker = () => {
 
       if (!isLivePageUrl(href)) return null;
 
+      if (event && trackedEvents.has(event)) return optimizely;
       optimizely.track('live-link-click', userId, optimizely.user.attributes);
+      if (event) trackedEvents.add(event);
       return optimizely;
     },
     [optimizely, trackingIsEnabled, isAmp, isLite, isApp, pageType, service],

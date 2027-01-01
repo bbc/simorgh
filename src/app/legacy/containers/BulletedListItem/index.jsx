@@ -8,7 +8,12 @@ const withClickHandler = (Component, clickHandler) => props => (
   <Component {...props} onClick={clickHandler} />
 );
 
-const BulletedListItemContainer = ({ blocks, onClick }) => {
+const BulletedListItemContainer = ({
+  blocks,
+  onClick,
+  urlLinkComponent = UrlLinkBlock,
+  inlineComponent = inline,
+}) => {
   const contentBlocks = blocks.map(block => block.model.blocks || block).flat();
 
   return (
@@ -17,10 +22,10 @@ const BulletedListItemContainer = ({ blocks, onClick }) => {
         blocks={contentBlocks}
         componentsToRender={{
           fragment,
-          inline,
+          inline: inlineComponent,
           urlLink: onClick
-            ? withClickHandler(UrlLinkBlock, onClick)
-            : UrlLinkBlock,
+            ? withClickHandler(urlLinkComponent, onClick)
+            : urlLinkComponent,
         }}
       />
     </BulletedListItem>

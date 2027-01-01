@@ -120,10 +120,7 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
           if (!isDismissal) {
             event.stopPropagation();
 
-            if (
-              !isNavigationHandledByApp &&
-              (!preventNavigation || isNotModifiedLeftClick(event))
-            ) {
+            if (!isNavigationHandledByApp && isNotModifiedLeftClick(event)) {
               event.preventDefault();
             }
           }
@@ -157,7 +154,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             });
           }
 
-          const liveLinkOptimizely = !isDismissal && trackLiveLink(nextPageUrl);
+          const liveLinkOptimizely =
+            !isDismissal && trackLiveLink(nextPageUrl, event);
 
           try {
             const pianoClickTrackingData = {
@@ -219,7 +217,8 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
             if (
               nextPageUrl &&
               !preventNavigation &&
-              !isNavigationHandledByApp
+              !isNavigationHandledByApp &&
+              isNotModifiedLeftClick(event)
             ) {
               try {
                 if (optimizely) {
@@ -279,7 +278,6 @@ const useClickTrackerHandler = (eventTrackingData = {}) => {
 export default (eventTrackingData = {}) => {
   const { isAmp } = use(RequestContext);
   const isHydrated = useHydrationDetection();
-
   const clickTracker = useClickTrackerHandler(eventTrackingData);
 
   const enableStaticTracking = !isHydrated && !isAmp;

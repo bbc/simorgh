@@ -284,6 +284,100 @@ describe('useViewTracker', () => {
     });
 
     describe('View tracking - Reverb', () => {
+      it('requires the configured duration continuously in view before sending a view', async () => {
+        const { result } = renderHook(
+          () => useViewTracker(trackingData, 5000),
+          {
+            wrapper: props => wrapper({ ...props, atiData: atiAnalytics }),
+          },
+        );
+        const element = document.createElement('div');
+        await result.current.ref(element);
+        const observer = getObserverInstance(element);
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true, intersectionRatio: 1 }],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(4999);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true, intersectionRatio: 0.25 }],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(5000);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+
+        act(() => {
+          triggerIntersection({
+            changes: [{ isIntersecting: true, intersectionRatio: 0.5 }],
+            observer,
+          });
+        });
+        await act(async () => {
+          jest.advanceTimersByTime(5000);
+        });
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      });
+
+      it('uses the latest batched visibility and restarts the timer after an intervening exit', async () => {
+        const { result } = renderHook(
+          () => useViewTracker(trackingData, 5000),
+          { wrapper: props => wrapper({ ...props, atiData: atiAnalytics }) },
+        );
+        const element = document.createElement('div');
+        await result.current.ref(element);
+        const observer = getObserverInstance(element);
+        const entry = (intersectionRatio: number) => ({
+          target: element,
+          isIntersecting: true,
+          intersectionRatio,
+        });
+
+        act(() => {
+          triggerIntersection({ changes: [entry(0.75)], observer });
+        });
+        act(() => {
+          jest.advanceTimersByTime(4000);
+          triggerIntersection({
+            changes: [entry(0.75), entry(0.25)],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(5000);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+
+        act(() => {
+          triggerIntersection({ changes: [entry(0.75)], observer });
+        });
+        act(() => {
+          jest.advanceTimersByTime(4000);
+          triggerIntersection({
+            changes: [entry(0.25), entry(0.75)],
+            observer,
+          });
+        });
+        act(() => {
+          jest.advanceTimersByTime(4999);
+        });
+        expect(reverbMock.userActionEvent).not.toHaveBeenCalled();
+        await act(async () => {
+          jest.advanceTimersByTime(1);
+        });
+        expect(reverbMock.userActionEvent).toHaveBeenCalledTimes(1);
+      });
+
       it('should return a function that can be assigned to an element to observe for intersections', async () => {
         const { result } = renderHook(() => useViewTracker(trackingData), {
           wrapper,

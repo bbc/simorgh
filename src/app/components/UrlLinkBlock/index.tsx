@@ -19,12 +19,19 @@ type Props = {
   isExternal?: boolean;
   blocks: OptimoBlock[];
   onClick?: (event: MouseEvent<HTMLElement>) => void;
+  'data-static-reverb-click'?: string;
 };
 
 const getLinkText = (blocks: OptimoBlock[]) =>
   (blocks?.[0]?.model as { text?: string } | undefined)?.text ?? null;
 
-const UrlLinkBlock = ({ locator, isExternal, blocks, onClick }: Props) => {
+const UrlLinkBlock = ({
+  locator,
+  isExternal,
+  blocks,
+  onClick,
+  'data-static-reverb-click': staticClickTracking,
+}: Props) => {
   const { externalLinkText } = use(ServiceContext);
   const trackLiveLink = useLiveLinkTracker();
 
@@ -33,7 +40,7 @@ const UrlLinkBlock = ({ locator, isExternal, blocks, onClick }: Props) => {
     if (event.defaultPrevented || !isValidClick(event)) return;
 
     const { href } = event.currentTarget as HTMLAnchorElement;
-    const optimizely = trackLiveLink(href);
+    const optimizely = trackLiveLink(href, event);
     if (!optimizely || !isNotModifiedLeftClick(event)) return;
 
     event.preventDefault();
@@ -51,6 +58,7 @@ const UrlLinkBlock = ({ locator, isExternal, blocks, onClick }: Props) => {
         isExternal ? `${getLinkText(blocks)}${externalLinkText}` : undefined
       }
       onClick={handleClick}
+      data-static-reverb-click={staticClickTracking}
     >
       <Blocks blocks={blocks} componentsToRender={componentsToRender} />
     </InlineLink>

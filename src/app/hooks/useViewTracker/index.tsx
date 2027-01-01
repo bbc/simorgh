@@ -29,6 +29,7 @@ type ViewTrackerEventTrackingData = EventTrackingData & {
 
 const getComponentViewTracker = (
   eventTrackingData?: ViewTrackerEventTrackingData,
+  viewDurationMs = VIEWED_DURATION_MS,
 ) => {
   const { viewTrackerKey } = eventTrackingData || {};
   const {
@@ -71,6 +72,7 @@ const getComponentViewTracker = (
   const [componentHasComeIntoView, setComponentHasComeIntoView] =
     useState(alwaysInView);
   const [eventSent, setEventSent] = useState(false);
+  const [visibilityReset, setVisibilityReset] = useState(0);
   const { trackingIsEnabled } = useTrackingToggle(componentName);
 
   const { service } = use(ServiceContext);
@@ -165,7 +167,7 @@ const getComponentViewTracker = (
         }
 
         timer.current = null;
-      }, VIEWED_DURATION_MS);
+      }, viewDurationMs);
     } else {
       // @ts-expect-error current timer will not be null
       clearTimeout(timer.current);
@@ -205,6 +207,8 @@ const getComponentViewTracker = (
     isPersonalisationOn,
     viewThreshold,
     optimizelyComponentName,
+    viewDurationMs,
+    visibilityReset,
   ]);
   const viewTracker = useCallback(
     async (element: HTMLElement | null) => {
@@ -223,6 +227,14 @@ const getComponentViewTracker = (
           // @ts-expect-error current element won't be null
           observer.current = await getIntersectionObserver({
             threshold: viewThreshold,
+            requireVisibilityThreshold: viewDurationMs !== VIEWED_DURATION_MS,
+            onVisibilityLoss: () => {
+              if (timer.current) {
+                clearTimeout(timer.current);
+                timer.current = null;
+                setVisibilityReset(value => value + 1);
+              }
+            },
             componentViewStateSetter: setComponentHasComeIntoView,
           });
         }
@@ -238,16 +250,22 @@ const getComponentViewTracker = (
       alwaysInView,
       viewTrackerKey,
       attributedExperiment,
+      viewDurationMs,
     ],
   );
 
   return viewTracker;
 };
 
-export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
+export default (
+  eventTrackingData?: ViewTrackerEventTrackingData,
+  viewDurationMs = VIEWED_DURATION_MS,
+): any => {
   const { isLite } = use(RequestContext);
-
-  const viewTracker = getComponentViewTracker(eventTrackingData);
+  const viewTracker = getComponentViewTracker(
+    eventTrackingData,
+    viewDurationMs,
+  );
 
   const reverbStaticUrl = constructReverbUrl({
     eventTrackingData,
