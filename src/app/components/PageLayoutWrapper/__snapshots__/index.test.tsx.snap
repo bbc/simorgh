@@ -1321,6 +1321,7 @@ body.simorgh-player-fullscreen .emotion-1 {
             </div>
           </div>
           <div
+            aria-modal="false"
             class="emotion-83 emotion-84"
             data-e2e="dropdown-nav"
             height="0"

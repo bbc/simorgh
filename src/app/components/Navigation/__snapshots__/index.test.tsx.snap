@@ -825,6 +825,7 @@ exports[`Navigation Page-type navigation attribution announces Home when on a HO
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-28 emotion-29"
               data-e2e="dropdown-nav"
               height="0"
@@ -1691,6 +1692,7 @@ exports[`Navigation Page-type navigation attribution highlights dropdown item wh
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-28 emotion-29"
               data-e2e="dropdown-nav"
               height="0"
@@ -5219,6 +5221,7 @@ exports[`Navigation should correctly render canonical navigation 1`] = `
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-24 emotion-25"
               data-e2e="dropdown-nav"
               height="0"
@@ -6073,6 +6076,7 @@ exports[`Navigation should correctly render canonical navigation on a URL not as
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-24 emotion-25"
               data-e2e="dropdown-nav"
               height="0"
@@ -6936,6 +6940,7 @@ exports[`Navigation should correctly render canonical navigation on non-home nav
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-24 emotion-25"
               data-e2e="dropdown-nav"
               height="0"
