@@ -60,14 +60,14 @@ const getFreePort = async () => {
 };
 
 const waitUntilReady = async (origin: string, child: ChildProcess) => {
-  const deadline = Date.now() + START_TIMEOUT_MS;
+  const signal = AbortSignal.timeout(START_TIMEOUT_MS);
 
-  while (Date.now() < deadline) {
+  while (!signal.aborted) {
     if (child.exitCode !== null) {
       throw new Error(`Server at ${origin} exited with ${child.exitCode}`);
     }
 
-    const isReady = await fetch(`${origin}/api/status`).then(
+    const isReady = await fetch(`${origin}/api/status`, { signal }).then(
       ({ ok }) => ok,
       () => false,
     );
