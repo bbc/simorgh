@@ -50,7 +50,7 @@
       "visualStyle": "INSITU",
       "position": 1
     },
-    "electionBanner": { "id": null },
+    "electionBanner": null,
     "supportingLinks": { "id": null, "position": null },
     "riddle": { "id": null, "isPredictor": false, "position": null },
     "ugcCampaign": { "id": null, "position": null },

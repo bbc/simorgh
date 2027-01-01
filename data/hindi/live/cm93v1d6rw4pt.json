@@ -49,9 +49,7 @@
       "visualStyle": "INSITU",
       "position": 2
     },
-    "electionBanner": {
-      "id": null
-    },
+    "electionBanner": null,
     "supportingLinks": {
       "id": null,
       "position": null
