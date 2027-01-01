@@ -78,6 +78,9 @@ const useFetchTopicPromos = ({ activeTabId }: Props) => {
             setIsError(true);
           }
         } catch (error) {
+          // The tab has changed or unmounted, so this request no longer owns the state
+          if (abortController?.signal.aborted) return;
+
           setTopicPromos([]);
           setIsLoading(false);
           setIsError(true);
