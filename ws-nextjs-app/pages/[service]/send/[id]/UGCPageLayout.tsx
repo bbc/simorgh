@@ -2,6 +2,7 @@ import { use } from 'react';
 import ATIAnalytics from '#app/components/ATIAnalytics';
 import Metadata from '#app/components/Metadata';
 import { AccountContext } from '#app/contexts/AccountContext';
+import { RequestContext } from '#app/contexts/RequestContext';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import styles, { buildImageBackground, fallbackBackground } from './styles';
 import { PageProps } from './types';
@@ -27,6 +28,7 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
     },
   } = use(ServiceContext);
   const { isSignedIn } = use(AccountContext);
+  const { isLite } = use(RequestContext);
 
   const {
     title,
@@ -49,8 +51,15 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
   const fields = sections?.flatMap(section => section.fields ?? []) ?? [];
 
   const isOpenCampaign = campaignStatus === 'open';
-  const showSignIn = isOpenCampaign && settings.signinRequired && !isSignedIn;
-  const showForm = isOpenCampaign && !showSignIn;
+  const showNoJsMessage = isOpenCampaign && isLite;
+  const isInteractiveCampaign = isOpenCampaign && !isLite;
+  const showSignIn =
+    isInteractiveCampaign && settings.signinRequired && !isSignedIn;
+  const showForm = isInteractiveCampaign && !showSignIn;
+
+  const noJsMessage = (
+    <GenericMessage heading={noJsHeading}>{noJsDescription}</GenericMessage>
+  );
 
   const metadataTitle = isOpenCampaign ? title : `${closedHeading}: ${title}`;
 
@@ -74,12 +83,9 @@ const UGCPageLayout = ({ initialScreen = 'form', pageData }: PageProps) => {
       <div css={styles.grid}>
         <div css={styles.primaryColumn}>
           <main role="main" css={styles.mainContent}>
-            <noscript>
-              <GenericMessage heading={noJsHeading}>
-                {noJsDescription}
-              </GenericMessage>
-            </noscript>
+            {!isLite && <noscript>{noJsMessage}</noscript>}
             <div css={styles.screenContainer}>
+              {showNoJsMessage && noJsMessage}
               {showSignIn && <SignInRequiredScreen />}
               {showForm && (
                 <FormContextProvider
