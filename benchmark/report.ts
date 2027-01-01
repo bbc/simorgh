@@ -423,7 +423,7 @@ Medians from ${requests} requests per page to each version, before → after the
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
-A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be down to normal variation. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly worse or inconclusive.
+A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be down to normal variation. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly worse or inconclusive. Below that it's shown as no change, even if the range is wide, as the typical change is small.
 
 CPU time is only for information, as it varies too much to flag regressions reliably.
 
@@ -557,7 +557,7 @@ ${createTable(
   browserSummaries.map(({ detailedRow }) => detailedRow),
 )}
 
-A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Errors are JS errors, redirects and any of our own files that fail to load, and are only flagged if they're new or happen much more often. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
+A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thread time, ${MIN_REQUESTS_CHANGE} request, ${formatThreshold(MIN_IMAGES_CHANGE_BYTES)} of images or ${MIN_LAYOUT_SHIFT_CHANGE} layout shift. Main thread time is shown as no change below ${(MIN_MAIN_THREAD_CHANGE / 2) * 100}%, even if the range is wide. Requests are everything the page asks for as it loads: HTML, JS, CSS, images, data and third-party scripts, including blocked ones. Errors are JS errors, redirects and any of our own files that fail to load, and are only flagged if they're new or happen much more often. Blocking time is only for information, as it varies too much to flag regressions reliably. Third-party scripts are blocked, and the page isn't scrolled, so images further down may not be counted.
 
 </details>`,
   );
