@@ -105,6 +105,7 @@ const CanonicalNavigationContainer = ({
   });
   const { navRef, navSlotRef, secondaryScrollRef, dropDownNavRef } = sticky;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const dropdown = dropDownNavRef.current;
@@ -135,25 +136,43 @@ const CanonicalNavigationContainer = ({
   );
   useMediaQuery(DROPDOWN_MAX_WIDTH_QUERY, handleDropdownBreakpointChange);
 
-  // Not every browser moves focus to a button when it is clicked, which would
-  // leave the reader's next Tab press carrying on from wherever they were
-  // before — usually the top of the page — rather than continuing into the
-  // dropdown they have just opened. Placing focus on the button explicitly
-  // makes that next press land on the first item of the dropdown everywhere.
+  // Capture the previously focused element when the dropdown opens and move focus
+  // to the menu button. This allows us to restore the user's position in the
+  // article when the dropdown closes, which is especially important for Android
+  // TalkBack users who navigate using swipe gestures. Not every browser moves
+  // focus to a button when it is clicked, which would leave the reader's next
+  // Tab press carrying on from wherever they were before — usually the top of
+  // the page — rather than continuing into the dropdown they have just opened.
+  // Placing focus on the button explicitly makes that next press land on the
+  // first item of the dropdown everywhere.
   useEffect(() => {
-    if (isOpen) menuButtonRef.current?.focus();
+    if (isOpen) {
+      // Capture focus when opening, before the user can navigate within the dropdown
+      previousFocusRef.current =
+        menuButtonRef.current ?? (document.activeElement as HTMLElement);
+      menuButtonRef.current?.focus();
+    }
   }, [isOpen]);
 
   // Closing the dropdown this way, rather than just letting it lose focus,
-  // returns focus to the button that opened it so the reader isn't left
-  // without a clear focus position once its contents are no longer reachable.
+  // returns focus to the user's previous position in the article so they
+  // aren't left without a clear focus position. For keyboard users, this
+  // restores focus to the menu button; for Android TalkBack users with swipe
+  // navigation, this restores their reading position in the article.
   useEffect(() => {
     if (!isOpen) return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       closeMenu();
-      menuButtonRef.current?.focus();
+
+      // Restore focus to where the user was before opening the dropdown
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus();
+      } else {
+        // Fallback to menu button if the previous element is no longer in DOM
+        menuButtonRef.current?.focus();
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);

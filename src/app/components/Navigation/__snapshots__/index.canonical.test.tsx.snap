@@ -535,6 +535,7 @@ exports[`Navigation - Canonical snapshots renders the navigation bar correctly 1
             role="presentation"
           >
             <div
+              aria-modal="false"
               class="emotion-11 emotion-12"
               data-e2e="dropdown-nav"
               height="0"
