@@ -568,9 +568,9 @@ const KEY = `---
 ${[
   `${ICONS.regression} Worse`,
   `${ICONS['slightly-slower']} Slightly worse`,
-  `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
+  `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   NOT_BENCHMARKED,
 ].join('<br>')}
 
