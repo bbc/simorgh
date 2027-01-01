@@ -1,0 +1,14 @@
+@use '@scss/themeTokens' as theme;
+
+.wrapper {
+  max-width: 100%;
+  margin-bottom: theme.$spacings-triple;
+
+  // Physical left/right rather than the logical shorthand
+  // (e.g. `margin-inline: theme.$spacings-full`): the values are symmetric,
+  // so RTL is unaffected, and Opera Mini doesn't support the shorthand.
+  @media #{theme.$mediaQueries-group-4-max-width} {
+    margin-left: theme.$spacings-full;
+    margin-right: theme.$spacings-full;
+  }
+}
