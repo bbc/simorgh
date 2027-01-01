@@ -5,6 +5,7 @@ node_modules
 coverage
 reports/*
 !reports/.keep
+.stryker-tmp
 log
 cypress/screenshots
 cypress/downloads
