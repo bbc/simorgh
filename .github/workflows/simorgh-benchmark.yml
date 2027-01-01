@@ -1,0 +1,188 @@
+name: Simorgh CI - Benchmark
+on:
+  pull_request:
+    types: [labeled, synchronize]
+permissions:
+  contents: read
+
+# Other labels get their own group, so that adding one doesn't cancel a running benchmark.
+# Re-runs wait instead of cancelling, as they could be for an older commit than the one running.
+concurrency:
+  group: benchmark-${{ github.event.pull_request.number }}-${{ github.event.label.name || 'benchmark' }}
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
+
+jobs:
+  benchmark:
+    if: >-
+      github.event.label.name == 'benchmark' ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'benchmark'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [server, browser]
+    outputs:
+      server: ${{ steps.report.outputs.server }}
+      browser: ${{ steps.report.outputs.browser }}
+    env:
+      CI: true
+      LOG_LEVEL: 'error'
+      BASE_DIR: ${{ github.workspace }}/../simorgh-base
+
+    steps:
+      - name: Checkout the PR merged into its base branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The merge commit's first parent is the base branch, so the PR is the only difference
+      - name: Checkout the base branch
+        run: git worktree add --detach "$BASE_DIR" HEAD^1
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Cache Node Modules
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            ws-nextjs-app/node_modules
+          key: node-modules-${{ hashFiles('yarn.lock', 'ws-nextjs-app/yarn.lock') }}
+
+      - name: Install Node Modules
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: ./scripts/installNodeModules.sh
+
+      - name: Install Node Modules - Base
+        run: |
+          if cmp --silent yarn.lock "$BASE_DIR/yarn.lock"; then
+            cp -a node_modules "$BASE_DIR/node_modules"
+            if [ -d ws-nextjs-app/node_modules ]; then
+              cp -a ws-nextjs-app/node_modules "$BASE_DIR/ws-nextjs-app/node_modules"
+            fi
+          else
+            cd "$BASE_DIR"
+            ./scripts/installNodeModules.sh
+          fi
+
+      - name: Build Simorgh - Base And PR
+        run: |
+          (cd "$BASE_DIR/ws-nextjs-app" && yarn build) > "$RUNNER_TEMP/base-build.log" 2>&1 &
+          BASE_BUILD_PID=$!
+
+          (cd ws-nextjs-app && yarn build)
+
+          if ! wait "$BASE_BUILD_PID"; then
+            echo "Base build failed"
+            cat "$RUNNER_TEMP/base-build.log"
+            exit 1
+          fi
+
+      - name: Run Benchmark
+        env:
+          PART: ${{ matrix.part }}
+        run: >-
+          yarn benchmark --base "$BASE_DIR" --only "$PART"
+          --output "$RUNNER_TEMP/benchmark.md" --json "$RUNNER_TEMP/benchmark.json"
+
+      - name: Add Results To Job Summary
+        id: report
+        if: ${{ !cancelled() }}
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/benchmark.json" ]; then
+            echo "❌ The $PART checks failed before they could start. Check the job's logs for details." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s=%s\n' "$PART" "$(cat "$RUNNER_TEMP/benchmark.json")" >> "$GITHUB_OUTPUT"
+
+  # Kept separate from the benchmark job so that code from the PR never runs with write access.
+  # Forks and Dependabot only get a read-only token, so their results stay in the job summary.
+  comment:
+    needs: benchmark
+    if: >-
+      !cancelled() &&
+      needs.benchmark.result != 'skipped' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Create Or Update PR Comment
+        uses: actions/github-script@v9
+        env:
+          SERVER_REPORT: ${{ needs.benchmark.outputs.server }}
+          BROWSER_REPORT: ${{ needs.benchmark.outputs.browser }}
+        with:
+          script: |
+            const marker = '<!-- simorgh-benchmark -->';
+            const { owner, repo } = context.repo;
+            const { number, head } = context.payload.pull_request;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            // Re-running an old workflow would otherwise replace newer results
+            const { data: pullRequest } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: number,
+            });
+            if (pullRequest.head.sha !== head.sha) {
+              core.notice(`Not commenting, as ${head.sha} is no longer the latest commit`);
+              return;
+            }
+
+            const reports = [
+              { name: 'Server checks', json: process.env.SERVER_REPORT },
+              { name: 'Browser checks', json: process.env.BROWSER_REPORT },
+            ].map(({ name, json }) =>
+              json
+                ? JSON.parse(json)
+                : { sections: `### ${name}\n\n❌ Failed to run. Check the workflow run for details.` },
+            );
+            const body = [
+              `${marker}\n# Benchmark results`,
+              ...reports.map(({ sections }) => sections),
+              reports.find(({ key }) => key)?.key,
+              `Measured at ${head.sha} in [this workflow run](${runUrl}). To re-run it, open the run and choose "Re-run all jobs".`,
+            ]
+              .filter(Boolean)
+              .join('\n\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: number,
+              per_page: 100,
+            });
+            const existingComment = comments.find(
+              comment =>
+                comment.user?.login === 'github-actions[bot]' &&
+                comment.body?.startsWith(marker),
+            );
+
+            if (existingComment) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existingComment.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: number,
+                body,
+              });
+            }

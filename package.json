@@ -18,6 +18,7 @@
   },
   "scripts": {
     "amp:validate": "node ./scripts/ampHtmlValidator",
+    "benchmark": "node benchmark/index.ts",
     "build:storybook": "rm -rf build && cp envConfig/local.env .env && storybook build -c .storybook -o storybook_dist",
     "setupDevEnv": "cp envConfig/local.env .env && rm -rf envConfig/secret.env && ./scripts/checkSecretEnvVariables.sh",
     "lighthouse": "lhci autorun --config=./lighthouse/lighthouserc.js",
@@ -25,7 +26,7 @@
     "storybook": "storybook dev -p 9001 -c .storybook",
     "test:local": "yarn test:lint && yarn test:dependencies && yarn test:unit && run-p --race start amp:validate",
     "test:dependencies": "node ./scripts/dependencyCheck",
-    "test:lint": "eslint --cache --cache-strategy content --ext .js,jsx,json,ts,tsx ./src ./data",
+    "test:lint": "eslint --cache --cache-strategy content --ext .js,jsx,json,ts,tsx ./src ./data ./benchmark",
     "test:lint:fix": "eslint --cache --cache-strategy content --fix --ext .js,jsx,json,ts,tsx ./src",
     "test:unit": "test -z $CI && yarn test:unit:local || yarn test:unit:ci",
     "test:unit:local": "NODE_OPTIONS=--experimental-vm-modules jest --colors --shard=1/1 --selectProjects='Unit Tests' --selectProjects='Unit Tests (Client)' --testPathIgnorePatterns=\"ws-nextjs-app\"",
