@@ -1,0 +1,41 @@
+@use '@scss/themeTokens' as theme;
+
+.body {
+  min-width: 0;
+  color: theme.$palette-grey-10;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+
+  a,
+  b,
+  br,
+  em,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  i,
+  p,
+  q,
+  strike,
+  strong {
+    all: revert;
+  }
+
+  a {
+    color: theme.$palette-service-neutral-dark;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      text-decoration: underline;
+    }
+
+    @media (forced-colors: active) {
+      color: LinkText;
+    }
+  }
+}

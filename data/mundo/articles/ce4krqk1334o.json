@@ -636,6 +636,7 @@
         "language": "es",
         "firstPublished": 1620147687728,
         "lastPublished": 1620147687728,
+        "options": { "includeComments": true },
         "analyticsLabels": {
           "contentId": "urn:bbc:optimo:asset:ce4krqk1334o",
           "producer": "Mundo",
@@ -654,6 +655,7 @@
           "urlLink",
           "subheadline"
         ],
+        "includeComments": true,
         "allowAdvertising": true
       },
       "promo": {

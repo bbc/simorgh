@@ -76,6 +76,7 @@ export type ArticleMetadata = {
   atiAnalytics: ATIData;
   consumableAsSFV: boolean;
   firstPublished: number;
+  includeComments?: boolean;
   lastPublished: number;
   id: string;
   language: string;
@@ -108,6 +109,7 @@ export type ArticleMetadata = {
   };
   locators?: {
     canonicalUrl?: string;
+    optimoUrn?: string;
   };
 };
 

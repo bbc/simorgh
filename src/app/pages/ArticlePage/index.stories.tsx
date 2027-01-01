@@ -17,6 +17,7 @@ import articleDataWithSingleRelatedContent from '#data/afrique/articles/cz216x22
 import articleDataWithPodcastPromo from '#data/russian/articles/c61q94n3rm3o.json';
 import articleNewsWithPodcastPromo from '#data/news/articles/crkxdvxzwxk2.json';
 import articleDataWithElectionTag from '#data/mundo/articles/c206j730722o.json';
+import articleDataWithComments from '#data/mundo/articles/ce4krqk1334o.json';
 import articleDataWithPortraitVideo from '#data/mundo/articles/c1xv2q1gewvo.json';
 import articleDataWithPortraitVideoRTL from '#data/persian/articles/c149pnldynxo.json';
 import articleDataPidginWithMediaCuration from '#data/pidgin/articles/cnd6yxmxvp2o.json';
@@ -74,6 +75,7 @@ type Props = {
   electionBanner?: boolean;
   articleLiteSiteLinkEnabled?: boolean;
   googlePreferredSourceEnabled?: boolean;
+  commentsEnabled?: boolean;
   pathname?: string;
 };
 
@@ -84,6 +86,7 @@ const ComponentWithContext = ({
   electionBanner = false,
   articleLiteSiteLinkEnabled = false,
   googlePreferredSourceEnabled = false,
+  commentsEnabled = false,
   pathname = '/news/articles/c000000000o',
 }: Props) => {
   return (
@@ -97,6 +100,7 @@ const ComponentWithContext = ({
         articleLiteSiteLink: { enabled: articleLiteSiteLinkEnabled },
         articleVideoCuration: { enabled: true },
         googlePreferredSource: { enabled: googlePreferredSourceEnabled },
+        comments: { enabled: commentsEnabled },
       }}
     >
       {/* Service set to news to enable most read. Article data is in english */}
@@ -359,6 +363,36 @@ ArticlePageWithSaveArticleButton.globals = {
   idctaConfig: mockIdctaConfig,
   toggles: {
     uasPersonalization: { enabled: true, value: 'portuguese' },
+  },
+};
+
+const articlePageWithCommentsStory = {
+  render: () => (
+    <ComponentWithContext
+      data={articleDataWithComments}
+      service="mundo"
+      pathname="/mundo/articles/ce4krqk1334o"
+      commentsEnabled
+    />
+  ),
+  parameters: {
+    chromatic: { disableSnapshot: true },
+  },
+};
+
+export const ArticlePageWithComments = {
+  ...articlePageWithCommentsStory,
+  globals: {
+    service: { service: 'mundo', variant: 'default' },
+    idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: false },
+  },
+};
+
+export const ArticlePageWithCommentsSignedIn = {
+  ...articlePageWithCommentsStory,
+  globals: {
+    service: { service: 'mundo', variant: 'default' },
+    idctaConfig: { ...mockIdctaConfig, initialIsSignedIn: true },
   },
 };
 

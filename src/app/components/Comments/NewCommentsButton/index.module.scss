@@ -1,0 +1,13 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: theme.$spacings-full 0;
+  background-color: theme.$palette-white;
+
+  @media (forced-colors: active) {
+    background-color: Canvas;
+  }
+}

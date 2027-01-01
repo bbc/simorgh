@@ -1,0 +1,38 @@
+@use '@scss/themeTokens' as theme;
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: theme.$spacings-triple;
+}
+
+.actions .linksButton {
+  min-width: theme.pixelsToRem-px-to-rem(44);
+  margin-inline-start: auto;
+  padding: 0;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: theme.$spacings-double;
+  padding: theme.$spacings-double;
+  background-color: theme.$palette-white;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.link {
+  color: theme.$palette-service-neutral-dark;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}

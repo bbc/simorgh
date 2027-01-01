@@ -1,0 +1,7 @@
+@use '@scss/themeTokens' as theme;
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+}

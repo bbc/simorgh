@@ -1,0 +1,32 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-full;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: theme.$spacings-full;
+  color: theme.$palette-grey-10;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.select {
+  min-width: theme.pixelsToRem-px-to-rem(160);
+  min-height: theme.pixelsToRem-px-to-rem(44);
+  padding: theme.$spacings-full;
+  border: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-4;
+  border-radius: theme.pixelsToRem-px-to-rem(2);
+  background-color: theme.$palette-white;
+  color: theme.$palette-grey-10;
+  font: inherit;
+
+  &:disabled {
+    background-color: theme.$palette-grey-3;
+    color: theme.$palette-grey-6;
+    cursor: not-allowed;
+  }
+}

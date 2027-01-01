@@ -1,0 +1,13 @@
+@use '@scss/themeTokens' as theme;
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-triple;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-triple;
+}

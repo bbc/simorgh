@@ -1,0 +1,55 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: theme.$spacings-double;
+  width: 100%;
+  min-height: theme.pixelsToRem-px-to-rem(44);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: theme.$palette-grey-6;
+  cursor: pointer;
+  scroll-margin-top: theme.pixelsToRem-px-to-rem(100);
+  text-align: start;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-bold');
+}
+
+.chevron {
+  flex-shrink: 0;
+}
+
+.expanded {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+  padding-top: theme.$spacings-double;
+  border-top: theme.pixelsToRem-px-to-rem(1) solid theme.$palette-grey-4;
+}
+
+.explanation {
+  margin: 0;
+  color: theme.$palette-grey-10;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.link {
+  color: theme.$palette-service-neutral-dark;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}

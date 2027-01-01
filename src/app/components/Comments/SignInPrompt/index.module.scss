@@ -1,0 +1,20 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: theme.$spacings-double;
+}
+
+.message {
+  margin: 0;
+  color: theme.$palette-grey-10;
+  @include theme.typography-from-scale-and-variant(pica, 'sans-regular');
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: theme.$spacings-double;
+}

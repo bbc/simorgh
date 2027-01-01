@@ -1,0 +1,31 @@
+@use '@scss/themeTokens' as theme;
+
+.container {
+  padding-top: theme.$spacings-double;
+  padding-bottom: theme.$spacings-triple;
+  padding-inline-start: theme.$spacings-full;
+  padding-inline-end: theme.$spacings-full;
+
+  @media #{theme.$mediaQueries-group-2-min-width} {
+    padding-inline-start: theme.$spacings-double;
+    padding-inline-end: theme.$spacings-double;
+  }
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+  }
+
+  :global(.no-js) &,
+  :global(.is-opera-mini) & {
+    display: none;
+  }
+}
+
+.collapsed {
+  display: none;
+
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    display: block;
+  }
+}
