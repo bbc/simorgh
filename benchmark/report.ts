@@ -53,7 +53,7 @@ const ICONS: Record<Verdict, string> = {
   inconclusive: '🟡',
 };
 
-const NOT_BENCHMARKED = '⏭️';
+const NOT_BENCHMARKED = '⏭️ Not benchmarked';
 
 const PLATFORM_HEADINGS: Record<Platform, string> = {
   canonical: 'Canonical',
@@ -571,7 +571,7 @@ ${[
   `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
-  `${NOT_BENCHMARKED} Not benchmarked`,
+  NOT_BENCHMARKED,
 ].join('<br>')}
 
 Timings are only useful for comparing before and after, not for predicting production.`;
