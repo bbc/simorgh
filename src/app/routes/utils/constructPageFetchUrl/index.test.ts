@@ -1,4 +1,4 @@
-import constructPageFetchUrl, { isOptimoIdCheck } from '.';
+import constructPageFetchUrl, { isCpsIdCheck, isOptimoIdCheck } from '.';
 import {
   AV_EMBEDS,
   ARTICLE_PAGE,
@@ -214,6 +214,33 @@ describe('constructPageFetchUrl', () => {
       }).toThrow(expected);
     },
   );
+
+  describe('isCpsIdCheck', () => {
+    it.each`
+      path                               | expected
+      ${'/pidgin/12345678'}              | ${true}
+      ${'/pidgin/world-12345678'}        | ${true}
+      ${'/zhongwen/uk-69168527/trad'}    | ${true}
+      ${'/pidgin/live/12345-world_news'} | ${true}
+      ${'/pidgin/1234567890'}            | ${true}
+      ${'/pidgin'}                       | ${false}
+      ${'/pidgin/1234'}                  | ${false}
+      ${'/pidgin/12345678!'}             | ${false}
+      ${'/pidgin/12345678/'}             | ${false}
+      ${'/pidgin/12345678/trad/simp'}    | ${false}
+      ${'/pidgin/12345678/c2lemz0vkm8o'} | ${false}
+    `('returns $expected for $path', ({ path, expected }) => {
+      expect(isCpsIdCheck(path)).toBe(expected);
+    });
+
+    it('handles long paths', () => {
+      const path = `/pidgin/${'1'.repeat(1000)}!`;
+      const start = performance.now();
+
+      expect(isCpsIdCheck(path)).toBe(false);
+      expect(performance.now() - start).toBeLessThan(100);
+    });
+  });
 
   describe('isOptimoIdCheck', () => {
     it.each`

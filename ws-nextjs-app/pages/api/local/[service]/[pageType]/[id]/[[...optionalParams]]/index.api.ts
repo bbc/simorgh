@@ -2,7 +2,10 @@
 import fs from 'node:fs/promises';
 import path from 'path';
 import { PageTypes, Services } from '#app/models/types/global';
+import isLocal from '#app/lib/utilities/isLocal';
 import { NextApiRequest, NextApiResponse } from 'next';
+
+const DATA_DIRECTORY = path.join(process.cwd(), '..', 'data');
 
 type RequestPathParts = {
   service: Services;
@@ -19,30 +22,30 @@ const constructDataFilePath = ({
 }: RequestPathParts) => {
   return optionalParams && optionalParams.length > 0
     ? path.join(
-        process.cwd(),
-        '..',
-        'data',
+        DATA_DIRECTORY,
         service,
         pageType as string,
         id,
         `${optionalParams.join('/')}.json`,
       )
-    : path.join(
-        process.cwd(),
-        '..',
-        'data',
-        service,
-        pageType as string,
-        `${id}.json`,
-      );
+    : path.join(DATA_DIRECTORY, service, pageType as string, `${id}.json`);
 };
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
+  if (!isLocal()) {
+    return res.status(404).send({ error: 'Data not found' });
+  }
+
   try {
     const dataFilePath = constructDataFilePath(req.query as RequestPathParts);
+
+    if (!dataFilePath.startsWith(`${DATA_DIRECTORY}${path.sep}`)) {
+      return res.status(404).send({ error: 'Data not found' });
+    }
+
     const pageData = await fs.readFile(dataFilePath, {
       encoding: 'utf8',
     });
