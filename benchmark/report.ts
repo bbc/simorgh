@@ -563,6 +563,19 @@ A result needs a change of at least ${MIN_MAIN_THREAD_CHANGE * 100}% in main thr
   );
 };
 
+export const createFailureReport = (
+  part: 'server' | 'browser',
+  error: unknown,
+) => {
+  // The rest of the message can be the app's logs, which are in the workflow run
+  const message = error instanceof Error ? error.message : String(error);
+  const [reason] = message.split('\n');
+
+  return `### ${part === 'server' ? 'Server' : 'Browser'} checks
+
+❌ Failed to run: ${formatError(reason)}. Check the workflow run for details.`;
+};
+
 const KEY = `---
 
 ${[

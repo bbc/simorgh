@@ -16,6 +16,7 @@ import {
 } from './config.ts';
 import {
   createBrowserReport,
+  createFailureReport,
   createServerReport,
   joinReports,
 } from './report.ts';
@@ -39,10 +40,10 @@ const { values: options } = parseArgs({
   },
 });
 
-const PARTS = ['server', 'browser'];
-const parts = options.only ? [options.only] : PARTS;
+const PARTS = ['server', 'browser'] as const;
+const parts = PARTS.filter(part => !options.only || options.only === part);
 
-if (!options.base || !parts.every(part => PARTS.includes(part))) {
+if (!options.base || !parts.length) {
   throw new Error(
     'Usage: yarn benchmark --base <checkout> [--head <checkout>] [--only server|browser] [--output <file>] [--json <file>]',
   );
@@ -124,6 +125,7 @@ const runSession = async (
   const running: AppServer[] = [];
   const start = async (version: Version) => {
     const server = await startAppServer({
+      version,
       appDir: appDirs[version],
       bffUrl,
     });
@@ -206,6 +208,8 @@ const runBrowserChecks = async (bffUrl: string) => {
   return createBrowserReport(await measureInBrowser(appDirs, bffUrl));
 };
 
+const CHECKS = { server: runServerChecks, browser: runBrowserChecks };
+
 VERSIONS.forEach(version => useHeadFixtures(appDirs[version]));
 
 const bffStub = await startBffStub();
@@ -213,11 +217,14 @@ const reports: string[] = [];
 
 try {
   // One at a time, so that they don't compete for CPU
-  if (parts.includes('server')) {
-    reports.push(await runServerChecks(bffStub.url));
-  }
-  if (parts.includes('browser')) {
-    reports.push(await runBrowserChecks(bffStub.url));
+  for (const part of parts) {
+    try {
+      reports.push(await CHECKS[part](bffStub.url));
+    } catch (error) {
+      console.error(error);
+      process.exitCode = 1;
+      reports.push(createFailureReport(part, error));
+    }
   }
 } finally {
   bffStub.stop();

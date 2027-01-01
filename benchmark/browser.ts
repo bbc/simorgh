@@ -245,7 +245,11 @@ export default async (
 ): Promise<BrowserResult[]> => {
   const running: AppServer[] = [];
   const start = async (version: Version) => {
-    const server = await startAppServer({ appDir: appDirs[version], bffUrl });
+    const server = await startAppServer({
+      version,
+      appDir: appDirs[version],
+      bffUrl,
+    });
     running.push(server);
     return server;
   };

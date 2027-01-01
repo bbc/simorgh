@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import type { Version } from './types.ts';
 
 const START_TIMEOUT_MS = 30_000;
 const PAGE_TIMEOUT_MS = 10_000;
@@ -78,9 +79,11 @@ const waitUntilReady = async (origin: string, child: ChildProcess) => {
 };
 
 export const startAppServer = async ({
+  version,
   appDir,
   bffUrl,
 }: {
+  version: Version;
   appDir: string;
   bffUrl: string;
 }): Promise<AppServer> => {
@@ -114,10 +117,14 @@ export const startAppServer = async ({
   child.stdout?.setEncoding('utf8').on('data', (logs: string) => {
     recentLogs = (recentLogs + logs).slice(-MAX_LOG_LENGTH);
   });
+  const source = version === 'base' ? 'base branch' : 'PR';
   const createError = (message: string, cause?: unknown) =>
-    new Error(`${message}\nRecent logs from ${appDir}:\n${recentLogs}`, {
-      cause,
-    });
+    new Error(
+      `${message} in the ${source}\nRecent logs from ${appDir}:\n${recentLogs}`,
+      {
+        cause,
+      },
+    );
 
   const stop = async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;
@@ -165,7 +172,9 @@ export const startAppServer = async ({
         throw createError(`${page} returned ${response.status}`);
       }
       if (response.redirected) {
-        throw createError(`${page} redirected to ${response.url}`);
+        throw createError(
+          `${page} redirected to ${new URL(response.url).pathname}`,
+        );
       }
       return { html, latency };
     },

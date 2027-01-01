@@ -92,9 +92,15 @@ jobs:
 
       - name: Add Results To Job Summary
         id: report
+        if: ${{ !cancelled() }}
         env:
           PART: ${{ matrix.part }}
         run: |
+          if [ ! -f "$RUNNER_TEMP/benchmark.json" ]; then
+            echo "❌ The $PART checks failed before they could start. Check the job's logs for details." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
           printf '%s=%s\n' "$PART" "$(cat "$RUNNER_TEMP/benchmark.json")" >> "$GITHUB_OUTPUT"
 
