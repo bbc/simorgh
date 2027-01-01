@@ -3,7 +3,7 @@ import ElectionBanner from '#app/components/ElectionBanner';
 import isElectionBannerVisible from '#app/components/ElectionBanner/utilities';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
-import './index.scss';
+import styles from './index.module.scss';
 
 type Props = {
   curationIds: string[];
@@ -28,8 +28,8 @@ const TopicPageElectionBanner = ({ curationIds }: Props) => {
   return (
     <ElectionBanner
       overrideClassnames={{
-        assocPressWrapper: 'topic-page-election-banner',
-        title: 'topic-page-election-banner-title',
+        assocPressWrapper: styles['topic-page-election-banner'],
+        title: styles['topic-page-election-banner-title'],
       }}
     />
   );

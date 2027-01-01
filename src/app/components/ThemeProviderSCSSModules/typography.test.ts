@@ -201,7 +201,7 @@ describe('runtime typography', () => {
 });
 
 describe('responsive typography aliases', () => {
-  const css = compileFile('typographyAliases.scss');
+  const css = compileFile('typographyAliases.module.scss');
 
   const scales = [
     'atlas',
@@ -230,19 +230,21 @@ describe('responsive typography aliases', () => {
       .join(' ');
 
   it('declares group A aliases on :root outside any media query', () => {
-    expect(css).toMatch(/^:root \{ /);
-    expect(css.split('@media')[0]).toBe(`:root { ${expectedAliases('a')} } `);
+    expect(css).toMatch(/^:root:not\(\.unscoped\) \{ /);
+    expect(css.split('@media')[0]).toBe(
+      `:root:not(.unscoped) { ${expectedAliases('a')} } `,
+    );
   });
 
   it('redeclares group B aliases on :root for 320px to 599px', () => {
     expect(css).toContain(
-      `@media (min-width: 20rem) and (max-width: 37.4375rem) { :root { ${expectedAliases('b')} } }`,
+      `@media (min-width: 20rem) and (max-width: 37.4375rem) { :root:not(.unscoped) { ${expectedAliases('b')} } }`,
     );
   });
 
   it('redeclares group D aliases on :root from 600px', () => {
     expect(css).toContain(
-      `@media (min-width: 37.5rem) { :root { ${expectedAliases('d')} } }`,
+      `@media (min-width: 37.5rem) { :root:not(.unscoped) { ${expectedAliases('d')} } }`,
     );
   });
 

@@ -1,7 +1,8 @@
 @use 'sass:list';
+@use '../themeRoot.scss';
 
 @function fallback-value($property, $variant, $fallbacks...) {
-  $variants: ($variant,);
+  $variants: ($variant);
 
   @each $fallback in $fallbacks {
     $variants: list.append($variants, $fallback, comma);
@@ -21,37 +22,29 @@
 
 @mixin define-font-variant($variant, $fallbacks...) {
   --gel-font-variant-#{$variant}-font-family: #{fallback-value(
-    font-family,
-    $variant,
-    $fallbacks...
-  )};
+      font-family,
+      $variant,
+      $fallbacks...
+    )};
   --gel-font-variant-#{$variant}-font-style: #{fallback-value(
-    font-style,
-    $variant,
-    $fallbacks...
-  )};
+      font-style,
+      $variant,
+      $fallbacks...
+    )};
   --gel-font-variant-#{$variant}-font-weight: #{fallback-value(
-    font-weight,
-    $variant,
-    $fallbacks...
-  )};
+      font-weight,
+      $variant,
+      $fallbacks...
+    )};
 }
 
-:root {
+#{themeRoot.$selector} {
   @include define-font-variant('sans-regular');
   @include define-font-variant('sans-regular-italic', 'sans-regular');
   @include define-font-variant('sans-bold', 'sans-regular');
-  @include define-font-variant(
-    'sans-bold-italic',
-    'sans-bold',
-    'sans-regular'
-  );
+  @include define-font-variant('sans-bold-italic', 'sans-bold', 'sans-regular');
   @include define-font-variant('sans-light', 'sans-regular');
-  @include define-font-variant(
-    'serif-regular',
-    'serif-medium',
-    'sans-regular'
-  );
+  @include define-font-variant('serif-regular', 'serif-medium', 'sans-regular');
   @include define-font-variant('serif-medium', 'sans-bold', 'sans-regular');
   @include define-font-variant(
     'serif-medium-italic',
@@ -60,9 +53,5 @@
     'sans-regular'
   );
   @include define-font-variant('serif-bold', 'sans-bold', 'sans-regular');
-  @include define-font-variant(
-    'serif-light',
-    'serif-medium',
-    'sans-regular'
-  );
+  @include define-font-variant('serif-light', 'serif-medium', 'sans-regular');
 }

@@ -1,0 +1,7 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'uzbek-lat'
+);
+@use '../../fontVariants/helmet.scss';
+@use './palette.scss';
+@use '../../fontScripts/latinWithDiacritics.scss';
+@use '../../pwaTypography/reith.scss';

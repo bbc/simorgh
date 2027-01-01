@@ -3,6 +3,9 @@
 @use './fontMediaQueries.scss' as fontMediaQueries;
 @use './fontSizes.scss' as fontSizes;
 
+// Shared by every theme, so not scoped to one. See themeRoot.scss for `.unscoped`.
+$selector: ':root:not(.unscoped)';
+
 // Responsive aliases such as --font-size-long-primer. Declared on :root so the value a
 // descendant inherits already reflects the active breakpoint group.
 // Service group tokens must also be on :root: var() resolves there, so subtree
@@ -34,18 +37,18 @@
   }
 }
 
-:root {
+#{$selector} {
   @include define-aliases(groupA);
 }
 
 @media #{fontMediaQueries.$group-b-only} {
-  :root {
+  #{$selector} {
     @include define-aliases(groupB);
   }
 }
 
 @media #{fontMediaQueries.$group-d-min-width} {
-  :root {
+  #{$selector} {
     @include define-aliases(groupD);
   }
 }

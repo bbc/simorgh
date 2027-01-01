@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'pashto'
+);
+@use '../../fontFaces/reith-qalam-regular.scss';
+@use '../../fontFaces/reith-qalam-bold.scss';
+@use '../../fontVariants/reithQalam.scss';
+@use './palette.scss';
+@use '../../fontScripts/arabic.scss';

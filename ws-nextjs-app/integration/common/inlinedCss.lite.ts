@@ -1,3 +1,5 @@
+import runInlinedThemeTest from './inlinedTheme';
+
 const getInlinedCss = () =>
   Array.from(document.querySelectorAll('head > style'))
     .map(el => el.textContent)
@@ -24,6 +26,8 @@ export default () => {
       ).toBeNull();
       expect(getInlinedCss()).not.toContain('.LatestPostButton_');
     });
+
+    runInlinedThemeTest(getInlinedCss);
 
     it('should inline CSS custom properties from the SCSS module font variants (--sans-regular-font-family)', () => {
       expect(getInlinedCss()).toContain('--sans-regular-font-family');

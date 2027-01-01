@@ -1,6 +1,7 @@
 @use '../../palette.scss' as palette;
+@use '../../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --brand-background: #{palette.$sport-yellow};
   --brand-logo: #{palette.$black};
   --brand-foreground: #{palette.$midnight-black};

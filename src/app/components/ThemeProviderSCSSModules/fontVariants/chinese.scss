@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     Helvetica, Arial, STHeiti, 华文黑体, 'Microsoft YaHei', 微软雅黑, SimSun,
     宋体;

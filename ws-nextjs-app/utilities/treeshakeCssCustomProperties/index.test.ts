@@ -18,6 +18,33 @@ describe('treeshakeCssCustomProperties', () => {
     );
   });
 
+  it('prunes theme-scoped blocks and keeps their data-theme selector', () => {
+    const css =
+      ":root[data-theme='news']:not(.news_unscoped__abc){--used:#111;--unused:#222}.a{color:var(--used)}";
+
+    expect(treeshakeCssCustomProperties(css)).toBe(
+      ":root[data-theme='news']{--used:#111;}.a{color:var(--used)}",
+    );
+  });
+
+  it.each([
+    '.news_unscoped__abc',
+    '._myyDq_unscoped',
+    '.news-module-scss-module__a1B2c3__unscoped',
+  ])('drops the generated :not(%s) from the output', unscopedClass => {
+    expect(
+      treeshakeCssCustomProperties(
+        `:root:not(${unscopedClass}){--used:#111}.a{color:var(--used)}`,
+      ),
+    ).toBe(':root{--used:#111}.a{color:var(--used)}');
+  });
+
+  it('leaves other :root:not() rules unchanged', () => {
+    const css = ':root:not(.no-js){--used:#111}.a{color:var(--used)}';
+
+    expect(treeshakeCssCustomProperties(css)).toBe(css);
+  });
+
   it('removes a :root block that becomes empty', () => {
     const css = ':root{--unused:#222}.a{color:red}';
 

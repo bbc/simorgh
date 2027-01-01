@@ -1,0 +1,6 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'thai'
+);
+@use '../../fontVariants/thai.scss';
+@use './palette.scss';
+@use '../../fontScripts/thai.scss' as fontScript;

@@ -64,7 +64,7 @@ The codebase has migrated its styling foundation from Emotion CSS-in-JS (`ThemeP
 ### How the new approach works
 
 - **`ThemeProviderSCSSModules`** (`src/app/components/ThemeProviderSCSSModules/`) replaces the role of `ThemeProvider` for SCSS-module-styled components. It dynamically imports a per-service theme module (via `loadableConfig.ts`) so only the active service's CSS is loaded.
-- **Service themes** live in `ThemeProviderSCSSModules/themes/<service>/` and consist of TypeScript entry-point files that side-effect-import SCSS files for: palette (CSS custom properties on `:root`), font faces, font variants, font scripts, and chameleon logo.
+- **Service themes** live in `ThemeProviderSCSSModules/themes/<service>/` and consist of a TypeScript entry point, which sets the chameleon logo and theme name, and a `.module.scss` file that loads the palette, font faces, font variants and font scripts. The theme name is rendered as `data-theme` on `<html>`, and the theme's custom properties only apply when it matches.
 - **Shared SCSS utilities** (palette tokens, font sizes, spacings, font family variables, font script variables) live under `ThemeProviderSCSSModules/` and are imported by service themes.
 - **Component styles** are `.module.scss` files co-located with the component. They reference theme values via CSS custom properties (e.g. `var(--brand-background)`) and SCSS mixins.
 - **CSS custom properties** on `:root` are the mechanism by which service-specific theme values (colours, font variants, font scales) are expressed — replacing the runtime JS objects Emotion used.
@@ -74,7 +74,7 @@ The codebase has migrated its styling foundation from Emotion CSS-in-JS (`ThemeP
 
 ### When adding a new service theme or component
 
-- Palette SCSS files must declare custom properties on `:root` (not scoped selectors) so they are globally available.
+- Palette, font variant and font script SCSS files must declare custom properties on `#{themeRoot.$selector}` from `themeRoot.scss`, not on a plain `:root`. Bundlers can merge several themes into one CSS chunk, where plain `:root` rules would override each other.
 - Font face `@use` aliases must be consistent with the variable names used in `@font-face` declarations within the same file.
 - All services and variants must be registered in `ThemeProviderSCSSModules/themes/loadableConfig.ts`.
 - `ThemeProviderSCSSModules` must be passed the actual `service` and `variant` values at each call site (not hardcoded strings).

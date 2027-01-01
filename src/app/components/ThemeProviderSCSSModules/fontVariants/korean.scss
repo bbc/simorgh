@@ -1,8 +1,9 @@
 @use './fontVariantAliases.scss';
 @use '../fontFamilies.scss' as fontFamilies;
 @use './errorMainFallback.scss' as errorMainFallback;
+@use '../themeRoot.scss';
 
-:root {
+#{themeRoot.$selector} {
   --sans-regular-font-family:
     'Apple SD Gothic Neo', AppleGothic, 'Malgun Gothic', Dotum,
     'Noto Sans CJK KR', sans-serif;

@@ -8,7 +8,7 @@ const scssThemesPath = path.join(
   'ThemeProviderSCSSModules/themes',
 );
 
-const PWA_TYPOGRAPHY_IMPORT = "import '../../pwaTypography/reith.scss';";
+const PWA_TYPOGRAPHY_IMPORT = "@use '../../pwaTypography/reith.scss';";
 
 const themeFiles = (directory: string) =>
   fs
@@ -28,13 +28,17 @@ const emotionThemesWithPwaTypography = themeFiles(emotionThemesPath)
   })
   .sort();
 
-const scssThemesWithPwaTypography = themeFiles(scssThemesPath)
-  .filter(file =>
+const scssThemes = fs
+  .readdirSync(scssThemesPath, { recursive: true, encoding: 'utf8' })
+  .filter(file => file.endsWith('.module.scss'))
+  .map(file => file.replace('.module.scss', '').split(path.sep).join('/'));
+
+const scssThemesWithPwaTypography = scssThemes
+  .filter(theme =>
     fs
-      .readFileSync(path.join(scssThemesPath, file), 'utf8')
+      .readFileSync(path.join(scssThemesPath, `${theme}.module.scss`), 'utf8')
       .includes(PWA_TYPOGRAPHY_IMPORT),
   )
-  .map(file => file.replace('.ts', '').split(path.sep).join('/'))
   .sort();
 
 describe('PWA typography service parity', () => {
@@ -46,25 +50,28 @@ describe('PWA typography service parity', () => {
   it('is imported after the base font variants so it wins the cascade', () => {
     scssThemesWithPwaTypography.forEach(theme => {
       const contents = fs.readFileSync(
-        path.join(scssThemesPath, `${theme}.ts`),
+        path.join(scssThemesPath, `${theme}.module.scss`),
         'utf8',
       );
 
       expect(contents.indexOf(PWA_TYPOGRAPHY_IMPORT)).toBeGreaterThan(
-        contents.indexOf("import '../../fontVariants/"),
+        contents.indexOf("@use '../../fontVariants/"),
       );
     });
   });
 
   it('is not imported by services without PWA typography', () => {
-    const servicesWithoutPwaTypography = themeFiles(scssThemesPath)
-      .map(file => file.replace('.ts', '').split(path.sep).join('/'))
-      .filter(theme => !scssThemesWithPwaTypography.includes(theme));
+    const servicesWithoutPwaTypography = scssThemes.filter(
+      theme => !scssThemesWithPwaTypography.includes(theme),
+    );
 
     expect(servicesWithoutPwaTypography).toContain('news/news');
     servicesWithoutPwaTypography.forEach(theme => {
       expect(
-        fs.readFileSync(path.join(scssThemesPath, `${theme}.ts`), 'utf8'),
+        fs.readFileSync(
+          path.join(scssThemesPath, `${theme}.module.scss`),
+          'utf8',
+        ),
       ).not.toContain(PWA_TYPOGRAPHY_IMPORT);
     });
   });

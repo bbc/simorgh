@@ -1,7 +1,4 @@
-import '../../fontVariants/helmet.scss';
-import './palette.scss';
-import '../../fontScripts/latin.scss';
-import '../../pwaTypography/reith.scss';
+import './hausa.module.scss';
 import withThemeProvider from '#app/components/ThemeProviderSCSSModules/withThemeProvider';
 import brandSVG from '../../chameleonLogos/hausa';
 
@@ -9,4 +6,4 @@ const hausaTheme = {
   brandSVG,
 };
 
-export default withThemeProvider(hausaTheme);
+export default withThemeProvider(hausaTheme, 'hausa');

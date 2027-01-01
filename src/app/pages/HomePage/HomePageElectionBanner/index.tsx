@@ -2,7 +2,7 @@ import { use } from 'react';
 import ElectionBanner from '#app/components/ElectionBanner';
 import { ServiceContext } from '#app/contexts/ServiceContext';
 import useToggle from '#app/hooks/useToggle';
-import './index.scss';
+import styles from './index.module.scss';
 
 // The homepage isn't tied to specific content, so unlike Article/Topic pages
 // it doesn't need isElectionBannerVisible's tag-matching: it's eligible
@@ -19,7 +19,9 @@ const HomePageElectionBanner = () => {
 
   return (
     <ElectionBanner
-      overrideClassnames={{ assocPressWrapper: 'home-page-election-banner' }}
+      overrideClassnames={{
+        assocPressWrapper: styles['home-page-election-banner'],
+      }}
     />
   );
 };

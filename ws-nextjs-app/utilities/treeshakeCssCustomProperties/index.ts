@@ -1,5 +1,8 @@
 const CUSTOM_PROPERTY_USAGE = /var\(\s*(--[\w-]+)/g;
-const ROOT_BLOCK = /:root\s*\{([^{}]*)\}/g;
+// Themes are scoped with data-theme. The :not(.unscoped) part only satisfies CSS Modules
+// (see themeRoot.scss), so it is dropped from the output.
+const ROOT_BLOCK =
+  /(:root(?:\[data-theme=[^\]]*\])?)(?::not\(\.[\w-]*unscoped[\w-]*\))?\s*\{([^{}]*)\}/g;
 const CUSTOM_PROPERTY_DECLARATION = /(--[\w-]+)\s*:\s*[^;}]+;?/g;
 
 const matchNames = (input: string, pattern: RegExp): string[] =>
@@ -13,7 +16,7 @@ const collectUsedProperties = (
 ): Set<string> => {
   const used = new Set<string>([
     ...matchNames(
-      css.replace(ROOT_BLOCK, (_match, body: string) =>
+      css.replace(ROOT_BLOCK, (_match, _selector: string, body: string) =>
         body.replace(CUSTOM_PROPERTY_DECLARATION, ''),
       ),
       CUSTOM_PROPERTY_USAGE,
@@ -22,7 +25,7 @@ const collectUsedProperties = (
   ]);
 
   const declarationDependencies = new Map<string, string[]>();
-  [...css.matchAll(ROOT_BLOCK)].forEach(([, body]) => {
+  [...css.matchAll(ROOT_BLOCK)].forEach(([, , body]) => {
     [...body.matchAll(CUSTOM_PROPERTY_DECLARATION)].forEach(([declaration]) => {
       const [name] = matchNames(declaration, CUSTOM_PROPERTY_DECLARATION);
       declarationDependencies.set(name, [
@@ -54,14 +57,16 @@ const treeshakeCssCustomProperties = (
 ): string => {
   const usedProperties = collectUsedProperties(css, usageSource);
 
-  return css.replace(ROOT_BLOCK, (_match, body) => {
+  return css.replace(ROOT_BLOCK, (_match, selector, body) => {
     const remainingBody = body.replace(
       CUSTOM_PROPERTY_DECLARATION,
       (declaration: string, name: string) =>
         usedProperties.has(name) ? declaration : '',
     );
 
-    return remainingBody.trim() === '' ? '' : `:root{${remainingBody.trim()}}`;
+    return remainingBody.trim() === ''
+      ? ''
+      : `${selector}{${remainingBody.trim()}}`;
   });
 };
 

@@ -1,0 +1,6 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'hindi'
+);
+@use '../../fontVariants/hindi.scss';
+@use './palette.scss';
+@use '../../fontScripts/devanagari.scss';

@@ -1,7 +1,4 @@
-import '../../fontVariants/helmet.scss';
-import './palette.scss';
-import '../../fontScripts/latin.scss';
-import '../../pwaTypography/reith.scss';
+import './somali.module.scss';
 import withThemeProvider from '#app/components/ThemeProviderSCSSModules/withThemeProvider';
 import brandSVG from '../../chameleonLogos/somali';
 
@@ -9,4 +6,4 @@ const somaliTheme = {
   brandSVG,
 };
 
-export default withThemeProvider(somaliTheme);
+export default withThemeProvider(somaliTheme, 'somali');

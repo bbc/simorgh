@@ -1,0 +1,8 @@
+@use '../../themeRoot.scss' with (
+  $theme: 'tamil'
+);
+@use '../../fontFaces/noto-sans-tamil-regular.scss';
+@use '../../fontFaces/noto-sans-tamil-bold.scss';
+@use '../../fontVariants/tamil.scss';
+@use './palette.scss';
+@use '../../fontScripts/tamil.scss' as fontScript;
