@@ -5,10 +5,11 @@ on:
 permissions:
   contents: read
 
-# Other labels get their own group, so that adding one doesn't cancel a running benchmark
+# Other labels get their own group, so that adding one doesn't cancel a running benchmark.
+# Re-runs wait instead of cancelling, as they could be for an older commit than the one running.
 concurrency:
   group: benchmark-${{ github.event.pull_request.number }}-${{ github.event.label.name || 'benchmark' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
 
 jobs:
   benchmark:
