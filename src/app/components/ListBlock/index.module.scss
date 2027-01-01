@@ -1,0 +1,14 @@
+@use '@scss/themeTokens' as theme;
+@use '../ParagraphBlock/gridItemMedium';
+
+.layout {
+  // The legacy grid item reset this margin in browsers that support CSS grid,
+  // so only browsers without grid support (for example Opera Mini) get it.
+  margin-bottom: theme.$spacings-triple;
+
+  @supports (display: grid) {
+    margin-bottom: 0;
+  }
+
+  @include gridItemMedium.layout;
+}

@@ -1,0 +1,12 @@
+@use '@scss/themeTokens' as theme;
+@use './gridItemMedium';
+
+.layout {
+  @include gridItemMedium.layout;
+}
+
+.paragraph {
+  @media #{theme.$mediaQueries-group-4-min-width} {
+    padding-inline-end: theme.$spacings-quintuple;
+  }
+}

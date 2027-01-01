@@ -12,8 +12,8 @@ import ArticleMetadata from '#app/components/ArticleMetadata';
 import { RequestContext } from '#contexts/RequestContext';
 import Headings from '#containers/Headings';
 import visuallyHiddenHeadline from '#app/components/VisuallyHiddenHeadline';
-import gist from '#containers/Gist';
-import TextContainer from '#containers/Text';
+import gist from '#app/components/Gist';
+import TextBlock from '#app/components/TextBlock';
 import Blocks from '#app/components/Blocks';
 import Timestamp from '#containers/ArticleTimestamp';
 import ComscoreAnalytics from '#app/components/ComscoreAnalytics';
@@ -215,7 +215,7 @@ const getHeadlineComponent = (props: ComponentToRenderProps) => (
 );
 
 const ArticleBodyText = (props: ComponentToRenderProps) => (
-  <TextContainer {...props} isArticleBody />
+  <TextBlock {...props} isArticleBody />
 );
 
 const getVideoComponent =

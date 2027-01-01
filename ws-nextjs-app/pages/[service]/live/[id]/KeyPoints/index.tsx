@@ -1,8 +1,8 @@
 import { use } from 'react';
 import Heading from '#app/components/Heading';
-import LegacyText from '#app/legacy/containers/Text';
-import LegacyParagraph from '#app/legacy/containers/Paragraph';
-import BulletedList from '#app/legacy/containers/BulletedList';
+import TextBlock from '#app/components/TextBlock';
+import ParagraphBlock from '#app/components/ParagraphBlock';
+import ListBlock from '#app/components/ListBlock';
 import Blocks from '#app/components/Blocks';
 import { GREY_10 } from '#app/components/ThemeProvider/palette';
 import { ServiceContext } from '#contexts/ServiceContext';
@@ -23,15 +23,15 @@ const KeyPoints = ({
   const listItems = keyPointsContent?.[0]?.model?.blocks?.[0]?.model?.blocks;
   if (!listItems || listItems.length === 0) return null;
   const hasSingleKeyPoint = listItems.length === 1;
-  const singleKeyPointComponentsToRender = { paragraph: LegacyParagraph };
+  const singleKeyPointComponentsToRender = { paragraph: ParagraphBlock };
 
   const componentsToRender = () => ({
     text: (props: ComponentToRenderProps) => (
-      <LegacyText
+      <TextBlock
         blocks={props.blocks}
         componentsToRender={{
-          unorderedList: innerProps => (
-            <BulletedList
+          unorderedList: (innerProps: ComponentToRenderProps) => (
+            <ListBlock
               {...innerProps}
               blocks={innerProps.blocks}
               bulletPointShape="square"

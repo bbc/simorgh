@@ -4,7 +4,7 @@
   margin-bottom: theme.$spacings-double;
 }
 
-// Consumers such as legacy Gist can override item colour with `.wrapper ul >
+// Consumers such as Gist can override item colour with `.wrapper .list ul >
 // li`. Keep the dark UI text colour on the list so items inherit it and direct
 // consumer overrides still win. The bullet colour remains a list custom property.
 .bulletedList {
