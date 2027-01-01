@@ -152,7 +152,7 @@ const createOverview = (
   const count = `${matching} of ${verdicts.length} pages ${matching === 1 ? 'is' : 'are'}`;
   const descriptions: Record<Verdict, string> = {
     regression: `${count} ${worse}`,
-    'slightly-slower': `${count} slightly slower, but under the limit`,
+    'slightly-slower': `${count} slightly worse, but under the limit`,
     inconclusive: `${count} inconclusive`,
     improvement: `${count} ${better}`,
     'no-regression': 'No change',
@@ -184,7 +184,7 @@ const summariseTiming = (latency: Comparison): Summary => {
   const descriptions: Record<Verdict, string> = {
     regression: `${change} slower`,
     improvement: `${change} faster`,
-    'slightly-slower': 'Slightly slower',
+    'slightly-slower': 'Slightly worse',
     inconclusive: 'Inconclusive',
     'no-regression': '',
   };
@@ -423,7 +423,7 @@ Medians from ${requests} requests per page to each version, before → after the
 
 The percentage is the median change across pairs of back-to-back measurements, so it can differ slightly from the change between the two medians.
 
-A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be down to normal variation. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly slower or inconclusive.
+A page is flagged when it's more than ${minTimingChange} slower and that's unlikely to be down to normal variation. From ${(MIN_TIMING_CHANGE / 2) * 100}%, it's shown as slightly worse or inconclusive.
 
 CPU time is only for information, as it varies too much to flag regressions reliably.
 
@@ -567,7 +567,7 @@ const KEY = `---
 
 ${[
   `${ICONS.regression} Worse`,
-  `${ICONS['slightly-slower']} Slightly slower`,
+  `${ICONS['slightly-slower']} Slightly worse`,
   `${ICONS.inconclusive} Inconclusive, as the timings varied too much. Try re-running`,
   `${ICONS['no-regression']} No change, or too small to flag`,
   `${ICONS.improvement} Better`,
