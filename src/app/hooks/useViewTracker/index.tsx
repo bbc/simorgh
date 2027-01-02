@@ -249,14 +249,13 @@ export default (eventTrackingData?: ViewTrackerEventTrackingData): any => {
 
   const viewTracker = getComponentViewTracker(eventTrackingData);
 
-  const reverbStaticUrl = constructReverbUrl({
-    eventTrackingData,
-    eventType: VIEW_EVENT,
-  });
-
+  // Only Lite pages read the static URL. Everywhere else the ref tracks views.
   return isLite
     ? {
-        [STATIC_REVERB_VIEW_TRACKING]: reverbStaticUrl,
+        [STATIC_REVERB_VIEW_TRACKING]: constructReverbUrl({
+          eventTrackingData,
+          eventType: VIEW_EVENT,
+        }),
       }
     : {
         ref: viewTracker,

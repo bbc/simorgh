@@ -10,6 +10,9 @@ const allowList = [
 const makeRelativeUrlPath = urlPath => {
   if (!urlPath) return null;
 
+  // Already relative, so parsing it as an absolute URL could only ever throw.
+  if (typeof urlPath === 'string' && urlPath.startsWith('/')) return urlPath;
+
   try {
     const url = new URL(urlPath);
     const isBBCDomain = allowList.some(domain => url.hostname === domain);

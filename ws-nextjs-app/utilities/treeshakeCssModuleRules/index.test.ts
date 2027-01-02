@@ -1,7 +1,11 @@
 import loggerMock from '#testHelpers/loggerMock';
 import treeshakeCssCustomProperties from '#utilities/treeshakeCssCustomProperties';
 import postcss from 'postcss';
-import treeshakeCssModuleRules from '.';
+import treeshakeStylesheets from '.';
+import compileStylesheet from './compileStylesheet';
+
+const treeshakeCssModuleRules = (css: string, renderedHtml: string) =>
+  treeshakeStylesheets([compileStylesheet(css)], renderedHtml);
 
 describe('treeshakeCssModuleRules', () => {
   it('removes rules for module classes not referenced by the page', () => {
@@ -13,25 +17,50 @@ describe('treeshakeCssModuleRules', () => {
     ).toBe('.icons_mask__def{display:block}');
   });
 
-  it('reuses parsed stylesheets without sharing mutations between requests', () => {
-    const css =
-      '.TreeShakeCache_first__abc{color:red}.TreeShakeCache_second__def{color:blue}';
+  it('parses a stylesheet once and prunes it independently for each page', () => {
     const parseSpy = jest.spyOn(postcss, 'parse');
-
-    const firstPageResult = treeshakeCssModuleRules(
-      css,
-      '<div class="TreeShakeCache_first__abc"></div>',
+    const stylesheet = compileStylesheet(
+      '.TreeShake_first__abc{color:red}.TreeShake_second__def{color:blue}',
     );
-    const secondPageResult = treeshakeCssModuleRules(
-      css,
-      '<div class="TreeShakeCache_second__def"></div>',
+
+    const firstPageResult = treeshakeStylesheets(
+      [stylesheet],
+      '<div class="TreeShake_first__abc"></div>',
+    );
+    const secondPageResult = treeshakeStylesheets(
+      [stylesheet],
+      '<div class="TreeShake_second__def"></div>',
     );
     const parseCount = parseSpy.mock.calls.length;
     parseSpy.mockRestore();
 
-    expect(firstPageResult).toBe('.TreeShakeCache_first__abc{color:red}');
-    expect(secondPageResult).toBe('.TreeShakeCache_second__def{color:blue}');
+    expect(firstPageResult).toBe('.TreeShake_first__abc{color:red}');
+    expect(secondPageResult).toBe('.TreeShake_second__def{color:blue}');
     expect(parseCount).toBe(1);
+  });
+
+  it('combines stylesheets in order and keeps only the one that fails to parse whole', () => {
+    expect(
+      treeshakeStylesheets(
+        [
+          compileStylesheet('.Card_unused__abc{color:red}a{color:blue}'),
+          compileStylesheet('.Card_unused__abc{color:red'),
+          compileStylesheet('.Card_unused__abc{color:red}b{color:green}'),
+        ],
+        '',
+      ),
+    ).toBe('a{color:blue}.Card_unused__abc{color:redb{color:green}');
+  });
+
+  it('preserves statements, declarations and whitespace around pruned rules', () => {
+    const css =
+      '@charset "utf-8";@import url(a.css);\n@media print {\n  .Card_used__abc { color: red; }\n  .Card_unused__def { color: blue }\n}\na { color: red }';
+
+    expect(
+      treeshakeCssModuleRules(css, '<div class="Card_used__abc"></div>'),
+    ).toBe(
+      '@charset "utf-8";@import url(a.css);\n@media print {\n  .Card_used__abc { color: red; }\n}\na { color: red }',
+    );
   });
 
   it('keeps element-qualified classes and their interactive states when present', () => {

@@ -1,5 +1,5 @@
 import { css, Theme } from '@emotion/react';
-
+import oncePerTheme from '../ThemeProvider/oncePerTheme';
 import BASE64_PLACEHOLDER_IMAGE from './base64Placeholder';
 
 const styles = {
@@ -12,7 +12,7 @@ const styles = {
   wrapperResponsiveRatio: css({
     height: '100%',
   }),
-  placeholder: (theme: Theme) =>
+  placeholder: oncePerTheme((theme: Theme) =>
     css({
       backgroundImage: `url(${BASE64_PLACEHOLDER_IMAGE})`,
       backgroundPosition: 'center center',
@@ -25,6 +25,7 @@ const styles = {
         backgroundSize: '93px 27px',
       },
     }),
+  ),
   image: css({
     width: '100%',
     objectFit: 'cover', // objectFit used in combination with inline style aspectRatio will center the image horizontally and vertically if aspectRatio prop is different from image's intrinsic aspect ratio

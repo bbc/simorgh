@@ -2,46 +2,36 @@ const CUSTOM_PROPERTY_USAGE = /var\(\s*(--[\w-]+)/g;
 const ROOT_BLOCK = /:root\s*\{([^{}]*)\}/g;
 const CUSTOM_PROPERTY_DECLARATION = /(--[\w-]+)\s*:\s*[^;}]+;?/g;
 
-const matchNames = (input: string, pattern: RegExp): string[] =>
-  [...input.matchAll(new RegExp(pattern.source, pattern.flags))].map(
-    match => match[1],
-  );
-
 const collectUsedProperties = (
   css: string,
   usageSource: string,
 ): Set<string> => {
-  const used = new Set<string>([
-    ...matchNames(
-      css.replace(ROOT_BLOCK, (_match, body: string) =>
-        body.replace(CUSTOM_PROPERTY_DECLARATION, ''),
-      ),
-      CUSTOM_PROPERTY_USAGE,
-    ),
-    ...matchNames(usageSource, CUSTOM_PROPERTY_USAGE),
-  ]);
+  const used = new Set<string>();
+  const markUsed = (source: string) => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [, name] of source.matchAll(CUSTOM_PROPERTY_USAGE)) {
+      used.add(name);
+    }
+  };
 
-  const declarationDependencies = new Map<string, string[]>();
-  [...css.matchAll(ROOT_BLOCK)].forEach(([, body]) => {
-    [...body.matchAll(CUSTOM_PROPERTY_DECLARATION)].forEach(([declaration]) => {
-      const [name] = matchNames(declaration, CUSTOM_PROPERTY_DECLARATION);
-      declarationDependencies.set(name, [
-        ...(declarationDependencies.get(name) ?? []),
-        ...matchNames(declaration, CUSTOM_PROPERTY_USAGE),
-      ]);
-    });
-  });
+  const declarationsByName = new Map<string, string[]>();
+  const cssWithoutDeclarations = css.replace(
+    ROOT_BLOCK,
+    (_match, body: string) =>
+      body.replace(CUSTOM_PROPERTY_DECLARATION, (declaration, name: string) => {
+        const declarations = declarationsByName.get(name);
+        if (declarations) declarations.push(declaration);
+        else declarationsByName.set(name, [declaration]);
+        return '';
+      }),
+  );
 
-  const pending = [...used];
-  while (pending.length) {
-    const current = pending.pop() as string;
-    (declarationDependencies.get(current) ?? []).forEach(dependency => {
-      if (!used.has(dependency)) {
-        used.add(dependency);
-        pending.push(dependency);
-      }
-    });
-  }
+  markUsed(cssWithoutDeclarations);
+  markUsed(usageSource);
+
+  // A Set visits entries added during iteration, so this also follows the
+  // dependencies of each dependency. Unused declarations are never searched.
+  used.forEach(name => declarationsByName.get(name)?.forEach(markUsed));
 
   return used;
 };

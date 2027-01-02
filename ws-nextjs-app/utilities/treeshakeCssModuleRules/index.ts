@@ -1,170 +1,97 @@
-import postcss, { AtRule, Root } from 'postcss';
-import selectorParser from 'postcss-selector-parser';
-import nodeLogger from '#lib/logger.node';
-import logCodes from '#app/lib/logger.const';
+import {
+  RENDERED_HTML_ATTRIBUTES,
+  Stylesheet,
+  StylesheetNode,
+} from './compileStylesheet';
 
-const CSS_MODULE_CLASS = /^[A-Za-z_][\w-]*_[\w-]+__[\w-]+$/;
-// Only tokens containing "__" can match CSS_MODULE_CLASS. The lookbehind anchors
-// matches to token starts so long tokens without "__" are scanned in linear time.
-const MODULE_CLASS_TOKEN = /(?<![\w-])[\w-]*__[\w-]*/g;
-const MAX_CACHED_SELECTORS = 20000;
-const MAX_CACHEABLE_STYLESHEET_LENGTH = 64 * 1024;
-const MAX_CACHED_STYLESHEETS = 32;
-const logger = nodeLogger(__filename);
+const MODULE_CLASS_SEPARATOR = '__';
 
-type CandidateSelector = {
-  text: string;
-  requiredClasses: string[];
-  requiredAttributes: string[];
-};
+// Matches [\w-]
+const isClassNameCharacter = (code: number) =>
+  (code >= 97 && code <= 122) || // a-z
+  (code >= 65 && code <= 90) || // A-Z
+  (code >= 48 && code <= 57) || // 0-9
+  code === 95 || // _
+  code === 45; // -
 
-const IOS_STANDALONE_ATTRIBUTE = 'data-is-ios-standalone';
-const RENDERED_HTML_ATTRIBUTES = new Set([
-  'data-error-main-heading',
-  'data-error-main-status',
-  IOS_STANDALONE_ATTRIBUTE,
-]);
-const IOS_STANDALONE_FONT_FAMILIES = new Set([
-  'ReithSansIOSStandalone',
-  'ReithSerifIOSStandalone',
-]);
+// Collects every token containing "__", the only ones that can be CSS Module
+// classes. Searching for the separator and expanding outwards skips the rest of
+// the document, which a regex would test character by character.
+// This includes all HTML tokens, not just class attributes, to retain classes
+// used in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
+const getModuleClassTokens = (html: string): Set<string> => {
+  const tokens = new Set<string>();
+  let separator = html.indexOf(MODULE_CLASS_SEPARATOR);
 
-const parsedStylesheetCache = new Map<string, Root>();
-
-// Selectors come from static build chunks, so parse each one once rather than
-// on every AMP/Lite request.
-const candidateSelectorCache = new Map<string, CandidateSelector[]>();
-
-const parseStylesheet = (css: string): Root => {
-  const cachedRoot = parsedStylesheetCache.get(css);
-  // Tree-shaking mutates the root, so each request must work on its own clone.
-  if (cachedRoot) return cachedRoot.clone();
-
-  const root = postcss.parse(css);
-  if (css.length <= MAX_CACHEABLE_STYLESHEET_LENGTH) {
-    if (parsedStylesheetCache.size >= MAX_CACHED_STYLESHEETS) {
-      parsedStylesheetCache.clear();
+  while (separator !== -1) {
+    let start = separator;
+    let end = separator + MODULE_CLASS_SEPARATOR.length;
+    while (start > 0 && isClassNameCharacter(html.charCodeAt(start - 1))) {
+      start -= 1;
     }
-    parsedStylesheetCache.set(css, root.clone());
+    while (end < html.length && isClassNameCharacter(html.charCodeAt(end))) {
+      end += 1;
+    }
+    tokens.add(html.slice(start, end));
+    separator = html.indexOf(MODULE_CLASS_SEPARATOR, end);
   }
 
-  return root;
+  return tokens;
 };
 
-const toCandidateSelectors = (selectorList: string) => {
-  const selectors: CandidateSelector[] = [];
+/**
+ * Returns the CSS from the stylesheets that the rendered HTML can use.
+ */
+const treeshakeCssModuleRules = (
+  stylesheets: Stylesheet[],
+  renderedHtml: string,
+): string => {
+  if (!stylesheets.length) return '';
 
-  selectorParser()
-    .astSync(selectorList)
-    .each(selector => {
-      selectors.push({
-        text: selector.toString(),
-        // Only direct class nodes are required matches. Classes inside :not(),
-        // :is(), :has(), etc. do not prove that a selector is unused.
-        requiredClasses: selector.nodes.flatMap(node =>
-          node.type === 'class' && CSS_MODULE_CLASS.test(node.value)
-            ? [node.value]
-            : [],
-        ),
-        requiredAttributes: selector.nodes.flatMap(node =>
-          node.type === 'attribute' &&
-          RENDERED_HTML_ATTRIBUTES.has(node.attribute)
-            ? [node.attribute]
-            : [],
-        ),
-      });
-    });
+  const renderedClasses = getModuleClassTokens(renderedHtml);
+  const renderedAttributes = new Set(
+    RENDERED_HTML_ATTRIBUTES.filter(name => renderedHtml.includes(name)),
+  );
 
-  return selectors;
-};
+  const emit = (nodes: StylesheetNode[]): string => {
+    let css = '';
 
-const getCandidateSelectors = (selectorList: string) => {
-  const cached = candidateSelectorCache.get(selectorList);
-  if (cached) return cached;
-
-  const selectors = toCandidateSelectors(selectorList);
-  if (candidateSelectorCache.size >= MAX_CACHED_SELECTORS) {
-    candidateSelectorCache.clear();
-  }
-  candidateSelectorCache.set(selectorList, selectors);
-  return selectors;
-};
-
-const removeEmptyConditionalAtRules = (root: Root) => {
-  const atRules: AtRule[] = [];
-  root.walkAtRules(atRule => {
-    atRules.push(atRule);
-  });
-  atRules.reverse().forEach(atRule => {
-    if (
-      ['media', 'supports', 'container'].includes(atRule.name) &&
-      atRule.nodes?.length === 0
-    ) {
-      atRule.remove();
-    }
-  });
-};
-
-const removeIOSStandaloneFontFaces = (root: Root) => {
-  root.walkAtRules('font-face', fontFace => {
-    let family: string | undefined;
-    fontFace.walkDecls('font-family', declaration => {
-      family = declaration.value.replace(/^['"]|['"]$/g, '');
-    });
-
-    if (family && IOS_STANDALONE_FONT_FAMILIES.has(family)) {
-      fontFace.remove();
-    }
-  });
-};
-
-const treeshakeCssModuleRules = (css: string, renderedHtml: string): string => {
-  // Include all HTML tokens, not just class attributes, to retain classes used
-  // in AMP bindings. Extra matches only retain CSS; they cannot remove styles.
-  const renderedTokens = new Set(renderedHtml.match(MODULE_CLASS_TOKEN));
-
-  try {
-    const root = parseStylesheet(css);
-
-    root.walkRules(rule => {
-      const hasModuleClass = rule.selector.includes('__');
-      const hasRenderedHtmlAttribute = [...RENDERED_HTML_ATTRIBUTES].some(
-        attribute => rule.selector.includes(attribute),
-      );
-      if (!hasModuleClass && !hasRenderedHtmlAttribute) return;
-
-      const selectors = getCandidateSelectors(rule.selector);
-      const usedSelectors = selectors.filter(
-        ({ requiredClasses, requiredAttributes }) =>
-          requiredClasses.every(className => renderedTokens.has(className)) &&
-          requiredAttributes.every(attribute =>
-            renderedHtml.includes(attribute),
-          ),
-      );
-
-      if (!usedSelectors.length) {
-        rule.remove();
-      } else if (usedSelectors.length !== selectors.length) {
-        rule.assign({
-          selector: usedSelectors.map(({ text }) => text).join(','),
-        });
+    nodes.forEach(node => {
+      if (typeof node === 'string') {
+        css += node;
+        return;
       }
+
+      if ('requiredAttribute' in node) {
+        if (renderedAttributes.has(node.requiredAttribute)) css += node.css;
+        return;
+      }
+
+      const prelude =
+        typeof node.prelude === 'string'
+          ? node.prelude
+          : node.prelude
+              .filter(
+                ({ requiredClasses, requiredAttributes }) =>
+                  requiredClasses.every(name => renderedClasses.has(name)) &&
+                  requiredAttributes.every(name =>
+                    renderedAttributes.has(name),
+                  ),
+              )
+              .map(({ text }) => text)
+              .join(',');
+      if (!prelude) return;
+
+      const children = emit(node.children);
+      if (!children && node.removeWhenEmpty) return;
+
+      css += node.before + prelude + node.open + children + node.close;
     });
 
-    if (!renderedHtml.includes(IOS_STANDALONE_ATTRIBUTE)) {
-      removeIOSStandaloneFontFaces(root);
-    }
-
-    removeEmptyConditionalAtRules(root);
-
-    return root.toString();
-  } catch (e) {
-    logger.error(logCodes.AMP_LITE_CSS_TREE_SHAKE_ERROR, {
-      message: e instanceof Error ? e.message : String(e),
-      stack: e instanceof Error ? e.stack : undefined,
-    });
     return css;
-  }
+  };
+
+  return stylesheets.map(({ nodes }) => emit(nodes)).join('');
 };
 
 export default treeshakeCssModuleRules;

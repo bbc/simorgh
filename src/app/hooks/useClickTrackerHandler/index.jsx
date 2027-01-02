@@ -282,15 +282,15 @@ export default (eventTrackingData = {}) => {
 
   const clickTracker = useClickTrackerHandler(eventTrackingData);
 
+  // The static URL is only read until hydration, when onClick takes over.
   const enableStaticTracking = !isHydrated && !isAmp;
-  const reverbStaticUrl = constructReverbUrl({
-    eventTrackingData,
-    eventType: CLICK_EVENT,
-  });
 
   return {
     ...(enableStaticTracking && {
-      [STATIC_REVERB_CLICK_TRACKING]: reverbStaticUrl,
+      [STATIC_REVERB_CLICK_TRACKING]: constructReverbUrl({
+        eventTrackingData,
+        eventType: CLICK_EVENT,
+      }),
     }),
     ...(isHydrated && { onClick: clickTracker }),
   };

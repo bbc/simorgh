@@ -37,6 +37,13 @@ describe('makeRelativeUrlPath', () => {
     expect(relativeUrl).toBe(url);
   });
 
+  it.each(['/russian/a-test-12345?limit=4#content', '//www.bbc.com/russian'])(
+    'should return %s unchanged, as it is already relative',
+    url => {
+      expect(makeRelativeUrlPath(url)).toBe(url);
+    },
+  );
+
   it('should return null if urlPath is null', () => {
     const url = null;
     const relativeUrl = makeRelativeUrlPath(url);

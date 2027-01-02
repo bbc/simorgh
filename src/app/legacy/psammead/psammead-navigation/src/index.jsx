@@ -1,4 +1,6 @@
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import oncePerTheme from '#app/components/ThemeProvider/oncePerTheme';
 import {
   GEL_SPACING_HLF,
   GEL_SPACING,
@@ -49,10 +51,13 @@ const ListItemBorder = `
   bottom: 0;
 `;
 
-const StyledLink = styled.a`
-  ${({ theme: { fontSizes } }) => fontSizes.pica};
-  ${({ theme: { fontVariants } }) => fontVariants.sansRegular};
-  color: ${props => props.theme.palette.GREY_10};
+const getLinkStyles = (
+  { fontSizes, fontVariants, palette },
+  currentLink,
+) => css`
+  ${fontSizes.pica};
+  ${fontVariants.sansRegular};
+  color: ${palette.GREY_10};
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
@@ -65,34 +70,38 @@ const StyledLink = styled.a`
 
   &:hover::after {
     ${ListItemBorder}
-    border-bottom: ${GEL_SPACING_HLF} solid ${props =>
-      props.theme.palette.POSTBOX};
-    ${({ currentLink, theme }) =>
-      currentLink &&
-      `
-        border-bottom: ${CURRENT_ITEM_HOVER_BORDER} solid ${theme.palette.POSTBOX};
+    border-bottom: ${GEL_SPACING_HLF} solid ${palette.POSTBOX};
+    ${currentLink &&
+    `
+        border-bottom: ${CURRENT_ITEM_HOVER_BORDER} solid ${palette.POSTBOX};
       `}
   }
 
   &:focus::after {
     ${ListItemBorder}
-    border-bottom: ${GEL_SPACING_HLF} solid ${props =>
-      props.theme.palette.POSTBOX};
+    border-bottom: ${GEL_SPACING_HLF} solid ${palette.POSTBOX};
     top: 0;
-    border: ${focusIndicatorThickness} solid
-      ${props => props.theme.palette.BLACK};
+    border: ${focusIndicatorThickness} solid ${palette.BLACK};
   }
 
   /* Custom focus indicator styling applied to pseudo-element. Global focus indicator styling has been removed. */
   &:focus-visible::after {
     ${ListItemBorder}
-    border-bottom: ${GEL_SPACING_HLF} solid ${props =>
-      props.theme.palette.POSTBOX};
+    border-bottom: ${GEL_SPACING_HLF} solid ${palette.POSTBOX};
     top: 0;
-    border: ${focusIndicatorThickness} solid
-      ${props => props.theme.palette.BLACK};
+    border: ${focusIndicatorThickness} solid ${palette.BLACK};
   }
 `;
+
+const getStylesForLinks = oncePerTheme(theme => ({
+  current: getLinkStyles(theme, true),
+  other: getLinkStyles(theme),
+}));
+
+const StyledLink = styled.a(
+  ({ theme, currentLink }) =>
+    getStylesForLinks(theme)[currentLink ? 'current' : 'other'],
+);
 
 const StyledListItem = styled.li`
   display: inline-block;
