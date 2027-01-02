@@ -11,6 +11,7 @@ import VisuallyHiddenText from '../../VisuallyHiddenText';
 import { ServiceContext } from '../../../contexts/ServiceContext';
 import { RequestContext } from '../../../contexts/RequestContext';
 import LiveLabel from '../../LiveLabel';
+import RelatedTopicLink from '../RelatedTopicLink';
 import styles from './index.styles';
 
 type CurationPromoProps = Summary & {
@@ -68,19 +69,6 @@ const CurationPromo = ({
       ? relatedTopic
       : null;
 
-  const relatedTopicEventTrackingData = {
-    ...eventTrackingData,
-    itemTracker: {
-      ...eventTrackingData?.itemTracker,
-      type: 'simple-curation-grid-related-topic',
-      text: relatedTopic?.title,
-    },
-  };
-
-  const relatedTopicClickTrackerHandler = useClickTrackerHandler(
-    relatedTopicEventTrackingData,
-  );
-
   return (
     <Promo css={styles.promo} className="">
       {(imageUrl || shouldShowFallbackPlaceholder) && (
@@ -131,14 +119,13 @@ const CurationPromo = ({
           className="metadata-and-topic-data"
         >
           {relatedTopicToShow && (
-            <a
-              href={relatedTopicToShow.link.url}
+            <RelatedTopicLink
+              relatedTopic={relatedTopicToShow}
+              eventTrackingData={eventTrackingData}
+              trackingType="simple-curation-grid-related-topic"
               css={styles.relatedTopicLink}
               className="related-topic-link"
-              {...relatedTopicClickTrackerHandler}
-            >
-              {relatedTopicToShow.title}
-            </a>
+            />
           )}
           <Promo.Timestamp className="promo-timestamp">
             {lastPublished}

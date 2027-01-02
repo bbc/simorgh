@@ -12,6 +12,31 @@ export interface HighImpactPromoProps extends Summary {
   showRelatedTopic?: boolean;
 }
 
+// A component of its own so that tracking is only built for topics that are shown.
+const RelatedTopicSubject = ({
+  link,
+  text,
+  eventTrackingData,
+}: Pick<HighImpactPromoProps, 'eventTrackingData'> & {
+  link?: string;
+  text?: string;
+}) => {
+  const clickTrackerHandler = useClickTrackerHandler({
+    ...eventTrackingData,
+    itemTracker: {
+      ...eventTrackingData?.itemTracker,
+      type: 'simple-curation-grid-related-topic',
+      text,
+    },
+  });
+
+  return (
+    <Promo.A href={link} css={styles.subject} {...clickTrackerHandler}>
+      {text}
+    </Promo.A>
+  );
+};
+
 const HighImpactPromo = ({
   title,
   imageUrl,
@@ -34,17 +59,6 @@ const HighImpactPromo = ({
   const hasSubject = Boolean(subjectLink && subjectText);
 
   const clickTrackerHandler = useClickTrackerHandler(eventTrackingData);
-  const relatedTopicClickTrackerHandler = useClickTrackerHandler({
-    ...eventTrackingData,
-    itemTracker: {
-      ...eventTrackingData?.itemTracker,
-      type: 'simple-curation-grid-related-topic',
-      text: subjectText,
-    },
-  });
-  const subjectClickTrackerHandler = relatedTopicToShow
-    ? relatedTopicClickTrackerHandler
-    : clickTrackerHandler;
 
   return (
     <div data-testid="high-impact-promo" css={styles.promo} dir={dir}>
@@ -69,11 +83,18 @@ const HighImpactPromo = ({
           </Promo.A>
         </Promo.Heading>
         {hasSubject && <div css={styles.divider} />}
-        {hasSubject && (
+        {hasSubject && relatedTopicToShow && (
+          <RelatedTopicSubject
+            link={subjectLink}
+            text={subjectText}
+            eventTrackingData={eventTrackingData}
+          />
+        )}
+        {hasSubject && !relatedTopicToShow && (
           <Promo.A
             href={subjectLink}
             css={styles.subject}
-            {...subjectClickTrackerHandler}
+            {...clickTrackerHandler}
           >
             {subjectText}
           </Promo.A>

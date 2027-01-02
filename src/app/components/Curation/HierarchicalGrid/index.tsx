@@ -16,6 +16,7 @@ import { CurationGridProps } from '../types';
 import { Summary } from '../../../models/types/curationData';
 import { RequestContext } from '../../../contexts/RequestContext';
 import LiveLabel from '../../LiveLabel';
+import RelatedTopicLink from '../RelatedTopicLink';
 
 const getStyles = (
   promoCount: number,
@@ -110,19 +111,6 @@ const HiearchicalGrid = ({
             promoEventTrackingData,
           );
 
-          const relatedTopicEventTrackingData = {
-            ...promoEventTrackingData,
-            itemTracker: {
-              ...promoEventTrackingData.itemTracker,
-              type: 'hierarchical-curation-grid-topic',
-              text: relatedTopic?.title,
-            },
-          };
-
-          const relatedTopicClickTrackerHandler = getClickTrackerHandler(
-            relatedTopicEventTrackingData,
-          );
-
           const inSituMediaBlocks =
             !isAmp && promo.inSituMedia?.length ? promo.inSituMedia : null;
           const isLiveInSituMedia = Boolean(
@@ -209,13 +197,12 @@ const HiearchicalGrid = ({
               {!showLiveLabel ? (
                 <div css={styles.metadataAndTopicData}>
                   {relatedTopicToShow && (
-                    <a
-                      href={relatedTopicToShow.link.url}
+                    <RelatedTopicLink
+                      relatedTopic={relatedTopicToShow}
+                      eventTrackingData={promoEventTrackingData}
+                      trackingType="hierarchical-curation-grid-topic"
                       css={styles.relatedTopicLink}
-                      {...relatedTopicClickTrackerHandler}
-                    >
-                      {relatedTopicToShow.title}
-                    </a>
+                    />
                   )}
                   <Promo.Timestamp className="promo-timestamp">
                     {promo.lastPublished}
