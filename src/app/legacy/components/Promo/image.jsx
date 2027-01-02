@@ -102,18 +102,13 @@ const Image = props => {
     tabletSize,
     mobileSize,
   );
-  const primarySrcSet = createResponsiveSrcSet({
-    imageUrlTemplate: src ? `${src}${suffix}` : undefined,
-    widths: resolutions,
-    mq: { GROUP_2_MAX_WIDTH: '' },
-    sizesBuilder: () => sizes,
-  })?.srcSet;
-  const fallbackSrcSet = createResponsiveSrcSet({
-    imageUrlTemplate: src ? src.replaceAll('.webp', '') : undefined,
-    widths: resolutions,
-    mq: { GROUP_2_MAX_WIDTH: '' },
-    sizesBuilder: () => sizes,
-  })?.srcSet;
+  const getSrcSet = imageUrlTemplate =>
+    createResponsiveSrcSet({
+      imageUrlTemplate: imageUrlTemplate || undefined,
+      widths: resolutions,
+      mq: { GROUP_2_MAX_WIDTH: '' },
+      sizesBuilder: () => sizes,
+    })?.srcSet;
   const srcWith240Width = src?.replace('{width}', 240);
   // Canonical iChef promos only. AMP, Lite, portrait and programme images use the existing renderer.
   const shouldUseImageAdapter =
@@ -131,7 +126,7 @@ const Image = props => {
       {isPortraitImage && srcWith240Width && (
         <BlurredBackground src={srcWith240Width} />
       )}
-      {shouldUseImageAdapter ? (
+      {shouldUseImageAdapter && (
         <ImageAdapter
           src={src}
           alt={rest.alt}
@@ -140,13 +135,15 @@ const Image = props => {
           sizes={sizes}
           loading={adapterLoading}
         />
-      ) : (
+      )}
+      {/* Lite pages show no images, so are not given any srcsets */}
+      {!shouldUseImageAdapter && !isLiteRequest && (
         <IMAGE
           {...rest}
           src={srcWith240Width}
-          srcSet={primarySrcSet}
+          srcSet={getSrcSet(src && `${src}${suffix}`)}
           mediaType="image/webp"
-          fallbackSrcSet={fallbackSrcSet}
+          fallbackSrcSet={getSrcSet(src?.replaceAll('.webp', ''))}
           fallbackMediaType="image/jpeg"
           sizes={sizes}
           aspectRatio={[16, 9]}
