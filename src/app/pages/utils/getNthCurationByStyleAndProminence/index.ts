@@ -4,21 +4,6 @@ import {
   VisualStyle,
 } from '#app/models/types/curationData';
 
-const getPositionsOfCurationsByStyleAndProminence = (curations: Curation[]) => {
-  const positionsOfCurationsByStyleAndProminence = new Map();
-
-  curations.forEach(({ visualStyle, visualProminence, position }) => {
-    const key = `${visualStyle}_${visualProminence}`;
-
-    const positions = positionsOfCurationsByStyleAndProminence.get(key) || [];
-
-    // Captures the positions of each curation by visual style and prominence
-    positionsOfCurationsByStyleAndProminence.set(key, [...positions, position]);
-  });
-
-  return positionsOfCurationsByStyleAndProminence;
-};
-
 interface NthCurationByStyleAndProminence {
   curations: Curation[];
   visualStyle?: VisualStyle | string;
@@ -32,12 +17,28 @@ export default ({
   visualProminence,
   position,
 }: NthCurationByStyleAndProminence) => {
-  const positionsOfCurationsByStyleAndProminence =
-    getPositionsOfCurationsByStyleAndProminence(curations);
+  let ordinal = 0;
 
-  const positions = positionsOfCurationsByStyleAndProminence.get(
-    `${visualStyle}_${visualProminence}`,
-  );
+  const index = curations.findIndex(curation => {
+    if (
+      curation.visualStyle !== visualStyle ||
+      curation.visualProminence !== visualProminence
+    ) {
+      return false;
+    }
 
-  return positions.findIndex((x: number) => x === position) + 1;
+    ordinal += 1;
+
+    if (curation.position === position) {
+      return true;
+    }
+
+    return false;
+  });
+
+  if (index !== -1) {
+    return ordinal;
+  }
+
+  return 0;
 };

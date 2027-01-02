@@ -61,6 +61,7 @@ const HomePage = ({ pageData }: HomePageProps) => {
   const metadataDescription = seoDescription || description;
 
   const itemList = getItemList({ curations, name: brandName });
+  const indexOfFirstNonBanner = getIndexOfFirstNonBanner(curations);
 
   return (
     <>
@@ -114,8 +115,6 @@ const HomePage = ({ pageData }: HomePageProps) => {
                     visualStyle,
                     visualProminence,
                   });
-                const indexOfFirstNonBanner =
-                  getIndexOfFirstNonBanner(curations);
                 return (
                   <Fragment key={`${curationId}-${position}`}>
                     <HomeCuration

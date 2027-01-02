@@ -48,4 +48,24 @@ describe('getNthCurationByStyleAndProminence', () => {
       expect(nthCuration).toBe(expectedResult);
     },
   );
+
+  it('should return the ordinal of the first matching position', () => {
+    const curationsWithRepeatedPosition = [
+      ...curations,
+      {
+        visualStyle: VISUAL_STYLE.BANNER,
+        visualProminence: VISUAL_PROMINENCE.NORMAL,
+        position: 1,
+      },
+    ];
+
+    expect(
+      getNthCurationByStyleAndProminence({
+        curations: curationsWithRepeatedPosition,
+        visualStyle: VISUAL_STYLE.BANNER,
+        visualProminence: VISUAL_PROMINENCE.NORMAL,
+        position: 1,
+      }),
+    ).toBe(1);
+  });
 });
