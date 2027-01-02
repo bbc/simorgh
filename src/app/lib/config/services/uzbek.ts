@@ -3,6 +3,8 @@ import cyrillic from '../../../components/ThemeProvider/fontScripts/cyrillic';
 import '#psammead/moment-timezone-include/tz/GMT';
 import '#lib/locales/moment/uz';
 import '#lib/locales/moment/uz-latn';
+import '#lib/locales/timestamp/uz';
+import '#lib/locales/timestamp/uz-latn';
 import withContext from '../../../contexts/utils/withContext';
 import { UzbekConfig } from '../../../models/types/serviceConfig';
 import { Direction, Services } from '../../../models/types/global';

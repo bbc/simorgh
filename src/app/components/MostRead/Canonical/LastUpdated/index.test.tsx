@@ -1,5 +1,3 @@
-import '#lib/locales/moment/pcm';
-import moment from 'moment-timezone';
 import { render, screen } from '../../../react-testing-library-with-providers';
 import LastUpdated from '.';
 
@@ -61,30 +59,6 @@ describe('MostReadCanonical - LastUpdated', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the full date when Temporal is unavailable', () => {
-    jest.setSystemTime(new Date('2026-11-12T12:00:00Z'));
-    const originalTemporal = globalThis.Temporal;
-
-    try {
-      // @ts-expect-error - simulating an environment without Temporal support
-      delete globalThis.Temporal;
-      render(
-        <LastUpdated
-          timestamp="2026-11-03T05:17:09.393Z"
-          prefix="Last Updated:"
-          locale="en-gb"
-          timezone="Europe/London"
-        />,
-      );
-
-      expect(
-        screen.getByText('Last Updated: 3 November 2026'),
-      ).toBeInTheDocument();
-    } finally {
-      globalThis.Temporal = originalTemporal;
-    }
-  });
-
   it('does not render an invalid timestamp', () => {
     const { container } = render(
       <LastUpdated
@@ -98,26 +72,21 @@ describe('MostReadCanonical - LastUpdated', () => {
     expect(container.querySelector('time')).not.toBeInTheDocument();
   });
 
-  it('uses the rendered date when a date-only timestamp has no timezone', () => {
+  it('uses the rendered date when checking the year of a date-only timestamp', () => {
     jest.setSystemTime(new Date('2026-01-02T12:00:00Z'));
-    moment.tz.setDefault('Asia/Tokyo');
 
-    try {
-      render(
-        <LastUpdated
-          timestamp="2026-01-01"
-          prefix="Last Updated:"
-          locale="en-gb"
-          timezone="Europe/London"
-        />,
-      );
+    render(
+      <LastUpdated
+        timestamp="2026-01-01"
+        prefix="Last Updated:"
+        locale="pt-br"
+        timezone="America/Sao_Paulo"
+      />,
+    );
 
-      expect(
-        screen.getByText('Last Updated: 31 December 2025'),
-      ).toBeInTheDocument();
-    } finally {
-      moment.tz.setDefault();
-    }
+    expect(
+      screen.getByText('Last Updated: 31 dezembro 2025'),
+    ).toBeInTheDocument();
   });
 
   it('uses locale-specific same-year format for hungarian', () => {

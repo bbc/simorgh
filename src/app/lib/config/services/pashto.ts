@@ -1,5 +1,6 @@
 import jalaali from '#lib/locales/jalaali';
 import '#lib/locales/moment/ps';
+import '#lib/locales/timestamp/ps';
 import '#psammead/moment-timezone-include/tz/GMT';
 import arabic from '../../../components/ThemeProvider/fontScripts/arabic';
 import withContext from '../../../contexts/utils/withContext';

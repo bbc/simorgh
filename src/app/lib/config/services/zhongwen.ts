@@ -2,6 +2,8 @@ import noAscendersOrDescenders from '../../../components/ThemeProvider/fontScrip
 import '#psammead/moment-timezone-include/tz/GMT';
 import 'moment/locale/zh-cn';
 import '#lib/locales/moment/zh-tw';
+import '#lib/locales/timestamp/zh-cn';
+import '#lib/locales/timestamp/zh-tw';
 import withContext from '../../../contexts/utils/withContext';
 import { ZhongwenConfig } from '../../../models/types/serviceConfig';
 import { Direction, Services } from '../../../models/types/global';

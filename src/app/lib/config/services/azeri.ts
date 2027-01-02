@@ -1,5 +1,6 @@
 import '#psammead/moment-timezone-include/tz/Asia/Baku';
 import '#lib/locales/moment/az';
+import '#lib/locales/timestamp/az';
 import latinWithDiacritics from '../../../components/ThemeProvider/fontScripts/latinWithDiacritics';
 import withContext from '../../../contexts/utils/withContext';
 import { DefaultServiceConfig } from '../../../models/types/serviceConfig';

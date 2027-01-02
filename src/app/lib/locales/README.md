@@ -47,6 +47,12 @@ The following locales have overrides to meet BBC World Service requirements wher
 
 - `/moment/fa-af` - locale for Dari, extends the `fa` locale for Persian
 
+### Timestamp locales
+
+`/timestamp/<datetimeLocale>` registers the month names used by absolute timestamps, one file per service `datetimeLocale` (e.g. `/timestamp/cy`, `/timestamp/pl-pl`). Each file calls `registerTimestampLocale` with 12 `months` in chronological order, written as they appear after a day number (e.g. Polish `czerwca`, not `czerwiec`).
+
+Browsers ship different amounts of `Intl` locale data, so relying on `Intl` month names can render English months or cause hydration mismatches. Only locales without a registered file fall back to `Intl`.
+
 ### Numerals
 
 #### Numeral systems
@@ -134,6 +140,7 @@ In `src/app/lib/config/services/<service>.ts`
 
 ```jsx
 import '#lib/locales/moment/locale-name';
+import '#lib/locales/timestamp/locale-name';
 
 export default {
   ...
