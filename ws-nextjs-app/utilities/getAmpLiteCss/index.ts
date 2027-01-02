@@ -2,11 +2,14 @@ import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import nodeLogger from '#lib/logger.node';
 import logCodes from '#app/lib/logger.const';
+import compileStylesheet, {
+  Stylesheet,
+} from '#utilities/treeshakeCssModuleRules/compileStylesheet';
 
 /**
  * Public API for this module: getAmpLiteCss (default export)
  *
- * Returns CSS to inline for AMP/Lite SSR.
+ * Returns the stylesheets to inline for AMP/Lite SSR, ready to tree-shake.
  * Helper functions below are implementation details exported only for testing.
  */
 
@@ -58,10 +61,9 @@ type LoadableManifestIndex = Map<
 const manifestCache = new Map<string, BuildManifest | LoadableManifest>();
 const loadableManifestIndexCache = new Map<string, LoadableManifestIndex>();
 
-// CSS file content cache keyed by resolved absolute file path. CSS chunk files are
-// also static after build, so caching their contents avoids repeated synchronous
-// disk reads for the same chunk on every AMP/Lite request.
-const cssFileCache = new Map<string, string>();
+// Stylesheets keyed by resolved absolute file path. CSS chunk files are static
+// after build, so each is read and compiled for tree-shaking once per process.
+const stylesheetCache = new Map<string, Stylesheet>();
 
 const safeReadFile = (filePath: string, logCode: string): string | null => {
   try {
@@ -76,8 +78,8 @@ const safeReadFile = (filePath: string, logCode: string): string | null => {
   }
 };
 
-const readCssFiles = (files: string[], logCode: string): string =>
-  files.reduce((css, file) => {
+const readCssFiles = (files: string[], logCode: string): Stylesheet[] =>
+  files.flatMap(file => {
     const filePath = resolveCssFilePath(file);
 
     if (filePath === null) {
@@ -85,20 +87,19 @@ const readCssFiles = (files: string[], logCode: string): string =>
         file,
         rootsChecked: getCssFilePaths(file),
       });
-      return css;
+      return [];
     }
 
-    if (cssFileCache.has(filePath)) {
-      return css + (cssFileCache.get(filePath) ?? '');
-    }
+    const cached = stylesheetCache.get(filePath);
+    if (cached) return [cached];
 
     const content = safeReadFile(filePath, logCode);
-    if (content !== null) {
-      cssFileCache.set(filePath, content);
-      return css + content;
-    }
-    return css;
-  }, '');
+    if (content === null) return [];
+
+    const stylesheet = compileStylesheet(content);
+    stylesheetCache.set(filePath, stylesheet);
+    return [stylesheet];
+  });
 
 const loadManifest = <T extends BuildManifest | LoadableManifest>(
   manifestPath: string,
@@ -156,15 +157,15 @@ const getLoadableManifestIndex = (
  * NOTE: Next.js only lists CSS in build-manifest.json when it is statically associated
  * with a page entry point (e.g. a global CSS import in _app.tsx). In this project all
  * CSS is currently emitted via next/dynamic / react-loadable, so it appears in
- * react-loadable-manifest.json instead and this function returns '' for every request.
+ * react-loadable-manifest.json instead and this function returns nothing for every request.
  * It is retained as a safety net for any future statically-imported CSS.
  */
-const getBuildManifestCss = (page: string): string => {
+const getBuildManifestCss = (page: string): Stylesheet[] => {
   const manifest = loadManifest<BuildManifest>(
     join(process.cwd(), 'build/build-manifest.json'),
     logCodes.BUILD_MANIFEST_CSS_READ_ERROR,
   );
-  if (!manifest) return '';
+  if (!manifest) return [];
 
   const cssFiles = [
     ...new Set(
@@ -185,26 +186,28 @@ const getBuildManifestCss = (page: string): string => {
  * player only rendered when an article contains video), so they cannot be statically
  * known from the page route alone and are not captured in build-manifest.json.
  */
-const getDynamicImportCss = (dynamicIds: Array<string | number>): string => {
-  if (!dynamicIds.length) return '';
+const getDynamicImportCss = (
+  dynamicIds: Array<string | number>,
+): Stylesheet[] => {
+  if (!dynamicIds.length) return [];
 
   const manifestPath = join(
     process.cwd(),
     'build/react-loadable-manifest.json',
   );
 
-  if (!existsSync(manifestPath)) {
+  if (!manifestCache.has(manifestPath) && !existsSync(manifestPath)) {
     logger.warn(logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR, {
       message: `React loadable manifest not found at ${manifestPath}; returning no dynamic CSS for AMP/Lite render`,
     });
-    return '';
+    return [];
   }
 
   const manifest = loadManifest<LoadableManifest>(
     manifestPath,
     logCodes.DYNAMIC_IMPORT_CSS_READ_ERROR,
   );
-  if (!manifest) return '';
+  if (!manifest) return [];
 
   const manifestIndex = getLoadableManifestIndex(manifestPath, manifest);
   const matchedChunks = new Map<number, LoadableManifest[string]>();
@@ -245,7 +248,7 @@ const getAmpLiteCss = ({
 }: {
   page: string;
   dynamicIds: Array<string | number>;
-}): string => {
+}): Stylesheet[] => {
   const isProd = process.env.NODE_ENV === 'production';
   const devCssPath = join(process.cwd(), 'build/dev-css-modules.css');
 
@@ -256,14 +259,17 @@ const getAmpLiteCss = ({
           'Dev CSS file not found. AMP/Lite pages may be missing styles. Try deleting the build directory and restarting your dev server.',
         path: devCssPath,
       });
-      return '';
+      return [];
     }
-    return (
-      safeReadFile(devCssPath, logCodes.BUILD_MANIFEST_CSS_READ_ERROR) ?? ''
+    // The dev CSS file changes during HMR, so it is compiled for each render.
+    const devCss = safeReadFile(
+      devCssPath,
+      logCodes.BUILD_MANIFEST_CSS_READ_ERROR,
     );
+    return devCss ? [compileStylesheet(devCss)] : [];
   }
 
-  return getBuildManifestCss(page) + getDynamicImportCss(dynamicIds);
+  return [...getBuildManifestCss(page), ...getDynamicImportCss(dynamicIds)];
 };
 
 export default getAmpLiteCss;
@@ -274,7 +280,7 @@ export const resetManifestCaches = (): void => {
   manifestCache.clear();
   loadableManifestIndexCache.clear();
   resolvedCssFilePathCache.clear();
-  cssFileCache.clear();
+  stylesheetCache.clear();
 };
 
 export {

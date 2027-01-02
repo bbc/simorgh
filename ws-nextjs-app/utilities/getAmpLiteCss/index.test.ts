@@ -1,13 +1,26 @@
 import loggerMock from '#testHelpers/loggerMock';
 import logCodes from '#app/lib/logger.const';
 import { existsSync, readFileSync } from 'fs';
-import getAmpLiteCss, {
+import { Stylesheet } from '#utilities/treeshakeCssModuleRules/compileStylesheet';
+import getAmpLiteStylesheets, {
   resolveCssFilePath,
-  readCssFiles,
-  getBuildManifestCss,
-  getDynamicImportCss,
+  readCssFiles as readStylesheets,
+  getBuildManifestCss as getBuildManifestStylesheets,
+  getDynamicImportCss as getDynamicImportStylesheets,
   resetManifestCaches,
 } from '.';
+
+const joinCss =
+  <Args extends unknown[]>(getStylesheets: (...args: Args) => Stylesheet[]) =>
+  (...args: Args) =>
+    getStylesheets(...args)
+      .map(({ css }) => css)
+      .join('');
+
+const getAmpLiteCss = joinCss(getAmpLiteStylesheets);
+const readCssFiles = joinCss(readStylesheets);
+const getBuildManifestCss = joinCss(getBuildManifestStylesheets);
+const getDynamicImportCss = joinCss(getDynamicImportStylesheets);
 
 jest.mock('fs');
 
