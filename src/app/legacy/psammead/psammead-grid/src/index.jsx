@@ -1,4 +1,5 @@
 import { forwardRef, Children, cloneElement } from 'react';
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import {
   GEL_MARGIN_BELOW_400PX,
@@ -265,16 +266,47 @@ const gridFallbacks = ({
     `;
 };
 
-const GridComponent = styled.div`
-  ${gridFallbacks}
+const buildGridStyles = layout => css`
+  ${gridFallbacks(layout)}
   @supports (display: grid) {
-    ${gridMediaQueries}
-    ${({ item }) =>
-      item
-        ? `display: block; width: initial; margin: 0;`
-        : `display: grid; position: initial; width: initial; margin: 0;`}
+    ${gridMediaQueries(layout)}
+    ${layout.item
+      ? `display: block; width: initial; margin: 0;`
+      : `display: grid; position: initial; width: initial; margin: 0;`}
   }
 `;
+
+// Pages are built from a few fixed layouts, repeated for every paragraph, image
+// and heading, so each layout's styles are only built the first time it is used.
+const stylesByLayout = {};
+
+const getGridStyles = ({
+  item,
+  dir,
+  columns,
+  margins,
+  parentColumns,
+  enableGelGutters,
+  parentEnableGelGutters,
+  gridStartOffset,
+}) => {
+  const layout = {
+    item: Boolean(item),
+    dir,
+    columns,
+    margins,
+    parentColumns,
+    enableGelGutters: Boolean(enableGelGutters),
+    parentEnableGelGutters: Boolean(parentEnableGelGutters),
+    gridStartOffset,
+  };
+  const key = JSON.stringify(layout);
+  stylesByLayout[key] ??= buildGridStyles(layout);
+
+  return stylesByLayout[key];
+};
+
+const GridComponent = styled.div(getGridStyles);
 
 const Grid = forwardRef(
   (
