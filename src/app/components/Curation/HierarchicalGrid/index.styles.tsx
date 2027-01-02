@@ -1,8 +1,9 @@
 import { css, Theme } from '@emotion/react';
 import { GROUP_1_MAX_WIDTH } from '#app/components/ThemeProvider/mediaQueries';
+import { themeStyles } from '#app/components/ThemeProvider/oncePerTheme';
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
-const styles = {
+const styles = themeStyles({
   body: ({ spacings, palette, fontSizes, isDarkUi }: Theme) =>
     css({
       marginTop: 0,
@@ -271,7 +272,7 @@ const styles = {
         gap: `${pixelsToRem(16)}rem`,
       },
     }),
-};
+});
 
 const DesktopBigPromo = css({
   gridColumn: 'span 2',

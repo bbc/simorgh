@@ -1,7 +1,8 @@
 import { css, Theme } from '@emotion/react';
+import { themeStyles } from '#app/components/ThemeProvider/oncePerTheme';
 import pixelsToRem from '#app/utilities/pixelsToRem';
 
-export default {
+export default themeStyles({
   promo: ({ isLite }: Theme) =>
     css({
       ...(isLite && {
@@ -92,4 +93,4 @@ export default {
         textDecoration: 'underline',
       },
     }),
-};
+});

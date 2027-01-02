@@ -1,9 +1,10 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { use } from 'react';
-import { css, Theme } from '@emotion/react';
+import { css, SerializedStyles, Theme } from '@emotion/react';
 import moment from 'moment';
 import isMediaType from '#app/lib/utilities/isMedia';
 import useClickTrackerHandler from '#app/hooks/useClickTrackerHandler';
+import oncePerTheme from '#app/components/ThemeProvider/oncePerTheme';
 import VisuallyHiddenText from '../../VisuallyHiddenText';
 import formatDuration from '../../../lib/utilities/formatDuration';
 import Promo from '../../../legacy/components/Promo';
@@ -18,7 +19,7 @@ import { RequestContext } from '../../../contexts/RequestContext';
 import LiveLabel from '../../LiveLabel';
 import RelatedTopicLink from '../RelatedTopicLink';
 
-const getStyles = (
+const getLayoutStyles = (
   promoCount: number,
   i: number,
   mq: Theme['mq'],
@@ -41,6 +42,26 @@ const getStyles = (
     },
   });
 };
+
+const getItemStyles = oncePerTheme(theme => {
+  const stylesByPosition: Record<string, SerializedStyles> = {};
+
+  return (promoCount: number, i: number, isVideoCollection: boolean) => {
+    const position = `${promoCount}-${i}-${isVideoCollection}`;
+    stylesByPosition[position] ??= css([
+      styles.item(theme),
+      isVideoCollection && styles.videoCollection(theme),
+      getLayoutStyles(promoCount, i, theme.mq, isVideoCollection),
+    ]);
+
+    return stylesByPosition[position];
+  };
+});
+
+const getHeadingStyles = oncePerTheme(({ palette, fontSizes }) => ({
+  first: css({ color: palette.GREY_10, ...fontSizes.paragon }),
+  standard: css({ color: palette.GREY_10 }),
+}));
 
 const HiearchicalGrid = ({
   summaries,
@@ -148,10 +169,9 @@ const HiearchicalGrid = ({
             <>
               <Promo.Heading
                 as={`h${headingLevel}`}
-                css={(theme: Theme) => ({
-                  color: theme.palette.GREY_10,
-                  ...(i === 0 && theme.fontSizes.paragon),
-                })}
+                css={(theme: Theme) =>
+                  getHeadingStyles(theme)[isFirstPromo ? 'first' : 'standard']
+                }
               >
                 {isMedia ? (
                   <Promo.A
@@ -215,11 +235,9 @@ const HiearchicalGrid = ({
           return (
             <li
               key={promo.id}
-              css={({ mq }: Theme) => [
-                styles.item,
-                isVideoCollection && styles.videoCollection,
-                getStyles(promoItems.length, i, mq, isVideoCollection),
-              ]}
+              css={(theme: Theme) =>
+                getItemStyles(theme)(promoItems.length, i, isVideoCollection)
+              }
             >
               {inSituMediaBlocks ? (
                 <div>
