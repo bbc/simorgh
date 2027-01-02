@@ -24,9 +24,13 @@ coercion-based date validation.
 
 `isTimestampInCurrentYear({ timestamp, timezone })` accepts milliseconds
 or an ISO date string, parses it consistently with Moment-based date formatting,
-and compares its Gregorian year with the current year in the given timezone using
-Temporal. Invalid timestamps return `undefined`. If Temporal or the timezone is
+and compares its Gregorian year with the current year in the given timezone.
+Invalid timestamps return `undefined`. If Temporal or the timezone is
 unavailable, it returns `false` so callers can display the full date.
+
+Parsing a date string costs far more than formatting it. To derive several
+values from one timestamp, call `parseTimestamp(timestamp)` once and pass the
+result to these functions as `timestamp`. They copy it rather than modify it.
 
 ## Localised ISO durations
 

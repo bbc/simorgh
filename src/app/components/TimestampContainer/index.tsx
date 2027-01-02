@@ -6,6 +6,7 @@ import {
   formatUnixTimestamp,
   isTimestampInCurrentYear,
   localisedMoment,
+  parseTimestamp,
 } from '#app/lib/utilities/timestamp';
 
 export interface TimestampContainerProps {
@@ -49,16 +50,19 @@ const TimestampContainer = ({
     return null;
   }
 
+  // The text, the datetime attribute and the year check all need the parsed date.
+  const date = timestamp && parseTimestamp(timestamp);
+
   const isPublishedThisYear =
     omitCurrentYear && !altCalendar
-      ? isTimestampInCurrentYear({ timestamp, timezone })
+      ? isTimestampInCurrentYear({ timestamp: date, timezone })
       : false;
 
   if (isPublishedThisYear === undefined) return null;
 
   const formattedTimezone = timezone ?? 'Europe/London';
   const mainDateTime = formatUnixTimestamp({
-    timestamp,
+    timestamp: date,
     format: isPublishedThisYear
       ? monthDayFormat || getDayAndMonthFormat(locale)
       : format,
@@ -69,7 +73,7 @@ const TimestampContainer = ({
 
   const altDateTime =
     altCalendar && !isRelative
-      ? `${altCalendar.formatDate(localisedMoment({ locale, timestamp }))} -`
+      ? `${altCalendar.formatDate(localisedMoment({ locale, timestamp: date }))} -`
       : undefined;
 
   const timestampText = [prefix, altDateTime, mainDateTime, suffix]
@@ -81,7 +85,7 @@ const TimestampContainer = ({
       datetime={formatUnixTimestamp({
         format: dateTimeFormat,
         locale: 'en-gb',
-        timestamp,
+        timestamp: date,
         timezone: formattedTimezone,
       })}
       padding={padding}
